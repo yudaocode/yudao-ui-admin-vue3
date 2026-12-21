@@ -102,29 +102,29 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="`提交记录 · #${storyboard?.sceneNo ?? ''}`" width="960px">
-    <el-alert
+    <ElAlert
       type="info"
       :closable="false"
       show-icon
       class="mb-12px"
       title="提交结果未知（超时、网络中断）时，服务商可能已创建任务并计费：请到服务商控制台核对，有任务时填写任务编号，没有时确认失败后再重新生成"
     />
-    <el-table v-loading="loading" :data="list" row-key="id" max-height="460px">
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" row-key="id" max-height="460px">
+      <ElTableColumn
         label="提交时间"
         width="170"
         :formatter="dateTimeColumnFormatter"
         prop="createTime"
       />
-      <el-table-column label="模型" prop="model" min-width="140" show-overflow-tooltip />
-      <el-table-column label="状态" width="130" align="center">
+      <ElTableColumn label="模型" prop="model" min-width="140" show-overflow-tooltip />
+      <ElTableColumn label="状态" width="130" align="center">
         <template #default="{ row }">
-          <el-tag v-if="isUnknown(row)" type="warning">结果未知</el-tag>
+          <ElTag v-if="isUnknown(row)" type="warning">结果未知</ElTag>
           <DictTag v-else :type="DICT_TYPE.AI_DRAMA_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="任务编号" prop="taskId" min-width="150" show-overflow-tooltip />
-      <el-table-column label="结果" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="任务编号" prop="taskId" min-width="150" show-overflow-tooltip />
+      <ElTableColumn label="结果" min-width="200">
         <template #default="{ row }">
           <video
             v-if="row.videoUrl"
@@ -139,8 +139,8 @@ defineExpose({ open })
             >{{ row.errorMessage }}</div
           >
         </template>
-      </el-table-column>
-      <el-table-column label="提交前的视频" width="180" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="提交前的视频" width="180" align="center">
         <template #default="{ row }">
           <video
             v-if="row.previousVideo?.videoUrl"
@@ -151,14 +151,14 @@ defineExpose({ open })
           ></video>
           <span v-else class="text-12px text-[var(--el-text-color-secondary)]">无</span>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="160" align="right" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="160" align="right" fixed="right">
         <template #default="{ row }">
           <template v-if="isUnknown(row)">
-            <el-button link type="primary" @click="handleResolve(row)">填写任务编号</el-button>
-            <el-button link type="danger" @click="handleConfirmFail(row)">确认失败</el-button>
+            <ElButton link type="primary" @click="handleResolve(row)">填写任务编号</ElButton>
+            <ElButton link type="danger" @click="handleConfirmFail(row)">确认失败</ElButton>
           </template>
-          <el-button
+          <ElButton
             v-if="
               row.status === AiDramaStatusEnum.SUCCESS &&
               row.videoUrl &&
@@ -170,8 +170,8 @@ defineExpose({ open })
             @click="handleUse(row, false)"
           >
             使用此视频
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.previousVideo?.videoUrl && row.previousVideo.videoUrl !== storyboard?.videoUrl
             "
@@ -181,9 +181,9 @@ defineExpose({ open })
             @click="handleUse(row, true)"
           >
             恢复提交前
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 </template>

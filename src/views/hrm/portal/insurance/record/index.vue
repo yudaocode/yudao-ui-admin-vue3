@@ -84,7 +84,7 @@ onActivated(async () => {
         class="flex items-center justify-between text-18px text-[var(--el-text-color-primary)] font-600"
       >
         <span>社保管理</span>
-        <el-date-picker
+        <ElDatePicker
           v-model="year"
           type="year"
           value-format="YYYY"
@@ -97,13 +97,13 @@ onActivated(async () => {
     </ContentWrap>
 
     <ContentWrap v-if="records.length">
-      <el-table :data="records" border>
-        <el-table-column label="所属月份" width="110" fixed>
+      <ElTable :data="records" border>
+        <ElTableColumn label="所属月份" width="110" fixed>
           <template #default="scope">
             {{ scope.row.year }}-{{ String(scope.row.month).padStart(2, '0') }}
           </template>
-        </el-table-column>
-        <el-table-column label="参保方案" min-width="210">
+        </ElTableColumn>
+        <ElTableColumn label="参保方案" min-width="210">
           <template #default="scope">
             <div>{{ scope.row.schemeName }}</div>
             <div
@@ -113,8 +113,8 @@ onActivated(async () => {
               {{ scope.row.schemeCity }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="方案类型" width="100" align="center">
+        </ElTableColumn>
+        <ElTableColumn label="方案类型" width="100" align="center">
           <template #default="scope">
             <dict-tag
               v-if="scope.row.schemeType"
@@ -122,42 +122,42 @@ onActivated(async () => {
               :value="scope.row.schemeType"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="个人社保" min-width="130" align="right">
+        </ElTableColumn>
+        <ElTableColumn label="个人社保" min-width="130" align="right">
           <template #default="scope">
             ¥ {{ formatHrmMoney(scope.row.personalInsuranceAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column label="公司社保" min-width="130" align="right">
+        </ElTableColumn>
+        <ElTableColumn label="公司社保" min-width="130" align="right">
           <template #default="scope">
             ¥ {{ formatHrmMoney(scope.row.corporateInsuranceAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column label="个人公积金" min-width="130" align="right">
+        </ElTableColumn>
+        <ElTableColumn label="个人公积金" min-width="130" align="right">
           <template #default="scope">
             ¥ {{ formatHrmMoney(scope.row.personalProvidentFundAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column label="公司公积金" min-width="130" align="right">
+        </ElTableColumn>
+        <ElTableColumn label="公司公积金" min-width="130" align="right">
           <template #default="scope">
             ¥ {{ formatHrmMoney(scope.row.corporateProvidentFundAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column label="合计" min-width="140" align="right">
+        </ElTableColumn>
+        <ElTableColumn label="合计" min-width="140" align="right">
           <template #default="scope">
             <b class="text-[var(--el-color-primary)]">
               ¥ {{ formatHrmMoney(recordTotal(scope.row)) }}
             </b>
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="100" align="center" fixed="right">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="100" align="center" fixed="right">
           <template #default="scope">
-            <el-button link type="primary" @click="handleDetail(scope.row)">查看详情</el-button>
+            <ElButton link type="primary" @click="handleDetail(scope.row)">查看详情</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </ContentWrap>
-    <ContentWrap v-else><el-empty description="暂无社保数据" /></ContentWrap>
+    <ContentWrap v-else><ElEmpty description="暂无社保数据" /></ContentWrap>
 
     <InsuranceRecordDetail ref="detailRef" />
   </div>

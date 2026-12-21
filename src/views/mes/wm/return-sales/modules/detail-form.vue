@@ -125,44 +125,44 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-form-item label="物料" prop="itemId">
+      <ElFormItem label="物料" prop="itemId">
         <MdItemSelect v-model="formData.itemId" disabled />
-      </el-form-item>
-      <el-form-item label="入库仓库" prop="warehouseId">
+      </ElFormItem>
+      <ElFormItem label="入库仓库" prop="warehouseId">
         <WmWarehouseSelect v-model="formData.warehouseId" />
-      </el-form-item>
-      <el-form-item label="库区" prop="locationId" v-if="formData.warehouseId">
+      </ElFormItem>
+      <ElFormItem label="库区" prop="locationId" v-if="formData.warehouseId">
         <WmWarehouseLocationSelect
           v-model="formData.locationId"
           :warehouse-id="formData.warehouseId"
         />
-      </el-form-item>
-      <el-form-item label="库位" prop="areaId" v-if="formData.locationId">
+      </ElFormItem>
+      <ElFormItem label="库位" prop="areaId" v-if="formData.locationId">
         <WmWarehouseAreaSelect v-model="formData.areaId" :location-id="formData.locationId" />
-      </el-form-item>
-      <el-form-item label="批次号" prop="batchCode">
-        <el-input v-model="formData.batchCode" placeholder="请输入批次号" />
-      </el-form-item>
-      <el-form-item label="数量" prop="quantity">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="批次号" prop="batchCode">
+        <ElInput v-model="formData.batchCode" placeholder="请输入批次号" />
+      </ElFormItem>
+      <ElFormItem label="数量" prop="quantity">
+        <ElInputNumber
           v-model="formData.quantity"
           :precision="2"
           :min="0"
           controls-position="right"
           class="!w-1/1"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

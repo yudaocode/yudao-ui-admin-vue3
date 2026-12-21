@@ -372,99 +372,99 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="1280px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="98px"
     >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="移库单号" prop="no">
-            <el-input v-model="formData.no" maxlength="64" placeholder="请输入移库单号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="来源仓库" prop="sourceWarehouseId">
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="移库单号" prop="no">
+            <ElInput v-model="formData.no" maxlength="64" placeholder="请输入移库单号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="来源仓库" prop="sourceWarehouseId">
             <WarehouseSelect
               v-model="formData.sourceWarehouseId"
               @change="handleSourceWarehouseChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="目标仓库" prop="targetWarehouseId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="目标仓库" prop="targetWarehouseId">
             <WarehouseSelect
               v-model="formData.targetWarehouseId"
               @change="handleTargetWarehouseChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="单据日期" prop="orderTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="单据日期" prop="orderTime">
+            <ElDatePicker
               v-model="formData.orderTime"
               class="!w-1/1"
               placeholder="请选择单据日期"
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="16">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="16">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               maxlength="255"
               placeholder="请输入备注"
               :rows="3"
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
       <div class="mb-12px flex items-center justify-between">
         <span class="text-14px font-bold">移库明细</span>
-        <el-tooltip content="请先选择来源仓库和目标仓库" :disabled="canAddDetail" placement="top">
+        <ElTooltip content="请先选择来源仓库和目标仓库" :disabled="canAddDetail" placement="top">
           <span>
-            <el-button :disabled="!canAddDetail" plain type="primary" @click="handleAddDetail">
+            <ElButton :disabled="!canAddDetail" plain type="primary" @click="handleAddDetail">
               <Icon class="mr-5px" icon="ep:plus" />
               添加商品
-            </el-button>
+            </ElButton>
           </span>
-        </el-tooltip>
+        </ElTooltip>
       </div>
-      <el-table
+      <ElTable
         :data="formData.details"
         :summary-method="getDetailSummaries"
         border
         empty-text="暂无商品明细"
         show-summary
       >
-        <el-table-column label="商品信息" min-width="210">
+        <ElTableColumn label="商品信息" min-width="210">
           <template #default="{ row }">
             <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格信息" min-width="210">
+        </ElTableColumn>
+        <ElTableColumn label="规格信息" min-width="210">
           <template #default="{ row }">
             <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="可用库存" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="可用库存" width="120">
           <template #default="{ row }">{{ formatQuantity(row.availableQuantity) }}</template>
-        </el-table-column>
-        <el-table-column label="移库数量" prop="quantity" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="移库数量" prop="quantity" width="160">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.quantity"
               :controls="false"
               :min="0"
@@ -474,10 +474,10 @@ defineExpose({ open })
               @change="handleDetailQuantityChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="单价(元)" prop="price" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="单价(元)" prop="price" width="160">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.price"
               :controls="false"
               :min="0"
@@ -487,10 +487,10 @@ defineExpose({ open })
               @change="handleDetailPriceChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="金额(元)" prop="totalPrice" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="金额(元)" prop="totalPrice" width="160">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.totalPrice"
               :controls="false"
               :min="0"
@@ -500,23 +500,23 @@ defineExpose({ open })
               @change="handleDetailTotalPriceChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="操作" width="80">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="操作" width="80">
           <template #default="{ $index }">
-            <el-button link type="danger" @click="handleRemoveDetail($index)">删除</el-button>
+            <ElButton link type="danger" @click="handleRemoveDetail($index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <InventorySelect
         ref="inventorySelectRef"
         :warehouse-id="formData.sourceWarehouseId"
         @change="handleSelectInventory"
       />
-    </el-form>
+    </ElForm>
     <template #footer>
       <div class="flex items-center justify-between">
         <div>
-          <el-button
+          <ElButton
             v-if="isSavedPrepareOrder"
             v-hasPermi="['wms:movement-order:complete']"
             :disabled="formLoading"
@@ -524,8 +524,8 @@ defineExpose({ open })
             @click="handleComplete"
           >
             完成移库
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="isSavedPrepareOrder"
             v-hasPermi="['wms:movement-order:cancel']"
             :disabled="formLoading"
@@ -533,18 +533,18 @@ defineExpose({ open })
             @click="handleCancel"
           >
             作废
-          </el-button>
+          </ElButton>
         </div>
         <div>
-          <el-button
+          <ElButton
             v-if="isPrepareOrder"
             :disabled="formLoading"
             type="primary"
             @click="submitForm"
           >
             保存
-          </el-button>
-          <el-button @click="dialogVisible = false">取 消</el-button>
+          </ElButton>
+          <ElButton @click="dialogVisible = false">取 消</ElButton>
         </div>
       </div>
     </template>

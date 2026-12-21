@@ -13,7 +13,7 @@ function getEnable() {
 </script>
 
 <template>
-  <el-alert v-if="getEnable()" type="success" show-icon>
+  <ElAlert v-if="getEnable()" type="success" show-icon>
     <template #title>
       <!-- 原生链接：可键盘聚焦、Enter 打开，新窗口不持有 window.opener -->
       <a
@@ -25,7 +25,7 @@ function getEnable() {
         {{ '【' + title + '】文档地址：' + url }}
       </a>
     </template>
-  </el-alert>
+  </ElAlert>
 </template>
 
 <style scoped>

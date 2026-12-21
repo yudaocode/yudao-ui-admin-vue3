@@ -77,40 +77,40 @@ watch(
 <template>
   <div class="overflow-hidden">
     <!-- 操作按钮 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['mes:qc-iqc:create']">
+    <ElRow :gutter="10" class="mb8">
+      <ElCol :span="1.5">
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['mes:qc-iqc:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-col>
-    </el-row>
+        </ElButton>
+      </ElCol>
+    </ElRow>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="样品编号" align="center" prop="code" width="200" />
-      <el-table-column label="物资SN" align="center" prop="sn" min-width="200" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="200" />
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="样品编号" align="center" prop="code" width="200" />
+      <ElTableColumn label="物资SN" align="center" prop="sn" min-width="200" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="200" />
+      <ElTableColumn label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:qc-iqc:update']"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:qc-iqc:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

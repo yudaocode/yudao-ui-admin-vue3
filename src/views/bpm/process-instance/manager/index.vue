@@ -111,73 +111,73 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="发起人" prop="startUserId">
-        <el-select v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px">
-          <el-option
+      <ElFormItem label="发起人" prop="startUserId">
+        <ElSelect v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px">
+          <ElOption
             v-for="user in userList"
             :key="user.id"
             :label="user.nickname"
             :value="user.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="流程名称" prop="name">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="流程名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入流程名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="所属流程" prop="processDefinitionKey">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="所属流程" prop="processDefinitionKey">
+        <ElInput
           v-model="queryParams.processDefinitionKey"
           placeholder="请输入流程定义的标识"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="流程分类" prop="category">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="流程分类" prop="category">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择流程分类"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="category in categoryList"
             :key="category.code"
             :label="category.name"
             :value="category.code"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="流程状态" prop="status">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="流程状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择流程状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发起时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="发起时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -186,72 +186,72 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="流程名称" align="center" prop="name" min-width="200px" fixed="left" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="流程名称" align="center" prop="name" min-width="200px" fixed="left" />
+      <ElTableColumn
         label="流程分类"
         align="center"
         prop="categoryName"
         min-width="100"
         fixed="left"
       />
-      <el-table-column label="流程发起人" align="center" prop="startUser.nickname" width="120" />
-      <el-table-column label="发起部门" align="center" prop="startUser.deptName" width="120" />
-      <el-table-column label="流程状态" prop="status" width="120">
+      <ElTableColumn label="流程发起人" align="center" prop="startUser.nickname" width="120" />
+      <ElTableColumn label="发起部门" align="center" prop="startUser.deptName" width="120" />
+      <ElTableColumn label="流程状态" prop="status" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="发起时间"
         align="center"
         prop="startTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束时间"
         align="center"
         prop="endTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="耗时"
         prop="durationInMillis"
         width="169"
         :formatter="durationColumnFormatter"
       />
-      <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="120px">
+      <ElTableColumn label="当前审批任务" align="center" prop="tasks" min-width="120px">
         <template #default="scope">
-          <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>
+          <ElButton type="primary" v-for="task in scope.row.tasks" :key="task.id" link>
             <span>{{ task.name }}</span>
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="流程编号" align="center" prop="id" min-width="320px" />
-      <el-table-column label="操作" align="center" fixed="right" width="180">
+      </ElTableColumn>
+      <ElTableColumn label="流程编号" align="center" prop="id" min-width="320px" />
+      <ElTableColumn label="操作" align="center" fixed="right" width="180">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             v-hasPermi="['bpm:process-instance:query']"
             @click="handleDetail(scope.row)"
           >
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             v-if="scope.row.status === BpmProcessInstanceStatus.RUNNING"
@@ -259,10 +259,10 @@ onMounted(async () => {
             @click="handleCancel(scope.row)"
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

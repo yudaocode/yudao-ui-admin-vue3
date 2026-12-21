@@ -78,13 +78,13 @@ const filteredLayers = computed(() => {
     class="box-border inline-block h-full overflow-x-hidden overflow-y-auto border-0 bg-[#263445]"
     :style="{ width: width + 'px' }"
   >
-    <el-tabs class="layout-left" type="border-card" :stretch="true">
+    <ElTabs class="layout-left" type="border-card" :stretch="true">
       <!-- 左侧组件栏-->
-      <el-tab-pane label="工具栏">
+      <ElTabPane label="工具栏">
         <template #label> <Icon icon="ep:calendar" class="icon" />工具栏 </template>
         <div class="chart-type flex flex-row overflow-hidden">
-          <el-tabs class="type-left" tab-position="left">
-            <el-tab-pane v-for="(item, index) in widgetTools" :key="index" :label="item.name">
+          <ElTabs class="type-left" tab-position="left">
+            <ElTabPane v-for="(item, index) in widgetTools" :key="index" :label="item.name">
               <li
                 v-for="(it, idx) in item.list"
                 :key="idx"
@@ -103,22 +103,22 @@ const filteredLayers = computed(() => {
                   <span class="!text-12px">{{ it.label }}</span>
                 </div>
               </li>
-            </el-tab-pane>
-          </el-tabs>
+            </ElTabPane>
+          </ElTabs>
         </div>
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 左侧图层-->
-      <el-tab-pane label="图层">
+      <ElTabPane label="图层">
         <div class="flex flex-col gap-6px px-6px py-6px">
-          <el-input v-model="layerKeyword" size="small" clearable placeholder="按图层名称筛选" />
-          <el-select v-model="layerType" size="small" clearable placeholder="全部组件类型">
-            <el-option
+          <ElInput v-model="layerKeyword" size="small" clearable placeholder="按图层名称筛选" />
+          <ElSelect v-model="layerType" size="small" clearable placeholder="全部组件类型">
+            <ElOption
               v-for="option in layerTypeOptions"
               :key="option.code"
               :label="option.label"
               :value="option.code"
             />
-          </el-select>
+          </ElSelect>
         </div>
         <!-- 筛选时：只列出匹配的图层，下标仍是在完整列表里的位置，用于点选与高亮 -->
         <template v-if="layerKeyword.trim() || layerType">
@@ -172,7 +172,7 @@ const filteredLayers = computed(() => {
             </span>
           </div>
         </aj-layer-draggable>
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </div>
 </template>

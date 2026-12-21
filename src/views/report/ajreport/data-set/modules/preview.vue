@@ -45,7 +45,7 @@ defineExpose({ open })
       <JsonViewer :value="sampleResult" :expand-depth="3" copyable boxed />
     </div>
     <template #footer>
-      <el-button type="primary" @click="dialogVisible = false">关 闭</el-button>
+      <ElButton type="primary" @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

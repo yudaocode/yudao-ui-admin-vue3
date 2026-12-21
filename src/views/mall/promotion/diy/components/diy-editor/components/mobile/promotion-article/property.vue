@@ -34,9 +34,9 @@ onMounted(queryArticleList)
 
 <template>
   <ComponentContainerProperty v-model="formData.style">
-    <el-form label-width="40px" :model="formData">
-      <el-form-item label="文章" prop="id">
-        <el-select
+    <ElForm label-width="40px" :model="formData">
+      <ElFormItem label="文章" prop="id">
+        <ElSelect
           v-model="formData.id"
           placeholder="请选择文章"
           class="w-full"
@@ -45,14 +45,14 @@ onMounted(queryArticleList)
           :remote-method="queryArticleList"
           :loading="loading"
         >
-          <el-option
+          <ElOption
             v-for="article in articles"
             :key="article.id"
             :label="article.title"
             :value="article.id"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
   </ComponentContainerProperty>
 </template>

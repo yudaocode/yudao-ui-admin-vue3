@@ -69,13 +69,13 @@ function amrStop() {
 
 <template>
   <div class="wx-voice-div" @click="playVoice">
-    <el-icon>
+    <ElIcon>
       <Icon v-if="playing !== true" icon="ep:video-play" :size="32" />
       <Icon v-else icon="ep:video-pause" :size="32" />
       <span class="amr-duration" v-if="duration">{{ duration }} 秒</span>
-    </el-icon>
+    </ElIcon>
     <div v-if="content">
-      <el-tag type="success" size="small">语音识别</el-tag>
+      <ElTag type="success" size="small">语音识别</ElTag>
       {{ content }}
     </div>
   </div>

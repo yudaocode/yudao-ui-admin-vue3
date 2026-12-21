@@ -165,7 +165,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="860px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -173,102 +173,102 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="库区编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入库区编码">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="库区编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入库区编码">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="库区名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入库区名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="所属仓库" prop="warehouseId">
-            <el-select v-model="formData.warehouseId" placeholder="请选择仓库" class="!w-1/1">
-              <el-option
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="库区名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入库区名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="所属仓库" prop="warehouseId">
+            <ElSelect v-model="formData.warehouseId" placeholder="请选择仓库" class="!w-1/1">
+              <ElOption
                 v-for="warehouse in warehouseList"
                 :key="warehouse.id"
                 :label="warehouse.name"
                 :value="warehouse.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="面积" prop="area">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="面积" prop="area">
+            <ElInputNumber
               v-model="formData.area"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="是否冻结" prop="frozen">
-            <el-switch v-model="formData.frozen" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="是否冻结" prop="frozen">
+            <ElSwitch v-model="formData.frozen" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 编辑模式下，显示混放规则批量设置按钮 -->
       <template v-if="formType === 'update'">
-        <el-divider content-position="left">库位混放规则（批量设置）</el-divider>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="产品混放">
-              <el-tooltip content="设置此库区下所有库位允许产品混放" placement="top">
-                <el-button type="primary" plain size="small" @click="setProductMixing(true)">
+        <ElDivider content-position="left">库位混放规则（批量设置）</ElDivider>
+        <ElRow>
+          <ElCol :span="12">
+            <ElFormItem label="产品混放">
+              <ElTooltip content="设置此库区下所有库位允许产品混放" placement="top">
+                <ElButton type="primary" plain size="small" @click="setProductMixing(true)">
                   允许
-                </el-button>
-              </el-tooltip>
-              <el-tooltip content="设置此库区下所有库位不允许产品混放" placement="top">
-                <el-button type="danger" plain size="small" @click="setProductMixing(false)">
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip content="设置此库区下所有库位不允许产品混放" placement="top">
+                <ElButton type="danger" plain size="small" @click="setProductMixing(false)">
                   不允许
-                </el-button>
-              </el-tooltip>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="批次混放">
-              <el-tooltip content="设置此库区下所有库位允许批次混放" placement="top">
-                <el-button type="primary" plain size="small" @click="setBatchMixing(true)">
+                </ElButton>
+              </ElTooltip>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="批次混放">
+              <ElTooltip content="设置此库区下所有库位允许批次混放" placement="top">
+                <ElButton type="primary" plain size="small" @click="setBatchMixing(true)">
                   允许
-                </el-button>
-              </el-tooltip>
-              <el-tooltip content="设置此库区下所有库位不允许批次混放" placement="top">
-                <el-button type="danger" plain size="small" @click="setBatchMixing(false)">
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip content="设置此库区下所有库位不允许批次混放" placement="top">
+                <ElButton type="danger" plain size="small" @click="setBatchMixing(false)">
                   不允许
-                </el-button>
-              </el-tooltip>
-            </el-form-item>
-          </el-col>
-        </el-row>
+                </ElButton>
+              </ElTooltip>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
+      <ElButton v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
         查看条码
-      </el-button>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">{{ isDetail ? '关 闭' : '取 消' }}</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">{{ isDetail ? '关 闭' : '取 消' }}</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

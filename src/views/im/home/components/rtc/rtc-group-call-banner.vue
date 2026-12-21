@@ -177,7 +177,7 @@ async function handleJoin() {
 <template>
   <!-- 仅当该群有活跃通话时显示；点击胶囊条展开 popover 看在通话成员 + 加入 -->
   <div v-if="activeCall" class="flex-shrink-0 px-4 pb-2 bg-[var(--el-fill-color-light)]">
-    <el-popover
+    <ElPopover
       v-model:visible="popoverVisible"
       placement="bottom-start"
       :width="280"
@@ -233,6 +233,6 @@ async function handleJoin() {
           {{ joinLabel }}
         </button>
       </div>
-    </el-popover>
+    </ElPopover>
   </div>
 </template>

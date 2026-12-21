@@ -123,17 +123,17 @@ onMounted(handleRefresh)
   <DocAlert title="【排班】班组设置、节假日设置" url="https://doc.iocoder.cn/mes/cal/team/" />
 
   <ContentWrap>
-    <el-calendar v-model="currentDate">
+    <ElCalendar v-model="currentDate">
       <template #date-cell="{ data }">
         <div class="h-full p-4px" @click.stop="handleForm(data)">
           <div class="flex justify-between items-center">
             <span class="text-16px font-500" :class="{ 'text-#f56c6c': isWeekend(data.day) }">
               {{ data.day.split('-')[2] }}
             </span>
-            <el-tag v-if="holidaySet.has(data.day)" size="small" effect="dark" type="success">
+            <ElTag v-if="holidaySet.has(data.day)" size="small" effect="dark" type="success">
               休
-            </el-tag>
-            <el-tag v-else size="small" effect="dark"> 班 </el-tag>
+            </ElTag>
+            <ElTag v-else size="small" effect="dark"> 班 </ElTag>
           </div>
           <div
             class="text-12px text-#909399 mt-4px"
@@ -143,7 +143,7 @@ onMounted(handleRefresh)
           </div>
         </div>
       </template>
-    </el-calendar>
+    </ElCalendar>
 
     <!-- 表单弹窗 -->
     <HolidayForm ref="formRef" @success="handleRefresh" />

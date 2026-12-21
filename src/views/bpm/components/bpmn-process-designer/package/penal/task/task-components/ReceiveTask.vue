@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div style="margin-top: 16px">
-    <el-form-item label="消息实例">
+    <ElFormItem label="消息实例">
       <div
         style="
           display: flex;
@@ -99,20 +99,20 @@ onBeforeUnmount(() => {
           flex-wrap: nowrap;
         "
       >
-        <el-select v-model="bindMessageId" @change="updateTaskMessage">
-          <el-option
+        <ElSelect v-model="bindMessageId" @change="updateTaskMessage">
+          <ElOption
             v-for="key in Object.keys(messageMap)"
             :value="key"
             :label="messageMap[key]"
             :key="key"
           />
-        </el-select>
-        <el-button type="primary" style="margin-left: 8px" @click="openMessageModel">
+        </ElSelect>
+        <ElButton type="primary" style="margin-left: 8px" @click="openMessageModel">
           <Icon icon="ep:plus" class="mr-1px" />
-        </el-button>
+        </ElButton>
       </div>
-    </el-form-item>
-    <el-dialog
+    </ElFormItem>
+    <ElDialog
       v-model="messageModelVisible"
       :close-on-click-modal="false"
       title="创建新消息"
@@ -120,17 +120,17 @@ onBeforeUnmount(() => {
       append-to-body
       destroy-on-close
     >
-      <el-form :model="newMessageForm" size="small" label-width="90px">
-        <el-form-item label="消息ID">
-          <el-input v-model="newMessageForm.id" clearable />
-        </el-form-item>
-        <el-form-item label="消息名称">
-          <el-input v-model="newMessageForm.name" clearable />
-        </el-form-item>
-      </el-form>
+      <ElForm :model="newMessageForm" size="small" label-width="90px">
+        <ElFormItem label="消息ID">
+          <ElInput v-model="newMessageForm.id" clearable />
+        </ElFormItem>
+        <ElFormItem label="消息名称">
+          <ElInput v-model="newMessageForm.name" clearable />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button size="small" type="primary" @click="createNewMessage">确 认</el-button>
+        <ElButton size="small" type="primary" @click="createNewMessage">确 认</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

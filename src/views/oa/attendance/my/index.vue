@@ -109,53 +109,53 @@ onMounted(() => {
           <span>下班：{{ getClockText(OA_ATTENDANCE_TYPE.CLOCK_OUT) }}</span>
         </div>
       </div>
-      <el-button type="primary" :loading="clockLoading" @click="handleClock">
+      <ElButton type="primary" :loading="clockLoading" @click="handleClock">
         {{ clockButtonText }}
-      </el-button>
+      </ElButton>
     </div>
   </ContentWrap>
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="考勤类型" prop="type">
-        <el-select
+      <ElFormItem label="考勤类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择考勤类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="考勤状态" prop="status">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="考勤状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择考勤状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="考勤时间" prop="attendanceTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="考勤时间" prop="attendanceTime">
+        <ElDatePicker
           v-model="queryParams.attendanceTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="datetimerange"
@@ -163,43 +163,43 @@ onMounted(() => {
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 我的考勤记录 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="考勤类型" align="center" width="110">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="考勤类型" align="center" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="考勤状态" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="考勤状态" align="center" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="考勤时间"
         prop="attendanceTime"
         :formatter="dateTimeColumnFormatter"
         align="center"
         width="180"
       />
-      <el-table-column label="考勤 IP" prop="attendanceIp" align="center" min-width="130" />
-      <el-table-column
+      <ElTableColumn label="考勤 IP" prop="attendanceIp" align="center" min-width="130" />
+      <ElTableColumn
         label="备注"
         prop="remark"
         align="center"
         min-width="180"
         show-overflow-tooltip
       />
-    </el-table>
+    </ElTable>
     <Pagination
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"

@@ -54,29 +54,29 @@ watch(
 <template>
   <div class="overflow-hidden">
     <!-- 客户详情-销售记录 tab（复用 getProductSalesPage 分页接口） -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="出库单编号" align="center" prop="code" min-width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="出库单编号" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row.id)">
+          <ElButton link type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="出库单名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="出库单名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="销售订单编号" align="center" prop="salesOrderCode" min-width="120" />
+      <ElTableColumn
         label="出库日期"
         align="center"
         prop="salesDate"
         :formatter="dateColumnFormatter"
         width="180px"
       />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="100">
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

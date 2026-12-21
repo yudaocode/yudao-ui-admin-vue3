@@ -107,149 +107,149 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1050px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="130px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="会议室名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入名称" maxlength="100" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="会议室类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择类型" class="!w-full">
-              <el-option
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="会议室名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入名称" maxlength="100" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="会议室类型" prop="type">
+            <ElSelect v-model="formData.type" placeholder="请选择类型" class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="会议室位置" prop="location">
-            <el-input v-model="formData.location" placeholder="请输入位置" maxlength="255" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="managerUserId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="会议室位置" prop="location">
+            <ElInput v-model="formData.location" placeholder="请输入位置" maxlength="255" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="负责人" prop="managerUserId">
             <UserSelectV2 v-model="formData.managerUserId" @change="handleManagerChange" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人联系方式">
-            <el-input v-model="formData.managerPhone" placeholder="选择负责人后显示" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="可用状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="负责人联系方式">
+            <ElInput v-model="formData.managerPhone" placeholder="选择负责人后显示" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="可用状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="会议室图片" prop="picUrl">
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="会议室图片" prop="picUrl">
             <ImageUpload v-model="formData.picUrl" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="坐席数" prop="seatCount">
-            <el-input-number v-model="formData.seatCount" :min="1" :precision="0" class="!w-full" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="会议室设备" prop="equipments">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="坐席数" prop="seatCount">
+            <ElInputNumber v-model="formData.seatCount" :min="1" :precision="0" class="!w-full" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="会议室设备" prop="equipments">
+            <ElSelect
               v-model="formData.equipments"
               placeholder="请选择设备"
               multiple
               class="!w-full"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="允许预定" prop="allowBooking">
-            <el-switch v-model="formData.allowBooking" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="预定需审批" prop="needApproval">
-            <el-switch v-model="formData.needApproval" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="可用范围" prop="bookingScope">
-            <el-radio-group v-model="formData.bookingScope">
-              <el-radio
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="允许预定" prop="allowBooking">
+            <ElSwitch v-model="formData.allowBooking" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="预定需审批" prop="needApproval">
+            <ElSwitch v-model="formData.needApproval" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="可用范围" prop="bookingScope">
+            <ElRadioGroup v-model="formData.bookingScope">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_BOOKING_SCOPE)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="显示顺序" prop="sort">
-            <el-input-number v-model="formData.sort" :min="0" :precision="0" class="!w-full" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="显示顺序" prop="sort">
+            <ElInputNumber v-model="formData.sort" :min="0" :precision="0" class="!w-full" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem
             v-if="formData.bookingScope === OaMeetingRoomBookingScope.SPECIFIED"
             label="指定成员"
             prop="bookingUserIds"
           >
             <UserSelectV2 v-model="formData.bookingUserIds" :multiple="true" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="附件" prop="fileUrls">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="附件" prop="fileUrls">
             <FileUpload v-model="formData.fileUrls" :max-number="10" :max-size="10" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               :rows="2"
@@ -257,13 +257,13 @@ defineExpose({ open })
               maxlength="200"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -147,59 +147,59 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="月份">
-        <el-date-picker
+      <ElFormItem label="月份">
+        <ElDatePicker
           v-model="month"
           type="month"
           value-format="YYYY-MM"
           :clearable="false"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="search">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="员工" prop="search">
+        <ElInput
           v-model="queryParams.search"
           placeholder="请输入员工姓名或工号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="部门" prop="deptIds">
+      </ElFormItem>
+      <ElFormItem label="部门" prop="deptIds">
         <DeptSelect v-model="queryParams.deptIds" multiple class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="打卡类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="打卡类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择打卡类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="打卡地点" prop="address">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="打卡地点" prop="address">
+        <ElInput
           v-model="queryParams.address"
           placeholder="请输入打卡地点"
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="打卡来源" prop="sourceTypes">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="打卡来源" prop="sourceTypes">
+        <ElSelect
           v-model="queryParams.sourceTypes"
           placeholder="请选择打卡来源"
           clearable
@@ -207,26 +207,26 @@ onMounted(handleRefresh)
           collapse-tags
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['hrm:attendance:clock:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -235,59 +235,59 @@ onMounted(handleRefresh)
           v-hasPermi="['hrm:attendance:clock:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           plain
           :loading="exportLoading"
           @click="handleExport"
           v-hasPermi="['hrm:attendance:clock:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="48" :selectable="isManualClock" />
-      <el-table-column label="员工" prop="employeeName" width="100" show-overflow-tooltip />
-      <el-table-column label="工号" prop="jobNumber" width="100" show-overflow-tooltip />
-      <el-table-column label="部门" prop="deptName" width="120" show-overflow-tooltip />
-      <el-table-column label="岗位" prop="postName" width="120" show-overflow-tooltip />
-      <el-table-column label="打卡类型" prop="type" width="100">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleSelectionChange">
+      <ElTableColumn type="selection" width="48" :selectable="isManualClock" />
+      <ElTableColumn label="员工" prop="employeeName" width="100" show-overflow-tooltip />
+      <ElTableColumn label="工号" prop="jobNumber" width="100" show-overflow-tooltip />
+      <ElTableColumn label="部门" prop="deptName" width="120" show-overflow-tooltip />
+      <ElTableColumn label="岗位" prop="postName" width="120" show-overflow-tooltip />
+      <ElTableColumn label="打卡类型" prop="type" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="应打卡时间"
         prop="attendanceTime"
         width="170"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="打卡时间"
         prop="clockTime"
         width="170"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="状态" prop="status" width="90">
+      <ElTableColumn label="状态" prop="status" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="打卡来源" prop="sourceType" width="105">
+      </ElTableColumn>
+      <ElTableColumn label="打卡来源" prop="sourceType" width="105">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE" :value="scope.row.sourceType" />
         </template>
-      </el-table-column>
-      <el-table-column label="打卡地点" prop="address" width="130" show-overflow-tooltip />
-      <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip />
-      <el-table-column label="操作" width="120" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="打卡地点" prop="address" width="130" show-overflow-tooltip />
+      <ElTableColumn label="备注" prop="remark" min-width="140" show-overflow-tooltip />
+      <ElTableColumn label="操作" width="120" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             :disabled="!isManualClock(scope.row)"
@@ -295,8 +295,8 @@ onMounted(handleRefresh)
             v-hasPermi="['hrm:attendance:clock:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             :disabled="!isManualClock(scope.row)"
@@ -304,10 +304,10 @@ onMounted(handleRefresh)
             v-hasPermi="['hrm:attendance:clock:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

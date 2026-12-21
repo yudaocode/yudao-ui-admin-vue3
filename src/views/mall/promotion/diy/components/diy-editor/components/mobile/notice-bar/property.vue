@@ -17,30 +17,30 @@ const formData = useVModel(props, 'modelValue', emit)
 
 <template>
   <ComponentContainerProperty v-model="formData.style">
-    <el-form label-width="80px" :model="formData">
-      <el-form-item label="公告图标" prop="iconUrl">
+    <ElForm label-width="80px" :model="formData">
+      <ElFormItem label="公告图标" prop="iconUrl">
         <ImageUpload v-model="formData.iconUrl" height="48px">
           <template #tip>建议尺寸：24 * 24</template>
         </ImageUpload>
-      </el-form-item>
-      <el-form-item label="背景颜色" prop="backgroundColor">
+      </ElFormItem>
+      <ElFormItem label="背景颜色" prop="backgroundColor">
         <ColorInput v-model="formData.backgroundColor" />
-      </el-form-item>
-      <el-form-item label="文字颜色" prop="textColor">
+      </ElFormItem>
+      <ElFormItem label="文字颜色" prop="textColor">
         <ColorInput v-model="formData.textColor" />
-      </el-form-item>
-      <el-card header="公告内容" class="property-group" shadow="never">
+      </ElFormItem>
+      <ElCard header="公告内容" class="property-group" shadow="never">
         <Draggable v-model="formData.contents">
           <template #default="{ element }">
-            <el-form-item label="公告" prop="text" label-width="40px">
-              <el-input v-model="element.text" placeholder="请输入公告" />
-            </el-form-item>
-            <el-form-item label="链接" prop="url" label-width="40px">
+            <ElFormItem label="公告" prop="text" label-width="40px">
+              <ElInput v-model="element.text" placeholder="请输入公告" />
+            </ElFormItem>
+            <ElFormItem label="链接" prop="url" label-width="40px">
               <AppLinkInput v-model="element.url" />
-            </el-form-item>
+            </ElFormItem>
           </template>
         </Draggable>
-      </el-card>
-    </el-form>
+      </ElCard>
+    </ElForm>
   </ComponentContainerProperty>
 </template>

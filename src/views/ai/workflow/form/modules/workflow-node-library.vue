@@ -56,19 +56,19 @@ function handleDragStart(event: DragEvent, type: string) {
         <span class="text-14px font-600">{{ title || '节点库' }}</span>
         <span class="flex items-center gap-8px text-12px text-[var(--el-text-color-secondary)]">
           {{ WORKFLOW_ADDABLE_NODE_TYPES.length }} 个节点
-          <el-button link aria-label="关闭节点库" @click="emit('close')">
+          <ElButton link aria-label="关闭节点库" @click="emit('close')">
             <Icon icon="ep:close" />
-          </el-button>
+          </ElButton>
         </span>
       </div>
-      <el-input
+      <ElInput
         v-model="keyword"
         placeholder="搜索节点"
         clearable
         data-testid="workflow-node-palette-search"
       >
         <template #prefix><Icon icon="ep:search" /></template>
-      </el-input>
+      </ElInput>
       <div
         v-if="loopId"
         class="mt-8px text-12px leading-18px text-[var(--el-color-primary)]"
@@ -78,7 +78,7 @@ function handleDragStart(event: DragEvent, type: string) {
       </div>
     </div>
 
-    <el-scrollbar max-height="420px" class="mt-8px">
+    <ElScrollbar max-height="420px" class="mt-8px">
       <div class="px-12px pb-4px">
         <div v-for="group in visibleGroups" :key="group.key" class="mb-10px">
           <div
@@ -92,7 +92,7 @@ function handleDragStart(event: DragEvent, type: string) {
           </div>
           <div class="grid grid-cols-2 gap-6px">
             <!-- 原生按钮：支持 Tab 聚焦，Enter、Space 添加 -->
-            <el-tooltip
+            <ElTooltip
               v-for="type in group.types"
               :key="type"
               :content="getWorkflowNodeMeta(type).description"
@@ -117,7 +117,7 @@ function handleDragStart(event: DragEvent, type: string) {
                 </span>
                 <span class="truncate">{{ AiWorkflowNodeTypeLabels[type] }}</span>
               </button>
-            </el-tooltip>
+            </ElTooltip>
           </div>
         </div>
         <div
@@ -127,7 +127,7 @@ function handleDragStart(event: DragEvent, type: string) {
           没有匹配的节点
         </div>
       </div>
-    </el-scrollbar>
+    </ElScrollbar>
 
     <div
       class="border-t border-t-solid border-[var(--el-border-color-lighter)] px-12px py-8px text-12px text-[var(--el-text-color-secondary)]"

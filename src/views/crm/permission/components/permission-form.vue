@@ -101,49 +101,49 @@ defineExpose({ open, openUpdateLevel })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="30%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item v-if="formType === 'create'" label="选择人员" prop="userId">
-        <el-select v-model="formData.userId">
-          <el-option
+      <ElFormItem v-if="formType === 'create'" label="选择人员" prop="userId">
+        <ElSelect v-model="formData.userId">
+          <ElOption
             v-for="item in userOptions"
             :key="item.id"
             :label="item.nickname"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="权限级别" prop="level">
-        <el-radio-group v-model="formData.level">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="权限级别" prop="level">
+        <ElRadioGroup v-model="formData.level">
           <template
             v-for="dict in getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL)"
             :key="dict.value"
           >
-            <el-radio v-if="dict.value != PermissionLevelEnum.OWNER" :value="dict.value">
+            <ElRadio v-if="dict.value != PermissionLevelEnum.OWNER" :value="dict.value">
               {{ dict.label }}
-            </el-radio>
+            </ElRadio>
           </template>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formType === 'create' && formData.bizType === BizTypeEnum.CRM_CUSTOMER"
         label="同时添加至"
       >
-        <el-checkbox-group v-model="formData.toBizTypes">
-          <el-checkbox :value="BizTypeEnum.CRM_CONTACT">联系人</el-checkbox>
-          <el-checkbox :value="BizTypeEnum.CRM_BUSINESS">商机</el-checkbox>
-          <el-checkbox :value="BizTypeEnum.CRM_CONTRACT">合同</el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-    </el-form>
+        <ElCheckboxGroup v-model="formData.toBizTypes">
+          <ElCheckbox :value="BizTypeEnum.CRM_CONTACT">联系人</ElCheckbox>
+          <ElCheckbox :value="BizTypeEnum.CRM_BUSINESS">商机</ElCheckbox>
+          <ElCheckbox :value="BizTypeEnum.CRM_CONTRACT">合同</ElCheckbox>
+        </ElCheckboxGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

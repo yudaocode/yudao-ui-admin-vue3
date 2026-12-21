@@ -134,7 +134,7 @@ function handleSelected(row: MesMdProductBomRespVO) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-tooltip :disabled="!selectedBom" placement="top" :show-after="500">
+    <ElTooltip :disabled="!selectedBom" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedBom" class="leading-6">
           <div>编码：{{ selectedBom.bomItemCode }}</div>
@@ -144,7 +144,7 @@ function handleSelected(row: MesMdProductBomRespVO) {
           <div>用量比例：{{ selectedBom.quantity }}</div>
         </div>
       </template>
-      <el-input
+      <ElInput
         :model-value="displayLabel"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -152,7 +152,7 @@ function handleSelected(row: MesMdProductBomRespVO) {
         :suffix-icon="suffixIcon"
         :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
       />
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 弹窗必须放在 div 外部，否则弹窗内的点击事件会冒泡到 div 触发 handleClick -->
   <MdProductBomSelectDialog ref="dialogRef" @selected="handleSelected" />

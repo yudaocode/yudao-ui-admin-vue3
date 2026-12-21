@@ -76,15 +76,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="整理凭证" width="500px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="88px"
     >
-      <el-form-item label="整理范围" prop="month">
-        <el-date-picker
+      <ElFormItem label="整理范围" prop="month">
+        <ElDatePicker
           v-model="formData.month"
           :clearable="false"
           class="!w-1/1"
@@ -92,29 +92,27 @@ defineExpose({ open })
           type="month"
           value-format="YYYY-MM"
         />
-      </el-form-item>
-      <el-form-item label="凭证字" prop="voucherWordId">
+      </ElFormItem>
+      <ElFormItem label="凭证字" prop="voucherWordId">
         <FmsVoucherWordSelect
           v-model="formData.voucherWordId"
           :options="voucherWords"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="起始编号" prop="startNumber">
-        <el-input-number v-model="formData.startNumber" :controls="false" :min="1" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item label-width="20px" prop="type">
-        <el-radio-group v-model="formData.type" class="flex flex-col items-start">
-          <el-radio :value="FMS_VOUCHER_TIDY_TYPE.FILL_GAPS"> 按凭证号顺次前移补齐断号 </el-radio>
-          <el-radio :value="FMS_VOUCHER_TIDY_TYPE.REORDER_BY_TIME">
-            按凭证日期重新顺次编号
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="起始编号" prop="startNumber">
+        <ElInputNumber v-model="formData.startNumber" :controls="false" :min="1" class="!w-1/1" />
+      </ElFormItem>
+      <ElFormItem label-width="20px" prop="type">
+        <ElRadioGroup v-model="formData.type" class="flex flex-col items-start">
+          <ElRadio :value="FMS_VOUCHER_TIDY_TYPE.FILL_GAPS"> 按凭证号顺次前移补齐断号 </ElRadio>
+          <ElRadio :value="FMS_VOUCHER_TIDY_TYPE.REORDER_BY_TIME"> 按凭证日期重新顺次编号 </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

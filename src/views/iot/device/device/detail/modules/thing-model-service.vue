@@ -110,7 +110,7 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
@@ -118,23 +118,23 @@ onMounted(handleRefresh)
       label-width="80px"
       @submit.prevent
     >
-      <el-form-item label="标识符" prop="identifier">
-        <el-select
+      <ElFormItem label="标识符" prop="identifier">
+        <ElSelect
           v-model="queryParams.identifier"
           placeholder="请选择服务标识符"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="service in serviceThingModels"
             :key="service.identifier"
             :label="`${service.name}(${service.identifier})`"
             :value="service.identifier!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="时间范围" prop="times">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="时间范围" prop="times">
+        <ElDatePicker
           v-model="queryParams.times"
           type="datetimerange"
           range-separator="至"
@@ -145,54 +145,54 @@ onMounted(handleRefresh)
           class="!w-360px"
           :shortcuts="defaultShortcuts"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
     <!-- 服务调用列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="调用时间" align="center" prop="requestTime" width="180px">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="调用时间" align="center" prop="requestTime" width="180px">
         <template #default="scope">
           {{ formatDateTime(scope.row.request?.reportTime) }}
         </template>
-      </el-table-column>
-      <el-table-column label="响应时间" align="center" prop="responseTime" width="180px">
+      </ElTableColumn>
+      <ElTableColumn label="响应时间" align="center" prop="responseTime" width="180px">
         <template #default="scope">
           {{ formatDateTime(scope.row.reply?.reportTime) }}
         </template>
-      </el-table-column>
-      <el-table-column label="标识符" align="center" prop="identifier" width="160px">
+      </ElTableColumn>
+      <ElTableColumn label="标识符" align="center" prop="identifier" width="160px">
         <template #default="scope">
-          <el-tag type="primary" size="small">
+          <ElTag type="primary" size="small">
             {{ scope.row.request?.identifier }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="服务名称" align="center" prop="serviceName" width="160px">
+      </ElTableColumn>
+      <ElTableColumn label="服务名称" align="center" prop="serviceName" width="160px">
         <template #default="scope">
           {{ getServiceName(scope.row.request?.identifier) }}
         </template>
-      </el-table-column>
-      <el-table-column label="调用方式" align="center" prop="callType" width="100px">
+      </ElTableColumn>
+      <ElTableColumn label="调用方式" align="center" prop="callType" width="100px">
         <template #default="scope">
           {{ getCallType(scope.row.request?.identifier) }}
         </template>
-      </el-table-column>
-      <el-table-column label="输入参数" align="center" prop="inputParams">
+      </ElTableColumn>
+      <ElTableColumn label="输入参数" align="center" prop="inputParams">
         <template #default="scope"> {{ parseParams(scope.row.request?.params) }} </template>
-      </el-table-column>
-      <el-table-column label="输出参数" align="center" prop="outputParams">
+      </ElTableColumn>
+      <ElTableColumn label="输出参数" align="center" prop="outputParams">
         <template #default="scope">
           <span v-if="scope.row.reply">
             {{
@@ -200,8 +200,8 @@ onMounted(handleRefresh)
             }}
           </span>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 分页 -->
     <Pagination

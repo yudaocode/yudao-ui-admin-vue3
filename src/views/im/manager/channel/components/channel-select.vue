@@ -27,7 +27,7 @@ onMounted(getList)
 </script>
 
 <template>
-  <el-select v-model="channelId" class="!w-full">
-    <el-option v-for="c in channelList" :key="c.id" :label="c.name" :value="c.id" />
-  </el-select>
+  <ElSelect v-model="channelId" class="!w-full">
+    <ElOption v-for="c in channelList" :key="c.id" :label="c.name" :value="c.id" />
+  </ElSelect>
 </template>

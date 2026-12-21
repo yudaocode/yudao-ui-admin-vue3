@@ -30,7 +30,7 @@ watch(
 </script>
 
 <template>
-  <el-select v-model="materialId" :disabled="!channelId" class="!w-full">
-    <el-option v-for="m in materialList" :key="m.id" :label="m.title" :value="m.id" />
-  </el-select>
+  <ElSelect v-model="materialId" :disabled="!channelId" class="!w-full">
+    <ElOption v-for="m in materialList" :key="m.id" :label="m.title" :value="m.id" />
+  </ElSelect>
 </template>

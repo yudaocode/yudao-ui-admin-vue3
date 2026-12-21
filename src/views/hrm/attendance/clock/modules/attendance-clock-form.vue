@@ -217,86 +217,86 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="680">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="员工" prop="employeeId">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="员工" prop="employeeId">
             <HrmEmployeeSelect
               v-model="formData.employeeId"
               :disabled="!!formData.id"
               @update:model-value="handleShiftConditionChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="打卡类型" prop="type">
-            <el-select v-model="formData.type" class="!w-1/1" @change="applyShiftDefaultTime">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="打卡类型" prop="type">
+            <ElSelect v-model="formData.type" class="!w-1/1" @change="applyShiftDefaultTime">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="打卡日期" prop="attendanceTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="打卡日期" prop="attendanceTime">
+            <ElDatePicker
               v-model="formData.attendanceTime"
               type="date"
               placeholder="请选择打卡日期"
               class="!w-1/1"
               @change="handleShiftConditionChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="打卡时间" prop="clockTime">
-            <el-time-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="打卡时间" prop="clockTime">
+            <ElTimePicker
               v-model="formData.clockTime"
               format="HH:mm:ss"
               placeholder="请选择打卡时间"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-alert
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElAlert
         v-if="shiftInfo"
         :title="shiftTimeTip"
         type="info"
         :closable="false"
         class="mb-18px"
       />
-      <el-alert
+      <ElAlert
         v-else-if="formData.employeeId && formData.attendanceTime && !shiftLoading"
         title="该员工当天未配置有效班次，不能补录打卡"
         type="warning"
         :closable="false"
         class="mb-18px"
       />
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           :rows="3"
           maxlength="255"
           placeholder="请输入备注"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

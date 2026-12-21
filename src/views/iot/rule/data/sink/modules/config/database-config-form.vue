@@ -66,35 +66,35 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-form-item label="JDBC 地址" prop="config.jdbcUrl">
-    <el-input
+  <ElFormItem label="JDBC 地址" prop="config.jdbcUrl">
+    <ElInput
       v-model="config.jdbcUrl"
       placeholder="请输入JDBC连接地址，如：jdbc:mysql://localhost:3306/iot_data"
     />
-  </el-form-item>
-  <el-form-item label="用户名" prop="config.username">
-    <el-input v-model="config.username" placeholder="请输入数据库用户名" />
-  </el-form-item>
-  <el-form-item label="密码" prop="config.password">
-    <el-input
+  </ElFormItem>
+  <ElFormItem label="用户名" prop="config.username">
+    <ElInput v-model="config.username" placeholder="请输入数据库用户名" />
+  </ElFormItem>
+  <ElFormItem label="密码" prop="config.password">
+    <ElInput
       v-model="config.password"
       placeholder="请输入数据库密码"
       show-password
       type="password"
     />
-  </el-form-item>
-  <el-form-item label="目标表名" prop="config.tableName">
+  </ElFormItem>
+  <ElFormItem label="目标表名" prop="config.tableName">
     <div style="display: flex; align-items: center; gap: 12px; width: 100%">
-      <el-input v-model="config.tableName" placeholder="目标表名" style="width: 240px" />
-      <el-button type="primary" link @click="toggleSqlTip">
-        <el-icon class="mr-1"><component :is="showSqlTip ? 'ArrowUp' : 'Document'" /></el-icon>
+      <ElInput v-model="config.tableName" placeholder="目标表名" style="width: 240px" />
+      <ElButton type="primary" link @click="toggleSqlTip">
+        <ElIcon class="mr-1"><component :is="showSqlTip ? 'ArrowUp' : 'Document'" /></ElIcon>
         {{ showSqlTip ? '收起表结构提示' : '查看表结构提示' }}
-      </el-button>
+      </ElButton>
     </div>
-  </el-form-item>
+  </ElFormItem>
 
   <!-- 建表 SQL 提示 -->
-  <el-collapse-transition>
+  <ElCollapseTransition>
     <div v-show="showSqlTip" class="terminal-card">
       <div class="terminal-header">
         <div class="terminal-dots">
@@ -104,7 +104,7 @@ onMounted(() => {
         </div>
         <div class="terminal-title">Initialization Required</div>
         <button class="terminal-copy-btn" type="button" @click="handleCopySQL">
-          <el-icon class="copy-icon"><Check v-if="isCopied" /><DocumentCopy v-else /></el-icon>
+          <ElIcon class="copy-icon"><Check v-if="isCopied" /><DocumentCopy v-else /></ElIcon>
           {{ isCopied ? '已复制' : 'Copy SQL' }}
         </button>
       </div>
@@ -129,7 +129,7 @@ onMounted(() => {
         </div>
       </div>
     </div>
-  </el-collapse-transition>
+  </ElCollapseTransition>
 </template>
 
 <style scoped>

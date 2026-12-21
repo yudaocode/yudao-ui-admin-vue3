@@ -70,41 +70,41 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="'发放 - ' + (item.itemName || '')" width="550px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="物品名称">
-        <el-input :model-value="item.itemName" disabled />
-      </el-form-item>
-      <el-form-item label="申请数量">
-        <el-input-number :model-value="item.applyQuantity" disabled class="!w-full" />
-      </el-form-item>
-      <el-form-item label="实发数量" prop="issuedQuantity">
-        <el-input-number
+      <ElFormItem label="物品名称">
+        <ElInput :model-value="item.itemName" disabled />
+      </ElFormItem>
+      <ElFormItem label="申请数量">
+        <ElInputNumber :model-value="item.applyQuantity" disabled class="!w-full" />
+      </ElFormItem>
+      <ElFormItem label="实发数量" prop="issuedQuantity">
+        <ElInputNumber
           v-model="formData.issuedQuantity"
           placeholder="请输入实发数量"
           :min="1"
           :precision="0"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="发放备注" prop="issueRemark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="发放备注" prop="issueRemark">
+        <ElInput
           v-model="formData.issueRemark"
           placeholder="请输入发放备注"
           type="textarea"
           :rows="3"
           maxlength="500"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

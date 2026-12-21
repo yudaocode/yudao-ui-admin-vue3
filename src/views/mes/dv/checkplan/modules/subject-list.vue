@@ -120,7 +120,7 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-button
+    <ElButton
       v-if="isUpdate"
       type="primary"
       plain
@@ -129,44 +129,44 @@ watch(
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加项目
-    </el-button>
+    </ElButton>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="项目编码" align="center" prop="subjectCode" min-width="120" />
-      <el-table-column label="项目名称" align="center" prop="subjectName" min-width="150" />
-      <el-table-column label="项目类型" align="center" prop="subjectType" min-width="100">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="项目编码" align="center" prop="subjectCode" min-width="120" />
+      <ElTableColumn label="项目名称" align="center" prop="subjectName" min-width="150" />
+      <ElTableColumn label="项目类型" align="center" prop="subjectType" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="scope.row.subjectType" />
         </template>
-      </el-table-column>
-      <el-table-column label="项目内容" align="center" prop="subjectContent" min-width="150" />
-      <el-table-column label="标准" align="center" prop="subjectStandard" min-width="120" />
-      <el-table-column v-if="isUpdate" label="操作" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="项目内容" align="center" prop="subjectContent" min-width="150" />
+      <ElTableColumn label="标准" align="center" prop="subjectStandard" min-width="120" />
+      <ElTableColumn v-if="isUpdate" label="操作" align="center" width="80">
         <template #default="scope">
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="80px"
         v-loading="formLoading"
       >
-        <el-form-item label="项目" prop="subjectId">
+        <ElFormItem label="项目" prop="subjectId">
           <DvSubjectSelect v-model="formData.subjectId" :subject-type="planType" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

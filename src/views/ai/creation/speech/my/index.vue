@@ -170,9 +170,9 @@ onDeactivated(stopPolling)
             <span v-if="hasRunning" class="text-12px text-[var(--el-text-color-secondary)]">
               自动刷新中
             </span>
-            <el-button link type="primary" :loading="loading" @click="handleRefresh()">
+            <ElButton link type="primary" :loading="loading" @click="handleRefresh()">
               <Icon icon="ep:refresh" class="mr-2px" /> 刷新
-            </el-button>
+            </ElButton>
           </div>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto pr-4px">

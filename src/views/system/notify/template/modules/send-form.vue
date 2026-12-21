@@ -106,60 +106,55 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="测试发送" :max-height="500">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="模板内容" prop="content">
-        <el-input
-          v-model="formData.content"
-          placeholder="请输入模板内容"
-          readonly
-          type="textarea"
-        />
-      </el-form-item>
-      <el-form-item label="用户类型" prop="userType">
-        <el-radio-group v-model="formData.userType">
-          <el-radio
+      <ElFormItem label="模板内容" prop="content">
+        <ElInput v-model="formData.content" placeholder="请输入模板内容" readonly type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="用户类型" prop="userType">
+        <ElRadioGroup v-model="formData.userType">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-show="formData.userType === 1" label="接收人ID" prop="userId">
-        <el-input v-model="formData.userId" style="width: 160px" />
-      </el-form-item>
-      <el-form-item v-show="formData.userType === 2" label="接收人" prop="userId">
-        <el-select v-model="formData.userId" placeholder="请选择接收人">
-          <el-option
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-show="formData.userType === 1" label="接收人ID" prop="userId">
+        <ElInput v-model="formData.userId" style="width: 160px" />
+      </ElFormItem>
+      <ElFormItem v-show="formData.userType === 2" label="接收人" prop="userId">
+        <ElSelect v-model="formData.userId" placeholder="请选择接收人">
+          <ElOption
             v-for="item in userOption"
             :key="item.id"
             :label="item.nickname"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-for="param in formData.params"
         :key="param"
         :label="'参数 {' + param + '}'"
         :prop="'templateParams.' + param"
       >
-        <el-input
+        <ElInput
           v-model="formData.templateParams[param]"
           :placeholder="'请输入 ' + param + ' 参数'"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

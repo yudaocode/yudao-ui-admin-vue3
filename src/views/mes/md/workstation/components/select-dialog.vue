@@ -188,39 +188,39 @@ defineExpose({ open })
   <Dialog title="工作站选择" v-model="dialogVisible" width="80%">
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form :inline="true" :model="queryParams" label-width="85px">
-        <el-form-item label="工作站编码">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="85px">
+        <ElFormItem label="工作站编码">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入工作站编码"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item label="所属工序">
+        </ElFormItem>
+        <ElFormItem label="所属工序">
           <ProProcessSelect
             v-model="queryParams.processId"
             placeholder="请选择工序"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item label="所在车间">
+        </ElFormItem>
+        <ElFormItem label="所在车间">
           <MdWorkshopSelect
             v-model="queryParams.workshopId"
             placeholder="请选择车间"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-          <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+          <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 列表 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -233,7 +233,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -241,23 +241,23 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="工作站编码" align="center" prop="code" width="140" />
-        <el-table-column label="工作站名称" align="center" prop="name" min-width="160" />
-        <el-table-column label="工作站地点" align="center" prop="address" min-width="140" />
-        <el-table-column label="所在车间" align="center" prop="workshopName" width="120" />
-        <el-table-column label="所属工序" align="center" prop="processName" width="120" />
-        <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="工作站编码" align="center" prop="code" width="140" />
+        <ElTableColumn label="工作站名称" align="center" prop="name" min-width="160" />
+        <ElTableColumn label="工作站地点" align="center" prop="address" min-width="140" />
+        <ElTableColumn label="所在车间" align="center" prop="workshopName" width="120" />
+        <ElTableColumn label="所属工序" align="center" prop="processName" width="120" />
+        <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -266,8 +266,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

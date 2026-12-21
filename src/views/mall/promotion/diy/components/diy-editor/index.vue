@@ -286,9 +286,9 @@ onMounted(setDefaultSelectedComponent)
 </script>
 
 <template>
-  <el-container class="editor">
+  <ElContainer class="editor">
     <!-- 顶部：工具栏 -->
-    <el-header class="editor-header">
+    <ElHeader class="editor-header">
       <!-- 左侧操作区 -->
       <slot name="toolBarLeft"></slot>
       <!-- 中心操作区 -->
@@ -296,27 +296,27 @@ onMounted(setDefaultSelectedComponent)
         <span>{{ title }}</span>
       </div>
       <!-- 右侧操作区 -->
-      <el-button-group class="header-right">
-        <el-tooltip content="重置">
-          <el-button @click="handleReset">
+      <ElButtonGroup class="header-right">
+        <ElTooltip content="重置">
+          <ElButton @click="handleReset">
             <Icon :size="24" icon="system-uicons:reset-alt" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip v-if="previewUrl" content="预览">
-          <el-button @click="handlePreview">
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip v-if="previewUrl" content="预览">
+          <ElButton @click="handlePreview">
             <Icon :size="24" icon="ep:view" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="保存">
-          <el-button @click="handleSave">
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip content="保存">
+          <ElButton @click="handleSave">
             <Icon :size="24" icon="ep:check" />
-          </el-button>
-        </el-tooltip>
-      </el-button-group>
-    </el-header>
+          </ElButton>
+        </ElTooltip>
+      </ElButtonGroup>
+    </ElHeader>
 
     <!-- 中心区域 -->
-    <el-container class="editor-container">
+    <ElContainer class="editor-container">
       <!-- 左侧：组件库（ComponentLibrary） -->
       <ComponentLibrary v-if="libs && libs.length > 0" ref="componentLibrary" :list="libs" />
       <!-- 中心：设计区域（ComponentContainer） -->
@@ -348,7 +348,7 @@ onMounted(setDefaultSelectedComponent)
           />
         </div>
         <!-- 手机页面编辑区域 -->
-        <el-scrollbar
+        <ElScrollbar
           :view-style="{
             backgroundColor: pageConfigComponent.property.backgroundColor,
             backgroundImage: `url(${pageConfigComponent.property.backgroundImage})`
@@ -382,7 +382,7 @@ onMounted(setDefaultSelectedComponent)
               />
             </template>
           </draggable>
-        </el-scrollbar>
+        </ElScrollbar>
         <!-- 手机底部导航 -->
         <div v-if="showTabBar" :class="['editor-design-bottom', 'component', 'cursor-pointer!']">
           <ComponentContainer
@@ -394,7 +394,7 @@ onMounted(setDefaultSelectedComponent)
         </div>
         <!-- 固定布局的组件 操作按钮区 -->
         <div class="fixed-component-action-group">
-          <el-tag
+          <ElTag
             v-if="showPageConfig"
             :effect="selectedComponent?.uid === pageConfigComponent.uid ? 'dark' : 'plain'"
             :type="selectedComponent?.uid === pageConfigComponent.uid ? 'primary' : 'info'"
@@ -403,9 +403,9 @@ onMounted(setDefaultSelectedComponent)
           >
             <Icon :icon="pageConfigComponent.icon" :size="12" />
             <span>{{ pageConfigComponent.name }}</span>
-          </el-tag>
+          </ElTag>
           <template v-for="(component, index) in pageComponents" :key="index">
-            <el-tag
+            <ElTag
               v-if="component.position === 'fixed'"
               :effect="selectedComponent?.uid === component.uid ? 'dark' : 'plain'"
               :type="selectedComponent?.uid === component.uid ? 'primary' : 'info'"
@@ -416,13 +416,13 @@ onMounted(setDefaultSelectedComponent)
             >
               <Icon :icon="component.icon" :size="12" />
               <span>{{ component.name }}</span>
-            </el-tag>
+            </ElTag>
           </template>
         </div>
       </div>
       <!-- 右侧：属性面板（ComponentContainerProperty） -->
-      <el-aside v-if="selectedComponent?.property" class="editor-right" width="350px">
-        <el-card
+      <ElAside v-if="selectedComponent?.property" class="editor-right" width="350px">
+        <ElCard
           body-class="h-[calc(100%-var(--el-card-padding)-var(--el-card-padding))]"
           class="h-full"
           shadow="never"
@@ -434,7 +434,7 @@ onMounted(setDefaultSelectedComponent)
               <span>{{ selectedComponent?.name }}</span>
             </div>
           </template>
-          <el-scrollbar
+          <ElScrollbar
             class="m-[calc(0px-var(--el-card-padding))]"
             view-class="p-[var(--el-card-padding)] p-b-[calc(var(--el-card-padding)+var(--el-card-padding))] property"
           >
@@ -443,11 +443,11 @@ onMounted(setDefaultSelectedComponent)
               :key="selectedComponent?.uid || selectedComponent?.id"
               v-model="selectedComponent.property"
             />
-          </el-scrollbar>
-        </el-card>
-      </el-aside>
-    </el-container>
-  </el-container>
+          </ElScrollbar>
+        </ElCard>
+      </ElAside>
+    </ElContainer>
+  </ElContainer>
 
   <!-- 预览弹框 -->
   <Dialog v-model="previewDialogVisible" title="预览" width="700">
@@ -457,7 +457,7 @@ onMounted(setDefaultSelectedComponent)
         class="w-375px border-4px border-rounded-8px border-solid p-2px h-667px!"
       />
       <div class="flex flex-col">
-        <el-text>手机扫码预览</el-text>
+        <ElText>手机扫码预览</ElText>
         <Qrcode :text="previewUrl" logo="/logo.gif" />
       </div>
     </div>

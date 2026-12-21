@@ -97,7 +97,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -105,20 +105,20 @@ defineExpose({ open })
       label-width="96px"
     >
       <!-- 基本信息 -->
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-form-item label="默认模板" prop="defaultStatus">
-        <el-switch v-model="formData.defaultStatus" />
-      </el-form-item>
-      <el-form-item label="调薪项" prop="options">
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
+      </ElFormItem>
+      <ElFormItem label="默认模板" prop="defaultStatus">
+        <ElSwitch v-model="formData.defaultStatus" />
+      </ElFormItem>
+      <ElFormItem label="调薪项" prop="options">
         <SalaryChangeOptionSelect ref="optionSelectRef" v-model="formData.options" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

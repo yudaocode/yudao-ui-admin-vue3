@@ -93,54 +93,54 @@ onMounted(handleRefresh)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="公告标题" prop="title">
-        <el-input
+      <ElFormItem label="公告标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           clearable
           class="!w-240px"
           placeholder="请输入公告标题"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="公告类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="公告类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           clearable
           class="!w-240px"
           placeholder="请选择公告类型"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="优先级" prop="priority">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="优先级" prop="priority">
+        <ElSelect
           v-model="queryParams.priority"
           clearable
           class="!w-240px"
           placeholder="请选择优先级"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发布时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="发布时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           end-placeholder="结束时间"
           start-placeholder="开始时间"
@@ -148,91 +148,86 @@ onMounted(handleRefresh)
           value-format="YYYY-MM-DD HH:mm:ss"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           v-hasPermi="['oa:announcement:create']"
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 公告列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="置顶" width="70" align="center">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="置顶" width="70" align="center">
         <template #default="scope">
-          <el-tag v-if="scope.row.top" type="danger" effect="plain">置顶</el-tag>
+          <ElTag v-if="scope.row.top" type="danger" effect="plain">置顶</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="公告标题" prop="title" min-width="220" show-overflow-tooltip>
+      </ElTableColumn>
+      <ElTableColumn label="公告标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row)">
+          <ElButton link type="primary" @click="handleDetail(scope.row)">
             {{ scope.row.title }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="类型" prop="type" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="类型" prop="type" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="scope.row.type ?? ''" />
         </template>
-      </el-table-column>
-      <el-table-column label="优先级" prop="priority" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="优先级" prop="priority" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
         </template>
-      </el-table-column>
-      <el-table-column
-        label="发布人"
-        prop="publisherUserName"
-        min-width="120"
-        show-overflow-tooltip
-      >
+      </ElTableColumn>
+      <ElTableColumn label="发布人" prop="publisherUserName" min-width="120" show-overflow-tooltip>
         <template #default="scope">{{ scope.row.publisherUserName }}</template>
-      </el-table-column>
+      </ElTableColumn>
       <!-- 所属部门为发布人的部门 -->
-      <el-table-column
+      <ElTableColumn
         label="所属部门"
         prop="publisherDeptName"
         min-width="140"
         show-overflow-tooltip
       >
         <template #default="scope">{{ scope.row.publisherDeptName }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="发布时间"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="140" fixed="right">
+      <ElTableColumn label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             type="primary"
             link
             v-hasPermi="['oa:announcement:update']"
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="danger"
             link
             v-hasPermi="['oa:announcement:delete']"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

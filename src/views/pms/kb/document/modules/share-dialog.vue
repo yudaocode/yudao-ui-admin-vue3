@@ -121,15 +121,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="分享文档" width="600px">
-    <el-form label-width="100px">
-      <el-form-item label="公开链接">
+    <ElForm label-width="100px">
+      <ElFormItem label="公开链接">
         <div v-if="share" class="flex w-full gap-8px">
-          <el-input :model-value="shareUrl" readonly />
-          <el-button @click="copyShareUrl">复制链接</el-button>
+          <ElInput :model-value="shareUrl" readonly />
+          <ElButton @click="copyShareUrl">复制链接</ElButton>
         </div>
-        <el-text v-else type="info">开启后，任何获得链接的人都可以查看当前文档。</el-text>
-      </el-form-item>
-      <el-form-item v-if="share" label="二维码">
+        <ElText v-else type="info">开启后，任何获得链接的人都可以查看当前文档。</ElText>
+      </ElFormItem>
+      <ElFormItem v-if="share" label="二维码">
         <div class="flex items-center gap-12px">
           <Qrcode
             :text="shareUrl"
@@ -138,15 +138,15 @@ defineExpose({ open })
             class="h-160px w-160px border border-[var(--el-border-color)] rounded-4px"
             @done="handleQrCodeDone"
           />
-          <el-button :disabled="!qrCodeDataUrl" @click="downloadQrCode">下载二维码</el-button>
+          <ElButton :disabled="!qrCodeDataUrl" @click="downloadQrCode">下载二维码</ElButton>
         </div>
-      </el-form-item>
-      <el-form-item label="分享给成员">
+      </ElFormItem>
+      <ElFormItem label="分享给成员">
         <UserSelectV2 v-model="shareUserIds" :multiple="true" placeholder="请选择内部分享成员" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-popconfirm
+      <ElPopconfirm
         v-if="share"
         cancel-button-text="取消"
         confirm-button-text="确定"
@@ -155,13 +155,13 @@ defineExpose({ open })
         @confirm="closeShare"
       >
         <template #reference>
-          <el-button :disabled="formLoading" type="danger">关闭分享</el-button>
+          <ElButton :disabled="formLoading" type="danger">关闭分享</ElButton>
         </template>
-      </el-popconfirm>
-      <el-button :disabled="formLoading" type="primary" @click="submitShare">
+      </ElPopconfirm>
+      <ElButton :disabled="formLoading" type="primary" @click="submitShare">
         {{ share ? '保存成员' : '开启分享' }}
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

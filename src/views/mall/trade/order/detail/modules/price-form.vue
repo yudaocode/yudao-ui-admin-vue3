@@ -91,27 +91,27 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="订单调价" width="25%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="应付金额(总)">
-        <el-input v-model="formData.payPrice" disabled />
-      </el-form-item>
-      <el-form-item label="订单调价" prop="adjustPrice">
-        <el-input-number v-model="formData.adjustPrice" :precision="2" :step="0.1" class="w-100%" />
-        <el-tag class="ml-10px" type="warning">订单调价。 正数，加价；负数，减价</el-tag>
-      </el-form-item>
-      <el-form-item label="调价后">
-        <el-input v-model="formData.newPayPrice" disabled />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="应付金额(总)">
+        <ElInput v-model="formData.payPrice" disabled />
+      </ElFormItem>
+      <ElFormItem label="订单调价" prop="adjustPrice">
+        <ElInputNumber v-model="formData.adjustPrice" :precision="2" :step="0.1" class="w-100%" />
+        <ElTag class="ml-10px" type="warning">订单调价。 正数，加价；负数，减价</ElTag>
+      </ElFormItem>
+      <ElFormItem label="调价后">
+        <ElInput v-model="formData.newPayPrice" disabled />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

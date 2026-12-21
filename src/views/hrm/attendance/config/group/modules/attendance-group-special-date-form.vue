@@ -54,26 +54,26 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="120px">
-      <el-form-item label="特殊日期类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择特殊日期类型" class="!w-1/1">
-          <el-option label="上班" :value="HrmAttendanceHolidayType.WORK" />
-          <el-option label="休息" :value="HrmAttendanceHolidayType.REST" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="日期" prop="date">
-        <el-date-picker
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="120px">
+      <ElFormItem label="特殊日期类型" prop="type">
+        <ElSelect v-model="formData.type" placeholder="请选择特殊日期类型" class="!w-1/1">
+          <ElOption label="上班" :value="HrmAttendanceHolidayType.WORK" />
+          <ElOption label="休息" :value="HrmAttendanceHolidayType.REST" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="日期" prop="date">
+        <ElDatePicker
           v-model="formData.date"
           type="date"
           value-format="x"
           placeholder="请选择日期"
           class="!w-1/1"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

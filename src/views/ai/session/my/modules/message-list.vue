@@ -257,7 +257,7 @@ defineExpose({ scrollToBottom })
               "
               class="mt-10px flex flex-wrap items-center gap-6px"
             >
-              <el-button
+              <ElButton
                 v-if="getWebPageCount(item) > 0"
                 size="small"
                 round
@@ -269,8 +269,8 @@ defineExpose({ scrollToBottom })
               >
                 <Icon icon="ep:link" :size="13" class="mr-4px" />
                 {{ getWebPageCount(item) }} 个网页
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="getSessionKnowledgeLabel(item.chunks)"
                 size="small"
                 round
@@ -284,7 +284,7 @@ defineExpose({ scrollToBottom })
               >
                 <Icon icon="ep:collection" :size="13" class="mr-4px" />
                 {{ getSessionKnowledgeLabel(item.chunks) }}
-              </el-button>
+              </ElButton>
             </div>
             <!-- 生成失败 -->
             <div
@@ -323,7 +323,7 @@ defineExpose({ scrollToBottom })
             }"
           >
             <div class="flex items-center">
-              <el-button
+              <ElButton
                 v-if="getSessionMessageText(item)"
                 text
                 circle
@@ -333,9 +333,9 @@ defineExpose({ scrollToBottom })
                 @click="handleCopy(item)"
               >
                 <Icon icon="ep:document-copy" :size="14" />
-              </el-button>
+              </ElButton>
               <!-- 重新生成：仅最新一条已结束的助手回复；追加新一轮 -->
-              <el-button
+              <ElButton
                 v-if="canRegenerate(item)"
                 text
                 circle
@@ -346,9 +346,9 @@ defineExpose({ scrollToBottom })
                 @click="emit('regenerate', item)"
               >
                 <Icon icon="ep:refresh" :size="14" />
-              </el-button>
+              </ElButton>
               <!-- 编辑后重发：仅最新一条用户消息；内容回填输入框，发送后追加新一轮 -->
-              <el-button
+              <ElButton
                 v-if="canEdit(item)"
                 text
                 circle
@@ -359,7 +359,7 @@ defineExpose({ scrollToBottom })
                 @click="emit('edit-resend', item)"
               >
                 <Icon icon="ep:edit" :size="14" />
-              </el-button>
+              </ElButton>
             </div>
             <span>{{ formatDateTime(item.createTime) }}</span>
             <template v-if="item.role === AiSessionMessageRoleEnum.ASSISTANT">

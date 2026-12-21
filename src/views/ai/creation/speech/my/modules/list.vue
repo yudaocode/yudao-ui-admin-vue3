@@ -33,7 +33,7 @@ const emit = defineEmits<{
 
 <template>
   <div v-loading="loading" class="min-h-200px">
-    <el-empty v-if="!loading && list.length === 0" description="还没有语音，在左侧开始合成吧" />
+    <ElEmpty v-if="!loading && list.length === 0" description="还没有语音，在左侧开始合成吧" />
     <div
       v-for="item in list"
       :key="item.id"
@@ -73,10 +73,10 @@ const emit = defineEmits<{
           {{ item.inputText }}
         </div>
         <div class="mt-6px flex flex-wrap items-center gap-6px">
-          <el-tag size="small" type="info">{{ item.model }}</el-tag>
-          <el-tag size="small" type="info">{{ getSpeechVoiceLabel(item) }}</el-tag>
-          <el-tag size="small" type="info">{{ getSpeechFormatLabel(item.format) }}</el-tag>
-          <el-tag size="small" type="info">{{ formatSpeechSpeed(item.speed) }}</el-tag>
+          <ElTag size="small" type="info">{{ item.model }}</ElTag>
+          <ElTag size="small" type="info">{{ getSpeechVoiceLabel(item) }}</ElTag>
+          <ElTag size="small" type="info">{{ getSpeechFormatLabel(item.format) }}</ElTag>
+          <ElTag size="small" type="info">{{ formatSpeechSpeed(item.speed) }}</ElTag>
         </div>
 
         <!-- 状态 -->
@@ -85,7 +85,7 @@ const emit = defineEmits<{
             v-if="isSpeechRunning(item)"
             class="flex items-center gap-6px text-[var(--el-color-primary)]"
           >
-            <el-tag size="small">生成中</el-tag>
+            <ElTag size="small">生成中</ElTag>
             <span class="text-[var(--el-text-color-placeholder)]">完成后自动刷新</span>
           </div>
           <div
@@ -105,24 +105,24 @@ const emit = defineEmits<{
         <!-- 操作：右下角 -->
         <div class="mt-6px flex flex-wrap items-center justify-end gap-x-12px gap-y-4px">
           <template v-if="canPlaySpeech(item)">
-            <el-button link type="primary" @click="emit('play', item)">
+            <ElButton link type="primary" @click="emit('play', item)">
               <Icon
                 :icon="item.id === currentId && playing ? 'ep:video-pause' : 'ep:video-play'"
                 class="mr-2px"
               />
               {{ item.id === currentId && playing ? '暂停' : '播放' }}
-            </el-button>
-            <el-button link type="primary" @click="downloadSpeech(item)">
+            </ElButton>
+            <ElButton link type="primary" @click="downloadSpeech(item)">
               <Icon icon="ep:download" class="mr-2px" /> 下载
-            </el-button>
+            </ElButton>
           </template>
-          <el-button link type="primary" @click="emit('detail', item)">
+          <ElButton link type="primary" @click="emit('detail', item)">
             <Icon icon="ep:document" class="mr-2px" /> 详情
-          </el-button>
-          <el-button link type="primary" @click="emit('again', item)">
+          </ElButton>
+          <ElButton link type="primary" @click="emit('again', item)">
             <Icon icon="ep:refresh-right" class="mr-2px" /> 再次生成
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             :disabled="isSpeechRunning(item)"
@@ -130,7 +130,7 @@ const emit = defineEmits<{
             @click="emit('delete', item)"
           >
             <Icon icon="ep:delete" class="mr-2px" /> 删除
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </div>

@@ -65,15 +65,15 @@ defineExpose({ validate, clearValidate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="innerFormRef"
     :model="formModel"
     :rules="formRules"
     label-width="110px"
     class="w-full"
   >
-    <el-form-item label="告警配置" prop="alertConfigId" required>
-      <el-select
+    <ElFormItem label="告警配置" prop="alertConfigId" required>
+      <ElSelect
         v-model="localValue"
         placeholder="请选择告警配置"
         filterable
@@ -82,13 +82,13 @@ defineExpose({ validate, clearValidate })
         class="w-full"
         :loading="loading"
       >
-        <el-option
+        <ElOption
           v-for="config in alertConfigs"
           :key="config.id"
           :label="config.name"
           :value="config.id"
         />
-      </el-select>
-    </el-form-item>
-  </el-form>
+      </ElSelect>
+    </ElFormItem>
+  </ElForm>
 </template>

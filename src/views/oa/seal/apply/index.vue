@@ -135,97 +135,97 @@ onMounted(handleRefresh)
   />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="68px"
       class="-mb-15px"
     >
-      <el-form-item label="单据编号" prop="no">
-        <el-input
+      <ElFormItem label="单据编号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入单据编号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="印章" prop="sealId">
+      </ElFormItem>
+      <ElFormItem label="印章" prop="sealId">
         <OaSealSelect v-model="queryParams.sealId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="单据状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="单据状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择单据状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用印类型" prop="type">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="用印类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择用印类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用印方式" prop="mode">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="用印方式" prop="mode">
+        <ElSelect
           v-model="queryParams.mode"
           placeholder="请选择用印方式"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_SEAL_USE_MODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用印状态" prop="useStatus">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="用印状态" prop="useStatus">
+        <ElSelect
           v-model="queryParams.useStatus"
           placeholder="请选择用印状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_SEAL_USE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="紧急" prop="urgent">
-        <el-select v-model="queryParams.urgent" placeholder="请选择" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="紧急" prop="urgent">
+        <ElSelect v-model="queryParams.urgent" placeholder="请选择" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用印时间" prop="expectedUseTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="用印时间" prop="expectedUseTime">
+        <ElDatePicker
           v-model="queryParams.expectedUseTime"
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -233,12 +233,12 @@ onMounted(handleRefresh)
           end-placeholder="结束时间"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="申请部门" prop="deptId">
+      </ElFormItem>
+      <ElFormItem label="申请部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -246,81 +246,81 @@ onMounted(handleRefresh)
           end-placeholder="结束时间"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button v-hasPermi="['oa:seal-apply:create']" type="primary" plain @click="handleForm()">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton v-hasPermi="['oa:seal-apply:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 申请列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="单据编号" min-width="200">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="单据编号" min-width="200">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)">
+          <ElButton link type="primary" @click="handleDetail(row.id)">
             {{ row.no }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="单据状态" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="单据状态" width="110">
         <template #default="{ row }">
-          <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
+          <ElTag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
             未提交
-          </el-tag>
+          </ElTag>
           <DictTag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="印章编号" prop="sealNo" min-width="160" />
-      <el-table-column label="紧急" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="印章编号" prop="sealNo" min-width="160" />
+      <ElTableColumn label="紧急" width="80">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.urgent" />
         </template>
-      </el-table-column>
-      <el-table-column label="印章" prop="sealName" min-width="160" />
-      <el-table-column label="用印事由" prop="reason" min-width="180" show-overflow-tooltip />
-      <el-table-column label="用印类型" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="印章" prop="sealName" min-width="160" />
+      <ElTableColumn label="用印事由" prop="reason" min-width="180" show-overflow-tooltip />
+      <ElTableColumn label="用印类型" width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SEAL_APPLY_TYPE" :value="row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="用印方式" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="用印方式" width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SEAL_USE_MODE" :value="row.mode" />
         </template>
-      </el-table-column>
-      <el-table-column label="用印状态" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="用印状态" width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SEAL_USE_STATUS" :value="row.useStatus" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="预计用印时间"
         prop="expectedUseTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="预计归还时间"
         prop="expectedReturnTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="保管人" prop="keeperName" width="120" />
-      <el-table-column label="申请人" prop="userName" width="120" />
-      <el-table-column label="申请部门" prop="deptName" width="150" />
-      <el-table-column
+      <ElTableColumn label="保管人" prop="keeperName" width="120" />
+      <ElTableColumn label="申请人" prop="userName" width="120" />
+      <ElTableColumn label="申请部门" prop="deptName" width="150" />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" fixed="right" width="220">
+      <ElTableColumn label="操作" fixed="right" width="220">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-if="row.processInstanceId"
             v-hasPermi="['oa:seal-apply:query']"
             link
@@ -328,34 +328,34 @@ onMounted(handleRefresh)
             @click="handleProcessDetail(row)"
           >
             进度
-          </el-button>
+          </ElButton>
           <template v-if="row.status === BpmProcessInstanceStatus.NOT_START">
-            <el-button
+            <ElButton
               v-hasPermi="['oa:seal-apply:update']"
               link
               type="primary"
               @click="handleForm(row.id)"
             >
               修改
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:seal-apply:create']"
               link
               type="primary"
               @click="handleSubmit(row.id)"
             >
               提交
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:seal-apply:delete']"
               link
               type="danger"
               @click="handleDelete(row.id)"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
-          <el-button
+          <ElButton
             v-if="row.status === BpmProcessInstanceStatus.RUNNING"
             v-hasPermi="['oa:seal-apply:update']"
             link
@@ -363,10 +363,10 @@ onMounted(handleRefresh)
             @click="handleCancel(row.id)"
           >
             撤销
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

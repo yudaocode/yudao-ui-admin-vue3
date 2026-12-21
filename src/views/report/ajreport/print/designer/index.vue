@@ -669,24 +669,24 @@ onBeforeUnmount(() => {
       <div class="aj-print-designer__title">
         <Icon icon="ep:printer" class="mr-6px" />
         <span>{{ template ? `${template.name}（${template.code}）` : '打印模板设计器' }}</span>
-        <el-tag v-if="template" size="small" class="ml-8px" type="info">版本 {{ version }}</el-tag>
-        <el-tag v-if="dirty" size="small" class="ml-6px" type="warning">未保存</el-tag>
+        <ElTag v-if="template" size="small" class="ml-8px" type="info">版本 {{ version }}</ElTag>
+        <ElTag v-if="dirty" size="small" class="ml-6px" type="warning">未保存</ElTag>
       </div>
       <div class="flex items-center gap-6px">
-        <el-button-group>
-          <el-button :disabled="!ready || !history.canUndo" title="撤销" @click="handleUndo">
+        <ElButtonGroup>
+          <ElButton :disabled="!ready || !history.canUndo" title="撤销" @click="handleUndo">
             <Icon icon="ep:refresh-left" />
-          </el-button>
-          <el-button :disabled="!ready || !history.canRedo" title="重做" @click="handleRedo">
+          </ElButton>
+          <ElButton :disabled="!ready || !history.canRedo" title="重做" @click="handleRedo">
             <Icon icon="ep:refresh-right" />
-          </el-button>
-        </el-button-group>
-        <el-select v-model="zoom" :disabled="!ready" class="!w-100px" @change="handleZoom">
-          <el-option v-for="item in ZOOMS" :key="item" :label="`${item * 100}%`" :value="item" />
-        </el-select>
-        <el-button :disabled="!ready" @click="fileRef?.click()">
+          </ElButton>
+        </ElButtonGroup>
+        <ElSelect v-model="zoom" :disabled="!ready" class="!w-100px" @change="handleZoom">
+          <ElOption v-for="item in ZOOMS" :key="item" :label="`${item * 100}%`" :value="item" />
+        </ElSelect>
+        <ElButton :disabled="!ready" @click="fileRef?.click()">
           <Icon icon="ep:upload" class="mr-5px" /> 导入 JSON
-        </el-button>
+        </ElButton>
         <input
           ref="fileRef"
           type="file"
@@ -694,18 +694,18 @@ onBeforeUnmount(() => {
           class="hidden"
           @change="handleImport"
         />
-        <el-button :disabled="!ready" @click="handleExport">
+        <ElButton :disabled="!ready" @click="handleExport">
           <Icon icon="ep:download" class="mr-5px" /> 导出 JSON
-        </el-button>
-        <el-button :disabled="!template" @click="openPreview">
+        </ElButton>
+        <ElButton :disabled="!template" @click="openPreview">
           <Icon icon="ep:view" class="mr-5px" /> 预览（已保存版本）
-        </el-button>
-        <el-button type="primary" :disabled="!ready" :loading="saving" @click="handleSave">
+        </ElButton>
+        <ElButton type="primary" :disabled="!ready" :loading="saving" @click="handleSave">
           <Icon icon="ep:check" class="mr-5px" /> 保存
-        </el-button>
+        </ElButton>
       </div>
     </div>
-    <el-alert
+    <ElAlert
       v-if="errorMessage"
       type="error"
       :title="errorMessage"
@@ -713,7 +713,7 @@ onBeforeUnmount(() => {
       show-icon
       class="!rounded-0"
     />
-    <el-alert
+    <ElAlert
       v-if="droppedKeys.length"
       type="warning"
       :title="`以下属性不在允许清单里，未交给引擎，保存后不再保留：${droppedKeys.slice(0, 6).join('，')}${droppedKeys.length > 6 ? ` 等 ${droppedKeys.length} 项` : ''}`"
@@ -739,7 +739,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="palette-title flex items-center">
-          <el-button
+          <ElButton
             link
             type="primary"
             data-testid="aj-print-dataset-manage"
@@ -747,8 +747,8 @@ onBeforeUnmount(() => {
             @click="openDataSetDialog"
           >
             <Icon icon="ep:coin" class="mr-4px" /> 数据集管理
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             class="ml-8px"
@@ -757,19 +757,19 @@ onBeforeUnmount(() => {
             @click="openTryDialog"
           >
             试查
-          </el-button>
+          </ElButton>
         </div>
         <div class="palette-empty" data-testid="aj-print-dataset-current">
           {{ setCode ? dataSetLabel(setCode) : '不关联：数据由业务传入（可选关联一个）' }}
         </div>
         <div class="palette-title">
           字段（单击或拖入画布，生成绑定的元素或明细表格）
-          <el-button link type="primary" class="ml-4px" @click="openSampleDialog">
+          <ElButton link type="primary" class="ml-4px" @click="openSampleDialog">
             编辑样例 JSON
-          </el-button>
+          </ElButton>
         </div>
-        <el-collapse v-model="fieldGroupsOpen">
-          <el-collapse-item
+        <ElCollapse v-model="fieldGroupsOpen">
+          <ElCollapseItem
             v-for="group in fieldGroups"
             :key="group.key"
             :name="group.key"
@@ -787,8 +787,8 @@ onBeforeUnmount(() => {
               <span class="truncate">{{ field.label }}</span>
               <span class="palette-field__code truncate">{{ field.value }}</span>
             </div>
-          </el-collapse-item>
-        </el-collapse>
+          </ElCollapseItem>
+        </ElCollapse>
       </div>
       <div ref="canvasRef" v-loading="loading" class="aj-print-designer__canvas"></div>
       <div class="aj-print-designer__property">
@@ -810,27 +810,27 @@ onBeforeUnmount(() => {
       <div class="aj-print-designer__sample-tip">
         对象为单份，对象数组为批量；嵌套对象按「a.b」绑定，数组字段作为表格（明细）。样例只用于列出字段，不保存、不发后端。
       </div>
-      <el-input v-model="sampleDraft" type="textarea" :rows="16" />
+      <ElInput v-model="sampleDraft" type="textarea" :rows="16" />
       <template #footer>
-        <el-button @click="sampleDialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="applySample">应 用</el-button>
+        <ElButton @click="sampleDialogVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="applySample">应 用</ElButton>
       </template>
     </Dialog>
     <!-- 数据集管理（同 Word、PDF 的弹窗）：本版单选一个，点「确定」才应用到设计器，点「保存」才写库 -->
-    <el-dialog v-model="dataSetVisible" title="数据集管理" width="640px">
+    <ElDialog v-model="dataSetVisible" title="数据集管理" width="640px">
       <div class="mb-8px flex items-center gap-6px text-13px">
         <span>关联：</span>
-        <el-tag
+        <ElTag
           v-if="dataSetDraft"
           :type="dataSetOptions.some((item) => item.code === dataSetDraft) ? 'primary' : 'info'"
           data-testid="aj-print-dataset-draft"
         >
           {{ dataSetLabel(dataSetDraft) }}
-        </el-tag>
+        </ElTag>
         <span v-else class="text-12px text-[var(--el-text-color-secondary)]">
           不关联：数据由业务传入
         </span>
-        <el-button
+        <ElButton
           v-if="dataSetDraft"
           link
           type="danger"
@@ -838,38 +838,38 @@ onBeforeUnmount(() => {
           @click="dataSetDraft = ''"
         >
           解除关联
-        </el-button>
+        </ElButton>
       </div>
-      <el-table
+      <ElTable
         :data="dataSetOptions"
         class="w-full"
         max-height="50vh"
         data-testid="aj-print-dataset-table"
         @row-click="(row: AjDataSetRespVO) => (dataSetDraft = row.code)"
       >
-        <el-table-column width="55">
+        <ElTableColumn width="55">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="dataSetDraft"
               :value="row.code"
               :aria-label="row.code"
               :data-testid="`aj-print-dataset-radio-${row.code}`"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="数据集名称" width="140" prop="name" />
-        <el-table-column prop="description" label="数据集描述" width="180" />
-        <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="数据集名称" width="140" prop="name" />
+        <ElTableColumn prop="description" label="数据集描述" width="180" />
+        <ElTableColumn prop="code" label="数据集编码" show-overflow-tooltip />
+      </ElTable>
       <template #footer>
-        <el-button data-testid="aj-print-dataset-cancel" @click="dataSetVisible = false">
+        <ElButton data-testid="aj-print-dataset-cancel" @click="dataSetVisible = false">
           取 消
-        </el-button>
-        <el-button type="primary" data-testid="aj-print-dataset-confirm" @click="applyDataSet">
+        </ElButton>
+        <ElButton type="primary" data-testid="aj-print-dataset-confirm" @click="applyDataSet">
           确定
-        </el-button>
+        </ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
     <Dialog v-model="tryVisible" :title="`试查数据集：${dataSetTitle}`" width="760px">
       <div class="aj-print-designer__sample-tip">
         {{
@@ -879,29 +879,29 @@ onBeforeUnmount(() => {
         }}
         结果只用于列出字段，不保存。
       </div>
-      <el-form v-if="tryParams.length" label-width="110px" @submit.prevent>
-        <el-form-item
+      <ElForm v-if="tryParams.length" label-width="110px" @submit.prevent>
+        <ElFormItem
           v-for="param in tryParams"
           :key="param.name"
           :label="param.name"
           :required="param.required"
         >
-          <el-input v-model="param.value" :placeholder="param.description || ''" />
-        </el-form-item>
-      </el-form>
+          <ElInput v-model="param.value" :placeholder="param.description || ''" />
+        </ElFormItem>
+      </ElForm>
       <div class="mb-8px flex items-center gap-8px">
-        <el-button type="primary" :loading="tryLoading" @click="handleTry">查询</el-button>
+        <ElButton type="primary" :loading="tryLoading" @click="handleTry">查询</ElButton>
         <span v-if="tryRows" class="text-12px text-[var(--el-text-color-secondary)]">
           共 {{ tryRows.length }} 行{{ tryRows.length > 20 ? '，下表只列前 20 行' : '' }}
         </span>
       </div>
-      <el-table
+      <ElTable
         v-if="tryRows && tryRows.length"
         :data="tryRows.slice(0, 20)"
         max-height="320px"
         border
       >
-        <el-table-column
+        <ElTableColumn
           v-for="column in tryColumns"
           :key="column"
           :prop="column"
@@ -909,8 +909,8 @@ onBeforeUnmount(() => {
           min-width="120"
           show-overflow-tooltip
         />
-      </el-table>
-      <el-empty v-else-if="tryRows" description="查询结果为空" :image-size="60" />
+      </ElTable>
+      <ElEmpty v-else-if="tryRows" description="查询结果为空" :image-size="60" />
     </Dialog>
   </div>
 </template>

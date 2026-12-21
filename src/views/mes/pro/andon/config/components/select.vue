@@ -58,7 +58,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :placeholder="placeholder"
     :disabled="disabled"
@@ -68,11 +68,11 @@ onMounted(async () => {
     class="!w-1/1"
     @change="handleChange"
   >
-    <el-option v-for="item in filteredList" :key="item.id" :label="item.reason" :value="item.id">
+    <ElOption v-for="item in filteredList" :key="item.id" :label="item.reason" :value="item.id">
       <div class="flex items-center gap-8px">
         <span>{{ item.reason }}</span>
         <DictTag :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="item.level!" />
       </div>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

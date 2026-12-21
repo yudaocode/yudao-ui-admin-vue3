@@ -180,19 +180,19 @@ defineExpose({ validateAllActions, clearAllActionValidate })
 </script>
 
 <template>
-  <el-card class="border border-[var(--el-border-color-light)] rounded-8px" shadow="never">
+  <ElCard class="border border-[var(--el-border-color-light)] rounded-8px" shadow="never">
     <template #header>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-8px">
           <Icon icon="ep:setting" class="text-[var(--el-color-primary)] text-18px" />
           <span class="text-16px font-600 text-[var(--el-text-color-primary)]">执行器配置</span>
-          <el-tag size="small" type="info">{{ actions.length }} 个执行器</el-tag>
+          <ElTag size="small" type="info">{{ actions.length }} 个执行器</ElTag>
         </div>
         <div class="flex items-center gap-8px">
-          <el-button type="primary" size="small" @click="handleAdd">
+          <ElButton type="primary" size="small" @click="handleAdd">
             <Icon icon="ep:plus" />
             添加执行器
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </template>
@@ -200,12 +200,12 @@ defineExpose({ validateAllActions, clearAllActionValidate })
     <div class="p-0">
       <!-- 空状态 -->
       <div v-if="actions.length === 0">
-        <el-empty description="暂无执行器配置">
-          <el-button type="primary" @click="handleAdd">
+        <ElEmpty description="暂无执行器配置">
+          <ElButton type="primary" @click="handleAdd">
             <Icon icon="ep:plus" />
             添加第一个执行器
-          </el-button>
-        </el-empty>
+          </ElButton>
+        </ElEmpty>
       </div>
 
       <!-- 执行器列表 -->
@@ -228,12 +228,12 @@ defineExpose({ validateAllActions, clearAllActionValidate })
                 </div>
                 <span>执行器 {{ index + 1 }}</span>
               </div>
-              <el-tag :type="getActionTypeTag(action.type)" size="small" class="font-500">
+              <ElTag :type="getActionTypeTag(action.type)" size="small" class="font-500">
                 {{ getActionTypeLabel(action.type) }}
-              </el-tag>
+              </ElTag>
             </div>
             <div class="flex items-center gap-8px">
-              <el-button
+              <ElButton
                 v-if="actions.length > 1"
                 type="danger"
                 size="small"
@@ -243,7 +243,7 @@ defineExpose({ validateAllActions, clearAllActionValidate })
               >
                 <Icon icon="ep:delete" />
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </div>
 
@@ -251,22 +251,22 @@ defineExpose({ validateAllActions, clearAllActionValidate })
           <div class="p-16px space-y-16px">
             <!-- 执行类型选择 -->
             <div class="w-full">
-              <el-form-item label="执行类型" required>
-                <el-select
+              <ElFormItem label="执行类型" required>
+                <ElSelect
                   :model-value="action.type"
                   @update:model-value="(value) => updateActionType(index, value)"
                   @change="(value) => onActionTypeChange(action, value, index)"
                   placeholder="请选择执行类型"
                   class="w-full"
                 >
-                  <el-option
+                  <ElOption
                     v-for="option in getActionTypeOptions()"
                     :key="option.value"
                     :label="option.label"
                     :value="option.value"
                   />
-                </el-select>
-              </el-form-item>
+                </ElSelect>
+              </ElFormItem>
             </div>
 
             <!-- 设备控制配置 -->
@@ -293,7 +293,7 @@ defineExpose({ validateAllActions, clearAllActionValidate })
               <div class="flex items-center gap-8px mb-8px">
                 <Icon icon="ep:warning" class="text-[var(--el-color-warning)] text-16px" />
                 <span class="text-14px font-600 text-[var(--el-text-color-primary)]">触发告警</span>
-                <el-tag size="small" type="warning">自动执行</el-tag>
+                <ElTag size="small" type="warning">自动执行</ElTag>
               </div>
               <div class="text-12px text-[var(--el-text-color-secondary)] leading-relaxed">
                 当触发条件满足时，系统将自动发送告警通知，可在菜单 [告警中心 -> 告警配置] 管理。
@@ -305,11 +305,11 @@ defineExpose({ validateAllActions, clearAllActionValidate })
 
       <!-- 添加提示 -->
       <div v-if="actions.length > 0" class="text-center py-16px">
-        <el-button type="primary" plain @click="handleAdd">
+        <ElButton type="primary" plain @click="handleAdd">
           <Icon icon="ep:plus" />
           继续添加执行器
-        </el-button>
+        </ElButton>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>

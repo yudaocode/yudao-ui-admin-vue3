@@ -89,33 +89,33 @@ watch(
 
 <template>
   <!-- 操作栏 -->
-  <el-row class="mb-10px" justify="end">
-    <el-button @click="handleForm">
+  <ElRow class="mb-10px" justify="end">
+    <ElButton @click="handleForm">
       <Icon class="mr-5px" icon="ep:edit" />
       写跟进
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180px"
       />
-      <el-table-column align="center" label="跟进人" prop="creatorName" />
-      <el-table-column align="center" label="跟进类型" prop="type">
+      <ElTableColumn align="center" label="跟进人" prop="creatorName" />
+      <ElTableColumn align="center" label="跟进类型" prop="type">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_FOLLOW_UP_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="跟进内容" prop="content" />
-      <el-table-column label="图片" align="center">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="跟进内容" prop="content" />
+      <ElTableColumn label="图片" align="center">
         <template #default="scope">
           <div v-if="scope.row.picUrls && scope.row.picUrls.length > 0" class="flex">
-            <el-image
+            <ElImage
               v-for="(url, index) in scope.row.picUrls"
               :key="index"
               :src="url"
@@ -127,11 +127,11 @@ watch(
             />
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="附件" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="附件" align="center">
         <template #default="scope">
           <div v-if="scope.row.fileUrls && scope.row.fileUrls.length > 0" class="flex flex-col">
-            <el-link
+            <ElLink
               v-for="(url, index) in scope.row.fileUrls"
               :key="index"
               :href="url"
@@ -140,25 +140,25 @@ watch(
               download
             >
               {{ getFileName(url) }}
-            </el-link>
+            </ElLink>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="nextTime"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="关联联系人"
         prop="contactIds"
         v-if="bizType === BizTypeEnum.CRM_CUSTOMER"
       >
         <template #default="scope">
-          <el-link
+          <ElLink
             v-for="contact in scope.row.contacts"
             :key="`key-${contact.id}`"
             :underline="false"
@@ -167,17 +167,17 @@ watch(
             class="ml-5px"
           >
             {{ contact.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         align="center"
         label="关联商机"
         prop="businessIds"
         v-if="bizType === BizTypeEnum.CRM_CUSTOMER"
       >
         <template #default="scope">
-          <el-link
+          <ElLink
             v-for="business in scope.row.businesses"
             :key="`key-${business.id}`"
             :underline="false"
@@ -186,15 +186,15 @@ watch(
             class="ml-5px"
           >
             {{ business.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="操作">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="操作">
         <template #default="scope">
-          <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)"> 删除 </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

@@ -599,40 +599,40 @@ onMounted(initForm)
         <span class="truncate text-16px font-600" :title="pageTitle">{{ pageTitle }}</span>
       </div>
       <div>
-        <el-button @click="close">返 回</el-button>
-        <el-button v-if="currentStep > 0" :disabled="formLoading" @click="handlePreviousStep">
+        <ElButton @click="close">返 回</ElButton>
+        <ElButton v-if="currentStep > 0" :disabled="formLoading" @click="handlePreviousStep">
           上一步
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="currentStep < steps.length - 1"
           :disabled="formLoading"
           type="primary"
           @click="handleNextStep"
         >
           下一步
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-else-if="planEditable"
           :loading="formLoading"
           type="primary"
           @click="submitForm"
         >
           保 存
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
-    <el-steps :active="currentStep" align-center class="mx-auto mb-32px max-w-900px">
-      <el-step
+    <ElSteps :active="currentStep" align-center class="mx-auto mb-32px max-w-900px">
+      <ElStep
         v-for="(step, index) in steps"
         :key="step.title"
         :title="step.title"
         class="cursor-pointer"
         @click="handleStepClick(index)"
       />
-    </el-steps>
+    </ElSteps>
 
-    <el-form
+    <ElForm
       ref="formRef"
       :disabled="!planEditable"
       :model="formData"
@@ -662,6 +662,6 @@ onMounted(initForm)
         :disabled="!planEditable"
         :result-template-list="resultTemplateList"
       />
-    </el-form>
+    </ElForm>
   </ContentWrap>
 </template>

@@ -47,69 +47,69 @@ watch(
 <template>
   <div v-loading="detailLoading">
     <!-- 用印申请信息 -->
-    <el-descriptions :column="2" border>
-      <el-descriptions-item label="申请单号">{{ detailData.no }}</el-descriptions-item>
-      <el-descriptions-item label="印章编号">{{ detailData.sealNo }}</el-descriptions-item>
-      <el-descriptions-item label="印章名称">{{ detailData.sealName }}</el-descriptions-item>
-      <el-descriptions-item label="印章类型">
+    <ElDescriptions :column="2" border>
+      <ElDescriptionsItem label="申请单号">{{ detailData.no }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="印章编号">{{ detailData.sealNo }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="印章名称">{{ detailData.sealName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="印章类型">
         <DictTag
           v-if="detailData.sealType != null"
           :type="DICT_TYPE.OA_SEAL_TYPE"
           :value="detailData.sealType"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="保管部门">{{ detailData.keeperDeptName }}</el-descriptions-item>
-      <el-descriptions-item label="保管人">{{ detailData.keeperName }}</el-descriptions-item>
-      <el-descriptions-item label="申请人">{{ detailData.userName }}</el-descriptions-item>
-      <el-descriptions-item label="申请部门">{{ detailData.deptName }}</el-descriptions-item>
-      <el-descriptions-item label="用印事由">{{ detailData.reason }}</el-descriptions-item>
-      <el-descriptions-item label="文件标题">{{ detailData.documentTitle }}</el-descriptions-item>
-      <el-descriptions-item label="文件类型">{{ detailData.documentType }}</el-descriptions-item>
-      <el-descriptions-item label="文件份数">{{ detailData.documentCount }}</el-descriptions-item>
-      <el-descriptions-item v-if="detailData.type === OaSealApplyType.CONTRACT" label="合同金额">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="保管部门">{{ detailData.keeperDeptName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="保管人">{{ detailData.keeperName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="申请人">{{ detailData.userName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="申请部门">{{ detailData.deptName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="用印事由">{{ detailData.reason }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="文件标题">{{ detailData.documentTitle }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="文件类型">{{ detailData.documentType }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="文件份数">{{ detailData.documentCount }}</ElDescriptionsItem>
+      <ElDescriptionsItem v-if="detailData.type === OaSealApplyType.CONTRACT" label="合同金额">
         {{ detailData.contractPrice }}
-      </el-descriptions-item>
-      <el-descriptions-item v-if="detailData.type === OaSealApplyType.CONTRACT" label="合同对方">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem v-if="detailData.type === OaSealApplyType.CONTRACT" label="合同对方">
         {{ detailData.contractParty }}
-      </el-descriptions-item>
-      <el-descriptions-item label="预计用印时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="预计用印时间">
         {{ detailData.expectedUseTime ? formatDateTime(detailData.expectedUseTime) : '' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="实际用印时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="实际用印时间">
         {{ detailData.actualUseTime ? formatDateTime(detailData.actualUseTime) : '' }}
-      </el-descriptions-item>
-      <el-descriptions-item v-if="detailData.mode === OaSealUseMode.BORROW" label="预计归还时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem v-if="detailData.mode === OaSealUseMode.BORROW" label="预计归还时间">
         {{ detailData.expectedReturnTime ? formatDateTime(detailData.expectedReturnTime) : '' }}
-      </el-descriptions-item>
-      <el-descriptions-item v-if="detailData.mode === OaSealUseMode.BORROW" label="实际归还时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem v-if="detailData.mode === OaSealUseMode.BORROW" label="实际归还时间">
         {{ detailData.actualReturnTime ? formatDateTime(detailData.actualReturnTime) : '' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="备注">{{ detailData.remark }}</el-descriptions-item>
-      <el-descriptions-item label="审批状态">
-        <el-tag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="备注">{{ detailData.remark }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="审批状态">
+        <ElTag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
           未提交
-        </el-tag>
+        </ElTag>
         <DictTag
           v-else
           :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
           :value="detailData.status ?? ''"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="用印状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用印状态">
         <DictTag :type="DICT_TYPE.OA_SEAL_USE_STATUS" :value="detailData.useStatus ?? ''" />
-      </el-descriptions-item>
-      <el-descriptions-item label="用印类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用印类型">
         <DictTag :type="DICT_TYPE.OA_SEAL_APPLY_TYPE" :value="detailData.type ?? ''" />
-      </el-descriptions-item>
-      <el-descriptions-item label="用印方式">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用印方式">
         <DictTag :type="DICT_TYPE.OA_SEAL_USE_MODE" :value="detailData.mode ?? ''" />
-      </el-descriptions-item>
-      <el-descriptions-item label="紧急">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="紧急">
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.urgent ?? ''" />
-      </el-descriptions-item>
-      <el-descriptions-item label="附件" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="附件" :span="2">
         <FileUpload :model-value="detailData.fileUrls || []" disabled :show-description="false" />
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </div>
 </template>

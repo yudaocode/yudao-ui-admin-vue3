@@ -227,7 +227,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-date-picker
+  <ElDatePicker
     :key="pickerKey"
     :style="styleObj"
     v-model="timeValue"

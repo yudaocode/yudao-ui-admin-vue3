@@ -178,43 +178,43 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="640px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="140px"
       v-loading="formLoading"
     >
-      <el-form-item label="物模型属性" prop="thingModelId">
-        <el-select
+      <ElFormItem label="物模型属性" prop="thingModelId">
+        <ElSelect
           v-model="formData.thingModelId"
           placeholder="请选择物模型属性"
           filterable
           class="!w-full"
         >
-          <el-option
+          <ElOption
             v-for="item in propertyList"
             :key="item.id!"
             :label="`${item.name} (${item.identifier})`"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="NodeId" prop="nodeId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="NodeId" prop="nodeId">
         <template #label>
           <Tooltip
             message="格式：[nsu=命名空间 URI; | ns=索引;] + i=数字 | s=字符串 | g=GUID | b=Base64；推荐 nsu= 写法"
             title="NodeId"
           />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.nodeId"
           placeholder="例如：nsu=urn:plc:line1;s=Line1.Temperature"
           maxlength="512"
           class="font-mono"
         />
-      </el-form-item>
-      <el-alert
+      </ElFormItem>
+      <ElAlert
         v-if="isNamespaceIndexBased"
         title="ns= 索引可能随服务端重启、命名空间顺序变化而指向其它命名空间，建议改为 nsu= 写法"
         type="warning"
@@ -222,21 +222,21 @@ defineExpose({ open })
         :closable="false"
         class="mb-4"
       />
-      <el-form-item label="采集方式" prop="collectMode">
-        <el-radio-group v-model="formData.collectMode">
-          <el-radio v-for="item in OpcUaCollectModeOptions" :key="item.value" :label="item.value">
+      <ElFormItem label="采集方式" prop="collectMode">
+        <ElRadioGroup v-model="formData.collectMode">
+          <ElRadio v-for="item in OpcUaCollectModeOptions" :key="item.value" :label="item.value">
             {{ item.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="采集间隔(ms)" prop="collectInterval">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="采集间隔(ms)" prop="collectInterval">
         <template #label>
           <Tooltip
             message="轮询：每隔该间隔 Read 一次；订阅：作为发布间隔和采样间隔，值变化时上报"
             title="采集间隔(ms)"
           />
         </template>
-        <el-input-number
+        <ElInputNumber
           v-model="formData.collectInterval"
           :min="100"
           :max="86400000"
@@ -245,8 +245,8 @@ defineExpose({ open })
           placeholder="请输入采集间隔"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="是否可写" prop="writable">
+      </ElFormItem>
+      <ElFormItem label="是否可写" prop="writable">
         <template #label>
           <Tooltip
             message="开启后允许属性设置（thing.property.set）写入该节点的 Value；需要物模型属性为读写，网关还会校验节点的数据类型和访问级别"
@@ -254,26 +254,26 @@ defineExpose({ open })
           />
         </template>
         <!-- 已开启但物模型属性变为只读时（历史数据）仍可关闭，只禁止开启 -->
-        <el-switch v-model="formData.writable" :disabled="!writableAllowed && !formData.writable" />
+        <ElSwitch v-model="formData.writable" :disabled="!writableAllowed && !formData.writable" />
         <span v-if="formData.thingModelId && !writableAllowed" class="ml-2 text-xs text-gray-400">
           物模型属性为只读，不能开启
         </span>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" @click="submitForm" :loading="formLoading">确定</el-button>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
+      <ElButton type="primary" @click="submitForm" :loading="formLoading">确定</ElButton>
     </template>
   </Dialog>
 </template>

@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
       </template>
       <ElTabs v-model="activeName">
         <ElTabPane label="我的站内信" name="notice">
-          <el-scrollbar class="message-list">
+          <ElScrollbar class="message-list">
             <template v-for="item in list" :key="item.id">
               <div class="message-item">
                 <img alt="" class="message-icon" src="@/assets/common/avatar.gif" />
@@ -92,14 +92,14 @@ onBeforeUnmount(() => {
                 </div>
               </div>
             </template>
-          </el-scrollbar>
+          </ElScrollbar>
         </ElTabPane>
       </ElTabs>
       <!-- 更多 -->
       <div style="margin-top: 10px; text-align: right">
-        <el-button type="primary" @click="goMyList">
+        <ElButton type="primary" @click="goMyList">
           <Icon icon="ep:view" class="mr-1px" /> 查看全部
-        </el-button>
+        </ElButton>
       </div>
     </ElPopover>
   </div>

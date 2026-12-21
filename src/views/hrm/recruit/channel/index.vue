@@ -93,62 +93,62 @@ onMounted(handleRefresh)
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="渠道名称" prop="name">
-        <el-input
+      <ElFormItem label="渠道名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入渠道名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['hrm:recruit:channel:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
-      <el-table-column label="渠道编号" align="center" prop="id" width="120" />
-      <el-table-column label="渠道名称" align="center" prop="name" min-width="160" />
-      <el-table-column label="系统内置" align="center" prop="systemFlag" width="100">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
+      <ElTableColumn label="渠道编号" align="center" prop="id" width="120" />
+      <ElTableColumn label="渠道名称" align="center" prop="name" min-width="160" />
+      <ElTableColumn label="系统内置" align="center" prop="systemFlag" width="100">
         <template #default="scope">
-          <el-tag :type="scope.row.systemFlag ? 'success' : 'info'">
+          <ElTag :type="scope.row.systemFlag ? 'success' : 'info'">
             {{ scope.row.systemFlag ? '是' : '否' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.status"
             :active-value="CommonStatusEnum.ENABLE"
             :disabled="!checkPermi(['hrm:recruit:channel:update'])"
@@ -156,33 +156,33 @@ onMounted(handleRefresh)
             @change="handleStatusChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="排序" align="center" prop="sort" width="90" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="排序" align="center" prop="sort" width="90" />
+      <ElTableColumn
         label="备注"
         align="center"
         prop="remark"
         min-width="180"
         show-overflow-tooltip
       />
-      <el-table-column
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="120" fixed="right">
+      <ElTableColumn label="操作" align="center" width="120" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['hrm:recruit:channel:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="!scope.row.systemFlag"
             link
             type="danger"
@@ -190,10 +190,10 @@ onMounted(handleRefresh)
             v-hasPermi="['hrm:recruit:channel:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

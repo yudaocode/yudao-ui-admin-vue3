@@ -54,17 +54,15 @@ defineExpose({ setRuleCoupon })
 </script>
 
 <template>
-  <el-row>
+  <ElRow>
     <template v-if="formData.rules">
-      <el-col v-for="(rule, index) in formData.rules" :key="index" :span="24">
+      <ElCol v-for="(rule, index) in formData.rules" :key="index" :span="24">
         <span class="font-bold">活动层级{{ index + 1 }}</span>
-        <el-button v-if="index !== 0" link type="danger" @click="deleteRule(index)">
-          删除
-        </el-button>
-        <el-form ref="formRef" :model="rule">
-          <el-form-item label="优惠门槛:" label-width="100px" prop="limit">
+        <ElButton v-if="index !== 0" link type="danger" @click="deleteRule(index)"> 删除 </ElButton>
+        <ElForm ref="formRef" :model="rule">
+          <ElFormItem label="优惠门槛:" label-width="100px" prop="limit">
             满
-            <el-input-number
+            <ElInputNumber
               v-if="PromotionConditionTypeEnum.PRICE.type === formData.conditionType"
               v-model="rule.limit"
               :min="0"
@@ -75,7 +73,7 @@ defineExpose({ setRuleCoupon })
               type="number"
               controls-position="right"
             />
-            <el-input
+            <ElInput
               v-else
               v-model="rule.limit"
               :min="0"
@@ -84,13 +82,13 @@ defineExpose({ setRuleCoupon })
               type="number"
             />
             {{ PromotionConditionTypeEnum.PRICE.type === formData.conditionType ? '元' : '件' }}
-          </el-form-item>
-          <el-form-item label="优惠内容:" label-width="100px">
-            <el-col :span="24">
+          </ElFormItem>
+          <ElFormItem label="优惠内容:" label-width="100px">
+            <ElCol :span="24">
               订单金额优惠
-              <el-form-item>
+              <ElFormItem>
                 减
-                <el-input-number
+                <ElInputNumber
                   v-model="rule.discountPrice"
                   :min="0"
                   :precision="2"
@@ -99,43 +97,43 @@ defineExpose({ setRuleCoupon })
                   controls-position="right"
                 />
                 元
-              </el-form-item>
-            </el-col>
-            <el-col :span="24">
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="24">
               <span>包邮：</span>
-              <el-switch
+              <ElSwitch
                 v-model="rule.freeDelivery"
                 active-text="是"
                 inactive-text="否"
                 inline-prompt
               />
-            </el-col>
-            <el-col :span="24">
+            </ElCol>
+            <ElCol :span="24">
               <span>送积分：</span>
-              <el-form-item>
+              <ElFormItem>
                 送
-                <el-input
+                <ElInput
                   v-model="rule.point"
                   class="w-150px! p-x-20px!"
                   placeholder=""
                   type="number"
                 />
                 积分
-              </el-form-item>
-            </el-col>
-            <el-col :span="24">
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="24">
               <span>送优惠券：</span>
               <RewardRuleCouponSelect ref="rewardRuleCouponSelectRef" v-model="rule!" />
-            </el-col>
-          </el-form-item>
-        </el-form>
-      </el-col>
+            </ElCol>
+          </ElFormItem>
+        </ElForm>
+      </ElCol>
     </template>
-    <el-col :span="24" class="mt-10px">
-      <el-button type="primary" @click="addRule">添加优惠规则</el-button>
-    </el-col>
-    <el-col :span="24">
-      <el-tag type="warning"> 赠送积分为 0 时不赠送。未选优惠券时不赠送。</el-tag>
-    </el-col>
-  </el-row>
+    <ElCol :span="24" class="mt-10px">
+      <ElButton type="primary" @click="addRule">添加优惠规则</ElButton>
+    </ElCol>
+    <ElCol :span="24">
+      <ElTag type="warning"> 赠送积分为 0 时不赠送。未选优惠券时不赠送。</ElTag>
+    </ElCol>
+  </ElRow>
 </template>

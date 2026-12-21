@@ -95,37 +95,37 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="分类名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入分类名称" />
-      </el-form-item>
-      <el-form-item label="图标地址" prop="picUrl">
+      <ElFormItem label="分类名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入分类名称" />
+      </ElFormItem>
+      <ElFormItem label="图标地址" prop="picUrl">
         <ImageUpload v-model="formData.picUrl" height="80px" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input-number v-model="formData.sort" :min="0" clearable controls-position="right" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" clearable controls-position="right" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

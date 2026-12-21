@@ -61,44 +61,39 @@ onMounted(handleRefresh)
 
 <template>
   <!-- 操作栏 -->
-  <el-row class="mb-12px" justify="end">
-    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="handleForm()">
+  <ElRow class="mb-12px" justify="end">
+    <ElButton v-hasPermi="['hrm:employee:update']" type="primary" plain @click="handleForm()">
       <Icon icon="ep:plus" class="mr-5px" />新增
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
   <!-- 列表 -->
-  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-    <el-table-column label="合同编号" prop="no" min-width="150" />
-    <el-table-column label="合同类型" prop="type" width="110">
+  <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+    <ElTableColumn label="合同编号" prop="no" min-width="150" />
+    <ElTableColumn label="合同类型" prop="type" width="110">
       <template #default="{ row }">{{ formatEmployeeContractType(row.type) }}</template>
-    </el-table-column>
-    <el-table-column
-      label="开始日期"
-      prop="startTime"
-      width="120"
-      :formatter="dateColumnFormatter"
-    />
-    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
-    <el-table-column label="期限" prop="term" width="90">
+    </ElTableColumn>
+    <ElTableColumn label="开始日期" prop="startTime" width="120" :formatter="dateColumnFormatter" />
+    <ElTableColumn label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
+    <ElTableColumn label="期限" prop="term" width="90">
       <template #default="{ row }">{{ row.term != null ? `${row.term} 年` : '' }}</template>
-    </el-table-column>
-    <el-table-column label="合同状态" prop="status" width="110">
+    </ElTableColumn>
+    <ElTableColumn label="合同状态" prop="status" width="110">
       <template #default="{ row }">{{ formatEmployeeContractStatus(row.status) }}</template>
-    </el-table-column>
-    <el-table-column label="签约公司" prop="signCompany" min-width="150" />
-    <el-table-column label="签订日期" prop="signTime" width="120">
+    </ElTableColumn>
+    <ElTableColumn label="签约公司" prop="signCompany" min-width="150" />
+    <ElTableColumn label="签订日期" prop="signTime" width="120">
       <template #default="{ row }">{{ formatHrmDate(row.signTime) }}</template>
-    </el-table-column>
-    <el-table-column label="到期提醒" prop="expireRemind" width="100">
+    </ElTableColumn>
+    <ElTableColumn label="到期提醒" prop="expireRemind" width="100">
       <template #default="{ row }">
         <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.expireRemind" />
       </template>
-    </el-table-column>
-    <el-table-column label="备注" prop="remark" min-width="160" />
-    <el-table-column label="附件" min-width="180">
+    </ElTableColumn>
+    <ElTableColumn label="备注" prop="remark" min-width="160" />
+    <ElTableColumn label="附件" min-width="180">
       <template #default="{ row }">
         <div v-if="row.fileUrls?.length" class="flex flex-col items-start">
-          <el-link
+          <ElLink
             v-for="url in row.fileUrls"
             :key="url"
             type="primary"
@@ -106,31 +101,26 @@ onMounted(handleRefresh)
             @click="openSafeUrl(url)"
           >
             {{ getFileNameFromUrl(url) }}
-          </el-link>
+          </ElLink>
         </div>
       </template>
-    </el-table-column>
-    <el-table-column label="操作" fixed="right" width="120">
+    </ElTableColumn>
+    <ElTableColumn label="操作" fixed="right" width="120">
       <template #default="{ row }">
-        <el-button
-          v-hasPermi="['hrm:employee:update']"
-          link
-          type="primary"
-          @click="handleForm(row)"
-        >
+        <ElButton v-hasPermi="['hrm:employee:update']" link type="primary" @click="handleForm(row)">
           编辑
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['hrm:employee:delete']"
           link
           type="danger"
           @click="handleDelete(row.id)"
         >
           删除
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 
   <!-- 表单弹窗：添加/修改 -->
   <EmployeeContractForm ref="formRef" @success="handleRefresh" />

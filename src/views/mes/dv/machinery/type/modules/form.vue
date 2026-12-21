@@ -123,15 +123,15 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="上级类型" prop="parentId">
-        <el-tree-select
+      <ElFormItem label="上级类型" prop="parentId">
+        <ElTreeSelect
           v-model="formData.parentId"
           :data="machineryTypeTree"
           :props="defaultProps"
@@ -140,38 +140,38 @@ defineExpose({ open })
           placeholder="请选择上级类型"
           class="w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="设备类型编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入设备类型编码，或点击生成">
+      </ElFormItem>
+      <ElFormItem label="设备类型编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入设备类型编码，或点击生成">
           <template #append>
-            <el-button @click="generateCode">生成</el-button>
+            <ElButton @click="generateCode">生成</ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="设备类型名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入类型名称" />
-      </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
-        <el-input-number v-model="formData.sort" :min="0" :precision="0" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="设备类型名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入类型名称" />
+      </ElFormItem>
+      <ElFormItem label="显示排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" :precision="0" class="!w-1/1" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

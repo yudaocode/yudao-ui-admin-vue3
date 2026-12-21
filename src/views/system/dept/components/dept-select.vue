@@ -54,7 +54,7 @@ onMounted(loadDeptTree)
 </script>
 
 <template>
-  <el-tree-select
+  <ElTreeSelect
     :model-value="modelValue"
     :data="deptTree"
     :props="defaultProps"

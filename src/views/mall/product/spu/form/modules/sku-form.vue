@@ -144,7 +144,7 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="formRef"
     v-loading="formLoading"
     :disabled="isDetail"
@@ -152,44 +152,44 @@ defineExpose({ validate })
     :rules="rules"
     label-width="120px"
   >
-    <el-form-item label="分销类型" prop="subCommissionType">
-      <el-radio-group
+    <ElFormItem label="分销类型" prop="subCommissionType">
+      <ElRadioGroup
         v-model="formData.subCommissionType"
         class="w-80"
         @change="changeSubCommissionType"
       >
-        <el-radio :value="false">默认设置</el-radio>
-        <el-radio :value="true" class="radio">单独设置</el-radio>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="商品规格" prop="specType">
-      <el-radio-group v-model="formData.specType" class="w-80" @change="onChangeSpec">
-        <el-radio :value="false" class="radio">单规格</el-radio>
-        <el-radio :value="true">多规格</el-radio>
-      </el-radio-group>
-    </el-form-item>
+        <ElRadio :value="false">默认设置</ElRadio>
+        <ElRadio :value="true" class="radio">单独设置</ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="商品规格" prop="specType">
+      <ElRadioGroup v-model="formData.specType" class="w-80" @change="onChangeSpec">
+        <ElRadio :value="false" class="radio">单规格</ElRadio>
+        <ElRadio :value="true">多规格</ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
     <!-- 多规格添加-->
-    <el-form-item v-if="!formData.specType">
+    <ElFormItem v-if="!formData.specType">
       <SkuList
         ref="skuListRef"
         :prop-form-data="formData"
         :property-list="propertyList"
         :rule-config="ruleConfig"
       />
-    </el-form-item>
-    <el-form-item v-if="formData.specType" label="商品属性">
-      <el-button class="mb-10px mr-15px" @click="attributesAddFormRef?.open()">添加属性</el-button>
+    </ElFormItem>
+    <ElFormItem v-if="formData.specType" label="商品属性">
+      <ElButton class="mb-10px mr-15px" @click="attributesAddFormRef?.open()">添加属性</ElButton>
       <ProductAttributes
         :is-detail="isDetail"
         :property-list="propertyList"
         @success="generateSkus"
       />
-    </el-form-item>
+    </ElFormItem>
     <template v-if="formData.specType && propertyList.length > 0">
-      <el-form-item v-if="!isDetail" label="批量设置">
+      <ElFormItem v-if="!isDetail" label="批量设置">
         <SkuList :is-batch="true" :prop-form-data="formData" :property-list="propertyList" />
-      </el-form-item>
-      <el-form-item label="规格列表">
+      </ElFormItem>
+      <ElFormItem label="规格列表">
         <SkuList
           ref="skuListRef"
           :is-detail="isDetail"
@@ -197,9 +197,9 @@ defineExpose({ validate })
           :property-list="propertyList"
           :rule-config="ruleConfig"
         />
-      </el-form-item>
+      </ElFormItem>
     </template>
-  </el-form>
+  </ElForm>
 
   <!-- 商品属性添加 Form 表单 -->
   <ProductPropertyAddForm ref="attributesAddFormRef" :propertyList="propertyList" />

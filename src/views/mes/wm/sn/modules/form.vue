@@ -64,21 +64,21 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog title="生成 SN 码" v-model="dialogVisible" width="600px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="物料" prop="itemId">
+  <ElDialog title="生成 SN 码" v-model="dialogVisible" width="600px">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <ElFormItem label="物料" prop="itemId">
         <MdItemSelect v-model="formData.itemId" />
-      </el-form-item>
-      <el-form-item label="批次号" prop="batchCode">
-        <el-input v-model="formData.batchCode" placeholder="请输入批次号" maxlength="100" />
-      </el-form-item>
-      <el-form-item label="生成数量" prop="count">
-        <el-input-number v-model="formData.count" :min="1" :max="1000" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="批次号" prop="batchCode">
+        <ElInput v-model="formData.batchCode" placeholder="请输入批次号" maxlength="100" />
+      </ElFormItem>
+      <ElFormItem label="生成数量" prop="count">
+        <ElInputNumber v-model="formData.count" :min="1" :max="1000" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" @click="submitForm" :loading="formLoading">确定</el-button>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
+      <ElButton type="primary" @click="submitForm" :loading="formLoading">确定</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

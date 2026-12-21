@@ -106,31 +106,31 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="结果设置名称" prop="name">
-            <el-input
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="结果设置名称" prop="name">
+            <ElInput
               v-model.trim="formData.name"
               maxlength="255"
               placeholder="请输入结果设置名称"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="结果等级" prop="levels">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="结果等级" prop="levels">
         <PerformanceResultLevelForm ref="resultLevelFormRef" v-model="formData.levels" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

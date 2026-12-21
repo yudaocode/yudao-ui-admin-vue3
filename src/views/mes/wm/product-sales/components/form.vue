@@ -270,61 +270,61 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="出库单编号" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="出库单编号" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入出库单编号"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="出库单名称" prop="name">
-            <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="出库单名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入出库单名称"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
+          </ElFormItem>
+        </ElCol>
         <!-- 选择发货通知单后，自动填写 salesOrderCode、客户、收货人等 -->
-        <el-col :span="8">
-          <el-form-item label="发货通知单" prop="noticeId">
+        <ElCol :span="8">
+          <ElFormItem label="发货通知单" prop="noticeId">
             <WmSalesNoticeSelect
               v-model="formData.noticeId"
               :disabled="isHeaderReadonly"
               :status="MesWmSalesNoticeStatusEnum.APPROVED"
               @change="handleNoticeChange"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="销售订单编号" prop="salesOrderCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="销售订单编号" prop="salesOrderCode">
+            <ElInput
               v-model="formData.salesOrderCode"
               placeholder="请输入销售订单编号"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="出库日期" prop="salesDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="出库日期" prop="salesDate">
+            <ElDatePicker
               v-model="formData.salesDate"
               type="date"
               value-format="x"
@@ -332,83 +332,83 @@ defineExpose({ open })
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="客户" prop="clientId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="客户" prop="clientId">
             <MdClientSelect v-model="formData.clientId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="收货人" prop="contactName">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="收货人" prop="contactName">
+            <ElInput
               v-model="formData.contactName"
               placeholder="请输入收货人"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="联系方式" prop="contactTelephone">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="联系方式" prop="contactTelephone">
+            <ElInput
               v-model="formData.contactTelephone"
               placeholder="请输入联系方式"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="收货地址" prop="contactAddress">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="收货地址" prop="contactAddress">
+            <ElInput
               v-model="formData.contactAddress"
               placeholder="请输入收货地址"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 运输信息：填写运单/详情模式下展示，或已有运输数据时展示 -->
       <template v-if="isShipping || isDetail || formData.carrier || formData.shippingNumber">
-        <el-divider content-position="left">运输信息</el-divider>
-        <el-row>
-          <el-col :span="8">
-            <el-form-item label="承运商" prop="carrier">
-              <el-input
+        <ElDivider content-position="left">运输信息</ElDivider>
+        <ElRow>
+          <ElCol :span="8">
+            <ElFormItem label="承运商" prop="carrier">
+              <ElInput
                 v-model="formData.carrier"
                 placeholder="请输入承运商"
                 :disabled="!isShipping && isHeaderReadonly"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="运输单号" prop="shippingNumber">
-              <el-input
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="运输单号" prop="shippingNumber">
+              <ElInput
                 v-model="formData.shippingNumber"
                 placeholder="请输入运输单号"
                 :disabled="!isShipping && isHeaderReadonly"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
       </template>
-    </el-form>
+    </ElForm>
     <!-- 非新建模式展示行项目信息（出库物料） -->
     <template v-if="formData.id">
-      <el-divider content-position="center">物料信息</el-divider>
+      <ElDivider content-position="center">物料信息</ElDivider>
       <ProductSalesLineList
         :sales-id="formData.id"
         :notice-id="formData.noticeId"
@@ -416,10 +416,10 @@ defineExpose({ open })
       />
     </template>
     <template #footer>
-      <el-button v-if="isUpdate" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isUpdate" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isUpdate && formData.status === MesWmProductSalesStatusEnum.PREPARE"
         v-hasPermi="['mes:wm-product-sales:submit']"
         @click="handleSubmit"
@@ -427,17 +427,17 @@ defineExpose({ open })
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button v-if="isPick" @click="handleStock" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isPick" @click="handleStock" type="primary" :disabled="formLoading">
         执行拣货
-      </el-button>
-      <el-button v-if="isShipping" @click="handleShipping" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isShipping" @click="handleShipping" type="primary" :disabled="formLoading">
         确认填写
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="primary" :disabled="formLoading">
         确认出库
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

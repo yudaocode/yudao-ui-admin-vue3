@@ -84,34 +84,34 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="480px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="90px"
     >
-      <el-form-item label="凭证字" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入凭证字" />
-      </el-form-item>
-      <el-form-item label="打印标题" prop="printTitle">
-        <el-input v-model="formData.printTitle" maxlength="255" placeholder="请输入打印标题" />
-      </el-form-item>
-      <el-form-item label="是否默认" prop="defaultStatus">
-        <el-radio-group v-model="formData.defaultStatus">
-          <el-radio
+      <ElFormItem label="凭证字" prop="name">
+        <ElInput v-model="formData.name" maxlength="255" placeholder="请输入凭证字" />
+      </ElFormItem>
+      <ElFormItem label="打印标题" prop="printTitle">
+        <ElInput v-model="formData.printTitle" maxlength="255" placeholder="请输入打印标题" />
+      </ElFormItem>
+      <ElFormItem label="是否默认" prop="defaultStatus">
+        <ElRadioGroup v-model="formData.defaultStatus">
+          <ElRadio
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -94,46 +94,46 @@ watch(
 
 <template>
   <!-- 操作栏 -->
-  <el-row justify="end">
-    <el-button v-hasPermi="['crm:receivable-plan:create']" @click="handleForm()">
+  <ElRow justify="end">
+    <ElButton v-hasPermi="['crm:receivable-plan:create']" @click="handleForm()">
       <Icon class="mr-5px" icon="icon-park:income" />
       创建回款计划
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
 
   <!-- 列表 -->
   <ContentWrap class="mt-10px">
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="客户名称" prop="customerName" width="150px" />
-      <el-table-column align="center" label="合同编号" prop="contractNo" width="200px" />
-      <el-table-column align="center" label="期数" prop="period" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="客户名称" prop="customerName" width="150px" />
+      <ElTableColumn align="center" label="合同编号" prop="contractNo" width="200px" />
+      <ElTableColumn align="center" label="期数" prop="period" />
+      <ElTableColumn
         align="center"
         label="计划回款(元)"
         prop="price"
         width="120"
         :formatter="yuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="计划回款日期"
         prop="returnTime"
         width="180px"
       />
-      <el-table-column align="center" label="提前几天提醒" prop="remindDays" width="150" />
-      <el-table-column
+      <ElTableColumn align="center" label="提前几天提醒" prop="remindDays" width="150" />
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="提醒日期"
         prop="remindTime"
         width="180px"
       />
-      <el-table-column label="负责人" prop="ownerUserName" width="120" />
-      <el-table-column align="center" label="备注" prop="remark" />
-      <el-table-column align="center" fixed="right" label="操作" width="200px">
+      <ElTableColumn label="负责人" prop="ownerUserName" width="120" />
+      <ElTableColumn align="center" label="备注" prop="remark" />
+      <ElTableColumn align="center" fixed="right" label="操作" width="200px">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['crm:receivable:create']"
             link
             type="primary"
@@ -141,26 +141,26 @@ watch(
             :disabled="!!scope.row.receivableId"
           >
             创建回款
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['crm:receivable-plan:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['crm:receivable-plan:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

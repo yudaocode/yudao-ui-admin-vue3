@@ -192,62 +192,62 @@ defineExpose({ open })
 
 <template>
   <Dialog title="设备选择" v-model="dialogVisible" width="80%">
-    <el-row :gutter="20">
+    <ElRow :gutter="20">
       <!-- 左侧分类树 -->
-      <el-col :span="4" :xs="24">
+      <ElCol :span="4" :xs="24">
         <ContentWrap class="h-1/1">
           <MachineryTypeTree @node-click="handleTypeNodeClick" />
         </ContentWrap>
-      </el-col>
+      </ElCol>
       <!-- 右侧设备数据 -->
-      <el-col :span="20" :xs="24">
+      <ElCol :span="20" :xs="24">
         <ContentWrap>
-          <el-form :inline="true" :model="queryParams" label-width="85px">
-            <el-form-item label="设备编码">
-              <el-input
+          <ElForm :inline="true" :model="queryParams" label-width="85px">
+            <ElFormItem label="设备编码">
+              <ElInput
                 v-model="queryParams.code"
                 placeholder="请输入设备编码"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="设备名称">
-              <el-input
+            </ElFormItem>
+            <ElFormItem label="设备名称">
+              <ElInput
                 v-model="queryParams.name"
                 placeholder="请输入设备名称"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="所属车间">
-              <el-select
+            </ElFormItem>
+            <ElFormItem label="所属车间">
+              <ElSelect
                 v-model="queryParams.workshopId"
                 placeholder="请选择所属车间"
                 clearable
                 class="!w-240px"
               >
-                <el-option
+                <ElOption
                   v-for="item in workshopList"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="handleQuery">
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton @click="handleQuery">
                 <Icon icon="ep:search" class="mr-5px" /> 搜索
-              </el-button>
-              <el-button @click="handleReset">
+              </ElButton>
+              <ElButton @click="handleReset">
                 <Icon icon="ep:refresh" class="mr-5px" /> 重置
-              </el-button>
-            </el-form-item>
-          </el-form>
+              </ElButton>
+            </ElFormItem>
+          </ElForm>
         </ContentWrap>
         <ContentWrap>
-          <el-table
+          <ElTable
             ref="tableRef"
             v-loading="loading"
             :data="list"
@@ -260,7 +260,7 @@ defineExpose({ open })
             @row-dblclick="handleRowDblClick"
           >
             <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-            <el-table-column
+            <ElTableColumn
               v-if="multiple"
               type="selection"
               :reserve-selection="true"
@@ -268,34 +268,34 @@ defineExpose({ open })
               align="center"
             />
             <!-- 单选：radio -->
-            <el-table-column v-else width="50" align="center">
+            <ElTableColumn v-else width="50" align="center">
               <template #default="{ row }">
-                <el-radio
+                <ElRadio
                   v-model="selectedRadioId"
                   :value="row.id"
                   class="radio-no-label"
                   @change="handleRadioChange(row)"
                 />
               </template>
-            </el-table-column>
-            <el-table-column label="设备编码" align="center" prop="code" width="120" />
-            <el-table-column label="设备名称" align="left" prop="name" min-width="120" />
-            <el-table-column label="品牌" align="left" prop="brand" min-width="120" />
-            <el-table-column label="规格型号" align="left" prop="specification" min-width="120" />
-            <el-table-column label="所属车间" align="center" prop="workshopName" width="120" />
-            <el-table-column label="设备状态" align="center" prop="status" width="100">
+            </ElTableColumn>
+            <ElTableColumn label="设备编码" align="center" prop="code" width="120" />
+            <ElTableColumn label="设备名称" align="left" prop="name" min-width="120" />
+            <ElTableColumn label="品牌" align="left" prop="brand" min-width="120" />
+            <ElTableColumn label="规格型号" align="left" prop="specification" min-width="120" />
+            <ElTableColumn label="所属车间" align="center" prop="workshopName" width="120" />
+            <ElTableColumn label="设备状态" align="center" prop="status" width="100">
               <template #default="scope">
                 <DictTag :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="scope.row.status" />
               </template>
-            </el-table-column>
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn
               label="创建时间"
               align="center"
               prop="createTime"
               :formatter="dateTimeColumnFormatter"
               width="160"
             />
-          </el-table>
+          </ElTable>
           <!-- 分页 -->
           <Pagination
             :total="total"
@@ -304,11 +304,11 @@ defineExpose({ open })
             @pagination="handleRefresh"
           />
         </ContentWrap>
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

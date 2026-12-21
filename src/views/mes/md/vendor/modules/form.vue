@@ -151,7 +151,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -159,169 +159,169 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="供应商编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入供应商编码">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="供应商编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入供应商编码">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="供应商名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入供应商名称" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="供应商简称" prop="nickname">
-            <el-input v-model="formData.nickname" placeholder="请输入供应商简称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="英文名称" prop="englishName">
-            <el-input v-model="formData.englishName" placeholder="请输入供应商英文名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="供应商等级" prop="level">
-            <el-select v-model="formData.level" placeholder="请选择供应商等级" class="!w-1/1">
-              <el-option
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="供应商名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入供应商名称" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="供应商简称" prop="nickname">
+            <ElInput v-model="formData.nickname" placeholder="请输入供应商简称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="英文名称" prop="englishName">
+            <ElInput v-model="formData.englishName" placeholder="请输入供应商英文名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="供应商等级" prop="level">
+            <ElSelect v-model="formData.level" placeholder="请选择供应商等级" class="!w-1/1">
+              <ElOption
                 v-for="dict in getStringDictOptions(DICT_TYPE.MES_VENDOR_LEVEL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="供应商简介" prop="description">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="供应商简介" prop="description">
+            <ElInput
               v-model="formData.description"
               type="textarea"
               placeholder="请输入供应商简介"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="供应商地址" prop="address">
-            <el-input v-model="formData.address" type="textarea" placeholder="请输入供应商地址" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="官网地址" prop="website">
-            <el-input v-model="formData.website" placeholder="请输入供应商官网地址" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="邮箱地址" prop="email">
-            <el-input v-model="formData.email" placeholder="请输入供应商邮箱地址" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="供应商电话" prop="telephone">
-            <el-input v-model="formData.telephone" placeholder="请输入供应商电话" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="供应商评分" prop="score">
-            <el-input-number v-model="formData.score" :min="0" :max="100" class="!w-1/1" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="联系人1" prop="contact1Name">
-            <el-input v-model="formData.contact1Name" placeholder="请输入联系人1" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="联系人1-电话" prop="contact1Telephone">
-            <el-input v-model="formData.contact1Telephone" placeholder="请输入联系人1电话" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="联系人1-邮箱" prop="contact1Email">
-            <el-input v-model="formData.contact1Email" placeholder="请输入联系人1邮箱" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="联系人2" prop="contact2Name">
-            <el-input v-model="formData.contact2Name" placeholder="请输入联系人2" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="联系人2-电话" prop="contact2Telephone">
-            <el-input v-model="formData.contact2Telephone" placeholder="请输入联系人2电话" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="联系人2-邮箱" prop="contact2Email">
-            <el-input v-model="formData.contact2Email" placeholder="请输入联系人2邮箱" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="社会信用代码" prop="creditCode">
-            <el-input v-model="formData.creditCode" placeholder="请输入统一社会信用代码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="供应商地址" prop="address">
+            <ElInput v-model="formData.address" type="textarea" placeholder="请输入供应商地址" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="官网地址" prop="website">
+            <ElInput v-model="formData.website" placeholder="请输入供应商官网地址" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="邮箱地址" prop="email">
+            <ElInput v-model="formData.email" placeholder="请输入供应商邮箱地址" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="供应商电话" prop="telephone">
+            <ElInput v-model="formData.telephone" placeholder="请输入供应商电话" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="供应商评分" prop="score">
+            <ElInputNumber v-model="formData.score" :min="0" :max="100" class="!w-1/1" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="联系人1" prop="contact1Name">
+            <ElInput v-model="formData.contact1Name" placeholder="请输入联系人1" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="联系人1-电话" prop="contact1Telephone">
+            <ElInput v-model="formData.contact1Telephone" placeholder="请输入联系人1电话" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="联系人1-邮箱" prop="contact1Email">
+            <ElInput v-model="formData.contact1Email" placeholder="请输入联系人1邮箱" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="联系人2" prop="contact2Name">
+            <ElInput v-model="formData.contact2Name" placeholder="请输入联系人2" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="联系人2-电话" prop="contact2Telephone">
+            <ElInput v-model="formData.contact2Telephone" placeholder="请输入联系人2电话" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="联系人2-邮箱" prop="contact2Email">
+            <ElInput v-model="formData.contact2Email" placeholder="请输入联系人2邮箱" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="社会信用代码" prop="creditCode">
+            <ElInput v-model="formData.creditCode" placeholder="请输入统一社会信用代码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="供应商 LOGO" prop="logo">
-            <el-input v-model="formData.logo" placeholder="请输入供应商 LOGO 地址" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="供应商 LOGO" prop="logo">
+            <ElInput v-model="formData.logo" placeholder="请输入供应商 LOGO 地址" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 编辑/详情时显示关联数据 tab -->
-    <el-tabs v-if="formData.id" v-model="activeTab" class="mt-10px">
-      <el-tab-pane label="物料清单" name="itemReceiptLine" lazy>
+    <ElTabs v-if="formData.id" v-model="activeTab" class="mt-10px">
+      <ElTabPane label="物料清单" name="itemReceiptLine" lazy>
         <VendorItemReceiptLineList :vendorId="formData.id" />
-      </el-tab-pane>
-      <el-tab-pane label="采购记录" name="itemReceipt" lazy>
+      </ElTabPane>
+      <ElTabPane label="采购记录" name="itemReceipt" lazy>
         <VendorItemReceiptList :vendorId="formData.id" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

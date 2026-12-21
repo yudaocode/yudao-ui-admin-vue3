@@ -157,40 +157,40 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="860px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-position="top"
       v-loading="formLoading"
     >
-      <el-row :gutter="16">
-        <el-col :span="16">
-          <el-form-item label="Hook 名称" prop="name">
-            <el-input
+      <ElRow :gutter="16">
+        <ElCol :span="16">
+          <ElFormItem label="Hook 名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入 Hook 名称"
               maxlength="100"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="说明" prop="description">
-        <el-input
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="说明" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="2"
@@ -198,41 +198,41 @@ defineExpose({ open })
           maxlength="512"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="脚本类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="脚本类型" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadio
             v-for="dict in scriptTypeOptions"
             :key="dict.value"
             :value="dict.value"
             :disabled="dict.value === AiScriptTypeEnum.BEAN"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
+          </ElRadio>
+        </ElRadioGroup>
         <div class="w-full text-12px text-[var(--el-text-color-secondary)]">
           Spring Bean 为内置 Hook，由系统同步、只读；这里只能编写 Groovy 脚本
         </div>
-      </el-form-item>
-      <el-form-item label="脚本代码" prop="scriptCode">
+      </ElFormItem>
+      <ElFormItem label="脚本代码" prop="scriptCode">
         <div class="mb-8px w-full text-12px text-[var(--el-text-color-secondary)]">
           一个实现 AiAgentHook 接口的 Groovy 类，按需重写
           beforeModel、afterModel、beforeTool、afterTool。脚本与后端同进程执行、没有隔离，保存时预编译；需要平台开启
           yudao.ai.custom-tool.groovy-enabled。
-          <el-button link type="primary" @click="fillExample">填入示例</el-button>
+          <ElButton link type="primary" @click="fillExample">填入示例</ElButton>
         </div>
-        <el-input
+        <ElInput
           v-model="formData.scriptCode"
           type="textarea"
           :rows="18"
           placeholder="请输入 Groovy 脚本"
           input-style="font-family: var(--el-font-family-mono, monospace)"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

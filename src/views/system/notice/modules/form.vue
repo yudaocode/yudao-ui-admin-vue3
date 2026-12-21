@@ -90,46 +90,46 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="800">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="公告标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入公告标题" />
-      </el-form-item>
-      <el-form-item label="公告内容" prop="content">
+      <ElFormItem label="公告标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入公告标题" />
+      </ElFormItem>
+      <ElFormItem label="公告内容" prop="content">
         <Editor v-model="formData.content" />
-      </el-form-item>
-      <el-form-item label="公告类型" prop="type">
-        <el-select v-model="formData.type" clearable placeholder="请选择公告类型">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="公告类型" prop="type">
+        <ElSelect v-model="formData.type" clearable placeholder="请选择公告类型">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_NOTICE_TYPE)"
             :key="parseInt(dict.value as any)"
             :label="dict.label"
             :value="parseInt(dict.value as any)"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="formData.status" clearable placeholder="请选择状态">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="formData.status" clearable placeholder="请选择状态">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="parseInt(dict.value as any)"
             :label="dict.label"
             :value="parseInt(dict.value as any)"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输备注" type="textarea" />
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输备注" type="textarea" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

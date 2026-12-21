@@ -115,22 +115,22 @@ onMounted(getLabelList)
 <template>
   <DocAlert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
 
-  <el-row :gutter="20">
+  <ElRow :gutter="20">
     <!-- 左侧标签列表 -->
-    <el-col :span="4" :xs="24">
+    <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
         <div class="mb-12px flex items-center justify-between">
           <span class="font-600">文档标签</span>
-          <el-button
+          <ElButton
             v-hasPermi="['pms:kb:library:update']"
             link
             type="primary"
             @click="labelManageRef?.open()"
           >
             管理
-          </el-button>
+          </ElButton>
         </div>
-        <el-input
+        <ElInput
           v-model="labelKeyword"
           class="mb-12px"
           clearable
@@ -138,9 +138,9 @@ onMounted(getLabelList)
           prefix-icon="ep:search"
         />
         <div v-loading="labelLoading" class="min-h-120px">
-          <el-scrollbar v-if="filteredLabelList.length" max-height="calc(100vh - 300px)">
+          <ElScrollbar v-if="filteredLabelList.length" max-height="calc(100vh - 300px)">
             <div class="flex flex-col gap-6px">
-              <el-button
+              <ElButton
                 v-for="label in filteredLabelList"
                 :key="label.id"
                 :plain="selectedLabelId !== label.id"
@@ -153,45 +153,45 @@ onMounted(getLabelList)
                   :style="{ backgroundColor: label.color }"
                 ></span>
                 <span class="truncate">{{ label.name }}</span>
-              </el-button>
+              </ElButton>
             </div>
-          </el-scrollbar>
-          <el-empty v-else :image-size="70" description="暂无标签" />
+          </ElScrollbar>
+          <ElEmpty v-else :image-size="70" description="暂无标签" />
         </div>
       </ContentWrap>
-    </el-col>
+    </ElCol>
 
     <!-- 右侧文档列表 -->
-    <el-col :span="20" :xs="24">
+    <ElCol :span="20" :xs="24">
       <ContentWrap>
         <div v-if="selectedLabel" class="mb-16px flex items-center justify-between gap-12px">
           <div class="text-16px font-600"> 当前标签：{{ selectedLabel.name }}（{{ total }}） </div>
-          <el-button link type="primary" @click="clearSelectedLabel"> 清除筛选 </el-button>
+          <ElButton link type="primary" @click="clearSelectedLabel"> 清除筛选 </ElButton>
         </div>
-        <el-table
+        <ElTable
           v-if="selectedLabel"
           v-loading="loading"
           :data="documentList"
           :show-overflow-tooltip="true"
         >
-          <el-table-column label="文档标题" min-width="240">
+          <ElTableColumn label="文档标题" min-width="240">
             <template #default="scope">
-              <el-link type="primary" @click="handleDetail(scope.row)">
+              <ElLink type="primary" @click="handleDetail(scope.row)">
                 {{ scope.row.title }}
-              </el-link>
+              </ElLink>
             </template>
-          </el-table-column>
-          <el-table-column label="知识库" min-width="180" prop="libraryName" />
-          <el-table-column label="创建人" prop="creatorUserName" width="130" />
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn label="知识库" min-width="180" prop="libraryName" />
+          <ElTableColumn label="创建人" prop="creatorUserName" width="130" />
+          <ElTableColumn
             :formatter="dateTimeColumnFormatter"
             align="center"
             label="更新时间"
             prop="updateTime"
             width="180"
           />
-        </el-table>
-        <el-empty v-else description="暂无可用标签" />
+        </ElTable>
+        <ElEmpty v-else description="暂无可用标签" />
         <Pagination
           v-if="selectedLabel"
           v-model:limit="queryParams.pageSize"
@@ -200,8 +200,8 @@ onMounted(getLabelList)
           @pagination="getDocumentList"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 标签管理 -->
   <KnowledgeLabelManageDialog ref="labelManageRef" @success="getLabelList" />

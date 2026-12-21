@@ -196,11 +196,11 @@ onMounted(init)
   <doc-alert title="【账簿】账簿管理" url="https://doc.iocoder.cn/fms/ledger/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true" label-width="68px">
-      <el-form-item label="会计期间">
+    <ElForm class="-mb-15px" :inline="true" label-width="68px">
+      <ElFormItem label="会计期间">
         <FmsLedgerMonthRangePicker v-model="monthRange" />
-      </el-form-item>
-      <el-form-item label="辅助类">
+      </ElFormItem>
+      <ElFormItem label="辅助类">
         <FmsAuxiliaryTypeSelect
           v-model="queryParams.auxiliaryTypeId"
           :clearable="false"
@@ -208,18 +208,18 @@ onMounted(init)
           @change="handleTypeChange"
           @loaded="handleTypeLoaded"
         />
-      </el-form-item>
-      <el-form-item label="科目">
+      </ElFormItem>
+      <ElFormItem label="科目">
         <FmsSubjectSelect
           v-model="queryParams.subjectId"
           clearable
           placeholder="全部科目"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
         <FmsLedgerPrintButton
           :center-text="selectedItemPrintText"
           :end-month="monthRange[1]"
@@ -228,7 +228,7 @@ onMounted(init)
           target="fms-auxiliary-detail-ledger-table"
           title="核算项目明细账"
         />
-        <el-button
+        <ElButton
           v-hasPermi="['fms:ledger:detail:export']"
           :loading="exportLoading"
           class="!ml-12px"
@@ -237,9 +237,9 @@ onMounted(init)
           @click="handleExport"
         >
           <Icon icon="ep:download" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 核算项目和明细账列表 -->
@@ -248,7 +248,7 @@ onMounted(init)
       {{ selectedType?.name }}：{{ selectedItem.code }}_{{ selectedItem.name }}
     </div>
     <div class="flex items-stretch gap-12px">
-      <el-table
+      <ElTable
         id="fms-auxiliary-detail-ledger-table"
         v-loading="loading"
         :data="list"
@@ -258,10 +258,10 @@ onMounted(init)
         height="calc(100vh - 300px)"
         class="flex-1"
       >
-        <el-table-column align="center" label="日期" prop="accountDate" width="110" />
-        <el-table-column align="center" label="凭证字号" width="110">
+        <ElTableColumn align="center" label="日期" prop="accountDate" width="110" />
+        <ElTableColumn align="center" label="凭证字号" width="110">
           <template #default="scope">
-            <el-button
+            <ElButton
               v-if="scope.row.voucherId"
               v-hasPermi="['fms:voucher:query']"
               link
@@ -269,34 +269,34 @@ onMounted(init)
               @click="openVoucher(scope.row)"
             >
               {{ scope.row.voucherNumber }}
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-        <el-table-column label="摘要" min-width="180" prop="digest" />
-        <el-table-column align="right" label="借方" width="140">
+        </ElTableColumn>
+        <ElTableColumn label="摘要" min-width="180" prop="digest" />
+        <ElTableColumn align="right" label="借方" width="140">
           <template #default="scope">{{ formatFmsEntryAmount(scope.row.debitAmount) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="贷方" width="140">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="贷方" width="140">
           <template #default="scope">{{ formatFmsEntryAmount(scope.row.creditAmount) }}</template>
-        </el-table-column>
-        <el-table-column align="center" label="方向" prop="balanceDirection" width="80" />
-        <el-table-column align="right" label="余额" width="150">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="方向" prop="balanceDirection" width="80" />
+        <ElTableColumn align="right" label="余额" width="150">
           <template #default="scope">{{ formatFmsAmount(scope.row.balance) }}</template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <div
         v-if="!quickPanelCollapsed"
         class="h-[calc(100vh-300px)] flex-[0_0_240px] border-l border-l-[var(--el-border-color-lighter)] border-l-solid pl-14px"
       >
         <div class="mb-8px flex items-center justify-between">
           <span class="text-14px font-600">快捷项目</span>
-          <el-tooltip content="收起快捷项目" placement="top">
-            <el-button class="!h-28px !w-28px" circle plain @click="quickPanelCollapsed = true">
+          <ElTooltip content="收起快捷项目" placement="top">
+            <ElButton class="!h-28px !w-28px" circle plain @click="quickPanelCollapsed = true">
               <Icon icon="ep:arrow-right" />
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
         </div>
-        <el-input v-model="itemKeyword" clearable placeholder="搜索辅助项目" prefix-icon="Search" />
+        <ElInput v-model="itemKeyword" clearable placeholder="搜索辅助项目" prefix-icon="Search" />
         <div class="mt-12px h-[calc(100%-80px)] overflow-auto">
           <button
             v-for="item in filteredItems"
@@ -312,18 +312,18 @@ onMounted(init)
             <span>{{ item.code }}</span>
             <span>{{ item.name }}</span>
           </button>
-          <el-empty v-if="!filteredItems.length" description="暂无辅助项目" :image-size="64" />
+          <ElEmpty v-if="!filteredItems.length" description="暂无辅助项目" :image-size="64" />
         </div>
       </div>
       <div
         v-else
         class="h-[calc(100vh-300px)] flex-[0_0_36px] border-l border-l-[var(--el-border-color-lighter)] border-l-solid pl-8px"
       >
-        <el-tooltip content="展开快捷项目" placement="top">
-          <el-button class="!h-28px !w-28px" circle plain @click="quickPanelCollapsed = false">
+        <ElTooltip content="展开快捷项目" placement="top">
+          <ElButton class="!h-28px !w-28px" circle plain @click="quickPanelCollapsed = false">
             <Icon icon="ep:arrow-left" />
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
       </div>
     </div>
   </ContentWrap>

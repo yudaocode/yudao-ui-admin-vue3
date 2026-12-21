@@ -129,16 +129,16 @@ watch(
 </script>
 
 <template>
-  <el-col v-for="(item, index) in attributeList" :key="index">
+  <ElCol v-for="(item, index) in attributeList" :key="index">
     <div>
-      <el-text class="mx-1">属性名：</el-text>
-      <el-tag :closable="!isDetail" class="mx-1" type="success" @close="handleCloseProperty(index)">
+      <ElText class="mx-1">属性名：</ElText>
+      <ElTag :closable="!isDetail" class="mx-1" type="success" @close="handleCloseProperty(index)">
         {{ item.name }}
-      </el-tag>
+      </ElTag>
     </div>
     <div>
-      <el-text class="mx-1">属性值：</el-text>
-      <el-tag
+      <ElText class="mx-1">属性值：</ElText>
+      <ElTag
         v-for="(value, valueIndex) in item.values"
         :key="value.id"
         :closable="!isDetail"
@@ -146,8 +146,8 @@ watch(
         @close="handleCloseValue(index, valueIndex)"
       >
         {{ value.name }}
-      </el-tag>
-      <el-select
+      </ElTag>
+      <ElSelect
         v-show="inputVisible(index)"
         :id="`input${index}`"
         :ref="setInputRef"
@@ -162,22 +162,22 @@ watch(
         @change="handleInputConfirm(index, item.id)"
         @keyup.enter="handleInputConfirm(index, item.id)"
       >
-        <el-option
+        <ElOption
           v-for="item2 in attributeOptions"
           :key="item2.id"
           :label="item2.name"
           :value="item2.name"
         />
-      </el-select>
-      <el-button
+      </ElSelect>
+      <ElButton
         v-show="!inputVisible(index)"
         class="button-new-tag ml-1"
         size="small"
         @click="showInput(index)"
       >
         + 添加
-      </el-button>
+      </ElButton>
     </div>
-    <el-divider class="my-10px" />
-  </el-col>
+    <ElDivider class="my-10px" />
+  </ElCol>
 </template>

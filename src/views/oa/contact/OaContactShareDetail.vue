@@ -29,35 +29,35 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
-    <el-table :data="detailData?.shares || []" v-loading="loading" border>
-      <el-table-column label="共享接收人" min-width="160">
+    <ElTable :data="detailData?.shares || []" v-loading="loading" border>
+      <ElTableColumn label="共享接收人" min-width="160">
         <template #default="shareScope">
           <div class="flex items-center gap-8px">
-            <el-avatar :src="shareScope.row.userAvatar" :size="26" />
+            <ElAvatar :src="shareScope.row.userAvatar" :size="26" />
             <span>{{ shareScope.row.userName }}</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="接收人分类" prop="categoryName" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="接收人分类" prop="categoryName" min-width="140">
         <template #default="shareScope">{{ shareScope.row.categoryName || '未分类' }}</template>
-      </el-table-column>
-      <el-table-column label="处理状态" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="处理状态" width="100">
         <template #default="shareScope">
-          <el-tag :type="shareScope.row.handleStatus ? 'success' : 'warning'">
+          <ElTag :type="shareScope.row.handleStatus ? 'success' : 'warning'">
             {{ shareScope.row.handleStatus ? '已处理' : '待处理' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="共享人" prop="creatorName" width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="共享人" prop="creatorName" width="120" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         label="共享时间"
         prop="createTime"
         width="180"
       />
-    </el-table>
+    </ElTable>
     <template #footer>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

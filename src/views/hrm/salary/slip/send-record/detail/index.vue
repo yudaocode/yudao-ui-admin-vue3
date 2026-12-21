@@ -46,7 +46,7 @@ onMounted(() => {
 <template>
   <!-- 页面头部 -->
   <ContentWrap>
-    <el-page-header
+    <ElPageHeader
       :content="`${formatHrmYearMonth(record.year, record.month)} 工资条发放详情`"
       @back="close"
     />

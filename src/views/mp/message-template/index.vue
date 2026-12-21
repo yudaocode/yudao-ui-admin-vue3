@@ -80,18 +80,18 @@ async function handleSync() {
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <ElFormItem label="公众号" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton
           type="success"
           plain
           @click="handleSync"
@@ -100,48 +100,48 @@ async function handleSync() {
           :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:refresh" class="mr-5px" /> 同步
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="公众号模板 ID" align="center" prop="templateId" width="200px" />
-      <el-table-column label="标题" align="center" prop="title" width="150px" />
-      <el-table-column label="模板内容" align="center" prop="content" />
-      <el-table-column label="模板示例" align="center" prop="example" width="200px" />
-      <el-table-column label="一级行业" align="center" prop="primaryIndustry" width="120px" />
-      <el-table-column label="二级行业" align="center" prop="deputyIndustry" width="120px" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="公众号模板 ID" align="center" prop="templateId" width="200px" />
+      <ElTableColumn label="标题" align="center" prop="title" width="150px" />
+      <ElTableColumn label="模板内容" align="center" prop="content" />
+      <ElTableColumn label="模板示例" align="center" prop="example" width="200px" />
+      <ElTableColumn label="一级行业" align="center" prop="primaryIndustry" width="120px" />
+      <ElTableColumn label="二级行业" align="center" prop="deputyIndustry" width="120px" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="160">
+      <ElTableColumn label="操作" align="center" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleSend(scope.row)"
             v-hasPermi="['mp:message-template:send']"
           >
             发送
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mp:message-template:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗：发送消息 -->

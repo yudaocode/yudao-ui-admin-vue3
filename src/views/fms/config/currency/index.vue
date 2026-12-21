@@ -72,9 +72,9 @@ onMounted(handleRefresh)
   />
   <!-- 操作工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true">
-      <el-form-item>
-        <el-button
+    <ElForm class="-mb-15px" :inline="true">
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
@@ -82,36 +82,36 @@ onMounted(handleRefresh)
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
-      <el-table-column label="币别编码" prop="code" min-width="160" />
-      <el-table-column label="币别名称" prop="name" min-width="220" />
-      <el-table-column label="汇率" align="right" min-width="180">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
+      <ElTableColumn label="币别编码" prop="code" min-width="160" />
+      <ElTableColumn label="币别名称" prop="name" min-width="220" />
+      <ElTableColumn label="汇率" align="right" min-width="180">
         <template #default="scope">
           {{ formatExchangeRate(scope.row.exchangeRate) }}
         </template>
-      </el-table-column>
-      <el-table-column label="本位币" align="center" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="本位币" align="center" width="130">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.standard" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" width="160">
+      <ElTableColumn label="操作" align="center" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row)"
@@ -119,8 +119,8 @@ onMounted(handleRefresh)
             v-if="fmsStore.isAccountSetWritable"
           >
             <Icon icon="ep:edit" />编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="fmsStore.isAccountSetWritable && !scope.row.standard"
             link
             type="danger"
@@ -128,10 +128,10 @@ onMounted(handleRefresh)
             v-hasPermi="['fms:config:currency:delete']"
           >
             <Icon icon="ep:delete" />删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->

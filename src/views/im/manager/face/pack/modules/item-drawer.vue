@@ -120,46 +120,46 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="drawerVisible" :title="drawerTitle" size="65%" destroy-on-close>
+  <ElDrawer v-model="drawerVisible" :title="drawerTitle" size="65%" destroy-on-close>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="表情名" prop="name">
-        <el-input
+      <ElFormItem label="表情名" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入表情名"
           clearable
           @keyup.enter="handleQuery"
           class="!w-200px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-160px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-160px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['im:manager:face-pack-item:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />新增表情
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -167,17 +167,17 @@ defineExpose({ open })
           v-hasPermi="['im:manager:face-pack-item:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" />批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="表情图" align="center" prop="url" width="80">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="表情图" align="center" prop="url" width="80">
         <template #default="scope">
-          <el-image
+          <ElImage
             v-if="scope.row.url"
             :src="scope.row.url"
             :preview-src-list="[scope.row.url]"
@@ -186,48 +186,48 @@ defineExpose({ open })
             fit="contain"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="表情名"
         align="center"
         prop="name"
         min-width="120"
         show-overflow-tooltip
       />
-      <el-table-column label="尺寸" align="center" width="100">
+      <ElTableColumn label="尺寸" align="center" width="100">
         <template #default="scope">
           <span v-if="scope.row.width || scope.row.height">
             {{ scope.row.width || '?' }} × {{ scope.row.height || '?' }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="排序" align="center" prop="sort" width="80" />
-      <el-table-column label="状态" align="center" prop="status" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="排序" align="center" prop="sort" width="80" />
+      <ElTableColumn label="状态" align="center" prop="status" width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="160" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['im:manager:face-pack-item:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['im:manager:face-pack-item:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -238,5 +238,5 @@ defineExpose({ open })
 
     <!-- 表单弹窗 -->
     <FacePackItemForm ref="formRef" :pack-id="currentPackId" @success="handleRefresh" />
-  </el-drawer>
+  </ElDrawer>
 </template>

@@ -30,23 +30,23 @@ defineProps<{
       <div><slot></slot></div>
     </div>
     <ContentWrap class="mt-10px">
-      <el-descriptions :column="5" direction="vertical">
-        <el-descriptions-item label="应聘职位">
+      <ElDescriptions :column="5" direction="vertical">
+        <ElDescriptionsItem label="应聘职位">
           <span>{{ candidate.postName }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="用人部门">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="用人部门">
           <span>{{ candidate.deptName }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="招聘负责人">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="招聘负责人">
           <span>{{ candidate.ownerEmployeeName }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="招聘渠道">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="招聘渠道">
           <span>{{ candidate.channelName }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="当前面试">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="当前面试">
           {{ formatDateTime(candidate.interviewTime) }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
   </div>
 </template>

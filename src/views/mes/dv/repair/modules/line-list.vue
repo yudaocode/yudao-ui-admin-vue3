@@ -125,24 +125,24 @@ watch(
 <template>
   <div class="overflow-hidden">
     <!-- 操作栏 -->
-    <el-button v-if="!disabled" type="primary" plain @click="handleForm('create')" class="mb-10px">
+    <ElButton v-if="!disabled" type="primary" plain @click="handleForm('create')" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加明细
-    </el-button>
+    </ElButton>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="项目名称" align="center" prop="subjectName" />
-      <el-table-column label="故障描述" align="center" prop="malfunction" />
-      <el-table-column label="故障图片" align="center" prop="malfunctionUrl" />
-      <el-table-column label="维修描述" align="center" prop="description" />
-      <el-table-column label="项目内容" align="center" prop="subjectContent" />
-      <el-table-column label="标准" align="center" prop="subjectStandard" />
-      <el-table-column label="操作" align="center" width="130" v-if="!disabled">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="项目名称" align="center" prop="subjectName" />
+      <ElTableColumn label="故障描述" align="center" prop="malfunction" />
+      <ElTableColumn label="故障图片" align="center" prop="malfunctionUrl" />
+      <ElTableColumn label="维修描述" align="center" prop="description" />
+      <ElTableColumn label="项目内容" align="center" prop="subjectContent" />
+      <ElTableColumn label="标准" align="center" prop="subjectStandard" />
+      <ElTableColumn label="操作" align="center" width="130" v-if="!disabled">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm('update', scope.row)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -153,26 +153,26 @@ watch(
 
     <!-- 表单弹窗：添加/修改 -->
     <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-        <el-form-item label="项目" prop="subjectId">
+      <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+        <ElFormItem label="项目" prop="subjectId">
           <DvSubjectSelect v-model="formData.subjectId" />
-        </el-form-item>
-        <el-form-item label="故障描述" prop="malfunction">
-          <el-input v-model="formData.malfunction" type="textarea" placeholder="请输入故障描述" />
-        </el-form-item>
-        <el-form-item label="故障图片" prop="malfunctionUrl">
-          <el-input v-model="formData.malfunctionUrl" placeholder="请输入故障图片 URL" />
-        </el-form-item>
-        <el-form-item label="维修描述" prop="description">
-          <el-input v-model="formData.description" type="textarea" placeholder="请输入维修描述" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="故障描述" prop="malfunction">
+          <ElInput v-model="formData.malfunction" type="textarea" placeholder="请输入故障描述" />
+        </ElFormItem>
+        <ElFormItem label="故障图片" prop="malfunctionUrl">
+          <ElInput v-model="formData.malfunctionUrl" placeholder="请输入故障图片 URL" />
+        </ElFormItem>
+        <ElFormItem label="维修描述" prop="description">
+          <ElInput v-model="formData.description" type="textarea" placeholder="请输入维修描述" />
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :loading="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :loading="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

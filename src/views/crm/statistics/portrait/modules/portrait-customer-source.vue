@@ -164,34 +164,34 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElRow :gutter="20">
+      <ElCol :span="12">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="500" :options="echartsOption" />
-        </el-skeleton>
-      </el-col>
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
+        </ElSkeleton>
+      </ElCol>
+      <ElCol :span="12">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="500" :options="echartsOption2" />
-        </el-skeleton>
-      </el-col>
-    </el-row>
-  </el-card>
+        </ElSkeleton>
+      </ElCol>
+    </ElRow>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card class="mt-16px" shadow="never">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="序号" type="index" width="80" />
-      <el-table-column align="center" label="客户来源" prop="source" width="100">
+  <ElCard class="mt-16px" shadow="never">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" label="序号" type="index" width="80" />
+      <ElTableColumn align="center" label="客户来源" prop="source" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="scope.row.source" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="客户个数" min-width="200" prop="customerCount" />
-      <el-table-column align="center" label="成交个数" min-width="200" prop="dealCount" />
-      <el-table-column align="center" label="来源占比(%)" min-width="200" prop="sourcePortion" />
-      <el-table-column align="center" label="成交占比(%)" min-width="200" prop="dealPortion" />
-    </el-table>
-  </el-card>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="客户个数" min-width="200" prop="customerCount" />
+      <ElTableColumn align="center" label="成交个数" min-width="200" prop="dealCount" />
+      <ElTableColumn align="center" label="来源占比(%)" min-width="200" prop="sourcePortion" />
+      <ElTableColumn align="center" label="成交占比(%)" min-width="200" prop="dealPortion" />
+    </ElTable>
+  </ElCard>
 </template>

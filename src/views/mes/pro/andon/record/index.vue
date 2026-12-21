@@ -113,38 +113,38 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="工作站" prop="workstationId">
+      <ElFormItem label="工作站" prop="workstationId">
         <MdWorkstationSelect
           v-model="queryParams.workstationId"
           placeholder="请选择工作站"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="发起人" prop="userId">
+      </ElFormItem>
+      <ElFormItem label="发起人" prop="userId">
         <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="处置人" prop="handlerUserId">
+      </ElFormItem>
+      <ElFormItem label="处置人" prop="handlerUserId">
         <UserSelectV2 v-model="queryParams.handlerUserId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="处理状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="处理状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发起时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="发起时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -153,27 +153,27 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:pro-andon-record:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="warning"
           plain
           @click="handleConfig"
           v-hasPermi="['mes:pro-andon-config:query']"
         >
           <Icon icon="ep:setting" class="mr-5px" /> 安灯设置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -181,48 +181,48 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:pro-andon-record:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="工作站编码" align="center" prop="workstationCode" width="120" />
-      <el-table-column label="工作站名称" align="center" prop="workstationName" min-width="120" />
-      <el-table-column label="工单编码" align="center" prop="workOrderCode" width="140" />
-      <el-table-column label="工序名称" align="center" prop="processName" width="120" />
-      <el-table-column label="发起人" align="center" prop="userNickname" width="100" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="工作站编码" align="center" prop="workstationCode" width="120" />
+      <ElTableColumn label="工作站名称" align="center" prop="workstationName" min-width="120" />
+      <ElTableColumn label="工单编码" align="center" prop="workOrderCode" width="140" />
+      <ElTableColumn label="工序名称" align="center" prop="processName" width="120" />
+      <ElTableColumn label="发起人" align="center" prop="userNickname" width="100" />
+      <ElTableColumn
         label="发起时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="呼叫原因" align="center" prop="reason" min-width="150" />
-      <el-table-column label="级别" align="center" prop="level" width="80">
+      <ElTableColumn label="呼叫原因" align="center" prop="reason" min-width="150" />
+      <ElTableColumn label="级别" align="center" prop="level" width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="scope.row.level" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="处理时间"
         align="center"
         prop="handleTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="处理人" align="center" prop="handlerUserNickname" width="100" />
-      <el-table-column label="处置状态" align="center" prop="status" width="100">
+      <ElTableColumn label="处理人" align="center" prop="handlerUserNickname" width="100" />
+      <ElTableColumn label="处置状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_ANDON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="200" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.status === MesProAndonStatusEnum.ACTIVE"
             link
             type="success"
@@ -230,16 +230,16 @@ onMounted(handleRefresh)
             v-hasPermi="['mes:pro-andon-record:update']"
           >
             处置
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm('detail', scope.row.id)"
             v-hasPermi="['mes:pro-andon-record:query']"
           >
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === MesProAndonStatusEnum.ACTIVE"
             link
             type="danger"
@@ -247,10 +247,10 @@ onMounted(handleRefresh)
             v-hasPermi="['mes:pro-andon-record:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

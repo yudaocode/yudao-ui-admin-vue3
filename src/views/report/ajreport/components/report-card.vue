@@ -44,7 +44,7 @@ watch(
         @error="coverFailed = true"
       />
       <Icon v-else :icon="icon" :size="48" />
-      <el-checkbox
+      <ElCheckbox
         v-if="checkable"
         class="!absolute left-10px top-4px"
         :model-value="checked"

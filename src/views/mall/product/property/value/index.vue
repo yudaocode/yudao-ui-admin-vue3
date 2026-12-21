@@ -90,81 +90,81 @@ onMounted(async () => {
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="属性项" prop="propertyId">
-        <el-select v-model="queryParams.propertyId" class="!w-240px" disabled>
-          <el-option
+      <ElFormItem label="属性项" prop="propertyId">
+        <ElSelect v-model="queryParams.propertyId" class="!w-240px" disabled>
+          <ElOption
             v-for="item in propertyOptions"
             :key="item.id"
             :label="item.name"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="名称" prop="name">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           plain
           type="primary"
           @click="handleForm()"
           v-hasPermi="['product:property:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" min-width="60" prop="id" />
-      <el-table-column label="属性值名称" align="center" min-width="150" prop="name" />
-      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" min-width="60" prop="id" />
+      <ElTableColumn label="属性值名称" align="center" min-width="150" prop="name" />
+      <ElTableColumn label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['product:property:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['product:property:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

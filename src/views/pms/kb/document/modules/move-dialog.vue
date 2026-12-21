@@ -299,26 +299,26 @@ defineExpose({ open })
     :title="`移动${contentKind === 'folder' ? '文件夹' : '文档'}`"
     width="560px"
   >
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="loading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="当前内容">
-        <el-input :model-value="contentTitle" disabled />
-      </el-form-item>
-      <el-form-item label="目标知识库" prop="targetLibraryId">
+      <ElFormItem label="当前内容">
+        <ElInput :model-value="contentTitle" disabled />
+      </ElFormItem>
+      <ElFormItem label="目标知识库" prop="targetLibraryId">
         <KnowledgeLibrarySelect
           v-model="formData.targetLibraryId"
           class="!w-100%"
           placeholder="请选择目标知识库"
           @change="loadTargetTree"
         />
-      </el-form-item>
-      <el-form-item label="目标位置" prop="targetKey">
-        <el-tree-select
+      </ElFormItem>
+      <ElFormItem label="目标位置" prop="targetKey">
+        <ElTreeSelect
           v-model="formData.targetKey"
           class="!w-100%"
           check-strictly
@@ -328,11 +328,11 @@ defineExpose({ open })
           placeholder="请选择目标位置"
           :props="{ label: 'label', children: 'children', disabled: 'disabled' }"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="loading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="loading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

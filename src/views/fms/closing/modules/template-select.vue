@@ -88,38 +88,38 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="选择结转模板" width="760px">
     <div class="mb-16px flex items-center gap-20px">
-      <el-tabs
+      <ElTabs
         v-model="category"
         class="min-w-0 flex-1 [&_.el-tabs__content]:hidden [&_.el-tabs__header]:!m-0"
       >
-        <el-tab-pane
+        <ElTabPane
           v-for="item in categoryOptions"
           :key="item.value"
           :label="item.label"
           :name="item.value"
         />
-      </el-tabs>
-      <el-dropdown
+      </ElTabs>
+      <ElDropdown
         v-if="fmsStore.isAccountSetWritable"
         v-hasPermi="['fms:closing:update']"
         trigger="click"
         @command="handleCreate"
       >
-        <el-button type="primary" plain>
+        <ElButton type="primary" plain>
           <Icon icon="ep:plus" class="mr-5px" />新增
           <Icon icon="ep:arrow-down" class="ml-5px" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="template">新增模板</el-dropdown-item>
-            <el-dropdown-item command="scheme">新增方案</el-dropdown-item>
-          </el-dropdown-menu>
+          <ElDropdownMenu>
+            <ElDropdownItem command="template">新增模板</ElDropdownItem>
+            <ElDropdownItem command="scheme">新增方案</ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
 
     <!-- 结账模板列表 -->
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="filteredTemplates"
       border
@@ -127,34 +127,34 @@ defineExpose({ open })
       highlight-current-row
       @row-dblclick="selectTemplate"
     >
-      <el-table-column label="模板名称" prop="name" min-width="260" />
-      <el-table-column label="分录数" align="center" width="90">
+      <ElTableColumn label="模板名称" prop="name" min-width="260" />
+      <ElTableColumn label="分录数" align="center" width="90">
         <template #default="scope">{{ scope.row.subjects.length }}</template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="210">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="210">
         <template #default="scope">
-          <el-button link type="primary" @click="selectTemplate(scope.row)">使用</el-button>
+          <ElButton link type="primary" @click="selectTemplate(scope.row)">使用</ElButton>
           <template v-if="fmsStore.isAccountSetWritable">
-            <el-button
+            <ElButton
               v-hasPermi="['fms:closing:update']"
               link
               type="primary"
               @click="templateFormRef?.open('update', scope.row)"
             >
               编辑
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['fms:closing:update']"
               link
               type="danger"
               @click="handleDelete(scope.row)"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div class="mt-12px text-12px text-[var(--el-text-color-secondary)]">
       双击模板可直接进入结账方案表单
     </div>

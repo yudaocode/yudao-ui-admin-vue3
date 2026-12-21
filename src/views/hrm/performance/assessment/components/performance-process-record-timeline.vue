@@ -14,8 +14,8 @@ defineProps<{
 
 <template>
   <div v-loading="loading" class="min-h-180px px-8px pt-12px">
-    <el-timeline v-if="records.length">
-      <el-timeline-item
+    <ElTimeline v-if="records.length">
+      <ElTimelineItem
         v-for="(record, index) in records"
         :key="`${record.operateTime || ''}-${index}`"
         :timestamp="formatHrmDateTime(record.operateTime)"
@@ -31,7 +31,7 @@ defineProps<{
           {{ record.content }}
         </div>
         <div v-if="record.fileUrls?.length" class="mt-6px flex flex-wrap gap-12px">
-          <el-link
+          <ElLink
             v-for="url in record.fileUrls"
             :key="url"
             type="primary"
@@ -39,10 +39,10 @@ defineProps<{
             @click="openSafeUrl(url)"
           >
             <Icon icon="ep:paperclip" class="mr-4px" />{{ getFileNameFromUrl(url) }}
-          </el-link>
+          </ElLink>
         </div>
-      </el-timeline-item>
-    </el-timeline>
-    <el-empty v-else-if="!loading" description="暂无流程记录" />
+      </ElTimelineItem>
+    </ElTimeline>
+    <ElEmpty v-else-if="!loading" description="暂无流程记录" />
   </div>
 </template>

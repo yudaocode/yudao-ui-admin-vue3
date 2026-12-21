@@ -145,8 +145,8 @@ defineExpose({ open })
       </span>
     </div>
 
-    <el-form ref="formRef" :model="formData" label-position="top">
-      <el-table
+    <ElForm ref="formRef" :model="formData" label-position="top">
+      <ElTable
         v-loading="loading"
         :data="formData.employees"
         border
@@ -154,81 +154,81 @@ defineExpose({ open })
         max-height="calc(100vh - 300px)"
         row-key="userId"
       >
-        <el-table-column label="后台用户" min-width="170" fixed>
+        <ElTableColumn label="后台用户" min-width="170" fixed>
           <template #default="{ row }">
             <div>{{ row.nickname }}</div>
             <div class="text-12px text-[var(--el-text-color-secondary)]">{{ row.username }}</div>
           </template>
-        </el-table-column>
-        <el-table-column label="手机号" min-width="170">
+        </ElTableColumn>
+        <ElTableColumn label="手机号" min-width="170">
           <template #default="{ row }">
-            <el-form-item
+            <ElFormItem
               :prop="`employees.${row.index}.mobile`"
               :rules="[{ required: true, message: '请输入手机号', trigger: 'blur' }]"
               class="!mb-0"
             >
-              <el-input v-model="row.mobile" placeholder="请输入手机号" />
-            </el-form-item>
+              <ElInput v-model="row.mobile" placeholder="请输入手机号" />
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="部门" min-width="180">
+        </ElTableColumn>
+        <ElTableColumn label="部门" min-width="180">
           <template #default="{ row }">
             <DeptSelect v-model="row.deptId" class="!w-1/1" />
           </template>
-        </el-table-column>
-        <el-table-column label="工号" min-width="150">
+        </ElTableColumn>
+        <ElTableColumn label="工号" min-width="150">
           <template #default="{ row }">
-            <el-form-item
+            <ElFormItem
               :prop="`employees.${row.index}.jobNumber`"
               :rules="[{ required: true, message: '请输入工号', trigger: 'blur' }]"
               class="!mb-0"
             >
-              <el-input v-model="row.jobNumber" maxlength="64" placeholder="请输入工号" />
-            </el-form-item>
+              <ElInput v-model="row.jobNumber" maxlength="64" placeholder="请输入工号" />
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="直属上级" min-width="190">
+        </ElTableColumn>
+        <ElTableColumn label="直属上级" min-width="190">
           <template #default="{ row }">
             <HrmEmployeeSelect v-model="row.leaderEmployeeId" placeholder="请选择直属上级" />
           </template>
-        </el-table-column>
-        <el-table-column label="岗位" min-width="170">
+        </ElTableColumn>
+        <ElTableColumn label="岗位" min-width="170">
           <template #default="{ row }">
-            <el-input v-model="row.postName" maxlength="255" placeholder="请输入岗位" />
+            <ElInput v-model="row.postName" maxlength="255" placeholder="请输入岗位" />
           </template>
-        </el-table-column>
-        <el-table-column label="入职时间" min-width="190">
+        </ElTableColumn>
+        <ElTableColumn label="入职时间" min-width="190">
           <template #default="{ row }">
-            <el-form-item
+            <ElFormItem
               :prop="`employees.${row.index}.entryTime`"
               :rules="[{ required: true, message: '请选择入职时间', trigger: 'change' }]"
               class="!mb-0"
             >
-              <el-date-picker
+              <ElDatePicker
                 v-model="row.entryTime"
                 type="datetime"
                 value-format="x"
                 class="!w-1/1"
                 placeholder="请选择入职时间"
               />
-            </el-form-item>
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="聘用形式" min-width="130">
+        </ElTableColumn>
+        <ElTableColumn label="聘用形式" min-width="130">
           <template #default="{ row }">
-            <el-select v-model="row.type" class="!w-1/1" @change="handleTypeChange(row)">
-              <el-option
+            <ElSelect v-model="row.type" class="!w-1/1" @change="handleTypeChange(row)">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column label="试用期/状态" min-width="150">
+        </ElTableColumn>
+        <ElTableColumn label="试用期/状态" min-width="150">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-if="row.type === HrmEmployeeType.FORMAL"
               v-model="row.probation"
               :min="0"
@@ -236,8 +236,8 @@ defineExpose({ open })
               controls-position="right"
               class="!w-1/1"
             />
-            <el-select v-else v-model="row.status" class="!w-1/1" placeholder="请选择状态">
-              <el-option
+            <ElSelect v-else v-model="row.status" class="!w-1/1" placeholder="请选择状态">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS).filter((item) =>
                   (HRM_EMPLOYEE_NON_FORMAL_STATUSES as readonly number[]).includes(
                     Number(item.value)
@@ -247,20 +247,20 @@ defineExpose({ open })
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="70" fixed="right">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="70" fixed="right">
           <template #default="{ $index }">
-            <el-button link type="danger" @click="removeRow($index)">移除</el-button>
+            <ElButton link type="danger" @click="removeRow($index)">移除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
-    </el-form>
+        </ElTableColumn>
+      </ElTable>
+    </ElForm>
 
     <template #footer>
-      <el-button type="primary" :loading="loading" @click="submitForm">确认建档</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton type="primary" :loading="loading" @click="submitForm">确认建档</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

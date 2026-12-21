@@ -119,14 +119,14 @@ defineExpose({ open })
     <template v-if="!importResult">
       <div class="import-section">
         <div class="section-title">一、请按照数据模板的格式准备要导入的辅助核算项目</div>
-        <el-button link type="primary" :loading="templateLoading" @click="downloadTemplate">
+        <ElButton link type="primary" :loading="templateLoading" @click="downloadTemplate">
           <Icon icon="ep:download" /> 下载《{{ auxiliaryType?.name }}导入模板》
-        </el-button>
+        </ElButton>
         <div class="import-tip">{{ templateTip }}</div>
       </div>
       <div class="import-section">
         <div class="section-title">二、请选择需要导入的文件</div>
-        <el-upload
+        <ElUpload
           ref="uploadRef"
           v-model:file-list="fileList"
           :auto-upload="false"
@@ -141,37 +141,37 @@ defineExpose({ open })
           <template #tip>
             <div class="el-upload__tip">仅支持 xls、xlsx 格式，文件不能超过 2MB</div>
           </template>
-        </el-upload>
+        </ElUpload>
       </div>
     </template>
 
     <template v-else>
-      <el-result
+      <ElResult
         :icon="failureCount ? 'warning' : 'success'"
         :title="failureCount ? '导入完成，部分数据未导入' : '辅助核算项目导入成功'"
         :sub-title="`共 ${importResult.totalCount} 个项目，成功 ${importResult.successItemCodes.length} 个，失败 ${failureCount} 个`"
       />
-      <el-table v-if="failureCount" :data="failureRows" border max-height="260px">
-        <el-table-column label="导入行" min-width="220" prop="label" show-overflow-tooltip />
-        <el-table-column label="失败原因" min-width="260" prop="reason" show-overflow-tooltip />
-      </el-table>
+      <ElTable v-if="failureCount" :data="failureRows" border max-height="260px">
+        <ElTableColumn label="导入行" min-width="220" prop="label" show-overflow-tooltip />
+        <ElTableColumn label="失败原因" min-width="260" prop="reason" show-overflow-tooltip />
+      </ElTable>
     </template>
 
     <template #footer>
       <template v-if="!importResult">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
+        <ElButton
           :disabled="!fileList.length"
           :loading="formLoading"
           type="primary"
           @click="submitImport"
         >
           开始导入
-        </el-button>
+        </ElButton>
       </template>
       <template v-else>
-        <el-button @click="resetImport">继续导入</el-button>
-        <el-button type="primary" @click="dialogVisible = false">完 成</el-button>
+        <ElButton @click="resetImport">继续导入</ElButton>
+        <ElButton type="primary" @click="dialogVisible = false">完 成</ElButton>
       </template>
     </template>
   </Dialog>

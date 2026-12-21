@@ -48,9 +48,9 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog v-model="dialogVisible" title="自定义模板" fullscreen>
+  <ElDialog v-model="dialogVisible" title="自定义模板" fullscreen>
     <div class="mx-10px">
-      <el-alert
+      <ElAlert
         title="输入 @ 可选择插入流程表单选项和默认选项"
         type="info"
         show-icon
@@ -68,8 +68,8 @@ defineExpose({ open })
       />
     </div>
     <div class="float-right mr-10px">
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" @click="handleConfirm">确 定</el-button>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton type="primary" @click="handleConfirm">确 定</ElButton>
     </div>
-  </el-dialog>
+  </ElDialog>
 </template>

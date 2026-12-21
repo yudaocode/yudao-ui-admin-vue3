@@ -108,55 +108,55 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="任务类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="全部类型" clearable class="!w-240px">
-          <el-option
+      <ElFormItem label="任务类型" prop="type">
+        <ElSelect v-model="queryParams.type" placeholder="全部类型" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_DRAMA_TASK_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_DRAMA_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用户" prop="userId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="用户" prop="userId">
         <UserSelect v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="项目编号" prop="projectId">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="项目编号" prop="projectId">
+        <ElInput
           v-model="queryParams.projectId"
           placeholder="请输入项目编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="模型" prop="modelId">
+      </ElFormItem>
+      <ElFormItem label="模型" prop="modelId">
         <ModelSelect
           v-model="queryParams.modelId"
           clearable
           class="!w-240px"
           @loaded="(data) => (models = data)"
         />
-      </el-form-item>
-      <el-form-item label="更新时间" prop="updateTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="更新时间" prop="updateTime">
+        <ElDatePicker
           v-model="queryParams.updateTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -165,12 +165,12 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
     <div class="mt-15px text-12px text-[var(--el-text-color-secondary)]">
       按模型筛选时，不含成片合成（合成不使用模型）
     </div>
@@ -178,81 +178,81 @@ onMounted(handleRefresh)
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="类型" align="center" prop="type" width="100" fixed="left">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="类型" align="center" prop="type" width="100" fixed="left">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_DRAMA_TASK_TYPE" :value="row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="编号" align="center" prop="id" width="90" />
-      <el-table-column label="项目" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="编号" align="center" prop="id" width="90" />
+      <ElTableColumn label="项目" min-width="150">
         <template #default="{ row }">{{ row.projectName }}（{{ row.projectId }}）</template>
-      </el-table-column>
-      <el-table-column label="用户" align="center" prop="userNickname" min-width="110" />
-      <el-table-column label="名称" prop="title" min-width="140" />
-      <el-table-column label="状态" align="center" prop="status" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="用户" align="center" prop="userNickname" min-width="110" />
+      <ElTableColumn label="名称" prop="title" min-width="140" />
+      <ElTableColumn label="状态" align="center" prop="status" width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_DRAMA_STATUS" :value="row.status" />
-          <el-tag v-if="row.timeout" type="danger" size="small" class="ml-4px">超时</el-tag>
+          <ElTag v-if="row.timeout" type="danger" size="small" class="ml-4px">超时</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="模型" align="center" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="模型" align="center" min-width="140">
         <template #default="{ row }">{{ getModelName(row.modelId) }}</template>
-      </el-table-column>
-      <el-table-column label="提示词" prop="prompt" min-width="200" />
-      <el-table-column label="服务商任务" prop="taskId" min-width="160" />
-      <el-table-column label="结果" align="center" width="90" :show-overflow-tooltip="false">
+      </ElTableColumn>
+      <ElTableColumn label="提示词" prop="prompt" min-width="200" />
+      <ElTableColumn label="服务商任务" prop="taskId" min-width="160" />
+      <ElTableColumn label="结果" align="center" width="90" :show-overflow-tooltip="false">
         <template #default="{ row }">
-          <el-link v-if="row.resultUrl" type="primary" :href="row.resultUrl" target="_blank">
+          <ElLink v-if="row.resultUrl" type="primary" :href="row.resultUrl" target="_blank">
             查看
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="失败原因" prop="errorMessage" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiDramaStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
             {{ row.errorMessage }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="180" fixed="right">
+      <ElTableColumn label="操作" align="right" width="180" fixed="right">
         <template #default="{ row }">
           <template v-if="checkPermi(['ai:drama:task'])">
-            <el-button
+            <ElButton
               v-if="row.status === AiDramaStatusEnum.FAIL"
               link
               type="primary"
               @click="handleAction('resubmit', row)"
             >
               重新提交
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-if="row.type === STORYBOARD_TASK_TYPE && isSyncable(row.status)"
               link
               type="primary"
               @click="handleAction('sync', row)"
             >
               同步状态
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-if="isAiDramaRunning(row.status)"
               link
               type="danger"
               @click="handleAction('updateFail', row)"
             >
               标记失败
-            </el-button>
+            </ElButton>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

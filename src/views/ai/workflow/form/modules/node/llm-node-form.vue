@@ -24,36 +24,36 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="对话模型" required>
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="对话模型" required>
       <ModelSelect
         v-model="config.modelId"
         class="w-full"
         :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
       />
-    </el-form-item>
-    <el-form-item label="系统提示词">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="系统提示词">
+      <ElInput
         v-model="config.systemPrompt"
         type="textarea"
         :rows="3"
         placeholder="可选，设定模型的角色与约束"
         @focus="focusedField = 'systemPrompt'"
       />
-    </el-form-item>
-    <el-form-item label="用户提示词" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="用户提示词" required>
+      <ElInput
         v-model="config.userPrompt"
         type="textarea"
         :rows="6"
         placeholder="例如：请根据以下资料回答 {{start.question}}"
         @focus="focusedField = 'userPrompt'"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="flex gap-8px">
-      <el-form-item label="温度" class="flex-1">
-        <el-input-number
+      <ElFormItem label="温度" class="flex-1">
+        <ElInputNumber
           v-model="config.temperature"
           class="!w-full"
           :min="0"
@@ -64,9 +64,9 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="模型默认"
         />
-      </el-form-item>
-      <el-form-item label="最大输出 Token" class="flex-1">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="最大输出 Token" class="flex-1">
+        <ElInputNumber
           v-model="config.maxTokens"
           class="!w-full"
           :min="1"
@@ -76,11 +76,11 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="模型默认"
         />
-      </el-form-item>
+      </ElFormItem>
     </div>
     <div class="flex gap-8px">
-      <el-form-item label="超时（秒）" class="flex-1">
-        <el-input-number
+      <ElFormItem label="超时（秒）" class="flex-1">
+        <ElInputNumber
           v-model="config.timeoutSeconds"
           class="!w-full"
           :min="1"
@@ -90,9 +90,9 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="默认 120"
         />
-      </el-form-item>
-      <el-form-item label="失败重试次数" class="flex-1">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="失败重试次数" class="flex-1">
+        <ElInputNumber
           v-model="config.maxRetries"
           class="!w-full"
           :min="0"
@@ -102,7 +102,7 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="默认 0"
         />
-      </el-form-item>
+      </ElFormItem>
     </div>
     <StructuredOutputField v-model:config="config" />
     <div class="text-12px text-[var(--el-text-color-secondary)]">
@@ -110,5 +110,5 @@ function handleInsert(reference: string) {
       >（模型回复）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

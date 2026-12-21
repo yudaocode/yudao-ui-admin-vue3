@@ -36,7 +36,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-tree-select
+  <ElTreeSelect
     v-model="selectCategoryId"
     :data="categoryList"
     :props="defaultProps"

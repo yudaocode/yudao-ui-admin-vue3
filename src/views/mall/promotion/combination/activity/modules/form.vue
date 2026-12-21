@@ -238,7 +238,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="65%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -247,19 +247,19 @@ defineExpose({ open })
       label-width="auto"
       @submit.prevent
     >
-      <el-row :gutter="20" class="!mx-0">
-        <el-col :span="24">
-          <el-form-item label="拼团名称" prop="name">
-            <el-input
+      <ElRow :gutter="20" class="!mx-0">
+        <ElCol :span="24">
+          <ElFormItem label="拼团名称" prop="name">
+            <ElInput
               v-model="formData.name"
               clearable
               :placeholder="t('common.inputText') + '拼团名称'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="活动开始时间" prop="startTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="活动开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               class="!w-full"
               clearable
@@ -267,11 +267,11 @@ defineExpose({ open })
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="活动结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="活动结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               class="!w-full"
               clearable
@@ -279,91 +279,91 @@ defineExpose({ open })
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item prop="userSize">
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem prop="userSize">
             <template #label>
               <span>参与人数</span>
-              <el-tooltip content="参与人数不能少于两人" placement="right">
+              <ElTooltip content="参与人数不能少于两人" placement="right">
                 <Icon
                   :size="16"
                   class="relative top-1px ml-2px"
                   color="var(--el-color-primary)"
                   icon="ep:warning"
                 />
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-input-number
+            <ElInputNumber
               v-model="formData.userSize"
               class="!w-full"
               :placeholder="t('common.inputText') + '参与人数'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item prop="limitDuration">
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem prop="limitDuration">
             <template #label>
               <span>限制时长</span>
-              <el-tooltip content="限制时长(小时)" placement="right">
+              <ElTooltip content="限制时长(小时)" placement="right">
                 <Icon
                   :size="16"
                   class="relative top-1px ml-2px"
                   color="var(--el-color-primary)"
                   icon="ep:warning"
                 />
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-input-number
+            <ElInputNumber
               v-model="formData.limitDuration"
               class="!w-full"
               placeholder="请输入限制时长(小时)"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="总限购数量" prop="totalLimitCount">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="总限购数量" prop="totalLimitCount">
+            <ElInputNumber
               v-model="formData.totalLimitCount"
               class="!w-full"
               :placeholder="t('common.inputText') + '总限购数量'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="单次限购数量" prop="singleLimitCount">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="单次限购数量" prop="singleLimitCount">
+            <ElInputNumber
               v-model="formData.singleLimitCount"
               class="!w-full"
               :placeholder="t('common.inputText') + '单次限购数量'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="虚拟成团" prop="virtualGroup">
-            <el-radio-group v-model="formData.virtualGroup">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="虚拟成团" prop="virtualGroup">
+            <ElRadioGroup v-model="formData.virtualGroup">
+              <ElRadio
                 v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
                 :key="String(dict.value)"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="拼团商品" prop="spuId">
-            <el-button :disabled="formLoading" @click="spuSelectRef?.open()">选择商品</el-button>
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="拼团商品" prop="spuId">
+            <ElButton :disabled="formLoading" @click="spuSelectRef?.open()">选择商品</ElButton>
             <SpuAndSkuList
               ref="spuAndSkuListRef"
               :rule-config="ruleConfig"
               :spu-list="spuList"
               :spu-property-list-p="spuPropertyList"
             >
-              <el-table-column align="center" label="拼团价格(元)" min-width="168">
+              <ElTableColumn align="center" label="拼团价格(元)" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="sku.productConfig.combinationPrice"
                     :min="0"
                     :precision="2"
@@ -371,15 +371,15 @@ defineExpose({ open })
                     class="w-100%"
                   />
                 </template>
-              </el-table-column>
+              </ElTableColumn>
             </SpuAndSkuList>
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <SpuSelect ref="spuSelectRef" :isSelectSku="true" @confirm="selectSpu" />

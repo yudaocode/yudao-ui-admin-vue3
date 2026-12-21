@@ -101,108 +101,108 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="联系人" prop="contact">
-            <el-input v-model="formData.contact" placeholder="请输入联系人" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="手机号码" prop="mobile">
-            <el-input v-model="formData.mobile" placeholder="请输入手机号码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="联系电话" prop="telephone">
-            <el-input v-model="formData.telephone" placeholder="请输入联系电话" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="电子邮箱" prop="email">
-            <el-input v-model="formData.email" placeholder="请输入电子邮箱" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="传真" prop="fax">
-            <el-input v-model="formData.fax" placeholder="请输入传真" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="开启状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="联系人" prop="contact">
+            <ElInput v-model="formData.contact" placeholder="请输入联系人" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="手机号码" prop="mobile">
+            <ElInput v-model="formData.mobile" placeholder="请输入手机号码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="联系电话" prop="telephone">
+            <ElInput v-model="formData.telephone" placeholder="请输入联系电话" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="电子邮箱" prop="email">
+            <ElInput v-model="formData.email" placeholder="请输入电子邮箱" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="传真" prop="fax">
+            <ElInput v-model="formData.fax" placeholder="请输入传真" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="开启状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="排序" prop="sort">
-            <el-input-number
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="排序" prop="sort">
+            <ElInputNumber
               v-model="formData.sort"
               placeholder="请输入排序"
               class="!w-1/1"
               :precision="0"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="纳税人识别号" prop="taxNo">
-            <el-input v-model="formData.taxNo" placeholder="请输入纳税人识别号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="税率(%)" prop="taxPercent">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="纳税人识别号" prop="taxNo">
+            <ElInput v-model="formData.taxNo" placeholder="请输入纳税人识别号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="税率(%)" prop="taxPercent">
+            <ElInputNumber
               v-model="formData.taxPercent"
               :min="0"
               :precision="2"
               placeholder="请输入税率"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="开户行" prop="bankName">
-            <el-input v-model="formData.bankName" placeholder="请输入开户行" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="开户账号" prop="bankAccount">
-            <el-input v-model="formData.bankAccount" placeholder="请输入开户账号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="开户地址" prop="bankAddress">
-            <el-input v-model="formData.bankAddress" placeholder="请输入开户地址" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="开户行" prop="bankName">
+            <ElInput v-model="formData.bankName" placeholder="请输入开户行" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="开户账号" prop="bankAccount">
+            <ElInput v-model="formData.bankAccount" placeholder="请输入开户账号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="开户地址" prop="bankAddress">
+            <ElInput v-model="formData.bankAddress" placeholder="请输入开户地址" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

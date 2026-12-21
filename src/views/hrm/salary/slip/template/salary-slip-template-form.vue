@@ -203,7 +203,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -211,18 +211,18 @@ defineExpose({ open })
       label-width="104px"
     >
       <!-- 模板信息 -->
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="隐藏空项">
-            <el-switch v-model="formData.hideEmpty" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="隐藏空项">
+            <ElSwitch v-model="formData.hideEmpty" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 工资项选择 -->
-      <el-form-item label="工资项">
+      <ElFormItem label="工资项">
         <SalaryOptionSelect
           ref="optionSelectRef"
           v-model="selectedCodes"
@@ -230,20 +230,20 @@ defineExpose({ open })
           placeholder="请选择工资条项目"
           @change="handleSelectedCodesChange"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 模板明细 -->
-      <el-form-item label="模板明细">
+      <ElFormItem label="模板明细">
         <SalarySlipTemplateOptionEditor
           ref="optionEditorRef"
           v-model="formData.options"
           @remove="handleOptionRemove"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -261,7 +261,7 @@ onMounted(async () => {
 <template>
   <ContentWrap :bodyStyle="{ padding: '10px 20px 0' }" class="position-relative">
     <div class="processInstance-wrap-main">
-      <el-scrollbar>
+      <ElScrollbar>
         <img
           class="position-absolute right-20px"
           width="150"
@@ -272,7 +272,7 @@ onMounted(async () => {
           <div class="text-#878c93 h-15px">编号：{{ id }}</div>
           <Icon icon="ep:printer" class="ml-15px cursor-pointer" @click="handlePrint" />
         </div>
-        <el-divider class="!my-8px" />
+        <ElDivider class="!my-8px" />
         <div class="flex items-center gap-5 mb-10px h-40px">
           <div class="text-26px font-bold mb-5px">{{ processInstance.name }}</div>
           <DictTag
@@ -286,26 +286,26 @@ onMounted(async () => {
           <div
             class="bg-gray-100 h-35px rounded-3xl flex items-center p-8px gap-2 dark:color-gray-600"
           >
-            <el-avatar
+            <ElAvatar
               :size="28"
               v-if="processInstance?.startUser?.avatar"
               :src="processInstance?.startUser?.avatar"
             />
-            <el-avatar :size="28" v-else-if="processInstance?.startUser?.nickname">
+            <ElAvatar :size="28" v-else-if="processInstance?.startUser?.nickname">
               {{ processInstance?.startUser?.nickname.substring(0, 1) }}
-            </el-avatar>
+            </ElAvatar>
             {{ processInstance?.startUser?.nickname }}
           </div>
           <div class="text-#878c93"> {{ formatDateTime(processInstance.startTime) }} 提交 </div>
         </div>
 
-        <el-tabs v-model="activeTab">
+        <ElTabs v-model="activeTab">
           <!-- 表单信息 -->
-          <el-tab-pane label="审批详情" name="form">
+          <ElTabPane label="审批详情" name="form">
             <div class="form-scroll-area">
-              <el-scrollbar>
-                <el-row :gutter="40">
-                  <el-col :span="17" class="!flex !flex-col formCol">
+              <ElScrollbar>
+                <ElRow :gutter="40">
+                  <ElCol :span="17" class="!flex !flex-col formCol">
                     <!-- 表单信息 -->
                     <div
                       v-loading="processInstanceLoading"
@@ -325,18 +325,18 @@ onMounted(async () => {
                         <BusinessFormComponent :id="processInstance.businessKey" />
                       </div>
                     </div>
-                  </el-col>
-                  <el-col :span="7">
+                  </ElCol>
+                  <ElCol :span="7">
                     <!-- 审批记录时间线 -->
                     <ProcessInstanceTimeline :activity-nodes="activityNodes" />
-                  </el-col>
-                </el-row>
-              </el-scrollbar>
+                  </ElCol>
+                </ElRow>
+              </ElScrollbar>
             </div>
-          </el-tab-pane>
+          </ElTabPane>
 
           <!-- 流程图 -->
-          <el-tab-pane label="流程图" name="diagram" lazy>
+          <ElTabPane label="流程图" name="diagram" lazy>
             <div class="form-scroll-area">
               <ProcessInstanceSimpleViewer
                 v-show="
@@ -353,30 +353,30 @@ onMounted(async () => {
                 :model-view="processModelView"
               />
             </div>
-          </el-tab-pane>
+          </ElTabPane>
 
           <!-- 流转记录 -->
-          <el-tab-pane label="流转记录" name="record">
+          <ElTabPane label="流转记录" name="record">
             <div class="form-scroll-area">
-              <el-scrollbar>
+              <ElScrollbar>
                 <ProcessInstanceTaskList :loading="processInstanceLoading" :id="id" />
-              </el-scrollbar>
+              </ElScrollbar>
             </div>
-          </el-tab-pane>
+          </ElTabPane>
 
           <!-- 流程评论 -->
-          <el-tab-pane label="流程评论" name="comment">
+          <ElTabPane label="流程评论" name="comment">
             <div class="form-scroll-area">
-              <el-scrollbar>
+              <ElScrollbar>
                 <ProcessInstanceCommentList
                   ref="commentListRef"
                   :loading="processInstanceLoading"
                   :id="id"
                 />
-              </el-scrollbar>
+              </ElScrollbar>
             </div>
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
 
         <div class="b-t-solid border-t-1px border-[var(--el-border-color)]">
           <!-- 操作栏按钮 -->
@@ -396,12 +396,12 @@ onMounted(async () => {
             v-if="revisionTaskId && checkPermi(['bpm:task:update', 'bpm:process-instance:query'])"
             class="h-50px flex items-center"
           >
-            <el-button type="primary" :loading="resubmitLoading" @click="handleResubmit">
+            <ElButton type="primary" :loading="resubmitLoading" @click="handleResubmit">
               <Icon icon="ep:promotion" />&nbsp; 重新提交
-            </el-button>
+            </ElButton>
           </div>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
   </ContentWrap>
 

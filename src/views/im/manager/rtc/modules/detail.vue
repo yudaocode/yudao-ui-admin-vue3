@@ -34,88 +34,88 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="drawerVisible" title="通话记录详情" size="900px" :destroy-on-close="true">
+  <ElDrawer v-model="drawerVisible" title="通话记录详情" size="900px" :destroy-on-close="true">
     <!-- 基础信息 -->
-    <el-descriptions :column="2" border>
-      <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="业务通话编号">{{ detailData.room }}</el-descriptions-item>
-      <el-descriptions-item label="发起人">
+    <ElDescriptions :column="2" border>
+      <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="业务通话编号">{{ detailData.room }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="发起人">
         {{ detailData.inviterNickname }} ({{ detailData.inviterUserId }})
-      </el-descriptions-item>
-      <el-descriptions-item label="会话类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="会话类型">
         <DictTag
           :type="DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE"
           :value="detailData.conversationType"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="群">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="群">
         <span v-if="detailData.groupId">
           {{ detailData.groupName }} ({{ detailData.groupId }})
         </span>
-      </el-descriptions-item>
-      <el-descriptions-item label="媒体类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="媒体类型">
         <DictTag :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE" :value="detailData.mediaType" />
-      </el-descriptions-item>
-      <el-descriptions-item label="通话状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="通话状态">
         <DictTag :type="DICT_TYPE.IM_RTC_CALL_STATUS" :value="detailData.status" />
-      </el-descriptions-item>
-      <el-descriptions-item label="结束原因">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="结束原因">
         <DictTag
           v-if="detailData.endReason"
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
           :value="detailData.endReason"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="发起时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="发起时间">
         {{ formatDateTime(detailData.startTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="接通时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="接通时间">
         {{ formatDateTime(detailData.acceptTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="结束时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="结束时间">
         {{ formatDateTime(detailData.endTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="通话时长">{{ duration }}</el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="通话时长">{{ duration }}</ElDescriptionsItem>
+    </ElDescriptions>
 
     <!-- 参与者列表 -->
     <div class="mt-20px mb-15px font-bold">参与者列表</div>
-    <el-table v-loading="loading" :data="participants" border>
-      <el-table-column label="用户编号" prop="userId" width="120" align="center" />
-      <el-table-column label="昵称" prop="userNickname" min-width="160" show-overflow-tooltip>
+    <ElTable v-loading="loading" :data="participants" border>
+      <ElTableColumn label="用户编号" prop="userId" width="120" align="center" />
+      <ElTableColumn label="昵称" prop="userNickname" min-width="160" show-overflow-tooltip>
         <template #default="{ row }">{{ row.userNickname }}</template>
-      </el-table-column>
-      <el-table-column label="参与角色" prop="role" width="120" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="参与角色" prop="role" width="120" align="center">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.IM_RTC_PARTICIPANT_ROLE" :value="row.role" />
         </template>
-      </el-table-column>
-      <el-table-column label="参与状态" prop="status" width="120" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="参与状态" prop="status" width="120" align="center">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.IM_RTC_PARTICIPANT_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="被邀请时间"
         prop="inviteTime"
         width="170"
         align="center"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="接听时间"
         prop="acceptTime"
         width="170"
         align="center"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="离开时间"
         prop="leaveTime"
         width="170"
         align="center"
         :formatter="dateTimeColumnFormatter"
       />
-    </el-table>
-  </el-drawer>
+    </ElTable>
+  </ElDrawer>
 </template>

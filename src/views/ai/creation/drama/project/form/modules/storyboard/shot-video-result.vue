@@ -60,7 +60,7 @@ function handleDownload() {
     >
       <Icon icon="ep:loading" class="is-loading" /> 生成中，完成后自动刷新
     </div>
-    <el-alert
+    <ElAlert
       v-if="storyboard.videoStatus === AiDramaStatusEnum.FAIL"
       type="error"
       :closable="false"
@@ -69,34 +69,32 @@ function handleDownload() {
       :title="storyboard.errorMessage || '生成失败'"
     />
     <div class="mt-8px flex items-center justify-end gap-4px">
-      <el-button v-if="storyboard.videoUrl" link type="primary" @click="handleZoom">
+      <ElButton v-if="storyboard.videoUrl" link type="primary" @click="handleZoom">
         <Icon icon="ep:full-screen" class="mr-4px" /> 放大观看
-      </el-button>
-      <el-button v-if="storyboard.videoUrl" link type="primary" @click="handleDownload">
+      </ElButton>
+      <ElButton v-if="storyboard.videoUrl" link type="primary" @click="handleDownload">
         下载
-      </el-button>
-      <el-dropdown class="ml-12px" @command="(command) => emit('command', command)">
-        <el-button link type="primary">
-          更多 <Icon icon="ep:arrow-down" class="ml-2px" />
-        </el-button>
+      </ElButton>
+      <ElDropdown class="ml-12px" @command="(command) => emit('command', command)">
+        <ElButton link type="primary"> 更多 <Icon icon="ep:arrow-down" class="ml-2px" /> </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="submission">提交记录</el-dropdown-item>
-            <el-dropdown-item command="voice">镜头声音</el-dropdown-item>
-            <el-dropdown-item command="importVideo" :disabled="running">导入视频</el-dropdown-item>
-            <el-dropdown-item
+          <ElDropdownMenu>
+            <ElDropdownItem command="submission">提交记录</ElDropdownItem>
+            <ElDropdownItem command="voice">镜头声音</ElDropdownItem>
+            <ElDropdownItem command="importVideo" :disabled="running">导入视频</ElDropdownItem>
+            <ElDropdownItem
               v-if="storyboard.continuity?.materialUrls?.length"
               command="material"
               :disabled="running"
             >
               素材成片
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
 
-    <el-dialog
+    <ElDialog
       v-model="zoomVisible"
       :title="`镜 ${storyboard.sceneNo} · ${storyboard.title || '未命名镜头'}`"
       width="80%"
@@ -109,6 +107,6 @@ function handleDownload() {
         autoplay
         class="block max-h-75vh w-full rounded-6px bg-black"
       ></video>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

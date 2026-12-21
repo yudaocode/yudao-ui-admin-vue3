@@ -163,67 +163,62 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="业务类型" prop="bizType">
-        <el-select
+      <ElFormItem label="业务类型" prop="bizType">
+        <ElSelect
           v-model="queryParams.bizType"
           placeholder="请选择业务类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="业务编码" prop="bizCode">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="业务编码" prop="bizCode">
+        <ElInput
           v-model="queryParams.bizCode"
           placeholder="请输入业务编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="业务名称" prop="bizName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="业务名称" prop="bizName">
+        <ElInput
           v-model="queryParams.bizName"
           placeholder="请输入业务名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="条码内容" prop="content">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="条码内容" prop="content">
+        <ElInput
           v-model="queryParams.content"
           placeholder="请输入条码内容"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="handleForm()"
-          v-hasPermi="['mes:wm-barcode:create']"
-        >
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['mes:wm-barcode:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           @click="handleDelete()"
@@ -231,16 +226,16 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:wm-barcode:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 删除
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleConfig"
           v-hasPermi="['mes:wm-barcode-config:query']"
         >
           <Icon icon="ep:setting" class="mr-5px" /> 条码设置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="warning"
           plain
           @click="handleExport"
@@ -248,24 +243,24 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:wm-barcode:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           plain
           @click="handleTemplatePrint"
           :disabled="!selectedRows.length"
           v-hasPermi="['mes:wm-barcode:query']"
         >
           <Icon icon="ep:document" class="mr-5px" /> 模板打印
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="条码" align="center" width="150">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleSelectionChange">
+      <ElTableColumn type="selection" width="55" align="center" />
+      <ElTableColumn label="条码" align="center" width="150">
         <template #default="scope">
           <div class="flex justify-center items-center">
             <Barcode
@@ -277,62 +272,62 @@ onMounted(handleRefresh)
             />
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="条码格式" align="center" prop="format">
+      </ElTableColumn>
+      <ElTableColumn label="条码格式" align="center" prop="format">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="scope.row.format" />
         </template>
-      </el-table-column>
-      <el-table-column label="业务类型" align="center" prop="bizType">
+      </ElTableColumn>
+      <ElTableColumn label="业务类型" align="center" prop="bizType">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
-      </el-table-column>
-      <el-table-column label="条码内容" align="center" prop="content" show-overflow-tooltip />
-      <el-table-column label="业务编码" align="center" prop="bizCode" />
-      <el-table-column label="业务名称" align="center" prop="bizName" show-overflow-tooltip />
-      <el-table-column label="状态" align="center" prop="status">
+      </ElTableColumn>
+      <ElTableColumn label="条码内容" align="center" prop="content" show-overflow-tooltip />
+      <ElTableColumn label="业务编码" align="center" prop="bizCode" />
+      <ElTableColumn label="业务名称" align="center" prop="bizName" show-overflow-tooltip />
+      <ElTableColumn label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="220px" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="220px" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleView(scope.row)"
             v-hasPermi="['mes:wm-barcode:query']"
           >
             查看
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:wm-barcode:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:wm-barcode:delete']"
           >
             删除
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleBarcode(scope.row)"
             v-hasPermi="['mes:wm-barcode:query']"
           >
             条码
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

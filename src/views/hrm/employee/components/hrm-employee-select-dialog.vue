@@ -225,44 +225,44 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :title="title" width="960" align-center append-to-body>
     <ContentWrap>
       <!-- 搜索工作栏 -->
-      <el-form :inline="true" :model="queryParams" class="-mb-15px" label-width="72px">
-        <el-form-item label="员工姓名">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" class="-mb-15px" label-width="72px">
+        <ElFormItem label="员工姓名">
+          <ElInput
             v-model="queryParams.name"
             class="!w-200px"
             clearable
             placeholder="请输入员工姓名"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="工号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="工号">
+          <ElInput
             v-model="queryParams.jobNumber"
             class="!w-180px"
             clearable
             placeholder="请输入工号"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="部门">
+        </ElFormItem>
+        <ElFormItem label="部门">
           <DeptSelect v-model="queryParams.deptId" class="!w-200px" />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <ContentWrap>
       <!-- 列表 -->
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -274,7 +274,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           :reserve-selection="true"
           :selectable="rowSelectable"
@@ -282,9 +282,9 @@ defineExpose({ open })
           type="selection"
           width="50"
         />
-        <el-table-column v-else align="center" width="50">
+        <ElTableColumn v-else align="center" width="50">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               class="radio-no-label"
               :disabled="row.disabled"
@@ -292,19 +292,19 @@ defineExpose({ open })
               @change="selectedRadioRow = row"
             />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="员工姓名" min-width="120" prop="name" />
-        <el-table-column align="center" label="工号" min-width="110" prop="jobNumber" />
-        <el-table-column align="center" label="部门" min-width="120" prop="deptName">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="员工姓名" min-width="120" prop="name" />
+        <ElTableColumn align="center" label="工号" min-width="110" prop="jobNumber" />
+        <ElTableColumn align="center" label="部门" min-width="120" prop="deptName">
           <template #default="{ row }">{{ row.deptName }}</template>
-        </el-table-column>
-        <el-table-column align="center" label="手机号" min-width="130" prop="mobile" />
-        <el-table-column align="center" label="入职状态" min-width="100" prop="entryStatus">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="手机号" min-width="130" prop="mobile" />
+        <ElTableColumn align="center" label="入职状态" min-width="100" prop="entryStatus">
           <template #default="{ row }">
             <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS" :value="row.entryStatus" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
@@ -315,8 +315,8 @@ defineExpose({ open })
     </ContentWrap>
 
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

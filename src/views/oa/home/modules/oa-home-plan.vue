@@ -37,37 +37,37 @@ onMounted(getList)
 <template>
   <OaHomePanel title="工作计划" v-loading="loading">
     <template #actions>
-      <el-button link type="primary" @click="push('/oa/plan/list')">更多</el-button>
+      <ElButton link type="primary" @click="push('/oa/plan/list')">更多</ElButton>
     </template>
     <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
       加载失败，
-      <el-button link type="primary" @click="getList">重新加载</el-button>
+      <ElButton link type="primary" @click="getList">重新加载</ElButton>
     </div>
-    <el-table :data="list" :show-overflow-tooltip="true">
-      <el-table-column align="center" label="类型" width="100">
+    <ElTable :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn align="center" label="类型" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_PLAN_TYPE" :value="scope.row.type ?? ''" />
         </template>
-      </el-table-column>
-      <el-table-column label="计划标题" min-width="260">
+      </ElTableColumn>
+      <ElTableColumn label="计划标题" min-width="260">
         <template #default="scope">
-          <el-button link type="primary" @click="push('/oa/plan/list')">
+          <ElButton link type="primary" @click="push('/oa/plan/list')">
             {{ scope.row.title }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="状态" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="状态" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_PLAN_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         align="center"
         label="结束时间"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="170"
       />
-    </el-table>
+    </ElTable>
   </OaHomePanel>
 </template>

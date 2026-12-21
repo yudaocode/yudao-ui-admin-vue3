@@ -92,32 +92,32 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
-      <el-form-item label="关键字" prop="keyword">
-        <el-input
+    <ElForm ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
+      <ElFormItem label="关键字" prop="keyword">
+        <ElInput
           v-model="queryParams.keyword"
           class="!w-240px"
           clearable
           placeholder="请输入文档标题或正文"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="知识库" prop="libraryId">
+      </ElFormItem>
+      <ElFormItem label="知识库" prop="libraryId">
         <KnowledgeLibrarySelect
           v-model="queryParams.libraryId"
           class="!w-240px"
           placeholder="请选择知识库"
         />
-      </el-form-item>
-      <el-form-item label="创建人" prop="creatorUserId">
+      </ElFormItem>
+      <ElFormItem label="创建人" prop="creatorUserId">
         <UserSelect
           v-model="queryParams.creatorUserId"
           class="!w-240px"
           placeholder="请选择创建人"
         />
-      </el-form-item>
-      <el-form-item label="更新时间" prop="updateTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="更新时间" prop="updateTime">
+        <ElDatePicker
           v-model="queryParams.updateTime"
           class="!w-240px"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
@@ -127,22 +127,22 @@ onMounted(handleRefresh)
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true">
-      <el-table-column label="文档标题" min-width="280">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn label="文档标题" min-width="280">
         <template #default="scope">
-          <el-link type="primary" @click="handleDetail(scope.row)">
+          <ElLink type="primary" @click="handleDetail(scope.row)">
             {{ scope.row.title }}
-          </el-link>
+          </ElLink>
           <span
             v-if="scope.row.fileSize !== undefined && scope.row.fileSize !== null"
             class="ml-4px text-12px text-[var(--el-text-color-secondary)]"
@@ -155,22 +155,22 @@ onMounted(handleRefresh)
             class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]"
           ></div>
         </template>
-      </el-table-column>
-      <el-table-column label="知识库" min-width="180" prop="libraryName" />
-      <el-table-column align="center" label="类型" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="知识库" min-width="180" prop="libraryName" />
+      <ElTableColumn align="center" label="类型" width="130">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PMS_KNOWLEDGE_DOCUMENT_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="创建人" prop="creatorUserName" width="130" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="创建人" prop="creatorUserName" width="130" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180"
       />
-    </el-table>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

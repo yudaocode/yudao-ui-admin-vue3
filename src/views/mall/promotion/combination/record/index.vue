@@ -87,8 +87,8 @@ onMounted(async () => {
   <DocAlert title="【营销】拼团活动" url="https://doc.iocoder.cn/mall/promotion-combination/" />
 
   <!-- 统计信息展示 -->
-  <el-row :gutter="12" class="mb-15px">
-    <el-col :span="6">
+  <ElRow :gutter="12" class="mb-15px">
+    <ElCol :span="6">
       <SummaryCard
         title="参与人数(个)"
         icon="fa:user-times"
@@ -96,8 +96,8 @@ onMounted(async () => {
         icon-bg-color="bg-[rgb(24_144_255/10%)]"
         :value="recordSummary.userCount"
       />
-    </el-col>
-    <el-col :span="6">
+    </ElCol>
+    <ElCol :span="6">
       <SummaryCard
         title="成团数量(个)"
         icon="fa:user-plus"
@@ -105,8 +105,8 @@ onMounted(async () => {
         icon-bg-color="bg-[rgb(162_119_255/10%)]"
         :value="recordSummary.successCount"
       />
-    </el-col>
-    <el-col :span="6">
+    </ElCol>
+    <ElCol :span="6">
       <SummaryCard
         title="虚拟成团(个)"
         icon="fa:user-plus"
@@ -114,20 +114,20 @@ onMounted(async () => {
         icon-bg-color="bg-[rgb(162_119_255/10%)]"
         :value="recordSummary.virtualGroupCount"
       />
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :shortcuts="defaultShortcuts"
           class="!w-240px"
@@ -137,10 +137,10 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="拼团状态" prop="status">
-        <el-select v-model="queryParams.status" class="!w-240px" clearable placeholder="全部">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="拼团状态" prop="status">
+        <ElSelect v-model="queryParams.status" class="!w-240px" clearable placeholder="全部">
+          <ElOption
             v-for="(dict, index) in getIntDictOptions(
               DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS
             )"
@@ -148,44 +148,44 @@ onMounted(async () => {
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="pageList">
-      <el-table-column align="center" label="编号" prop="id" min-width="50" />
-      <el-table-column align="center" label="头像" prop="avatar" min-width="80">
+    <ElTable v-loading="loading" :data="pageList">
+      <ElTableColumn align="center" label="编号" prop="id" min-width="50" />
+      <ElTableColumn align="center" label="头像" prop="avatar" min-width="80">
         <template #default="scope">
-          <el-avatar :src="scope.row.avatar" />
+          <ElAvatar :src="scope.row.avatar" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="昵称" prop="nickname" min-width="100" />
-      <el-table-column align="center" label="开团团长" prop="headNickname" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="昵称" prop="nickname" min-width="100" />
+      <ElTableColumn align="center" label="开团团长" prop="headNickname" min-width="100">
         <template #default="{ row }: { row: CombinationRecordPageItemRespVO }">
           {{ row.headNickname }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="开团时间"
         prop="startTime"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="拼团商品"
         prop="type"
@@ -193,51 +193,51 @@ onMounted(async () => {
         min-width="300"
       >
         <template #default="{ row }">
-          <el-image
+          <ElImage
             :src="row.picUrl"
             class="mr-5px h-30px w-30px align-middle"
             @click="imagePreview(row.picUrl)"
           />
           <span class="align-middle">{{ row.spuName }}</span>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="几人团" prop="userSize" min-width="100" />
-      <el-table-column align="center" label="参与人数" prop="userCount" min-width="100" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="几人团" prop="userSize" min-width="100" />
+      <ElTableColumn align="center" label="参与人数" prop="userCount" min-width="100" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="参团时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="结束时间"
         prop="endTime"
         width="180"
       />
-      <el-table-column align="center" label="拼团状态" prop="status" min-width="150">
+      <ElTableColumn align="center" label="拼团状态" prop="status" min-width="150">
         <template #default="scope">
           <DictTag
             :type="DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS"
             :value="scope.row.status"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['promotion:combination-record:query']"
             link
             type="primary"
             @click="openRecordListDialog(scope.row)"
           >
             查看拼团
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

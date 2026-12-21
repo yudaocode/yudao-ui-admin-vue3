@@ -111,76 +111,76 @@ onMounted(handleRefresh)
   <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="68px"
       class="-mb-15px"
     >
-      <el-form-item label="邮箱地址" prop="mail">
-        <el-input
+      <ElFormItem label="邮箱地址" prop="mail">
+        <ElInput
           v-model="queryParams.mail"
           placeholder="请输入邮箱地址"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:mail-account:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 我的账号 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="邮箱" prop="mail" min-width="220" />
-      <el-table-column label="邮箱服务" min-width="150">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="邮箱" prop="mail" min-width="220" />
+      <ElTableColumn label="邮箱服务" min-width="150">
         <template #default="{ row }">
           {{ providers.find((item) => item.id === row.providerId)?.name }}
         </template>
-      </el-table-column>
-      <el-table-column label="默认" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="默认" width="100">
         <template #default="{ row }">
-          <el-tag v-if="row.defaultStatus" type="success">默认</el-tag>
+          <ElTag v-if="row.defaultStatus" type="success">默认</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" width="100">
         <template #default="{ row }">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="300">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="300">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-hasPermi="['oa:mail-account:update']"
             type="primary"
             link
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             :disabled="row.status !== CommonStatusEnum.ENABLE || testingId !== undefined"
             :loading="testingId === row.id"
             type="primary"
@@ -188,8 +188,8 @@ onMounted(handleRefresh)
             @click="handleTest(row.id)"
           >
             测试连接
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="!row.defaultStatus && row.status === CommonStatusEnum.ENABLE"
             v-hasPermi="['oa:mail-account:update']"
             type="primary"
@@ -197,18 +197,18 @@ onMounted(handleRefresh)
             @click="handleDefault(row.id)"
           >
             设为默认
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:mail-account:delete']"
             type="danger"
             link
             @click="handleDelete(row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
   <!-- 绑定 / 修改弹窗 -->
   <MailAccountForm ref="formRef" @success="handleRefresh" />

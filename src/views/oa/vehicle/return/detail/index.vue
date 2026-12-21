@@ -40,40 +40,40 @@ watch(
 <template>
   <ContentWrap>
     <!-- 还车信息 -->
-    <el-descriptions v-loading="detailLoading" :column="2" border>
-      <el-descriptions-item label="还车申请单号">{{ detailData.no }}</el-descriptions-item>
-      <el-descriptions-item label="用车申请单号">{{ detailData.applyNo }}</el-descriptions-item>
-      <el-descriptions-item label="车牌号">{{ detailData.vehicleNo }}</el-descriptions-item>
-      <el-descriptions-item label="实际出车时间">
+    <ElDescriptions v-loading="detailLoading" :column="2" border>
+      <ElDescriptionsItem label="还车申请单号">{{ detailData.no }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="用车申请单号">{{ detailData.applyNo }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="车牌号">{{ detailData.vehicleNo }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="实际出车时间">
         {{ formatDateTime(detailData.actualStartTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="实际出车地点">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="实际出车地点">
         {{ detailData.startLocation }}
-      </el-descriptions-item>
-      <el-descriptions-item label="用车事由">{{ detailData.reason }}</el-descriptions-item>
-      <el-descriptions-item label="随行人">{{ detailData.passenger }}</el-descriptions-item>
-      <el-descriptions-item label="实际回车时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用车事由">{{ detailData.reason }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="随行人">{{ detailData.passenger }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="实际回车时间">
         {{ formatDateTime(detailData.actualReturnTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="实际回车地点">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="实际回车地点">
         {{ detailData.returnLocation }}
-      </el-descriptions-item>
-      <el-descriptions-item label="审批状态">
-        <el-tag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="审批状态">
+        <ElTag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
           未提交
-        </el-tag>
+        </ElTag>
         <DictTag
           v-else-if="detailData.status !== undefined"
           :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
           :value="detailData.status"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="还车说明" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="还车说明" :span="2">
         {{ detailData.remark }}
-      </el-descriptions-item>
-      <el-descriptions-item label="附件" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="附件" :span="2">
         <FileUpload :model-value="detailData.fileUrls || []" disabled :show-description="false" />
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

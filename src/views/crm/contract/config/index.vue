@@ -78,46 +78,46 @@ onMounted(getConfig)
   <DocAlert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
 
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="160px"
       v-loading="formLoading"
     >
-      <el-card shadow="never">
+      <ElCard shadow="never">
         <!-- 操作 -->
         <template #header>
           <div class="flex items-center justify-between">
             <CardTitle title="合同配置设置" />
-            <el-button
+            <ElButton
               type="primary"
               @click="submitForm"
               v-hasPermi="['crm:contract-config:update']"
             >
               保存
-            </el-button>
+            </ElButton>
           </div>
         </template>
         <!-- 表单 -->
-        <el-form-item label="提前提醒设置" prop="notifyEnabled">
-          <el-radio-group
+        <ElFormItem label="提前提醒设置" prop="notifyEnabled">
+          <ElRadioGroup
             v-model="formData.notifyEnabled"
             @change="handleNotifyEnabledChange"
             class="ml-4"
           >
-            <el-radio :value="false" size="large">不提醒</el-radio>
-            <el-radio :value="true" size="large">提醒</el-radio>
-          </el-radio-group>
-        </el-form-item>
+            <ElRadio :value="false" size="large">不提醒</ElRadio>
+            <ElRadio :value="true" size="large">提醒</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
         <div v-if="formData.notifyEnabled">
-          <el-form-item>
+          <ElFormItem>
             提前
-            <el-input-number class="mx-2" v-model="formData.notifyDays" :min="0" :precision="0" />
+            <ElInputNumber class="mx-2" v-model="formData.notifyDays" :min="0" :precision="0" />
             天提醒
-          </el-form-item>
+          </ElFormItem>
         </div>
-      </el-card>
-    </el-form>
+      </ElCard>
+    </ElForm>
   </ContentWrap>
 </template>

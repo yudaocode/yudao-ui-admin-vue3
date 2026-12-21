@@ -31,7 +31,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
-    <el-option v-for="sink in sinkList" :key="sink.id" :label="sink.name" :value="sink.id" />
-  </el-select>
+  <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
+    <ElOption v-for="sink in sinkList" :key="sink.id" :label="sink.name" :value="sink.id" />
+  </ElSelect>
 </template>

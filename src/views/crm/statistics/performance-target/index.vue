@@ -197,39 +197,39 @@ onMounted(async () => {
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="选择年份" prop="year">
-        <el-date-picker
+      <ElFormItem label="选择年份" prop="year">
+        <ElDatePicker
           v-model="queryParams.year"
           class="!w-240px"
           type="year"
           value-format="YYYY"
           @change="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="目标类型" prop="bizType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="目标类型" prop="bizType">
+        <ElSelect
           v-model="queryParams.bizType"
           class="!w-240px"
           placeholder="目标类型"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="item in bizTypeOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="归属部门" prop="deptId">
-        <el-tree-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="归属部门" prop="deptId">
+        <ElTreeSelect
           v-model="queryParams.deptId"
           :data="deptList"
           :props="defaultProps"
@@ -239,68 +239,68 @@ onMounted(async () => {
           placeholder="请选择归属部门"
           @change="handleDeptChange"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="userId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="员工" prop="userId">
+        <ElSelect
           v-model="queryParams.userId"
           class="!w-240px"
           clearable
           placeholder="员工"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="user in userListByDeptId"
             :key="user.id"
             :label="user.nickname"
             :value="user.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           查询
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list" show-summary :summary-method="getSummaries">
-      <el-table-column label="月份" align="center" prop="month" min-width="120">
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="list" show-summary :summary-method="getSummaries">
+      <ElTableColumn label="月份" align="center" prop="month" min-width="120">
         <template #default="{ row }">
           {{ formatMonth(row.month) }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="目标金额（元）"
         align="right"
         prop="targetPrice"
         min-width="160"
         :formatter="yuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="完成金额（元）"
         align="right"
         prop="currentPrice"
         min-width="160"
         :formatter="yuanFormatter"
       />
-      <el-table-column label="完成率" align="right" prop="completionRate" min-width="120">
+      <ElTableColumn label="完成率" align="right" prop="completionRate" min-width="120">
         <template #default="{ row }"> {{ row.completionRate }}% </template>
-      </el-table-column>
-    </el-table>
-  </el-card>
+      </ElTableColumn>
+    </ElTable>
+  </ElCard>
 </template>

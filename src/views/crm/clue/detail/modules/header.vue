@@ -17,11 +17,11 @@ defineProps<{
     <div class="flex items-start justify-between">
       <div>
         <!-- 左上：线索基本信息 -->
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ clue.name }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
@@ -30,17 +30,17 @@ defineProps<{
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="线索来源">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="线索来源">
         <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source" />
-      </el-descriptions-item>
-      <el-descriptions-item label="手机"> {{ clue.mobile }} </el-descriptions-item>
-      <el-descriptions-item label="负责人">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="手机"> {{ clue.mobile }} </ElDescriptionsItem>
+      <ElDescriptionsItem label="负责人">
         {{ clue.ownerUserName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(clue.createTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

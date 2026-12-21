@@ -13,11 +13,11 @@ defineProps<{ contract: CrmContractRespVO }>()
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ contract.name }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
@@ -26,22 +26,22 @@ defineProps<{ contract: CrmContractRespVO }>()
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="客户名称">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="客户名称">
         {{ contract.customerName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="合同金额（元）">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="合同金额（元）">
         {{ formatYuan(contract.totalPrice) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="下单时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="下单时间">
         {{ formatDateTime(contract.orderDate) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="回款金额（元）">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="回款金额（元）">
         {{ formatYuan(contract.totalReceivablePrice) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="负责人">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="负责人">
         {{ contract.ownerUserName }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

@@ -104,47 +104,47 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="活动名称" prop="name">
-        <el-input
+      <ElFormItem label="活动名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入活动名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="活动状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="活动状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择活动状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['promotion:combination-activity:create']"
           plain
           type="primary"
@@ -152,69 +152,69 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column label="活动编号" min-width="80" prop="id" />
-      <el-table-column label="活动名称" min-width="140" prop="name" />
-      <el-table-column label="活动时间" min-width="210">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn label="活动编号" min-width="80" prop="id" />
+      <ElTableColumn label="活动名称" min-width="140" prop="name" />
+      <ElTableColumn label="活动时间" min-width="210">
         <template #default="scope">
           {{ formatDateRangeText(scope.row.startTime, scope.row.endTime) }}
         </template>
-      </el-table-column>
-      <el-table-column label="商品图片" min-width="80" prop="spuName">
+      </ElTableColumn>
+      <ElTableColumn label="商品图片" min-width="80" prop="spuName">
         <template #default="scope">
-          <el-image
+          <ElImage
             :preview-src-list="[scope.row.picUrl]"
             :src="scope.row.picUrl"
             class="h-40px w-40px"
             preview-teleported
           />
         </template>
-      </el-table-column>
-      <el-table-column label="商品标题" min-width="300" prop="spuName" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="商品标题" min-width="300" prop="spuName" />
+      <ElTableColumn
         :formatter="fenToYuanFormatter"
         label="原价"
         min-width="100"
         prop="marketPrice"
       />
-      <el-table-column label="拼团价" min-width="100" prop="seckillPrice">
+      <ElTableColumn label="拼团价" min-width="100" prop="seckillPrice">
         <template #default="scope">
           {{ formatCombinationPrice(scope.row.products) }}
         </template>
-      </el-table-column>
-      <el-table-column label="开团组数" min-width="100" prop="groupCount" />
-      <el-table-column label="成团组数" min-width="100" prop="groupSuccessCount" />
-      <el-table-column label="购买次数" min-width="100" prop="recordCount" />
-      <el-table-column align="center" label="活动状态" min-width="100" prop="status">
+      </ElTableColumn>
+      <ElTableColumn label="开团组数" min-width="100" prop="groupCount" />
+      <ElTableColumn label="成团组数" min-width="100" prop="groupSuccessCount" />
+      <ElTableColumn label="购买次数" min-width="100" prop="recordCount" />
+      <ElTableColumn align="center" label="活动状态" min-width="100" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180px"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="150px">
+      <ElTableColumn align="center" fixed="right" label="操作" width="150px">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['promotion:combination-activity:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === 0"
             v-hasPermi="['promotion:combination-activity:close']"
             link
@@ -222,8 +222,8 @@ onMounted(handleRefresh)
             @click="handleClose(scope.row.id)"
           >
             关闭
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else
             v-hasPermi="['promotion:combination-activity:delete']"
             link
@@ -231,10 +231,10 @@ onMounted(handleRefresh)
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

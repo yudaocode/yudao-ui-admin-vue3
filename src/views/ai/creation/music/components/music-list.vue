@@ -72,7 +72,7 @@ function getDescription(item: AiMusicRespVO) {
 
 <template>
   <div v-loading="loading" class="min-h-200px">
-    <el-empty
+    <ElEmpty
       v-if="!loading && list.length === 0"
       :description="square ? '还没有公开的作品' : '还没有作品，在左侧开始创作吧'"
     />
@@ -88,7 +88,7 @@ function getDescription(item: AiMusicRespVO) {
         :class="{ 'cursor-pointer': canPlay(item) }"
         @click="canPlay(item) && emit('play', item)"
       >
-        <el-image v-if="item.coverUrl" :src="item.coverUrl" fit="cover" class="h-full w-full" />
+        <ElImage v-if="item.coverUrl" :src="item.coverUrl" fit="cover" class="h-full w-full" />
         <div v-else class="h-full w-full flex items-center justify-center text-24px">
           <Icon icon="ep:headset" :size="28" class="text-[var(--el-text-color-placeholder)]" />
         </div>
@@ -119,18 +119,18 @@ function getDescription(item: AiMusicRespVO) {
           >
             {{ getMusicTitle(item.title) }}
           </span>
-          <el-tag size="small" type="info" class="flex-shrink-0">{{ item.model }}</el-tag>
-          <el-tag
+          <ElTag size="small" type="info" class="flex-shrink-0">{{ item.model }}</ElTag>
+          <ElTag
             v-if="getModeTag(item)"
             size="small"
             :type="getModeTag(item)!.type"
             class="flex-shrink-0"
           >
             {{ getModeTag(item)!.label }}
-          </el-tag>
-          <el-tag v-if="item.makeInstrumental" size="small" type="info" class="flex-shrink-0">
+          </ElTag>
+          <ElTag v-if="item.makeInstrumental" size="small" type="info" class="flex-shrink-0">
             纯音乐
-          </el-tag>
+          </ElTag>
         </div>
         <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
           {{ getDescription(item) }}
@@ -141,7 +141,7 @@ function getDescription(item: AiMusicRespVO) {
           <template v-if="isAiMusicRunning(item.status)">
             <div class="flex items-center gap-8px">
               <DictTag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="item.status" />
-              <el-progress
+              <ElProgress
                 :percentage="item.progress || 0"
                 :stroke-width="6"
                 class="max-w-240px flex-1"
@@ -175,14 +175,14 @@ function getDescription(item: AiMusicRespVO) {
         <!-- 操作：右下角 -->
         <div class="mt-6px flex flex-wrap items-center justify-end gap-x-12px gap-y-4px">
           <template v-if="item.status === AiMusicStatusEnum.SUCCESS">
-            <el-button link type="primary" :disabled="!item.audioUrl" @click="emit('play', item)">
+            <ElButton link type="primary" :disabled="!item.audioUrl" @click="emit('play', item)">
               <Icon
                 :icon="item.id === currentId && playing ? 'ep:video-pause' : 'ep:video-play'"
                 class="mr-2px"
               />
               {{ item.id === currentId && playing ? '暂停' : '播放' }}
-            </el-button>
-            <el-link
+            </ElButton>
+            <ElLink
               v-if="item.audioUrl"
               type="primary"
               :underline="false"
@@ -191,8 +191,8 @@ function getDescription(item: AiMusicRespVO) {
               target="_blank"
             >
               <Icon icon="ep:download" class="mr-2px" /> 下载
-            </el-link>
-            <el-link
+            </ElLink>
+            <ElLink
               v-if="item.videoUrl"
               type="primary"
               :underline="false"
@@ -200,36 +200,36 @@ function getDescription(item: AiMusicRespVO) {
               target="_blank"
             >
               <Icon icon="ep:video-camera" class="mr-2px" /> 视频
-            </el-link>
+            </ElLink>
           </template>
           <template v-if="square">
-            <el-button link type="primary" @click="emit('detail', item)">详情</el-button>
+            <ElButton link type="primary" @click="emit('detail', item)">详情</ElButton>
           </template>
           <template v-else>
             <template v-if="item.status === AiMusicStatusEnum.SUCCESS">
-              <el-button
+              <ElButton
                 v-if="item.generateMode === AiMusicGenerateModeEnum.EXTEND"
                 link
                 type="primary"
                 @click="emit('concat', item)"
               >
                 <Icon icon="ep:connection" class="mr-2px" /> 合并
-              </el-button>
-              <el-button link type="primary" @click="emit('extend', item)">
+              </ElButton>
+              <ElButton link type="primary" @click="emit('extend', item)">
                 <Icon icon="ep:d-arrow-right" class="mr-2px" /> 续写
-              </el-button>
-              <el-button link type="primary" @click="emit('edit', item)">
+              </ElButton>
+              <ElButton link type="primary" @click="emit('edit', item)">
                 <Icon icon="ep:edit" class="mr-2px" /> 编辑
-              </el-button>
+              </ElButton>
             </template>
-            <el-button
+            <ElButton
               link
               type="danger"
               :disabled="isAiMusicRunning(item.status)"
               @click="emit('delete', item)"
             >
               <Icon icon="ep:delete" class="mr-2px" /> 删除
-            </el-button>
+            </ElButton>
           </template>
         </div>
       </div>

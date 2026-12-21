@@ -125,7 +125,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="添加商品属性">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -133,8 +133,8 @@ defineExpose({ open })
       label-width="80px"
       @keydown.enter.prevent="submitForm"
     >
-      <el-form-item label="属性名称" prop="name">
-        <el-select
+      <ElFormItem label="属性名称" prop="name">
+        <ElSelect
           v-model="formData.name"
           :reserve-keyword="false"
           allow-create
@@ -143,18 +143,18 @@ defineExpose({ open })
           filterable
           placeholder="请选择属性名称。如果不存在，可手动输入选择"
         >
-          <el-option
+          <ElOption
             v-for="item in attributeOptions"
             :key="item.id"
             :label="item.name"
             :value="item.name"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

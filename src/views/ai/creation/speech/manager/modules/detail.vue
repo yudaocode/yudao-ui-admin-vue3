@@ -70,67 +70,65 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="语音详情" width="800px" @closed="stopPlay">
-    <el-descriptions v-loading="loading" :column="2" :label-width="120" border>
-      <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{ detailData.userNickname }}</el-descriptions-item>
-      <el-descriptions-item label="状态">
+    <ElDescriptions v-loading="loading" :column="2" :label-width="120" border>
+      <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="用户">{{ detailData.userNickname }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="状态">
         {{ detailData.status !== undefined ? AiSpeechStatusLabels[detailData.status] : '' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="平台">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="平台">
         <DictTag
           v-if="detailData.platform"
           :type="DICT_TYPE.AI_PLATFORM"
           :value="detailData.platform"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="模型">{{ detailData.model }}</el-descriptions-item>
-      <el-descriptions-item label="音色">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模型">{{ detailData.model }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="音色">
         {{ detailData.platform ? getSpeechVoiceLabel(detailData as AiSpeechRespVO) : '' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="格式">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="格式">
         {{ getSpeechFormatLabel(detailData.format) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="语速">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="语速">
         {{ formatSpeechSpeed(detailData.speed) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="音频大小">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="音频大小">
         {{ formatFileSize(detailData.audioSize) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="完成时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="完成时间">
         {{ formatDateTime(detailData.finishTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item
+      </ElDescriptionsItem>
+      <ElDescriptionsItem
         v-if="detailData.status === AiSpeechStatusEnum.FAIL"
         label="失败原因"
         :span="2"
       >
         <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="朗读文本" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="朗读文本" :span="2">
         <div
           v-if="detailData.inputText"
           class="max-h-200px overflow-y-auto whitespace-pre-wrap leading-20px"
         >
           {{ detailData.inputText }}
         </div>
-      </el-descriptions-item>
-      <el-descriptions-item label="音频" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="音频" :span="2">
         <div v-if="canPlaySpeech(detailData as AiSpeechRespVO)" class="flex items-center gap-12px">
-          <el-button type="primary" size="small" @click="togglePlay">
+          <ElButton type="primary" size="small" @click="togglePlay">
             <Icon :icon="playing ? 'ep:video-pause' : 'ep:video-play'" class="mr-4px" />
             {{ playing ? '暂停' : '播放' }}
-          </el-button>
-          <el-link type="primary" @click="downloadSpeech(detailData as AiSpeechRespVO)"
-            >下载</el-link
-          >
+          </ElButton>
+          <ElLink type="primary" @click="downloadSpeech(detailData as AiSpeechRespVO)">下载</ElLink>
         </div>
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
     <template #footer>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
     <audio ref="audioRef" class="hidden" @play="playing = true" @pause="playing = false"></audio>
   </Dialog>

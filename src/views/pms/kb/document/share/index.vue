@@ -29,7 +29,7 @@ onMounted(getDocument)
 
 <template>
   <div v-loading="loading" class="min-h-100vh bg-[var(--el-bg-color-page)] px-24px py-24px">
-    <el-card
+    <ElCard
       v-if="document"
       :body-style="{ padding: '40px 48px' }"
       class="mx-auto min-h-[calc(100vh-48px)] max-w-960px"
@@ -50,10 +50,10 @@ onMounted(getDocument)
             :file-type="document.fileType"
             :url="document.previewUrl"
           />
-          <el-empty v-else description="文件未上传" />
+          <ElEmpty v-else description="文件未上传" />
         </div>
       </div>
-    </el-card>
+    </ElCard>
   </div>
 </template>
 

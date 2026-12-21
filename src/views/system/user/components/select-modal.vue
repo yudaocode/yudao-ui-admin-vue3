@@ -95,10 +95,10 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="人员选择" width="800">
-    <el-row class="gap2">
-      <el-col :span="6">
+    <ElRow class="gap2">
+      <ElCol :span="6">
         <ContentWrap class="h-1/1">
-          <el-tree
+          <ElTree
             :data="deptTree"
             :expand-on-click-node="false"
             :props="defaultProps"
@@ -108,9 +108,9 @@ defineExpose({ open })
             @node-click="handleNodeClick"
           />
         </ContentWrap>
-      </el-col>
-      <el-col :span="17">
-        <el-transfer
+      </ElCol>
+      <ElCol :span="17">
+        <ElTransfer
           v-model="selectedUserIds"
           :titles="['未选', '已选']"
           filterable
@@ -118,13 +118,13 @@ defineExpose({ open })
           :data="transferUserList"
           :props="{ label: 'nickname', key: 'id' }"
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <template #footer>
-      <el-button :disabled="!selectedUserIds.length" type="primary" @click="handleConfirm">
+      <ElButton :disabled="!selectedUserIds.length" type="primary" @click="handleConfirm">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

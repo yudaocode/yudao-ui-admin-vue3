@@ -116,8 +116,8 @@ defineExpose({ initHistory })
 </script>
 
 <template>
-  <el-container class="kefu">
-    <el-header class="kefu-header">
+  <ElContainer class="kefu">
+    <ElHeader class="kefu-header">
       <div
         :class="{ 'kefu-header-item-activation': tabActivation('会员信息') }"
         class="kefu-header-item cursor-pointer flex items-center justify-center"
@@ -139,8 +139,8 @@ defineExpose({ initHistory })
       >
         交易订单
       </div>
-    </el-header>
-    <el-main class="kefu-content p-10px!">
+    </ElHeader>
+    <ElMain class="kefu-content p-10px!">
       <div v-if="!isEmpty(conversation)" v-loading="loading">
         <!-- 基本信息 -->
         <UserBasicInfo v-if="activeTab === '会员信息' && user" :user="user" mode="kefu">
@@ -149,24 +149,24 @@ defineExpose({ initHistory })
           </template>
         </UserBasicInfo>
         <!-- 账户信息 -->
-        <el-card v-if="activeTab === '会员信息' && user" class="h-full mt-10px" shadow="never">
+        <ElCard v-if="activeTab === '会员信息' && user" class="h-full mt-10px" shadow="never">
           <template #header>
             <CardTitle title="账户信息" />
           </template>
           <UserAccountInfo :column="1" :user="user" :wallet="wallet" />
-        </el-card>
+        </ElCard>
       </div>
       <div v-show="!isEmpty(conversation)">
-        <el-scrollbar ref="scrollbarRef" always @scroll="handleScroll">
+        <ElScrollbar ref="scrollbarRef" always @scroll="handleScroll">
           <!-- 最近浏览 -->
           <ProductBrowsingHistory v-if="activeTab === '最近浏览'" ref="productBrowsingHistoryRef" />
           <!-- 交易订单 -->
           <OrderBrowsingHistory v-if="activeTab === '交易订单'" ref="orderBrowsingHistoryRef" />
-        </el-scrollbar>
+        </ElScrollbar>
       </div>
-      <el-empty v-show="isEmpty(conversation)" description="请选择左侧的一个会话后开始" />
-    </el-main>
-  </el-container>
+      <ElEmpty v-show="isEmpty(conversation)" description="请选择左侧的一个会话后开始" />
+    </ElMain>
+  </ElContainer>
 </template>
 
 <style lang="scss" scoped>

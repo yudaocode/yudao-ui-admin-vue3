@@ -39,13 +39,13 @@ defineExpose({ list })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-bind="$attrs"
     v-model="selectValue"
     :placeholder="placeholder"
     class="w-1/1"
     filterable
   >
-    <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
-  </el-select>
+    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
+  </ElSelect>
 </template>

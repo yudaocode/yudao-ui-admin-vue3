@@ -133,7 +133,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -157,41 +157,41 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
         <div class="divide-line"></div>
       </div>
     </template>
-    <el-tabs type="border-card" v-model="activeTabName">
-      <el-tab-pane label="抄送人" name="user">
+    <ElTabs type="border-card" v-model="activeTabName">
+      <ElTabPane label="抄送人" name="user">
         <div>
-          <el-form ref="formRef" :model="configForm" label-position="top" :rules="formRules">
-            <el-form-item label="抄送人设置" prop="candidateStrategy">
-              <el-radio-group
+          <ElForm ref="formRef" :model="configForm" label-position="top" :rules="formRules">
+            <ElFormItem label="抄送人设置" prop="candidateStrategy">
+              <ElRadioGroup
                 v-model="configForm.candidateStrategy"
                 @change="changeCandidateStrategy"
               >
-                <el-radio
+                <ElRadio
                   v-for="(dict, index) in copyUserStrategies"
                   :key="index"
                   :value="dict.value"
                   :label="dict.value"
                 >
                   {{ dict.label }}
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
+                </ElRadio>
+              </ElRadioGroup>
+            </ElFormItem>
 
-            <el-form-item
+            <ElFormItem
               v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.ROLE"
               label="指定角色"
               prop="roleIds"
             >
-              <el-select v-model="configForm.roleIds" clearable multiple style="width: 100%">
-                <el-option
+              <ElSelect v-model="configForm.roleIds" clearable multiple style="width: 100%">
+                <ElOption
                   v-for="item in roleOptions"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_MEMBER ||
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_LEADER ||
@@ -201,7 +201,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               prop="deptIds"
               span="24"
             >
-              <el-tree-select
+              <ElTreeSelect
                 ref="treeRef"
                 v-model="configForm.deptIds"
                 :data="deptTreeOptions"
@@ -212,82 +212,82 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
                 style="width: 100%"
                 show-checkbox
               />
-            </el-form-item>
-            <el-form-item
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.POST"
               label="指定岗位"
               prop="postIds"
               span="24"
             >
-              <el-select v-model="configForm.postIds" clearable multiple style="width: 100%">
-                <el-option
+              <ElSelect v-model="configForm.postIds" clearable multiple style="width: 100%">
+                <ElOption
                   v-for="item in postOptions"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id!"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.USER"
               label="指定用户"
               prop="userIds"
               span="24"
             >
-              <el-select v-model="configForm.userIds" clearable multiple style="width: 100%">
-                <el-option
+              <ElSelect v-model="configForm.userIds" clearable multiple style="width: 100%">
+                <ElOption
                   v-for="item in userOptions"
                   :key="item.id"
                   :label="item.nickname"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.USER_GROUP"
               label="指定用户组"
               prop="userGroups"
             >
-              <el-select v-model="configForm.userGroups" clearable multiple style="width: 100%">
-                <el-option
+              <ElSelect v-model="configForm.userGroups" clearable multiple style="width: 100%">
+                <ElOption
                   v-for="item in userGroupOptions"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER"
               label="表单内用户字段"
               prop="formUser"
             >
-              <el-select v-model="configForm.formUser" clearable style="width: 100%">
-                <el-option
+              <ElSelect v-model="configForm.formUser" clearable style="width: 100%">
+                <ElOption
                   v-for="(item, idx) in userFieldOnFormOptions"
                   :key="idx"
                   :label="item.title"
                   :value="item.field"
                   :disabled="!item.required"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_DEPT_LEADER"
               label="表单内部门字段"
               prop="formDept"
             >
-              <el-select v-model="configForm.formDept" clearable style="width: 100%">
-                <el-option
+              <ElSelect v-model="configForm.formDept" clearable style="width: 100%">
+                <ElOption
                   v-for="(item, idx) in deptFieldOnFormOptions"
                   :key="idx"
                   :label="item.title"
                   :value="item.field"
                   :disabled="!item.required"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
@@ -299,44 +299,44 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               prop="deptLevel"
               span="24"
             >
-              <el-select v-model="configForm.deptLevel" clearable>
-                <el-option
+              <ElSelect v-model="configForm.deptLevel" clearable>
+                <ElOption
                   v-for="(item, index) in MULTI_LEVEL_DEPT"
                   :key="index"
                   :label="item.label"
                   :value="item.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION"
               label="流程表达式"
               prop="expression"
             >
-              <el-input
+              <ElInput
                 type="textarea"
                 v-model="configForm.expression"
                 clearable
                 style="width: 100%"
               />
-            </el-form-item>
-          </el-form>
+            </ElFormItem>
+          </ElForm>
         </div>
-      </el-tab-pane>
-      <el-tab-pane label="表单字段权限" name="fields" v-if="formType === 10">
+      </ElTabPane>
+      <ElTabPane label="表单字段权限" name="fields" v-if="formType === 10">
         <FieldsPermissionSetting
           v-model="fieldsPermissionConfig"
           title="字段权限"
           :writable="false"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="closeDrawer">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="closeDrawer">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

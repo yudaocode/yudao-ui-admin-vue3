@@ -183,7 +183,7 @@ onMounted(getParameterData)
     url="https://doc.iocoder.cn/fms/config/account-set/"
   />
   <ContentWrap v-loading="loading">
-    <el-form
+    <ElForm
       v-if="accountSet"
       ref="formRef"
       :model="formData"
@@ -193,19 +193,19 @@ onMounted(getParameterData)
       class="max-w-960px p-[4px_8px_12px]"
     >
       <section class="mb-28px">
-        <el-divider content-position="left">基础参数</el-divider>
-        <el-form-item label="公司名称">
-          <el-input :model-value="accountSet.companyName" disabled class="w-320px! max-w-full" />
-        </el-form-item>
-        <el-form-item label="本位币">
-          <el-input
+        <ElDivider content-position="left">基础参数</ElDivider>
+        <ElFormItem label="公司名称">
+          <ElInput :model-value="accountSet.companyName" disabled class="w-320px! max-w-full" />
+        </ElFormItem>
+        <ElFormItem label="本位币">
+          <ElInput
             :model-value="currency ? `${currency.code} ${currency.name}` : '-'"
             disabled
             class="w-320px! max-w-full"
           />
-        </el-form-item>
-        <el-form-item label="启用期间">
-          <el-date-picker
+        </ElFormItem>
+        <ElFormItem label="启用期间">
+          <ElDatePicker
             :model-value="accountSet.startTime"
             type="month"
             value-format="x"
@@ -213,43 +213,43 @@ onMounted(getParameterData)
             disabled
             class="w-320px! max-w-full"
           />
-        </el-form-item>
-        <el-form-item label="会计制度">
-          <el-select v-model="formData.standard" class="w-320px! max-w-full">
-            <el-option
+        </ElFormItem>
+        <ElFormItem label="会计制度">
+          <ElSelect v-model="formData.standard" class="w-320px! max-w-full">
+            <ElOption
               v-for="item in FMS_ACCOUNTING_STANDARD_OPTIONS"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-        </el-form-item>
+          </ElSelect>
+        </ElFormItem>
       </section>
 
       <template v-if="financeParameter">
         <section class="mb-28px">
-          <el-divider content-position="left">科目参数</el-divider>
-          <el-form-item label="科目级次" prop="level">
+          <ElDivider content-position="left">科目参数</ElDivider>
+          <ElFormItem label="科目级次" prop="level">
             <div class="flex flex-wrap items-center gap-12px">
-              <el-select v-model="formData.level" class="w-160px!" @change="handleLevelChange">
-                <el-option
+              <ElSelect v-model="formData.level" class="w-160px!" @change="handleLevelChange">
+                <ElOption
                   v-for="level in levelOptions"
                   :key="level"
                   :label="`${level} 级`"
                   :value="level"
                 />
-              </el-select>
-              <el-text type="warning">科目级次和编码长度调大后不能再调小，请谨慎操作</el-text>
+              </ElSelect>
+              <ElText type="warning">科目级次和编码长度调大后不能再调小，请谨慎操作</ElText>
             </div>
-          </el-form-item>
-          <el-form-item label="编码长度" prop="subjectCodeRules">
+          </ElFormItem>
+          <ElFormItem label="编码长度" prop="subjectCodeRules">
             <div class="flex flex-wrap gap-8px">
               <div
                 v-for="(_, index) in formData.subjectCodeRules"
                 :key="index"
                 class="flex items-center gap-8px whitespace-nowrap"
               >
-                <el-input-number
+                <ElInputNumber
                   v-model="formData.subjectCodeRules[index]"
                   :min="getRuleMinimum(index)"
                   :max="FMS_SUBJECT_CODE_LENGTH_MAX"
@@ -259,29 +259,27 @@ onMounted(getParameterData)
                 <span v-if="index < formData.subjectCodeRules.length - 1">-</span>
               </div>
             </div>
-          </el-form-item>
+          </ElFormItem>
         </section>
 
         <section class="mb-28px">
-          <el-divider content-position="left">账簿</el-divider>
-          <el-form-item label="账簿余额方向">
-            <el-checkbox
+          <ElDivider content-position="left">账簿</ElDivider>
+          <ElFormItem label="账簿余额方向">
+            <ElCheckbox
               v-model="formData.ledgerBalanceMode"
               :true-value="FMS_LEDGER_BALANCE_MODE.SAME_AS_SUBJECT"
               :false-value="FMS_LEDGER_BALANCE_MODE.OPPOSITE_TO_SUBJECT"
             >
               与科目方向相同
-            </el-checkbox>
-          </el-form-item>
-          <el-form-item label="结账条件">
-            <el-checkbox v-model="formData.voucherReviewRequired">
-              凭证审核后才允许结账
-            </el-checkbox>
-          </el-form-item>
+            </ElCheckbox>
+          </ElFormItem>
+          <ElFormItem label="结账条件">
+            <ElCheckbox v-model="formData.voucherReviewRequired"> 凭证审核后才允许结账 </ElCheckbox>
+          </ElFormItem>
         </section>
 
-        <el-form-item>
-          <el-button
+        <ElFormItem>
+          <ElButton
             type="primary"
             :loading="submitLoading"
             @click="submitForm"
@@ -289,10 +287,10 @@ onMounted(getParameterData)
             v-if="fmsStore.isAccountSetWritable"
           >
             保存
-          </el-button>
-        </el-form-item>
+          </ElButton>
+        </ElFormItem>
       </template>
-      <el-alert
+      <ElAlert
         v-else
         :title="
           accountSet.initialized
@@ -303,7 +301,7 @@ onMounted(getParameterData)
         show-icon
         :closable="false"
       />
-    </el-form>
-    <el-empty v-else description="请选择账套" />
+    </ElForm>
+    <ElEmpty v-else description="请选择账套" />
   </ContentWrap>
 </template>

@@ -83,7 +83,7 @@ onMounted(getTemplateList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :clearable="clearable"
     :disabled="disabled"
@@ -92,11 +92,11 @@ onMounted(getTemplateList)
     :placeholder="placeholder"
     class="w-full"
   >
-    <el-option
+    <ElOption
       v-for="template in templateOptions"
       :key="template.id"
       :label="template.name"
       :value="template.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

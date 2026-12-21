@@ -143,7 +143,7 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-button
+    <ElButton
       v-if="!isDetail"
       type="primary"
       plain
@@ -152,67 +152,67 @@ watch(
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加班次
-    </el-button>
+    </ElButton>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="顺序" align="center" prop="sort" width="80" />
-      <el-table-column label="班次名称" align="center" prop="name" min-width="120" />
-      <el-table-column label="开始时间" align="center" prop="startTime" width="100" />
-      <el-table-column label="结束时间" align="center" prop="endTime" width="100" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="150" />
-      <el-table-column v-if="!isDetail" label="操作" align="center" width="120">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="顺序" align="center" prop="sort" width="80" />
+      <ElTableColumn label="班次名称" align="center" prop="name" min-width="120" />
+      <ElTableColumn label="开始时间" align="center" prop="startTime" width="100" />
+      <ElTableColumn label="结束时间" align="center" prop="endTime" width="100" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="150" />
+      <ElTableColumn v-if="!isDetail" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm('update', scope.row)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="80px"
         v-loading="formLoading"
       >
-        <el-form-item label="顺序" prop="sort">
-          <el-input-number
+        <ElFormItem label="顺序" prop="sort">
+          <ElInputNumber
             v-model="formData.sort"
             :min="1"
             controls-position="right"
             class="!w-1/1"
           />
-        </el-form-item>
-        <el-form-item label="班次名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入班次名称" />
-        </el-form-item>
-        <el-form-item label="开始时间" prop="startTime">
-          <el-time-picker
+        </ElFormItem>
+        <ElFormItem label="班次名称" prop="name">
+          <ElInput v-model="formData.name" placeholder="请输入班次名称" />
+        </ElFormItem>
+        <ElFormItem label="开始时间" prop="startTime">
+          <ElTimePicker
             v-model="formData.startTime"
             format="HH:mm"
             value-format="HH:mm"
             placeholder="请选择开始时间"
             class="!w-1/1"
           />
-        </el-form-item>
-        <el-form-item label="结束时间" prop="endTime">
-          <el-time-picker
+        </ElFormItem>
+        <ElFormItem label="结束时间" prop="endTime">
+          <ElTimePicker
             v-model="formData.endTime"
             format="HH:mm"
             value-format="HH:mm"
             placeholder="请选择结束时间"
             class="!w-1/1"
           />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

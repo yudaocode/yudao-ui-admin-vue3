@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
     <div class="element-property input-property">
       <div class="element-property__label">元素文档：</div>
       <div class="element-property__value">
-        <el-input
+        <ElInput
           type="textarea"
           v-model="documentation"
           resize="vertical"

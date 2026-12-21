@@ -71,13 +71,13 @@ onMounted(getList)
 <template>
   <OaHomePanel title="我的笔记" v-loading="loading">
     <template #actions>
-      <el-button link type="primary" @click="push({ name: 'OaNote' })">更多</el-button>
+      <ElButton link type="primary" @click="push({ name: 'OaNote' })">更多</ElButton>
     </template>
     <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
       加载失败，
-      <el-button link type="primary" @click="getList">重新加载</el-button>
+      <ElButton link type="primary" @click="getList">重新加载</ElButton>
     </div>
-    <el-empty v-if="list.length === 0" :image-size="56" description="暂无笔记" />
+    <ElEmpty v-if="list.length === 0" :image-size="56" description="暂无笔记" />
     <div
       v-for="item in list"
       v-else
@@ -95,13 +95,13 @@ onMounted(getList)
       </span>
     </div>
     <div v-hasPermi="['oa:note:create']" class="mt-14px flex gap-8px">
-      <el-input
+      <ElInput
         v-model="quickNote"
         maxlength="255"
         placeholder="输入笔记内容"
         @keyup.enter="createQuickNote"
       />
-      <el-button :loading="saving" type="primary" @click="createQuickNote">添加</el-button>
+      <ElButton :loading="saving" type="primary" @click="createQuickNote">添加</ElButton>
     </div>
   </OaHomePanel>
 </template>

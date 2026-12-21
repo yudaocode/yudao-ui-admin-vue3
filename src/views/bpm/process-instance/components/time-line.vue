@@ -234,9 +234,9 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
 </script>
 
 <template>
-  <el-timeline class="pt-20px">
+  <ElTimeline class="pt-20px">
     <!-- 遍历每个审批节点 -->
-    <el-timeline-item
+    <ElTimelineItem
       v-for="(activity, index) in activityNodes"
       :key="index"
       size="large"
@@ -253,9 +253,9 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
             class="position-absolute top-17px left-17px rounded-full flex items-center p-1px border-2 border-white border-solid"
             :style="{ backgroundColor: getApprovalNodeColor(activity.status) }"
           >
-            <el-icon :size="11" color="#fff">
+            <ElIcon :size="11" color="#fff">
               <component :is="getApprovalNodeIcon(activity.status, activity.nodeType)" />
-            </el-icon>
+            </ElIcon>
           </div>
         </div>
       </template>
@@ -275,7 +275,7 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
           </div>
         </div>
         <div v-if="activity.nodeType === BpmNodeTypeEnum.CHILD_PROCESS_NODE">
-          <el-button
+          <ElButton
             type="primary"
             plain
             size="small"
@@ -283,7 +283,7 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
             :disabled="!activity.processInstanceId"
           >
             查看子流程
-          </el-button>
+          </ElButton>
         </div>
         <!-- 需要自定义选择审批人 -->
         <div
@@ -297,23 +297,23 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
           "
         >
           <!--  && activity.nodeType === BpmNodeTypeEnum.USER_TASK_NODE -->
-          <el-tooltip content="添加用户" placement="left">
-            <el-button
+          <ElTooltip content="添加用户" placement="left">
+            <ElButton
               class="!px-6px"
               @click="handleSelectUser(activity.id, customApproveUsers[activity.id])"
             >
               <img class="w-18px text-#ccc" src="@/assets/bpm/add-user.svg" alt="" />
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
           <div
             v-for="(user, idx1) in customApproveUsers[activity.id]"
             :key="idx1"
             class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
           >
-            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-            <el-avatar class="!m-5px" :size="28" v-else>
+            <ElAvatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
+            <ElAvatar class="!m-5px" :size="28" v-else>
               {{ user.nickname.substring(0, 1) }}
-            </el-avatar>
+            </ElAvatar>
             {{ user.nickname }}
           </div>
         </div>
@@ -329,27 +329,27 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
                 class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
               >
                 <template v-if="task.assigneeUser?.avatar || task.assigneeUser?.nickname">
-                  <el-avatar
+                  <ElAvatar
                     class="!m-5px"
                     :size="28"
                     v-if="task.assigneeUser?.avatar"
                     :src="task.assigneeUser?.avatar"
                   />
-                  <el-avatar class="!m-5px" :size="28" v-else>
+                  <ElAvatar class="!m-5px" :size="28" v-else>
                     {{ task.assigneeUser?.nickname.substring(0, 1) }}
-                  </el-avatar>
+                  </ElAvatar>
                   {{ task.assigneeUser?.nickname }}
                 </template>
                 <template v-else-if="task.ownerUser?.avatar || task.ownerUser?.nickname">
-                  <el-avatar
+                  <ElAvatar
                     class="!m-5px"
                     :size="28"
                     v-if="task.ownerUser?.avatar"
                     :src="task.ownerUser?.avatar"
                   />
-                  <el-avatar class="!m-5px" :size="28" v-else>
+                  <ElAvatar class="!m-5px" :size="28" v-else>
                     {{ task.ownerUser?.nickname.substring(0, 1) }}
-                  </el-avatar>
+                  </ElAvatar>
                   {{ task.ownerUser?.nickname }}
                 </template>
                 <!-- 信息：任务 ICON -->
@@ -399,10 +399,10 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
             :key="idx1"
             class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
           >
-            <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-            <el-avatar class="!m-5px" :size="28" v-else>
+            <ElAvatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
+            <ElAvatar class="!m-5px" :size="28" v-else>
               {{ user.nickname.substring(0, 1) }}
-            </el-avatar>
+            </ElAvatar>
             {{ user.nickname }}
 
             <!-- 信息：任务 ICON -->
@@ -416,8 +416,8 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
           </div>
         </div>
       </div>
-    </el-timeline-item>
-  </el-timeline>
+    </ElTimelineItem>
+  </ElTimeline>
 
   <!-- 用户选择弹窗 -->
   <UserSelectModal ref="userSelectModalRef" @confirm="handleUserSelectConfirm" />

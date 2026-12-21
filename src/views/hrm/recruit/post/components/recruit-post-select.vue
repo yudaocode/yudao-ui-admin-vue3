@@ -92,7 +92,7 @@ onMounted(getPostList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :clearable="clearable"
     :disabled="disabled"
@@ -102,11 +102,11 @@ onMounted(getPostList)
     class="w-full"
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="post in postOptions"
       :key="post.id"
       :label="formatPostLabel(post)"
       :value="post.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

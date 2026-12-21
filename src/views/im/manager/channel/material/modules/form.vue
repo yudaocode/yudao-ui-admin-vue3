@@ -96,35 +96,35 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="720">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="所属频道" prop="channelId">
+      <ElFormItem label="所属频道" prop="channelId">
         <ChannelSelect v-model="formData.channelId" placeholder="请选择频道" />
-      </el-form-item>
-      <el-form-item label="内容类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="内容类型" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="标题" prop="title">
-        <el-input v-model="formData.title" placeholder="图文标题" maxlength="128" show-word-limit />
-      </el-form-item>
-      <el-form-item label="封面图" prop="coverUrl">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="图文标题" maxlength="128" show-word-limit />
+      </ElFormItem>
+      <ElFormItem label="封面图" prop="coverUrl">
         <ImageUpload v-model="formData.coverUrl" />
-      </el-form-item>
-      <el-form-item label="摘要" prop="summary">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="摘要" prop="summary">
+        <ElInput
           v-model="formData.summary"
           placeholder="一句话摘要"
           type="textarea"
@@ -132,18 +132,18 @@ defineExpose({ open })
           maxlength="255"
           show-word-limit
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 内容类型为「站内富文本」时展示 content 富文本编辑器；「外链」时展示 url 输入 -->
-      <el-form-item v-if="formData.type === 1" label="正文" prop="content">
+      <ElFormItem v-if="formData.type === 1" label="正文" prop="content">
         <Editor v-model="formData.content" />
-      </el-form-item>
-      <el-form-item v-else label="跳转链接" prop="url">
-        <el-input v-model="formData.url" placeholder="https://example.com/..." />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem v-else label="跳转链接" prop="url">
+        <ElInput v-model="formData.url" placeholder="https://example.com/..." />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

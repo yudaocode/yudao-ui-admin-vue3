@@ -162,19 +162,19 @@ onMounted(async () => {
 
 <template>
   <div>
-    <el-form label-width="100px">
-      <el-form-item label="实例名称" prop="processInstanceName">
-        <el-input
+    <ElForm label-width="100px">
+      <ElFormItem label="实例名称" prop="processInstanceName">
+        <ElInput
           v-model="formData.processInstanceName"
           clearable
           placeholder="请输入实例名称"
           @change="updateCallActivityAttr('processInstanceName')"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 可选择已部署的流程（流程标识），也可以手动输入，兼容表达式、历史值 -->
-      <el-form-item label="被调用流程" prop="calledElement">
-        <el-select
+      <ElFormItem label="被调用流程" prop="calledElement">
+        <ElSelect
           v-model="formData.calledElement"
           clearable
           filterable
@@ -184,134 +184,130 @@ onMounted(async () => {
           class="w-full"
           @change="updateCallActivityAttr('calledElement')"
         >
-          <el-option
+          <ElOption
             v-for="item in processDefinitionOptions"
             :key="item.key"
             :label="`${item.name}（${item.key}）`"
             :value="item.key"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
 
-      <el-form-item label="继承变量" prop="inheritVariables">
-        <el-switch
+      <ElFormItem label="继承变量" prop="inheritVariables">
+        <ElSwitch
           v-model="formData.inheritVariables"
           @change="updateCallActivityAttr('inheritVariables')"
         />
-      </el-form-item>
+      </ElFormItem>
 
-      <el-form-item label="继承业务键" prop="inheritBusinessKey">
-        <el-switch
+      <ElFormItem label="继承业务键" prop="inheritBusinessKey">
+        <ElSwitch
           v-model="formData.inheritBusinessKey"
           @change="updateCallActivityAttr('inheritBusinessKey')"
         />
-      </el-form-item>
+      </ElFormItem>
 
-      <el-form-item v-if="!formData.inheritBusinessKey" label="业务键表达式" prop="businessKey">
-        <el-input
+      <ElFormItem v-if="!formData.inheritBusinessKey" label="业务键表达式" prop="businessKey">
+        <ElInput
           v-model="formData.businessKey"
           clearable
           placeholder="请输入业务键表达式"
           @change="updateCallActivityAttr('businessKey')"
         />
-      </el-form-item>
+      </ElFormItem>
 
-      <el-divider />
+      <ElDivider />
       <div>
         <div class="flex mb-10px">
-          <el-text>输入参数</el-text>
-          <el-button
+          <ElText>输入参数</ElText>
+          <ElButton
             class="ml-auto"
             type="primary"
             size="small"
             @click="openVariableForm('in', null, -1)"
           >
             <Icon icon="ep:plus" class="mr-1px" /> 添加参数
-          </el-button>
+          </ElButton>
         </div>
-        <el-table :data="inVariableList" max-height="240" fit border>
-          <el-table-column label="源" prop="source" min-width="100px" show-overflow-tooltip />
-          <el-table-column label="目标" prop="target" min-width="100px" show-overflow-tooltip />
-          <el-table-column label="操作" width="110px">
+        <ElTable :data="inVariableList" max-height="240" fit border>
+          <ElTableColumn label="源" prop="source" min-width="100px" show-overflow-tooltip />
+          <ElTableColumn label="目标" prop="target" min-width="100px" show-overflow-tooltip />
+          <ElTableColumn label="操作" width="110px">
             <template #default="scope">
-              <el-button link @click="openVariableForm('in', scope.row, scope.$index)" size="small">
+              <ElButton link @click="openVariableForm('in', scope.row, scope.$index)" size="small">
                 编辑
-              </el-button>
-              <el-divider direction="vertical" />
-              <el-button
+              </ElButton>
+              <ElDivider direction="vertical" />
+              <ElButton
                 link
                 size="small"
                 style="color: #ff4d4f"
                 @click="removeVariable('in', scope.$index)"
               >
                 移除
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
       </div>
 
-      <el-divider />
+      <ElDivider />
       <div>
         <div class="flex mb-10px">
-          <el-text>输出参数</el-text>
-          <el-button
+          <ElText>输出参数</ElText>
+          <ElButton
             class="ml-auto"
             type="primary"
             size="small"
             @click="openVariableForm('out', null, -1)"
           >
             <Icon icon="ep:plus" class="mr-1px" /> 添加参数
-          </el-button>
+          </ElButton>
         </div>
-        <el-table :data="outVariableList" max-height="240" fit border>
-          <el-table-column label="源" prop="source" min-width="100px" show-overflow-tooltip />
-          <el-table-column label="目标" prop="target" min-width="100px" show-overflow-tooltip />
-          <el-table-column label="操作" width="110px">
+        <ElTable :data="outVariableList" max-height="240" fit border>
+          <ElTableColumn label="源" prop="source" min-width="100px" show-overflow-tooltip />
+          <ElTableColumn label="目标" prop="target" min-width="100px" show-overflow-tooltip />
+          <ElTableColumn label="操作" width="110px">
             <template #default="scope">
-              <el-button
-                link
-                @click="openVariableForm('out', scope.row, scope.$index)"
-                size="small"
-              >
+              <ElButton link @click="openVariableForm('out', scope.row, scope.$index)" size="small">
                 编辑
-              </el-button>
-              <el-divider direction="vertical" />
-              <el-button
+              </ElButton>
+              <ElDivider direction="vertical" />
+              <ElButton
                 link
                 size="small"
                 style="color: #ff4d4f"
                 @click="removeVariable('out', scope.$index)"
               >
                 移除
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
       </div>
-    </el-form>
+    </ElForm>
 
     <!-- 添加或修改参数 -->
-    <el-dialog
+    <ElDialog
       v-model="variableDialogVisible"
       title="参数配置"
       width="600px"
       append-to-body
       destroy-on-close
     >
-      <el-form :model="varialbeFormData" label-width="80px" ref="varialbeFormRef">
-        <el-form-item label="源：" prop="source">
-          <el-input v-model="varialbeFormData.source" clearable />
-        </el-form-item>
-        <el-form-item label="目标：" prop="target">
-          <el-input v-model="varialbeFormData.target" clearable />
-        </el-form-item>
-      </el-form>
+      <ElForm :model="varialbeFormData" label-width="80px" ref="varialbeFormRef">
+        <ElFormItem label="源：" prop="source">
+          <ElInput v-model="varialbeFormData.source" clearable />
+        </ElFormItem>
+        <ElFormItem label="目标：" prop="target">
+          <ElInput v-model="varialbeFormData.target" clearable />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="variableDialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="saveVariable">确 定</el-button>
+        <ElButton @click="variableDialogVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="saveVariable">确 定</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>
 

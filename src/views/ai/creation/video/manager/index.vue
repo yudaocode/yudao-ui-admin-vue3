@@ -74,82 +74,82 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户" prop="userId">
+      <ElFormItem label="用户" prop="userId">
         <UserSelect v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="创作类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="创作类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择创作类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="平台" prop="platform">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="平台" prop="platform">
+        <ElSelect
           v-model="queryParams.platform"
           placeholder="请选择平台"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="是否公开" prop="publicStatus">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="是否公开" prop="publicStatus">
+        <ElSelect
           v-model="queryParams.publicStatus"
           placeholder="请选择是否公开"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="提示词" prop="prompt">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="提示词" prop="prompt">
+        <ElInput
           v-model="queryParams.prompt"
           placeholder="请输入提示词"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -158,75 +158,75 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="90" fixed="left" />
-      <el-table-column label="视频" align="center" width="140" :show-overflow-tooltip="false">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="90" fixed="left" />
+      <ElTableColumn label="视频" align="center" width="140" :show-overflow-tooltip="false">
         <template #default="{ row }">
-          <el-link
+          <ElLink
             v-if="row.status === AiVideoStatusEnum.SUCCESS && row.videoUrl"
             type="primary"
             :href="row.videoUrl"
             target="_blank"
           >
             <Icon icon="ep:video-play" class="mr-4px" /> 播放
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="用户" align="center" prop="userNickname" min-width="120" />
-      <el-table-column label="创作类型" align="center" prop="type" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="用户" align="center" prop="userNickname" min-width="120" />
+      <ElTableColumn label="创作类型" align="center" prop="type" width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_VIDEO_TYPE" :value="row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_VIDEO_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="平台" align="center" prop="platform" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="平台" align="center" prop="platform" width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="row.platform" />
         </template>
-      </el-table-column>
-      <el-table-column label="模型" align="center" prop="model" min-width="160" />
-      <el-table-column label="提示词" prop="prompt" min-width="200" />
-      <el-table-column label="时长" align="center" prop="duration" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="模型" align="center" prop="model" min-width="160" />
+      <ElTableColumn label="提示词" prop="prompt" min-width="200" />
+      <ElTableColumn label="时长" align="center" prop="duration" width="80">
         <template #default="{ row }">{{ row.duration ? row.duration + ' 秒' : '' }}</template>
-      </el-table-column>
-      <el-table-column label="是否公开" align="center" prop="publicStatus" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="是否公开" align="center" prop="publicStatus" width="90">
         <template #default="{ row }">
-          <el-tag :type="row.publicStatus ? 'success' : 'info'">
+          <ElTag :type="row.publicStatus ? 'success' : 'info'">
             {{ row.publicStatus ? '已公开' : '未公开' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="失败原因" prop="errorMessage" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiVideoStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
             {{ row.errorMessage }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="100" fixed="right">
+      <ElTableColumn label="操作" align="right" width="100" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             link
             :type="row.publicStatus ? 'warning' : 'success'"
             :disabled="!row.publicStatus && row.status !== AiVideoStatusEnum.SUCCESS"
@@ -234,10 +234,10 @@ onMounted(handleRefresh)
             v-hasPermi="['ai:video:update']"
           >
             {{ row.publicStatus ? '不公开' : '公开' }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

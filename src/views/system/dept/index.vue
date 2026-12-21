@@ -112,50 +112,50 @@ onMounted(async () => {
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="部门名称" prop="name">
-        <el-input
+      <ElFormItem label="部门名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入部门名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['system:dept:create']" type="primary" plain @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['system:dept:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" class="mr-5px" />
           新增
-        </el-button>
-        <el-button type="danger" plain @click="handleToggleExpandAll">
+        </ElButton>
+        <ElButton type="danger" plain @click="handleToggleExpandAll">
           <Icon icon="ep:sort" class="mr-5px" />
           展开/折叠
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['system:dept:delete']"
           type="danger"
           plain
@@ -164,14 +164,14 @@ onMounted(async () => {
         >
           <Icon icon="ep:delete" class="mr-5px" />
           批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       ref="tableRef"
       v-loading="loading"
       :data="list"
@@ -179,55 +179,55 @@ onMounted(async () => {
       :default-expand-all="isExpandAll"
       @selection-change="handleRowCheckboxChange"
     >
-      <el-table-column type="selection" width="55" />
-      <el-table-column prop="name" label="部门名称" />
-      <el-table-column prop="leaderUserId" label="负责人">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn prop="name" label="部门名称" />
+      <ElTableColumn prop="leaderUserId" label="负责人">
         <template #default="scope">
           {{ userList.find((user) => user.id === scope.row.leaderUserId)?.nickname }}
         </template>
-      </el-table-column>
-      <el-table-column prop="sort" label="显示顺序" />
-      <el-table-column prop="status" label="部门状态">
+      </ElTableColumn>
+      <ElTableColumn prop="sort" label="显示顺序" />
+      <ElTableColumn prop="status" label="部门状态">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="200">
+      <ElTableColumn label="操作" align="center" width="200">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['system:dept:create']"
             link
             type="primary"
             @click="handleForm(undefined, scope.row.id)"
           >
             新增下级
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['system:dept:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['system:dept:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗 -->

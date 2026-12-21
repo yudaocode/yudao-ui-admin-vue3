@@ -82,100 +82,100 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="85px"
     >
-      <el-form-item label="名字" prop="name">
-        <el-input
+      <ElFormItem label="名字" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入名字"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="请选择类型" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="类型" prop="type">
+        <ElSelect v-model="queryParams.type" placeholder="请选择类型" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['bpm:process-listener:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="名字" align="center" prop="name" />
-      <el-table-column label="类型" align="center" prop="type">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="名字" align="center" prop="name" />
+      <ElTableColumn label="类型" align="center" prop="type">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BPM_PROCESS_LISTENER_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="事件" align="center" prop="event" />
-      <el-table-column label="值类型" align="center" prop="valueType">
+      </ElTableColumn>
+      <ElTableColumn label="事件" align="center" prop="event" />
+      <ElTableColumn label="值类型" align="center" prop="valueType">
         <template #default="scope">
           <dict-tag
             :type="DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE"
             :value="scope.row.valueType"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="值" align="center" prop="value" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="值" align="center" prop="value" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['bpm:process-listener:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['bpm:process-listener:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

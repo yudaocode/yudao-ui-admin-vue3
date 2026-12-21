@@ -72,9 +72,9 @@ onMounted(handleRefresh)
   />
   <!-- 操作工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true">
-      <el-form-item>
-        <el-button
+    <ElForm class="-mb-15px" :inline="true">
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
@@ -82,31 +82,31 @@ onMounted(handleRefresh)
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
-      <el-table-column label="名称" prop="name" min-width="160" />
-      <el-table-column label="编码" prop="code" min-width="140" />
-      <el-table-column label="取数报表" align="center" width="140">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
+      <ElTableColumn label="名称" prop="name" min-width="160" />
+      <ElTableColumn label="编码" prop="code" min-width="140" />
+      <ElTableColumn label="取数报表" align="center" width="140">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.FMS_FINANCE_INDICATOR_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="公式" prop="formula" min-width="280" show-overflow-tooltip />
-      <el-table-column label="排序" prop="sort" width="90" />
-      <el-table-column label="状态" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="公式" prop="formula" min-width="280" show-overflow-tooltip />
+      <ElTableColumn label="排序" prop="sort" width="90" />
+      <ElTableColumn label="状态" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right" width="160">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" fixed="right" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
@@ -114,8 +114,8 @@ onMounted(handleRefresh)
             v-if="fmsStore.isAccountSetWritable"
           >
             <Icon icon="ep:edit" />编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row)"
@@ -123,10 +123,10 @@ onMounted(handleRefresh)
             v-if="fmsStore.isAccountSetWritable"
           >
             <Icon icon="ep:delete" />删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 添加或修改财务指标对话框 -->

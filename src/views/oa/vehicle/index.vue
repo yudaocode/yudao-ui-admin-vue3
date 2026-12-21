@@ -88,79 +88,79 @@ onMounted(handleRefresh)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="120px"
     >
-      <el-form-item label="所属部门" prop="deptId">
+      <ElFormItem label="所属部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="车牌号" prop="no">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="车牌号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入车牌号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="车辆名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="车辆名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入车辆名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="分类" prop="category">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="分类" prop="category">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择分类"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_VEHICLE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="车型" prop="type">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="车型" prop="type">
+        <ElInput
           v-model="queryParams.type"
           placeholder="请输入车型"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="品牌型号" prop="brandModel">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="品牌型号" prop="brandModel">
+        <ElInput
           v-model="queryParams.brandModel"
           placeholder="请输入品牌型号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="交强险到期时间" prop="compulsoryInsuranceExpireTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="交强险到期时间" prop="compulsoryInsuranceExpireTime">
+        <ElDatePicker
           v-model="queryParams.compulsoryInsuranceExpireTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="datetimerange"
@@ -168,9 +168,9 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="商业险到期时间" prop="commercialInsuranceExpireTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="商业险到期时间" prop="commercialInsuranceExpireTime">
+        <ElDatePicker
           v-model="queryParams.commercialInsuranceExpireTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="datetimerange"
@@ -178,9 +178,9 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="年检到期时间" prop="inspectionExpireTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="年检到期时间" prop="inspectionExpireTime">
+        <ElDatePicker
           v-model="queryParams.inspectionExpireTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="datetimerange"
@@ -188,31 +188,31 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button v-hasPermi="['oa:vehicle:create']" type="primary" plain @click="handleForm()">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton v-hasPermi="['oa:vehicle:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="所属部门" prop="deptName" min-width="140" show-overflow-tooltip />
-      <el-table-column label="车牌号" prop="no" min-width="140" />
-      <el-table-column label="车辆名称" prop="name" min-width="160" show-overflow-tooltip />
-      <el-table-column label="状态" prop="status" width="100">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="所属部门" prop="deptName" min-width="140" show-overflow-tooltip />
+      <ElTableColumn label="车牌号" prop="no" min-width="140" />
+      <ElTableColumn label="车辆名称" prop="name" min-width="160" show-overflow-tooltip />
+      <ElTableColumn label="状态" prop="status" width="100">
         <template #default="{ row }">
           <dict-tag :type="DICT_TYPE.OA_VEHICLE_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="车辆照片" prop="picUrl" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="车辆照片" prop="picUrl" width="100">
         <template #default="{ row }">
-          <el-image
+          <ElImage
             v-if="row.picUrl"
             :src="row.picUrl"
             :preview-src-list="[row.picUrl]"
@@ -221,63 +221,63 @@ onMounted(handleRefresh)
             class="h-40px w-40px"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="车型" prop="type" min-width="100" show-overflow-tooltip />
-      <el-table-column label="分类" prop="category" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="车型" prop="type" min-width="100" show-overflow-tooltip />
+      <ElTableColumn label="分类" prop="category" min-width="120">
         <template #default="{ row }">
           <dict-tag :type="DICT_TYPE.OA_VEHICLE_CATEGORY" :value="row.category" />
         </template>
-      </el-table-column>
-      <el-table-column label="品牌型号" prop="brandModel" min-width="130" show-overflow-tooltip />
-      <el-table-column label="座位数" prop="seatCount" width="90" />
-      <el-table-column label="裸车价格（元）" prop="barePrice" width="140" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="品牌型号" prop="brandModel" min-width="130" show-overflow-tooltip />
+      <ElTableColumn label="座位数" prop="seatCount" width="90" />
+      <ElTableColumn label="裸车价格（元）" prop="barePrice" width="140" />
+      <ElTableColumn
         label="交强险到期时间"
         prop="compulsoryInsuranceExpireTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="商业险到期时间"
         prop="commercialInsuranceExpireTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="年检到期时间"
         prop="inspectionExpireTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="显示顺序" prop="sort" width="100" />
-      <el-table-column label="备注" prop="remark" min-width="180" show-overflow-tooltip />
-      <el-table-column
+      <ElTableColumn label="显示顺序" prop="sort" width="100" />
+      <ElTableColumn label="备注" prop="remark" min-width="180" show-overflow-tooltip />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" fixed="right" width="160">
+      <ElTableColumn label="操作" fixed="right" width="160">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-hasPermi="['oa:vehicle:update']"
             link
             type="primary"
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:vehicle:delete']"
             link
             type="danger"
             @click="handleDelete(row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

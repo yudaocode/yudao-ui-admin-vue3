@@ -110,7 +110,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="620px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -118,7 +118,7 @@ defineExpose({ open })
       v-loading="formLoading"
     >
       <!-- 新增时提示 -->
-      <el-alert
+      <ElAlert
         v-if="!formData.id"
         class="!mb-18px"
         type="info"
@@ -126,25 +126,25 @@ defineExpose({ open })
         show-icon
         title="创建后自动生成 SKILL.md 与 scripts/、reference/，可在“文件管理”中编辑"
       />
-      <el-form-item label="技能名称" prop="name">
+      <ElFormItem label="技能名称" prop="name">
         <template #label>
           <Tooltip message="英文字母/数字/中划线，如 order-analysis" title="技能名称" />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.name"
           :disabled="!!formData.id"
           placeholder="请输入技能名称"
           maxlength="100"
         />
-      </el-form-item>
-      <el-form-item label="技能简介" prop="description">
+      </ElFormItem>
+      <ElFormItem label="技能简介" prop="description">
         <template #label>
           <Tooltip
             message="给人阅读的简介，用于列表与市场展示；模型看到的说明取自 SKILL.md 头信息的 description"
             title="技能简介"
           />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="3"
@@ -152,30 +152,30 @@ defineExpose({ open })
           maxlength="1024"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="版本" prop="version">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="版本" prop="version">
+        <ElInput
           v-model="formData.version"
           placeholder="请输入版本"
           maxlength="32"
           class="!w-160px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

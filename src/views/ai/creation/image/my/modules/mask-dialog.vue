@@ -212,20 +212,20 @@ defineExpose({ open })
     <div class="flex flex-col gap-12px">
       <!-- 工具栏 -->
       <div class="flex flex-wrap items-center gap-12px">
-        <el-radio-group v-model="tool" size="small">
-          <el-radio-button value="brush">画笔</el-radio-button>
-          <el-radio-button value="eraser">橡皮擦</el-radio-button>
-        </el-radio-group>
+        <ElRadioGroup v-model="tool" size="small">
+          <ElRadioButton value="brush">画笔</ElRadioButton>
+          <ElRadioButton value="eraser">橡皮擦</ElRadioButton>
+        </ElRadioGroup>
         <div class="flex items-center gap-8px text-12px">
           笔刷
-          <el-slider v-model="brushSize" :min="10" :max="200" class="!w-160px" />
+          <ElSlider v-model="brushSize" :min="10" :max="200" class="!w-160px" />
         </div>
-        <el-button size="small" :disabled="strokes.length === 0" @click="handleUndo">
+        <ElButton size="small" :disabled="strokes.length === 0" @click="handleUndo">
           撤销
-        </el-button>
-        <el-button size="small" :disabled="strokes.length === 0" @click="handleClear">
+        </ElButton>
+        <ElButton size="small" :disabled="strokes.length === 0" @click="handleClear">
           清空
-        </el-button>
+        </ElButton>
         <span class="text-12px text-[var(--el-text-color-secondary)]">涂抹需要重绘的区域</span>
       </div>
       <!-- 画布：图片 + 涂抹层 -->
@@ -248,7 +248,7 @@ defineExpose({ open })
           ></canvas>
         </div>
       </div>
-      <el-input
+      <ElInput
         v-model="prompt"
         type="textarea"
         :rows="3"
@@ -258,8 +258,8 @@ defineExpose({ open })
       />
     </div>
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleSubmit">提交重绘</el-button>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton type="primary" :loading="submitting" @click="handleSubmit">提交重绘</ElButton>
     </template>
   </Dialog>
 </template>

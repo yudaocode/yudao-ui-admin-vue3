@@ -112,39 +112,39 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-row :gutter="20">
-    <el-col :span="8">
-      <el-form-item label="总分计算" :prop="`${propPrefix}scoreCalculation`">
-        <el-select
+  <ElRow :gutter="20">
+    <ElCol :span="8">
+      <ElFormItem label="总分计算" :prop="`${propPrefix}scoreCalculation`">
+        <ElSelect
           v-model="model.scoreCalculation"
           :disabled="disabled"
           class="!w-1/1"
           placeholder="请选择"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-    </el-col>
-    <el-col :span="8">
-      <el-form-item label="评分上限类型" :prop="`${propPrefix}upperLimitType`">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+    </ElCol>
+    <ElCol :span="8">
+      <ElFormItem label="评分上限类型" :prop="`${propPrefix}upperLimitType`">
+        <ElSelect
           v-model="model.upperLimitType"
           :disabled="disabled"
           class="!w-1/1"
           placeholder="请选择"
         >
-          <el-option label="统一上限" :value="HrmPerformanceUpperLimitType.UNIFIED" />
-        </el-select>
-      </el-form-item>
-    </el-col>
-    <el-col :span="8">
-      <el-form-item label="评分上限" :prop="`${propPrefix}upperLimitScore`">
-        <el-input-number
+          <ElOption label="统一上限" :value="HrmPerformanceUpperLimitType.UNIFIED" />
+        </ElSelect>
+      </ElFormItem>
+    </ElCol>
+    <ElCol :span="8">
+      <ElFormItem label="评分上限" :prop="`${propPrefix}upperLimitScore`">
+        <ElInputNumber
           v-model="model.upperLimitScore"
           :disabled="disabled"
           :min="0"
@@ -152,17 +152,17 @@ defineExpose({ validate })
           class="!w-1/1"
           placeholder="请输入评分上限"
         />
-      </el-form-item>
-    </el-col>
-  </el-row>
-  <el-alert
+      </ElFormItem>
+    </ElCol>
+  </ElRow>
+  <ElAlert
     class="mb-16px"
     :closable="false"
     type="info"
     show-icon
     title="总分 = 评分 × 维度权重 × 指标权重，再累加；维度权重合计须为 100%，不可编辑维度的指标权重合计须为 100%，可编辑维度不可超过 100%。"
   />
-  <el-alert
+  <ElAlert
     class="mb-16px"
     :closable="false"
     type="info"
@@ -190,12 +190,12 @@ defineExpose({ validate })
           </span>
         </span>
       </div>
-      <el-button :disabled="disabled" type="primary" @click="openDimensionForm()">
+      <ElButton :disabled="disabled" type="primary" @click="openDimensionForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 新增考核维度
-      </el-button>
+      </ElButton>
     </div>
 
-    <el-empty v-if="!model.dimensions?.length" :image-size="80" description="暂无考核维度" />
+    <ElEmpty v-if="!model.dimensions?.length" :image-size="80" description="暂无考核维度" />
     <div
       v-for="(dimension, dimensionIndex) in model.dimensions"
       :key="dimensionIndex"
@@ -207,34 +207,34 @@ defineExpose({ validate })
         <div>
           <div class="flex items-center gap-12px">
             <span class="font-600">{{ dimension.name }}</span>
-            <el-tag effect="plain">{{ formatQuotaType(dimension.quotaType) }}</el-tag>
+            <ElTag effect="plain">{{ formatQuotaType(dimension.quotaType) }}</ElTag>
             <span class="text-13px">
               维度权重
               <span class="text-[var(--el-color-warning)]"> {{ dimension.weight || 0 }}% </span>
             </span>
-            <el-tag v-if="dimension.allowEdit" effect="plain" type="success">允许员工填写</el-tag>
+            <ElTag v-if="dimension.allowEdit" effect="plain" type="success">允许员工填写</ElTag>
           </div>
           <div v-if="dimension.remark" class="mt-6px text-12px text-gray-500">
             {{ dimension.remark }}
           </div>
         </div>
         <div class="shrink-0">
-          <el-button
+          <ElButton
             :disabled="disabled"
             link
             type="primary"
             @click="openDimensionForm(dimensionIndex)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             :disabled="disabled"
             link
             type="danger"
             @click="removeDimension(dimensionIndex)"
           >
             删除
-          </el-button>
+          </ElButton>
         </div>
       </div>
       <div class="p-16px">
@@ -251,24 +251,24 @@ defineExpose({ validate })
               {{ getQuotaWeightTotal(dimension) }}%
             </span>
           </span>
-          <el-button :disabled="disabled" @click="addQuota(dimensionIndex)">
+          <ElButton :disabled="disabled" @click="addQuota(dimensionIndex)">
             <Icon icon="ep:plus" class="mr-5px" /> 新增指标项
-          </el-button>
+          </ElButton>
         </div>
-        <el-table :data="dimension.quotas" border empty-text="暂无考核指标">
-          <el-table-column label="指标名称" min-width="150">
+        <ElTable :data="dimension.quotas" border empty-text="暂无考核指标">
+          <ElTableColumn label="指标名称" min-width="150">
             <template #default="scope">
-              <el-input
+              <ElInput
                 v-model="scope.row.name"
                 :disabled="disabled"
                 maxlength="50"
                 placeholder="请输入指标名称"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="指标说明" min-width="190">
+          </ElTableColumn>
+          <ElTableColumn label="指标说明" min-width="190">
             <template #default="scope">
-              <el-input
+              <ElInput
                 v-model="scope.row.illustrate"
                 :autosize="{ minRows: 1, maxRows: 3 }"
                 :disabled="disabled"
@@ -278,10 +278,10 @@ defineExpose({ validate })
                 type="textarea"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="考核标准" min-width="190">
+          </ElTableColumn>
+          <ElTableColumn label="考核标准" min-width="190">
             <template #default="scope">
-              <el-input
+              <ElInput
                 v-model="scope.row.standard"
                 :autosize="{ minRows: 1, maxRows: 3 }"
                 :disabled="disabled"
@@ -291,11 +291,11 @@ defineExpose({ validate })
                 type="textarea"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="指标权重" width="130">
+          </ElTableColumn>
+          <ElTableColumn label="指标权重" width="130">
             <template #default="scope">
               <div class="flex items-center gap-6px">
-                <el-input-number
+                <ElInputNumber
                   v-model="scope.row.weight"
                   :controls="false"
                   :disabled="disabled"
@@ -307,19 +307,19 @@ defineExpose({ validate })
                 <span class="text-gray-500">%</span>
               </div>
             </template>
-          </el-table-column>
-          <el-table-column label="评分方式" width="130">
+          </ElTableColumn>
+          <ElTableColumn label="评分方式" width="130">
             <template #default="scope">
-              <el-select v-model="scope.row.scoreType" :disabled="disabled" class="!w-1/1">
-                <el-option label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
-                <el-option label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
-              </el-select>
+              <ElSelect v-model="scope.row.scoreType" :disabled="disabled" class="!w-1/1">
+                <ElOption label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
+                <ElOption label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
+              </ElSelect>
             </template>
-          </el-table-column>
-          <el-table-column label="默认目标值" width="140">
+          </ElTableColumn>
+          <ElTableColumn label="默认目标值" width="140">
             <template #default="scope">
               <span v-if="props.targetValueReadonly">{{ scope.row.targetValue }}</span>
-              <el-input
+              <ElInput
                 v-else
                 v-model="scope.row.targetValue"
                 :disabled="disabled"
@@ -327,20 +327,20 @@ defineExpose({ validate })
                 :placeholder="isCompletionRateQuota(scope.row.scoreType) ? '大于 0 的数字' : '选填'"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center" width="80">
+          </ElTableColumn>
+          <ElTableColumn label="操作" align="center" width="80">
             <template #default="scope">
-              <el-button
+              <ElButton
                 :disabled="disabled"
                 link
                 type="danger"
                 @click="removeQuota(dimensionIndex, scope.$index)"
               >
                 删除
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
       </div>
     </div>
     <PerformanceAssessmentDimensionForm ref="dimensionFormRef" @confirm="handleDimensionConfirm" />

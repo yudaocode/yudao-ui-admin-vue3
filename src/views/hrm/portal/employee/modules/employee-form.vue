@@ -91,116 +91,116 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="编辑我的档案" width="760px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="104px"
     >
-      <el-row :gutter="20">
-        <el-col v-if="isEditable('name')" :span="12">
-          <el-form-item label="姓名" prop="name">
-            <el-input v-model="formData.name" maxlength="255" placeholder="请输入姓名" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('mobile')" :span="12">
-          <el-form-item label="手机号" prop="mobile">
-            <el-input v-model="formData.mobile" maxlength="11" placeholder="请输入手机号" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('email')" :span="12">
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('country')" :span="12">
-          <el-form-item label="国家或地区" prop="country">
-            <el-input v-model="formData.country" maxlength="64" placeholder="请输入国家或地区" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('nation')" :span="12">
-          <el-form-item label="民族" prop="nation">
-            <el-input v-model="formData.nation" maxlength="64" placeholder="请输入民族" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('idType')" :span="12">
-          <el-form-item label="证件类型" prop="idType">
-            <el-select
+      <ElRow :gutter="20">
+        <ElCol v-if="isEditable('name')" :span="12">
+          <ElFormItem label="姓名" prop="name">
+            <ElInput v-model="formData.name" maxlength="255" placeholder="请输入姓名" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('mobile')" :span="12">
+          <ElFormItem label="手机号" prop="mobile">
+            <ElInput v-model="formData.mobile" maxlength="11" placeholder="请输入手机号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('email')" :span="12">
+          <ElFormItem label="邮箱" prop="email">
+            <ElInput v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('country')" :span="12">
+          <ElFormItem label="国家或地区" prop="country">
+            <ElInput v-model="formData.country" maxlength="64" placeholder="请输入国家或地区" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('nation')" :span="12">
+          <ElFormItem label="民族" prop="nation">
+            <ElInput v-model="formData.nation" maxlength="64" placeholder="请输入民族" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('idType')" :span="12">
+          <ElFormItem label="证件类型" prop="idType">
+            <ElSelect
               v-model="formData.idType"
               clearable
               placeholder="请选择证件类型"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in idTypeOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('idNumber')" :span="12">
-          <el-form-item label="证件号码" prop="idNumber">
-            <el-input v-model="formData.idNumber" maxlength="255" placeholder="请输入证件号码" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('sex')" :span="12">
-          <el-form-item label="性别" prop="sex">
-            <el-select v-model="formData.sex" clearable placeholder="请选择性别" class="!w-1/1">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('idNumber')" :span="12">
+          <ElFormItem label="证件号码" prop="idNumber">
+            <ElInput v-model="formData.idNumber" maxlength="255" placeholder="请输入证件号码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('sex')" :span="12">
+          <ElFormItem label="性别" prop="sex">
+            <ElSelect v-model="formData.sex" clearable placeholder="请选择性别" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('nativePlace')" :span="12">
-          <el-form-item label="籍贯" prop="nativePlace">
-            <el-input v-model="formData.nativePlace" maxlength="128" placeholder="请输入籍贯" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('birthday')" :span="12">
-          <el-form-item label="出生时间" prop="birthday">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('nativePlace')" :span="12">
+          <ElFormItem label="籍贯" prop="nativePlace">
+            <ElInput v-model="formData.nativePlace" maxlength="128" placeholder="请输入籍贯" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('birthday')" :span="12">
+          <ElFormItem label="出生时间" prop="birthday">
+            <ElDatePicker
               v-model="formData.birthday"
               type="datetime"
               value-format="x"
               placeholder="请选择出生时间"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('highestEducation')" :span="12">
-          <el-form-item label="最高学历" prop="highestEducation">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('highestEducation')" :span="12">
+          <ElFormItem label="最高学历" prop="highestEducation">
+            <ElSelect
               v-model="formData.highestEducation"
               clearable
               placeholder="请选择最高学历"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isEditable('address')" :span="24">
-          <el-form-item label="户籍地址" prop="address">
-            <el-input v-model="formData.address" maxlength="255" placeholder="请输入户籍地址" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isEditable('address')" :span="24">
+          <ElFormItem label="户籍地址" prop="address">
+            <ElInput v-model="formData.address" maxlength="255" placeholder="请输入户籍地址" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

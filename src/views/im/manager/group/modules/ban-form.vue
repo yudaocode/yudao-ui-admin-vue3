@@ -50,13 +50,13 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog v-model="dialogVisible" title="封禁群" width="500" :close-on-click-modal="false">
-    <el-form :model="formData" :rules="formRules" ref="formRef" label-width="80px">
-      <el-form-item label="群名称">
+  <ElDialog v-model="dialogVisible" title="封禁群" width="500" :close-on-click-modal="false">
+    <ElForm :model="formData" :rules="formRules" ref="formRef" label-width="80px">
+      <ElFormItem label="群名称">
         <span>{{ formData.groupName }}</span>
-      </el-form-item>
-      <el-form-item label="封禁原因" prop="reason">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="封禁原因" prop="reason">
+        <ElInput
           v-model="formData.reason"
           type="textarea"
           :rows="3"
@@ -64,11 +64,11 @@ defineExpose({ open })
           show-word-limit
           placeholder="请输入封禁原因"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :loading="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :loading="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

@@ -108,9 +108,9 @@ watch(
             {{ id }}
           </div>
         </div>
-        <el-tag v-if="runStatusDict" size="small" :type="runStatusDict.colorType || undefined">
+        <ElTag v-if="runStatusDict" size="small" :type="runStatusDict.colorType || undefined">
           {{ runStatusDict.label }}
-        </el-tag>
+        </ElTag>
       </div>
       <!-- 关键配置：「名称：内容」拆成两行，内容最多两行 -->
       <div

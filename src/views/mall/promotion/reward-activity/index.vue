@@ -97,47 +97,47 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="活动名称" prop="name">
-        <el-input
+      <ElFormItem label="活动名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入活动名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="活动状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="活动状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择活动状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['promotion:reward-activity:create']"
           plain
           type="primary"
@@ -145,55 +145,55 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" default-expand-all row-key="id">
-      <el-table-column label="活动名称" prop="name" />
-      <el-table-column label="活动范围" prop="productScope">
+    <ElTable v-loading="loading" :data="list" default-expand-all row-key="id">
+      <ElTableColumn label="活动名称" prop="name" />
+      <ElTableColumn label="活动范围" prop="productScope">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PROMOTION_PRODUCT_SCOPE" :value="scope.row.productScope" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="活动开始时间"
         prop="startTime"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="活动结束时间"
         prop="endTime"
       />
-      <el-table-column align="center" label="状态" prop="status">
+      <ElTableColumn align="center" label="状态" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作">
+      <ElTableColumn align="center" label="操作">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['promotion:reward-activity:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === 0"
             v-hasPermi="['promotion:reward-activity:close']"
             link
@@ -201,18 +201,18 @@ onMounted(handleRefresh)
             @click="handleClose(scope.row.id)"
           >
             关闭
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['promotion:reward-activity:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

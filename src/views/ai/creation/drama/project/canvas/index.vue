@@ -696,20 +696,20 @@ defineExpose({ dirty, confirmLeave })
   <!-- 顶部：只放画布级操作；添加节点在左侧工具条，节点操作在右键菜单 -->
   <ContentWrap>
     <div class="flex flex-wrap items-center justify-between gap-8px">
-      <el-radio-group v-model="mode">
-        <el-radio-button value="workflow">工作流画布</el-radio-button>
-        <el-radio-button value="resource">资源关系图</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="mode">
+        <ElRadioButton value="workflow">工作流画布</ElRadioButton>
+        <ElRadioButton value="resource">资源关系图</ElRadioButton>
+      </ElRadioGroup>
       <div class="flex flex-wrap items-center gap-8px">
-        <el-dropdown v-if="mode === 'workflow'" @command="handleMore">
-          <el-button> 更多 <Icon icon="ep:arrow-down" class="ml-5px" /> </el-button>
+        <ElDropdown v-if="mode === 'workflow'" @command="handleMore">
+          <ElButton> 更多 <Icon icon="ep:arrow-down" class="ml-5px" /> </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="compose">按画布顺序合成</el-dropdown-item>
-              <el-dropdown-item command="reload">重新加载</el-dropdown-item>
-            </el-dropdown-menu>
+            <ElDropdownMenu>
+              <ElDropdownItem command="compose">按画布顺序合成</ElDropdownItem>
+              <ElDropdownItem command="reload">重新加载</ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
         <span
           class="text-12px"
           :class="
@@ -720,15 +720,15 @@ defineExpose({ dirty, confirmLeave })
         >
           {{ saveStatus }}
         </span>
-        <el-checkbox v-model="autoSave.enabled.value">自动保存</el-checkbox>
-        <el-button
+        <ElCheckbox v-model="autoSave.enabled.value">自动保存</ElCheckbox>
+        <ElButton
           type="primary"
           :loading="saving"
           :disabled="!dirty || loading || !loaded"
           @click="handleSave"
         >
           保存画布
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </ContentWrap>
@@ -776,7 +776,7 @@ defineExpose({ dirty, confirmLeave })
             />
           </template>
         </VueFlow>
-        <el-empty
+        <ElEmpty
           v-if="loaded && !doc.nodes.length"
           class="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2"
           description="从左侧工具条添加节点：文本、剧本、图片、视频、声音、3D 导演；从节点右侧圆点拖到另一节点建立连线，拖到空白处创建下游节点"
@@ -784,7 +784,7 @@ defineExpose({ dirty, confirmLeave })
 
         <!-- 左侧工具条：添加节点；选择、移动画布 -->
         <div v-if="loaded" class="canvas-toolbar left-12px top-12px flex-col">
-          <el-tooltip
+          <ElTooltip
             v-for="item in DRAMA_CANVAS_ADD_KINDS"
             :key="item"
             :content="`添加${DRAMA_CANVAS_LABELS[item]}节点`"
@@ -794,9 +794,9 @@ defineExpose({ dirty, confirmLeave })
               <Icon :icon="DRAMA_CANVAS_ICONS[item]" :size="16" />
               <span>{{ DRAMA_CANVAS_LABELS[item] }}</span>
             </button>
-          </el-tooltip>
-          <el-divider class="!my-4px" />
-          <el-tooltip content="拖动框选节点" placement="right">
+          </ElTooltip>
+          <ElDivider class="!my-4px" />
+          <ElTooltip content="拖动框选节点" placement="right">
             <button
               type="button"
               class="canvas-tool"
@@ -806,8 +806,8 @@ defineExpose({ dirty, confirmLeave })
               <Icon icon="ep:pointer" :size="16" />
               <span>选择</span>
             </button>
-          </el-tooltip>
-          <el-tooltip content="拖动平移画布；按住 Shift 框选" placement="right">
+          </ElTooltip>
+          <ElTooltip content="拖动平移画布；按住 Shift 框选" placement="right">
             <button
               type="button"
               class="canvas-tool"
@@ -817,15 +817,15 @@ defineExpose({ dirty, confirmLeave })
               <Icon icon="ep:rank" :size="16" />
               <span>移动</span>
             </button>
-          </el-tooltip>
+          </ElTooltip>
         </div>
 
         <!-- 左下：视图 -->
         <div v-if="loaded" class="canvas-toolbar bottom-12px left-12px items-center">
-          <el-button link @click="zoomOut()"><Icon icon="ep:minus" /></el-button>
+          <ElButton link @click="zoomOut()"><Icon icon="ep:minus" /></ElButton>
           <span class="w-40px text-center text-12px">{{ Math.round(viewport.zoom * 100) }}%</span>
-          <el-button link @click="zoomIn()"><Icon icon="ep:plus" /></el-button>
-          <el-button link @click="fitView({ padding: 0.2, maxZoom: 0.9 })">适应画布</el-button>
+          <ElButton link @click="zoomIn()"><Icon icon="ep:plus" /></ElButton>
+          <ElButton link @click="fitView({ padding: 0.2, maxZoom: 0.9 })">适应画布</ElButton>
         </div>
 
         <!-- 选中多个节点或连线时的浮动操作 -->
@@ -839,10 +839,10 @@ defineExpose({ dirty, confirmLeave })
             {{ getSelectedEdges.length ? `${getSelectedEdges.length} 条连线` : '' }}
           </span>
           <template v-if="getSelectedNodes.length">
-            <el-button link @click="handleGroup(selectedNodeIds())">成组</el-button>
-            <el-button link @click="handleClone(selectedNodeIds())">复制</el-button>
+            <ElButton link @click="handleGroup(selectedNodeIds())">成组</ElButton>
+            <ElButton link @click="handleClone(selectedNodeIds())">复制</ElButton>
           </template>
-          <el-button
+          <ElButton
             link
             type="danger"
             @click="
@@ -853,7 +853,7 @@ defineExpose({ dirty, confirmLeave })
             "
           >
             移除
-          </el-button>
+          </ElButton>
         </div>
 
         <!-- 右键菜单：节点的编辑、复制、成组、移除；连线的移除；拖到空白处时选择下游节点 -->

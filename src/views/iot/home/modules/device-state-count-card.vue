@@ -121,37 +121,37 @@ onMounted(initCharts)
 </script>
 
 <template>
-  <el-card class="chart-card" shadow="never" :loading="loading">
+  <ElCard class="chart-card" shadow="never" :loading="loading">
     <template #header>
       <div class="flex items-center">
         <span class="text-base font-medium text-gray-600">设备状态统计</span>
       </div>
     </template>
     <div v-if="loading && !hasData" class="h-[240px] flex justify-center items-center">
-      <el-empty description="加载中..." />
+      <ElEmpty description="加载中..." />
     </div>
     <div v-else-if="!hasData" class="h-[240px] flex justify-center items-center">
-      <el-empty description="暂无数据" />
+      <ElEmpty description="暂无数据" />
     </div>
-    <el-row v-else class="h-[240px]">
-      <el-col :span="8" class="flex flex-col items-center">
+    <ElRow v-else class="h-[240px]">
+      <ElCol :span="8" class="flex flex-col items-center">
         <div ref="deviceOnlineCountChartRef" class="h-[160px] w-full"></div>
         <div class="text-center mt-2">
           <span class="text-sm text-gray-600">在线设备</span>
         </div>
-      </el-col>
-      <el-col :span="8" class="flex flex-col items-center">
+      </ElCol>
+      <ElCol :span="8" class="flex flex-col items-center">
         <div ref="deviceOfflineChartRef" class="h-[160px] w-full"></div>
         <div class="text-center mt-2">
           <span class="text-sm text-gray-600">离线设备</span>
         </div>
-      </el-col>
-      <el-col :span="8" class="flex flex-col items-center">
+      </ElCol>
+      <ElCol :span="8" class="flex flex-col items-center">
         <div ref="deviceActiveChartRef" class="h-[160px] w-full"></div>
         <div class="text-center mt-2">
           <span class="text-sm text-gray-600">待激活设备</span>
         </div>
-      </el-col>
-    </el-row>
-  </el-card>
+      </ElCol>
+    </ElRow>
+  </ElCard>
 </template>

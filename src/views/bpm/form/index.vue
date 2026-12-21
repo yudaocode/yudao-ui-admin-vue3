@@ -111,32 +111,32 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="表单名" prop="name">
-        <el-input
+      <ElFormItem label="表单名" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入表单名"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['bpm:form:create']"
           plain
           type="primary"
@@ -144,60 +144,60 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="编号" prop="id" />
-      <el-table-column align="center" label="表单名" prop="name" />
-      <el-table-column align="center" label="状态" prop="status">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" label="编号" prop="id" />
+      <ElTableColumn align="center" label="表单名" prop="name" />
+      <ElTableColumn align="center" label="状态" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="备注" prop="remark" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="备注" prop="remark" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
       />
-      <el-table-column align="center" label="操作">
+      <ElTableColumn align="center" label="操作">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['bpm:form:update']"
             link
             type="primary"
             @click="handleForm('copy', scope.row.id)"
           >
             复制
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['bpm:form:update']"
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button v-hasPermi="['bpm:form:query']" link @click="handleDetail(scope.row.id)">
+          </ElButton>
+          <ElButton v-hasPermi="['bpm:form:query']" link @click="handleDetail(scope.row.id)">
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['bpm:form:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

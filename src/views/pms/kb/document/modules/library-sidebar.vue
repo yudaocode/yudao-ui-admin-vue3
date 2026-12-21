@@ -62,30 +62,26 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
         <span>目录</span>
       </div>
       <div>
-        <el-dropdown
+        <ElDropdown
           v-if="canCreateFolder || canCreateDocument"
           v-hasPermi="['pms:kb:library:update']"
           trigger="click"
           @command="emit('create', $event as 'document' | 'folder' | 'upload')"
         >
-          <el-button link><Icon icon="ep:plus" /></el-button>
+          <ElButton link><Icon icon="ep:plus" /></ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item v-if="canCreateDocument" command="document">
+            <ElDropdownMenu>
+              <ElDropdownItem v-if="canCreateDocument" command="document">
                 创建文档
-              </el-dropdown-item>
-              <el-dropdown-item v-if="canCreateFolder" command="folder">
-                创建文件夹
-              </el-dropdown-item>
-              <el-dropdown-item v-if="canCreateDocument" command="upload">
-                上传文件
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+              <ElDropdownItem v-if="canCreateFolder" command="folder"> 创建文件夹 </ElDropdownItem>
+              <ElDropdownItem v-if="canCreateDocument" command="upload"> 上传文件 </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
       </div>
     </div>
-    <el-tree
+    <ElTree
       v-if="treeData.length"
       ref="treeRef"
       :current-node-key="currentNodeKey"
@@ -100,7 +96,7 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
         <div class="group flex min-w-0 items-center gap-6px">
           <Icon :icon="getKnowledgeTreeNodeIcon(data)" />
           <span class="min-w-0 flex-1 truncate">{{ data.label }}</span>
-          <el-dropdown
+          <ElDropdown
             v-if="
               canEditKnowledgeContent(data.currentUserLevel) ||
               canDeleteKnowledgeContent(data.currentUserLevel)
@@ -108,60 +104,60 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
             trigger="click"
             @command="emit('node-action', data, $event as string)"
           >
-            <el-button class="!h-24px !w-24px opacity-0 group-hover:opacity-100" link @click.stop
+            <ElButton class="!h-24px !w-24px opacity-0 group-hover:opacity-100" link @click.stop
               ><Icon icon="ep:more-filled"
-            /></el-button>
+            /></ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
+              <ElDropdownMenu>
+                <ElDropdownItem
                   v-if="data.kind === 'folder' && canEditKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:update']"
                   command="create-document"
                 >
                   新建文档
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   v-if="data.kind === 'folder' && canEditKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:update']"
                   command="create-folder"
                 >
                   新建文件夹
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   v-if="data.kind === 'folder' && canEditKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:update']"
                   command="upload"
-                  >上传文件</el-dropdown-item
+                  >上传文件</ElDropdownItem
                 >
-                <el-dropdown-item
+                <ElDropdownItem
                   v-if="canEditKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:update']"
                   command="rename"
                 >
                   重命名
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   v-if="canManageKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:update']"
                   command="move"
                 >
                   移动
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   v-if="canDeleteKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:delete']"
                   command="delete"
                   divided
                 >
                   删除
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </div>
       </template>
-    </el-tree>
-    <el-empty v-else :image-size="72" description="暂无目录或文档" />
+    </ElTree>
+    <ElEmpty v-else :image-size="72" description="暂无目录或文档" />
 
     <!-- 最近删除入口 -->
     <div v-if="writeStatus">

@@ -30,14 +30,14 @@ async function customRequest(options: UploadRequestOptions) {
 
 <template>
   <div :class="fullscreen ? 'fixed z-10000' : 'absolute z-20'" class="right-10px top-4px">
-    <el-upload
+    <ElUpload
       :disabled="disabled"
       :http-request="customRequest"
       :show-file-list="false"
       accept=".jpg,.jpeg,.gif,.png,.webp"
       multiple
     >
-      <el-button :disabled="disabled" :loading="uploading" type="primary">上传图片</el-button>
-    </el-upload>
+      <ElButton :disabled="disabled" :loading="uploading" type="primary">上传图片</ElButton>
+    </ElUpload>
   </div>
 </template>

@@ -107,45 +107,45 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="通知单编号" prop="code">
-        <el-input
+      <ElFormItem label="通知单编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入通知单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="通知单名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="通知单名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入通知单名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="采购订单编号" prop="purchaseOrderCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="采购订单编号" prop="purchaseOrderCode">
+        <ElInput
           v-model="queryParams.purchaseOrderCode"
           placeholder="请输入采购订单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="供应商" prop="vendorId">
+      </ElFormItem>
+      <ElFormItem label="供应商" prop="vendorId">
         <MdVendorSelect v-model="queryParams.vendorId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="到货日期" prop="arrivalDate">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="到货日期" prop="arrivalDate">
+        <ElDatePicker
           v-model="queryParams.arrivalDate"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -154,19 +154,19 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:wm-arrival-notice:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -174,46 +174,41 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:wm-arrival-notice:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="通知单编号" align="center" prop="code" min-width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="通知单编号" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="通知单名称" align="center" prop="name" min-width="150" />
-      <el-table-column
-        label="采购订单编号"
-        align="center"
-        prop="purchaseOrderCode"
-        min-width="140"
-      />
-      <el-table-column label="供应商名称" align="center" prop="vendorName" min-width="120" />
-      <el-table-column label="联系人" align="center" prop="contactName" min-width="100" />
-      <el-table-column label="联系方式" align="center" prop="contactTelephone" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="通知单名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="采购订单编号" align="center" prop="purchaseOrderCode" min-width="140" />
+      <ElTableColumn label="供应商名称" align="center" prop="vendorName" min-width="120" />
+      <ElTableColumn label="联系人" align="center" prop="contactName" min-width="100" />
+      <ElTableColumn label="联系方式" align="center" prop="contactTelephone" min-width="120" />
+      <ElTableColumn
         label="到货日期"
         align="center"
         prop="arrivalDate"
         :formatter="dateColumnFormatter"
         width="180px"
       />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="100">
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_ARRIVAL_NOTICE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="160" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -221,8 +216,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmArrivalNoticeStatusEnum.PREPARE"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -230,26 +225,26 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmArrivalNoticeStatusEnum.PREPARE"
           >
             删除
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="warning"
             v-if="scope.row.status === MesWmArrivalNoticeStatusEnum.PENDING_QC"
             @click="message.alert('请前往【质量管理 - 待检任务】中进行来料检验操作')"
           >
             执行质检
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="success"
             v-if="scope.row.status === MesWmArrivalNoticeStatusEnum.PENDING_RECEIPT"
             @click="message.alert('请前往【仓库管理 - 采购入库】中进行入库操作')"
           >
             执行入库
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

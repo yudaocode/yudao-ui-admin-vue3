@@ -83,15 +83,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="formData.id ? '编辑场景' : '新增场景'" width="600px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
-      <el-form-item label="场景名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" />
-      </el-form-item>
-      <el-form-item label="场景设定">
-        <el-input v-model="formData.description" type="textarea" :rows="3" maxlength="2000" />
-      </el-form-item>
-      <el-form-item label="可站位置">
-        <el-select
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="90px">
+      <ElFormItem label="场景名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="64" />
+      </ElFormItem>
+      <ElFormItem label="场景设定">
+        <ElInput v-model="formData.description" type="textarea" :rows="3" maxlength="2000" />
+      </ElFormItem>
+      <ElFormItem label="可站位置">
+        <ElSelect
           v-model="formData.availableSlots"
           multiple
           filterable
@@ -100,26 +100,26 @@ defineExpose({ open })
           placeholder="例如：门口、窗边；输入后回车添加"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="有群演">
-        <el-switch v-model="formData.crowd" />
-      </el-form-item>
-      <el-form-item v-if="formData.crowd" label="群演描述">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="有群演">
+        <ElSwitch v-model="formData.crowd" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.crowd" label="群演描述">
+        <ElInput
           v-model="formData.crowdDescription"
           placeholder="人数、服饰、位置、姿态"
           maxlength="500"
         />
-      </el-form-item>
-      <el-form-item label="参考图">
+      </ElFormItem>
+      <ElFormItem label="参考图">
         <ImageUpload
           v-model="formData.referenceImageUrl"
           height="96px"
           width="96px"
           :max-size="10"
         />
-      </el-form-item>
-      <el-form-item v-if="currentLocation?.imageUrls?.length" label="选用候选">
+      </ElFormItem>
+      <ElFormItem v-if="currentLocation?.imageUrls?.length" label="选用候选">
         <div class="flex flex-wrap gap-8px">
           <div
             v-for="(url, index) in currentLocation.imageUrls"
@@ -140,11 +140,11 @@ defineExpose({ open })
             />
           </div>
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

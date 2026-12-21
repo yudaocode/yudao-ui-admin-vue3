@@ -69,7 +69,7 @@ async function handleDelete() {
       </div>
     </div>
     <div class="flex shrink-0 flex-wrap items-center gap-8px">
-      <el-button
+      <ElButton
         v-if="canManage"
         v-hasPermi="['pms:kb:library:update']"
         class="!ml-0"
@@ -77,68 +77,64 @@ async function handleDelete() {
         @click="emit('permission')"
       >
         <Icon icon="ep:user" />协作
-      </el-button>
-      <el-button class="!ml-0" size="small" @click="emit('collect')">
+      </ElButton>
+      <ElButton class="!ml-0" size="small" @click="emit('collect')">
         <Icon :icon="folder.favoriteStatus ? 'ep:star-filled' : 'ep:star'" />
         {{ folder.favoriteStatus ? '已关注' : '关注' }}
-      </el-button>
-      <el-dropdown
+      </ElButton>
+      <ElDropdown
         v-if="canEditKnowledgeContent(folder.currentUserLevel)"
         @command="handleMoreCommand"
       >
-        <el-button class="!ml-0" size="small"><Icon icon="ep:more-filled" /></el-button>
+        <ElButton class="!ml-0" size="small"><Icon icon="ep:more-filled" /></ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item v-hasPermi="['pms:kb:library:update']" command="update">
+          <ElDropdownMenu>
+            <ElDropdownItem v-hasPermi="['pms:kb:library:update']" command="update">
               重命名
-            </el-dropdown-item>
-            <el-dropdown-item
-              v-if="canManage"
-              v-hasPermi="['pms:kb:library:update']"
-              command="move"
-            >
+            </ElDropdownItem>
+            <ElDropdownItem v-if="canManage" v-hasPermi="['pms:kb:library:update']" command="move">
               移动
-            </el-dropdown-item>
-            <el-dropdown-item
+            </ElDropdownItem>
+            <ElDropdownItem
               v-if="canDeleteKnowledgeContent(folder.currentUserLevel)"
               v-hasPermi="['pms:kb:library:delete']"
               command="delete"
               divided
             >
               删除
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
   </div>
 
   <!-- 文件夹直属内容 -->
   <div class="mb-8px text-16px font-600">文件夹内容</div>
-  <el-table
+  <ElTable
     v-if="children.length"
     :data="children"
     :show-header="false"
     class="knowledge-content-table"
     @row-click="emit('node-click', $event)"
   >
-    <el-table-column min-width="240">
+    <ElTableColumn min-width="240">
       <template #default="scope">
         <div class="flex cursor-pointer items-center gap-8px">
           <Icon :icon="getKnowledgeTreeNodeIcon(scope.row)" />
           <span>{{ scope.row.label }}</span>
         </div>
       </template>
-    </el-table-column>
-    <el-table-column align="right" width="100">
+    </ElTableColumn>
+    <ElTableColumn align="right" width="100">
       <template #default="scope">
         <span class="text-12px text-[var(--el-text-color-secondary)]">
           {{ getKnowledgeTreeNodeTypeName(scope.row) }}
         </span>
       </template>
-    </el-table-column>
-  </el-table>
-  <el-empty v-else description="该文件夹暂无内容" />
+    </ElTableColumn>
+  </ElTable>
+  <ElEmpty v-else description="该文件夹暂无内容" />
 </template>
 
 <style lang="scss" scoped>

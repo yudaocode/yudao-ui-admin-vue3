@@ -76,14 +76,14 @@ defineExpose({ open })
     <template v-if="result === undefined">
       <div class="import-section">
         <div class="section-title">一、请下载当前账套的初始余额模板</div>
-        <el-button link type="primary" :loading="templateLoading" @click="downloadTemplate">
+        <ElButton link type="primary" :loading="templateLoading" @click="downloadTemplate">
           <Icon icon="ep:download" /> 下载《财务初始余额导入模板》
-        </el-button>
+        </ElButton>
         <div class="import-tip"> 模板已带出末级科目；辅助核算项目按“类别:名称/类别:名称”填写 </div>
       </div>
       <div class="import-section">
         <div class="section-title">二、填写完成后上传模板</div>
-        <el-upload
+        <ElUpload
           ref="uploadRef"
           v-model:file-list="fileList"
           :auto-upload="false"
@@ -98,11 +98,11 @@ defineExpose({ open })
           <template #tip>
             <div class="el-upload__tip">仅支持 xls、xlsx 格式</div>
           </template>
-        </el-upload>
+        </ElUpload>
       </div>
     </template>
 
-    <el-result
+    <ElResult
       v-else
       icon="success"
       title="初始余额导入成功"
@@ -111,19 +111,19 @@ defineExpose({ open })
 
     <template #footer>
       <template v-if="result === undefined">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
+        <ElButton
           :disabled="!fileList.length"
           :loading="formLoading"
           type="primary"
           @click="submitImport"
         >
           开始导入
-        </el-button>
+        </ElButton>
       </template>
       <template v-else>
-        <el-button @click="resetImport">继续导入</el-button>
-        <el-button type="primary" @click="dialogVisible = false">完 成</el-button>
+        <ElButton @click="resetImport">继续导入</ElButton>
+        <ElButton type="primary" @click="dialogVisible = false">完 成</ElButton>
       </template>
     </template>
   </Dialog>

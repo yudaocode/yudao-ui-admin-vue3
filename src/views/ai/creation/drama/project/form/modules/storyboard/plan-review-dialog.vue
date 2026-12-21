@@ -139,20 +139,20 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="规划分镜" width="1100px">
     <div class="mb-12px flex flex-wrap items-center gap-12px">
-      <el-radio-group v-if="candidates.length" v-model="candidateIndex">
-        <el-radio-button v-for="(item, index) in candidates" :key="index" :value="index">
+      <ElRadioGroup v-if="candidates.length" v-model="candidateIndex">
+        <ElRadioButton v-for="(item, index) in candidates" :key="index" :value="index">
           方案 {{ index + 1 }}（{{ item.length }} 镜）
-        </el-radio-button>
-      </el-radio-group>
-      <el-button :loading="planning" @click="handlePlan">
+        </ElRadioButton>
+      </ElRadioGroup>
+      <ElButton :loading="planning" @click="handlePlan">
         <Icon icon="ep:magic-stick" class="mr-4px" />
         {{ candidates.length ? '再规划一版' : '开始规划' }}
-      </el-button>
+      </ElButton>
       <span class="text-12px text-[var(--el-text-color-secondary)]">
         规划结果只保存在当前窗口，关闭后丢失
       </span>
     </div>
-    <el-empty
+    <ElEmpty
       v-if="!current.length"
       :description="planning ? '规划中，请稍候' : '尚未规划'"
       :image-size="80"
@@ -160,19 +160,19 @@ defineExpose({ open })
     <template v-else>
       <!-- 检查点：按剧本原文场次核对覆盖情况 -->
       <div class="mb-12px flex flex-wrap gap-8px">
-        <el-tag
+        <ElTag
           v-for="item in checkpoints"
           :key="item.sceneNumber"
           :type="item.duration > 0 ? 'success' : 'warning'"
         >
           场次 {{ item.sceneNumber }} · {{ item.count }} 镜 · {{ item.duration }} 秒
-        </el-tag>
-        <el-tag type="info">
+        </ElTag>
+        <ElTag type="info">
           合计 {{ totalDuration }} 秒；当前已有 {{ detail.storyboards.length }} 个镜头
-        </el-tag>
+        </ElTag>
       </div>
       <!-- 规划提示：例如角色指定的形象无法唯一匹配，已使用初始形象，导入前请检查 -->
-      <el-alert
+      <ElAlert
         v-if="planWarnings.length"
         type="warning"
         :closable="false"
@@ -181,15 +181,15 @@ defineExpose({ open })
         :title="`有 ${planWarnings.length} 处需要检查`"
       >
         <div v-for="(item, index) in planWarnings" :key="index">{{ item }}</div>
-      </el-alert>
-      <el-table :data="current" row-key="sceneNo" max-height="440px">
-        <el-table-column label="#" type="index" width="50" align="center" />
-        <el-table-column label="原文场次" width="80" align="center">
+      </ElAlert>
+      <ElTable :data="current" row-key="sceneNo" max-height="440px">
+        <ElTableColumn label="#" type="index" width="50" align="center" />
+        <ElTableColumn label="原文场次" width="80" align="center">
           <template #default="{ row }">{{ getSceneNumber(row) }}</template>
-        </el-table-column>
-        <el-table-column label="镜头序号" width="90">
+        </ElTableColumn>
+        <ElTableColumn label="镜头序号" width="90">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.sceneNo"
               :min="1"
               size="small"
@@ -197,27 +197,27 @@ defineExpose({ open })
               class="!w-70px"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="标题" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="标题" width="160">
           <template #default="{ row }">
-            <el-input v-model="row.title" size="small" maxlength="255" />
+            <ElInput v-model="row.title" size="small" maxlength="255" />
           </template>
-        </el-table-column>
-        <el-table-column label="画面描述" min-width="260">
+        </ElTableColumn>
+        <ElTableColumn label="画面描述" min-width="260">
           <template #default="{ row }">
-            <el-input v-model="row.sceneText" type="textarea" :rows="2" size="small" />
+            <ElInput v-model="row.sceneText" type="textarea" :rows="2" size="small" />
           </template>
-        </el-table-column>
-        <el-table-column label="台词" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="台词" min-width="160">
           <template #default="{ row }">
             <div v-for="(dialogue, index) in row.dialogues || []" :key="index" class="text-12px">
               {{ getCharacterName(dialogue.characterId) }}：{{ dialogue.line }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="时长（秒）" width="110">
+        </ElTableColumn>
+        <ElTableColumn label="时长（秒）" width="110">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.duration"
               :min="1"
               :max="60"
@@ -226,24 +226,24 @@ defineExpose({ open })
               class="!w-90px"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="70" align="right">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="70" align="right">
           <template #default="{ $index }">
-            <el-button link type="danger" @click="current.splice($index, 1)">移除</el-button>
+            <ElButton link type="danger" @click="current.splice($index, 1)">移除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </template>
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton
         type="primary"
         :loading="importing"
         :disabled="!current.length || planning"
         @click="handleImport"
       >
         导入此方案
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
 </template>

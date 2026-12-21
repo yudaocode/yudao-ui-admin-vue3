@@ -355,15 +355,15 @@ onBeforeUnmount(() => {
       >
         <div class="mb-16px flex items-center justify-between gap-8px">
           <span class="whitespace-nowrap text-16px font-bold">AI 语音识别</span>
-          <el-link type="primary" :underline="false" @click="historyRef?.open()">
+          <ElLink type="primary" :underline="false" @click="historyRef?.open()">
             <Icon icon="ep:clock" class="mr-4px" /> 识别记录
-          </el-link>
+          </ElLink>
         </div>
 
         <div class="mb-8px whitespace-nowrap text-14px">
           <span class="mr-4px text-[var(--el-color-danger)]">*</span>识别模型
         </div>
-        <el-select
+        <ElSelect
           v-model="modelId"
           placeholder="请选择识别模型"
           class="mb-16px !w-full"
@@ -371,15 +371,15 @@ onBeforeUnmount(() => {
           :disabled="recording || recognizing"
           no-data-text="暂无可用的语音识别模型，请联系管理员配置"
         >
-          <el-option v-for="item in models" :key="item.id" :label="item.name" :value="item.id">
+          <ElOption v-for="item in models" :key="item.id" :label="item.name" :value="item.id">
             <div class="flex items-center justify-between gap-12px">
               <span>{{ item.name }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">
                 {{ getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) || item.platform }}
               </span>
             </div>
-          </el-option>
-        </el-select>
+          </ElOption>
+        </ElSelect>
 
         <div class="mb-8px flex items-center justify-between text-14px">
           <span><span class="mr-4px text-[var(--el-color-danger)]">*</span>音频</span>
@@ -388,7 +388,7 @@ onBeforeUnmount(() => {
           </span>
         </div>
         <!-- 选择音频：识别时才上传 -->
-        <el-upload
+        <ElUpload
           drag
           action="#"
           accept="audio/*"
@@ -408,9 +408,9 @@ onBeforeUnmount(() => {
               支持 mp3、wav、m4a 等常见格式，识别时在浏览器转为 16k WAV 后上传
             </div>
           </template>
-        </el-upload>
+        </ElUpload>
         <!-- 录音 -->
-        <el-button
+        <ElButton
           class="mt-12px !w-full"
           :type="recording ? 'danger' : undefined"
           :disabled="recognizing || recordStopping || !modelId"
@@ -418,7 +418,7 @@ onBeforeUnmount(() => {
         >
           <Icon :icon="recording ? 'ep:video-pause' : 'ep:microphone'" class="mr-4px" />
           {{ recording ? `停止录音（${recordSeconds} / ${maxSeconds} 秒）` : '开始录音' }}
-        </el-button>
+        </ElButton>
         <!-- 音频预览：本地音频优先，否则使用记录的音频地址 -->
         <div v-if="audioSrc" class="mt-12px">
           <div class="mb-4px truncate text-12px text-[var(--el-text-color-secondary)]">
@@ -428,7 +428,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="flex-1"></div>
-        <el-button
+        <ElButton
           type="primary"
           size="large"
           class="mt-16px !w-full"
@@ -437,7 +437,7 @@ onBeforeUnmount(() => {
           @click="recognize"
         >
           {{ recognizing ? '识别中' : record || requestError ? '重新识别' : '开始识别' }}
-        </el-button>
+        </ElButton>
       </ContentWrap>
 
       <!-- 右：识别结果 -->
@@ -457,24 +457,24 @@ onBeforeUnmount(() => {
             </span>
           </div>
           <div v-if="phase === 'success'" class="flex flex-wrap items-center gap-8px">
-            <el-button size="small" @click="handleCopy">
+            <ElButton size="small" @click="handleCopy">
               <Icon icon="ep:document-copy" class="mr-4px" /> 复制
-            </el-button>
-            <el-button size="small" @click="handleDownload">
+            </ElButton>
+            <ElButton size="small" @click="handleDownload">
               <Icon icon="ep:download" class="mr-4px" /> 下载 TXT
-            </el-button>
+            </ElButton>
           </div>
         </div>
 
         <div class="min-h-0 flex flex-1 flex-col">
           <!-- 空状态 -->
-          <el-empty
+          <ElEmpty
             v-if="phase === 'empty'"
             class="h-full"
             description="在左侧选择识别模型，上传音频或录音后，点击「开始识别」"
           />
           <!-- 待识别：识别按钮统一在左侧底部 -->
-          <el-empty
+          <ElEmpty
             v-else-if="phase === 'ready'"
             class="h-full"
             :description="
@@ -490,21 +490,21 @@ onBeforeUnmount(() => {
             <span>正在识别，请稍候…</span>
           </div>
           <!-- 识别失败：失败原因按纯文本展示 -->
-          <el-result v-else-if="phase === 'fail'" icon="error" title="识别失败" class="h-full">
+          <ElResult v-else-if="phase === 'fail'" icon="error" title="识别失败" class="h-full">
             <template #sub-title>
               <div class="max-w-480px whitespace-pre-wrap break-all text-13px">
                 {{ record?.errorMessage || requestError }}
               </div>
             </template>
             <template #extra>
-              <el-button v-if="audio" type="primary" :disabled="!modelId" @click="recognize">
+              <ElButton v-if="audio" type="primary" :disabled="!modelId" @click="recognize">
                 重试
-              </el-button>
+              </ElButton>
               <span v-else class="text-13px text-[var(--el-text-color-secondary)]">
                 请在左侧重新上传音频或录音
               </span>
             </template>
-          </el-result>
+          </ElResult>
           <!-- 识别成功：只展示识别出的原文 -->
           <template v-else>
             <div

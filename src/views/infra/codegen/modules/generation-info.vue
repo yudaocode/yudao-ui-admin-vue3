@@ -63,58 +63,58 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="formData" :rules="rules" label-width="150px">
-    <el-row>
-      <el-col :span="12">
-        <el-form-item label="生成模板" prop="templateType">
-          <el-select v-model="formData.templateType">
-            <el-option
+  <ElForm ref="formRef" :model="formData" :rules="rules" label-width="150px">
+    <ElRow>
+      <ElCol :span="12">
+        <ElFormItem label="生成模板" prop="templateType">
+          <ElSelect v-model="formData.templateType">
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="前端类型" prop="frontType">
-          <el-select v-model="formData.frontType">
-            <el-option
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem label="前端类型" prop="frontType">
+          <ElSelect v-model="formData.frontType">
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
 
-      <el-col :span="12">
-        <el-form-item label="生成场景" prop="scene">
-          <el-select v-model="formData.scene">
-            <el-option
+      <ElCol :span="12">
+        <ElFormItem label="生成场景" prop="scene">
+          <ElSelect v-model="formData.scene">
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_SCENE)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item>
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem>
           <template #label>
             <span>
               上级菜单
-              <el-tooltip content="分配到指定菜单下，例如 系统管理" placement="top">
+              <ElTooltip content="分配到指定菜单下，例如 系统管理" placement="top">
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
           <MenuSelect v-model="formData.parentMenuId" placeholder="请选择系统菜单" />
-        </el-form-item>
-      </el-col>
+        </ElFormItem>
+      </ElCol>
 
       <!--      <el-col :span="12">-->
       <!--        <el-form-item prop="packageName">-->
@@ -128,39 +128,39 @@ defineExpose({ validate })
       <!--        </el-form-item>-->
       <!--      </el-col>-->
 
-      <el-col :span="12">
-        <el-form-item prop="moduleName">
+      <ElCol :span="12">
+        <ElFormItem prop="moduleName">
           <template #label>
             <span>
               模块名
-              <el-tooltip
+              <ElTooltip
                 content="模块名，即一级目录，例如 system、infra、tool 等等"
                 placement="top"
               >
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-input v-model="formData.moduleName" />
-        </el-form-item>
-      </el-col>
+          <ElInput v-model="formData.moduleName" />
+        </ElFormItem>
+      </ElCol>
 
-      <el-col :span="12">
-        <el-form-item prop="businessName">
+      <ElCol :span="12">
+        <ElFormItem prop="businessName">
           <template #label>
             <span>
               业务名
-              <el-tooltip
+              <ElTooltip
                 content="业务名，即二级目录，例如 user、permission、dict 等等"
                 placement="top"
               >
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-input v-model="formData.businessName" />
-        </el-form-item>
-      </el-col>
+          <ElInput v-model="formData.businessName" />
+        </ElFormItem>
+      </ElCol>
 
       <!--      <el-col :span="12">-->
       <!--        <el-form-item prop="businessPackage">-->
@@ -174,146 +174,146 @@ defineExpose({ validate })
       <!--        </el-form-item>-->
       <!--      </el-col>-->
 
-      <el-col :span="12">
-        <el-form-item prop="className">
+      <ElCol :span="12">
+        <ElFormItem prop="className">
           <template #label>
             <span>
               类名称
-              <el-tooltip
+              <ElTooltip
                 content="类名称（首字母大写），例如SysUser、SysMenu、SysDictData 等等"
                 placement="top"
               >
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-input v-model="formData.className" />
-        </el-form-item>
-      </el-col>
+          <ElInput v-model="formData.className" />
+        </ElFormItem>
+      </ElCol>
 
-      <el-col :span="12">
-        <el-form-item prop="classComment">
+      <ElCol :span="12">
+        <ElFormItem prop="classComment">
           <template #label>
             <span>
               类描述
-              <el-tooltip content="用作类描述，例如 用户" placement="top">
+              <ElTooltip content="用作类描述，例如 用户" placement="top">
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-input v-model="formData.classComment" />
-        </el-form-item>
-      </el-col>
-    </el-row>
+          <ElInput v-model="formData.classComment" />
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
 
     <!-- 树表信息 -->
-    <el-row v-if="formData.templateType == 2">
-      <el-col :span="24">
+    <ElRow v-if="formData.templateType == 2">
+      <ElCol :span="24">
         <h4 class="form-header">树表信息</h4>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item prop="treeParentColumnId">
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem prop="treeParentColumnId">
           <template #label>
             <span>
               父编号字段
-              <el-tooltip content="树显示的父编码字段名， 如：parent_Id" placement="top">
+              <ElTooltip content="树显示的父编码字段名， 如：parent_Id" placement="top">
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-select v-model="formData.treeParentColumnId" placeholder="请选择">
-            <el-option
+          <ElSelect v-model="formData.treeParentColumnId" placeholder="请选择">
+            <ElOption
               v-for="(column, index) in props.columns"
               :key="index"
               :label="column.columnName + '：' + column.columnComment"
               :value="column.id"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item prop="treeNameColumnId">
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem prop="treeNameColumnId">
           <template #label>
             <span>
               树名称字段
-              <el-tooltip content="树节点的显示名称字段名， 如：dept_name" placement="top">
+              <ElTooltip content="树节点的显示名称字段名， 如：dept_name" placement="top">
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-select v-model="formData.treeNameColumnId" placeholder="请选择">
-            <el-option
+          <ElSelect v-model="formData.treeNameColumnId" placeholder="请选择">
+            <ElOption
               v-for="(column, index) in props.columns"
               :key="index"
               :label="column.columnName + '：' + column.columnComment"
               :value="column.id"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-    </el-row>
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
 
     <!-- 主表信息 -->
-    <el-row v-if="formData.templateType == 15">
-      <el-col :span="24">
+    <ElRow v-if="formData.templateType == 15">
+      <ElCol :span="24">
         <h4 class="form-header">主表信息</h4>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item prop="masterTableId">
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem prop="masterTableId">
           <template #label>
             <span>
               关联的主表
-              <el-tooltip content="关联主表（父表）的表名， 如：system_user" placement="top">
+              <ElTooltip content="关联主表（父表）的表名， 如：system_user" placement="top">
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-select v-model="formData.masterTableId" placeholder="请选择">
-            <el-option
+          <ElSelect v-model="formData.masterTableId" placeholder="请选择">
+            <ElOption
               v-for="(table0, index) in tables"
               :key="index"
               :label="table0.tableName + '：' + table0.tableComment"
               :value="table0.id"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item prop="subJoinColumnId">
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem prop="subJoinColumnId">
           <template #label>
             <span>
               子表关联的字段
-              <el-tooltip content="子表关联的字段， 如：user_id" placement="top">
+              <ElTooltip content="子表关联的字段， 如：user_id" placement="top">
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-select v-model="formData.subJoinColumnId" placeholder="请选择">
-            <el-option
+          <ElSelect v-model="formData.subJoinColumnId" placeholder="请选择">
+            <ElOption
               v-for="(column, index) in props.columns"
               :key="index"
               :label="column.columnName + '：' + column.columnComment"
               :value="column.id"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item prop="subJoinMany">
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem prop="subJoinMany">
           <template #label>
             <span>
               关联关系
-              <el-tooltip content="主表与子表的关联关系" placement="top">
+              <ElTooltip content="主表与子表的关联关系" placement="top">
                 <Icon icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-radio-group v-model="formData.subJoinMany" placeholder="请选择">
-            <el-radio :value="true">一对多</el-radio>
-            <el-radio :value="false">一对一</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-col>
-    </el-row>
-  </el-form>
+          <ElRadioGroup v-model="formData.subJoinMany" placeholder="请选择">
+            <ElRadio :value="true">一对多</ElRadio>
+            <ElRadio :value="false">一对一</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+  </ElForm>
 </template>

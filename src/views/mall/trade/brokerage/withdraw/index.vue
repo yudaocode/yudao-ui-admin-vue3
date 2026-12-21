@@ -108,82 +108,82 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户编号" prop="userId">
-        <el-input
+      <ElFormItem label="用户编号" prop="userId">
+        <ElInput
           v-model="queryParams.userId"
           placeholder="请输入用户编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="提现类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="提现类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择提现类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="账号" prop="userAccount">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="账号" prop="userAccount">
+        <ElInput
           v-model="queryParams.userAccount"
           placeholder="请输入账号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="真实名字" prop="userName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="真实名字" prop="userName">
+        <ElInput
           v-model="queryParams.userName"
           placeholder="请输入真实名字"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="提现银行" prop="bankName">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="提现银行" prop="bankName">
+        <ElSelect
           v-model="queryParams.bankName"
           placeholder="请选择提现银行"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="申请时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -192,36 +192,36 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="left" prop="id" min-width="60px" />
-      <el-table-column label="用户信息" align="left" min-width="120px">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="left" prop="id" min-width="60px" />
+      <ElTableColumn label="用户信息" align="left" min-width="120px">
         <template #default="scope">
           <div>编号：{{ scope.row.userId }}</div>
           <div>昵称：{{ scope.row.userNickname }}</div>
         </template>
-      </el-table-column>
-      <el-table-column label="提现金额" align="left" prop="price" min-width="80px">
+      </ElTableColumn>
+      <ElTableColumn label="提现金额" align="left" prop="price" min-width="80px">
         <template #default="scope">
           <div>金　额：￥{{ formatFenToYuan(scope.row.price) }}</div>
           <div>手续费：￥{{ formatFenToYuan(scope.row.feePrice) }}</div>
         </template>
-      </el-table-column>
-      <el-table-column label="提现方式" align="left" prop="type" min-width="80px">
+      </ElTableColumn>
+      <ElTableColumn label="提现方式" align="left" prop="type" min-width="80px">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BROKERAGE_WITHDRAW_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="提现信息" align="left" min-width="120px">
+      </ElTableColumn>
+      <ElTableColumn label="提现信息" align="left" min-width="120px">
         <template #default="scope">
           <div v-if="scope.row.type === BrokerageWithdrawTypeEnum.WALLET.type">-</div>
           <div v-else>
@@ -237,7 +237,7 @@ onMounted(handleRefresh)
           </template>
           <div v-if="scope.row.qrCodeUrl" class="mt-2">
             <div>收款码：</div>
-            <el-image
+            <ElImage
               :src="scope.row.qrCodeUrl"
               class="h-40px w-40px"
               :preview-src-list="[scope.row.qrCodeUrl]"
@@ -245,16 +245,16 @@ onMounted(handleRefresh)
             />
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="申请时间"
         align="left"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="备注" align="left" prop="remark" />
-      <el-table-column label="状态" align="left" prop="status" min-width="120px">
+      <ElTableColumn label="备注" align="left" prop="remark" />
+      <ElTableColumn label="状态" align="left" prop="status" min-width="120px">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BROKERAGE_WITHDRAW_STATUS" :value="scope.row.status" />
           <div v-if="scope.row.auditTime" class="text-xs">
@@ -268,8 +268,8 @@ onMounted(handleRefresh)
             转账失败原因：{{ scope.row.transferErrorMsg }}
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="left" width="110px" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="left" width="110px" fixed="right">
         <template #default="scope">
           <template
             v-if="
@@ -277,36 +277,36 @@ onMounted(handleRefresh)
               !scope.row.payTransferId
             "
           >
-            <el-button
+            <ElButton
               link
               type="primary"
               @click="handleApprove(scope.row.id)"
               v-hasPermi="['trade:brokerage-withdraw:audit']"
             >
               通过
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               type="danger"
               @click="handleReject(scope.row.id)"
               v-hasPermi="['trade:brokerage-withdraw:audit']"
             >
               驳回
-            </el-button>
+            </ElButton>
           </template>
           <template v-if="scope.row.status === BrokerageWithdrawStatusEnum.WITHDRAW_FAIL.status">
-            <el-button
+            <ElButton
               link
               type="warning"
               @click="handleRetryTransfer(scope.row.id)"
               v-hasPermi="['trade:brokerage-withdraw:audit']"
             >
               重新转账
-            </el-button>
+            </ElButton>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

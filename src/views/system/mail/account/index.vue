@@ -100,43 +100,43 @@ onMounted(handleQuery)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="邮箱" prop="mail">
-        <el-input
+      <ElFormItem label="邮箱" prop="mail">
+        <ElInput
           v-model="queryParams.mail"
           placeholder="请输入邮箱"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="用户名" prop="username">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="用户名" prop="username">
+        <ElInput
           v-model="queryParams.username"
           placeholder="请输入用户名"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['system:mail-account:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -144,58 +144,58 @@ onMounted(handleQuery)
           v-hasPermi="['system:mail-account:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="邮箱" align="center" prop="mail" />
-      <el-table-column label="用户名" align="center" prop="username" />
-      <el-table-column label="SMTP 服务器域名" align="center" prop="host" />
-      <el-table-column label="SMTP 服务器端口" align="center" prop="port" />
-      <el-table-column label="是否开启 SSL" align="center" prop="sslEnable">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="邮箱" align="center" prop="mail" />
+      <ElTableColumn label="用户名" align="center" prop="username" />
+      <ElTableColumn label="SMTP 服务器域名" align="center" prop="host" />
+      <ElTableColumn label="SMTP 服务器端口" align="center" prop="port" />
+      <ElTableColumn label="是否开启 SSL" align="center" prop="sslEnable">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.sslEnable" />
         </template>
-      </el-table-column>
-      <el-table-column label="是否开启 STARTTLS" align="center" prop="starttlsEnable">
+      </ElTableColumn>
+      <ElTableColumn label="是否开启 STARTTLS" align="center" prop="starttlsEnable">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.starttlsEnable" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['system:mail-account:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['system:mail-account:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

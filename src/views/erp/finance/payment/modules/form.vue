@@ -159,7 +159,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="1080">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -167,135 +167,130 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="disabled"
     >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="付款单号" prop="no">
-            <el-input disabled v-model="formData.no" placeholder="保存时自动生成" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="付款时间" prop="paymentTime">
-            <el-date-picker
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="付款单号" prop="no">
+            <ElInput disabled v-model="formData.no" placeholder="保存时自动生成" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="付款时间" prop="paymentTime">
+            <ElDatePicker
               v-model="formData.paymentTime"
               type="date"
               value-format="x"
               placeholder="选择付款时间"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="供应商" prop="supplierId">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="供应商" prop="supplierId">
+            <ElSelect
               v-model="formData.supplierId"
               clearable
               filterable
               placeholder="请选择供应商"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in supplierList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="财务人员" prop="financeUserId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="财务人员" prop="financeUserId">
+            <ElSelect
               v-model="formData.financeUserId"
               clearable
               filterable
               placeholder="请选择财务人员"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in userList"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="16">
-          <el-form-item label="备注" prop="remark">
-            <el-input
-              type="textarea"
-              v-model="formData.remark"
-              :rows="1"
-              placeholder="请输入备注"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="附件" prop="fileUrl">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="16">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" :rows="1" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="附件" prop="fileUrl">
             <FileUpload :show-description="false" v-model="formData.fileUrl" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 子表的表单 -->
       <ContentWrap>
-        <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
-          <el-tab-pane label="采购入库、退货单" name="item">
+        <ElTabs v-model="subTabsName" class="-mt-15px -mb-10px">
+          <ElTabPane label="采购入库、退货单" name="item">
             <FinancePaymentItemForm
               ref="itemFormRef"
               :supplier-id="formData.supplierId"
               :items="formData.items"
               :disabled="disabled"
             />
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
       </ContentWrap>
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="付款账户" prop="accountId">
-            <el-select
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="付款账户" prop="accountId">
+            <ElSelect
               v-model="formData.accountId"
               clearable
               filterable
               placeholder="请选择结算账户"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in accountList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="合计付款" prop="totalPrice">
-            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="优惠金额" prop="discountPrice">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="合计付款" prop="totalPrice">
+            <ElInput disabled v-model="formData.totalPrice" :formatter="formatYuan" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="优惠金额" prop="discountPrice">
+            <ElInputNumber
               v-model="formData.discountPrice"
               controls-position="right"
               :precision="2"
               placeholder="请输入优惠金额"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="实际付款">
-            <el-input disabled v-model="formData.paymentPrice" :formatter="formatYuan" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="实际付款">
+            <ElInput disabled v-model="formData.paymentPrice" :formatter="formatYuan" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

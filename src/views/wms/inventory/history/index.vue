@@ -67,79 +67,79 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="单据类型" prop="orderType">
-        <el-select
+      <ElFormItem label="单据类型" prop="orderType">
+        <ElSelect
           v-model="queryParams.orderType"
           class="!w-240px"
           clearable
           placeholder="请选择单据类型"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.WMS_ORDER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="单据号" prop="orderNo">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="单据号" prop="orderNo">
+        <ElInput
           v-model="queryParams.orderNo"
           class="!w-240px"
           clearable
           placeholder="请输入单据号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="仓库" prop="warehouseId">
+      </ElFormItem>
+      <ElFormItem label="仓库" prop="warehouseId">
         <WarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="商品编号" prop="itemCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="商品编号" prop="itemCode">
+        <ElInput
           v-model="queryParams.itemCode"
           class="!w-240px"
           clearable
           placeholder="请输入商品编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="商品名称" prop="itemName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="商品名称" prop="itemName">
+        <ElInput
           v-model="queryParams.itemName"
           class="!w-240px"
           clearable
           placeholder="请输入商品名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="规格编号" prop="skuCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="规格编号" prop="skuCode">
+        <ElInput
           v-model="queryParams.skuCode"
           class="!w-240px"
           clearable
           placeholder="请输入规格编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="规格名称" prop="skuName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="规格名称" prop="skuName">
+        <ElInput
           v-model="queryParams.skuName"
           class="!w-240px"
           clearable
           placeholder="请输入规格名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="操作时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="操作时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :shortcuts="defaultShortcuts"
           class="!w-240px"
@@ -148,62 +148,62 @@ onMounted(handleRefresh)
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <div class="mb-12px text-16px font-500">库存流水</div>
-    <el-table
+    <ElTable
       v-loading="loading"
       cell-class-name="!align-top"
       :data="list"
       :show-overflow-tooltip="true"
       border
     >
-      <el-table-column fixed="left" label="单据号" prop="orderNo" width="180" />
-      <el-table-column align="center" fixed="left" label="单据类型" width="110">
+      <ElTableColumn fixed="left" label="单据号" prop="orderNo" width="180" />
+      <ElTableColumn align="center" fixed="left" label="单据类型" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.WMS_ORDER_TYPE" :value="scope.row.orderType" />
         </template>
-      </el-table-column>
-      <el-table-column label="商品信息" min-width="220">
+      </ElTableColumn>
+      <ElTableColumn label="商品信息" min-width="220">
         <template #default="scope">
           <div class="text-14px">{{ scope.row.itemName }}</div>
           <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
             商品编号：{{ scope.row.itemCode }}
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="规格信息" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="规格信息" min-width="180">
         <template #default="scope">
           <div class="text-14px">{{ scope.row.skuName }}</div>
           <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
             规格编号：{{ scope.row.skuCode }}
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="仓库" min-width="160">
+      </ElTableColumn>
+      <ElTableColumn label="仓库" min-width="160">
         <template #default="scope">{{ scope.row.warehouseName }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="操作前" min-width="110">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="操作前" min-width="110">
         <template #default="scope">{{ formatQuantity(scope.row.beforeQuantity) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="操作后" min-width="110">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="操作后" min-width="110">
         <template #default="scope">{{ formatQuantity(scope.row.afterQuantity) }}</template>
-      </el-table-column>
-      <el-table-column label="数量/金额(元)" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="数量/金额(元)" min-width="150">
         <template #default="scope">
           <div class="flex justify-between">
             <span>数量：</span>
@@ -221,8 +221,8 @@ onMounted(handleRefresh)
             <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         fixed="right"
@@ -230,7 +230,7 @@ onMounted(handleRefresh)
         prop="createTime"
         width="180"
       />
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

@@ -94,48 +94,48 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="工单编码" prop="code">
-        <el-input
+      <ElFormItem label="工单编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入工单编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="工单名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="工单名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入工单名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="来源单据" prop="orderSourceCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="来源单据" prop="orderSourceCode">
+        <ElInput
           v-model="queryParams.orderSourceCode"
           placeholder="请输入来源单据编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="产品" prop="productId">
+      </ElFormItem>
+      <ElFormItem label="产品" prop="productId">
         <MdItemSelect v-model="queryParams.productId" placeholder="请选择产品" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="客户" prop="clientId">
+      </ElFormItem>
+      <ElFormItem label="客户" prop="clientId">
         <MdClientSelect v-model="queryParams.clientId" placeholder="请选择客户" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="需求日期" prop="requestDate">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="需求日期" prop="requestDate">
+        <ElDatePicker
           v-model="queryParams.requestDate"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -144,15 +144,15 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="warning" plain @click="openGanttEdit">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="warning" plain @click="openGanttEdit">
           <Icon icon="ep:data-analysis" class="mr-5px" /> 甘特图编辑
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 甘特图预览 -->
@@ -162,7 +162,7 @@ onMounted(handleRefresh)
 
   <!-- 待排产工单列表 -->
   <ContentWrap title="待排产工单">
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="workOrderList"
       :stripe="true"
@@ -171,47 +171,47 @@ onMounted(handleRefresh)
       default-expand-all
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
-      <el-table-column label="工单编码" prop="code" width="220" fixed="left">
+      <ElTableColumn label="工单编码" prop="code" width="220" fixed="left">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="工单名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="工单来源" align="center" prop="orderSourceType" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="工单名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="工单来源" align="center" prop="orderSourceType" width="100">
         <template #default="scope">
           <DictTag
             :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE"
             :value="scope.row.orderSourceType"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="来源单据编号" align="center" prop="orderSourceCode" width="140" />
-      <el-table-column label="产品编码" align="center" prop="productCode" width="120" />
-      <el-table-column label="产品名称" align="center" prop="productName" min-width="120" />
-      <el-table-column label="规格型号" align="center" prop="productSpecification" width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="工单数量" align="center" prop="quantity" width="100" />
-      <el-table-column label="调整数量" align="center" prop="quantityChanged" width="100" />
-      <el-table-column label="已生产数量" align="center" prop="quantityProduced" width="100" />
-      <el-table-column label="客户编码" align="center" prop="clientCode" width="120" />
-      <el-table-column label="客户名称" align="center" prop="clientName" width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="来源单据编号" align="center" prop="orderSourceCode" width="140" />
+      <ElTableColumn label="产品编码" align="center" prop="productCode" width="120" />
+      <ElTableColumn label="产品名称" align="center" prop="productName" min-width="120" />
+      <ElTableColumn label="规格型号" align="center" prop="productSpecification" width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="工单数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn label="调整数量" align="center" prop="quantityChanged" width="100" />
+      <ElTableColumn label="已生产数量" align="center" prop="quantityProduced" width="100" />
+      <ElTableColumn label="客户编码" align="center" prop="clientCode" width="120" />
+      <ElTableColumn label="客户名称" align="center" prop="clientName" width="120" />
+      <ElTableColumn
         label="需求日期"
         align="center"
         prop="requestDate"
         :formatter="dateColumnFormatter"
         width="120"
       />
-      <el-table-column label="排产状态" align="center" prop="status" width="100">
+      <ElTableColumn label="排产状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.status === MesProWorkOrderStatusEnum.CONFIRMED"
             link
             type="primary"
@@ -219,10 +219,10 @@ onMounted(handleRefresh)
             v-hasPermi="['mes:pro-task:create']"
           >
             排产
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

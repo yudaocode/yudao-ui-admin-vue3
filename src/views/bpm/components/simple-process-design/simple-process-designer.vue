@@ -186,7 +186,7 @@ defineExpose({})
         {{ item.name }} : {{ NODE_DEFAULT_TEXT.get(item.type) }}
       </div>
       <template #footer>
-        <el-button type="primary" @click="errorDialogVisible = false">知道了</el-button>
+        <ElButton type="primary" @click="errorDialogVisible = false">知道了</ElButton>
       </template>
     </Dialog>
   </div>

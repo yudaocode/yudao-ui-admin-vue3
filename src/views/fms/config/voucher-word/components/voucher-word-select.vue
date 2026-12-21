@@ -33,7 +33,7 @@ function handleChange(value: unknown) {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -41,6 +41,6 @@ function handleChange(value: unknown) {
     :placeholder="placeholder"
     @update:model-value="handleChange"
   >
-    <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
-  </el-select>
+    <ElOption v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
+  </ElSelect>
 </template>

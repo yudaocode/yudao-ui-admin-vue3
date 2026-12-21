@@ -244,88 +244,88 @@ async function handleRawPush() {
 
 <template>
   <ContentWrap>
-    <el-row :gutter="20">
+    <ElRow :gutter="20">
       <!-- 左侧指令调试区域 -->
-      <el-col :span="12">
-        <el-tabs v-model="activeTab" type="border-card">
+      <ElCol :span="12">
+        <ElTabs v-model="activeTab" type="border-card">
           <!-- 上行指令调试 -->
-          <el-tab-pane label="上行指令调试" name="upstream">
-            <el-tabs v-if="activeTab === 'upstream'" v-model="upstreamTab">
+          <ElTabPane label="上行指令调试" name="upstream">
+            <ElTabs v-if="activeTab === 'upstream'" v-model="upstreamTab">
               <!-- 属性上报 -->
-              <el-tab-pane label="属性上报" :name="IotDeviceMessageMethodEnum.PROPERTY_POST.method">
+              <ElTabPane label="属性上报" :name="IotDeviceMessageMethodEnum.PROPERTY_POST.method">
                 <ContentWrap>
-                  <el-table :data="propertyList" :show-overflow-tooltip="true" :stripe="true">
-                    <el-table-column
+                  <ElTable :data="propertyList" :show-overflow-tooltip="true" :stripe="true">
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="功能名称"
                       prop="name"
                       width="120"
                     />
-                    <el-table-column
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="标识符"
                       prop="identifier"
                       width="120"
                     />
-                    <el-table-column align="center" label="数据类型" width="100">
+                    <ElTableColumn align="center" label="数据类型" width="100">
                       <template #default="{ row }">{{ row.property?.dataType }}</template>
-                    </el-table-column>
-                    <el-table-column align="left" label="数据定义" min-width="200">
+                    </ElTableColumn>
+                    <ElTableColumn align="left" label="数据定义" min-width="200">
                       <template #default="{ row }">
                         <DataDefinition :data="row" />
                       </template>
-                    </el-table-column>
-                    <el-table-column fixed="right" align="center" label="值" width="150">
+                    </ElTableColumn>
+                    <ElTableColumn fixed="right" align="center" label="值" width="150">
                       <template #default="scope">
-                        <el-input
+                        <ElInput
                           :model-value="getFormValue(scope.row.identifier)"
                           @update:model-value="setFormValue(scope.row.identifier, $event)"
                           placeholder="输入值"
                           size="small"
                         />
                       </template>
-                    </el-table-column>
-                  </el-table>
+                    </ElTableColumn>
+                  </ElTable>
                   <div class="flex justify-between items-center mt-4">
                     <span class="text-sm text-gray-600">
                       设置属性值后，点击「发送属性上报」按钮
                     </span>
-                    <el-button type="primary" @click="handlePropertyPost">发送属性上报</el-button>
+                    <ElButton type="primary" @click="handlePropertyPost">发送属性上报</ElButton>
                   </div>
                 </ContentWrap>
-              </el-tab-pane>
+              </ElTabPane>
 
               <!-- 事件上报 -->
-              <el-tab-pane label="事件上报" :name="IotDeviceMessageMethodEnum.EVENT_POST.method">
+              <ElTabPane label="事件上报" :name="IotDeviceMessageMethodEnum.EVENT_POST.method">
                 <ContentWrap>
-                  <el-table :data="eventList" :show-overflow-tooltip="true" :stripe="true">
-                    <el-table-column
+                  <ElTable :data="eventList" :show-overflow-tooltip="true" :stripe="true">
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="功能名称"
                       prop="name"
                       width="120"
                     />
-                    <el-table-column
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="标识符"
                       prop="identifier"
                       width="120"
                     />
-                    <el-table-column align="center" label="数据类型" width="100">
+                    <ElTableColumn align="center" label="数据类型" width="100">
                       <template #default="{ row }">{{ row.event?.dataType }}</template>
-                    </el-table-column>
-                    <el-table-column align="left" label="数据定义" min-width="200">
+                    </ElTableColumn>
+                    <ElTableColumn align="left" label="数据定义" min-width="200">
                       <template #default="{ row }">
                         <DataDefinition :data="row" />
                       </template>
-                    </el-table-column>
-                    <el-table-column align="center" label="值" width="200">
+                    </ElTableColumn>
+                    <ElTableColumn align="center" label="值" width="200">
                       <template #default="scope">
-                        <el-input
+                        <ElInput
                           :model-value="getFormValue(scope.row.identifier)"
                           @update:model-value="setFormValue(scope.row.identifier, $event)"
                           type="textarea"
@@ -334,112 +334,112 @@ async function handleRawPush() {
                           size="small"
                         />
                       </template>
-                    </el-table-column>
-                    <el-table-column fixed="right" align="center" label="操作" width="100">
+                    </ElTableColumn>
+                    <ElTableColumn fixed="right" align="center" label="操作" width="100">
                       <template #default="scope">
-                        <el-button type="primary" size="small" @click="handleEventPost(scope.row)">
+                        <ElButton type="primary" size="small" @click="handleEventPost(scope.row)">
                           上报事件
-                        </el-button>
+                        </ElButton>
                       </template>
-                    </el-table-column>
-                  </el-table>
+                    </ElTableColumn>
+                  </ElTable>
                 </ContentWrap>
-              </el-tab-pane>
+              </ElTabPane>
 
               <!-- 状态变更 -->
-              <el-tab-pane label="状态变更" :name="IotDeviceMessageMethodEnum.STATE_UPDATE.method">
+              <ElTabPane label="状态变更" :name="IotDeviceMessageMethodEnum.STATE_UPDATE.method">
                 <ContentWrap>
                   <div class="flex gap-4">
-                    <el-button type="primary" @click="handleDeviceState(DeviceStateEnum.ONLINE)">
+                    <ElButton type="primary" @click="handleDeviceState(DeviceStateEnum.ONLINE)">
                       设备上线
-                    </el-button>
-                    <el-button type="danger" @click="handleDeviceState(DeviceStateEnum.OFFLINE)">
+                    </ElButton>
+                    <ElButton type="danger" @click="handleDeviceState(DeviceStateEnum.OFFLINE)">
                       设备下线
-                    </el-button>
+                    </ElButton>
                   </div>
                 </ContentWrap>
-              </el-tab-pane>
-            </el-tabs>
-          </el-tab-pane>
+              </ElTabPane>
+            </ElTabs>
+          </ElTabPane>
 
           <!-- 下行指令调试 -->
-          <el-tab-pane label="下行指令调试" name="downstream">
-            <el-tabs v-if="activeTab === 'downstream'" v-model="downstreamTab">
+          <ElTabPane label="下行指令调试" name="downstream">
+            <ElTabs v-if="activeTab === 'downstream'" v-model="downstreamTab">
               <!-- 属性调试 -->
-              <el-tab-pane label="属性设置" :name="IotDeviceMessageMethodEnum.PROPERTY_SET.method">
+              <ElTabPane label="属性设置" :name="IotDeviceMessageMethodEnum.PROPERTY_SET.method">
                 <ContentWrap>
-                  <el-table :data="propertyList" :show-overflow-tooltip="true" :stripe="true">
-                    <el-table-column
+                  <ElTable :data="propertyList" :show-overflow-tooltip="true" :stripe="true">
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="功能名称"
                       prop="name"
                       width="120"
                     />
-                    <el-table-column
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="标识符"
                       prop="identifier"
                       width="120"
                     />
-                    <el-table-column align="center" label="数据类型" width="100">
+                    <ElTableColumn align="center" label="数据类型" width="100">
                       <template #default="{ row }">{{ row.property?.dataType }}</template>
-                    </el-table-column>
-                    <el-table-column align="left" label="数据定义" min-width="200">
+                    </ElTableColumn>
+                    <ElTableColumn align="left" label="数据定义" min-width="200">
                       <template #default="{ row }">
                         <DataDefinition :data="row" />
                       </template>
-                    </el-table-column>
-                    <el-table-column fixed="right" align="center" label="值" width="150">
+                    </ElTableColumn>
+                    <ElTableColumn fixed="right" align="center" label="值" width="150">
                       <template #default="scope">
-                        <el-input
+                        <ElInput
                           :model-value="getFormValue(scope.row.identifier)"
                           @update:model-value="setFormValue(scope.row.identifier, $event)"
                           placeholder="输入值"
                           size="small"
                         />
                       </template>
-                    </el-table-column>
-                  </el-table>
+                    </ElTableColumn>
+                  </ElTable>
                   <div class="flex justify-between items-center mt-4">
                     <span class="text-sm text-gray-600">
                       设置属性值后，点击「发送属性设置」按钮
                     </span>
-                    <el-button type="primary" @click="handlePropertySet">发送属性设置</el-button>
+                    <ElButton type="primary" @click="handlePropertySet">发送属性设置</ElButton>
                   </div>
                 </ContentWrap>
-              </el-tab-pane>
+              </ElTabPane>
 
               <!-- 服务调用 -->
-              <el-tab-pane
+              <ElTabPane
                 label="设备服务调用"
                 :name="IotDeviceMessageMethodEnum.SERVICE_INVOKE.method"
               >
                 <ContentWrap>
-                  <el-table :data="serviceList" :show-overflow-tooltip="true" :stripe="true">
-                    <el-table-column
+                  <ElTable :data="serviceList" :show-overflow-tooltip="true" :stripe="true">
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="服务名称"
                       prop="name"
                       width="120"
                     />
-                    <el-table-column
+                    <ElTableColumn
                       fixed="left"
                       align="center"
                       label="标识符"
                       prop="identifier"
                       width="120"
                     />
-                    <el-table-column align="left" label="输入参数" min-width="200">
+                    <ElTableColumn align="left" label="输入参数" min-width="200">
                       <template #default="{ row }">
                         <DataDefinition :data="row" />
                       </template>
-                    </el-table-column>
-                    <el-table-column align="center" label="参数值" width="200">
+                    </ElTableColumn>
+                    <ElTableColumn align="center" label="参数值" width="200">
                       <template #default="scope">
-                        <el-input
+                        <ElInput
                           :model-value="getFormValue(scope.row.identifier)"
                           @update:model-value="setFormValue(scope.row.identifier, $event)"
                           type="textarea"
@@ -448,28 +448,28 @@ async function handleRawPush() {
                           size="small"
                         />
                       </template>
-                    </el-table-column>
-                    <el-table-column fixed="right" align="center" label="操作" width="100">
+                    </ElTableColumn>
+                    <ElTableColumn fixed="right" align="center" label="操作" width="100">
                       <template #default="scope">
-                        <el-button
+                        <ElButton
                           type="primary"
                           size="small"
                           @click="handleServiceInvoke(scope.row)"
                         >
                           服务调用
-                        </el-button>
+                        </ElButton>
                       </template>
-                    </el-table-column>
-                  </el-table>
+                    </ElTableColumn>
+                  </ElTable>
                 </ContentWrap>
-              </el-tab-pane>
-            </el-tabs>
-          </el-tab-pane>
+              </ElTabPane>
+            </ElTabs>
+          </ElTabPane>
 
           <!-- 透传下发 -->
-          <el-tab-pane v-if="canRawSend" label="透传下发" name="raw">
+          <ElTabPane v-if="canRawSend" label="透传下发" name="raw">
             <ContentWrap>
-              <el-alert
+              <ElAlert
                 v-if="!rawSupported"
                 title="HTTP / CoAP / OPC UA 协议的产品不支持透传下发"
                 type="info"
@@ -477,9 +477,9 @@ async function handleRawPush() {
                 :closable="false"
                 class="mb-4"
               />
-              <el-form label-width="90px">
-                <el-form-item label="载荷 HEX">
-                  <el-input
+              <ElForm label-width="90px">
+                <ElFormItem label="载荷 HEX">
+                  <ElInput
                     v-model="rawPayloadHex"
                     type="textarea"
                     :rows="4"
@@ -487,8 +487,8 @@ async function handleRawPush() {
                     :input-style="{ fontFamily: 'monospace' }"
                     :placeholder="isModbusProduct ? '例如：03 00 00 00 02' : '例如：AA 01 00 DC'"
                   />
-                </el-form-item>
-              </el-form>
+                </ElFormItem>
+              </ElForm>
               <div class="flex justify-between items-center mt-4">
                 <span class="text-sm text-gray-600">
                   <template v-if="isModbusProduct">
@@ -496,29 +496,29 @@ async function handleRawPush() {
                   </template>
                   <template v-else>原样发送给设备，1~4096 字节</template>
                 </span>
-                <el-button
+                <ElButton
                   type="primary"
                   :disabled="!rawSupported"
                   :loading="rawSending"
                   @click="handleRawPush"
                 >
                   发送
-                </el-button>
+                </ElButton>
               </div>
               <div class="text-xs text-gray-500 mt-2">
                 将真实发送给设备。不提供透传上报的模拟，验证脚本请使用产品详情的「数据解析」调试
               </div>
             </ContentWrap>
-          </el-tab-pane>
-        </el-tabs>
-      </el-col>
+          </ElTabPane>
+        </ElTabs>
+      </ElCol>
 
       <!-- 右侧设备日志区域 -->
-      <el-col :span="12">
+      <ElCol :span="12">
         <ContentWrap title="设备消息">
           <DeviceDetailsMessage ref="deviceMessageRef" :device-id="device.id" />
         </ContentWrap>
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </ContentWrap>
 </template>

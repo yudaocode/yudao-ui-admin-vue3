@@ -78,7 +78,7 @@ onMounted(async () => {
 
 <template>
   <RecruitPostDetailsHeader :loading="loading" :post="post">
-    <el-button
+    <ElButton
       v-hasPermi="['hrm:recruit:post:update']"
       :disabled="!post.id"
       type="primary"
@@ -86,18 +86,18 @@ onMounted(async () => {
     >
       <Icon class="mr-5px" icon="ep:edit" />
       编辑
-    </el-button>
+    </ElButton>
   </RecruitPostDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="详细资料">
+  <ElCol>
+    <ElTabs>
+      <ElTabPane label="详细资料">
         <RecruitPostDetailsInfo :post="post" />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
+      </ElTabPane>
+      <ElTabPane label="操作日志">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗：添加/修改 -->
   <RecruitPostForm ref="formRef" @success="getPost" />

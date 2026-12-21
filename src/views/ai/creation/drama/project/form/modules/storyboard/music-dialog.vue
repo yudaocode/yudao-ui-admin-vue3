@@ -135,8 +135,8 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="AI 配乐" width="1000px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="音乐模型" prop="modelId">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <ElFormItem label="音乐模型" prop="modelId">
         <ModelSelect
           v-model="formData.modelId"
           :type="AiModelTypeEnum.MUSIC"
@@ -144,46 +144,46 @@ defineExpose({ open })
           placeholder="请选择音乐模型"
           class="!w-260px"
         />
-        <el-checkbox v-model="formData.makeInstrumental" class="ml-12px">纯音乐</el-checkbox>
-      </el-form-item>
-      <el-form-item label="音乐描述" prop="prompt">
-        <el-input
+        <ElCheckbox v-model="formData.makeInstrumental" class="ml-12px">纯音乐</ElCheckbox>
+      </ElFormItem>
+      <ElFormItem label="音乐描述" prop="prompt">
+        <ElInput
           v-model="formData.prompt"
           type="textarea"
           :rows="3"
           maxlength="500"
           show-word-limit
         />
-        <el-button link type="primary" class="mt-4px" @click="draftPrompt">按剧本起草</el-button>
-      </el-form-item>
+        <ElButton link type="primary" class="mt-4px" @click="draftPrompt">按剧本起草</ElButton>
+      </ElFormItem>
       <div class="flex justify-end">
-        <el-button type="primary" :loading="generating" @click="handleGenerate">生成音乐</el-button>
+        <ElButton type="primary" :loading="generating" @click="handleGenerate">生成音乐</ElButton>
       </div>
-    </el-form>
-    <el-divider content-position="left">我的 AI 音乐</el-divider>
-    <el-form label-width="100px">
-      <el-form-item label="使用的镜头">
+    </ElForm>
+    <ElDivider content-position="left">我的 AI 音乐</ElDivider>
+    <ElForm label-width="100px">
+      <ElFormItem label="使用的镜头">
         <template #label>
           <Tooltip message="选用时使用的镜头；为空表示候选，暂不使用" title="使用的镜头" />
         </template>
-        <el-select v-model="storyboardIds" multiple placeholder="请选择使用的镜头" class="!w-full">
-          <el-option
+        <ElSelect v-model="storyboardIds" multiple placeholder="请选择使用的镜头" class="!w-full">
+          <ElOption
             v-for="item in detail.storyboards"
             :key="item.id"
             :label="`#${item.sceneNo} ${item.title || '未命名镜头'}`"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <el-table v-loading="loading" :data="list" row-key="id" max-height="320px">
-      <el-table-column label="名称" prop="title" min-width="140" show-overflow-tooltip />
-      <el-table-column label="状态" width="100" align="center">
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
+    <ElTable v-loading="loading" :data="list" row-key="id" max-height="320px">
+      <ElTableColumn label="名称" prop="title" min-width="140" show-overflow-tooltip />
+      <ElTableColumn label="状态" width="100" align="center">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="试听" min-width="260">
+      </ElTableColumn>
+      <ElTableColumn label="试听" min-width="260">
         <template #default="{ row }">
           <audio
             v-if="row.audioUrl"
@@ -196,22 +196,22 @@ defineExpose({ open })
             {{ row.errorMessage }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="时长" width="80" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="时长" width="80" align="center">
         <template #default="{ row }">{{ formatSeconds(row.duration) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="100" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="100" align="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             link
             type="primary"
             :disabled="row.status !== AiMusicStatusEnum.SUCCESS || !row.audioUrl"
             @click="handleUse(row)"
           >
             选用
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 </template>

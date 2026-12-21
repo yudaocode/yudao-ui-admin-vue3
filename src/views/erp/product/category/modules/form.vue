@@ -110,15 +110,15 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="上级编号" prop="parentId">
-        <el-tree-select
+      <ElFormItem label="上级编号" prop="parentId">
+        <ElTreeSelect
           v-model="formData.parentId"
           :data="productCategoryTree"
           :props="defaultProps"
@@ -126,31 +126,31 @@ defineExpose({ open })
           default-expand-all
           placeholder="请选择上级编号"
         />
-      </el-form-item>
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" />
-      </el-form-item>
-      <el-form-item label="编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入编码" />
-      </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input v-model="formData.sort" placeholder="请输入排序" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名称" />
+      </ElFormItem>
+      <ElFormItem label="编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入编码" />
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sort">
+        <ElInput v-model="formData.sort" placeholder="请输入排序" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -244,12 +244,12 @@ defineExpose({ getNewMessageList, refreshMessageList })
 </script>
 
 <template>
-  <el-container v-if="showKeFuMessageList" class="kefu">
-    <el-header class="kefu-header">
+  <ElContainer v-if="showKeFuMessageList" class="kefu">
+    <ElHeader class="kefu-header">
       <div class="kefu-title">{{ conversation.userNickname }}</div>
-    </el-header>
-    <el-main class="kefu-content overflow-visible">
-      <el-scrollbar ref="scrollbarRef" always @scroll="handleScroll">
+    </ElHeader>
+    <ElMain class="kefu-content overflow-visible">
+      <ElScrollbar ref="scrollbarRef" always @scroll="handleScroll">
         <div v-if="refreshContent" ref="innerRef" class="w-[100%] px-10px">
           <!-- 消息列表 -->
           <div v-for="(item, index) in getMessageList0" :key="item.id" class="w-[100%]">
@@ -281,7 +281,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
               ]"
               class="flex mb-20px w-[100%]"
             >
-              <el-avatar
+              <ElAvatar
                 v-if="item.senderType === UserTypeEnum.MEMBER"
                 :src="conversation.userAvatar"
                 alt="avatar"
@@ -303,7 +303,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
                 </MessageItem>
                 <!-- 图片消息 -->
                 <MessageItem :message="item">
-                  <el-image
+                  <ElImage
                     v-if="KeFuMessageContentTypeEnum.IMAGE === item.contentType"
                     :initial-index="0"
                     :preview-src-list="[getMessageContent(item).picUrl || item.content]"
@@ -335,7 +335,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
                   />
                 </MessageItem>
               </div>
-              <el-avatar
+              <ElAvatar
                 v-if="item.senderType === UserTypeEnum.ADMIN"
                 :src="item.senderAvatar"
                 alt="avatar"
@@ -343,7 +343,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
             </div>
           </div>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
       <div
         v-show="showNewMessageTip"
         class="newMessageTip flex items-center cursor-pointer"
@@ -352,8 +352,8 @@ defineExpose({ getNewMessageList, refreshMessageList })
         <span>有新消息</span>
         <Icon class="ml-5px" icon="ep:bottom" />
       </div>
-    </el-main>
-    <el-footer class="kefu-footer">
+    </ElMain>
+    <ElFooter class="kefu-footer">
       <div class="chat-tools flex items-center">
         <EmojiSelectPopover @select-emoji="handleEmojiSelect" />
         <PictureSelectUpload
@@ -361,7 +361,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
           @send-picture="handleSendPicture"
         />
       </div>
-      <el-input
+      <ElInput
         v-model="message"
         :rows="6"
         placeholder="输入消息，Enter发送，Shift+Enter换行"
@@ -369,13 +369,13 @@ defineExpose({ getNewMessageList, refreshMessageList })
         type="textarea"
         @keyup.enter.prevent="handleSendMessage"
       />
-    </el-footer>
-  </el-container>
-  <el-container v-else class="kefu">
-    <el-main>
-      <el-empty description="请选择左侧的一个会话后开始" />
-    </el-main>
-  </el-container>
+    </ElFooter>
+  </ElContainer>
+  <ElContainer v-else class="kefu">
+    <ElMain>
+      <ElEmpty description="请选择左侧的一个会话后开始" />
+    </ElMain>
+  </ElContainer>
 </template>
 
 <style lang="scss" scoped>

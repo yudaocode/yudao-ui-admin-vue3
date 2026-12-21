@@ -89,20 +89,20 @@ onMounted(async () => {
 
 <template>
   <div class="panel-tab__content">
-    <el-form label-width="80px">
-      <el-form-item label="流程表单">
+    <ElForm label-width="80px">
+      <ElFormItem label="流程表单">
         <!--        <el-input v-model="formKey" clearable @change="updateElementFormKey" />-->
-        <el-select v-model="formKey" clearable @change="updateElementFormKey">
-          <el-option v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
-        </el-select>
-      </el-form-item>
+        <ElSelect v-model="formKey" clearable @change="updateElementFormKey">
+          <ElOption v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
+        </ElSelect>
+      </ElFormItem>
       <!--      <el-form-item label="业务标识">-->
       <!--        <el-select v-model="businessKey" @change="updateElementBusinessKey">-->
       <!--          <el-option v-for="i in fieldList" :key="i.id" :value="i.id" :label="i.label" />-->
       <!--          <el-option label="无" value="" />-->
       <!--        </el-select>-->
       <!--      </el-form-item>-->
-    </el-form>
+    </ElForm>
 
     <!--字段列表-->
     <!--    <div class="element-property list-property">-->

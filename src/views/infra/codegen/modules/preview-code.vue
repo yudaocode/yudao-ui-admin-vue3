@@ -159,15 +159,15 @@ defineExpose({ open })
   >
     <div class="flex">
       <!-- 代码目录树 -->
-      <el-card
+      <ElCard
         v-loading="loading"
         :gutter="12"
         class="w-1/3"
         element-loading-text="生成文件目录中..."
         shadow="hover"
       >
-        <el-scrollbar height="100%">
-          <el-tree
+        <ElScrollbar height="100%">
+          <ElTree
             ref="treeRef"
             :data="preview.fileTree"
             :expand-on-click-node="false"
@@ -176,35 +176,35 @@ defineExpose({ open })
             node-key="id"
             @node-click="handleNodeClick"
           />
-        </el-scrollbar>
-      </el-card>
+        </ElScrollbar>
+      </ElCard>
       <!-- 代码 -->
-      <el-card
+      <ElCard
         v-loading="loading"
         :gutter="12"
         class="ml-3 w-2/3"
         element-loading-text="加载代码中..."
         shadow="hover"
       >
-        <el-tabs v-model="preview.activeName">
-          <el-tab-pane
+        <ElTabs v-model="preview.activeName">
+          <ElTabPane
             v-for="item in previewFiles"
             :key="item.filePath"
             :label="item.filePath.substring(item.filePath.lastIndexOf('/') + 1)"
             :name="item.filePath"
           >
-            <el-button class="float-right" type="primary" @click="handleCopy(item.code)">
+            <ElButton class="float-right" type="primary" @click="handleCopy(item.code)">
               {{ t('common.copy') }}
-            </el-button>
+            </ElButton>
             <CodeEditor
               :value="item.code || ''"
               :mode="getCodeMode(item.filePath)"
               readonly
               bordered
             />
-          </el-tab-pane>
-        </el-tabs>
-      </el-card>
+          </ElTabPane>
+        </ElTabs>
+      </ElCard>
     </div>
   </Dialog>
 </template>

@@ -61,37 +61,37 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="批量生成关键帧" width="480px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
       <!-- 起止序号各自校验，嵌套的表单项保持同一行 -->
-      <el-form-item label="镜头序号">
-        <el-form-item prop="startSceneNo">
-          <el-input-number
+      <ElFormItem label="镜头序号">
+        <ElFormItem prop="startSceneNo">
+          <ElInputNumber
             v-model="formData.startSceneNo"
             :min="1"
             controls-position="right"
             class="!w-120px"
           />
-        </el-form-item>
+        </ElFormItem>
         <span class="mx-8px">至</span>
-        <el-form-item prop="endSceneNo">
-          <el-input-number
+        <ElFormItem prop="endSceneNo">
+          <ElInputNumber
             v-model="formData.endSceneNo"
             :min="formData.startSceneNo"
             controls-position="right"
             class="!w-120px"
           />
-        </el-form-item>
-      </el-form-item>
-      <el-form-item>
-        <el-button link type="primary" @click="setOpening">开场 10 镜</el-button>
-      </el-form-item>
-    </el-form>
+        </ElFormItem>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton link type="primary" @click="setOpening">开场 10 镜</ElButton>
+      </ElFormItem>
+    </ElForm>
     <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
       一次最多 40 个镜头；已有关键帧、出图中、镜头视频生成中的跳过，需要重画时请在镜头上单独生成
     </div>
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" :loading="saving" @click="submitForm">生 成</el-button>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton type="primary" :loading="saving" @click="submitForm">生 成</ElButton>
     </template>
   </Dialog>
 </template>

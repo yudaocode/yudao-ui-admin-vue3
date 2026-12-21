@@ -100,28 +100,28 @@ onMounted(() => {
     </div>
 
     <!-- 项目设置页签 -->
-    <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-      <el-tab-pane label="基本信息" name="basic">
+    <ElTabs v-model="activeTab" @tab-change="handleTabChange">
+      <ElTabPane label="基本信息" name="basic">
         <ProjectBasicInfo
           v-if="project.id"
           :editable="editable"
           :project="project"
           @success="loadProject"
         />
-      </el-tab-pane>
-      <el-tab-pane label="成员" lazy name="member">
+      </ElTabPane>
+      <ElTabPane label="成员" lazy name="member">
         <ProjectMemberList v-if="project.id" :editable="editable" :project="project" />
-      </el-tab-pane>
-      <el-tab-pane label="项目公告" lazy name="announcement">
+      </ElTabPane>
+      <ElTabPane label="项目公告" lazy name="announcement">
         <ProjectAnnouncementList v-if="project.id" :editable="editable" :project-id="project.id" />
-      </el-tab-pane>
-      <el-tab-pane label="协作配置" name="configuration">
+      </ElTabPane>
+      <ElTabPane label="协作配置" name="configuration">
         <ProjectCollaborationConfig
           v-if="project.id"
           :project-id="project.id"
           :project-type="project.type"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

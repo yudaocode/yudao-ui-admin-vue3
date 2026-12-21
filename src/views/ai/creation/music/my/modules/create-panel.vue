@@ -271,7 +271,7 @@ defineExpose({ setExtendSource })
 
 <template>
   <ContentWrap class="h-full w-full" :body-style="{ height: '100%', overflowY: 'auto' }">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -283,14 +283,14 @@ defineExpose({ setExtendSource })
       <template v-if="extendSource">
         <div class="mb-12px flex items-center justify-between">
           <span class="text-16px font-bold">续写歌曲</span>
-          <el-button link type="primary" @click="cancelExtend">
+          <ElButton link type="primary" @click="cancelExtend">
             <Icon icon="ep:close" class="mr-4px" /> 取消续写
-          </el-button>
+          </ElButton>
         </div>
         <div
           class="mb-16px flex items-center gap-10px rounded-6px bg-[var(--el-fill-color-light)] p-10px"
         >
-          <el-image
+          <ElImage
             :src="extendSource.coverUrl"
             fit="cover"
             class="h-48px w-48px flex-shrink-0 rounded-4px"
@@ -300,7 +300,7 @@ defineExpose({ setExtendSource })
                 <Icon icon="ep:headset" />
               </div>
             </template>
-          </el-image>
+          </ElImage>
           <div class="min-w-0 flex-1">
             <div class="truncate font-bold">{{ getMusicTitle(extendSource.title) }}</div>
             <div class="text-12px text-[var(--el-text-color-secondary)]">
@@ -308,34 +308,32 @@ defineExpose({ setExtendSource })
             </div>
           </div>
         </div>
-        <el-form-item label="续写起点（秒）" prop="extendSeconds">
+        <ElFormItem label="续写起点（秒）" prop="extendSeconds">
           <template #label>
             <Tooltip
               message="从原曲该时间点开始续写，默认原曲结尾；模型与渠道沿用原曲"
               title="续写起点（秒）"
             />
           </template>
-          <el-input-number
+          <ElInputNumber
             v-model="formData.extendSeconds"
             :min="0"
             :precision="0"
             controls-position="right"
             class="!w-full"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
 
       <!-- 创作模式、模型 -->
       <template v-else>
-        <el-form-item label="创作模式" prop="generateMode">
-          <el-radio-group v-model="formData.generateMode">
-            <el-radio-button :value="AiMusicGenerateModeEnum.INSPIRATION">
-              灵感模式
-            </el-radio-button>
-            <el-radio-button :value="AiMusicGenerateModeEnum.CUSTOM"> 自定义模式 </el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="模型" prop="modelId">
+        <ElFormItem label="创作模式" prop="generateMode">
+          <ElRadioGroup v-model="formData.generateMode">
+            <ElRadioButton :value="AiMusicGenerateModeEnum.INSPIRATION"> 灵感模式 </ElRadioButton>
+            <ElRadioButton :value="AiMusicGenerateModeEnum.CUSTOM"> 自定义模式 </ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="模型" prop="modelId">
           <ModelSelect
             v-model="formData.modelId"
             :type="AiModelTypeEnum.MUSIC"
@@ -344,18 +342,18 @@ defineExpose({ setExtendSource })
             class="!w-full"
             @loaded="handleModelLoaded"
           />
-        </el-form-item>
-        <el-form-item label="纯音乐" prop="makeInstrumental">
+        </ElFormItem>
+        <ElFormItem label="纯音乐" prop="makeInstrumental">
           <template #label>
             <Tooltip message="开启后生成不带人声的音乐" title="纯音乐" />
           </template>
-          <el-switch v-model="formData.makeInstrumental" />
-        </el-form-item>
+          <ElSwitch v-model="formData.makeInstrumental" />
+        </ElFormItem>
       </template>
 
       <!-- 灵感模式：歌曲描述 -->
-      <el-form-item v-if="isInspiration" label="歌曲描述" prop="prompt">
-        <el-input
+      <ElFormItem v-if="isInspiration" label="歌曲描述" prop="prompt">
+        <ElInput
           v-model="formData.prompt"
           type="textarea"
           :rows="6"
@@ -363,12 +361,12 @@ defineExpose({ setExtendSource })
           show-word-limit
           placeholder="描述想要的歌曲，例如：一首关于夏日海边的轻快流行歌，女声"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 自定义、续写：歌词、风格、名称 -->
       <template v-else>
-        <el-form-item v-if="!formData.makeInstrumental || extendSource" label="歌词" prop="lyric">
-          <el-input
+        <ElFormItem v-if="!formData.makeInstrumental || extendSource" label="歌词" prop="lyric">
+          <ElInput
             v-model="formData.lyric"
             type="textarea"
             :rows="8"
@@ -380,7 +378,7 @@ defineExpose({ setExtendSource })
                 : '输入歌词，或输入一个主题后点「AI 生成歌词」'
             "
           />
-          <el-button
+          <ElButton
             v-if="!extendSource"
             class="mt-8px"
             size="small"
@@ -388,17 +386,17 @@ defineExpose({ setExtendSource })
             @click="handleGenerateLyric"
           >
             <Icon icon="ep:magic-stick" class="mr-4px" /> AI 生成歌词
-          </el-button>
-        </el-form-item>
-        <el-form-item label="音乐风格" prop="tags">
-          <el-input
+          </ElButton>
+        </ElFormItem>
+        <ElFormItem label="音乐风格" prop="tags">
+          <ElInput
             v-model="formData.tags"
             maxlength="120"
             show-word-limit
             placeholder="例如：pop, female vocals, summer"
           />
           <div class="mt-8px flex flex-wrap gap-6px">
-            <el-tag
+            <ElTag
               v-for="tag in MUSIC_PRESET_TAGS"
               :key="tag.value"
               class="cursor-pointer"
@@ -406,27 +404,27 @@ defineExpose({ setExtendSource })
               @click="handleTagClick(tag.value)"
             >
               {{ tag.label }}
-            </el-tag>
+            </ElTag>
           </div>
-        </el-form-item>
-        <el-form-item label="歌曲名称" prop="title">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="歌曲名称" prop="title">
+          <ElInput
             v-model="formData.title"
             maxlength="100"
             show-word-limit
             placeholder="请输入歌曲名称"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
 
-      <el-button type="primary" class="!w-full" :loading="submitting" @click="handleSubmit">
+      <ElButton type="primary" class="!w-full" :loading="submitting" @click="handleSubmit">
         {{ extendSource ? '续写歌曲' : '开始创作' }}
-      </el-button>
+      </ElButton>
 
       <!-- 上传音频 -->
       <template v-if="!extendSource">
-        <el-divider>或</el-divider>
-        <el-upload
+        <ElDivider>或</ElDivider>
+        <ElUpload
           :show-file-list="false"
           accept=".mp3,.wav"
           :http-request="httpRequest"
@@ -436,16 +434,16 @@ defineExpose({ setExtendSource })
           :disabled="uploading"
           class="w-full [&_.el-upload]:w-full"
         >
-          <el-button class="!w-full" :disabled="uploading">
+          <ElButton class="!w-full" :disabled="uploading">
             <Icon icon="ep:upload" class="mr-4px" /> 上传音乐
-          </el-button>
-        </el-upload>
+          </ElButton>
+        </ElUpload>
         <div class="mt-6px text-12px leading-18px text-[var(--el-text-color-secondary)]">
           支持 mp3 / wav；中转通常要求时长 6–60 秒、不含受版权保护的人声。
           上传完成后可作为续写来源。需中转支持 /suno/uploads/audio-url 扩展路径（官方 SunoAPI
           插件不支持）。
         </div>
       </template>
-    </el-form>
+    </ElForm>
   </ContentWrap>
 </template>

@@ -79,7 +79,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+  <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
         <div>编码：{{ selectedItem.code }}</div>
@@ -87,7 +87,7 @@ onMounted(async () => {
         <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
-    <el-tree-select
+    <ElTreeSelect
       v-bind="$attrs"
       v-model="selectValue"
       :data="treeData"
@@ -100,5 +100,5 @@ onMounted(async () => {
       class="!w-1/1"
       @change="handleChange"
     />
-  </el-tooltip>
+  </ElTooltip>
 </template>

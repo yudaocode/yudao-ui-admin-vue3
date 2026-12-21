@@ -85,15 +85,15 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="72px"
     >
-      <el-form-item label="日期" prop="date">
-        <el-date-picker
+      <ElFormItem label="日期" prop="date">
+        <ElDatePicker
           v-model="queryParams.date"
           type="daterange"
           value-format="YYYY-MM-DD"
@@ -101,77 +101,77 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-360px"
         />
-      </el-form-item>
-      <el-form-item label="日期类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="日期类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择日期类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['hrm:attendance:holiday:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" width="100" />
-      <el-table-column label="日期" align="center" prop="date" min-width="180">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="日期" align="center" prop="date" min-width="180">
         <template #default="scope">{{ formatHrmDate(scope.row.date) }}</template>
-      </el-table-column>
-      <el-table-column label="日期类型" align="center" prop="type" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="日期类型" align="center" prop="type" width="140">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+      <ElTableColumn label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['hrm:attendance:holiday:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['hrm:attendance:holiday:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

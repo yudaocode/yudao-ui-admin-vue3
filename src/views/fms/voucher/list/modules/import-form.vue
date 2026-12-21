@@ -94,11 +94,11 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="导入凭证" width="750px">
-    <el-steps :active="step" align-center finish-status="success" class="mb-28px">
-      <el-step title="上传文件" />
-      <el-step title="导入数据" />
-      <el-step title="导入完成" />
-    </el-steps>
+    <ElSteps :active="step" align-center finish-status="success" class="mb-28px">
+      <ElStep title="上传文件" />
+      <ElStep title="导入数据" />
+      <ElStep title="导入完成" />
+    </ElSteps>
 
     <div v-if="step === 0" class="min-h-340px px-36px [&>div+div]:mt-28px">
       <div>
@@ -106,9 +106,9 @@ defineExpose({ open })
           一、请按照数据模板的格式准备要导入的数据
         </div>
         <div class="pl-20px">
-          <el-button link type="primary" :loading="templateLoading" @click="downloadTemplate">
+          <ElButton link type="primary" :loading="templateLoading" @click="downloadTemplate">
             <Icon icon="ep:download" /> 下载《凭证导入模板》
-          </el-button>
+          </ElButton>
           <div class="mt-8px text-13px text-[var(--el-text-color-secondary)]">
             导入文件请勿超过 2MB
           </div>
@@ -118,7 +118,7 @@ defineExpose({ open })
         <div class="mb-14px text-15px font-600 text-[var(--el-text-color-primary)]">
           二、请选择需要导入的文件
         </div>
-        <el-upload
+        <ElUpload
           ref="uploadRef"
           v-model:file-list="fileList"
           :auto-upload="false"
@@ -133,7 +133,7 @@ defineExpose({ open })
           <template #tip>
             <div class="el-upload__tip">仅支持 xls、xlsx 格式</div>
           </template>
-        </el-upload>
+        </ElUpload>
       </div>
     </div>
 
@@ -141,7 +141,7 @@ defineExpose({ open })
       v-else-if="step === 1"
       class="flex min-h-330px flex-col items-center justify-center text-center"
     >
-      <el-icon class="is-loading text-58px text-[var(--el-color-primary)]"><Loading /></el-icon>
+      <ElIcon class="is-loading text-58px text-[var(--el-color-primary)]"><Loading /></ElIcon>
       <div class="mt-24px text-18px font-600 text-[var(--el-text-color-primary)]">
         凭证正在导入，请稍候
       </div>
@@ -151,7 +151,7 @@ defineExpose({ open })
     </div>
 
     <div v-else class="flex min-h-330px flex-col items-center justify-center text-center">
-      <el-result
+      <ElResult
         :icon="result?.failureVoucherCount ? 'warning' : 'success'"
         :title="result?.failureVoucherCount ? '凭证导入完成，部分数据未导入' : '凭证导入成功'"
       >
@@ -161,23 +161,23 @@ defineExpose({ open })
           </div>
         </template>
         <template #extra>
-          <el-button v-if="result?.errorFileUrl" type="primary" plain @click="downloadErrorFile">
+          <ElButton v-if="result?.errorFileUrl" type="primary" plain @click="downloadErrorFile">
             <Icon icon="ep:download" /> 下载错误数据
-          </el-button>
+          </ElButton>
         </template>
-      </el-result>
+      </ElResult>
     </div>
 
     <template #footer>
       <template v-if="step === 0">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" :disabled="!fileList.length" @click="submitImport">
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
+        <ElButton type="primary" :disabled="!fileList.length" @click="submitImport">
           开始导入
-        </el-button>
+        </ElButton>
       </template>
       <template v-else-if="step === 2">
-        <el-button @click="resetImport">继续导入</el-button>
-        <el-button type="primary" @click="dialogVisible = false">完 成</el-button>
+        <ElButton @click="resetImport">继续导入</ElButton>
+        <ElButton type="primary" @click="dialogVisible = false">完 成</ElButton>
       </template>
     </template>
   </Dialog>

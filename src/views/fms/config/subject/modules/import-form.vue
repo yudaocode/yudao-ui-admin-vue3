@@ -88,7 +88,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="科目导入" width="600px">
-    <el-upload
+    <ElUpload
       v-if="!importResult"
       ref="uploadRef"
       v-model:file-list="fileList"
@@ -106,7 +106,7 @@ defineExpose({ open })
         <div class="el-upload__tip text-center">
           <div>一级科目的上级科目编码填写 0，多项辅助核算使用“/”分隔</div>
           <span>仅允许导入 xls、xlsx 格式文件，且不超过 2 MB。</span>
-          <el-link
+          <ElLink
             :disabled="templateLoading"
             :underline="false"
             class="ml-5px !align-baseline !text-12px"
@@ -114,32 +114,32 @@ defineExpose({ open })
             @click="importTemplate"
           >
             下载模板
-          </el-link>
+          </ElLink>
         </div>
       </template>
-    </el-upload>
+    </ElUpload>
 
     <!-- 导入结果 -->
     <template v-else>
-      <el-result
+      <ElResult
         :icon="failureCount ? 'warning' : 'success'"
         :sub-title="`共 ${importResult.totalCount} 个科目，成功 ${importResult.successSubjectCodes.length} 个，失败 ${failureCount} 个`"
         :title="failureCount ? '科目导入完成，部分数据未导入' : '科目导入成功'"
       />
-      <el-table v-if="failureCount" :data="failureRows" border max-height="260px">
-        <el-table-column label="导入行" min-width="220" prop="label" show-overflow-tooltip />
-        <el-table-column label="失败原因" min-width="260" prop="reason" show-overflow-tooltip />
-      </el-table>
+      <ElTable v-if="failureCount" :data="failureRows" border max-height="260px">
+        <ElTableColumn label="导入行" min-width="220" prop="label" show-overflow-tooltip />
+        <ElTableColumn label="失败原因" min-width="260" prop="reason" show-overflow-tooltip />
+      </ElTable>
     </template>
 
     <template #footer>
       <template v-if="!importResult">
-        <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
       <template v-else>
-        <el-button @click="resetForm">继续导入</el-button>
-        <el-button type="primary" @click="dialogVisible = false">完 成</el-button>
+        <ElButton @click="resetForm">继续导入</ElButton>
+        <ElButton type="primary" @click="dialogVisible = false">完 成</ElButton>
       </template>
     </template>
   </Dialog>

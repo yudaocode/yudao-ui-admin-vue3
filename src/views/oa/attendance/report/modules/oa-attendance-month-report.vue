@@ -51,15 +51,15 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="月份" prop="month">
-        <el-date-picker
+      <ElFormItem label="月份" prop="month">
+        <ElDatePicker
           v-model="queryParams.month"
           type="month"
           value-format="YYYY-MM"
@@ -67,30 +67,30 @@ onMounted(handleRefresh)
           :clearable="false"
           class="!w-220px"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="userId">
+      </ElFormItem>
+      <ElFormItem label="员工" prop="userId">
         <UserSelectV2 v-model="queryParams.userId" class="!w-220px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton type="primary" @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 月报列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="员工" prop="userName" align="center" min-width="120" />
-      <el-table-column label="部门" prop="deptName" align="center" min-width="120" />
-      <el-table-column label="上班打卡" prop="clockInCount" align="center" width="110" />
-      <el-table-column label="下班打卡" prop="clockOutCount" align="center" width="110" />
-      <el-table-column label="正常次数" prop="normalCount" align="center" width="100" />
-      <el-table-column label="迟到次数" prop="lateCount" align="center" width="100" />
-      <el-table-column label="早退次数" prop="earlyCount" align="center" width="100" />
-      <el-table-column label="请假天数" prop="leaveDays" align="center" width="100" />
-      <el-table-column label="出差天数" prop="travelDays" align="center" width="100" />
-      <el-table-column label="旷工天数" prop="absentDays" align="center" min-width="150" />
-    </el-table>
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="员工" prop="userName" align="center" min-width="120" />
+      <ElTableColumn label="部门" prop="deptName" align="center" min-width="120" />
+      <ElTableColumn label="上班打卡" prop="clockInCount" align="center" width="110" />
+      <ElTableColumn label="下班打卡" prop="clockOutCount" align="center" width="110" />
+      <ElTableColumn label="正常次数" prop="normalCount" align="center" width="100" />
+      <ElTableColumn label="迟到次数" prop="lateCount" align="center" width="100" />
+      <ElTableColumn label="早退次数" prop="earlyCount" align="center" width="100" />
+      <ElTableColumn label="请假天数" prop="leaveDays" align="center" width="100" />
+      <ElTableColumn label="出差天数" prop="travelDays" align="center" width="100" />
+      <ElTableColumn label="旷工天数" prop="absentDays" align="center" min-width="150" />
+    </ElTable>
   </ContentWrap>
 </template>

@@ -424,7 +424,7 @@ function handleOpenTransferOwner() {
 
 <template>
   <!-- 聊天面板右侧群信息抽屉：成员宫格 + 群信息 + 开关 + 退出群聊，整体对齐微信 PC -->
-  <el-drawer
+  <ElDrawer
     v-model="visible"
     :with-header="false"
     direction="rtl"
@@ -437,14 +437,14 @@ function handleOpenTransferOwner() {
       <div class="flex-1 overflow-y-auto bg-[var(--el-fill-color-light)]">
         <!-- ==================== 群成员区 ==================== -->
         <div class="px-4 pt-4 pb-[10px] bg-[var(--el-bg-color)]">
-          <el-input v-model="searchText" placeholder="搜索群成员" clearable>
+          <ElInput v-model="searchText" placeholder="搜索群成员" clearable>
             <template #prefix>
               <Icon
                 icon="ant-design:search-outlined"
                 class="text-[var(--el-text-color-placeholder)]"
               />
             </template>
-          </el-input>
+          </ElInput>
 
           <div class="flex flex-wrap gap-x-1 gap-y-[14px] mt-[14px]">
             <GroupMemberGrid
@@ -510,7 +510,7 @@ function handleOpenTransferOwner() {
         <!-- label 在上、value 在下，纵向堆叠（对齐微信 PC 设计）；只有 "群公告" 因为内容长加 > chevron -->
         <div class="bg-[var(--el-bg-color)]">
           <!-- 群聊名称（群主可改） -->
-          <el-popover
+          <ElPopover
             v-if="isOwner"
             v-model:visible="namePopoverVisible"
             trigger="click"
@@ -531,13 +531,13 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input v-model="editName" maxlength="20" placeholder="请输入群聊名称" />
+              <ElInput v-model="editName" maxlength="20" placeholder="请输入群聊名称" />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="namePopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveName">保存</el-button>
+                <ElButton size="small" @click="namePopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveName">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
           <div
             v-else
             class="im-conversation-group-side__row flex flex-col items-stretch gap-1.5 px-4 py-[14px] text-14px min-h-6 transition-colors duration-150"
@@ -552,7 +552,7 @@ function handleOpenTransferOwner() {
           </div>
 
           <!-- 群公告（群主可改）：内容可能很长，加 > chevron 表示可展开编辑 -->
-          <el-popover
+          <ElPopover
             v-if="isOwner"
             v-model:visible="noticePopoverVisible"
             trigger="click"
@@ -585,7 +585,7 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input
+              <ElInput
                 v-model="editNotice"
                 type="textarea"
                 :rows="4"
@@ -594,11 +594,11 @@ function handleOpenTransferOwner() {
                 placeholder="请输入群公告"
               />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="noticePopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveNotice">保存</el-button>
+                <ElButton size="small" @click="noticePopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveNotice">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
           <div
             v-else
             class="im-conversation-group-side__row flex flex-col items-stretch gap-1.5 px-4 py-[14px] text-14px min-h-6 transition-colors duration-150"
@@ -616,7 +616,7 @@ function handleOpenTransferOwner() {
           </div>
 
           <!-- 备注（仅自己可见；保存后会替换会话列表 / 顶部群名展示）；历史退群群隐藏：改备注走 updateGroupMember，已退群会被后端拒 -->
-          <el-popover
+          <ElPopover
             v-if="!isQuitGroup"
             v-model:visible="groupRemarkPopoverVisible"
             trigger="click"
@@ -645,7 +645,7 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input
+              <ElInput
                 v-model="editGroupRemark"
                 type="textarea"
                 :rows="3"
@@ -654,14 +654,14 @@ function handleOpenTransferOwner() {
                 placeholder="仅自己可见"
               />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="groupRemarkPopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveGroupRemark">保存</el-button>
+                <ElButton size="small" @click="groupRemarkPopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveGroupRemark">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
 
           <!-- 我在本群的昵称（任何成员都能改自己的）；历史退群群隐藏：走 updateGroupMember，已退群会被后端拒 -->
-          <el-popover
+          <ElPopover
             v-if="!isQuitGroup"
             v-model:visible="remarkPopoverVisible"
             trigger="click"
@@ -687,13 +687,13 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input v-model="editRemark" maxlength="20" placeholder="请输入本群昵称" />
+              <ElInput v-model="editRemark" maxlength="20" placeholder="请输入本群昵称" />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="remarkPopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveRemark">保存</el-button>
+                <ElButton size="small" @click="remarkPopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveRemark">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
         </div>
 
         <div class="flex-shrink-0 h-[10px]"></div>
@@ -743,7 +743,7 @@ function handleOpenTransferOwner() {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >消息免打扰</span
             >
-            <el-switch :model-value="!!conversation?.silent" @change="onMutedChange" />
+            <ElSwitch :model-value="!!conversation?.silent" @change="onMutedChange" />
           </div>
           <div
             class="im-conversation-group-side__row flex items-center justify-between gap-3 px-4 py-[13px] text-14px min-h-6 transition-colors duration-150"
@@ -751,7 +751,7 @@ function handleOpenTransferOwner() {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >置顶聊天</span
             >
-            <el-switch :model-value="!!conversation?.top" @change="onTopChange" />
+            <ElSwitch :model-value="!!conversation?.top" @change="onTopChange" />
           </div>
           <!-- 全群禁言：仅群主或管理员可操作 -->
           <div
@@ -761,7 +761,7 @@ function handleOpenTransferOwner() {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >全群禁言</span
             >
-            <el-switch :model-value="!!currentMutedAll" @change="onMuteAllChange" />
+            <ElSwitch :model-value="!!currentMutedAll" @change="onMuteAllChange" />
           </div>
         </div>
 
@@ -778,7 +778,7 @@ function handleOpenTransferOwner() {
               <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
                 >进群需要群主 / 群管理确认</span
               >
-              <el-switch :model-value="!!group.joinApproval" @change="handleJoinApprovalChange" />
+              <ElSwitch :model-value="!!group.joinApproval" @change="handleJoinApprovalChange" />
             </div>
             <!-- 进群申请子项：仅当开启审批 + 当前用户是 owner / admin 时出现；点击进列表 dialog -->
             <div
@@ -839,7 +839,7 @@ function handleOpenTransferOwner() {
         class="flex-shrink-0 px-4 pt-[14px] pb-[18px] bg-[var(--el-bg-color)] border-t border-t-solid border-[var(--el-border-color-lighter)]"
       >
         <!-- 群主：解散群聊 -->
-        <el-button
+        <ElButton
           v-if="isOwner"
           class="w-full !h-9 text-14px"
           type="danger"
@@ -847,11 +847,11 @@ function handleOpenTransferOwner() {
           @click="handleDissolve"
         >
           解散群聊
-        </el-button>
+        </ElButton>
         <!-- 非群主：退出群聊 -->
-        <el-button v-else class="w-full !h-9 text-14px" type="danger" plain @click="handleQuit">
+        <ElButton v-else class="w-full !h-9 text-14px" type="danger" plain @click="handleQuit">
           退出群聊
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
@@ -869,7 +869,7 @@ function handleOpenTransferOwner() {
 
     <!-- 分享群名片：把当前群作为名片消息推荐给其他会话 -->
     <RecommendCardDialog ref="recommendCardDialogRef" />
-  </el-drawer>
+  </ElDrawer>
 </template>
 
 <style scoped>

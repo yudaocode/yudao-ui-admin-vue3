@@ -88,53 +88,53 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="180px"
     >
-      <el-form-item label="标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入标题" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="紧急程度" prop="urgency">
-        <el-select v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
-          <el-option
+      <ElFormItem label="标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入标题" maxlength="255" />
+      </ElFormItem>
+      <ElFormItem label="紧急程度" prop="urgency">
+        <ElSelect v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="工作交接人" prop="handoverUserId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="工作交接人" prop="handoverUserId">
         <UserSelectV2 v-model="formData.handoverUserId" placeholder="请选择工作交接人" />
-      </el-form-item>
-      <el-form-item label="未完成事宜" prop="unfinishedWork">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="未完成事宜" prop="unfinishedWork">
+        <ElInput
           v-model="formData.unfinishedWork"
           placeholder="请输入未完成事宜"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="申请原因" prop="reason">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="申请原因" prop="reason">
+        <ElInput
           v-model="formData.reason"
           maxlength="5000"
           placeholder="请输入申请原因"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="是否有费用报销未完成" prop="hasPendingReimbursement">
-        <el-checkbox v-model="formData.hasPendingReimbursement">有费用报销未完成</el-checkbox>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="是否有费用报销未完成" prop="hasPendingReimbursement">
+        <ElCheckbox v-model="formData.hasPendingReimbursement">有费用报销未完成</ElCheckbox>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -334,264 +334,250 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1040px" align-center>
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-tabs v-model="activeTab" class="employee-form-tabs">
-        <el-tab-pane label="个人信息" name="personal">
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('name')" :span="12">
-              <el-form-item label="员工姓名" prop="name">
-                <el-input v-model="formData.name" maxlength="255" placeholder="请输入员工姓名" />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('userId')" :span="12">
-              <el-form-item label="绑定用户" prop="userId">
+      <ElTabs v-model="activeTab" class="employee-form-tabs">
+        <ElTabPane label="个人信息" name="personal">
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('name')" :span="12">
+              <ElFormItem label="员工姓名" prop="name">
+                <ElInput v-model="formData.name" maxlength="255" placeholder="请输入员工姓名" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('userId')" :span="12">
+              <ElFormItem label="绑定用户" prop="userId">
                 <UserSelect v-model="formData.userId" placeholder="请选择后台用户" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('mobile')" :span="12">
-              <el-form-item label="手机号" prop="mobile">
-                <el-input v-model="formData.mobile" maxlength="11" placeholder="请输入手机号" />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('email')" :span="12">
-              <el-form-item label="邮箱" prop="email">
-                <el-input v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('country')" :span="12">
-              <el-form-item label="国家或地区" prop="country">
-                <el-input
-                  v-model="formData.country"
-                  maxlength="64"
-                  placeholder="请输入国家或地区"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('nation')" :span="12">
-              <el-form-item label="民族" prop="nation">
-                <el-input v-model="formData.nation" maxlength="64" placeholder="请输入民族" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('idType')" :span="12">
-              <el-form-item label="证件类型" prop="idType">
-                <el-select
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('mobile')" :span="12">
+              <ElFormItem label="手机号" prop="mobile">
+                <ElInput v-model="formData.mobile" maxlength="11" placeholder="请输入手机号" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('email')" :span="12">
+              <ElFormItem label="邮箱" prop="email">
+                <ElInput v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('country')" :span="12">
+              <ElFormItem label="国家或地区" prop="country">
+                <ElInput v-model="formData.country" maxlength="64" placeholder="请输入国家或地区" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('nation')" :span="12">
+              <ElFormItem label="民族" prop="nation">
+                <ElInput v-model="formData.nation" maxlength="64" placeholder="请输入民族" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('idType')" :span="12">
+              <ElFormItem label="证件类型" prop="idType">
+                <ElSelect
                   v-model="formData.idType"
                   clearable
                   placeholder="请选择证件类型"
                   class="!w-1/1"
                 >
-                  <el-option
+                  <ElOption
                     v-for="item in HrmEmployeeIdTypeOptions"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('idNumber')" :span="12">
-              <el-form-item label="证件号码" prop="idNumber">
-                <el-input
-                  v-model="formData.idNumber"
-                  maxlength="255"
-                  placeholder="请输入证件号码"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('sex')" :span="12">
-              <el-form-item label="性别" prop="sex">
-                <el-select v-model="formData.sex" clearable placeholder="请选择性别" class="!w-1/1">
-                  <el-option
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('idNumber')" :span="12">
+              <ElFormItem label="证件号码" prop="idNumber">
+                <ElInput v-model="formData.idNumber" maxlength="255" placeholder="请输入证件号码" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('sex')" :span="12">
+              <ElFormItem label="性别" prop="sex">
+                <ElSelect v-model="formData.sex" clearable placeholder="请选择性别" class="!w-1/1">
+                  <ElOption
                     v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('nativePlace')" :span="12">
-              <el-form-item label="籍贯" prop="nativePlace">
-                <el-input v-model="formData.nativePlace" maxlength="128" placeholder="请输入籍贯" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('birthday')" :span="12">
-              <el-form-item label="出生时间" prop="birthday">
-                <el-date-picker
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('nativePlace')" :span="12">
+              <ElFormItem label="籍贯" prop="nativePlace">
+                <ElInput v-model="formData.nativePlace" maxlength="128" placeholder="请输入籍贯" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('birthday')" :span="12">
+              <ElFormItem label="出生时间" prop="birthday">
+                <ElDatePicker
                   v-model="formData.birthday"
                   type="datetime"
                   value-format="x"
                   placeholder="请选择出生时间"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('age')" :span="12">
-              <el-form-item label="年龄" prop="age">
-                <el-input-number
-                  v-model="formData.age"
-                  :min="0"
-                  :max="200"
-                  disabled
-                  class="!w-1/1"
-                />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('highestEducation')" :span="12">
-              <el-form-item label="最高学历" prop="highestEducation">
-                <el-select
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('age')" :span="12">
+              <ElFormItem label="年龄" prop="age">
+                <ElInputNumber v-model="formData.age" :min="0" :max="200" disabled class="!w-1/1" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('highestEducation')" :span="12">
+              <ElFormItem label="最高学历" prop="highestEducation">
+                <ElSelect
                   v-model="formData.highestEducation"
                   clearable
                   placeholder="请选择最高学历"
                   class="!w-1/1"
                 >
-                  <el-option
+                  <ElOption
                     v-for="dict in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('address')" :span="12">
-              <el-form-item label="户籍地址" prop="address">
-                <el-input v-model="formData.address" maxlength="255" placeholder="请输入户籍地址" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-tab-pane>
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('address')" :span="12">
+              <ElFormItem label="户籍地址" prop="address">
+                <ElInput v-model="formData.address" maxlength="255" placeholder="请输入户籍地址" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+        </ElTabPane>
 
-        <el-tab-pane label="入职信息" name="entry">
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('jobNumber')" :span="12">
-              <el-form-item label="工号" prop="jobNumber">
-                <el-input v-model="formData.jobNumber" maxlength="64" placeholder="请输入工号" />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('entryStatus')" :span="12">
-              <el-form-item label="入职状态" prop="entryStatus">
-                <el-select
+        <ElTabPane label="入职信息" name="entry">
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('jobNumber')" :span="12">
+              <ElFormItem label="工号" prop="jobNumber">
+                <ElInput v-model="formData.jobNumber" maxlength="64" placeholder="请输入工号" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('entryStatus')" :span="12">
+              <ElFormItem label="入职状态" prop="entryStatus">
+                <ElSelect
                   v-model="formData.entryStatus"
                   :disabled="!['create', 'candidate'].includes(formType)"
                   placeholder="请选择入职状态"
                   class="!w-1/1"
                 >
-                  <el-option
+                  <ElOption
                     v-for="dict in entryStatusOptions"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('deptId')" :span="12">
-              <el-form-item label="部门" prop="deptId">
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('deptId')" :span="12">
+              <ElFormItem label="部门" prop="deptId">
                 <DeptSelect v-model="formData.deptId" class="!w-1/1" />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('postName')" :span="12">
-              <el-form-item label="岗位" prop="postName">
-                <el-input v-model="formData.postName" maxlength="255" placeholder="请输入岗位" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('postLevel')" :span="12">
-              <el-form-item label="岗位职级" prop="postLevel">
-                <el-input
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('postName')" :span="12">
+              <ElFormItem label="岗位" prop="postName">
+                <ElInput v-model="formData.postName" maxlength="255" placeholder="请输入岗位" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('postLevel')" :span="12">
+              <ElFormItem label="岗位职级" prop="postLevel">
+                <ElInput
                   v-model="formData.postLevel"
                   maxlength="255"
                   placeholder="请输入岗位职级"
                 />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('leaderEmployeeId')" :span="12">
-              <el-form-item label="直属上级" prop="leaderEmployeeId">
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('leaderEmployeeId')" :span="12">
+              <ElFormItem label="直属上级" prop="leaderEmployeeId">
                 <HrmEmployeeSelect
                   v-model="formData.leaderEmployeeId"
                   :disabled-ids="formData.id ? [formData.id] : []"
                   placeholder="请选择直属上级"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('channelId')" :span="12">
-              <el-form-item label="招聘渠道" prop="channelId">
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('channelId')" :span="12">
+              <ElFormItem label="招聘渠道" prop="channelId">
                 <RecruitChannelSelect v-model="formData.channelId" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('type')" :span="12">
-              <el-form-item label="聘用形式" prop="type">
-                <el-select
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('type')" :span="12">
+              <ElFormItem label="聘用形式" prop="type">
+                <ElSelect
                   v-model="formData.type"
                   :disabled="formType === 'update'"
                   placeholder="请选择聘用形式"
                   class="!w-1/1"
                   @change="handleTypeChange"
                 >
-                  <el-option
+                  <ElOption
                     v-for="dict in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('status')" :span="12">
-              <el-form-item label="员工状态" prop="status">
-                <el-input
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('status')" :span="12">
+              <ElFormItem label="员工状态" prop="status">
+                <ElInput
                   v-if="formData.type === HrmEmployeeType.FORMAL"
                   :model-value="getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, formData.status)"
                   disabled
                   placeholder="保存后自动计算"
                 />
-                <el-select
+                <ElSelect
                   v-else
                   v-model="formData.status"
                   :disabled="formType === 'update'"
                   placeholder="请选择员工状态"
                   class="!w-1/1"
                 >
-                  <el-option
+                  <ElOption
                     v-for="dict in nonFormalStatusOptions"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('entryTime')" :span="12">
-              <el-form-item label="入职时间" prop="entryTime">
-                <el-date-picker
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('entryTime')" :span="12">
+              <ElFormItem label="入职时间" prop="entryTime">
+                <ElDatePicker
                   v-model="formData.entryTime"
                   type="datetime"
                   value-format="x"
@@ -601,12 +587,12 @@ defineExpose({ open })
                   placeholder="请选择入职时间"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('probation')" :span="12">
-              <el-form-item label="试用期（月）" prop="probation">
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('probation')" :span="12">
+              <ElFormItem label="试用期（月）" prop="probation">
                 <div class="w-full">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="formData.probation"
                     :min="0"
                     :max="6"
@@ -617,13 +603,13 @@ defineExpose({ open })
                     0 表示无试用期；转正时间按入职时间 + 试用期月数计算。
                   </div>
                 </div>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('regularTime')" :span="12">
-              <el-form-item label="转正时间" prop="regularTime">
-                <el-date-picker
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('regularTime')" :span="12">
+              <ElFormItem label="转正时间" prop="regularTime">
+                <ElDatePicker
                   v-model="formData.regularTime"
                   type="datetime"
                   value-format="x"
@@ -631,11 +617,11 @@ defineExpose({ open })
                   placeholder="保存后自动计算"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('leaveTime')" :span="12">
-              <el-form-item label="离职时间" prop="leaveTime">
-                <el-date-picker
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('leaveTime')" :span="12">
+              <ElFormItem label="离职时间" prop="leaveTime">
+                <ElDatePicker
                   v-model="formData.leaveTime"
                   type="datetime"
                   value-format="x"
@@ -643,65 +629,65 @@ defineExpose({ open })
                   placeholder="由离职流程维护"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('companyAgeStartTime')" :span="12">
-              <el-form-item label="司龄起算时间" prop="companyAgeStartTime">
-                <el-date-picker
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('companyAgeStartTime')" :span="12">
+              <ElFormItem label="司龄起算时间" prop="companyAgeStartTime">
+                <ElDatePicker
                   v-model="formData.companyAgeStartTime"
                   type="datetime"
                   value-format="x"
                   placeholder="默认使用入职时间"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('companyAge')" :span="12">
-              <el-form-item label="司龄（年）" prop="companyAge">
-                <el-input-number v-model="formData.companyAge" :min="0" disabled class="!w-1/1" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('workCity')" :span="12">
-              <el-form-item label="工作城市" prop="workCity">
-                <el-input v-model="formData.workCity" maxlength="64" placeholder="请输入工作城市" />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('workAddress')" :span="12">
-              <el-form-item label="工作地点" prop="workAddress">
-                <el-input
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('companyAge')" :span="12">
+              <ElFormItem label="司龄（年）" prop="companyAge">
+                <ElInputNumber v-model="formData.companyAge" :min="0" disabled class="!w-1/1" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('workCity')" :span="12">
+              <ElFormItem label="工作城市" prop="workCity">
+                <ElInput v-model="formData.workCity" maxlength="64" placeholder="请输入工作城市" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('workAddress')" :span="12">
+              <ElFormItem label="工作地点" prop="workAddress">
+                <ElInput
                   v-model="formData.workAddress"
                   maxlength="255"
                   placeholder="请输入工作地点"
                 />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col v-if="isFieldVisible('workDetailAddress')" :span="12">
-              <el-form-item label="工作详细地址" prop="workDetailAddress">
-                <el-input
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="20">
+            <ElCol v-if="isFieldVisible('workDetailAddress')" :span="12">
+              <ElFormItem label="工作详细地址" prop="workDetailAddress">
+                <ElInput
                   v-model="formData.workDetailAddress"
                   maxlength="255"
                   placeholder="请输入工作详细地址"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col v-if="isFieldVisible('candidateId')" :span="12">
-              <el-form-item label="招聘候选人" prop="candidateId">
-                <el-input
+              </ElFormItem>
+            </ElCol>
+            <ElCol v-if="isFieldVisible('candidateId')" :span="12">
+              <ElFormItem label="招聘候选人" prop="candidateId">
+                <ElInput
                   v-model="formData.candidateId"
                   disabled
                   placeholder="由招聘转入时自动关联"
                 />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-form-item v-if="isFieldVisible('remark')" label="备注" prop="remark">
-            <el-input
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElFormItem v-if="isFieldVisible('remark')" label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               :rows="3"
@@ -709,13 +695,13 @@ defineExpose({ open })
               show-word-limit
               placeholder="请输入备注"
             />
-          </el-form-item>
-        </el-tab-pane>
-      </el-tabs>
-    </el-form>
+          </ElFormItem>
+        </ElTabPane>
+      </ElTabs>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

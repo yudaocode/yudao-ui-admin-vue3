@@ -9,12 +9,12 @@ const activeTab = ref('rule')
 </script>
 
 <template>
-  <el-tabs v-model="activeTab" type="border-card">
-    <el-tab-pane label="规则" name="rule">
+  <ElTabs v-model="activeTab" type="border-card">
+    <ElTabPane label="规则" name="rule">
       <RuleIndex />
-    </el-tab-pane>
-    <el-tab-pane label="目的" name="sink" lazy>
+    </ElTabPane>
+    <ElTabPane label="目的" name="sink" lazy>
       <SinkIndex />
-    </el-tab-pane>
-  </el-tabs>
+    </ElTabPane>
+  </ElTabs>
 </template>

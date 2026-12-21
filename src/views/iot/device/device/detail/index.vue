@@ -90,51 +90,51 @@ onMounted(async () => {
     :device="detailData"
     @refresh="getDetail"
   />
-  <el-col>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="设备信息" name="info">
+  <ElCol>
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="设备信息" name="info">
         <DeviceDetailsInfo v-if="activeTab === 'info'" :product="product" :device="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="物模型数据" name="model">
+      </ElTabPane>
+      <ElTabPane label="物模型数据" name="model">
         <DeviceDetailsThingModel
           v-if="activeTab === 'model'"
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
-      </el-tab-pane>
-      <el-tab-pane
+      </ElTabPane>
+      <ElTabPane
         label="子设备管理"
         name="subDevice"
         v-if="product.deviceType === DeviceTypeEnum.GATEWAY"
       >
         <DeviceDetailsSubDevice v-if="activeTab === 'subDevice'" :gateway-id="detailData.id" />
-      </el-tab-pane>
-      <el-tab-pane label="设备消息" name="log">
+      </ElTabPane>
+      <ElTabPane label="设备消息" name="log">
         <DeviceDetailsMessage v-if="activeTab === 'log'" :device-id="detailData.id" />
-      </el-tab-pane>
-      <el-tab-pane label="设备影子" name="shadow" v-if="checkPermi(['iot:device:shadow-query'])">
+      </ElTabPane>
+      <ElTabPane label="设备影子" name="shadow" v-if="checkPermi(['iot:device:shadow-query'])">
         <DeviceDetailsShadow
           v-if="activeTab === 'shadow'"
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
-      </el-tab-pane>
-      <el-tab-pane label="模拟设备" name="simulator">
+      </ElTabPane>
+      <ElTabPane label="模拟设备" name="simulator">
         <DeviceDetailsSimulator
           v-if="activeTab === 'simulator'"
           :product="product"
           :device="detailData"
           :thing-model-list="thingModelList"
         />
-      </el-tab-pane>
-      <el-tab-pane label="设备配置" name="config">
+      </ElTabPane>
+      <ElTabPane label="设备配置" name="config">
         <DeviceDetailConfig
           v-if="activeTab === 'config'"
           :device="detailData"
           @success="getDetail"
         />
-      </el-tab-pane>
-      <el-tab-pane
+      </ElTabPane>
+      <ElTabPane
         label="Modbus 配置"
         name="modbus"
         v-if="
@@ -149,8 +149,8 @@ onMounted(async () => {
           :product="product"
           :thing-model-list="thingModelList"
         />
-      </el-tab-pane>
-      <el-tab-pane
+      </ElTabPane>
+      <ElTabPane
         label="OPC UA 配置"
         name="opcua"
         v-if="product.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT"
@@ -160,7 +160,7 @@ onMounted(async () => {
           :device="detailData"
           :thing-model-list="thingModelList"
         />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

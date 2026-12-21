@@ -98,39 +98,39 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="活动名称" prop="name">
-        <el-input
+      <ElFormItem label="活动名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入活动名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="活动状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="活动状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择活动状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -139,31 +139,31 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['promotion:discount-activity:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增活动
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="活动编号" prop="id" min-width="80" />
-      <el-table-column label="活动名称" prop="name" min-width="140" />
-      <el-table-column label="活动时间" min-width="210">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="活动编号" prop="id" min-width="80" />
+      <ElTableColumn label="活动名称" prop="name" min-width="140" />
+      <ElTableColumn label="活动时间" min-width="210">
         <template #default="scope">
           {{ formatDateRangeText(scope.row.startTime, scope.row.endTime) }}
         </template>
-      </el-table-column>
+      </ElTableColumn>
       <!--      <el-table-column label="商品图片" prop="spuName" min-width="80">-->
       <!--        <template #default="scope">-->
       <!--          <el-image-->
@@ -175,29 +175,29 @@ onMounted(handleRefresh)
       <!--        </template>-->
       <!--      </el-table-column>-->
       <!--      <el-table-column label="商品标题" prop="spuName" min-width="300" />-->
-      <el-table-column label="活动状态" align="center" prop="status" min-width="100">
+      <ElTableColumn label="活动状态" align="center" prop="status" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="150px" fixed="right">
+      <ElTableColumn label="操作" align="center" width="150px" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['promotion:discount-activity:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleClose(scope.row.id)"
@@ -205,8 +205,8 @@ onMounted(handleRefresh)
             v-hasPermi="['promotion:discount-activity:close']"
           >
             关闭
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -214,10 +214,10 @@ onMounted(handleRefresh)
             v-hasPermi="['promotion:discount-activity:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

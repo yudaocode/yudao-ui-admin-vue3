@@ -75,92 +75,92 @@ onMounted(handleRefresh)
   <doc-alert title="【流程】公文管理" url="https://doc.iocoder.cn/oa/official-doc/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="80px"
       class="-mb-15px"
     >
-      <el-form-item label="模板名称" prop="name">
-        <el-input
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入模板名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:officialdoc-template:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="ID" prop="id" width="80" />
-      <el-table-column label="模板名称" prop="name" min-width="120" />
-      <el-table-column label="机关/公司名称" prop="authorityName" min-width="160" />
-      <el-table-column label="字号前缀" prop="noPrefix" min-width="120" />
-      <el-table-column label="分隔线样式" min-width="120">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="ID" prop="id" width="80" />
+      <ElTableColumn label="模板名称" prop="name" min-width="120" />
+      <ElTableColumn label="机关/公司名称" prop="authorityName" min-width="160" />
+      <ElTableColumn label="字号前缀" prop="noPrefix" min-width="120" />
+      <ElTableColumn label="分隔线样式" min-width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE" :value="row.separatorType" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="状态" min-width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="排序" prop="sort" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="排序" prop="sort" min-width="120" />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         min-width="190"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" fixed="right" width="140">
+      <ElTableColumn label="操作" fixed="right" width="140">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-hasPermi="['oa:officialdoc-template:update']"
             link
             type="primary"
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:officialdoc-template:delete']"
             link
             type="danger"
             @click="handleDelete(row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

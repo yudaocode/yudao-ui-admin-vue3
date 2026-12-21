@@ -154,9 +154,9 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="结转损益参数设置" width="680px">
     <!-- 结转损益参数 -->
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="230px">
-      <el-form-item label="凭证日期" prop="closingDay">
-        <el-date-picker
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="230px">
+      <ElFormItem label="凭证日期" prop="closingDay">
+        <ElDatePicker
           v-model="voucherDate"
           type="date"
           value-format="YYYY-MM-DD"
@@ -164,65 +164,65 @@ defineExpose({ open })
           :clearable="false"
           :disabled-date="disabledDate"
         />
-      </el-form-item>
-      <el-form-item label="凭证字" prop="voucherWordId">
+      </ElFormItem>
+      <ElFormItem label="凭证字" prop="voucherWordId">
         <FmsVoucherWordSelect
           v-model="formData.voucherWordId"
           :options="voucherWords"
           class="!w-260px"
         />
-      </el-form-item>
-      <el-form-item label="凭证摘要" prop="digest">
-        <el-input v-model="formData.digest" class="!w-360px" placeholder="请输入凭证摘要" />
-      </el-form-item>
-      <el-form-item label="凭证分类" prop="voucherType">
-        <el-radio-group v-model="formData.voucherType" class="flex flex-col items-start">
-          <el-radio v-for="item in voucherTypeOptions" :key="item.value" :value="item.value">
+      </ElFormItem>
+      <ElFormItem label="凭证摘要" prop="digest">
+        <ElInput v-model="formData.digest" class="!w-360px" placeholder="请输入凭证摘要" />
+      </ElFormItem>
+      <ElFormItem label="凭证分类" prop="voucherType">
+        <ElRadioGroup v-model="formData.voucherType" class="flex flex-col items-start">
+          <ElRadio v-for="item in voucherTypeOptions" :key="item.value" :value="item.value">
             {{ item.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="“以前年度损益调整”科目" prop="priorYearAdjustmentSubjectId">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="“以前年度损益调整”科目" prop="priorYearAdjustmentSubjectId">
         <FmsSubjectSelect
           v-model="formData.priorYearAdjustmentSubjectId"
           :options="profitLossSubjects"
           class="!w-360px"
           placeholder="请选择科目"
         />
-      </el-form-item>
-      <el-form-item label="“以前年度损益调整”结转科目" prop="adjustmentClosingSubjectId">
+      </ElFormItem>
+      <ElFormItem label="“以前年度损益调整”结转科目" prop="adjustmentClosingSubjectId">
         <FmsSubjectSelect
           v-model="formData.adjustmentClosingSubjectId"
           :options="closingSubjects"
           class="!w-360px"
           placeholder="请选择科目"
         />
-      </el-form-item>
-      <el-form-item label="其他损益科目的结转科目" prop="otherClosingSubjectId">
+      </ElFormItem>
+      <ElFormItem label="其他损益科目的结转科目" prop="otherClosingSubjectId">
         <FmsSubjectSelect
           v-model="formData.otherClosingSubjectId"
           :options="closingSubjects"
           class="!w-360px"
           placeholder="请选择科目"
         />
-      </el-form-item>
-      <el-form-item label-width="0">
-        <el-checkbox v-model="formData.reverseBalance">
+      </ElFormItem>
+      <ElFormItem label-width="0">
+        <ElCheckbox v-model="formData.reverseBalance">
           结转方式：按余额反向结转
-          <el-tooltip placement="top">
+          <ElTooltip placement="top">
             <template #content>
               选中时按科目实际余额的相反方向结转<br />
               未选中时按科目属性中定义的余额方向反向结转
             </template>
             <Icon icon="ep:question-filled" class="ml-4px" />
-          </el-tooltip>
-        </el-checkbox>
-      </el-form-item>
-    </el-form>
+          </ElTooltip>
+        </ElCheckbox>
+      </ElFormItem>
+    </ElForm>
 
     <template #footer>
-      <el-button type="primary" :loading="submitting" @click="submitForm">确定</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton type="primary" :loading="submitting" @click="submitForm">确定</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

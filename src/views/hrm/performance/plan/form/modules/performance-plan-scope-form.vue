@@ -91,22 +91,22 @@ function getEmployeeStatusOptions(employType?: number) {
       :key="index"
       class="mb-12px flex items-center gap-12px"
     >
-      <el-select
+      <ElSelect
         v-model="scope.type"
         class="!w-150px flex-none"
         placeholder="请选择范围类型"
         :disabled="disabled"
         @change="handleScopeTypeChange(scope)"
       >
-        <el-option
+        <ElOption
           label="员工部门"
           :value="HrmPerformancePlanScopeType.EMPLOYEE_DEPT"
           :disabled="
             hasEmployeeDeptScope && scope.type !== HrmPerformancePlanScopeType.EMPLOYEE_DEPT
           "
         />
-        <el-option label="聘用形式" :value="HrmPerformancePlanScopeType.EMPLOYMENT" />
-      </el-select>
+        <ElOption label="聘用形式" :value="HrmPerformancePlanScopeType.EMPLOYMENT" />
+      </ElSelect>
       <template v-if="scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT">
         <HrmEmployeeSelect
           v-model="scope.employeeIds"
@@ -124,32 +124,32 @@ function getEmployeeStatusOptions(employType?: number) {
         />
       </template>
       <template v-else>
-        <el-select
+        <ElSelect
           v-model="scope.employeeType"
           class="!w-280px"
           placeholder="请选择聘用形式"
           :disabled="disabled"
           @change="handleEmployTypeChange(scope)"
         >
-          <el-option label="正式" :value="HrmEmployeeType.FORMAL" />
-          <el-option label="非正式" :value="HrmEmployeeType.INFORMAL" />
-        </el-select>
-        <el-select
+          <ElOption label="正式" :value="HrmEmployeeType.FORMAL" />
+          <ElOption label="非正式" :value="HrmEmployeeType.INFORMAL" />
+        </ElSelect>
+        <ElSelect
           v-model="scope.employeeStatuses"
           multiple
           class="!w-280px"
           placeholder="请选择员工状态"
           :disabled="disabled"
         >
-          <el-option
+          <ElOption
             v-for="option in getEmployeeStatusOptions(scope.employeeType)"
             :key="option.value"
             :label="option.label"
             :value="option.value"
           />
-        </el-select>
+        </ElSelect>
       </template>
-      <el-button
+      <ElButton
         link
         type="danger"
         title="删除考核范围"
@@ -157,10 +157,10 @@ function getEmployeeStatusOptions(employType?: number) {
         @click="removeScope(index)"
       >
         <Icon icon="ep:delete" />
-      </el-button>
+      </ElButton>
     </div>
-    <el-button plain :disabled="disabled || modelValue.length >= 3" @click="addScope">
+    <ElButton plain :disabled="disabled || modelValue.length >= 3" @click="addScope">
       <Icon icon="ep:plus" class="mr-5px" />新增考核范围
-    </el-button>
+    </ElButton>
   </div>
 </template>

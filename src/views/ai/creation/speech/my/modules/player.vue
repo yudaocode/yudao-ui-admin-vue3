@@ -138,16 +138,16 @@ defineExpose({ play, close })
     </div>
 
     <!-- 控制 -->
-    <el-button circle type="primary" @click="togglePlay">
+    <ElButton circle type="primary" @click="togglePlay">
       <Icon :icon="playing ? 'ep:video-pause' : 'ep:video-play'" />
-    </el-button>
+    </ElButton>
 
     <!-- 进度 -->
     <div class="min-w-0 flex flex-1 items-center gap-10px">
       <span class="w-44px text-right text-12px text-[var(--el-text-color-secondary)]">
         {{ formatSeconds(currentTime) }}
       </span>
-      <el-slider
+      <ElSlider
         v-model="sliderValue"
         :max="duration || 0"
         :step="0.1"
@@ -162,12 +162,12 @@ defineExpose({ play, close })
       </span>
     </div>
 
-    <el-button link :disabled="!current" @click="current && downloadSpeech(current)">
+    <ElButton link :disabled="!current" @click="current && downloadSpeech(current)">
       <Icon icon="ep:download" />
-    </el-button>
-    <el-button link @click="close">
+    </ElButton>
+    <ElButton link @click="close">
       <Icon icon="ep:close" />
-    </el-button>
+    </ElButton>
 
     <audio
       ref="audioRef"

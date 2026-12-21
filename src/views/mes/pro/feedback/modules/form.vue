@@ -333,7 +333,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -342,42 +342,42 @@ defineExpose({ open })
       :disabled="isDetail"
     >
       <!-- 基本信息 -->
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="报工单号" prop="code">
-            <el-input
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="报工单号" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入报工单号"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button :disabled="isHeaderReadonly" @click="generateCode"> 生成 </el-button>
+                <ElButton :disabled="isHeaderReadonly" @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="报工类型" prop="type">
-            <el-select
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="报工类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择报工类型"
               :disabled="isHeaderReadonly"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 工单 / 任务 / 工作站 -->
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="生产工单" prop="workOrderId">
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="生产工单" prop="workOrderId">
             <ProWorkOrderSelect
               v-model="formData.workOrderId"
               :status="MesProWorkOrderStatusEnum.CONFIRMED"
@@ -385,10 +385,10 @@ defineExpose({ open })
               placeholder="请选择工单"
               @change="handleWorkOrderChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="生产任务" prop="taskId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="生产任务" prop="taskId">
             <ProTaskSelect
               v-model="formData.taskId"
               :workOrderId="formData.workOrderId"
@@ -398,142 +398,142 @@ defineExpose({ open })
               placeholder="请选择任务"
               @change="handleTaskChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工作站" prop="workstationId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工作站" prop="workstationId">
             <MdWorkstationSelect
               v-model="formData.workstationId"
               :disabled="isHeaderReadonly"
               placeholder="请选择工作站"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 产品信息（只读展示） -->
-      <el-row :gutter="20" v-if="productInfo.itemCode">
-        <el-col :span="8">
-          <el-form-item label="产品编码">
-            <el-input :model-value="productInfo.itemCode" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="产品名称">
-            <el-input :model-value="productInfo.itemName" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item label="单位" label-width="60px">
-            <el-input :model-value="productInfo.unitMeasureName" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item label="规格" label-width="60px">
-            <el-input :model-value="productInfo.itemSpecification" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
+      <ElRow :gutter="20" v-if="productInfo.itemCode">
+        <ElCol :span="8">
+          <ElFormItem label="产品编码">
+            <ElInput :model-value="productInfo.itemCode" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="产品名称">
+            <ElInput :model-value="productInfo.itemName" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="4">
+          <ElFormItem label="单位" label-width="60px">
+            <ElInput :model-value="productInfo.unitMeasureName" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="4">
+          <ElFormItem label="规格" label-width="60px">
+            <ElInput :model-value="productInfo.itemSpecification" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 数量区域 -->
-      <el-divider content-position="left">报工数量</el-divider>
+      <ElDivider content-position="left">报工数量</ElDivider>
       <!-- 非质检工序：报工数量(只读自动计算) + 合格品 + 不良品 -->
-      <el-row :gutter="20" v-if="!checkFlag">
-        <el-col :span="8">
-          <el-form-item label="报工数量" prop="feedbackQuantity">
-            <el-input-number
+      <ElRow :gutter="20" v-if="!checkFlag">
+        <ElCol :span="8">
+          <ElFormItem label="报工数量" prop="feedbackQuantity">
+            <ElInputNumber
               v-model="formData.feedbackQuantity"
               :min="0"
               :precision="2"
               disabled
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="合格品数量" prop="qualifiedQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="合格品数量" prop="qualifiedQuantity">
+            <ElInputNumber
               v-model="formData.qualifiedQuantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
               @change="handleQuantityChanged"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="不良品数量" prop="unqualifiedQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="不良品数量" prop="unqualifiedQuantity">
+            <ElInputNumber
               v-model="formData.unqualifiedQuantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
               @change="handleQuantityChanged"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 质检工序：只填报工数量 -->
-      <el-row :gutter="20" v-else>
-        <el-col :span="8">
-          <el-form-item label="报工数量" prop="feedbackQuantity">
-            <el-input-number
+      <ElRow :gutter="20" v-else>
+        <ElCol :span="8">
+          <ElFormItem label="报工数量" prop="feedbackQuantity">
+            <ElInputNumber
               v-model="formData.feedbackQuantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 废品分类（非质检工序 且 不良品>0 时展开） -->
-      <el-row :gutter="20" v-if="!checkFlag && formData.unqualifiedQuantity > 0">
-        <el-col :span="8">
-          <el-form-item label="工废数量">
-            <el-input-number
+      <ElRow :gutter="20" v-if="!checkFlag && formData.unqualifiedQuantity > 0">
+        <ElCol :span="8">
+          <ElFormItem label="工废数量">
+            <ElInputNumber
               v-model="formData.laborScrapQuantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
               @change="handleScrapChanged"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="料废数量">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="料废数量">
+            <ElInputNumber
               v-model="formData.materialScrapQuantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
               @change="handleScrapChanged"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="其他废品">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="其他废品">
+            <ElInputNumber
               v-model="formData.otherScrapQuantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
               @change="handleScrapChanged"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 报工人 / 报工时间 / 审核人 -->
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="报工人" prop="feedbackUserId">
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="报工人" prop="feedbackUserId">
             <UserSelectV2
               v-model="formData.feedbackUserId"
               :disabled="isHeaderReadonly"
               placeholder="请选择报工人"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="报工时间" prop="feedbackTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="报工时间" prop="feedbackTime">
+            <ElDatePicker
               v-model="formData.feedbackTime"
               type="datetime"
               value-format="x"
@@ -541,34 +541,29 @@ defineExpose({ open })
               :disabled="isHeaderReadonly"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="审核人" prop="approveUserId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="审核人" prop="approveUserId">
             <UserSelectV2
               v-model="formData.approveUserId"
               :disabled="isHeaderReadonly"
               placeholder="请选择审核人"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 备注 -->
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
-              v-model="formData.remark"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入备注"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" :rows="3" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- BOM 物资消耗 / 产品产出 Tab：仅非草稿、非审批中时显示 -->
-    <el-tabs
+    <ElTabs
       v-if="
         formData.id &&
         formData.status !== MesProFeedbackStatusEnum.PREPARE &&
@@ -577,42 +572,42 @@ defineExpose({ open })
       type="border-card"
       class="mt-10px"
     >
-      <el-tab-pane label="BOM 物资消耗">
+      <ElTabPane label="BOM 物资消耗">
         <ItemConsumeList :feedbackId="formData.id" />
-      </el-tab-pane>
-      <el-tab-pane label="产品产出">
+      </ElTabPane>
+      <ElTabPane label="产品产出">
         <ProductProduceList :feedbackId="formData.id" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesProFeedbackStatusEnum.PREPARE"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="formType === 'approve'"
         type="success"
         @click="handleApprove"
         :disabled="formLoading"
       >
         通 过
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="formType === 'approve'"
         type="danger"
         @click="handleReject"
         :disabled="formLoading"
       >
         不通过
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

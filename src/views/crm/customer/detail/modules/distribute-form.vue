@@ -65,27 +65,27 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="分配客户">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="负责人" prop="ownerUserId">
-        <el-select v-model="formData.ownerUserId" class="w-1/1">
-          <el-option
+      <ElFormItem label="负责人" prop="ownerUserId">
+        <ElSelect v-model="formData.ownerUserId" class="w-1/1">
+          <ElOption
             v-for="item in userOptions"
             :key="item.id"
             :label="item.nickname"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

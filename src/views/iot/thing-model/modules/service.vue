@@ -28,33 +28,33 @@ watch(
 </script>
 
 <template>
-  <el-form-item
+  <ElFormItem
     :rules="[{ required: true, message: '请选择调用方式', trigger: 'change' }]"
     label="调用方式"
     prop="service.callType"
   >
-    <el-radio-group v-model="service.callType">
-      <el-radio
+    <ElRadioGroup v-model="service.callType">
+      <ElRadio
         v-for="callType in Object.values(IoTThingModelServiceCallTypeEnum)"
         :key="callType.value"
         :value="callType.value"
       >
         {{ callType.label }}
-      </el-radio>
-    </el-radio-group>
-  </el-form-item>
-  <el-form-item label="输入参数">
+      </ElRadio>
+    </ElRadioGroup>
+  </ElFormItem>
+  <ElFormItem label="输入参数">
     <ThingModelInputOutputParam
       v-model="service.inputParams"
       :direction="IoTThingModelParamDirectionEnum.INPUT"
     />
-  </el-form-item>
-  <el-form-item label="输出参数">
+  </ElFormItem>
+  <ElFormItem label="输出参数">
     <ThingModelInputOutputParam
       v-model="service.outputParams"
       :direction="IoTThingModelParamDirectionEnum.OUTPUT"
     />
-  </el-form-item>
+  </ElFormItem>
 </template>
 
 <style lang="scss" scoped>

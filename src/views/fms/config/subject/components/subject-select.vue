@@ -75,7 +75,7 @@ watch(accountSetId, loadSubjectList, { immediate: true })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -84,11 +84,11 @@ watch(accountSetId, loadSubjectList, { immediate: true })
     :placeholder="placeholder"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="subject in subjectOptions"
       :key="subject.id"
       :label="formatSubjectOption(subject)"
       :value="subject.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

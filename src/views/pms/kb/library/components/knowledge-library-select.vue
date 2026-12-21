@@ -53,7 +53,7 @@ onMounted(getKnowledgeLibraryList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -65,11 +65,11 @@ onMounted(getKnowledgeLibraryList)
     collapse-tags-tooltip
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="library in libraryList"
       :key="library.id"
       :label="library.name"
       :value="library.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

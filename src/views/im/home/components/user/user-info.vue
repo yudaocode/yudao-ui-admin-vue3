@@ -300,27 +300,27 @@ async function handleDeleteFriend() {
       </div>
       <!-- 右上 "..." 菜单：仅 friend 态展示；含「加入/移出黑名单」 + 「删除联系人」 -->
       <div v-if="relation === 'friend'" class="flex-shrink-0">
-        <el-dropdown trigger="click" placement="bottom-end" popper-class="im-user-info__more-menu">
+        <ElDropdown trigger="click" placement="bottom-end" popper-class="im-user-info__more-menu">
           <div
             class="flex items-center justify-center w-7 h-7 rounded cursor-pointer hover:bg-[var(--el-fill-color-light)]"
           >
             <Icon icon="ep:more-filled" :size="18" class="text-[var(--el-text-color-secondary)]" />
           </div>
           <template #dropdown>
-            <el-dropdown-menu>
+            <ElDropdownMenu>
               <!-- 把他推荐给朋友：以个人名片消息形式发到选中的会话 -->
-              <el-dropdown-item @click="handleRecommend">把他推荐给朋友</el-dropdown-item>
+              <ElDropdownItem @click="handleRecommend">把他推荐给朋友</ElDropdownItem>
               <!-- 拉黑 / 移出黑名单：按 friendInfo.blocked 切换文案 -->
-              <el-dropdown-item v-if="!isBlocked" divided @click="handleBlock"
-                >加入黑名单</el-dropdown-item
+              <ElDropdownItem v-if="!isBlocked" divided @click="handleBlock"
+                >加入黑名单</ElDropdownItem
               >
-              <el-dropdown-item v-else divided @click="handleUnblock">移出黑名单</el-dropdown-item>
-              <el-dropdown-item divided @click="handleDeleteFriend">
+              <ElDropdownItem v-else divided @click="handleUnblock">移出黑名单</ElDropdownItem>
+              <ElDropdownItem divided @click="handleDeleteFriend">
                 <span class="text-[var(--el-color-danger)]">删除联系人</span>
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
       </div>
     </div>
 
@@ -339,7 +339,7 @@ async function handleDeleteFriend() {
         <span class="flex-shrink-0 w-16 whitespace-nowrap text-[var(--el-text-color-secondary)]"
           >备注</span
         >
-        <el-input
+        <ElInput
           v-if="editingRemark"
           ref="remarkInputRef"
           v-model="remarkInput"
@@ -422,10 +422,10 @@ async function handleDeleteFriend() {
         </div>
       </div>
       <div v-else-if="relation === 'self'" class="flex justify-center">
-        <el-button type="primary" disabled>不能和自己聊天</el-button>
+        <ElButton type="primary" disabled>不能和自己聊天</ElButton>
       </div>
       <div v-else class="flex justify-center">
-        <el-button type="primary" @click="handleAddFriend">加为好友</el-button>
+        <ElButton type="primary" @click="handleAddFriend">加为好友</ElButton>
       </div>
     </template>
 

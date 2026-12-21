@@ -115,50 +115,50 @@ onMounted(handleQuery)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="手机号码" prop="mobile">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="手机号码" prop="mobile">
+        <ElInput
           v-model="queryParams.mobile"
           placeholder="请输入手机号码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="联系电话" prop="telephone">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="联系电话" prop="telephone">
+        <ElInput
           v-model="queryParams.telephone"
           placeholder="请输入联系电话"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['erp:customer:create']">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['erp:customer:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button type="warning" plain @click="handleImport" v-hasPermi="['erp:customer:create']">
+        </ElButton>
+        <ElButton type="warning" plain @click="handleImport" v-hasPermi="['erp:customer:create']">
           <Icon icon="ep:upload" class="mr-5px" /> 导入
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -166,47 +166,47 @@ onMounted(handleQuery)
           v-hasPermi="['erp:customer:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="联系人" align="center" prop="contact" />
-      <el-table-column label="手机号码" align="center" prop="mobile" />
-      <el-table-column label="联系电话" align="center" prop="telephone" />
-      <el-table-column label="电子邮箱" align="center" prop="email" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="排序" align="center" prop="sort" />
-      <el-table-column label="状态" align="center" prop="status">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="名称" align="center" prop="name" />
+      <ElTableColumn label="联系人" align="center" prop="contact" />
+      <ElTableColumn label="手机号码" align="center" prop="mobile" />
+      <ElTableColumn label="联系电话" align="center" prop="telephone" />
+      <ElTableColumn label="电子邮箱" align="center" prop="email" />
+      <ElTableColumn label="备注" align="center" prop="remark" />
+      <ElTableColumn label="排序" align="center" prop="sort" />
+      <ElTableColumn label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:customer:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['erp:customer:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

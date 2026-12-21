@@ -108,81 +108,81 @@ onDeactivated(stopPlay)
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户" prop="userId">
+      <ElFormItem label="用户" prop="userId">
         <UserSelect v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="音乐名称" prop="title">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="音乐名称" prop="title">
+        <ElInput
           v-model="queryParams.title"
           placeholder="请输入音乐名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="音乐状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="音乐状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择音乐状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_MUSIC_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="生成模式" prop="generateMode">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="生成模式" prop="generateMode">
+        <ElSelect
           v-model="queryParams.generateMode"
           placeholder="请选择生成模式"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_GENERATE_MODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="是否公开" prop="publicStatus">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="是否公开" prop="publicStatus">
+        <ElSelect
           v-model="queryParams.publicStatus"
           placeholder="请选择是否公开"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="关键词" prop="keyword">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="关键词" prop="keyword">
+        <ElInput
           v-model="queryParams.keyword"
           placeholder="描述或歌词"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -191,19 +191,19 @@ onDeactivated(stopPlay)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="90" fixed="left" />
-      <el-table-column label="音乐" min-width="240" fixed="left" :show-overflow-tooltip="false">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="90" fixed="left" />
+      <ElTableColumn label="音乐" min-width="240" fixed="left" :show-overflow-tooltip="false">
         <template #default="{ row }">
           <div class="flex items-center gap-8px">
             <div
@@ -211,7 +211,7 @@ onDeactivated(stopPlay)
               :class="{ 'cursor-pointer': canPlay(row) }"
               @click="handlePlay(row)"
             >
-              <el-image v-if="row.coverUrl" :src="row.coverUrl" fit="cover" class="h-full w-full" />
+              <ElImage v-if="row.coverUrl" :src="row.coverUrl" fit="cover" class="h-full w-full" />
               <div
                 v-if="isAiMusicRunning(row.status)"
                 class="absolute inset-0 flex items-center justify-center bg-white/70"
@@ -235,23 +235,23 @@ onDeactivated(stopPlay)
               <div class="truncate" :title="getMusicTitle(row.title)">
                 {{ getMusicTitle(row.title) }}
               </div>
-              <el-popover v-if="row.lyric" placement="right" :width="360" trigger="click">
+              <ElPopover v-if="row.lyric" placement="right" :width="360" trigger="click">
                 <template #reference>
-                  <el-link type="primary" :underline="false" class="!text-12px"> 查看歌词 </el-link>
+                  <ElLink type="primary" :underline="false" class="!text-12px"> 查看歌词 </ElLink>
                 </template>
                 <div class="max-h-360px overflow-y-auto whitespace-pre-wrap text-13px leading-20px">
                   {{ row.lyric }}
                 </div>
-              </el-popover>
+              </ElPopover>
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="用户" align="center" prop="userNickname" min-width="120" />
-      <el-table-column label="音乐状态" align="center" prop="status" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="用户" align="center" prop="userNickname" min-width="120" />
+      <ElTableColumn label="音乐状态" align="center" prop="status" width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_MUSIC_STATUS" :value="row.status" />
-          <el-progress
+          <ElProgress
             v-if="isAiMusicRunning(row.status)"
             :percentage="row.progress || 0"
             :stroke-width="5"
@@ -259,41 +259,41 @@ onDeactivated(stopPlay)
             class="mt-4px"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="生成模式" align="center" prop="generateMode" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="生成模式" align="center" prop="generateMode" width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_GENERATE_MODE" :value="row.generateMode" />
         </template>
-      </el-table-column>
-      <el-table-column label="模型" align="center" prop="model" min-width="120" />
-      <el-table-column label="时长" align="center" prop="duration" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="模型" align="center" prop="model" min-width="120" />
+      <ElTableColumn label="时长" align="center" prop="duration" width="80">
         <template #default="{ row }">{{ formatSeconds(row.duration) }}</template>
-      </el-table-column>
-      <el-table-column label="是否公开" align="center" prop="publicStatus" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="是否公开" align="center" prop="publicStatus" width="90">
         <template #default="{ row }">
-          <el-tag :type="row.publicStatus ? 'success' : 'info'">
+          <ElTag :type="row.publicStatus ? 'success' : 'info'">
             {{ row.publicStatus ? '已公开' : '未公开' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="播放次数" align="center" prop="playCount" width="90" />
-      <el-table-column label="失败原因" prop="errorMessage" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="播放次数" align="center" prop="playCount" width="90" />
+      <ElTableColumn label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiMusicStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
             {{ row.errorMessage }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="100" fixed="right">
+      <ElTableColumn label="操作" align="right" width="100" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             link
             :type="row.publicStatus ? 'warning' : 'success'"
             :disabled="!row.publicStatus && row.status !== AiMusicStatusEnum.SUCCESS"
@@ -301,10 +301,10 @@ onDeactivated(stopPlay)
             v-hasPermi="['ai:music:update']"
           >
             {{ row.publicStatus ? '不公开' : '公开' }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

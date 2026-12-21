@@ -72,38 +72,38 @@ defineExpose({ refresh: handleRefresh, openCreate })
   <div class="mb-12px mt-24px text-15px text-[var(--el-text-color-primary)] font-600">
     我的请假申请
   </div>
-  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
-    <el-table-column label="请假类型" align="center" width="110">
+  <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
+    <ElTableColumn label="请假类型" align="center" width="110">
       <template #default="scope">
         <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
       </template>
-    </el-table-column>
-    <el-table-column label="开始时间" align="center" width="170">
+    </ElTableColumn>
+    <ElTableColumn label="开始时间" align="center" width="170">
       <template #default="scope">{{ formatDateTime(scope.row.startTime) }}</template>
-    </el-table-column>
-    <el-table-column label="结束时间" align="center" width="170">
+    </ElTableColumn>
+    <ElTableColumn label="结束时间" align="center" width="170">
       <template #default="scope">{{ formatDateTime(scope.row.endTime) }}</template>
-    </el-table-column>
-    <el-table-column label="请假天数" align="center" prop="day" width="100">
+    </ElTableColumn>
+    <ElTableColumn label="请假天数" align="center" prop="day" width="100">
       <template #default="scope">{{ scope.row.day }} 天</template>
-    </el-table-column>
-    <el-table-column label="请假事由" align="center" prop="reason" min-width="160" />
-    <el-table-column label="审批状态" align="center" width="110">
+    </ElTableColumn>
+    <ElTableColumn label="请假事由" align="center" prop="reason" min-width="160" />
+    <ElTableColumn label="审批状态" align="center" width="110">
       <template #default="scope">
         <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.approvalStatus" />
       </template>
-    </el-table-column>
-    <el-table-column label="操作" align="center" width="150" fixed="right">
+    </ElTableColumn>
+    <ElTableColumn label="操作" align="center" width="150" fixed="right">
       <template #default="scope">
-        <el-button
+        <ElButton
           v-if="scope.row.processInstanceId"
           link
           type="primary"
           @click="openProcessDetail(scope.row.processInstanceId)"
         >
           审批进度
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="scope.row.approvalStatus === BpmProcessInstanceStatus.RUNNING"
           v-hasPermi="['hrm:portal:attendance:leave']"
           link
@@ -111,10 +111,10 @@ defineExpose({ refresh: handleRefresh, openCreate })
           @click="handleCancel(scope.row.id)"
         >
           取消
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 
   <AttendanceLeaveForm ref="formRef" @success="handleRefresh" />
 </template>

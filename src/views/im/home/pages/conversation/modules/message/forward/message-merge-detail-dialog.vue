@@ -54,7 +54,7 @@ defineExpose({
 </script>
 
 <template>
-  <el-dialog
+  <ElDialog
     v-model="visible"
     width="560px"
     :close-on-click-modal="false"
@@ -82,7 +82,7 @@ defineExpose({
       >
         以下是 {{ currentPayload.messages.length }} 条消息
       </div>
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <div
           v-for="(item, idx) in currentPayload.messages"
           :key="idx"
@@ -113,9 +113,9 @@ defineExpose({
             </div>
           </div>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped>

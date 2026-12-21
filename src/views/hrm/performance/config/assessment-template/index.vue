@@ -101,34 +101,34 @@ onMounted(handleRefresh)
   />
 
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="76px"
     >
-      <el-form-item label="模板名称" prop="name">
-        <el-input
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           clearable
           class="!w-220px"
           placeholder="请输入模板名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['hrm:performance:assessment-template:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['hrm:performance:assessment-template:delete']"
           :disabled="!checkedIds.length"
           plain
@@ -136,48 +136,48 @@ onMounted(handleRefresh)
           @click="handleDeleteBatch"
         >
           <Icon icon="ep:delete" class="mr-5px" />批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="50" />
-      <el-table-column label="模板名称" prop="name" min-width="180" show-overflow-tooltip />
-      <el-table-column label="描述" prop="illustrate" min-width="200" show-overflow-tooltip />
-      <el-table-column label="考核维度" align="center" prop="dimensionCount" width="100" />
-      <el-table-column label="考核指标" align="center" prop="quotaCount" width="100" />
-      <el-table-column label="总分" align="center" prop="upperLimitScore" width="90" />
-      <el-table-column label="创建人" align="center" prop="creatorName" width="120" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="50" />
+      <ElTableColumn label="模板名称" prop="name" min-width="180" show-overflow-tooltip />
+      <ElTableColumn label="描述" prop="illustrate" min-width="200" show-overflow-tooltip />
+      <ElTableColumn label="考核维度" align="center" prop="dimensionCount" width="100" />
+      <ElTableColumn label="考核指标" align="center" prop="quotaCount" width="100" />
+      <ElTableColumn label="总分" align="center" prop="upperLimitScore" width="90" />
+      <ElTableColumn label="创建人" align="center" prop="creatorName" width="120" />
+      <ElTableColumn
         label="最近更新时间"
         align="center"
         prop="updateTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="140" fixed="right">
+      <ElTableColumn label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['hrm:performance:assessment-template:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['hrm:performance:assessment-template:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

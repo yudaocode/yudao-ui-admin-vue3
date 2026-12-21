@@ -27,32 +27,32 @@ function handleCycleTypeChange() {
 
 <template>
   <div class="mx-auto max-w-1100px">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-form-item label="考核计划名称" prop="name">
-          <el-input v-model="model.name" maxlength="50" placeholder="请输入考核计划名称" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="周期类型" prop="cycleType">
-          <el-select
+    <ElRow :gutter="20">
+      <ElCol :span="12">
+        <ElFormItem label="考核计划名称" prop="name">
+          <ElInput v-model="model.name" maxlength="50" placeholder="请输入考核计划名称" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem label="周期类型" prop="cycleType">
+          <ElSelect
             v-model="model.cycleType"
             class="!w-1/1"
             placeholder="请选择周期类型"
             @change="handleCycleTypeChange"
           >
-            <el-option
+            <ElOption
               v-for="item in HrmPerformanceCycleTypeOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-form-item label="考核周期" prop="cycle">
-      <el-date-picker
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+    <ElFormItem label="考核周期" prop="cycle">
+      <ElDatePicker
         v-if="model.cycleType === HrmPerformanceCycleType.MONTH"
         v-model="model.cycle"
         class="!w-1/1"
@@ -64,21 +64,21 @@ function handleCycleTypeChange() {
         v-else-if="model.cycleType === HrmPerformanceCycleType.QUARTER"
         class="grid w-1/1 grid-cols-2 gap-12px"
       >
-        <el-date-picker
+        <ElDatePicker
           v-model="model.cycle"
           class="!w-1/1"
           placeholder="请选择年份"
           type="year"
           value-format="YYYY"
         />
-        <el-select v-model="model.quarter" class="!w-1/1" placeholder="请选择季度">
-          <el-option label="第一季度" :value="1" />
-          <el-option label="第二季度" :value="2" />
-          <el-option label="第三季度" :value="3" />
-          <el-option label="第四季度" :value="4" />
-        </el-select>
+        <ElSelect v-model="model.quarter" class="!w-1/1" placeholder="请选择季度">
+          <ElOption label="第一季度" :value="1" />
+          <ElOption label="第二季度" :value="2" />
+          <ElOption label="第三季度" :value="3" />
+          <ElOption label="第四季度" :value="4" />
+        </ElSelect>
       </div>
-      <el-date-picker
+      <ElDatePicker
         v-else-if="model.cycleType !== HrmPerformanceCycleType.OTHER"
         v-model="model.cycle"
         class="!w-1/1"
@@ -86,7 +86,7 @@ function handleCycleTypeChange() {
         type="year"
         value-format="YYYY"
       />
-      <el-date-picker
+      <ElDatePicker
         v-else
         v-model="customDateRange"
         class="!w-1/1"
@@ -95,12 +95,12 @@ function handleCycleTypeChange() {
         type="daterange"
         value-format="YYYY-MM-DD"
       />
-    </el-form-item>
-    <el-form-item label="考核范围" prop="scopes">
+    </ElFormItem>
+    <ElFormItem label="考核范围" prop="scopes">
       <PerformancePlanScopeForm v-model="scopes" />
-    </el-form-item>
-    <el-form-item label="考核说明" prop="description">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="考核说明" prop="description">
+      <ElInput
         v-model="model.description"
         :rows="4"
         maxlength="200"
@@ -108,6 +108,6 @@ function handleCycleTypeChange() {
         show-word-limit
         type="textarea"
       />
-    </el-form-item>
+    </ElFormItem>
   </div>
 </template>

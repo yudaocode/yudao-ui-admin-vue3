@@ -184,27 +184,27 @@ async function handleExport() {
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <!-- 标题 -->
       <div class="flex flex-row items-center justify-between">
         <CardTitle title="商品概况" />
         <!-- 查询条件 -->
         <ShortcutDateRangePicker ref="shortcutDateRangePicker" @change="getProductTrendData">
-          <el-button
+          <ElButton
             class="ml-4"
             @click="handleExport"
             :loading="exportLoading"
             v-hasPermi="['statistics:product:export']"
           >
             <Icon icon="ep:download" class="mr-1" />导出
-          </el-button>
+          </ElButton>
         </ShortcutDateRangePicker>
       </div>
     </template>
     <!-- 统计值 -->
-    <el-row :gutter="16">
-      <el-col :xl="4" :md="8" :sm="24">
+    <ElRow :gutter="16">
+      <ElCol :xl="4" :md="8" :sm="24">
         <SummaryCard
           title="商品浏览量"
           tooltip="在选定条件下，所有商品详情页被访问的次数，一个人在统计时间内访问多次记为多次"
@@ -221,8 +221,8 @@ async function handleExport() {
             )
           "
         />
-      </el-col>
-      <el-col :xl="4" :md="8" :sm="24">
+      </ElCol>
+      <ElCol :xl="4" :md="8" :sm="24">
         <SummaryCard
           title="商品访客数"
           tooltip="在选定条件下，访问任何商品详情页的人数，一个人在统计时间范围内访问多次只记为一个"
@@ -239,8 +239,8 @@ async function handleExport() {
             )
           "
         />
-      </el-col>
-      <el-col :xl="4" :md="8" :sm="24">
+      </ElCol>
+      <ElCol :xl="4" :md="8" :sm="24">
         <SummaryCard
           title="支付件数"
           tooltip="在选定条件下，成功付款订单的商品件数之和"
@@ -257,8 +257,8 @@ async function handleExport() {
             )
           "
         />
-      </el-col>
-      <el-col :xl="4" :md="8" :sm="24">
+      </ElCol>
+      <ElCol :xl="4" :md="8" :sm="24">
         <SummaryCard
           title="支付金额"
           tooltip="在选定条件下，成功付款订单的商品金额之和"
@@ -275,8 +275,8 @@ async function handleExport() {
             )
           "
         />
-      </el-col>
-      <el-col :xl="4" :md="8" :sm="24">
+      </ElCol>
+      <ElCol :xl="4" :md="8" :sm="24">
         <SummaryCard
           title="退款件数"
           tooltip="在选定条件下，成功退款的商品件数之和"
@@ -293,8 +293,8 @@ async function handleExport() {
             )
           "
         />
-      </el-col>
-      <el-col :xl="4" :md="8" :sm="24">
+      </ElCol>
+      <ElCol :xl="4" :md="8" :sm="24">
         <SummaryCard
           title="退款金额"
           tooltip="在选定条件下，成功退款的商品金额之和"
@@ -311,13 +311,13 @@ async function handleExport() {
             )
           "
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <!-- 折线图 -->
-    <el-skeleton :loading="trendLoading" animated>
+    <ElSkeleton :loading="trendLoading" animated>
       <Echart :height="500" :options="lineChartOptions" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped></style>

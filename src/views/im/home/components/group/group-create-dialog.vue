@@ -107,7 +107,7 @@ defineExpose({
     - 不再要求先输入群名 / 不再展示「进群审批」开关，对齐微信 PC
     - 对外接口：ref + open({ lockedIds }) + emit created(groupId)
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     title="发起群聊"
     width="720px"
@@ -123,12 +123,12 @@ defineExpose({
     </div>
 
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" :disabled="!canSubmit" @click="handleOk">
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton type="primary" :loading="submitting" :disabled="!canSubmit" @click="handleOk">
         完成
-      </el-button>
+      </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

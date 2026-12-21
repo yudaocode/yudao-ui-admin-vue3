@@ -37,90 +37,90 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="订单详情" width="700px" :loading="detailLoading">
-    <el-descriptions :column="2" label-class-name="desc-label">
-      <el-descriptions-item label="商户单号">
-        <el-tag size="small">{{ detailData.merchantOrderId }}</el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="支付单号">
-        <el-tag type="warning" size="small" v-if="detailData.no">{{ detailData.no }}</el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="应用编号">{{ detailData.appId }}</el-descriptions-item>
-      <el-descriptions-item label="应用名称">{{ detailData.appName }}</el-descriptions-item>
-      <el-descriptions-item label="支付状态">
+    <ElDescriptions :column="2" label-class-name="desc-label">
+      <ElDescriptionsItem label="商户单号">
+        <ElTag size="small">{{ detailData.merchantOrderId }}</ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="支付单号">
+        <ElTag type="warning" size="small" v-if="detailData.no">{{ detailData.no }}</ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="应用编号">{{ detailData.appId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="应用名称">{{ detailData.appName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="支付状态">
         <DictTag
           v-if="detailData.status !== undefined"
           :type="DICT_TYPE.PAY_ORDER_STATUS"
           :value="detailData.status"
           size="small"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="支付金额">
-        <el-tag type="success" size="small">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="支付金额">
+        <ElTag type="success" size="small">
           {{ detailData.price != null ? `￥${formatFenToYuan(detailData.price)}` : '' }}
-        </el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="手续费">
-        <el-tag type="warning" size="small">
+        </ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="手续费">
+        <ElTag type="warning" size="small">
           {{
             detailData.channelFeePrice != null
               ? `￥${formatFenToYuan(detailData.channelFeePrice)}`
               : ''
           }}
-        </el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="手续费比例">
+        </ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="手续费比例">
         {{
           detailData.channelFeeRate != null ? `${formatPercent(detailData.channelFeeRate)}%` : ''
         }}
-      </el-descriptions-item>
-      <el-descriptions-item label="支付时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="支付时间">
         {{ formatDateTime(detailData.successTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="失效时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="失效时间">
         {{ formatDateTime(detailData.expireTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="更新时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="更新时间">
         {{ formatDateTime(detailData.updateTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
     <!-- 分割线 -->
-    <el-divider />
-    <el-descriptions :column="2" label-class-name="desc-label">
-      <el-descriptions-item label="商品标题">{{ detailData.subject }}</el-descriptions-item>
-      <el-descriptions-item label="商品描述">{{ detailData.body }}</el-descriptions-item>
-      <el-descriptions-item label="支付渠道">
+    <ElDivider />
+    <ElDescriptions :column="2" label-class-name="desc-label">
+      <ElDescriptionsItem label="商品标题">{{ detailData.subject }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="商品描述">{{ detailData.body }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="支付渠道">
         <DictTag
           v-if="detailData.channelCode"
           :type="DICT_TYPE.PAY_CHANNEL_CODE"
           :value="detailData.channelCode"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="支付 IP">{{ detailData.userIp }}</el-descriptions-item>
-      <el-descriptions-item label="渠道单号">
-        <el-tag size="small" type="success" v-if="detailData.channelOrderNo">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="支付 IP">{{ detailData.userIp }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="渠道单号">
+        <ElTag size="small" type="success" v-if="detailData.channelOrderNo">
           {{ detailData.channelOrderNo }}
-        </el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="渠道用户">{{ detailData.channelUserId }}</el-descriptions-item>
-      <el-descriptions-item label="退款金额">
-        <el-tag size="small" type="danger">
+        </ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="渠道用户">{{ detailData.channelUserId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="退款金额">
+        <ElTag size="small" type="danger">
           {{ detailData.refundPrice != null ? `￥${formatFenToYuan(detailData.refundPrice)}` : '' }}
-        </el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="通知 URL">{{ detailData.notifyUrl }}</el-descriptions-item>
-    </el-descriptions>
+        </ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="通知 URL">{{ detailData.notifyUrl }}</ElDescriptionsItem>
+    </ElDescriptions>
     <!-- 分割线 -->
-    <el-divider />
-    <el-descriptions :column="1" label-class-name="desc-label" direction="vertical" border>
-      <el-descriptions-item label="支付通道异步回调内容">
-        <el-text style="overflow-wrap: anywhere; white-space: pre-wrap">
+    <ElDivider />
+    <ElDescriptions :column="1" label-class-name="desc-label" direction="vertical" border>
+      <ElDescriptionsItem label="支付通道异步回调内容">
+        <ElText style="overflow-wrap: anywhere; white-space: pre-wrap">
           {{ detailData.extension?.channelNotifyData }}
-        </el-text>
-      </el-descriptions-item>
-    </el-descriptions>
+        </ElText>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>
 

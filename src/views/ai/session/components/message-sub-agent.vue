@@ -108,12 +108,12 @@ function handleView() {
       <span v-if="description" class="min-w-0 truncate" :title="description">
         {{ description }}
       </span>
-      <el-tag v-if="background" size="small" type="info" class="flex-shrink-0">后台</el-tag>
+      <ElTag v-if="background" size="small" type="info" class="flex-shrink-0">后台</ElTag>
       <span class="flex-shrink-0" :style="{ color: statusInfo.color }">
         {{ statusInfo.label }}
       </span>
       <span class="flex-1"></span>
-      <el-button
+      <ElButton
         v-if="stoppable"
         link
         type="danger"
@@ -122,10 +122,10 @@ function handleView() {
         @click="handleStop"
       >
         停止
-      </el-button>
-      <el-button v-if="sessionId" link type="primary" size="small" @click="handleView">
+      </ElButton>
+      <ElButton v-if="sessionId" link type="primary" size="small" @click="handleView">
         查看
-      </el-button>
+      </ElButton>
     </div>
     <div v-if="toolCall?.error" class="mt-4px break-words text-[var(--el-color-danger)]">
       {{ toolCall.error }}

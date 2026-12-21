@@ -84,40 +84,40 @@ onMounted(handleRefresh)
     <WorkRecordStatusBar @change="handleRefresh" />
 
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="用户" prop="userId">
+      <ElFormItem label="用户" prop="userId">
         <UserSelectV2 v-model="queryParams.userId" placeholder="请选择用户" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="工作站" prop="workstationId">
+      </ElFormItem>
+      <ElFormItem label="工作站" prop="workstationId">
         <MdWorkstationSelect
           v-model="queryParams.workstationId"
           placeholder="请选择工作站"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="操作类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="操作类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择操作类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_WORK_RECORD_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="操作时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="操作时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -126,11 +126,11 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -138,37 +138,37 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:pro-workrecord:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
       row-key="id"
     >
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="用户" align="center" prop="userNickname" />
-      <el-table-column label="工作站编码" align="center" prop="workstationCode" />
-      <el-table-column label="工作站名称" align="center" prop="workstationName" />
-      <el-table-column label="操作类型" align="center" prop="type" width="100">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="用户" align="center" prop="userNickname" />
+      <ElTableColumn label="工作站编码" align="center" prop="workstationCode" />
+      <ElTableColumn label="工作站名称" align="center" prop="workstationName" />
+      <ElTableColumn label="操作类型" align="center" prop="type" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_WORK_RECORD_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

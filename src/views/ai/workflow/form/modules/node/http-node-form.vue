@@ -48,13 +48,13 @@ watch(
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="请求地址" required>
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="请求地址" required>
       <div class="w-full flex gap-8px">
-        <el-select v-model="config.method" class="w-110px! shrink-0">
-          <el-option v-for="method in WORKFLOW_HTTP_METHODS" :key="method" :value="method" />
-        </el-select>
-        <el-input
+        <ElSelect v-model="config.method" class="w-110px! shrink-0">
+          <ElOption v-for="method in WORKFLOW_HTTP_METHODS" :key="method" :value="method" />
+        </ElSelect>
+        <ElInput
           v-model="config.url"
           placeholder="https://api.example.com/path"
           @focus="focusTarget = { field: 'url' }"
@@ -63,31 +63,31 @@ watch(
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         协议、主机必须直接填写，路径可引用变量；不跟随重定向
       </div>
-    </el-form-item>
+    </ElFormItem>
 
-    <el-form-item label="查询参数">
+    <ElFormItem label="查询参数">
       <NameValueList v-model="config.params" field="params" @focus="handleFocus" />
-    </el-form-item>
-    <el-form-item label="请求头">
+    </ElFormItem>
+    <ElFormItem label="请求头">
       <NameValueList v-model="config.headers" field="headers" @focus="handleFocus" />
       <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
         Host、Connection、Content-Length 等连接控制类请求头由客户端管理，不能配置
       </div>
-    </el-form-item>
+    </ElFormItem>
 
-    <el-form-item label="请求体">
-      <el-radio-group v-model="config.bodyType" :disabled="config.method === 'GET'">
-        <el-radio-button
+    <ElFormItem label="请求体">
+      <ElRadioGroup v-model="config.bodyType" :disabled="config.method === 'GET'">
+        <ElRadioButton
           v-for="item in WORKFLOW_HTTP_BODY_TYPES"
           :key="item.value"
           :value="item.value"
         >
           {{ item.label }}
-        </el-radio-button>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item v-if="config.bodyType === 'json' || config.bodyType === 'text'">
-      <el-input
+        </ElRadioButton>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem v-if="config.bodyType === 'json' || config.bodyType === 'text'">
+      <ElInput
         v-model="config.body"
         type="textarea"
         :rows="6"
@@ -102,14 +102,14 @@ watch(
       >
         引用按 JSON 值替换（字符串自动加引号、转义），不要再加引号
       </div>
-    </el-form-item>
-    <el-form-item v-if="config.bodyType === 'form'">
+    </ElFormItem>
+    <ElFormItem v-if="config.bodyType === 'form'">
       <NameValueList v-model="config.form" field="form" @focus="handleFocus" />
-    </el-form-item>
+    </ElFormItem>
 
     <div class="flex gap-8px">
-      <el-form-item label="超时（秒）" class="flex-1">
-        <el-input-number
+      <ElFormItem label="超时（秒）" class="flex-1">
+        <ElInputNumber
           v-model="config.timeoutSeconds"
           class="!w-full"
           :min="1"
@@ -119,9 +119,9 @@ watch(
           controls-position="right"
           placeholder="默认 10"
         />
-      </el-form-item>
-      <el-form-item label="失败重试次数" class="flex-1">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="失败重试次数" class="flex-1">
+        <ElInputNumber
           v-model="config.maxRetries"
           class="!w-full"
           :min="0"
@@ -132,7 +132,7 @@ watch(
           controls-position="right"
           placeholder="仅 GET"
         />
-      </el-form-item>
+      </ElFormItem>
     </div>
     <div class="text-12px text-[var(--el-text-color-secondary)]">
       输出：<code v-pre>{{ 节点编号.statusCode }}</code
@@ -141,5 +141,5 @@ watch(
       >（JSON 响应为对象，可继续取字段）；非 2xx 也作为输出；响应体默认不超过 1 MB，超过时节点失败
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

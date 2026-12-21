@@ -12,12 +12,12 @@ defineProps<{
 </script>
 
 <template>
-  <el-table :data="list || []" max-height="480">
-    <el-table-column label="员工姓名" min-width="130" prop="employeeName" />
-    <el-table-column label="工号" prop="jobNumber" width="120" />
-    <el-table-column label="部门" min-width="130" prop="deptName" />
-    <el-table-column label="岗位" min-width="130" prop="postName" />
-    <el-table-column align="center" label="员工状态" width="100">
+  <ElTable :data="list || []" max-height="480">
+    <ElTableColumn label="员工姓名" min-width="130" prop="employeeName" />
+    <ElTableColumn label="工号" prop="jobNumber" width="120" />
+    <ElTableColumn label="部门" min-width="130" prop="deptName" />
+    <ElTableColumn label="岗位" min-width="130" prop="postName" />
+    <ElTableColumn align="center" label="员工状态" width="100">
       <template #default="scope">
         <dict-tag
           v-if="scope.row.status != null"
@@ -25,13 +25,13 @@ defineProps<{
           :value="scope.row.status"
         />
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       :formatter="dateTimeColumnFormatter"
       align="center"
       label="入职日期"
       prop="entryTime"
       width="110"
     />
-  </el-table>
+  </ElTable>
 </template>

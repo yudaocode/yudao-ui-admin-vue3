@@ -22,54 +22,54 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情" width="800">
-    <el-descriptions :column="1" border>
-      <el-descriptions-item label="日志主键" min-width="120">
+    <ElDescriptions :column="1" border>
+      <ElDescriptionsItem label="日志主键" min-width="120">
         {{ detailData.id }}
-      </el-descriptions-item>
-      <el-descriptions-item label="链路追踪">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="链路追踪">
         {{ detailData.traceId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="应用名">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="应用名">
         {{ detailData.applicationName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="用户信息">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用户信息">
         {{ detailData.userId }}
         <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
-      </el-descriptions-item>
-      <el-descriptions-item label="用户 IP">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用户 IP">
         {{ detailData.userIp }}
-      </el-descriptions-item>
-      <el-descriptions-item label="用户 UA">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用户 UA">
         {{ detailData.userAgent }}
-      </el-descriptions-item>
-      <el-descriptions-item label="请求信息">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请求信息">
         {{ detailData.requestMethod }} {{ detailData.requestUrl }}
-      </el-descriptions-item>
-      <el-descriptions-item label="请求参数">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请求参数">
         {{ detailData.requestParams }}
-      </el-descriptions-item>
-      <el-descriptions-item label="请求结果">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请求结果">
         {{ detailData.responseBody }}
-      </el-descriptions-item>
-      <el-descriptions-item label="请求时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请求时间">
         {{ formatDateRangeText(detailData.beginTime, detailData.endTime, 'YYYY-MM-DD HH:mm:ss') }}
-      </el-descriptions-item>
-      <el-descriptions-item label="请求耗时">{{ detailData.duration }} ms</el-descriptions-item>
-      <el-descriptions-item label="操作结果">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请求耗时">{{ detailData.duration }} ms</ElDescriptionsItem>
+      <ElDescriptionsItem label="操作结果">
         <div v-if="detailData.resultCode === 0">正常</div>
         <div v-else-if="detailData.resultCode > 0">
           失败 | {{ detailData.resultCode }} | {{ detailData.resultMsg }}
         </div>
-      </el-descriptions-item>
-      <el-descriptions-item label="操作模块">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="操作模块">
         {{ detailData.operateModule }}
-      </el-descriptions-item>
-      <el-descriptions-item label="操作名">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="操作名">
         {{ detailData.operateName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="操作名">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="操作名">
         <dict-tag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="detailData.operateType" />
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>

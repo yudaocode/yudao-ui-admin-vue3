@@ -86,18 +86,18 @@ function handleRemoveCase(index: number) {
           </span>
         </span>
         <div class="flex items-center gap-8px">
-          <el-radio-group v-if="item.conditions.length > 1" v-model="item.logic" size="small">
-            <el-radio-button label="且" value="AND" />
-            <el-radio-button label="或" value="OR" />
-          </el-radio-group>
-          <el-button
+          <ElRadioGroup v-if="item.conditions.length > 1" v-model="item.logic" size="small">
+            <ElRadioButton label="且" value="AND" />
+            <ElRadioButton label="或" value="OR" />
+          </ElRadioGroup>
+          <ElButton
             link
             type="danger"
             :disabled="cases.length <= 1"
             @click="handleRemoveCase(caseIndex)"
           >
             <Icon icon="ep:delete" />
-          </el-button>
+          </ElButton>
         </div>
       </div>
       <div
@@ -106,30 +106,30 @@ function handleRemoveCase(index: number) {
         class="mb-8px flex flex-col gap-4px"
       >
         <div class="flex items-center gap-4px">
-          <el-input
+          <ElInput
             v-model="condition.left"
             placeholder="左值，如 {{start.type}}"
             @focus="focusOn(condition, 'left')"
           />
-          <el-button
+          <ElButton
             link
             type="danger"
             :disabled="item.conditions.length <= 1"
             @click="item.conditions.splice(conditionIndex, 1)"
           >
             <Icon icon="ep:remove-outline" />
-          </el-button>
+          </ElButton>
         </div>
         <div class="flex items-center gap-4px">
-          <el-select v-model="condition.operator" class="!w-110px shrink-0">
-            <el-option
+          <ElSelect v-model="condition.operator" class="!w-110px shrink-0">
+            <ElOption
               v-for="operator in WORKFLOW_CONDITION_OPERATORS"
               :key="operator.value"
               :label="operator.label"
               :value="operator.value"
             />
-          </el-select>
-          <el-input
+          </ElSelect>
+          <ElInput
             v-if="!isUnaryConditionOperator(condition.operator)"
             v-model="condition.right"
             placeholder="右值，支持引用"
@@ -137,11 +137,11 @@ function handleRemoveCase(index: number) {
           />
         </div>
       </div>
-      <el-button size="small" plain @click="item.conditions.push(createWorkflowCondition())">
+      <ElButton size="small" plain @click="item.conditions.push(createWorkflowCondition())">
         添加条件
-      </el-button>
+      </ElButton>
     </div>
-    <el-button plain @click="handleAddCase">添加分支</el-button>
+    <ElButton plain @click="handleAddCase">添加分支</ElButton>
     <div class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
       都不满足时走「默认」；输出 <code v-pre>{{ 节点编号.branch }}</code> 为命中的分支编号或 default
     </div>

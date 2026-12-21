@@ -60,14 +60,14 @@ onMounted(() => {
     <div class="mb-16px text-24px text-[var(--el-text-color-primary)] leading-28px">
       HR 工作台
     </div>
-    <el-row :gutter="16" align="top">
-      <el-col :span="16">
+    <ElRow :gutter="16" align="top">
+      <ElCol :span="16">
         <HrmHomeEmployeeSurvey :survey="summary?.employeeSurvey" />
         <HrmHomeRecruitSurvey :survey="summary?.recruitSurvey" />
         <HrmHomeSalarySurvey :survey="summary?.salarySurvey" />
-      </el-col>
+      </ElCol>
 
-      <el-col :span="8">
+      <ElCol :span="8">
         <HrmHomeTodoSurvey :survey="summary?.todoSurvey" />
         <HrmHomeCalendar
           ref="calendarRef"
@@ -75,7 +75,7 @@ onMounted(() => {
           :is-item-clickable="isCalendarItemClickable"
           @item-click="openCalendarItem"
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </div>
 </template>

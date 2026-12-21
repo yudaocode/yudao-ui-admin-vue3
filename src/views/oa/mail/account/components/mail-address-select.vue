@@ -40,7 +40,7 @@ onMounted(getList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="modelValue"
     multiple
     filterable
@@ -51,11 +51,11 @@ onMounted(getList)
     placeholder="请选择或输入邮箱地址"
     class="w-full"
   >
-    <el-option
+    <ElOption
       v-for="option in options"
       :key="option.value"
       :label="option.label"
       :value="option.value"
     />
-  </el-select>
+  </ElSelect>
 </template>

@@ -92,48 +92,48 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="任务名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入任务名称" />
-      </el-form-item>
-      <el-form-item label="处理器的名字" prop="handlerName">
-        <el-input
+      <ElFormItem label="任务名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入任务名称" />
+      </ElFormItem>
+      <ElFormItem label="处理器的名字" prop="handlerName">
+        <ElInput
           :readonly="formData.id !== undefined"
           v-model="formData.handlerName"
           placeholder="请输入处理器的名字"
         />
-      </el-form-item>
-      <el-form-item label="处理器的参数" prop="handlerParam">
-        <el-input v-model="formData.handlerParam" placeholder="请输入处理器的参数" />
-      </el-form-item>
-      <el-form-item label="CRON 表达式" prop="cronExpression">
+      </ElFormItem>
+      <ElFormItem label="处理器的参数" prop="handlerParam">
+        <ElInput v-model="formData.handlerParam" placeholder="请输入处理器的参数" />
+      </ElFormItem>
+      <ElFormItem label="CRON 表达式" prop="cronExpression">
         <CronTab v-model="formData.cronExpression" placeholder="请输入 CRON 表达式" />
-      </el-form-item>
-      <el-form-item label="重试次数" prop="retryCount">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="重试次数" prop="retryCount">
+        <ElInput
           v-model="formData.retryCount"
           placeholder="请输入重试次数。设置为 0 时，不进行重试"
         />
-      </el-form-item>
-      <el-form-item label="重试间隔" prop="retryInterval">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="重试间隔" prop="retryInterval">
+        <ElInput
           v-model="formData.retryInterval"
           placeholder="请输入重试间隔，单位：毫秒。设置为 0 时，无需间隔"
         />
-      </el-form-item>
-      <el-form-item label="监控超时时间" prop="monitorTimeout">
-        <el-input v-model="formData.monitorTimeout" placeholder="请输入监控超时时间，单位：毫秒" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="监控超时时间" prop="monitorTimeout">
+        <ElInput v-model="formData.monitorTimeout" placeholder="请输入监控超时时间，单位：毫秒" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm" :loading="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm" :loading="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -38,7 +38,7 @@ onMounted(getInsuranceInfo)
 <template>
   <ContentWrap v-loading="loading" title="社保资料">
     <template #header>
-      <el-button
+      <ElButton
         v-hasPermi="['hrm:insurance:employee-info:update']"
         class="ml-auto"
         type="primary"
@@ -46,28 +46,28 @@ onMounted(getInsuranceInfo)
         @click="openForm"
       >
         <Icon icon="ep:edit" class="mr-5px" />编辑
-      </el-button>
+      </ElButton>
     </template>
-    <el-descriptions :column="3" border>
-      <el-descriptions-item label="社保编号">
+    <ElDescriptions :column="3" border>
+      <ElDescriptionsItem label="社保编号">
         {{ insuranceInfo?.socialSecurityNumber }}
-      </el-descriptions-item>
-      <el-descriptions-item label="公积金编号">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="公积金编号">
         {{ insuranceInfo?.accumulationFundNumber }}
-      </el-descriptions-item>
-      <el-descriptions-item label="社保起始月">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="社保起始月">
         {{ formatHrmMonth(insuranceInfo?.socialSecurityStartMonth) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="参保方案">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="参保方案">
         {{ insuranceInfo?.schemeName || insuranceInfo?.schemeId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="本地首次缴纳社保">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="本地首次缴纳社保">
         {{ formatHrmYesNo(insuranceInfo?.firstSocialSecurity) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="本地首次缴纳公积金">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="本地首次缴纳公积金">
         {{ formatHrmYesNo(insuranceInfo?.firstAccumulationFund) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 
   <!-- 表单弹窗：编辑社保资料 -->

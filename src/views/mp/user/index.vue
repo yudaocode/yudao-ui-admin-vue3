@@ -130,38 +130,38 @@ defineExpose({
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <ElFormItem label="公众号" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" :modelValue="queryParams.accountId" />
-      </el-form-item>
-      <el-form-item label="用户标识" prop="openid">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="用户标识" prop="openid">
+        <ElInput
           v-model="queryParams.openid"
           placeholder="请输入用户标识"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="昵称" prop="nickname">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="昵称" prop="nickname">
+        <ElInput
           v-model="queryParams.nickname"
           placeholder="请输入昵称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"> <Icon icon="ep:search" />搜索 </el-button>
-        <el-button @click="handleReset"> <Icon icon="ep:refresh" />重置 </el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"> <Icon icon="ep:search" />搜索 </ElButton>
+        <ElButton @click="handleReset"> <Icon icon="ep:refresh" />重置 </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleSync"
@@ -169,57 +169,57 @@ defineExpose({
           :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:refresh" class="mr-5px" /> 同步
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" v-if="isDialog" />
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="用户标识" align="center" prop="openid" width="260" />
-      <el-table-column label="用户头像" min-width="80px" prop="headImageUrl">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleSelectionChange">
+      <ElTableColumn type="selection" width="55" v-if="isDialog" />
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="用户标识" align="center" prop="openid" width="260" />
+      <ElTableColumn label="用户头像" min-width="80px" prop="headImageUrl">
         <template #default="scope">
-          <el-avatar :src="scope.row.headImageUrl" />
+          <ElAvatar :src="scope.row.headImageUrl" />
         </template>
-      </el-table-column>
-      <el-table-column label="昵称" align="center" prop="nickname" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="标签" align="center" prop="tagIds" width="200">
+      </ElTableColumn>
+      <ElTableColumn label="昵称" align="center" prop="nickname" />
+      <ElTableColumn label="备注" align="center" prop="remark" />
+      <ElTableColumn label="标签" align="center" prop="tagIds" width="200">
         <template #default="scope">
           <span v-for="(tagId, index) in scope.row.tagIds" :key="index">
-            <el-tag>{{ tagList.find((tag) => tag.tagId === tagId)?.name }} </el-tag>&nbsp;
+            <ElTag>{{ tagList.find((tag) => tag.tagId === tagId)?.name }} </ElTag>&nbsp;
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="订阅状态" align="center" prop="subscribeStatus">
+      </ElTableColumn>
+      <ElTableColumn label="订阅状态" align="center" prop="subscribeStatus">
         <template #default="scope">
-          <el-tag v-if="scope.row.subscribeStatus === 0" type="success">已订阅</el-tag>
-          <el-tag v-else type="danger">未订阅</el-tag>
+          <ElTag v-if="scope.row.subscribeStatus === 0" type="success">已订阅</ElTag>
+          <ElTag v-else type="danger">未订阅</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="订阅时间"
         align="center"
         prop="subscribeTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             type="primary"
             link
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mp:user:update']"
           >
             修改
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

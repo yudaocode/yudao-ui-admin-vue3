@@ -591,62 +591,55 @@ onMounted(async () => {
     <div
       class="aj-excel-workbench__toolbar box-border h-40px flex flex-[0_0_40px] items-center border-b border-b-[#e8eaec] border-b-solid px-6px"
     >
-      <el-tooltip effect="dark" content="返回" placement="bottom-start">
-        <el-button link @click="goBack">
+      <ElTooltip effect="dark" content="返回" placement="bottom-start">
+        <ElButton link @click="goBack">
           <Icon icon="ep:back" />
-        </el-button>
-      </el-tooltip>
-      <el-tooltip effect="dark" content="预览" placement="bottom-start">
-        <el-button link @click="preview">
+        </ElButton>
+      </ElTooltip>
+      <ElTooltip effect="dark" content="预览" placement="bottom-start">
+        <ElButton link @click="preview">
           <Icon icon="ep:view" />
-        </el-button>
-      </el-tooltip>
-      <el-tooltip effect="dark" content="保存" placement="bottom-start">
-        <el-button link :loading="saving" :disabled="!ready || importing" @click="save">
+        </ElButton>
+      </ElTooltip>
+      <ElTooltip effect="dark" content="保存" placement="bottom-start">
+        <ElButton link :loading="saving" :disabled="!ready || importing" @click="save">
           <Icon icon="ep:document-checked" />
-        </el-button>
-      </el-tooltip>
-      <el-tooltip effect="dark" content="查看设置" placement="bottom-start">
-        <el-button link @click="openViewConfig">
+        </ElButton>
+      </ElTooltip>
+      <ElTooltip effect="dark" content="查看设置" placement="bottom-start">
+        <ElButton link @click="openViewConfig">
           <Icon icon="ep:setting" />
-        </el-button>
-      </el-tooltip>
-      <el-tooltip
+        </ElButton>
+      </ElTooltip>
+      <ElTooltip
         effect="dark"
         content="导入xlsx：导入会替换整个工作簿，保存才写库"
         placement="bottom-start"
       >
-        <el-button
-          link
-          :loading="importing"
-          :disabled="!ready || saving"
-          @click="importRef?.open()"
-        >
+        <ElButton link :loading="importing" :disabled="!ready || saving" @click="importRef?.open()">
           <Icon icon="ep:upload" />
-        </el-button>
-      </el-tooltip>
-      <el-tooltip effect="dark" content="插入图表（先选中数据区域）" placement="bottom-start">
-        <el-button link :disabled="!ready" @click="insertChart">
+        </ElButton>
+      </ElTooltip>
+      <ElTooltip effect="dark" content="插入图表（先选中数据区域）" placement="bottom-start">
+        <ElButton link :disabled="!ready" @click="insertChart">
           <Icon icon="ep:histogram" />
-        </el-button>
-      </el-tooltip>
-      <el-tooltip effect="dark" content="数据集管理" placement="bottom-start">
-        <el-button link @click="dataSetVisible = true">
+        </ElButton>
+      </ElTooltip>
+      <ElTooltip effect="dark" content="数据集管理" placement="bottom-start">
+        <ElButton link @click="dataSetVisible = true">
           <Icon icon="ep:coin" />
           <span class="ml-2px text-13px">数据集（{{ dataSet.length }}）</span>
-        </el-button>
-      </el-tooltip>
+        </ElButton>
+      </ElTooltip>
       <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{ reportName }}</span>
       <span class="flex-auto"></span>
       <span v-if="runtimeVersion" class="mr-8px text-12px text-[#909399]">
         工作台 {{ runtimeVersion }}
       </span>
-      <el-button link class="!text-13px" :disabled="busy" @click="openClassic"
-        >经典设计器</el-button
-      >
+      <ElButton link class="!text-13px" :disabled="busy" @click="openClassic">经典设计器</ElButton>
     </div>
 
-    <el-result
+    <ElResult
       v-if="!hasDesignPermission"
       class="w-full"
       icon="warning"
@@ -663,9 +656,9 @@ onMounted(async () => {
           @blocked="onBlocked"
         >
           <template #error>
-            <el-button size="small" class="mt-6px" :disabled="busy" @click="openClassic">
+            <ElButton size="small" class="mt-6px" :disabled="busy" @click="openClassic">
               改用经典设计器
-            </el-button>
+            </ElButton>
           </template>
         </UniverSheetWorkbench>
       </div>
@@ -680,9 +673,9 @@ onMounted(async () => {
       >
         <div class="mb-8px flex items-center justify-between">
           <span class="font-bold">图表设置</span>
-          <el-button link @click="currentChart = null">
+          <ElButton link @click="currentChart = null">
             <Icon icon="ep:close" />
-          </el-button>
+          </ElButton>
         </div>
         <ChartPanel
           :options="currentChart.chartOptions"
@@ -694,53 +687,53 @@ onMounted(async () => {
     </div>
 
     <!-- 数据集管理：已加入的数据集（删除），可加入的数据集（勾选后确定） -->
-    <el-dialog v-model="dataSetVisible" title="数据集管理" width="720px">
+    <ElDialog v-model="dataSetVisible" title="数据集管理" width="720px">
       <div class="mb-8px text-14px font-bold">已加入</div>
-      <el-table :data="dataSet" class="w-full" max-height="30vh" empty-text="还没有加入数据集">
-        <el-table-column label="数据集名称" min-width="140">
+      <ElTable :data="dataSet" class="w-full" max-height="30vh" empty-text="还没有加入数据集">
+        <ElTableColumn label="数据集名称" min-width="140">
           <template #default="{ row }">
             {{ row.name }}
-            <el-tag v-if="row.unavailable" type="info" size="small" class="ml-4px">
+            <ElTag v-if="row.unavailable" type="info" size="small" class="ml-4px">
               已停用或不可选
-            </el-tag>
+            </ElTag>
           </template>
-        </el-table-column>
-        <el-table-column prop="code" label="数据集编码" min-width="160" show-overflow-tooltip />
-        <el-table-column label="字段" min-width="80">
+        </ElTableColumn>
+        <ElTableColumn prop="code" label="数据集编码" min-width="160" show-overflow-tooltip />
+        <ElTableColumn label="字段" min-width="80">
           <template #default="{ row }">
             {{ row.unavailable ? '-' : (row.sampleFields?.length ?? 0) }}
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="80">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="80">
           <template #default="{ row }">
-            <el-popconfirm :title="'确定删除' + row.name + '吗？'" @confirm="removeDataSet(row)">
+            <ElPopconfirm :title="'确定删除' + row.name + '吗？'" @confirm="removeDataSet(row)">
               <template #reference>
-                <el-button link type="danger">删除</el-button>
+                <ElButton link type="danger">删除</ElButton>
               </template>
-            </el-popconfirm>
+            </ElPopconfirm>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <div class="mb-8px mt-16px text-14px font-bold">可加入</div>
-      <el-table
+      <ElTable
         :data="addableDataSets"
         tooltip-effect="dark"
         class="w-full"
         max-height="36vh"
         @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column label="数据集名称" width="140" prop="name" />
-        <el-table-column prop="description" label="数据集描述" width="180" />
-        <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
-      </el-table>
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn label="数据集名称" width="140" prop="name" />
+        <ElTableColumn prop="description" label="数据集描述" width="180" />
+        <ElTableColumn prop="code" label="数据集编码" show-overflow-tooltip />
+      </ElTable>
       <template #footer>
-        <el-button @click="dataSetVisible = false">关 闭</el-button>
-        <el-button type="primary" :disabled="!dataSetSelection.length" @click="addSelectedDataSets">
+        <ElButton @click="dataSetVisible = false">关 闭</ElButton>
+        <ElButton type="primary" :disabled="!dataSetSelection.length" @click="addSelectedDataSets">
           加入所选
-        </el-button>
+        </ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
 
     <ViewConfigDialog
       v-if="viewConfigLoaded"

@@ -123,7 +123,7 @@ defineExpose({ reset })
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-input
+    <ElInput
       :model-value="displayLabel"
       :placeholder="placeholder"
       :disabled="disabled"

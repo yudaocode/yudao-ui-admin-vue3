@@ -20,7 +20,7 @@ function handleSelect(item: Emoji) {
 </script>
 
 <template>
-  <el-popover :width="500" placement="top" trigger="click">
+  <ElPopover :width="500" placement="top" trigger="click">
     <template #reference>
       <Icon :size="30" class="ml-10px cursor-pointer" icon="twemoji:grinning-face" />
     </template>
@@ -41,5 +41,5 @@ function handleSelect(item: Emoji) {
         </li>
       </ul>
     </ElScrollbar>
-  </el-popover>
+  </ElPopover>
 </template>

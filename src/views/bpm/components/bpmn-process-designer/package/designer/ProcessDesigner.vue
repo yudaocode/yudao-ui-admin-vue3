@@ -507,161 +507,161 @@ onBeforeUnmount(() => {
       <slot name="control-header"></slot>
       <template v-if="!$slots['control-header']">
         <ElButtonGroup key="file-control">
-          <el-button @click="refFile.click()">
+          <ElButton @click="refFile.click()">
             <Icon icon="ep:folder-opened" class="mr-1px" /> 打开文件
-          </el-button>
-          <el-tooltip effect="light" placement="bottom">
+          </ElButton>
+          <ElTooltip effect="light" placement="bottom">
             <template #content>
               <div style="color: #409eff">
                 <!-- <el-button link @click="downloadProcessAsXml()">下载为XML文件</el-button> -->
-                <el-button link @click="downloadProcessAsXml()">下载为XML文件</el-button>
+                <ElButton link @click="downloadProcessAsXml()">下载为XML文件</ElButton>
                 <br />
 
                 <!-- <el-button link @click="downloadProcessAsSvg()">下载为SVG文件</el-button> -->
-                <el-button link @click="downloadProcessAsSvg()">下载为SVG文件</el-button>
+                <ElButton link @click="downloadProcessAsSvg()">下载为SVG文件</ElButton>
                 <br />
 
                 <!-- <el-button link @click="downloadProcessAsBpmn()">下载为BPMN文件</el-button> -->
-                <el-button link @click="downloadProcessAsBpmn()">下载为BPMN文件</el-button>
+                <ElButton link @click="downloadProcessAsBpmn()">下载为BPMN文件</ElButton>
               </div>
             </template>
-            <el-button> <Icon icon="ep:download" class="mr-1px" /> 下载文件 </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light">
-            <el-button> <Icon icon="ep:view" class="mr-1px" /> 浏览 </el-button>
+            <ElButton> <Icon icon="ep:download" class="mr-1px" /> 下载文件 </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light">
+            <ElButton> <Icon icon="ep:view" class="mr-1px" /> 浏览 </ElButton>
             <template #content>
               <!-- <el-button link @click="previewProcessXML">预览XML</el-button> -->
-              <el-button link @click="previewProcessXML">预览XML</el-button>
+              <ElButton link @click="previewProcessXML">预览XML</ElButton>
               <br />
               <!-- <el-button link @click="previewProcessJson">预览JSON</el-button> -->
-              <el-button link @click="previewProcessJson">预览JSON</el-button>
+              <ElButton link @click="previewProcessJson">预览JSON</ElButton>
             </template>
-          </el-tooltip>
-          <el-tooltip
+          </ElTooltip>
+          <ElTooltip
             v-if="props.simulation"
             effect="light"
             :content="simulationStatus ? '退出模拟' : '开启模拟'"
           >
-            <el-button @click="processSimulation">
+            <ElButton @click="processSimulation">
               <Icon icon="ep:cpu" class="mr-1px" /> 模拟
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
         </ElButtonGroup>
         <ElButtonGroup key="align-control">
-          <el-tooltip effect="light" content="向左对齐">
+          <ElTooltip effect="light" content="向左对齐">
             <!-- <el-button
               class="align align-left"
               icon="el-icon-s-data"
               @click="elementsAlign('left')"
             /> -->
-            <el-button class="align align-bottom" @click="elementsAlign('left')">
+            <ElButton class="align align-bottom" @click="elementsAlign('left')">
               <Icon icon="fa:align-left" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="向右对齐">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="向右对齐">
             <!-- <el-button
               class="align align-right"
               icon="el-icon-s-data"
               @click="elementsAlign('right')"
             /> -->
-            <el-button class="align align-top" @click="elementsAlign('right')">
+            <ElButton class="align align-top" @click="elementsAlign('right')">
               <Icon icon="fa:align-left" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="向上对齐">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="向上对齐">
             <!-- <el-button
               class="align align-top"
               icon="el-icon-s-data"
               @click="elementsAlign('top')"
             /> -->
-            <el-button class="align align-left" @click="elementsAlign('top')">
+            <ElButton class="align align-left" @click="elementsAlign('top')">
               <Icon icon="fa:align-left" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="向下对齐">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="向下对齐">
             <!-- <el-button
               class="align align-bottom"
               icon="el-icon-s-data"
               @click="elementsAlign('bottom')"
             /> -->
-            <el-button class="align align-right" @click="elementsAlign('bottom')">
+            <ElButton class="align align-right" @click="elementsAlign('bottom')">
               <Icon icon="fa:align-left" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="水平居中">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="水平居中">
             <!-- <el-button
               class="align align-center"
               icon="el-icon-s-data"
               @click="elementsAlign('center')"
             /> -->
             <!-- class="align align-center" -->
-            <el-button class="align align-center" @click="elementsAlign('center')">
+            <ElButton class="align align-center" @click="elementsAlign('center')">
               <Icon icon="fa:align-left" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="垂直居中">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="垂直居中">
             <!-- <el-button
               class="align align-middle"
               icon="el-icon-s-data"
               @click="elementsAlign('middle')"
             /> -->
-            <el-button class="align align-middle" @click="elementsAlign('middle')">
+            <ElButton class="align align-middle" @click="elementsAlign('middle')">
               <Icon icon="fa:align-left" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
         </ElButtonGroup>
         <ElButtonGroup key="scale-control">
-          <el-tooltip effect="light" content="缩小视图">
+          <ElTooltip effect="light" content="缩小视图">
             <!-- <el-button
               :disabled="defaultZoom < 0.2"
               icon="el-icon-zoom-out"
               @click="processZoomOut()"
             /> -->
-            <el-button @click="processZoomOut()" :disabled="defaultZoom < 0.2">
+            <ElButton @click="processZoomOut()" :disabled="defaultZoom < 0.2">
               <Icon icon="ep:zoom-out" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-button>{{ Math.floor(defaultZoom * 10 * 10) + '%' }}</el-button>
-          <el-tooltip effect="light" content="放大视图">
+            </ElButton>
+          </ElTooltip>
+          <ElButton>{{ Math.floor(defaultZoom * 10 * 10) + '%' }}</ElButton>
+          <ElTooltip effect="light" content="放大视图">
             <!-- <el-button
               :disabled="defaultZoom > 4"
               icon="el-icon-zoom-in"
               @click="processZoomIn()"
             /> -->
-            <el-button @click="processZoomIn()" :disabled="defaultZoom > 4">
+            <ElButton @click="processZoomIn()" :disabled="defaultZoom > 4">
               <Icon icon="ep:zoom-in" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="重置视图并居中">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="重置视图并居中">
             <!-- <el-button icon="el-icon-c-scale-to-original" @click="processReZoom()" /> -->
-            <el-button @click="processReZoom()">
+            <ElButton @click="processReZoom()">
               <Icon icon="ep:scale-to-original" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
         </ElButtonGroup>
         <ElButtonGroup key="stack-control">
-          <el-tooltip effect="light" content="撤销">
+          <ElTooltip effect="light" content="撤销">
             <!-- <el-button :disabled="!revocable" icon="el-icon-refresh-left" @click="processUndo()" /> -->
-            <el-button @click="processUndo()" :disabled="!revocable">
+            <ElButton @click="processUndo()" :disabled="!revocable">
               <Icon icon="ep:refresh-left" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="恢复">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="恢复">
             <!-- <el-button
               :disabled="!recoverable"
               icon="el-icon-refresh-right"
               @click="processRedo()"
             /> -->
-            <el-button @click="processRedo()" :disabled="!recoverable">
+            <ElButton @click="processRedo()" :disabled="!recoverable">
               <Icon icon="ep:refresh-right" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip effect="light" content="重新绘制">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip effect="light" content="重新绘制">
             <!-- <el-button icon="el-icon-refresh" @click="processRestart" /> -->
-            <el-button @click="processRestart()">
+            <ElButton @click="processRestart()">
               <Icon icon="ep:refresh" class="mr-1px" />
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
         </ElButtonGroup>
       </template>
       <!-- 用于打开本地文件-->

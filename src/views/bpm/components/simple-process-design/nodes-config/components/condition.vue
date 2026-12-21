@@ -103,20 +103,20 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="condition" :rules="formRules" label-position="top">
-    <el-form-item label="配置方式" prop="conditionType">
-      <el-radio-group v-model="condition.conditionType" @change="changeConditionType">
-        <el-radio
+  <ElForm ref="formRef" :model="condition" :rules="formRules" label-position="top">
+    <ElFormItem label="配置方式" prop="conditionType">
+      <ElRadioGroup v-model="condition.conditionType" @change="changeConditionType">
+        <ElRadio
           v-for="(dict, indexConditionType) in CONDITION_CONFIG_TYPES"
           :key="indexConditionType"
           :value="dict.value"
           :label="dict.value"
         >
           {{ dict.label }}
-        </el-radio>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item
+        </ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem
       v-if="
         condition.conditionType === BpmSimpleModeConditionTypeEnum.RULE && condition.conditionGroups
       "
@@ -125,7 +125,7 @@ defineExpose({ validate })
       <div class="condition-group-tool">
         <div class="flex items-center">
           <div class="mr-4">条件组关系</div>
-          <el-switch
+          <ElSwitch
             v-model="condition.conditionGroups.and"
             inline-prompt
             active-text="且"
@@ -133,8 +133,8 @@ defineExpose({ validate })
           />
         </div>
       </div>
-      <el-space direction="vertical" :spacer="condition.conditionGroups.and ? '且' : '或'">
-        <el-card
+      <ElSpace direction="vertical" :spacer="condition.conditionGroups.and ? '且' : '或'">
+        <ElCard
           class="condition-group"
           style="width: 530px"
           v-for="(equation, cIdx) in condition.conditionGroups.conditions"
@@ -156,7 +156,7 @@ defineExpose({ validate })
               <div>条件组</div>
               <div class="flex">
                 <div class="mr-4">规则关系</div>
-                <el-switch
+                <ElSwitch
                   v-model="equation.and"
                   inline-prompt
                   active-text="且"
@@ -168,7 +168,7 @@ defineExpose({ validate })
 
           <div class="flex pt-2" v-for="(rule, rIdx) in equation.rules" :key="rIdx">
             <div class="mr-2">
-              <el-form-item
+              <ElFormItem
                 :prop="`conditionGroups.conditions.${cIdx}.rules.${rIdx}.leftSide`"
                 :rules="{
                   required: true,
@@ -176,7 +176,7 @@ defineExpose({ validate })
                   trigger: 'change'
                 }"
               >
-                <el-select
+                <ElSelect
                   style="width: 160px"
                   v-model="rule.leftSide"
                   clearable
@@ -185,37 +185,37 @@ defineExpose({ validate })
                   :default-first-option="isCustomForm"
                   :placeholder="isCustomForm ? '请选择或输入字段' : '请选择字段'"
                 >
-                  <el-option
+                  <ElOption
                     v-for="(field, fIdx) in conditionFieldOptions"
                     :key="fIdx"
                     :label="field.title"
                     :value="field.field"
                     :disabled="!field.required"
                   >
-                    <el-tooltip
+                    <ElTooltip
                       content="表单字段非必填时不能作为流程分支条件"
                       effect="dark"
                       placement="right-start"
                       v-if="!field.required"
                     >
                       <span>{{ field.title }}</span>
-                    </el-tooltip>
-                  </el-option>
-                </el-select>
-              </el-form-item>
+                    </ElTooltip>
+                  </ElOption>
+                </ElSelect>
+              </ElFormItem>
             </div>
             <div class="mr-2">
-              <el-select v-model="rule.opCode" style="width: 100px">
-                <el-option
+              <ElSelect v-model="rule.opCode" style="width: 100px">
+                <ElOption
                   v-for="operator in COMPARISON_OPERATORS"
                   :key="operator.value"
                   :label="operator.label"
                   :value="operator.value"
                 />
-              </el-select>
+              </ElSelect>
             </div>
             <div class="mr-2">
-              <el-form-item
+              <ElFormItem
                 :prop="`conditionGroups.conditions.${cIdx}.rules.${rIdx}.rightSide`"
                 :rules="{
                   required: true,
@@ -223,8 +223,8 @@ defineExpose({ validate })
                   trigger: 'blur'
                 }"
               >
-                <el-input v-model="rule.rightSide" style="width: 160px" />
-              </el-form-item>
+                <ElInput v-model="rule.rightSide" style="width: 160px" />
+              </ElFormItem>
             </div>
             <div class="mr-1 flex items-center" v-if="equation.rules.length > 1">
               <Icon icon="ep:delete" :size="18" @click="deleteConditionRule(equation, rIdx)" />
@@ -233,8 +233,8 @@ defineExpose({ validate })
               <Icon icon="ep:plus" :size="18" @click="addConditionRule(equation, rIdx)" />
             </div>
           </div>
-        </el-card>
-      </el-space>
+        </ElCard>
+      </ElSpace>
       <div title="添加条件组" class="mt-4 cursor-pointer">
         <Icon
           color="#0089ff"
@@ -243,20 +243,20 @@ defineExpose({ validate })
           @click="addConditionGroup(condition.conditionGroups?.conditions)"
         />
       </div>
-    </el-form-item>
-    <el-form-item
+    </ElFormItem>
+    <ElFormItem
       v-if="condition.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION"
       label="条件表达式"
       prop="conditionExpression"
     >
-      <el-input
+      <ElInput
         type="textarea"
         v-model="condition.conditionExpression"
         clearable
         style="width: 100%"
       />
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>
 
 <style lang="scss" scoped>

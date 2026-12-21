@@ -372,20 +372,20 @@ onBeforeUnmount(() => {
 
     <!-- 链接失效或出错 -->
     <div v-else-if="state === 'invalid'" class="flex wh-full items-center justify-center">
-      <el-result icon="warning" title="链接无法访问" :sub-title="errorMessage">
+      <ElResult icon="warning" title="链接无法访问" :sub-title="errorMessage">
         <template #extra>
-          <el-button type="primary" @click="init">重新访问</el-button>
+          <ElButton type="primary" @click="init">重新访问</ElButton>
         </template>
-      </el-result>
+      </ElResult>
     </div>
 
     <!-- 输入分享码 -->
     <div v-else-if="state === 'password'" class="flex wh-full items-center justify-center">
-      <el-card class="w-360px" shadow="never">
+      <ElCard class="w-360px" shadow="never">
         <div class="mb-20px text-center text-18px font-600 text-[var(--el-text-color-primary)]">
           {{ info?.reportName || '报表分享' }}
         </div>
-        <el-alert
+        <ElAlert
           v-if="passwordNotice"
           class="mb-12px"
           type="warning"
@@ -393,15 +393,15 @@ onBeforeUnmount(() => {
           show-icon
           :title="passwordNotice"
         />
-        <el-form @submit.prevent="handleVerify">
-          <el-form-item label="分享码">
-            <el-input v-model="password" maxlength="10" placeholder="请输入分享码" clearable />
-          </el-form-item>
-          <el-button type="primary" class="w-full" :loading="verifying" @click="handleVerify">
+        <ElForm @submit.prevent="handleVerify">
+          <ElFormItem label="分享码">
+            <ElInput v-model="password" maxlength="10" placeholder="请输入分享码" clearable />
+          </ElFormItem>
+          <ElButton type="primary" class="w-full" :loading="verifying" @click="handleVerify">
             查看报表
-          </el-button>
-        </el-form>
-      </el-card>
+          </ElButton>
+        </ElForm>
+      </ElCard>
     </div>
 
     <!-- 报表内容：按报表类型渲染大屏、Word、PDF 报表、打印模板或 Excel 查看器 -->

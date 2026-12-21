@@ -27,11 +27,11 @@ const { modelValue, color } = useVModels(props, emit)
 </script>
 
 <template>
-  <el-input v-model="modelValue" v-bind="$attrs">
+  <ElInput v-model="modelValue" v-bind="$attrs">
     <template #append>
-      <el-color-picker v-model="color" :predefine="PREDEFINE_COLORS" />
+      <ElColorPicker v-model="color" :predefine="PREDEFINE_COLORS" />
     </template>
-  </el-input>
+  </ElInput>
 </template>
 
 <style scoped lang="scss">

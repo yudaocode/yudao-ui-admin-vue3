@@ -34,12 +34,7 @@ onMounted(loadGroupOptions)
 </script>
 
 <template>
-  <el-select v-model="groupId" placeholder="请选择用户分组" clearable class="!w-240px">
-    <el-option
-      v-for="group in groupOptions"
-      :key="group.id"
-      :label="group.name"
-      :value="group.id"
-    />
-  </el-select>
+  <ElSelect v-model="groupId" placeholder="请选择用户分组" clearable class="!w-240px">
+    <ElOption v-for="group in groupOptions" :key="group.id" :label="group.name" :value="group.id" />
+  </ElSelect>
 </template>

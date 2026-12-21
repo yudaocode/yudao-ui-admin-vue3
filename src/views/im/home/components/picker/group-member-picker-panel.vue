@@ -136,11 +136,11 @@ function handleToggle(member: GroupMemberLite) {
     >
       <!-- 搜索框 -->
       <div class="flex-shrink-0 px-3 py-2">
-        <el-input v-model="keyword" placeholder="搜索成员" clearable>
+        <ElInput v-model="keyword" placeholder="搜索成员" clearable>
           <template #prefix>
             <Icon icon="ant-design:search-outlined" />
           </template>
-        </el-input>
+        </ElInput>
       </div>
 
       <div class="flex-1 min-h-0">
@@ -177,7 +177,7 @@ function handleToggle(member: GroupMemberLite) {
         已选择 {{ selectedCount }} 位成员
       </div>
 
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <!-- list 形态：纵向行，每行带 × 移除（locked 不渲染 ×） -->
         <template v-if="selectedDisplay === 'list'">
           <div
@@ -226,7 +226,7 @@ function handleToggle(member: GroupMemberLite) {
         >
           请从左侧选择成员
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
   </div>
 </template>

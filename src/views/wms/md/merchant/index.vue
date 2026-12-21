@@ -97,60 +97,60 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="120px"
     >
-      <el-form-item label="往来企业编号" prop="code">
-        <el-input
+      <ElFormItem label="往来企业编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入往来企业编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="往来企业名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="往来企业名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入往来企业名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="往来企业类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="往来企业类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           class="!w-240px"
           clearable
           placeholder="请选择往来企业类型"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['wms:merchant:create']" plain type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['wms:merchant:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['wms:merchant:export']"
           :loading="exportLoading"
           plain
@@ -159,45 +159,45 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="往来企业编号" prop="code" width="160" />
-      <el-table-column align="center" label="往来企业名称" prop="name" min-width="160" />
-      <el-table-column align="center" label="往来企业类型" prop="type" width="120">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="往来企业编号" prop="code" width="160" />
+      <ElTableColumn align="center" label="往来企业名称" prop="name" min-width="160" />
+      <ElTableColumn align="center" label="往来企业类型" prop="type" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.WMS_MERCHANT_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="级别" prop="level" width="100" />
-      <el-table-column align="center" label="联系人" prop="contact" width="120" />
-      <el-table-column align="center" label="备注" prop="remark" min-width="160" />
-      <el-table-column align="center" label="操作" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="级别" prop="level" width="100" />
+      <ElTableColumn align="center" label="联系人" prop="contact" width="120" />
+      <ElTableColumn align="center" label="备注" prop="remark" min-width="160" />
+      <ElTableColumn align="center" label="操作" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['wms:merchant:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['wms:merchant:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

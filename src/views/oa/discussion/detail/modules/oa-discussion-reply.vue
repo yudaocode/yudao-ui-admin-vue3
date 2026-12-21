@@ -186,20 +186,20 @@ defineExpose({ focusReply })
     >
       <h3 class="m-0 text-16px font-semibold">回复 {{ detail.replyCount || 0 }}</h3>
       <div class="flex gap-8px">
-        <el-select v-model="replyScope" class="!w-120px" @change="handleReplyScopeChange">
-          <el-option label="查看所有" value="all" />
-          <el-option label="只看楼主" value="owner" />
-          <el-option label="只看我的" value="mine" />
-        </el-select>
-        <el-select v-model="replySortOrder" class="!w-120px" @change="handleReplySortChange">
-          <el-option label="时间升序" value="asc" />
-          <el-option label="时间降序" value="desc" />
-        </el-select>
+        <ElSelect v-model="replyScope" class="!w-120px" @change="handleReplyScopeChange">
+          <ElOption label="查看所有" value="all" />
+          <ElOption label="只看楼主" value="owner" />
+          <ElOption label="只看我的" value="mine" />
+        </ElSelect>
+        <ElSelect v-model="replySortOrder" class="!w-120px" @change="handleReplySortChange">
+          <ElOption label="时间升序" value="asc" />
+          <ElOption label="时间降序" value="desc" />
+        </ElSelect>
       </div>
     </div>
     <!-- 发表主回复 -->
     <div v-if="replyVisible" class="mb-12px">
-      <el-input
+      <ElInput
         ref="replyInputRef"
         v-model="replyContent"
         type="textarea"
@@ -208,15 +208,15 @@ defineExpose({ focusReply })
         placeholder="分享你的看法，参与讨论"
       />
       <div class="mt-8px text-right">
-        <el-button :disabled="submitLoading" @click="handleCancelReply">取消</el-button>
-        <el-button
+        <ElButton :disabled="submitLoading" @click="handleCancelReply">取消</ElButton>
+        <ElButton
           type="primary"
           :loading="submitLoading"
           :disabled="!replyContent.trim()"
           @click="submitReply()"
         >
           发表回复
-        </el-button>
+        </ElButton>
       </div>
     </div>
     <!-- 主回复按楼层分页 -->
@@ -227,17 +227,12 @@ defineExpose({ focusReply })
         class="border-t border-[var(--el-border-color-lighter)] py-12px"
       >
         <div class="flex items-center gap-10px">
-          <el-avatar :size="36" class="shrink-0">{{ reply.userName?.slice(0, 1) }}</el-avatar>
+          <ElAvatar :size="36" class="shrink-0">{{ reply.userName?.slice(0, 1) }}</ElAvatar>
           <div>
             <span class="font-medium">{{ reply.userName }}</span>
-            <el-tag
-              v-if="reply.userId === detail.userId"
-              size="small"
-              effect="plain"
-              class="ml-8px"
-            >
+            <ElTag v-if="reply.userId === detail.userId" size="small" effect="plain" class="ml-8px">
               楼主
-            </el-tag>
+            </ElTag>
             <div class="mt-2px text-12px text-[var(--el-text-color-secondary)]">
               {{ formatDateTime(reply.createTime) }}
             </div>
@@ -247,10 +242,10 @@ defineExpose({ focusReply })
         <!-- 楼层操作与楼层编号 -->
         <div class="flex items-center justify-between gap-8px">
           <div class="flex flex-wrap items-center gap-8px [&>.el-button]:!ml-0">
-            <el-button link type="primary" @click="handleReply(reply, reply.id!)">
+            <ElButton link type="primary" @click="handleReply(reply, reply.id!)">
               <Icon icon="ep:chat-dot-round" :size="14" class="mr-4px" aria-hidden="true" /> 回复
-            </el-button>
-            <el-button link type="primary" @click="handleReplyLike(reply)">
+            </ElButton>
+            <ElButton link type="primary" @click="handleReplyLike(reply)">
               <Icon
                 :icon="reply.liked ? 'mdi:thumb-up' : 'mdi:thumb-up-outline'"
                 :size="14"
@@ -258,8 +253,8 @@ defineExpose({ focusReply })
                 aria-hidden="true"
               />
               {{ reply.liked ? '取消点赞' : '点赞' }}（{{ reply.likeCount || 0 }}）
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               type="primary"
               v-if="getChildReplies(reply).length"
@@ -274,15 +269,15 @@ defineExpose({ focusReply })
               />
               <span>{{ expandedReplies[reply.id!] ? '收起评论' : '展开评论' }}</span>
               <span>（{{ getChildReplies(reply).length }}）</span>
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-if="detail.userId === currentUserId || isSuperAdmin"
               link
               type="danger"
               @click="handleDeleteReply(reply.id!)"
             >
               删除
-            </el-button>
+            </ElButton>
           </div>
           <span class="shrink-0 text-12px text-[var(--el-text-color-secondary)]">
             {{ (replyQueryParams.pageNo - 1) * replyQueryParams.pageSize + index + 1 }} 楼
@@ -294,12 +289,12 @@ defineExpose({ focusReply })
           class="mt-6px text-13px text-[var(--el-text-color-secondary)]"
         >
           {{ reply.likeUserNames.slice(0, 3).join('、') }}，
-          <el-popover trigger="click" title="点赞人" :width="260">
+          <ElPopover trigger="click" title="点赞人" :width="260">
             <template #reference>
-              <el-button link>共 {{ reply.likeCount || 0 }} 人觉得很赞</el-button>
+              <ElButton link>共 {{ reply.likeCount || 0 }} 人觉得很赞</ElButton>
             </template>
             <div class="break-words leading-7">{{ reply.likeUserNames.join('、') }}</div>
-          </el-popover>
+          </ElPopover>
         </div>
         <!-- 楼层内评论使用紧凑列表，避免每条评论重复大块卡片 -->
         <div
@@ -312,7 +307,7 @@ defineExpose({ focusReply })
             class="flex flex-wrap items-start gap-x-12px gap-y-4px border-t border-[var(--el-border-color-lighter)] py-8px"
           >
             <div class="min-w-0 flex flex-1 items-start gap-8px">
-              <el-avatar :size="24" class="shrink-0">{{ child.userName?.slice(0, 1) }}</el-avatar>
+              <ElAvatar :size="24" class="shrink-0">{{ child.userName?.slice(0, 1) }}</ElAvatar>
               <div class="min-w-0 break-words text-13px leading-6">
                 <span class="text-[var(--el-color-primary)]">{{ child.userName }}：</span>
                 <span
@@ -328,23 +323,23 @@ defineExpose({ focusReply })
               class="flex flex-wrap items-center gap-8px text-12px text-[var(--el-text-color-secondary)] [&>.el-button]:!ml-0"
             >
               <span>{{ formatDateTime(child.createTime) }}</span>
-              <el-button link type="primary" @click="handleReply(child, reply.id!)">
+              <ElButton link type="primary" @click="handleReply(child, reply.id!)">
                 <Icon icon="ep:chat-dot-round" :size="14" class="mr-4px" aria-hidden="true" /> 回复
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="detail.userId === currentUserId || isSuperAdmin"
                 link
                 type="danger"
                 @click="handleDeleteReply(child.id!)"
               >
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </div>
         <!-- 在所选楼层内回复，保持实际被回复人 -->
         <div v-if="replyTarget && replyRootId === reply.id" class="ml-0 mt-8px sm:ml-44px">
-          <el-input
+          <ElInput
             v-model="inlineContent"
             type="textarea"
             :rows="2"
@@ -353,19 +348,19 @@ defineExpose({ focusReply })
             :placeholder="'回复 ' + replyTarget.userName"
           />
           <div class="mt-8px text-right">
-            <el-button :disabled="submitLoading" @click="handleCancelReply">取消</el-button>
-            <el-button
+            <ElButton :disabled="submitLoading" @click="handleCancelReply">取消</ElButton>
+            <ElButton
               type="primary"
               :loading="submitLoading"
               :disabled="!inlineContent.trim()"
               @click="submitReply(replyTarget)"
             >
               发表回复
-            </el-button>
+            </ElButton>
           </div>
         </div>
       </div>
-      <el-empty
+      <ElEmpty
         v-if="!replyLoading && replyList.length === 0"
         description="暂无回复"
         :image-size="60"

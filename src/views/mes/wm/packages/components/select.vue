@@ -124,7 +124,7 @@ function handleSelected(rows: MesWmPackageRespVO[]) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+    <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
           <div>编号：{{ selectedItem.code }}</div>
@@ -133,7 +133,7 @@ function handleSelected(rows: MesWmPackageRespVO[]) {
           <div>状态：{{ selectedItem.status }}</div>
         </div>
       </template>
-      <el-input
+      <ElInput
         :model-value="displayLabel"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -141,7 +141,7 @@ function handleSelected(rows: MesWmPackageRespVO[]) {
         :suffix-icon="suffixIcon"
         :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
       />
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 弹窗必须放在 div 外部，否则弹窗内的点击事件会冒泡到 div 触发 handleClick -->
   <WmPackageSelectDialog

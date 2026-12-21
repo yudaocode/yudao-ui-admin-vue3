@@ -166,8 +166,8 @@ onMounted(getTradeStatisticsSummary)
   <DocAlert title="【统计】会员、商品、交易统计" url="https://doc.iocoder.cn/mall/statistics/" />
 
   <div class="flex flex-col">
-    <el-row :gutter="16" class="summary">
-      <el-col :sm="6" :xs="12">
+    <ElRow :gutter="16" class="summary">
+      <ElCol :sm="6" :xs="12">
         <TradeStatisticValue
           tooltip="昨日订单数量"
           title="昨日订单数量"
@@ -179,8 +179,8 @@ onMounted(getTradeStatisticsSummary)
             )
           "
         />
-      </el-col>
-      <el-col :sm="6" :xs="12">
+      </ElCol>
+      <ElCol :sm="6" :xs="12">
         <TradeStatisticValue
           tooltip="本月订单数量"
           title="本月订单数量"
@@ -192,8 +192,8 @@ onMounted(getTradeStatisticsSummary)
             )
           "
         />
-      </el-col>
-      <el-col :sm="6" :xs="12">
+      </ElCol>
+      <ElCol :sm="6" :xs="12">
         <TradeStatisticValue
           tooltip="昨日支付金额"
           title="昨日支付金额"
@@ -207,8 +207,8 @@ onMounted(getTradeStatisticsSummary)
             )
           "
         />
-      </el-col>
-      <el-col :sm="6" :xs="12">
+      </ElCol>
+      <ElCol :sm="6" :xs="12">
         <TradeStatisticValue
           tooltip="本月支付金额"
           title="本月支付金额"
@@ -219,29 +219,29 @@ onMounted(getTradeStatisticsSummary)
             calculateRelativeRate(summary?.value?.monthPayPrice, summary?.reference?.monthPayPrice)
           "
         />
-      </el-col>
-    </el-row>
-    <el-card shadow="never">
+      </ElCol>
+    </ElRow>
+    <ElCard shadow="never">
       <template #header>
         <!-- 标题 -->
         <div class="flex flex-row items-center justify-between">
           <CardTitle title="交易状况" />
           <!-- 查询条件 -->
           <ShortcutDateRangePicker ref="shortcutDateRangePicker" @change="getTradeTrendData">
-            <el-button
+            <ElButton
               class="ml-4"
               @click="handleExport"
               :loading="exportLoading"
               v-hasPermi="['statistics:trade:export']"
             >
               <Icon icon="ep:download" class="mr-1" />导出
-            </el-button>
+            </ElButton>
           </ShortcutDateRangePicker>
         </div>
       </template>
       <!-- 统计值 -->
-      <el-row :gutter="16">
-        <el-col :md="6" :sm="12" :xs="24">
+      <ElRow :gutter="16">
+        <ElCol :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="营业额"
             tooltip="商品支付金额、充值金额"
@@ -258,8 +258,8 @@ onMounted(getTradeStatisticsSummary)
               )
             "
           />
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
+        </ElCol>
+        <ElCol :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="商品支付金额"
             tooltip="用户购买商品的实际支付金额，包括微信支付、余额支付、支付宝支付、线下支付金额（拼团商品在成团之后计入，线下支付订单在后台确认支付后计入）"
@@ -276,8 +276,8 @@ onMounted(getTradeStatisticsSummary)
               )
             "
           />
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
+        </ElCol>
+        <ElCol :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="充值金额"
             tooltip="用户成功充值的金额"
@@ -294,8 +294,8 @@ onMounted(getTradeStatisticsSummary)
               )
             "
           />
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
+        </ElCol>
+        <ElCol :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="支出金额"
             tooltip="余额支付金额、支付佣金金额、商品退款金额"
@@ -312,8 +312,8 @@ onMounted(getTradeStatisticsSummary)
               )
             "
           />
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
+        </ElCol>
+        <ElCol :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="余额支付金额"
             tooltip="用户下单时使用余额实际支付的金额"
@@ -330,8 +330,8 @@ onMounted(getTradeStatisticsSummary)
               )
             "
           />
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
+        </ElCol>
+        <ElCol :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="支付佣金金额"
             tooltip="后台给推广员支付的推广佣金，以实际支付为准"
@@ -348,8 +348,8 @@ onMounted(getTradeStatisticsSummary)
               )
             "
           />
-        </el-col>
-        <el-col :md="6" :sm="12" :xs="24">
+        </ElCol>
+        <ElCol :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="商品退款金额"
             tooltip="用户成功退款的商品金额"
@@ -366,13 +366,13 @@ onMounted(getTradeStatisticsSummary)
               )
             "
           />
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
       <!-- 折线图 -->
-      <el-skeleton :loading="trendLoading" animated>
+      <ElSkeleton :loading="trendLoading" animated>
         <Echart :height="500" :options="lineChartOptions" />
-      </el-skeleton>
-    </el-card>
+      </ElSkeleton>
+    </ElCard>
   </div>
 </template>
 

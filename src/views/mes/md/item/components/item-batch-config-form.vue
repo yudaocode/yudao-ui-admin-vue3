@@ -88,36 +88,36 @@ onMounted(loadData)
 </script>
 
 <template>
-  <el-form ref="formRef" :model="formData" v-loading="loading" :disabled="isReadOnly">
+  <ElForm ref="formRef" :model="formData" v-loading="loading" :disabled="isReadOnly">
     <div v-if="!isReadOnly" class="flex justify-end mb-10px">
-      <el-button type="primary" size="small" @click="handleSave" :loading="loading">
+      <ElButton type="primary" size="small" @click="handleSave" :loading="loading">
         保存批次属性
-      </el-button>
+      </ElButton>
     </div>
     <div class="grid grid-cols-5 gap-x-20px">
       <!-- 通用属性（ITEM 和 PRODUCT 都可见） -->
-      <el-checkbox v-model="formData.produceDateFlag">生产日期</el-checkbox>
-      <el-checkbox v-model="formData.qualityStatusFlag">质量状态</el-checkbox>
+      <ElCheckbox v-model="formData.produceDateFlag">生产日期</ElCheckbox>
+      <ElCheckbox v-model="formData.qualityStatusFlag">质量状态</ElCheckbox>
 
       <!-- ITEM（原材料）特有属性 -->
       <template v-if="itemOrProduct === MesItemOrProductEnum.ITEM.value">
-        <el-checkbox v-model="formData.vendorFlag">供应商</el-checkbox>
-        <el-checkbox v-model="formData.purchaseOrderCodeFlag">采购订单编号</el-checkbox>
-        <el-checkbox v-model="formData.lotNumberFlag">生产批号</el-checkbox>
-        <el-checkbox v-model="formData.expireDateFlag">有效期</el-checkbox>
-        <el-checkbox v-model="formData.receiptDateFlag">入库日期</el-checkbox>
+        <ElCheckbox v-model="formData.vendorFlag">供应商</ElCheckbox>
+        <ElCheckbox v-model="formData.purchaseOrderCodeFlag">采购订单编号</ElCheckbox>
+        <ElCheckbox v-model="formData.lotNumberFlag">生产批号</ElCheckbox>
+        <ElCheckbox v-model="formData.expireDateFlag">有效期</ElCheckbox>
+        <ElCheckbox v-model="formData.receiptDateFlag">入库日期</ElCheckbox>
       </template>
 
       <!-- PRODUCT（产品）特有属性 -->
       <template v-if="itemOrProduct === MesItemOrProductEnum.PRODUCT.value">
-        <el-checkbox v-model="formData.clientFlag">客户</el-checkbox>
-        <el-checkbox v-model="formData.salesOrderCodeFlag">销售订单编号</el-checkbox>
-        <el-checkbox v-model="formData.workorderFlag">生产工单</el-checkbox>
-        <el-checkbox v-model="formData.taskFlag">生产任务</el-checkbox>
-        <el-checkbox v-model="formData.workstationFlag">工作站</el-checkbox>
-        <el-checkbox v-model="formData.toolFlag">工具</el-checkbox>
-        <el-checkbox v-model="formData.moldFlag">模具</el-checkbox>
+        <ElCheckbox v-model="formData.clientFlag">客户</ElCheckbox>
+        <ElCheckbox v-model="formData.salesOrderCodeFlag">销售订单编号</ElCheckbox>
+        <ElCheckbox v-model="formData.workorderFlag">生产工单</ElCheckbox>
+        <ElCheckbox v-model="formData.taskFlag">生产任务</ElCheckbox>
+        <ElCheckbox v-model="formData.workstationFlag">工作站</ElCheckbox>
+        <ElCheckbox v-model="formData.toolFlag">工具</ElCheckbox>
+        <ElCheckbox v-model="formData.moldFlag">模具</ElCheckbox>
       </template>
     </div>
-  </el-form>
+  </ElForm>
 </template>

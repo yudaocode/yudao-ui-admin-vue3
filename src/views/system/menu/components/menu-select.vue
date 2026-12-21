@@ -46,7 +46,7 @@ onMounted(loadMenuTree)
 </script>
 
 <template>
-  <el-tree-select
+  <ElTreeSelect
     v-model="selectValue"
     :data="menuTree"
     :default-expanded-keys="showRoot ? [0] : []"

@@ -111,57 +111,57 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="群名称" prop="name">
-        <el-input
+      <ElFormItem label="群名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入群名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="群主" prop="ownerUserId">
+      </ElFormItem>
+      <ElFormItem label="群主" prop="ownerUserId">
         <UserSelectV2 v-model="queryParams.ownerUserId" placeholder="请选择群主" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="群状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="群状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择群状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.IM_GROUP_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="是否封禁" prop="banned">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="是否封禁" prop="banned">
+        <ElSelect
           v-model="queryParams.banned"
           placeholder="请选择封禁状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -170,78 +170,78 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" width="100" />
-      <el-table-column label="头像" align="center" width="80">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="头像" align="center" width="80">
         <template #default="{ row }">
-          <el-avatar :src="row.avatar" :size="40">
+          <ElAvatar :src="row.avatar" :size="40">
             {{ row.name?.charAt(0) ?? '?' }}
-          </el-avatar>
+          </ElAvatar>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="群名称"
         align="center"
         prop="name"
         min-width="160"
         show-overflow-tooltip
       />
-      <el-table-column label="群主" align="center" min-width="160">
+      <ElTableColumn label="群主" align="center" min-width="160">
         <template #default="{ row }">
           <span>{{ row.ownerNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.ownerUserId }})</span>
         </template>
-      </el-table-column>
-      <el-table-column label="成员数" align="center" prop="memberCount" width="90" />
-      <el-table-column label="群状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="成员数" align="center" prop="memberCount" width="90" />
+      <ElTableColumn label="群状态" align="center" prop="status" width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="封禁状态" align="center" prop="banned" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="封禁状态" align="center" prop="banned" width="120">
         <template #default="{ row }">
           <!-- 已封禁需要 tooltip 展示封禁原因，故 wrap 一层 -->
-          <el-tooltip v-if="row.banned" :content="row.bannedReason" placement="top">
+          <ElTooltip v-if="row.banned" :content="row.bannedReason" placement="top">
             <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.banned" />
-          </el-tooltip>
+          </ElTooltip>
           <DictTag v-else :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.banned" />
         </template>
-      </el-table-column>
-      <el-table-column label="全群禁言" align="center" prop="mutedAll" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="全群禁言" align="center" prop="mutedAll" width="100">
         <template #default="{ row }">
-          <el-tag v-if="row.mutedAll" type="danger">已禁言</el-tag>
-          <el-tag v-else type="info">未禁言</el-tag>
+          <ElTag v-if="row.mutedAll" type="danger">已禁言</ElTag>
+          <ElTag v-else type="info">未禁言</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="340" fixed="right">
+      <ElTableColumn label="操作" align="center" width="340" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(row)"
             v-hasPermi="['im:manager:group:query']"
           >
             详情
-          </el-button>
-          <el-button link type="primary" @click="handleConversation(row)"> 查看对话 </el-button>
-          <el-button
+          </ElButton>
+          <ElButton link type="primary" @click="handleConversation(row)"> 查看对话 </ElButton>
+          <ElButton
             v-if="!row.banned"
             link
             type="danger"
@@ -249,8 +249,8 @@ onMounted(handleRefresh)
             v-hasPermi="['im:manager:group:ban']"
           >
             封禁
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else
             link
             type="primary"
@@ -258,8 +258,8 @@ onMounted(handleRefresh)
             v-hasPermi="['im:manager:group:ban']"
           >
             解封
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="row.status === CommonStatusEnum.ENABLE"
             link
             type="danger"
@@ -267,10 +267,10 @@ onMounted(handleRefresh)
             v-hasPermi="['im:manager:group:dissolve']"
           >
             解散
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

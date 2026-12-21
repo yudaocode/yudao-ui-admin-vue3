@@ -150,7 +150,7 @@ onMounted(init)
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       id="fms-quantity-detail-ledger-table"
       v-loading="loading"
       :data="list"
@@ -159,10 +159,10 @@ onMounted(init)
       stripe
       height="calc(100vh - 245px)"
     >
-      <el-table-column align="center" label="日期" prop="accountDate" width="110" />
-      <el-table-column align="center" label="凭证字号" width="110">
+      <ElTableColumn align="center" label="日期" prop="accountDate" width="110" />
+      <ElTableColumn align="center" label="凭证字号" width="110">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.voucherId"
             v-hasPermi="['fms:voucher:query']"
             link
@@ -170,54 +170,54 @@ onMounted(init)
             @click="openVoucher(scope.row)"
           >
             {{ scope.row.voucherNumber }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="摘要" min-width="160" prop="digest" />
-      <el-table-column align="center" label="借方发生额">
-        <el-table-column align="right" label="数量" width="105">
+      </ElTableColumn>
+      <ElTableColumn label="摘要" min-width="160" prop="digest" />
+      <ElTableColumn align="center" label="借方发生额">
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">
             {{ formatFmsEntryQuantity(scope.row.debitQuantity) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="单价" width="110">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="单价" width="110">
           <template #default="scope">
             {{ formatFmsUnitPrice(getDebitUnitPrice(scope.row)) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">{{ formatFmsEntryAmount(scope.row.debitAmount) }}</template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="贷方发生额">
-        <el-table-column align="right" label="数量" width="105">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="贷方发生额">
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">
             {{ formatFmsEntryQuantity(scope.row.creditQuantity) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="单价" width="110">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="单价" width="110">
           <template #default="scope">
             {{ formatFmsUnitPrice(getCreditUnitPrice(scope.row)) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">{{ formatFmsEntryAmount(scope.row.creditAmount) }}</template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="余额">
-        <el-table-column align="center" label="方向" prop="balanceDirection" width="70" />
-        <el-table-column align="right" label="数量" width="105">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="余额">
+        <ElTableColumn align="center" label="方向" prop="balanceDirection" width="70" />
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">{{ formatFmsQuantity(scope.row.balanceQuantity) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="单价" width="110">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="单价" width="110">
           <template #default="scope">
             {{ formatFmsUnitPrice(getBalanceUnitPrice(scope.row)) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">{{ formatFmsAmount(scope.row.balance) }}</template>
-        </el-table-column>
-      </el-table-column>
-    </el-table>
+        </ElTableColumn>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

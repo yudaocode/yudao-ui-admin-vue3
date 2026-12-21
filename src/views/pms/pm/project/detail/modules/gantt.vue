@@ -275,7 +275,7 @@ defineExpose({ refresh: getGanttData })
   <div v-loading="loading">
     <!-- 筛选与时间轴设置 -->
     <div class="mb-12px flex flex-wrap items-center justify-between gap-12px">
-      <el-input
+      <ElInput
         v-model="keyword"
         class="!w-240px"
         clearable
@@ -283,20 +283,20 @@ defineExpose({ refresh: getGanttData })
         prefix-icon="ep:search"
       />
       <div class="flex flex-wrap items-center gap-12px">
-        <el-date-picker
+        <ElDatePicker
           v-model="dateRange"
           class="!w-240px"
           end-placeholder="结束日期"
           start-placeholder="开始日期"
           type="daterange"
         />
-        <el-select v-model="viewMode" class="!w-110px">
-          <el-option v-for="option in viewModeOptions" :key="option.value" v-bind="option" />
-        </el-select>
-        <el-button @click="resetRange">重置时间轴</el-button>
+        <ElSelect v-model="viewMode" class="!w-110px">
+          <ElOption v-for="option in viewModeOptions" :key="option.value" v-bind="option" />
+        </ElSelect>
+        <ElButton @click="resetRange">重置时间轴</ElButton>
       </div>
     </div>
-    <el-empty v-if="datedRows.length === 0" description="暂无符合条件且已设置时间范围的工作项" />
+    <ElEmpty v-if="datedRows.length === 0" description="暂无符合条件且已设置时间范围的工作项" />
     <!-- 甘特图时间轴 -->
     <div
       v-else
@@ -348,7 +348,7 @@ defineExpose({ refresh: getGanttData })
             :style="{ paddingLeft: `${12 + row.depth * 18}px` }"
             :title="row.name"
           >
-            <el-button
+            <ElButton
               v-if="hasChildren(row.key)"
               class="mr-4px"
               circle
@@ -357,11 +357,11 @@ defineExpose({ refresh: getGanttData })
               @click="toggleRow(row.key)"
             >
               <Icon :icon="collapsedKeys.has(row.key) ? 'ep:arrow-right' : 'ep:arrow-down'" />
-            </el-button>
+            </ElButton>
             <Icon v-else-if="row.group" class="mr-6px" icon="ep:calendar" />
-            <el-button v-if="row.item" link type="primary" @click="handleDetail(row.item)">
+            <ElButton v-if="row.item" link type="primary" @click="handleDetail(row.item)">
               #{{ row.item.serialNumber }} {{ row.name }}
-            </el-button>
+            </ElButton>
             <span v-else class="truncate font-600">{{ row.name }}</span>
           </div>
           <span
@@ -382,7 +382,7 @@ defineExpose({ refresh: getGanttData })
             class="absolute z-1 h-full w-1px bg-[var(--el-color-danger)]"
             :style="{ left: `${todayPosition}%` }"
           ></div>
-          <el-popover placement="top" :width="260" trigger="hover">
+          <ElPopover placement="top" :width="260" trigger="hover">
             <template #reference>
               <div
                 class="absolute flex h-24px min-w-18px items-center justify-center overflow-hidden rounded-4px bg-[var(--el-color-primary)] text-white"
@@ -404,7 +404,7 @@ defineExpose({ refresh: getGanttData })
               </div>
               <div class="mt-6px text-13px">进度：{{ row.progress }}%</div>
             </template>
-          </el-popover>
+          </ElPopover>
         </div>
       </div>
     </div>

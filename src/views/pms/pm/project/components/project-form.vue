@@ -122,7 +122,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="760px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -130,62 +130,62 @@ defineExpose({ open })
       label-width="96px"
     >
       <!-- 项目基本信息 -->
-      <el-form-item v-if="!formData.id" label="项目类型" prop="type">
+      <ElFormItem v-if="!formData.id" label="项目类型" prop="type">
         <div class="w-100%">
-          <el-radio-group v-model="formData.type">
-            <el-radio-button :value="PmsProjectType.GENERAL">通用项目</el-radio-button>
-            <el-radio-button :value="PmsProjectType.AGILE">敏捷开发项目</el-radio-button>
-          </el-radio-group>
+          <ElRadioGroup v-model="formData.type">
+            <ElRadioButton :value="PmsProjectType.GENERAL">通用项目</ElRadioButton>
+            <ElRadioButton :value="PmsProjectType.AGILE">敏捷开发项目</ElRadioButton>
+          </ElRadioGroup>
           <div class="mt-8px text-13px text-[var(--el-text-color-secondary)]">
             {{ projectTypeTip }}
           </div>
         </div>
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="项目名称" prop="name">
-            <el-input
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="项目名称" prop="name">
+            <ElInput
               v-model="formData.name"
               clearable
               maxlength="31"
               placeholder="请输入项目名称"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="项目封面" prop="icon">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="项目封面" prop="icon">
             <IconSelect v-model="formData.icon" class="!w-100%" clearable />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 项目周期 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               class="!w-100%"
               placeholder="请选择开始时间"
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="截止时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="截止时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               class="!w-100%"
               placeholder="请选择截止时间"
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="项目描述" prop="description">
-        <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="项目描述" prop="description">
+        <ElInput
           v-model="formData.description"
           :rows="3"
           maxlength="500"
@@ -193,29 +193,25 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 项目权限 -->
-      <el-form-item label="可见范围" prop="openStatus">
-        <el-radio-group v-model="formData.openStatus">
-          <el-radio :value="false">私有：只有项目成员可以查看</el-radio>
-          <el-radio :value="true">公开：所有人可查看，只有项目成员可以编辑</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
-        v-if="!formData.id && !formData.openStatus"
-        label="项目成员"
-        prop="memberUserIds"
-      >
+      <ElFormItem label="可见范围" prop="openStatus">
+        <ElRadioGroup v-model="formData.openStatus">
+          <ElRadio :value="false">私有：只有项目成员可以查看</ElRadio>
+          <ElRadio :value="true">公开：所有人可查看，只有项目成员可以编辑</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="!formData.id && !formData.openStatus" label="项目成员" prop="memberUserIds">
         <UserSelectV2
           v-model="formData.memberUserIds"
           :multiple="true"
           placeholder="请选择项目成员；创建人会自动加入"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

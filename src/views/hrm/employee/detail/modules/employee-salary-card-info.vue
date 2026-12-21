@@ -50,7 +50,7 @@ onMounted(getSalaryCard)
 <template>
   <ContentWrap v-loading="loading" title="工资卡">
     <template #header>
-      <el-button
+      <ElButton
         v-hasPermi="['hrm:employee:update']"
         class="ml-auto"
         type="primary"
@@ -58,8 +58,8 @@ onMounted(getSalaryCard)
         @click="openForm"
       >
         <Icon icon="ep:edit" class="mr-5px" />编辑
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="salaryCard?.id"
         v-hasPermi="['hrm:employee:update']"
         type="danger"
@@ -67,16 +67,16 @@ onMounted(getSalaryCard)
         @click="handleDelete"
       >
         <Icon icon="ep:delete" class="mr-5px" />删除
-      </el-button>
+      </ElButton>
     </template>
-    <el-descriptions :column="3" border>
-      <el-descriptions-item label="银行卡号">{{ salaryCard?.bankCardNumber }}</el-descriptions-item>
-      <el-descriptions-item label="开户地区">{{ salaryCard?.bankAreaName }}</el-descriptions-item>
-      <el-descriptions-item label="银行名称">{{ salaryCard?.bankName }}</el-descriptions-item>
-      <el-descriptions-item label="开户支行" :span="3">
+    <ElDescriptions :column="3" border>
+      <ElDescriptionsItem label="银行卡号">{{ salaryCard?.bankCardNumber }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="开户地区">{{ salaryCard?.bankAreaName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="银行名称">{{ salaryCard?.bankName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="开户支行" :span="3">
         {{ salaryCard?.bankBranchName }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 
   <!-- 表单弹窗：编辑工资卡 -->

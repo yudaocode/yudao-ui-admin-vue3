@@ -93,39 +93,39 @@ onMounted(async () => {
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户编号" prop="userId">
-        <el-select
+      <ElFormItem label="用户编号" prop="userId">
+        <ElSelect
           v-model="queryParams.userId"
           clearable
           placeholder="请输入用户编号"
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in userList"
             :key="item.id"
             :label="item.nickname"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="提示词" prop="prompt">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="提示词" prop="prompt">
+        <ElInput
           v-model="queryParams.prompt"
           placeholder="请输入提示词"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -134,57 +134,57 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="180" fixed="left" />
-      <el-table-column label="用户" align="center" prop="userId" width="180">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="180" fixed="left" />
+      <ElTableColumn label="用户" align="center" prop="userId" width="180">
         <template #default="scope">
           <span>{{ userList.find((item) => item.id === scope.row.userId)?.nickname }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="提示词" align="center" prop="prompt" width="180" />
-      <el-table-column label="思维导图" align="center" prop="generatedContent" min-width="300" />
-      <el-table-column label="模型" align="center" prop="model" width="180" />
-      <el-table-column label="输入 Token" align="center" prop="inputTokens" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="提示词" align="center" prop="prompt" width="180" />
+      <ElTableColumn label="思维导图" align="center" prop="generatedContent" min-width="300" />
+      <ElTableColumn label="模型" align="center" prop="model" width="180" />
+      <ElTableColumn label="输入 Token" align="center" prop="inputTokens" width="110">
         <template #default="scope">{{ formatTokenCount(scope.row.inputTokens) }}</template>
-      </el-table-column>
-      <el-table-column label="输出 Token" align="center" prop="outputTokens" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="输出 Token" align="center" prop="outputTokens" width="110">
         <template #default="scope">{{ formatTokenCount(scope.row.outputTokens) }}</template>
-      </el-table-column>
-      <el-table-column label="合计 Token" align="center" prop="totalTokens" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="合计 Token" align="center" prop="totalTokens" width="110">
         <template #default="scope">{{ formatTokenCount(scope.row.totalTokens) }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="错误信息" align="center" prop="errorMessage" />
-      <el-table-column label="操作" align="right" width="120" fixed="right">
+      <ElTableColumn label="错误信息" align="center" prop="errorMessage" />
+      <ElTableColumn label="操作" align="right" width="120" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openPreview(scope.row)"> 预览 </el-button>
-          <el-button
+          <ElButton link type="primary" @click="openPreview(scope.row)"> 预览 </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['ai:mind-map:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -195,7 +195,7 @@ onMounted(async () => {
   </ContentWrap>
 
   <!-- 思维导图的预览 -->
-  <el-drawer v-model="previewVisible" :with-header="false" size="800px">
+  <ElDrawer v-model="previewVisible" :with-header="false" size="800px">
     <MindMapRight
       v-if="previewVisible2"
       :content="previewContent"
@@ -204,5 +204,5 @@ onMounted(async () => {
       :total-tokens="previewRow?.totalTokens"
       :show-usage="true"
     />
-  </el-drawer>
+  </ElDrawer>
 </template>

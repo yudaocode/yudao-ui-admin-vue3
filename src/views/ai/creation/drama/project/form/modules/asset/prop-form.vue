@@ -62,39 +62,39 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="formData.id ? '编辑道具' : '新增道具'" width="560px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="道具名称" prop="title">
-        <el-input v-model="formData.title" maxlength="128" />
-      </el-form-item>
-      <el-form-item label="出图提示词">
-        <el-input v-model="formData.prompt" type="textarea" :rows="4" maxlength="2000" />
-      </el-form-item>
-      <el-form-item label="参考图">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <ElFormItem label="道具名称" prop="title">
+        <ElInput v-model="formData.title" maxlength="128" />
+      </ElFormItem>
+      <ElFormItem label="出图提示词">
+        <ElInput v-model="formData.prompt" type="textarea" :rows="4" maxlength="2000" />
+      </ElFormItem>
+      <ElFormItem label="参考图">
         <ImageUpload
           v-model="formData.referenceImageUrl"
           height="96px"
           width="96px"
           :max-size="10"
         />
-      </el-form-item>
-      <el-form-item label="出现的镜头">
+      </ElFormItem>
+      <ElFormItem label="出现的镜头">
         <template #label>
           <Tooltip message="镜头未单独指定道具时，按这里关联" title="出现的镜头" />
         </template>
-        <el-select
+        <ElSelect
           v-model="formData.shotNumbers"
           multiple
           filterable
           placeholder="请选择出现的镜头"
           class="!w-full"
         >
-          <el-option v-for="item in sceneNos" :key="item" :label="`镜头 ${item}`" :value="item" />
-        </el-select>
-      </el-form-item>
-    </el-form>
+          <ElOption v-for="item in sceneNos" :key="item" :label="`镜头 ${item}`" :value="item" />
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

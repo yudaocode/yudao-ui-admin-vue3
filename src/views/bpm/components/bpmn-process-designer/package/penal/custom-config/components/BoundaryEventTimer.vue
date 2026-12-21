@@ -200,29 +200,29 @@ watch(
 
 <template>
   <div>
-    <el-divider content-position="left">审批人超时未处理时</el-divider>
-    <el-form-item label="启用开关" prop="timeoutHandlerEnable">
-      <el-switch
+    <ElDivider content-position="left">审批人超时未处理时</ElDivider>
+    <ElFormItem label="启用开关" prop="timeoutHandlerEnable">
+      <ElSwitch
         v-model="timeoutHandlerEnable"
         active-text="开启"
         inactive-text="关闭"
         @change="timeoutHandlerChange"
       />
-    </el-form-item>
-    <el-form-item label="执行动作" prop="timeoutHandlerType" v-if="timeoutHandlerEnable">
-      <el-radio-group v-model="timeoutHandlerType.value" @change="onTimeoutHandlerTypeChanged">
-        <el-radio-button
+    </ElFormItem>
+    <ElFormItem label="执行动作" prop="timeoutHandlerType" v-if="timeoutHandlerEnable">
+      <ElRadioGroup v-model="timeoutHandlerType.value" @change="onTimeoutHandlerTypeChanged">
+        <ElRadioButton
           v-for="item in TIMEOUT_HANDLER_TYPES"
           :key="item.value"
           :value="item.value"
           :label="item.label"
         />
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="超时时间设置" v-if="timeoutHandlerEnable">
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="超时时间设置" v-if="timeoutHandlerEnable">
       <span class="mr-2">当超过</span>
-      <el-form-item prop="timeDuration">
-        <el-input-number
+      <ElFormItem prop="timeDuration">
+        <ElInputNumber
           class="mr-2"
           :style="{ width: '100px' }"
           v-model="timeDuration"
@@ -235,28 +235,28 @@ watch(
             }
           "
         />
-      </el-form-item>
-      <el-select
+      </ElFormItem>
+      <ElSelect
         v-model="timeUnit"
         class="mr-2"
         :style="{ width: '100px' }"
         @change="onTimeUnitChange"
       >
-        <el-option
+        <ElOption
           v-for="item in TIME_UNIT_TYPES"
           :key="item.value"
           :label="item.label"
           :value="item.value"
         />
-      </el-select>
+      </ElSelect>
       未处理
-    </el-form-item>
-    <el-form-item
+    </ElFormItem>
+    <ElFormItem
       label="最大提醒次数"
       prop="maxRemindCount"
       v-if="timeoutHandlerEnable && timeoutHandlerType.value === 1"
     >
-      <el-input-number
+      <ElInputNumber
         v-model="maxRemindCount"
         :min="1"
         :max="10"
@@ -267,7 +267,7 @@ watch(
           }
         "
       />
-    </el-form-item>
+    </ElFormItem>
   </div>
 </template>
 

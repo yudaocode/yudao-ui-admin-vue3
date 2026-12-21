@@ -118,43 +118,43 @@ onMounted(handleRefresh)
   />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="80px"
       class="-mb-15px"
     >
-      <el-form-item label="单据编号" prop="no">
-        <el-input
+      <ElFormItem label="单据编号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入单据编号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="单据状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="单据状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择单据状态"
           clearable
           class="!w-240px"
         >
-          <el-option label="未提交" :value="-1" />
-          <el-option
+          <ElOption label="未提交" :value="-1" />
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="申请部门" prop="deptId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="申请部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" placeholder="请选择申请部门" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           type="daterange"
           start-placeholder="开始日期"
@@ -164,83 +164,83 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:supply-apply:create']"
           type="primary"
           plain
           @click="handleForm('create')"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="单据编号" min-width="210">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="单据编号" min-width="210">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
+          <ElButton link type="primary" @click="handleDetail(row.id)">{{ row.no }}</ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="单据状态" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="单据状态" width="120">
         <template #default="{ row }">
-          <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
+          <ElTag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
             未提交
-          </el-tag>
+          </ElTag>
           <DictTag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="申请事由" prop="reason" min-width="200" show-overflow-tooltip />
-      <el-table-column label="申请人" prop="creatorName" min-width="100" />
-      <el-table-column label="申请部门" prop="deptName" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="申请事由" prop="reason" min-width="200" show-overflow-tooltip />
+      <ElTableColumn label="申请人" prop="creatorName" min-width="100" />
+      <ElTableColumn label="申请部门" prop="deptName" min-width="120" />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" fixed="right" width="175">
+      <ElTableColumn label="操作" fixed="right" width="175">
         <template #default="{ row }">
           <template v-if="[-1, 3, 4].includes(row.status)">
-            <el-button
+            <ElButton
               v-hasPermi="['oa:supply-apply:update']"
               link
               type="primary"
               @click="handleForm('update', row.id)"
             >
               修改
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:supply-apply:create']"
               link
               type="primary"
               @click="handleSubmit(row.id)"
             >
               提交
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:supply-apply:delete']"
               link
               type="danger"
               @click="handleDelete(row.id)"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
-          <el-button
+          <ElButton
             v-if="row.processInstanceId"
             link
             type="primary"
             @click="handleProcessDetail(row.processInstanceId)"
           >
             进度
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="row.status === BpmProcessInstanceStatus.RUNNING"
             v-hasPermi="['oa:supply-apply:update']"
             link
@@ -248,10 +248,10 @@ onMounted(handleRefresh)
             @click="handleCancel(row.id)"
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"

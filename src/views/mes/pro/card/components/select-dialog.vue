@@ -183,52 +183,48 @@ defineExpose({ open })
 <template>
   <Dialog title="流转卡选择" v-model="dialogVisible" width="70%">
     <ContentWrap>
-      <el-form :inline="true" :model="queryParams" label-width="100px">
-        <el-form-item label="流转卡编号" prop="code">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="100px">
+        <ElFormItem label="流转卡编号" prop="code">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入流转卡编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="生产工单" prop="workOrderId">
+        </ElFormItem>
+        <ElFormItem label="生产工单" prop="workOrderId">
           <ProWorkOrderSelect
             v-model="queryParams.workOrderId"
             placeholder="请选择工单"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="产品物料" prop="itemId">
+        </ElFormItem>
+        <ElFormItem label="产品物料" prop="itemId">
           <MdItemSelect
             v-model="queryParams.itemId"
             placeholder="请选择产品物料"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="批次号" prop="batchCode">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="批次号" prop="batchCode">
+          <ElInput
             v-model="queryParams.batchCode"
             placeholder="请输入批次号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -241,7 +237,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -249,25 +245,25 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="流转卡编号" align="center" prop="code" width="160" />
-        <el-table-column label="生产工单编号" align="center" prop="workOrderCode" width="160" />
-        <el-table-column label="产品物料编码" align="center" prop="itemCode" width="140" />
-        <el-table-column label="批次号" align="center" prop="batchCode" width="120" />
-        <el-table-column label="产品物料名称" align="left" prop="itemName" min-width="150" />
-        <el-table-column label="规格型号" align="center" prop="specification" width="120" />
-        <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-        <el-table-column label="流转数量" align="center" prop="transferedQuantity" width="100" />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="流转卡编号" align="center" prop="code" width="160" />
+        <ElTableColumn label="生产工单编号" align="center" prop="workOrderCode" width="160" />
+        <ElTableColumn label="产品物料编码" align="center" prop="itemCode" width="140" />
+        <ElTableColumn label="批次号" align="center" prop="batchCode" width="120" />
+        <ElTableColumn label="产品物料名称" align="left" prop="itemName" min-width="150" />
+        <ElTableColumn label="规格型号" align="center" prop="specification" width="120" />
+        <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+        <ElTableColumn label="流转数量" align="center" prop="transferedQuantity" width="100" />
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -276,8 +272,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

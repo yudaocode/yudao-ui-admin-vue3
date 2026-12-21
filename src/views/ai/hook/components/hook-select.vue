@@ -38,7 +38,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-bind="$attrs"
     v-model="selectValue"
     :placeholder="placeholder"
@@ -46,16 +46,16 @@ onMounted(async () => {
     multiple
     filterable
   >
-    <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
+    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
       <span class="float-left">{{ item.name }}</span>
       <DictTag class="float-right mt-5px" :type="DICT_TYPE.AI_SCRIPT_TYPE" :value="item.type" />
-    </el-option>
+    </ElOption>
     <!-- 已选用、但已停用或已删除的 Hook：保留选择，运行时跳过 -->
-    <el-option
+    <ElOption
       v-for="id in unavailableIds"
       :key="id"
       :label="`Hook #${id}（已停用或已删除）`"
       :value="id"
     />
-  </el-select>
+  </ElSelect>
 </template>

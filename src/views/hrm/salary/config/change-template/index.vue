@@ -56,60 +56,60 @@ onMounted(handleRefresh)
 
   <!-- 操作栏和调薪模板列表 -->
   <ContentWrap>
-    <el-button
+    <ElButton
       v-hasPermi="['hrm:salary:change-template:create']"
       type="primary"
       @click="handleForm()"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 新增
-    </el-button>
+    </ElButton>
 
-    <el-table v-loading="loading" :data="list" class="mt-16px">
-      <el-table-column label="模板名称" prop="name" min-width="180" />
-      <el-table-column label="默认模板" align="center" prop="defaultStatus" width="100">
+    <ElTable v-loading="loading" :data="list" class="mt-16px">
+      <ElTableColumn label="模板名称" prop="name" min-width="180" />
+      <ElTableColumn label="默认模板" align="center" prop="defaultStatus" width="100">
         <template #default="scope">
-          <el-tag :type="scope.row.defaultStatus ? 'success' : 'info'">
+          <ElTag :type="scope.row.defaultStatus ? 'success' : 'info'">
             {{ scope.row.defaultStatus ? '是' : '否' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="调薪项" min-width="260">
+      </ElTableColumn>
+      <ElTableColumn label="调薪项" min-width="260">
         <template #default="scope">
-          <el-space wrap>
-            <el-tag v-for="item in scope.row.options || []" :key="item.code" type="primary">
+          <ElSpace wrap>
+            <ElTag v-for="item in scope.row.options || []" :key="item.code" type="primary">
               {{ item.name }}
-            </el-tag>
-          </el-space>
+            </ElTag>
+          </ElSpace>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="160">
+      <ElTableColumn label="操作" align="center" fixed="right" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:salary:change-template:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['hrm:salary:change-template:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 调薪模板表单 -->

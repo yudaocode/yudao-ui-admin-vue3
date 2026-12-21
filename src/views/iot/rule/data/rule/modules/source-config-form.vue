@@ -167,18 +167,18 @@ defineExpose({ validate, getData, setData })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="formRef"
     :model="formData"
     :rules="formRules"
     label-width="0px"
     :inline-message="true"
   >
-    <el-table :data="formData" class="-mt-10px">
-      <el-table-column label="产品" min-width="150">
+    <ElTable :data="formData" class="-mt-10px">
+      <ElTableColumn label="产品" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
-            <el-select
+          <ElFormItem :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
+            <ElSelect
               v-model="row.productId"
               placeholder="请选择产品"
               @change="handleProductChange(row, $index)"
@@ -186,41 +186,41 @@ defineExpose({ validate, getData, setData })
               filterable
               style="width: 100%"
             >
-              <el-option
+              <ElOption
                 v-for="product in productList"
                 :key="product.id"
                 :label="product.name"
                 :value="product.id"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="设备" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="设备" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.deviceId`" :rules="formRules.deviceId" class="mb-0px!">
-            <el-select
+          <ElFormItem :prop="`${$index}.deviceId`" :rules="formRules.deviceId" class="mb-0px!">
+            <ElSelect
               v-model="row.deviceId"
               placeholder="请选择设备"
               clearable
               filterable
               style="width: 100%"
             >
-              <el-option label="全部设备" :value="0" />
-              <el-option
+              <ElOption label="全部设备" :value="0" />
+              <ElOption
                 v-for="device in getFilteredDevices(row.productId)"
                 :key="device.id"
                 :label="device.deviceName"
                 :value="device.id"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="消息" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="消息" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.method`" :rules="formRules.method" class="mb-0px!">
-            <el-select
+          <ElFormItem :prop="`${$index}.method`" :rules="formRules.method" class="mb-0px!">
+            <ElSelect
               v-model="row.method"
               placeholder="请选择消息"
               @change="handleMethodChange(row, $index)"
@@ -228,20 +228,20 @@ defineExpose({ validate, getData, setData })
               filterable
               style="width: 100%"
             >
-              <el-option
+              <ElOption
                 v-for="method in upstreamMethods"
                 :key="method.method"
                 :label="method.name"
                 :value="method.method"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="标识符" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="标识符" min-width="200">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.identifier`" class="mb-0px!">
-            <el-select
+          <ElFormItem :prop="`${$index}.identifier`" class="mb-0px!">
+            <ElSelect
               v-if="shouldShowIdentifierSelect(row)"
               v-model="row.identifier"
               placeholder="请选择标识符"
@@ -250,24 +250,24 @@ defineExpose({ validate, getData, setData })
               style="width: 100%"
               v-loading="row.identifierLoading"
             >
-              <el-option
+              <ElOption
                 v-for="item in getThingModelOptions(row)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="60">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleRemove($index)" link type="danger">—</el-button>
+          <ElButton @click="handleRemove($index)" link type="danger">—</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
-    <el-row justify="center" class="mt-3">
-      <el-button @click="handleAdd" type="primary" plain round>+ 添加数据源</el-button>
-    </el-row>
-  </el-form>
+      </ElTableColumn>
+    </ElTable>
+    <ElRow justify="center" class="mt-3">
+      <ElButton @click="handleAdd" type="primary" plain round>+ 添加数据源</ElButton>
+    </ElRow>
+  </ElForm>
 </template>

@@ -47,14 +47,14 @@ watch(
 
 <template>
   <div class="overflow-hidden">
-    <el-table v-loading="loading" :data="list" stripe>
-      <el-table-column label="物资编码" align="center" prop="itemCode" min-width="120" />
-      <el-table-column label="物资名称" align="center" prop="itemName" min-width="140" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="消耗数量" align="center" prop="quantity" min-width="100" />
-      <el-table-column label="单位" align="center" prop="unitName" min-width="80" />
-      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
-    </el-table>
+    <ElTable v-loading="loading" :data="list" stripe>
+      <ElTableColumn label="物资编码" align="center" prop="itemCode" min-width="120" />
+      <ElTableColumn label="物资名称" align="center" prop="itemName" min-width="140" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="消耗数量" align="center" prop="quantity" min-width="100" />
+      <ElTableColumn label="单位" align="center" prop="unitName" min-width="80" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" min-width="120" />
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

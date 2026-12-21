@@ -102,103 +102,103 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="月份" prop="month">
-        <el-date-picker
+      <ElFormItem label="月份" prop="month">
+        <ElDatePicker
           v-model="queryParams.month"
           type="month"
           value-format="YYYY-MM"
           :clearable="false"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="search">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="员工" prop="search">
+        <ElInput
           v-model="queryParams.search"
           placeholder="请输入员工姓名或工号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="部门" prop="deptIds">
+      </ElFormItem>
+      <ElFormItem label="部门" prop="deptIds">
         <DeptSelect v-model="queryParams.deptIds" multiple class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="是否全勤" prop="fullAttendance">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="是否全勤" prop="fullAttendance">
+        <ElSelect
           v-model="queryParams.fullAttendance"
           placeholder="请选择"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_YES_NO)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value === 1"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           plain
           :loading="exportLoading"
           @click="handleExport"
           v-hasPermi="['hrm:attendance:statistics:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true">
-      <el-table-column label="员工" prop="employeeName" fixed="left" min-width="120">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn label="员工" prop="employeeName" fixed="left" min-width="120">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row)"
             v-hasPermi="['hrm:attendance:statistics:query']"
           >
             {{ scope.row.employeeName }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="工号" prop="jobNumber" min-width="110" />
-      <el-table-column label="部门" prop="deptName" min-width="120" />
-      <el-table-column label="岗位" prop="postName" min-width="120" />
-      <el-table-column label="应出勤天数" prop="attendDays" width="110" />
-      <el-table-column label="实际出勤天数" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="工号" prop="jobNumber" min-width="110" />
+      <ElTableColumn label="部门" prop="deptName" min-width="120" />
+      <ElTableColumn label="岗位" prop="postName" min-width="120" />
+      <ElTableColumn label="应出勤天数" prop="attendDays" width="110" />
+      <ElTableColumn label="实际出勤天数" width="120">
         <template #default="scope">{{ formatHrmDays(scope.row.actualDays) }}</template>
-      </el-table-column>
-      <el-table-column label="迟到时长（分钟）" prop="lateMinute" width="140" />
-      <el-table-column label="迟到次数" prop="lateCount" width="100" />
-      <el-table-column label="早退时长（分钟）" prop="earlyMinute" width="140" />
-      <el-table-column label="早退次数" prop="earlyCount" width="100" />
-      <el-table-column label="旷工天数" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="迟到时长（分钟）" prop="lateMinute" width="140" />
+      <ElTableColumn label="迟到次数" prop="lateCount" width="100" />
+      <ElTableColumn label="早退时长（分钟）" prop="earlyMinute" width="140" />
+      <ElTableColumn label="早退次数" prop="earlyCount" width="100" />
+      <ElTableColumn label="旷工天数" width="100">
         <template #default="scope">{{ formatHrmDays(scope.row.absenteeismDays) }}</template>
-      </el-table-column>
-      <el-table-column label="缺卡次数" prop="misscardCount" width="100" />
-      <el-table-column label="请假天数" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="缺卡次数" prop="misscardCount" width="100" />
+      <ElTableColumn label="请假天数" width="100">
         <template #default="scope">{{ formatHrmDays(scope.row.leaveDays) }}</template>
-      </el-table-column>
-      <el-table-column label="考勤扣款" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="考勤扣款" width="110">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.attendanceDeductAmount) }} 元
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

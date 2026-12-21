@@ -20,7 +20,7 @@ function handleInsert(reference: string) {
   <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
     模板内容，输出字段为 output
   </div>
-  <el-input
+  <ElInput
     v-model="config.template"
     type="textarea"
     :rows="8"

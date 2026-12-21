@@ -105,14 +105,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <el-container class="kefu-layout">
+  <ElContainer class="kefu-layout">
     <!-- 会话列表 -->
     <KeFuConversationList ref="keFuConversationRef" @change="handleChange" />
     <!-- 会话详情（选中会话的消息列表） -->
     <KeFuMessageList ref="keFuChatBoxRef" />
     <!-- 会员信息（选中会话的会员信息） -->
     <MemberInfo ref="memberInfoRef" />
-  </el-container>
+  </ElContainer>
 </template>
 
 <style lang="scss">

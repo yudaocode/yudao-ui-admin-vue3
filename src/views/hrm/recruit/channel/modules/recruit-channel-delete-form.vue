@@ -79,34 +79,34 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="删除招聘渠道" width="520">
-    <el-alert
+    <ElAlert
       :closable="false"
       class="!mb-20px"
       show-icon
       title="删除后，相关员工和候选人的招聘渠道将同步变更"
       type="warning"
     />
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="92px"
     >
-      <el-form-item label="删除渠道">
-        <el-input :model-value="channelName" disabled />
-      </el-form-item>
-      <el-form-item label="承接渠道" prop="transferChannelId">
+      <ElFormItem label="删除渠道">
+        <ElInput :model-value="channelName" disabled />
+      </ElFormItem>
+      <ElFormItem label="承接渠道" prop="transferChannelId">
         <RecruitChannelSelect
           v-model="formData.transferChannelId"
           :exclude-ids="formData.id ? [formData.id] : []"
           placeholder="请选择承接渠道"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="danger" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="danger" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

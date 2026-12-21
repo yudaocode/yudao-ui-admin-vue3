@@ -10,9 +10,9 @@ defineProps<{
 </script>
 
 <template>
-  <el-card shadow="never" class="mb-16px min-h-132px">
+  <ElCard shadow="never" class="mb-16px min-h-132px">
     <div class="text-[var(--el-text-color-secondary)]">{{ title }}</div>
     <div class="my-12px text-22px font-600">{{ value }}</div>
-    <el-tag :type="tagType">{{ tagLabel }}</el-tag>
-  </el-card>
+    <ElTag :type="tagType">{{ tagLabel }}</ElTag>
+  </ElCard>
 </template>

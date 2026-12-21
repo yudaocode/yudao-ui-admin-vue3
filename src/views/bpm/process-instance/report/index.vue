@@ -177,49 +177,49 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="发起人" prop="startUserId">
-        <el-select v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px">
-          <el-option
+      <ElFormItem label="发起人" prop="startUserId">
+        <ElSelect v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px">
+          <ElOption
             v-for="user in userList"
             :key="user.id"
             :label="user.nickname"
             :value="user.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="流程名称" prop="name">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="流程名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入流程名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="流程状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="流程状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择流程状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发起时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="发起时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -228,9 +228,9 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="结束时间" prop="endTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="结束时间" prop="endTime">
+        <ElDatePicker
           v-model="queryParams.endTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -239,37 +239,37 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-for="(item, index) in formFields"
         :key="index"
         :label="item.title"
         :prop="item.field"
       >
         <!-- 模糊匹配：输入框（包括多行输入框） -->
-        <el-tooltip
+        <ElTooltip
           v-if="item.queryOp === 'like'"
           content="模糊匹配：% 匹配任意多个字符，_ 匹配任意一个字符"
           placement="top"
         >
-          <el-input
+          <ElInput
             v-model="queryParams.formFieldsParams[item.field].value"
             :placeholder="`请输入${item.title}`"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
-        </el-tooltip>
+        </ElTooltip>
         <!-- 数字范围：计数器 -->
         <div v-else-if="item.queryOp === 'numberRange'" class="flex items-center !w-240px">
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.formFieldsParams[item.field].value[0]"
             :controls="false"
             placeholder="最小值"
             class="!w-110px"
           />
           <span class="mx-5px">-</span>
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.formFieldsParams[item.field].value[1]"
             :controls="false"
             placeholder="最大值"
@@ -277,7 +277,7 @@ onMounted(async () => {
           />
         </div>
         <!-- 日期区间：日期、日期时间 -->
-        <el-date-picker
+        <ElDatePicker
           v-else-if="item.queryOp === 'dateRange'"
           v-model="queryParams.formFieldsParams[item.field].value"
           value-format="YYYY-MM-DD"
@@ -286,40 +286,40 @@ onMounted(async () => {
           end-placeholder="结束日期"
           class="!w-240px"
         />
-        <el-input v-else disabled :placeholder="`暂不支持搜索（${item.type}）`" class="!w-240px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+        <ElInput v-else disabled :placeholder="`暂不支持搜索（${item.type}）`" class="!w-240px" />
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" border :data="list">
-      <el-table-column label="流程名称" align="center" prop="name" fixed="left" width="200" />
-      <el-table-column label="流程发起人" align="center" prop="startUser.nickname" width="120" />
-      <el-table-column label="流程状态" prop="status" width="120">
+    <ElTable v-loading="loading" border :data="list">
+      <ElTableColumn label="流程名称" align="center" prop="name" fixed="left" width="200" />
+      <ElTableColumn label="流程发起人" align="center" prop="startUser.nickname" width="120" />
+      <ElTableColumn label="流程状态" prop="status" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="发起时间"
         align="center"
         prop="startTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束时间"
         align="center"
         prop="endTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         v-for="(item, index) in formFields"
         :key="index"
         :label="item.title"
@@ -330,18 +330,18 @@ onMounted(async () => {
         <template #default="scope">
           {{ scope.row.formVariables[item.field] ?? '' }}
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right" width="180">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" fixed="right" width="180">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             v-hasPermi="['bpm:process-instance:query']"
             @click="handleDetail(scope.row)"
           >
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             v-if="scope.row.status === BpmProcessInstanceStatus.RUNNING"
@@ -349,10 +349,10 @@ onMounted(async () => {
             @click="handleCancel(scope.row)"
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

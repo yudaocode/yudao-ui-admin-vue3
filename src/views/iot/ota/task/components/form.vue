@@ -81,41 +81,41 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog v-model="dialogVisible" title="新增升级任务" width="800px" append-to-body>
-    <el-form
+  <ElDialog v-model="dialogVisible" title="新增升级任务" width="800px" append-to-body>
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="任务名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入任务名称" />
-      </el-form-item>
-      <el-form-item label="任务描述" prop="description">
-        <el-input
+      <ElFormItem label="任务名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入任务名称" />
+      </ElFormItem>
+      <ElFormItem label="任务描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="3"
           placeholder="请输入任务描述"
         />
-      </el-form-item>
-      <el-form-item label="升级范围" prop="deviceScope">
-        <el-select v-model="formData.deviceScope" placeholder="请选择升级范围" class="w-full">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="升级范围" prop="deviceScope">
+        <ElSelect v-model="formData.deviceScope" placeholder="请选择升级范围" class="w-full">
+          <ElOption
             v-for="item in Object.values(IoTOtaTaskDeviceScopeEnum)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         label="选择设备"
         prop="deviceIds"
         v-if="formData.deviceScope === IoTOtaTaskDeviceScopeEnum.SELECT.value"
       >
-        <el-select
+        <ElSelect
           v-model="formData.deviceIds"
           multiple
           placeholder="请选择设备"
@@ -123,18 +123,18 @@ defineExpose({ open })
           filterable
           reserve-keyword
         >
-          <el-option
+          <ElOption
             v-for="device in devices"
             :key="device.id"
             :label="device.deviceName"
             :value="device.id"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

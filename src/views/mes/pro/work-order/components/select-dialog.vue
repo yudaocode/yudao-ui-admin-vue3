@@ -195,7 +195,7 @@ defineExpose({ open })
   <Dialog title="生产工单选择" v-model="dialogVisible" width="80%">
     <!-- 搜索 -->
     <ContentWrap>
-      <el-alert
+      <ElAlert
         v-if="type != null"
         :title="`仅展示【${getDictLabel(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, type)}】类型的工单`"
         type="info"
@@ -203,59 +203,59 @@ defineExpose({ open })
         show-icon
         class="!mb-10px"
       />
-      <el-form :inline="true" :model="queryParams" label-width="80px">
-        <el-form-item label="工单编码">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="80px">
+        <ElFormItem label="工单编码">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入工单编码"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item label="工单名称">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="工单名称">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入工单名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item label="产品">
+        </ElFormItem>
+        <ElFormItem label="产品">
           <MdItemSelect v-model="queryParams.productId" placeholder="请选择产品" class="!w-240px" />
-        </el-form-item>
-        <el-form-item label="客户">
+        </ElFormItem>
+        <ElFormItem label="客户">
           <MdClientSelect
             v-model="queryParams.clientId"
             placeholder="请选择客户"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item label="工单状态">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="工单状态">
+          <ElSelect
             v-model="queryParams.status"
             placeholder="请选择状态"
             clearable
             class="!w-240px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-          <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+          <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 列表 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -268,7 +268,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -276,52 +276,52 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="工单编码" align="center" prop="code" width="180" />
-        <el-table-column label="工单名称" align="center" prop="name" min-width="200" />
-        <el-table-column label="工单来源" align="center" prop="orderSourceType" width="100">
+        </ElTableColumn>
+        <ElTableColumn label="工单编码" align="center" prop="code" width="180" />
+        <ElTableColumn label="工单名称" align="center" prop="name" min-width="200" />
+        <ElTableColumn label="工单来源" align="center" prop="orderSourceType" width="100">
           <template #default="scope">
             <DictTag
               :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE"
               :value="scope.row.orderSourceType"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="订单编号" align="center" prop="orderSourceCode" width="140" />
-        <el-table-column label="产品编号" align="center" prop="productCode" width="120" />
-        <el-table-column label="产品名称" align="center" prop="productName" min-width="200" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn label="订单编号" align="center" prop="orderSourceCode" width="140" />
+        <ElTableColumn label="产品编号" align="center" prop="productCode" width="120" />
+        <ElTableColumn label="产品名称" align="center" prop="productName" min-width="200" />
+        <ElTableColumn
           label="规格型号"
           align="center"
           prop="productSpecification"
           min-width="120"
         />
-        <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-        <el-table-column label="工单数量" align="center" prop="quantity" width="100" />
-        <el-table-column label="客户编码" align="center" prop="clientCode" width="120" />
-        <el-table-column label="客户名称" align="center" prop="clientName" min-width="120" />
-        <el-table-column label="工单状态" align="center" prop="status" width="100">
+        <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+        <ElTableColumn label="工单数量" align="center" prop="quantity" width="100" />
+        <ElTableColumn label="客户编码" align="center" prop="clientCode" width="120" />
+        <ElTableColumn label="客户名称" align="center" prop="clientName" min-width="120" />
+        <ElTableColumn label="工单状态" align="center" prop="status" width="100">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           label="需求日期"
           align="center"
           prop="requestDate"
           :formatter="dateColumnFormatter"
           width="120"
         />
-      </el-table>
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -330,8 +330,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

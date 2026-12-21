@@ -74,19 +74,19 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="凭证模板库" width="680px">
-    <el-form inline>
-      <el-form-item label="模板分类">
-        <el-select v-model="categoryId" clearable placeholder="全部分类" class="!w-200px">
-          <el-option
+    <ElForm inline>
+      <ElFormItem label="模板分类">
+        <ElSelect v-model="categoryId" clearable placeholder="全部分类" class="!w-200px">
+          <ElOption
             v-for="item in categories"
             :key="item.id"
             :label="item.name"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <el-table
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
+    <ElTable
       v-loading="loading"
       :data="filteredList"
       border
@@ -94,15 +94,15 @@ defineExpose({ open })
       highlight-current-row
       @row-dblclick="selectTemplate"
     >
-      <el-table-column label="分类" prop="categoryName" min-width="180" />
-      <el-table-column label="模板名称" prop="name" min-width="260" />
-      <el-table-column label="分录数" align="center" width="90">
+      <ElTableColumn label="分类" prop="categoryName" min-width="180" />
+      <ElTableColumn label="模板名称" prop="name" min-width="260" />
+      <ElTableColumn label="分录数" align="center" width="90">
         <template #default="scope">{{ scope.row.entries.length }}</template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="130">
         <template #default="scope">
-          <el-button link type="primary" @click="selectTemplate(scope.row)">套用</el-button>
-          <el-button
+          <ElButton link type="primary" @click="selectTemplate(scope.row)">套用</ElButton>
+          <ElButton
             v-hasPermi="['fms:config:voucher-template:delete']"
             link
             type="danger"
@@ -110,10 +110,10 @@ defineExpose({ open })
             v-if="fmsStore.isAccountSetWritable"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div class="mt-10px text-12px text-[var(--el-text-color-secondary)]">
       双击模板可直接套用到当前凭证
     </div>

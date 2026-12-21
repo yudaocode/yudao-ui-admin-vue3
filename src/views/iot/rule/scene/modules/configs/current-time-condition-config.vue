@@ -138,17 +138,17 @@ watch(
 
 <template>
   <div class="flex flex-col gap-16px">
-    <el-row :gutter="16">
+    <ElRow :gutter="16">
       <!-- 时间操作符选择 -->
-      <el-col :span="8">
-        <el-form-item label="时间条件" prop="operator" required>
-          <el-select
+      <ElCol :span="8">
+        <ElFormItem label="时间条件" prop="operator" required>
+          <ElSelect
             :model-value="condition.operator"
             @update:model-value="(value) => updateConditionField('operator', value)"
             placeholder="请选择时间条件"
             class="w-full"
           >
-            <el-option
+            <ElOption
               v-for="option in timeOperatorOptions"
               :key="option.value"
               :label="option.label"
@@ -159,17 +159,17 @@ watch(
                   <Icon :icon="option.icon" :class="option.iconClass" />
                   <span>{{ option.label }}</span>
                 </div>
-                <el-tag :type="option.tag as any" size="small">{{ option.category }}</el-tag>
+                <ElTag :type="option.tag as any" size="small">{{ option.category }}</ElTag>
               </div>
-            </el-option>
-          </el-select>
-        </el-form-item>
-      </el-col>
+            </ElOption>
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
 
       <!-- 时间值输入 -->
-      <el-col :span="8">
-        <el-form-item label="时间值" prop="param" required>
-          <el-time-picker
+      <ElCol :span="8">
+        <ElFormItem label="时间值" prop="param" required>
+          <ElTimePicker
             v-if="needsTimeInput"
             :model-value="timeValue"
             @update:model-value="handleTimeValueChange"
@@ -178,7 +178,7 @@ watch(
             value-format="HH:mm:ss"
             class="w-full"
           />
-          <el-date-picker
+          <ElDatePicker
             v-else-if="needsDateInput"
             :model-value="timeValue"
             @update:model-value="handleTimeValueChange"
@@ -191,13 +191,13 @@ watch(
           <div v-else class="text-[var(--el-text-color-placeholder)] text-14px">
             无需设置时间值
           </div>
-        </el-form-item>
-      </el-col>
+        </ElFormItem>
+      </ElCol>
 
       <!-- 第二个时间值（范围条件） -->
-      <el-col :span="8" v-if="needsSecondTimeInput">
-        <el-form-item label="结束时间" prop="param" required>
-          <el-time-picker
+      <ElCol :span="8" v-if="needsSecondTimeInput">
+        <ElFormItem label="结束时间" prop="param" required>
+          <ElTimePicker
             v-if="needsTimeInput"
             :model-value="timeValue2"
             @update:model-value="handleTimeValue2Change"
@@ -206,7 +206,7 @@ watch(
             value-format="HH:mm:ss"
             class="w-full"
           />
-          <el-date-picker
+          <ElDatePicker
             v-else
             :model-value="timeValue2"
             @update:model-value="handleTimeValue2Change"
@@ -216,8 +216,8 @@ watch(
             value-format="YYYY-MM-DD HH:mm:ss"
             class="w-full"
           />
-        </el-form-item>
-      </el-col>
-    </el-row>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
   </div>
 </template>

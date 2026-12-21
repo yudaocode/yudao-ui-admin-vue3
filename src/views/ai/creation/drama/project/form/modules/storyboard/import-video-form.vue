@@ -40,20 +40,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="`导入视频 · #${storyboard?.sceneNo ?? ''}`" width="520px">
-    <el-form label-width="80px">
-      <el-form-item label="视频文件">
+    <ElForm label-width="80px">
+      <ElFormItem label="视频文件">
         <FileUpload v-model="fileUrl" :accept="['mp4', 'mov']" :max-size="200" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
       导入后直接作为已完成的镜头视频，并截取尾帧供下一镜承接；宽、高不超过
       3840；原视频可在提交记录中恢复
     </div>
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" :loading="saving" :disabled="!fileUrl" @click="submitForm">
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton type="primary" :loading="saving" :disabled="!fileUrl" @click="submitForm">
         导 入
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
 </template>

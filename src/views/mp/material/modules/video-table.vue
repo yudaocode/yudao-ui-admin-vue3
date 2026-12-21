@@ -22,17 +22,17 @@ function handleDownload(url: string) {
 </script>
 
 <template>
-  <el-table :data="props.list" stripe border v-loading="props.loading" style="margin-top: 10px">
-    <el-table-column label="编号" align="center" prop="mediaId" />
-    <el-table-column label="文件名" align="center" prop="name" />
-    <el-table-column label="标题" align="center" prop="title" />
-    <el-table-column label="介绍" align="center" prop="introduction" />
-    <el-table-column label="视频" align="center">
+  <ElTable :data="props.list" stripe border v-loading="props.loading" style="margin-top: 10px">
+    <ElTableColumn label="编号" align="center" prop="mediaId" />
+    <ElTableColumn label="文件名" align="center" prop="name" />
+    <ElTableColumn label="标题" align="center" prop="title" />
+    <ElTableColumn label="介绍" align="center" prop="introduction" />
+    <ElTableColumn label="视频" align="center">
       <template #default="scope">
         <WxVideoPlayer v-if="scope.row.url" :url="scope.row.url" />
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       label="上传时间"
       align="center"
       :formatter="dateTimeColumnFormatter"
@@ -42,21 +42,21 @@ function handleDownload(url: string) {
       <template #default="scope">
         <span>{{ scope.row.createTime }}</span>
       </template>
-    </el-table-column>
-    <el-table-column label="操作" align="center" fixed="right">
+    </ElTableColumn>
+    <ElTableColumn label="操作" align="center" fixed="right">
       <template #default="scope">
-        <el-button type="primary" link @click="handleDownload(scope.row.url)">
+        <ElButton type="primary" link @click="handleDownload(scope.row.url)">
           <Icon icon="ep:download" />下载
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="primary"
           link
           @click="emit('delete', scope.row.id)"
           v-hasPermi="['mp:material:delete']"
         >
           <Icon icon="ep:delete" />删除
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

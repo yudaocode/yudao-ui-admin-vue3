@@ -201,17 +201,17 @@ onMounted(async () => {
     @save="submitForm"
   >
     <template #toolBarLeft>
-      <el-radio-group
+      <ElRadioGroup
         :model-value="selectedTemplateItem"
         class="h-full!"
         @change="handleTemplateItemChange"
       >
-        <el-tooltip v-for="(item, index) in templateItems" :key="index" :content="item.name">
-          <el-radio-button :value="index">
+        <ElTooltip v-for="(item, index) in templateItems" :key="index" :content="item.name">
+          <ElRadioButton :value="index">
             <Icon :icon="item.icon" :size="24" />
-          </el-radio-button>
-        </el-tooltip>
-      </el-radio-group>
+          </ElRadioButton>
+        </ElTooltip>
+      </ElRadioGroup>
     </template>
   </DiyEditor>
 </template>

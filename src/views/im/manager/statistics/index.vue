@@ -39,27 +39,27 @@ onMounted(async () => {
     <OverviewCards :overview="overview" :loading="overviewLoading" />
 
     <!-- 趋势：消息 + 用户 -->
-    <el-row :gutter="16">
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24">
+    <ElRow :gutter="16">
+      <ElCol :xl="12" :lg="12" :md="24" :sm="24" :xs="24">
         <MessageTrendChart />
-      </el-col>
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24">
+      </ElCol>
+      <ElCol :xl="12" :lg="12" :md="24" :sm="24" :xs="24">
         <UserTrendChart />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
 
     <!-- 分布：内容类型 + 群规模 + TOP 发送者 -->
-    <el-row :gutter="16">
-      <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24">
+    <ElRow :gutter="16">
+      <ElCol :xl="8" :lg="8" :md="24" :sm="24" :xs="24">
         <MessageTypeChart />
-      </el-col>
-      <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24">
+      </ElCol>
+      <ElCol :xl="8" :lg="8" :md="24" :sm="24" :xs="24">
         <GroupSizeChart />
-      </el-col>
-      <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24">
+      </ElCol>
+      <ElCol :xl="8" :lg="8" :md="24" :sm="24" :xs="24">
         <TopSendersChart />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </div>
 </template>
 

@@ -135,60 +135,60 @@ onMounted(async () => {
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="年份" prop="year">
-        <el-date-picker
+      <ElFormItem label="年份" prop="year">
+        <ElDatePicker
           v-model="queryParams.year"
           class="!w-240px"
           type="year"
           value-format="YYYY"
           @change="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="目标类型" prop="bizType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="目标类型" prop="bizType">
+        <ElSelect
           v-model="queryParams.bizType"
           clearable
           class="!w-240px"
           placeholder="请选择目标类型"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="item in bizTypeOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="对象类型" prop="objectType">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="对象类型" prop="objectType">
+        <ElSelect
           v-model="queryParams.objectType"
           clearable
           class="!w-240px"
           placeholder="请选择对象类型"
           @change="handleObjectTypeChange"
         >
-          <el-option
+          <ElOption
             v-for="item in objectTypeOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="queryParams.objectType === PerformanceConfigObjectTypeEnum.DEPT"
         label="部门"
         prop="objectId"
       >
-        <el-tree-select
+        <ElTreeSelect
           v-model="queryParams.objectId"
           :data="deptList"
           :props="defaultProps"
@@ -199,13 +199,13 @@ onMounted(async () => {
           placeholder="请选择部门"
           @change="handleQuery"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="queryParams.objectType === PerformanceConfigObjectTypeEnum.USER"
         label="员工"
         prop="objectId"
       >
-        <el-select
+        <ElSelect
           v-model="queryParams.objectId"
           clearable
           filterable
@@ -213,24 +213,24 @@ onMounted(async () => {
           placeholder="请选择员工"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="user in userList"
             :key="user.id"
             :label="user.nickname"
             :value="user.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
@@ -238,23 +238,23 @@ onMounted(async () => {
         >
           <Icon icon="ep:plus" class="mr-5px" />
           新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="年份" align="center" prop="year" width="90" fixed />
-      <el-table-column label="对象类型" align="center" prop="objectType" width="100" fixed>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="年份" align="center" prop="year" width="90" fixed />
+      <ElTableColumn label="对象类型" align="center" prop="objectType" width="100" fixed>
         <template #default="{ row }">{{ getObjectTypeLabel(row.objectType) }}</template>
-      </el-table-column>
-      <el-table-column label="目标对象" align="center" prop="objectName" min-width="140" fixed />
-      <el-table-column label="目标类型" align="center" prop="bizType" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="目标对象" align="center" prop="objectName" min-width="140" fixed />
+      <ElTableColumn label="目标类型" align="center" prop="bizType" width="100">
         <template #default="{ row }">{{ getBizTypeLabel(row.bizType) }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-for="item in monthFields"
         :key="item.prop"
         :label="item.label"
@@ -263,41 +263,41 @@ onMounted(async () => {
         :formatter="yuanFormatter"
         width="120"
       />
-      <el-table-column
+      <ElTableColumn
         label="年度目标"
         align="right"
         prop="yearTargetPrice"
         :formatter="yuanFormatter"
         width="140"
       />
-      <el-table-column
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="120">
+      <ElTableColumn label="操作" align="center" fixed="right" width="120">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(row.id)"
             v-hasPermi="['crm:performance-config:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(row.id)"
             v-hasPermi="['crm:performance-config:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

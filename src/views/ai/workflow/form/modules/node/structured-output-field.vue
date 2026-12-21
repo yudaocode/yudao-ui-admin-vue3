@@ -40,10 +40,10 @@ function handleEnabledChange(enabled: string | number | boolean) {
 </script>
 
 <template>
-  <el-form-item label="结构化输出">
+  <ElFormItem label="结构化输出">
     <div class="w-full">
       <div class="flex items-center gap-8px">
-        <el-switch
+        <ElSwitch
           :model-value="!!structuredOutput.enabled"
           data-testid="workflow-structured-output-switch"
           @change="handleEnabledChange"
@@ -53,7 +53,7 @@ function handleEnabledChange(enabled: string | number | boolean) {
         </span>
       </div>
       <template v-if="structuredOutput.enabled">
-        <el-input
+        <ElInput
           v-model="structuredOutput.schema"
           class="mt-8px"
           type="textarea"
@@ -65,7 +65,7 @@ function handleEnabledChange(enabled: string | number | boolean) {
           <span class="text-12px leading-22px text-[var(--el-color-danger)]">{{
             schemaError
           }}</span>
-          <el-button
+          <ElButton
             link
             type="primary"
             class="shrink-0"
@@ -73,7 +73,7 @@ function handleEnabledChange(enabled: string | number | boolean) {
             @click="handleFormat"
           >
             格式化
-          </el-button>
+          </ElButton>
         </div>
         <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
           按 required 与各属性的 type 检查模型回复，不符合时节点失败；下游用
@@ -81,5 +81,5 @@ function handleEnabledChange(enabled: string | number | boolean) {
         </div>
       </template>
     </div>
-  </el-form-item>
+  </ElFormItem>
 </template>

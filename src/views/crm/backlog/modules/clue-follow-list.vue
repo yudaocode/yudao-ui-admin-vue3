@@ -57,93 +57,93 @@ onMounted(handleRefresh)
   <ContentWrap>
     <div class="pb-5 text-xl">分配给我的线索</div>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="状态" prop="followUpStatus">
-        <el-select
+      <ElFormItem label="状态" prop="followUpStatus">
+        <ElSelect
           v-model="queryParams.followUpStatus"
           class="!w-240px"
           placeholder="状态"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="(option, index) in FOLLOWUP_STATUS"
             :label="option.label"
             :value="option.value"
             :key="index"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="线索名称" align="center" prop="name" fixed="left" width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="线索名称" align="center" prop="name" fixed="left" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="线索来源" align="center" prop="source" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="线索来源" align="center" prop="source" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="scope.row.source" />
         </template>
-      </el-table-column>
-      <el-table-column label="手机" align="center" prop="mobile" width="120" />
-      <el-table-column label="电话" align="center" prop="telephone" width="130" />
-      <el-table-column label="邮箱" align="center" prop="email" width="180" />
-      <el-table-column label="地址" align="center" prop="detailAddress" width="180" />
-      <el-table-column align="center" label="客户行业" prop="industryId" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="手机" align="center" prop="mobile" width="120" />
+      <ElTableColumn label="电话" align="center" prop="telephone" width="130" />
+      <ElTableColumn label="邮箱" align="center" prop="email" width="180" />
+      <ElTableColumn label="地址" align="center" prop="detailAddress" width="180" />
+      <ElTableColumn align="center" label="客户行业" prop="industryId" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="scope.row.industryId" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="客户级别" prop="level" width="135">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="客户级别" prop="level" width="135">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="scope.row.level" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
         width="180px"
       />
-      <el-table-column align="center" label="备注" prop="remark" width="200" />
-      <el-table-column
+      <ElTableColumn align="center" label="备注" prop="remark" width="200" />
+      <ElTableColumn
         label="最后跟进时间"
         align="center"
         prop="contactLastTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column align="center" label="最后跟进记录" prop="contactLastContent" width="200" />
-      <el-table-column align="center" label="负责人" prop="ownerUserName" width="100px" />
-      <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100" />
-      <el-table-column
+      <ElTableColumn align="center" label="最后跟进记录" prop="contactLastContent" width="200" />
+      <ElTableColumn align="center" label="负责人" prop="ownerUserName" width="100px" />
+      <ElTableColumn align="center" label="所属部门" prop="ownerUserDeptName" width="100" />
+      <ElTableColumn
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column align="center" label="创建人" prop="creatorName" width="100px" />
-    </el-table>
+      <ElTableColumn align="center" label="创建人" prop="creatorName" width="100px" />
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

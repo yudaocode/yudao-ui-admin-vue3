@@ -226,68 +226,68 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     v-model="visible"
     :title="characterId ? `角色：${character?.name || ''}` : '新增角色'"
     size="640px"
   >
     <!-- 基本信息 -->
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-      <el-row :gutter="12">
-        <el-col :span="12">
-          <el-form-item label="角色名称" prop="name">
-            <el-input v-model="formData.name" maxlength="64" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="别名">
-            <el-input v-model="formData.aliases" placeholder="多个用逗号分隔" maxlength="255" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="角色等级">
-            <el-select v-model="formData.roleLevel" clearable class="!w-full">
-              <el-option
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+      <ElRow :gutter="12">
+        <ElCol :span="12">
+          <ElFormItem label="角色名称" prop="name">
+            <ElInput v-model="formData.name" maxlength="64" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="别名">
+            <ElInput v-model="formData.aliases" placeholder="多个用逗号分隔" maxlength="255" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="角色等级">
+            <ElSelect v-model="formData.roleLevel" clearable class="!w-full">
+              <ElOption
                 v-for="dict in getStringDictOptions(DICT_TYPE.AI_DRAMA_CHARACTER_ROLE_LEVEL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="性别">
-            <el-select v-model="formData.sex" clearable class="!w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="性别">
+            <ElSelect v-model="formData.sex" clearable class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="年龄段">
-            <el-input v-model="formData.ageRange" placeholder="例如：25-30 岁" maxlength="32" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="服装档次">
-            <el-select v-model="formData.costumeTier" clearable class="!w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="年龄段">
+            <ElInput v-model="formData.ageRange" placeholder="例如：25-30 岁" maxlength="32" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="服装档次">
+            <ElSelect v-model="formData.costumeTier" clearable class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.AI_DRAMA_CHARACTER_COSTUME_TIER)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="性格标签">
-        <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="性格标签">
+        <ElSelect
           v-model="formData.personalityTags"
           multiple
           filterable
@@ -296,54 +296,50 @@ defineExpose({ open })
           placeholder="输入后回车添加"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="角色设定">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="角色设定">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="3"
           placeholder="年龄、外貌、性格、服装"
           maxlength="2000"
         />
-      </el-form-item>
-      <el-form-item label="出图提示词">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="出图提示词">
+        <ElInput
           v-model="formData.prompt"
           type="textarea"
           :rows="3"
           placeholder="为空时使用角色设定"
           maxlength="2000"
         />
-      </el-form-item>
-      <el-form-item label="参考图">
+      </ElFormItem>
+      <ElFormItem label="参考图">
         <ImageUpload v-model="formData.referenceImageUrl" height="96px" width="96px" :max-size="10">
           <template #tip>Seedream 出图时作为参考</template>
         </ImageUpload>
-      </el-form-item>
-      <el-form-item label="声音描述">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="声音描述">
+        <ElInput
           v-model="formData.voiceDescription"
           placeholder="例如：低沉、沙哑的中年男声"
           maxlength="500"
         />
-      </el-form-item>
-      <el-form-item label="样音文本">
-        <el-input
-          v-model="formData.sampleText"
-          placeholder="生成样音时朗读的文本"
-          maxlength="500"
-        />
-      </el-form-item>
-      <el-form-item>
+      </ElFormItem>
+      <ElFormItem label="样音文本">
+        <ElInput v-model="formData.sampleText" placeholder="生成样音时朗读的文本" maxlength="500" />
+      </ElFormItem>
+      <ElFormItem>
         <div class="w-full flex justify-end">
-          <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+          <ElButton type="primary" :loading="saving" @click="handleSave">保存</ElButton>
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
 
     <template v-if="character">
       <!-- 形象版本 -->
-      <el-divider content-position="left">形象版本</el-divider>
+      <ElDivider content-position="left">形象版本</ElDivider>
       <div
         v-for="appearance in character.appearances"
         :key="appearance.id"
@@ -352,15 +348,15 @@ defineExpose({ open })
         <div class="mb-8px flex items-center justify-between">
           <span class="font-500">形象 {{ appearance.appearanceIndex }}</span>
           <div>
-            <el-button
+            <ElButton
               link
               type="primary"
               :disabled="!imageModelId || isAiDramaRunning(appearance.status)"
               @click="handleGenerateImage(appearance.id)"
             >
               {{ isAiDramaRunning(appearance.status) ? '生成中' : '出图' }}
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-if="appearance.previousImageUrls"
               link
               type="primary"
@@ -368,23 +364,23 @@ defineExpose({ open })
               @click="handleUndoImage(appearance.id)"
             >
               撤销
-            </el-button>
-            <el-button link type="primary" @click="handleSaveAppearance(appearance)">
+            </ElButton>
+            <ElButton link type="primary" @click="handleSaveAppearance(appearance)">
               保存设定
-            </el-button>
-            <el-button link type="danger" @click="handleDeleteAppearance(appearance.id)">
+            </ElButton>
+            <ElButton link type="danger" @click="handleDeleteAppearance(appearance.id)">
               删除
-            </el-button>
+            </ElButton>
           </div>
         </div>
-        <el-input
+        <ElInput
           v-if="appearance.appearanceIndex > 0"
           v-model="appearanceForms[appearance.id].changeReason"
           placeholder="形象变化原因，例如：落水后换装"
           maxlength="255"
           class="mb-8px"
         />
-        <el-input
+        <ElInput
           v-model="appearanceForms[appearance.id].description"
           type="textarea"
           :rows="2"
@@ -428,12 +424,12 @@ defineExpose({ open })
           </span>
         </div>
       </div>
-      <el-button plain @click="handleCreateAppearance">
+      <ElButton plain @click="handleCreateAppearance">
         <Icon icon="ep:plus" class="mr-4px" /> 新增形象
-      </el-button>
+      </ElButton>
 
       <!-- 样音 -->
-      <el-divider content-position="left">样音</el-divider>
+      <ElDivider content-position="left">样音</ElDivider>
       <div class="mb-8px text-12px text-[var(--el-text-color-secondary)]">
         选用的样音，会作为该角色台词的参考音频，用于支持参考音频的视频模型
       </div>
@@ -443,11 +439,11 @@ defineExpose({ open })
         class="mb-8px flex items-center gap-8px"
       >
         <audio :src="audio.fileUrl" controls class="h-32px flex-1"></audio>
-        <el-tag v-if="audio.id === character.sampleAudioId" type="success" size="small">
+        <ElTag v-if="audio.id === character.sampleAudioId" type="success" size="small">
           已选用
-        </el-tag>
-        <el-button v-else link type="primary" @click="handleSelectAudio(audio.id)">选用</el-button>
-        <el-button link type="danger" @click="handleDeleteAudio(audio.id)">删除</el-button>
+        </ElTag>
+        <ElButton v-else link type="primary" @click="handleSelectAudio(audio.id)">选用</ElButton>
+        <ElButton link type="danger" @click="handleDeleteAudio(audio.id)">删除</ElButton>
       </div>
       <div class="mb-12px flex items-start gap-8px">
         <FileUpload
@@ -456,7 +452,7 @@ defineExpose({ open })
           :max-size="20"
           :show-description="false"
         />
-        <el-button :disabled="!uploadAudioUrl" @click="handleUploadAudio">保存上传的样音</el-button>
+        <ElButton :disabled="!uploadAudioUrl" @click="handleUploadAudio">保存上传的样音</ElButton>
       </div>
       <DramaAudioGenerateForm
         :project-id="projectId"
@@ -465,5 +461,5 @@ defineExpose({ open })
         @success="emit('refresh')"
       />
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

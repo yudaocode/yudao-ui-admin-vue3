@@ -127,101 +127,101 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="70%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="110px"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="文章标题" prop="title">
-            <el-input v-model="formData.title" placeholder="请输入文章标题" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="文章分类" prop="categoryId">
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="文章标题" prop="title">
+            <ElInput v-model="formData.title" placeholder="请输入文章标题" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="文章分类" prop="categoryId">
             <ArticleCategorySelect v-model="formData.categoryId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="文章作者" prop="author">
-            <el-input v-model="formData.author" placeholder="请输入文章作者" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="文章简介" prop="introduction">
-            <el-input v-model="formData.introduction" placeholder="请输入文章简介" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="文章封面" prop="picUrl">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="文章作者" prop="author">
+            <ElInput v-model="formData.author" placeholder="请输入文章作者" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="文章简介" prop="introduction">
+            <ElInput v-model="formData.introduction" placeholder="请输入文章简介" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="文章封面" prop="picUrl">
             <ImageUpload v-model="formData.picUrl" height="80px" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="排序" prop="sort">
-            <el-input-number v-model="formData.sort" :min="0" clearable controls-position="right" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="排序" prop="sort">
+            <ElInputNumber v-model="formData.sort" :min="0" clearable controls-position="right" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="String(dict.value)"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="是否热门" prop="recommendHot">
-            <el-radio-group v-model="formData.recommendHot">
-              <el-radio
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="是否热门" prop="recommendHot">
+            <ElRadioGroup v-model="formData.recommendHot">
+              <ElRadio
                 v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
                 :key="String(dict.value)"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="是否轮播图" prop="recommendBanner">
-            <el-radio-group v-model="formData.recommendBanner">
-              <el-radio
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="是否轮播图" prop="recommendBanner">
+            <ElRadioGroup v-model="formData.recommendBanner">
+              <ElRadio
                 v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
                 :key="String(dict.value)"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="商品关联" prop="spuId">
-            <el-tag v-if="formData.spuId" class="mr-10px">
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="商品关联" prop="spuId">
+            <ElTag v-if="formData.spuId" class="mr-10px">
               {{ spuList.find((item) => item.id === formData.spuId)?.name }}
-            </el-tag>
-            <el-button @click="spuSelectRef?.open()">选择商品</el-button>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="文章内容">
+            </ElTag>
+            <ElButton @click="spuSelectRef?.open()">选择商品</ElButton>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="文章内容">
             <Editor v-model="formData.content" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <SpuSelect ref="spuSelectRef" @confirm="selectSpu" />

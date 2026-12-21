@@ -63,9 +63,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="语音模型" required>
-      <el-select
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="语音模型" required>
+      <ElSelect
         v-model="config.modelId"
         class="w-full"
         placeholder="请选择语音模型"
@@ -73,16 +73,16 @@ onMounted(async () => {
         :loading="modelLoading"
         @change="handleModelChange"
       >
-        <el-option v-for="model in models" :key="model.id" :label="model.name" :value="model.id">
+        <ElOption v-for="model in models" :key="model.id" :label="model.name" :value="model.id">
           <span>{{ model.name }}</span>
           <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
             {{ model.platform }}
           </span>
-        </el-option>
-      </el-select>
-    </el-form-item>
-    <el-form-item label="朗读文本" required>
-      <el-input
+        </ElOption>
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="朗读文本" required>
+      <ElInput
         v-model="config.inputText"
         type="textarea"
         :rows="5"
@@ -97,10 +97,10 @@ onMounted(async () => {
         {{ currentModel.textUnit === SPEECH_TEXT_UNIT_GBK ? 'GBK 字节' : '个字符' }}，
         引用替换后的长度由运行时校验，超出时节点失败
       </div>
-    </el-form-item>
+    </ElFormItem>
     <div class="flex gap-8px">
-      <el-form-item label="音色" class="flex-1" required>
-        <el-select
+      <ElFormItem label="音色" class="flex-1" required>
+        <ElSelect
           v-model="config.voice"
           class="w-full"
           filterable
@@ -108,27 +108,27 @@ onMounted(async () => {
           default-first-option
           placeholder="选择或输入音色"
         >
-          <el-option
+          <ElOption
             v-for="item in currentModel?.voices || []"
             :key="item.value"
             :label="`${item.name}（${item.value}）`"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="音频格式" class="flex-1" required>
-        <el-select v-model="config.format" class="w-full" placeholder="请选择">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="音频格式" class="flex-1" required>
+        <ElSelect v-model="config.format" class="w-full" placeholder="请选择">
+          <ElOption
             v-for="item in currentModel?.formats || []"
             :key="item"
             :label="item"
             :value="item"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
     </div>
-    <el-form-item v-if="currentModel && !speedFixed" label="语速">
-      <el-input-number
+    <ElFormItem v-if="currentModel && !speedFixed" label="语速">
+      <ElInputNumber
         v-model="config.speed"
         class="!w-full"
         :min="currentModel.minSpeed"
@@ -139,9 +139,9 @@ onMounted(async () => {
         controls-position="right"
         placeholder="默认 1"
       />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -151,7 +151,7 @@ onMounted(async () => {
         controls-position="right"
         :placeholder="`默认 ${timeout.default}`"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       复用 AI 语音：音频记录在「我的语音」；每次提交都会计费，失败不重试。
       停止、超时只中断等待，语音可能稍后完成；腾讯云长文本由语音的同步任务继续查询结果
@@ -162,5 +162,5 @@ onMounted(async () => {
       >、<code v-pre>{{ 节点编号.format }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

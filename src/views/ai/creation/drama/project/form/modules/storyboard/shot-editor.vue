@@ -250,26 +250,26 @@ onBeforeUnmount(() => (disposed = true))
     <!-- 标题栏：切镜、删除、新增 -->
     <div class="mb-8px flex flex-wrap items-center gap-8px">
       <span class="text-16px font-500">镜 {{ storyboard.sceneNo }}</span>
-      <el-button-group>
-        <el-button size="small" :disabled="index <= 0" @click="emit('select', -1)">
+      <ElButtonGroup>
+        <ElButton size="small" :disabled="index <= 0" @click="emit('select', -1)">
           <Icon icon="ep:arrow-left" />
-        </el-button>
-        <el-button size="small" disabled>{{ index + 1 }} / {{ total }}</el-button>
-        <el-button size="small" :disabled="index >= total - 1" @click="emit('select', 1)">
+        </ElButton>
+        <ElButton size="small" disabled>{{ index + 1 }} / {{ total }}</ElButton>
+        <ElButton size="small" :disabled="index >= total - 1" @click="emit('select', 1)">
           <Icon icon="ep:arrow-right" />
-        </el-button>
-      </el-button-group>
+        </ElButton>
+      </ElButtonGroup>
       <span class="truncate text-14px">{{ storyboard.title || '未命名镜头' }}</span>
-      <el-tag v-if="dirty" type="warning" size="small">未保存</el-tag>
+      <ElTag v-if="dirty" type="warning" size="small">未保存</ElTag>
       <div class="flex-1"></div>
-      <el-button link type="danger" :disabled="running" @click="handleDelete">删除</el-button>
-      <el-button @click="emit('create')"><Icon icon="ep:plus" class="mr-4px" /> 新增镜头</el-button>
+      <ElButton link type="danger" :disabled="running" @click="handleDelete">删除</ElButton>
+      <ElButton @click="emit('create')"><Icon icon="ep:plus" class="mr-4px" /> 新增镜头</ElButton>
     </div>
 
     <StoryboardFields ref="fieldsRef" :detail="detail" />
 
     <!-- 起始帧：关键帧的生成、修正、撤销，承接上一镜；操作即时生效 -->
-    <el-divider content-position="left">起始帧</el-divider>
+    <ElDivider content-position="left">起始帧</ElDivider>
     <div class="flex flex-wrap items-start gap-12px">
       <AssetImage
         :url="frame?.imageUrl"
@@ -279,24 +279,24 @@ onBeforeUnmount(() => (disposed = true))
       />
       <div class="flex flex-col gap-6px">
         <div>
-          <el-tooltip
+          <ElTooltip
             v-if="storyboard.continuity?.manualStartFrame?.url"
             content="已设置手动起始帧，生成视频时优先使用"
             placement="top"
           >
-            <el-tag size="small" type="warning">手动起始帧</el-tag>
-          </el-tooltip>
+            <ElTag size="small" type="warning">手动起始帧</ElTag>
+          </ElTooltip>
         </div>
         <div>
-          <el-button
+          <ElButton
             link
             type="primary"
             :disabled="!imageModelId || scriptChanged || isAiDramaRunning(frame?.status)"
             @click="handleGenerateFrame"
           >
             {{ frame ? '重新生成关键帧' : '生成关键帧' }}
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="frame?.imageUrl"
             link
             type="primary"
@@ -304,8 +304,8 @@ onBeforeUnmount(() => (disposed = true))
             @click="handleReviseFrame"
           >
             修正构图
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="frame && hasDramaArchive(detail.visualAssets, frame.id)"
             link
             type="primary"
@@ -313,8 +313,8 @@ onBeforeUnmount(() => (disposed = true))
             @click="handleUndoFrame(frame.id)"
           >
             撤销
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="index > 0"
             link
             type="primary"
@@ -322,12 +322,12 @@ onBeforeUnmount(() => (disposed = true))
             @click="handleUsePreviousLastFrame"
           >
             承接上一镜
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </div>
 
-    <el-divider />
+    <ElDivider />
     <ShotVideoResult :storyboard="storyboard" :model-text="modelText" @command="handleCommand" />
 
     <!-- 底部操作条：吸底，滚动时盖住下方内容 -->
@@ -337,16 +337,16 @@ onBeforeUnmount(() => (disposed = true))
       <span v-if="running" class="text-12px text-[var(--el-text-color-secondary)]">
         视频生成中，暂不能修改
       </span>
-      <el-button
+      <ElButton
         :disabled="!videoModelId || scriptChanged || running"
         :loading="generating"
         @click="handleGenerateVideo"
       >
         {{ storyboard.videoStatus ? '重新生成视频' : '生成视频' }}
-      </el-button>
-      <el-button type="primary" :disabled="running" :loading="saving" @click="handleSave">
+      </ElButton>
+      <ElButton type="primary" :disabled="running" :loading="saving" @click="handleSave">
         保存镜头
-      </el-button>
+      </ElButton>
     </div>
 
     <VideoSubmissionDialog ref="submissionRef" @success="emit('refresh')" />

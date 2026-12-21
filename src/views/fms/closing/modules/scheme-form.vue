@@ -187,93 +187,93 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="920px">
     <!-- 方案信息 -->
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="方案名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入方案名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="凭证字" prop="voucherWordId">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="方案名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入方案名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="凭证字" prop="voucherWordId">
             <FmsVoucherWordSelect
               v-model="formData.voucherWordId"
               :options="voucherWords"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="10">
-          <el-form-item label="来源科目" prop="subjectId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="10">
+          <ElFormItem label="来源科目" prop="subjectId">
             <FmsSubjectSelect
               v-model="formData.subjectId"
               :options="subjects"
               class="!w-full"
               placeholder="请选择来源科目"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="7">
-          <el-form-item label="取数规则" prop="formulaRule">
-            <el-select v-model="formData.formulaRule" class="!w-full">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="7">
+          <ElFormItem label="取数规则" prop="formulaRule">
+            <ElSelect v-model="formData.formulaRule" class="!w-full">
+              <ElOption
                 v-for="item in formulaRuleOptions.slice(0, 3)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="7">
-          <el-form-item label="时间类型" prop="timeType">
-            <el-select v-model="formData.timeType" class="!w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="7">
+          <ElFormItem label="时间类型" prop="timeType">
+            <ElSelect v-model="formData.timeType" class="!w-full">
+              <ElOption
                 v-for="item in timeTypeOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="期末结转">
-        <el-checkbox v-model="formData.periodEnd">用于期末结账前生成凭证</el-checkbox>
-      </el-form-item>
-    </el-form>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="期末结转">
+        <ElCheckbox v-model="formData.periodEnd">用于期末结账前生成凭证</ElCheckbox>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 凭证分录规则 -->
     <div class="mb-10px flex items-center justify-between">
       <span class="font-600">凭证分录规则</span>
-      <el-button type="primary" link @click="handleAdd()">
+      <ElButton type="primary" link @click="handleAdd()">
         <Icon icon="ep:plus" class="mr-4px" />添加分录
-      </el-button>
+      </ElButton>
     </div>
-    <el-table :data="formData.subjects" border max-height="360px">
-      <el-table-column label="摘要" min-width="180">
+    <ElTable :data="formData.subjects" border max-height="360px">
+      <ElTableColumn label="摘要" min-width="180">
         <template #default="{ row }">
-          <el-input v-model="row.digest" placeholder="请输入摘要" />
+          <ElInput v-model="row.digest" placeholder="请输入摘要" />
         </template>
-      </el-table-column>
-      <el-table-column label="借/贷" width="105">
+      </ElTableColumn>
+      <ElTableColumn label="借/贷" width="105">
         <template #default="{ row }">
-          <el-select v-model="row.direction">
-            <el-option label="借" :value="FMS_DEBIT_CREDIT_DIRECTION.DEBIT" />
-            <el-option label="贷" :value="FMS_DEBIT_CREDIT_DIRECTION.CREDIT" />
-          </el-select>
+          <ElSelect v-model="row.direction">
+            <ElOption label="借" :value="FMS_DEBIT_CREDIT_DIRECTION.DEBIT" />
+            <ElOption label="贷" :value="FMS_DEBIT_CREDIT_DIRECTION.CREDIT" />
+          </ElSelect>
         </template>
-      </el-table-column>
-      <el-table-column label="科目" min-width="280">
+      </ElTableColumn>
+      <ElTableColumn label="科目" min-width="280">
         <template #default="{ row }">
           <FmsSubjectSelect v-model="row.subjectId" :options="subjects" class="!w-full" />
         </template>
-      </el-table-column>
-      <el-table-column label="金额比例%" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="金额比例%" width="130">
         <template #default="{ row }">
-          <el-input-number
+          <ElInputNumber
             v-model="row.amountRatio"
             :min="0.01"
             :max="100"
@@ -282,24 +282,24 @@ defineExpose({ open })
             class="!w-full"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="70" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="70" align="center">
         <template #default="{ $index }">
-          <el-button type="danger" link @click="handleRemove($index)">删除</el-button>
+          <ElButton type="danger" link @click="handleRemove($index)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
-    <el-text type="info" class="mt-10px block">
+      </ElTableColumn>
+    </ElTable>
+    <ElText type="info" class="mt-10px block">
       借方和贷方的金额比例需要分别等于 100%，科目规则随方案保存为 JSON
-    </el-text>
+    </ElText>
 
     <template #footer>
       <div class="flex justify-between">
-        <el-button v-if="formData.id" type="danger" link @click="handleDelete">删除方案</el-button>
+        <ElButton v-if="formData.id" type="danger" link @click="handleDelete">删除方案</ElButton>
         <span v-else></span>
         <div>
-          <el-button type="primary" :loading="submitting" @click="submitForm">确定</el-button>
-          <el-button @click="dialogVisible = false">取消</el-button>
+          <ElButton type="primary" :loading="submitting" @click="submitForm">确定</ElButton>
+          <ElButton @click="dialogVisible = false">取消</ElButton>
         </div>
       </div>
     </template>

@@ -56,7 +56,7 @@ onMounted(async () => {
 <template>
   <!-- 页面头部 -->
   <ContentWrap>
-    <el-page-header :content="record.title || '历史工资表详情'" @back="close" />
+    <ElPageHeader :content="record.title || '历史工资表详情'" @back="close" />
   </ContentWrap>
 
   <!-- 工资表概览 -->

@@ -194,49 +194,49 @@ defineExpose({ open })
 
 <template>
   <Dialog title="物料产品选择" v-model="dialogVisible" width="80%">
-    <el-row :gutter="20">
+    <ElRow :gutter="20">
       <!-- 左侧：分类树 -->
-      <el-col :span="5" :xs="24">
+      <ElCol :span="5" :xs="24">
         <ContentWrap class="h-1/1">
           <MdItemTypeTree ref="typeTreeRef" @node-click="handleNodeClick" />
         </ContentWrap>
-      </el-col>
+      </ElCol>
       <!-- 右侧：物料表格 -->
-      <el-col :span="19" :xs="24">
+      <ElCol :span="19" :xs="24">
         <!-- 搜索表单 -->
         <ContentWrap>
-          <el-form :inline="true" :model="queryParams" label-width="68px">
-            <el-form-item label="物料编码">
-              <el-input
+          <ElForm :inline="true" :model="queryParams" label-width="68px">
+            <ElFormItem label="物料编码">
+              <ElInput
                 v-model="queryParams.code"
                 placeholder="请输入物料编码"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-220px"
               />
-            </el-form-item>
-            <el-form-item label="物料名称">
-              <el-input
+            </ElFormItem>
+            <ElFormItem label="物料名称">
+              <ElInput
                 v-model="queryParams.name"
                 placeholder="请输入物料名称"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-220px"
               />
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="handleQuery">
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton @click="handleQuery">
                 <Icon icon="ep:search" class="mr-5px" /> 搜索
-              </el-button>
-              <el-button @click="handleReset">
+              </ElButton>
+              <ElButton @click="handleReset">
                 <Icon icon="ep:refresh" class="mr-5px" /> 重置
-              </el-button>
-            </el-form-item>
-          </el-form>
+              </ElButton>
+            </ElFormItem>
+          </ElForm>
         </ContentWrap>
         <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
         <ContentWrap>
-          <el-table
+          <ElTable
             ref="tableRef"
             v-loading="loading"
             :data="list"
@@ -249,7 +249,7 @@ defineExpose({ open })
             @row-dblclick="handleRowDblClick"
           >
             <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-            <el-table-column
+            <ElTableColumn
               v-if="multiple"
               type="selection"
               :reserve-selection="true"
@@ -257,37 +257,37 @@ defineExpose({ open })
               align="center"
             />
             <!-- 单选：radio -->
-            <el-table-column v-else width="50" align="center">
+            <ElTableColumn v-else width="50" align="center">
               <template #default="{ row }">
-                <el-radio
+                <ElRadio
                   v-model="selectedRadioId"
                   :value="row.id"
                   class="radio-no-label"
                   @change="handleRadioChange(row)"
                 />
               </template>
-            </el-table-column>
-            <el-table-column label="物料编码" align="center" prop="code" width="200" />
-            <el-table-column label="物料名称" align="left" prop="name" min-width="150" />
-            <el-table-column label="规格型号" align="left" prop="specification" min-width="120" />
-            <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-            <el-table-column label="物料/产品" align="center" prop="itemOrProduct" width="100">
+            </ElTableColumn>
+            <ElTableColumn label="物料编码" align="center" prop="code" width="200" />
+            <ElTableColumn label="物料名称" align="left" prop="name" min-width="150" />
+            <ElTableColumn label="规格型号" align="left" prop="specification" min-width="120" />
+            <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+            <ElTableColumn label="物料/产品" align="center" prop="itemOrProduct" width="100">
               <template #default="scope">
                 <DictTag
                   :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT"
                   :value="scope.row.itemOrProduct"
                 />
               </template>
-            </el-table-column>
-            <el-table-column label="所属分类" align="center" prop="itemTypeName" width="120" />
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn label="所属分类" align="center" prop="itemTypeName" width="120" />
+            <ElTableColumn
               label="创建时间"
               align="center"
               prop="createTime"
               :formatter="dateTimeColumnFormatter"
               width="180"
             />
-          </el-table>
+          </ElTable>
           <!-- 分页 -->
           <Pagination
             :total="total"
@@ -296,11 +296,11 @@ defineExpose({ open })
             @pagination="handleRefresh"
           />
         </ContentWrap>
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

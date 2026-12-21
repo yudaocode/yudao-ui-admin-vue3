@@ -44,8 +44,8 @@ onMounted(getStats)
 
 <template>
   <!-- 第一行：统计卡片行 -->
-  <el-row :gutter="16" class="mb-4">
-    <el-col :span="6">
+  <ElRow :gutter="16" class="mb-4">
+    <ElCol :span="6">
       <ComparisonCard
         title="分类数量"
         :value="statsData.productCategoryCount"
@@ -54,8 +54,8 @@ onMounted(getStats)
         iconColor="text-blue-400"
         :loading="loading"
       />
-    </el-col>
-    <el-col :span="6">
+    </ElCol>
+    <ElCol :span="6">
       <ComparisonCard
         title="产品数量"
         :value="statsData.productCount"
@@ -64,8 +64,8 @@ onMounted(getStats)
         iconColor="text-orange-400"
         :loading="loading"
       />
-    </el-col>
-    <el-col :span="6">
+    </ElCol>
+    <ElCol :span="6">
       <ComparisonCard
         title="设备数量"
         :value="statsData.deviceCount"
@@ -74,8 +74,8 @@ onMounted(getStats)
         iconColor="text-purple-400"
         :loading="loading"
       />
-    </el-col>
-    <el-col :span="6">
+    </ElCol>
+    <ElCol :span="6">
       <ComparisonCard
         title="设备消息数"
         :value="statsData.deviceMessageCount"
@@ -84,30 +84,30 @@ onMounted(getStats)
         iconColor="text-teal-400"
         :loading="loading"
       />
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 第二行：图表行 -->
-  <el-row :gutter="16" class="mb-4">
-    <el-col :span="12">
+  <ElRow :gutter="16" class="mb-4">
+    <ElCol :span="12">
       <DeviceCountCard :statsData="statsData" :loading="loading" />
-    </el-col>
-    <el-col :span="12">
+    </ElCol>
+    <ElCol :span="12">
       <DeviceStateCountCard :statsData="statsData" :loading="loading" />
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 第三行：消息统计行 -->
-  <el-row class="mb-4">
-    <el-col :span="24">
+  <ElRow class="mb-4">
+    <ElCol :span="24">
       <MessageTrendCard />
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 第四行：设备分布地图 -->
-  <el-row>
-    <el-col :span="24">
+  <ElRow>
+    <ElCol :span="24">
       <DeviceMapCard />
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 </template>

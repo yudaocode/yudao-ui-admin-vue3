@@ -61,33 +61,33 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item :label="meta.modelLabel" required>
-      <el-select
+  <ElForm label-position="top" size="default">
+    <ElFormItem :label="meta.modelLabel" required>
+      <ElSelect
         v-model="config.modelId"
         class="w-full"
         :placeholder="`请选择${meta.modelLabel}`"
         filterable
         :loading="modelLoading"
       >
-        <el-option v-for="model in models" :key="model.id" :label="model.name" :value="model.id!">
+        <ElOption v-for="model in models" :key="model.id" :label="model.name" :value="model.id!">
           <span>{{ model.name }}</span>
           <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
             {{ model.platform }}
           </span>
-        </el-option>
-      </el-select>
-    </el-form-item>
-    <el-form-item :label="meta.fileLabel" required>
-      <el-input
+        </ElOption>
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem :label="meta.fileLabel" required>
+      <ElInput
         v-model="config.fileUrl"
         :placeholder="meta.placeholder"
         maxlength="1024"
         clearable
       />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -97,7 +97,7 @@ onMounted(async () => {
         controls-position="right"
         :placeholder="`默认 ${timeout.default}`"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       复用 {{ meta.creationName }}：识别记录在「{{
         meta.recordName
@@ -109,5 +109,5 @@ onMounted(async () => {
       >（识别文本）、<code>{{ idReference }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

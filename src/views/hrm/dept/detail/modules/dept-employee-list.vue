@@ -62,66 +62,66 @@ onMounted(handleRefresh)
 
 <template>
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="员工搜索" prop="search">
-        <el-input
+      <ElFormItem label="员工搜索" prop="search">
+        <ElInput
           v-model="queryParams.search"
           clearable
           placeholder="请输入员工姓名、工号或手机号"
           class="!w-280px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column label="员工姓名" align="center" prop="name" min-width="120">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn label="员工姓名" align="center" prop="name" min-width="120">
         <template #default="{ row }">
-          <el-link type="primary" underline="never" @click="openEmployeeDetail(row.id)">
+          <ElLink type="primary" underline="never" @click="openEmployeeDetail(row.id)">
             {{ row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="工号" align="center" prop="jobNumber" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="工号" align="center" prop="jobNumber" min-width="120">
         <template #default="{ row }">{{ row.jobNumber }}</template>
-      </el-table-column>
-      <el-table-column label="部门" align="center" prop="deptName" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="部门" align="center" prop="deptName" min-width="140">
         <template #default="{ row }">{{ row.deptName }}</template>
-      </el-table-column>
-      <el-table-column label="岗位" align="center" prop="postName" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="岗位" align="center" prop="postName" min-width="140">
         <template #default="{ row }">{{ row.postName }}</template>
-      </el-table-column>
-      <el-table-column label="聘用形式" align="center" prop="type" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="聘用形式" align="center" prop="type" width="110">
         <template #default="{ row }">
           <dict-tag v-if="row.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="row.type" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="入职时间"
         align="center"
         prop="entryTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-    </el-table>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

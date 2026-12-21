@@ -227,45 +227,45 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="80px"
     >
-      <el-form-item label="移库单号" prop="no">
-        <el-input
+      <ElFormItem label="移库单号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           class="!w-240px"
           clearable
           placeholder="请输入移库单号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="单据状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="单据状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择单据状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.WMS_ORDER_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="来源仓库" prop="sourceWarehouseId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="来源仓库" prop="sourceWarehouseId">
         <WarehouseSelect v-model="queryParams.sourceWarehouseId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="目标仓库" prop="targetWarehouseId">
+      </ElFormItem>
+      <ElFormItem label="目标仓库" prop="targetWarehouseId">
         <WarehouseSelect v-model="queryParams.targetWarehouseId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="单据日期" prop="orderTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="单据日期" prop="orderTime">
+        <ElDatePicker
           v-model="queryParams.orderTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -274,10 +274,10 @@ onMounted(handleRefresh)
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="数量" prop="totalQuantityMin">
+      </ElFormItem>
+      <ElFormItem label="数量" prop="totalQuantityMin">
         <div class="flex w-240px items-center gap-8px">
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.totalQuantityMin"
             :controls="false"
             :min="0"
@@ -286,7 +286,7 @@ onMounted(handleRefresh)
             placeholder="最小值"
           />
           <span>至</span>
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.totalQuantityMax"
             :controls="false"
             :min="0"
@@ -295,10 +295,10 @@ onMounted(handleRefresh)
             placeholder="最大值"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="总金额" prop="totalPriceMin">
+      </ElFormItem>
+      <ElFormItem label="总金额" prop="totalPriceMin">
         <div class="flex w-240px items-center gap-8px">
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.totalPriceMin"
             :controls="false"
             :min="0"
@@ -307,7 +307,7 @@ onMounted(handleRefresh)
             placeholder="最小值"
           />
           <span>至</span>
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.totalPriceMax"
             :controls="false"
             :min="0"
@@ -316,15 +316,15 @@ onMounted(handleRefresh)
             placeholder="最大值"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="创建用户" prop="creator">
+      </ElFormItem>
+      <ElFormItem label="创建用户" prop="creator">
         <UserSelectV2 v-model="queryParams.creator" class="!w-240px" placeholder="请选择创建用户" />
-      </el-form-item>
-      <el-form-item label="更新用户" prop="updater">
+      </ElFormItem>
+      <ElFormItem label="更新用户" prop="updater">
         <UserSelectV2 v-model="queryParams.updater" class="!w-240px" placeholder="请选择更新用户" />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :shortcuts="defaultShortcuts"
           class="!w-240px"
@@ -333,9 +333,9 @@ onMounted(handleRefresh)
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="更新时间" prop="updateTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="更新时间" prop="updateTime">
+        <ElDatePicker
           v-model="queryParams.updateTime"
           :shortcuts="defaultShortcuts"
           class="!w-240px"
@@ -344,38 +344,38 @@ onMounted(handleRefresh)
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-popover popper-class="!p-12px" trigger="click" width="520">
+        </ElButton>
+        <ElPopover popper-class="!p-12px" trigger="click" width="520">
           <template #reference>
-            <el-button>
+            <ElButton>
               <Icon class="mr-5px" icon="ep:setting" />
               表格设置
-            </el-button>
+            </ElButton>
           </template>
-          <el-checkbox-group
+          <ElCheckboxGroup
             v-model="checkedTableColumns"
             class="grid grid-cols-3 gap-y-14px rounded bg-[var(--el-fill-color-light)] p-16px"
           >
-            <el-checkbox
+            <ElCheckbox
               v-for="column in tableColumnOptions"
               :key="column.value"
               class="!h-28px !mr-0 [&_.el-checkbox__label]:font-600 [&_.el-checkbox__label]:text-16px"
               :label="column.value"
             >
               {{ column.label }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-popover>
-        <el-button
+            </ElCheckbox>
+          </ElCheckboxGroup>
+        </ElPopover>
+        <ElButton
           v-hasPermi="['wms:movement-order:create']"
           plain
           type="primary"
@@ -383,8 +383,8 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['wms:movement-order:export']"
           :loading="exportLoading"
           plain
@@ -393,14 +393,14 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       cell-class-name="!align-top"
       :data="list"
@@ -408,52 +408,52 @@ onMounted(handleRefresh)
       border
       @expand-change="handleExpandChange"
     >
-      <el-table-column type="expand" width="48">
+      <ElTableColumn type="expand" width="48">
         <template #default="scope">
-          <el-table :data="detailMap[scope.row.id] || []" border>
-            <el-table-column label="商品信息" min-width="220">
+          <ElTable :data="detailMap[scope.row.id] || []" border>
+            <ElTableColumn label="商品信息" min-width="220">
               <template #default="detailScope">
                 <div>{{ detailScope.row.itemName }}</div>
                 <div v-if="detailScope.row.itemCode" class="text-12px text-gray-500">
                   商品编号：{{ detailScope.row.itemCode }}
                 </div>
               </template>
-            </el-table-column>
-            <el-table-column label="规格信息" min-width="220">
+            </ElTableColumn>
+            <ElTableColumn label="规格信息" min-width="220">
               <template #default="detailScope">
                 <div>{{ detailScope.row.skuName }}</div>
                 <div v-if="detailScope.row.skuCode" class="text-12px text-gray-500">
                   规格编号：{{ detailScope.row.skuCode }}
                 </div>
               </template>
-            </el-table-column>
-            <el-table-column align="right" label="移库数量" width="120">
+            </ElTableColumn>
+            <ElTableColumn align="right" label="移库数量" width="120">
               <template #default="detailScope">
                 {{ formatQuantity(detailScope.row.quantity) }}
               </template>
-            </el-table-column>
-            <el-table-column align="right" label="单价(元)" width="120">
+            </ElTableColumn>
+            <ElTableColumn align="right" label="单价(元)" width="120">
               <template #default="detailScope">
                 {{ formatYuan(detailScope.row.price) }}
               </template>
-            </el-table-column>
-            <el-table-column align="right" label="金额(元)" width="120">
+            </ElTableColumn>
+            <ElTableColumn align="right" label="金额(元)" width="120">
               <template #default="detailScope">
                 {{ formatYuan(getDetailTotalPrice(detailScope.row)) }}
               </template>
-            </el-table-column>
-          </el-table>
+            </ElTableColumn>
+          </ElTable>
         </template>
-      </el-table-column>
-      <el-table-column v-if="isTableColumnVisible('no')" fixed="left" label="单号" width="210">
+      </ElTableColumn>
+      <ElTableColumn v-if="isTableColumnVisible('no')" fixed="left" label="单号" width="210">
         <template #default="scope">
           单号：
-          <el-button link type="primary" @click="handleDetail(scope.row.id)">
+          <ElButton link type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.no }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="isTableColumnVisible('status')"
         align="center"
         fixed="left"
@@ -463,22 +463,22 @@ onMounted(handleRefresh)
         <template #default="scope">
           <DictTag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="isTableColumnVisible('sourceWarehouse')"
         label="来源仓库"
         min-width="180"
       >
         <template #default="scope">{{ scope.row.sourceWarehouseName }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="isTableColumnVisible('targetWarehouse')"
         label="目标仓库"
         min-width="180"
       >
         <template #default="scope">{{ scope.row.targetWarehouseName }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="isTableColumnVisible('quantityAmount')"
         label="总数量/总金额(元)"
         min-width="180"
@@ -493,8 +493,8 @@ onMounted(handleRefresh)
             <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column v-if="isTableColumnVisible('operateInfo')" label="操作信息" min-width="280">
+      </ElTableColumn>
+      <ElTableColumn v-if="isTableColumnVisible('operateInfo')" label="操作信息" min-width="280">
         <template #default="scope">
           <div>
             创建：{{ formatDateTime(scope.row.createTime, '-') }} /
@@ -505,22 +505,22 @@ onMounted(handleRefresh)
             {{ scope.row.updaterName || scope.row.updater }}
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="isTableColumnVisible('remark')"
         label="备注"
         min-width="160"
         prop="remark"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="150">
+      <ElTableColumn align="center" fixed="right" label="操作" width="150">
         <template #default="scope">
-          <el-tooltip
+          <ElTooltip
             :content="getMovementOrderUpdateTip(scope.row.status)"
             :disabled="canUpdateMovementOrder(scope.row.status)"
             placement="top"
           >
             <span>
-              <el-button
+              <ElButton
                 v-hasPermi="['wms:movement-order:update']"
                 :disabled="!canUpdateMovementOrder(scope.row.status)"
                 link
@@ -528,16 +528,16 @@ onMounted(handleRefresh)
                 @click="handleForm(scope.row.id)"
               >
                 修改
-              </el-button>
+              </ElButton>
             </span>
-          </el-tooltip>
-          <el-tooltip
+          </ElTooltip>
+          <ElTooltip
             :content="getMovementOrderDeleteTip(scope.row.status)"
             :disabled="canDeleteMovementOrder(scope.row.status)"
             placement="top"
           >
             <span>
-              <el-button
+              <ElButton
                 v-hasPermi="['wms:movement-order:delete']"
                 :disabled="!canDeleteMovementOrder(scope.row.status)"
                 link
@@ -545,20 +545,20 @@ onMounted(handleRefresh)
                 @click="handleDelete(scope.row.id)"
               >
                 删除
-              </el-button>
+              </ElButton>
             </span>
-          </el-tooltip>
-          <el-button
+          </ElTooltip>
+          <ElButton
             v-hasPermi="['wms:movement-order:query']"
             link
             type="primary"
             @click="handlePrint(scope.row.id)"
           >
             打印
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

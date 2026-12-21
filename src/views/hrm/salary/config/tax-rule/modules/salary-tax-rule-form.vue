@@ -160,7 +160,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="620">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -168,49 +168,49 @@ defineExpose({ open })
       label-width="96px"
     >
       <!-- 计税规则信息 -->
-      <el-form-item label="方案名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入方案名称" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="个税类型" prop="type">
-            <el-select
+      <ElFormItem label="方案名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="64" placeholder="请输入方案名称" />
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="个税类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               class="!w-1/1"
               placeholder="请选择个税类型"
               @change="handleTypeChange"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_TAX_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="是否计税" prop="taxEnabled">
-            <el-switch
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="是否计税" prop="taxEnabled">
+            <ElSwitch
               v-model="formData.taxEnabled"
               :disabled="formData.type === HrmSalaryTaxType.NONE"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row v-if="formData.type !== HrmSalaryTaxType.NONE" :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="起征点" prop="threshold">
-            <el-input-number v-model="formData.threshold" :min="0" :precision="2" class="!w-1/1" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="小数位" prop="decimalScale">
-            <el-input-number v-model="formData.decimalScale" :min="0" :max="4" class="!w-1/1" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-alert
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow v-if="formData.type !== HrmSalaryTaxType.NONE" :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="起征点" prop="threshold">
+            <ElInputNumber v-model="formData.threshold" :min="0" :precision="2" class="!w-1/1" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="小数位" prop="decimalScale">
+            <ElInputNumber v-model="formData.decimalScale" :min="0" :max="4" class="!w-1/1" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElAlert
         v-if="formData.type !== HrmSalaryTaxType.NONE"
         class="mb-16px"
         :closable="false"
@@ -218,26 +218,26 @@ defineExpose({ open })
         show-icon
         title="工资薪金默认起征点为 5000 元，劳务报酬默认 800 元，起征点不得小于 0；小数位决定个税计算结果保留 0～4 位。"
       />
-      <el-form-item
+      <ElFormItem
         v-if="formData.type === HrmSalaryTaxType.SALARY"
         label="计税周期"
         prop="cycleType"
       >
-        <el-radio-group v-model="formData.cycleType">
-          <el-radio
+        <ElRadioGroup v-model="formData.cycleType">
+          <ElRadio
             v-for="item in HrmSalaryTaxCycleTypeOptions"
             :key="item.value"
             :value="item.value"
           >
             {{ item.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

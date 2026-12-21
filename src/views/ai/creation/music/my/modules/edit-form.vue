@@ -58,17 +58,17 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="修改歌曲" width="500px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="90px"
       v-loading="formLoading"
     >
-      <el-form-item label="歌曲名称" prop="title">
-        <el-input v-model="formData.title" maxlength="100" show-word-limit clearable />
-      </el-form-item>
-      <el-form-item label="封面图片" prop="coverUrl">
+      <ElFormItem label="歌曲名称" prop="title">
+        <ElInput v-model="formData.title" maxlength="100" show-word-limit clearable />
+      </ElFormItem>
+      <ElFormItem label="封面图片" prop="coverUrl">
         <ImageUpload
           v-model="formData.coverUrl"
           :accept="['image/jpeg', 'image/png']"
@@ -79,11 +79,11 @@ defineExpose({ open })
         <div class="ml-12px text-12px leading-20px text-[var(--el-text-color-secondary)]">
           支持 png / jpg，上传至文件服务
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

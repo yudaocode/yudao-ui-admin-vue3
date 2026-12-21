@@ -61,7 +61,7 @@ defineExpose({ open })
 
 <template>
   <!-- 禁言时长选择弹窗 -->
-  <el-dialog v-model="visible" title="设置禁言" width="560px" :close-on-click-modal="false">
+  <ElDialog v-model="visible" title="设置禁言" width="560px" :close-on-click-modal="false">
     <div class="flex flex-col gap-4">
       <!-- 成员信息卡：和 FriendAddDialog 的 user 卡保持一致的浅色背景 -->
       <div class="flex items-center gap-2 px-3 py-2.5 rounded-md bg-[var(--el-fill-color-light)]">
@@ -75,7 +75,7 @@ defineExpose({ open })
       <div>
         <div class="mb-2 text-13px text-[var(--el-text-color-secondary)]">禁言时长</div>
         <div class="grid grid-cols-3 gap-2">
-          <el-button
+          <ElButton
             v-for="opt in presets"
             :key="opt.value"
             :type="selected === opt.value ? 'primary' : ''"
@@ -83,13 +83,13 @@ defineExpose({ open })
             @click="selected = opt.value"
           >
             {{ opt.label }}
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </div>
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="loading" @click="handleConfirm">确定</el-button>
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton type="primary" :loading="loading" @click="handleConfirm">确定</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

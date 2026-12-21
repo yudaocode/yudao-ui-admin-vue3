@@ -224,7 +224,7 @@ defineExpose({ handleRefresh })
 <template>
   <div class="overflow-hidden">
     <!-- 新增按钮 -->
-    <el-button
+    <ElButton
       v-if="!isReadOnly"
       v-hasPermi="['mes:wm-stock-taking-task:update']"
       type="primary"
@@ -233,24 +233,24 @@ defineExpose({ handleRefresh })
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 新增
-    </el-button>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="产品物料编码" align="center" prop="itemCode" min-width="140" />
-      <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="160" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="单位名称" align="center" prop="unitMeasureName" width="90" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" min-width="120" />
-      <el-table-column label="库区" align="center" prop="locationName" min-width="120" />
-      <el-table-column label="库位" align="center" prop="areaName" min-width="120" />
-      <el-table-column label="数量" align="center" prop="quantity" min-width="120" />
-      <el-table-column label="盘点数量" align="center" prop="takingQuantity" min-width="120" />
-      <el-table-column v-if="!isReadOnly" label="操作" align="center" width="160" fixed="right">
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="产品物料编码" align="center" prop="itemCode" min-width="140" />
+      <ElTableColumn label="产品物料名称" align="center" prop="itemName" min-width="160" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="单位名称" align="center" prop="unitMeasureName" width="90" />
+      <ElTableColumn label="仓库" align="center" prop="warehouseName" min-width="120" />
+      <ElTableColumn label="库区" align="center" prop="locationName" min-width="120" />
+      <ElTableColumn label="库位" align="center" prop="areaName" min-width="120" />
+      <ElTableColumn label="数量" align="center" prop="quantity" min-width="120" />
+      <ElTableColumn label="盘点数量" align="center" prop="takingQuantity" min-width="120" />
+      <ElTableColumn v-if="!isReadOnly" label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row.id)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -262,7 +262,7 @@ defineExpose({ handleRefresh })
 
   <!-- 新增/编辑弹窗 -->
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -270,10 +270,10 @@ defineExpose({ handleRefresh })
       v-loading="formLoading"
     >
       <!-- 执行盘点模式：选择盘点清单行（可选，选择后自动带出信息） -->
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="盘点清单" prop="lineId">
-            <el-select
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="盘点清单" prop="lineId">
+            <ElSelect
               v-model="formData.lineId"
               placeholder="请选择盘点清单（可选）"
               class="!w-full"
@@ -282,61 +282,61 @@ defineExpose({ handleRefresh })
               @change="handleLineChange"
               @clear="handleLineClear"
             >
-              <el-option
+              <ElOption
                 v-for="line in taskLineList"
                 :key="line.id"
                 :label="`${line.itemCode} - ${line.itemName} (${line.warehouseName}${line.locationName ? ' / ' + line.locationName : ''}${line.areaName ? ' / ' + line.areaName : ''})`"
                 :value="line.id!"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 物料、批次编码、盘点数量 -->
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="物料" prop="itemId">
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="物料" prop="itemId">
             <MdItemSelect
               v-model="formData.itemId"
               placeholder="请选择物料"
               :disabled="isFieldsDisabled"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="批次编码" prop="batchCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="批次编码" prop="batchCode">
+            <ElInput
               v-model="formData.batchCode"
               placeholder="请输入批次编码"
               :disabled="isFieldsDisabled"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="盘点数量" prop="takingQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="盘点数量" prop="takingQuantity">
+            <ElInputNumber
               v-model="formData.takingQuantity"
               :precision="2"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 仓库、库区、库位（递归选择） -->
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="仓库" prop="warehouseId">
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="仓库" prop="warehouseId">
             <WmWarehouseSelect
               v-model="formData.warehouseId"
               placeholder="请选择仓库"
               :disabled="isFieldsDisabled"
               @change="handleWarehouseChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.warehouseId">
-          <el-form-item label="库区" prop="locationId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.warehouseId">
+          <ElFormItem label="库区" prop="locationId">
             <WmWarehouseLocationSelect
               v-model="formData.locationId"
               :warehouse-id="formData.warehouseId"
@@ -344,30 +344,30 @@ defineExpose({ handleRefresh })
               :disabled="isFieldsDisabled"
               @change="handleLocationChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.locationId">
-          <el-form-item label="库位" prop="areaId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.locationId">
+          <ElFormItem label="库位" prop="areaId">
             <WmWarehouseAreaSelect
               v-model="formData.areaId"
               :location-id="formData.locationId"
               placeholder="请选择库位"
               :disabled="isFieldsDisabled"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

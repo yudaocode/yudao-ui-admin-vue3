@@ -240,15 +240,15 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-280px"
@@ -257,24 +257,24 @@ onMounted(async () => {
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="自提门店" prop="pickUpStoreIds">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="自提门店" prop="pickUpStoreIds">
+        <ElSelect
           v-model="queryParams.pickUpStoreIds"
           class="!w-280px"
           placeholder="全部"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="item in pickUpStoreList"
             :key="item.id"
             :label="item.name"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="聚合搜索">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="聚合搜索">
+        <ElInput
           v-show="true"
           v-model="queryParams[queryType.queryParam]"
           class="!w-280px"
@@ -283,32 +283,32 @@ onMounted(async () => {
           :type="queryType.queryParam === 'userId' ? 'number' : 'text'"
         >
           <template #prepend>
-            <el-select
+            <ElSelect
               v-model="queryType.queryParam"
               class="!w-110px"
               placeholder="全部"
               @change="inputChangeSelect"
             >
-              <el-option
+              <ElOption
                 v-for="dict in dynamicSearchList"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
+            </ElSelect>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           @click="handlePickup"
           type="success"
           plain
@@ -317,20 +317,20 @@ onMounted(async () => {
         >
           <Icon class="mr-5px" icon="ep:check" />
           核销
-        </el-button>
-        <el-button type="primary" @click="connectToSerialPort" :disabled="serialPort || isUse">
+        </ElButton>
+        <ElButton type="primary" @click="connectToSerialPort" :disabled="serialPort || isUse">
           连接扫描枪
-        </el-button>
-        <el-button type="danger" @click="cutPort" :disabled="!serialPort || isUse">
+        </ElButton>
+        <ElButton type="danger" @click="cutPort" :disabled="!serialPort || isUse">
           断开扫描枪
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 统计卡片 -->
-  <el-row :gutter="16" class="summary">
-    <el-col :sm="6" :xs="12" v-loading="loading">
+  <ElRow :gutter="16" class="summary">
+    <ElCol :sm="6" :xs="12" v-loading="loading">
       <SummaryCard
         title="订单数量"
         icon="icon-park-outline:transaction-order"
@@ -338,8 +338,8 @@ onMounted(async () => {
         icon-bg-color="text-blue-500"
         :value="summary?.orderCount || 0"
       />
-    </el-col>
-    <el-col :sm="6" :xs="12" v-loading="loading">
+    </ElCol>
+    <ElCol :sm="6" :xs="12" v-loading="loading">
       <SummaryCard
         title="订单金额"
         icon="streamline:money-cash-file-dollar-common-money-currency-cash-file"
@@ -349,8 +349,8 @@ onMounted(async () => {
         :decimals="2"
         :value="fenToYuan(summary?.orderPayPrice || 0)"
       />
-    </el-col>
-    <el-col :sm="6" :xs="12" v-loading="loading">
+    </ElCol>
+    <ElCol :sm="6" :xs="12" v-loading="loading">
       <SummaryCard
         title="退款单数"
         icon="heroicons:receipt-refund"
@@ -358,8 +358,8 @@ onMounted(async () => {
         icon-bg-color="text-yellow-500"
         :value="summary?.afterSaleCount || 0"
       />
-    </el-col>
-    <el-col :sm="6" :xs="12" v-loading="loading">
+    </ElCol>
+    <ElCol :sm="6" :xs="12" v-loading="loading">
       <SummaryCard
         title="退款金额"
         icon="ri:refund-2-line"
@@ -369,24 +369,24 @@ onMounted(async () => {
         :decimals="2"
         :value="fenToYuan(summary?.afterSalePrice || 0)"
       />
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="订单号" align="center" prop="no" min-width="180" />
-      <el-table-column label="用户信息" align="center" prop="user.nickname" min-width="80" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="订单号" align="center" prop="no" min-width="180" />
+      <ElTableColumn label="用户信息" align="center" prop="user.nickname" min-width="80" />
+      <ElTableColumn
         label="推荐人信息"
         align="center"
         prop="brokerageUser.nickname"
         min-width="100"
       />
-      <el-table-column label="商品信息" align="center" prop="spuName" min-width="300">
+      <ElTableColumn label="商品信息" align="center" prop="spuName" min-width="300">
         <template #default="{ row }">
           <div class="flex items-center" v-for="item in row.items" :key="item.id">
-            <el-image
+            <ElImage
               :src="item.picUrl"
               class="mr-10px h-30px w-30px flex-shrink-0"
               :preview-src-list="[item.picUrl]"
@@ -394,49 +394,45 @@ onMounted(async () => {
             />
             <span class="mr-10px">{{ item.spuName }}</span>
             <div class="flex flex-col flex-wrap gap-1">
-              <el-tag
-                v-for="property in item.properties"
-                :key="property.propertyId"
-                class="mr-10px"
-              >
+              <ElTag v-for="property in item.properties" :key="property.propertyId" class="mr-10px">
                 {{ property.propertyName }}: {{ property.valueName }}
-              </el-tag>
+              </ElTag>
               <span>{{ formatFenToYuan(item.price) }} 元 x {{ item.count }}</span>
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="实付金额(元)"
         align="center"
         prop="payPrice"
         min-width="110"
         :formatter="fenToYuanFormatter"
       />
-      <el-table-column label="核销员" align="center" prop="storeStaffName" min-width="70" />
-      <el-table-column label="核销门店" align="center" prop="pickUpStoreId" min-width="80">
+      <ElTableColumn label="核销员" align="center" prop="storeStaffName" min-width="70" />
+      <ElTableColumn label="核销门店" align="center" prop="pickUpStoreId" min-width="80">
         <template #default="{ row }">
           {{ pickUpStoreList.find((p) => p.id === row.pickUpStoreId)?.name }}
         </template>
-      </el-table-column>
-      <el-table-column label="支付状态" align="center" prop="payStatus" min-width="80">
+      </ElTableColumn>
+      <ElTableColumn label="支付状态" align="center" prop="payStatus" min-width="80">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.payStatus || false" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="订单状态" prop="status" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="订单状态" prop="status" width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="下单时间"
         align="center"
         prop="createTime"
         min-width="170"
         :formatter="dateTimeColumnFormatter"
       />
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

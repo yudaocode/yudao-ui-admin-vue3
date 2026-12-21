@@ -53,37 +53,37 @@ async function handleRecycle() {
     <!-- 基本信息标题与操作 -->
     <div class="mb-16px flex items-center justify-between gap-16px">
       <h3 class="m-0 text-18px font-600">项目基本信息</h3>
-      <el-button
+      <ElButton
         v-if="project.adminStatus && editable"
         v-hasPermi="['pms:pm:project:update']"
         type="primary"
         @click="projectFormRef?.open(project.id)"
       >
         编辑项目
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 项目基础字段 -->
-    <el-descriptions :column="2" border>
-      <el-descriptions-item label="项目名称">{{ project.name }}</el-descriptions-item>
-      <el-descriptions-item label="项目类型">
+    <ElDescriptions :column="2" border>
+      <ElDescriptionsItem label="项目名称">{{ project.name }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="项目类型">
         {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="项目周期">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="项目周期">
         {{ formatDate(project.startTime, 'YYYY-MM-DD') || '未设置' }} 至
         {{ formatDate(project.endTime, 'YYYY-MM-DD') || '未设置' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="可见范围">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="可见范围">
         {{ formatProjectOpenStatus(project.openStatus) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="项目描述" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="项目描述" :span="2">
         {{ project.description || '暂无项目描述' }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
 
     <!-- 项目生命周期管理 -->
     <template v-if="project.adminStatus && editable">
-      <el-divider content-position="left">项目管理</el-divider>
+      <ElDivider content-position="left">项目管理</ElDivider>
       <div class="flex items-center justify-between gap-16px">
         <div>
           <div class="font-600">归档项目</div>
@@ -91,9 +91,9 @@ async function handleRecycle() {
             归档后项目只允许查看，不能继续维护项目中的迭代和工作项。
           </div>
         </div>
-        <el-button v-hasPermi="['pms:pm:project:update']" @click="handleArchive">归档</el-button>
+        <ElButton v-hasPermi="['pms:pm:project:update']" @click="handleArchive">归档</ElButton>
       </div>
-      <el-divider />
+      <ElDivider />
       <div class="flex items-center justify-between gap-16px">
         <div>
           <div class="font-600">移入回收站</div>
@@ -101,8 +101,8 @@ async function handleRecycle() {
             项目进入回收站后不可访问；只有项目拥有者可以在回收站彻底删除。
           </div>
         </div>
-        <el-button v-hasPermi="['pms:pm:project:update']" type="danger" @click="handleRecycle"
-          >移入回收站</el-button
+        <ElButton v-hasPermi="['pms:pm:project:update']" type="danger" @click="handleRecycle"
+          >移入回收站</ElButton
         >
       </div>
     </template>

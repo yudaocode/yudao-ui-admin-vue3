@@ -250,16 +250,16 @@ onMounted(async () => {
 
 <template>
   <EmployeeDetailsHeader :employee="employee" :loading="detailLoading">
-    <el-space wrap>
-      <el-button
+    <ElSpace wrap>
+      <ElButton
         v-hasPermi="['hrm:employee:update']"
         :disabled="!employee.id"
         type="primary"
         @click="openEmployeeForm"
       >
         <Icon icon="ep:edit" class="mr-5px" />编辑
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY"
         v-hasPermi="['hrm:employee:update']"
         type="success"
@@ -267,8 +267,8 @@ onMounted(async () => {
         @click="handleConfirmEntry"
       >
         <Icon icon="ep:circle-check" class="mr-5px" />确认入职
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="employee.entryStatus === HrmEmployeeEntryStatus.LEFT"
         v-hasPermi="['hrm:employee:update']"
         type="warning"
@@ -276,50 +276,50 @@ onMounted(async () => {
         @click="openRehire"
       >
         <Icon icon="ep:refresh" class="mr-5px" />办理再入职
-      </el-button>
-      <el-dropdown
+      </ElButton>
+      <ElDropdown
         v-if="changeableEntryStatuses.includes(employee.entryStatus || 0)"
         v-hasPermi="['hrm:employee:update']"
         trigger="click"
         @command="openChangeAction"
       >
-        <el-button type="primary" plain>
+        <ElButton type="primary" plain>
           <Icon icon="ep:sort" class="mr-5px" />办理异动
           <Icon icon="ep:arrow-down" class="ml-5px" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
+          <ElDropdownMenu>
+            <ElDropdownItem
               v-for="action in changeActionOptions"
               :key="action.changeType"
               :command="action.changeType"
             >
               <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
-      <el-dropdown v-if="moreActionOptions.length" trigger="click" @command="handleMoreCommand">
-        <el-button plain> 更多<Icon icon="ep:arrow-down" class="ml-5px" /> </el-button>
+      </ElDropdown>
+      <ElDropdown v-if="moreActionOptions.length" trigger="click" @command="handleMoreCommand">
+        <ElButton plain> 更多<Icon icon="ep:arrow-down" class="ml-5px" /> </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
+          <ElDropdownMenu>
+            <ElDropdownItem
               v-for="(action, index) in moreActionOptions"
               :key="action.command"
               :command="action.command"
               :divided="index > 0 && action.command === 'delete'"
             >
               <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
-    </el-space>
+      </ElDropdown>
+    </ElSpace>
   </EmployeeDetailsHeader>
 
-  <el-col v-loading="detailLoading">
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="岗位信息" name="post">
+  <ElCol v-loading="detailLoading">
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="岗位信息" name="post">
         <EmployeePostInfo
           ref="postInfoRef"
           :employee="employee"
@@ -327,26 +327,26 @@ onMounted(async () => {
           @edit-quit="openQuit"
           @refresh="getEmployeeData"
         />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息" name="basic" lazy>
+      </ElTabPane>
+      <ElTabPane label="基本信息" name="basic" lazy>
         <EmployeeBasicInfo :employee="employee" :employee-id="employeeId" />
-      </el-tab-pane>
-      <el-tab-pane label="员工合同" name="contract" lazy>
+      </ElTabPane>
+      <ElTabPane label="员工合同" name="contract" lazy>
         <ContentWrap title="合同信息">
           <EmployeeContractList :employee-id="employeeId" />
         </ContentWrap>
-      </el-tab-pane>
-      <el-tab-pane label="工资社保" name="salary" lazy>
+      </ElTabPane>
+      <ElTabPane label="工资社保" name="salary" lazy>
         <EmployeeSalarySocialSecurity :employee-id="employeeId" />
-      </el-tab-pane>
-      <el-tab-pane label="材料附件" name="file" lazy>
+      </ElTabPane>
+      <ElTabPane label="材料附件" name="file" lazy>
         <EmployeeMaterialFiles :employee-id="employeeId" @success="getOperateLog" />
-      </el-tab-pane>
-      <el-tab-pane label="操作记录" name="operateLog">
+      </ElTabPane>
+      <ElTabPane label="操作记录" name="operateLog">
         <OperateLog :loading="detailLoading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗：添加/修改 -->
   <EmployeeForm ref="employeeFormRef" @success="getEmployeeData" />

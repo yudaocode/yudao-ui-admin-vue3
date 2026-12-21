@@ -119,95 +119,95 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="检测项编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入检测项编码" :maxlength="64">
+      <ElFormItem label="检测项编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入检测项编码" :maxlength="64">
           <template #append>
-            <el-button @click="handleGenerateCode"> 生成 </el-button>
+            <ElButton @click="handleGenerateCode"> 生成 </ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="检测项名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入检测项名称" :maxlength="100" />
-      </el-form-item>
-      <el-form-item label="检测项类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择检测项类型" clearable class="!w-1/1">
-          <el-option
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="检测项名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入检测项名称" :maxlength="100" />
+      </ElFormItem>
+      <ElFormItem label="检测项类型" prop="type">
+        <ElSelect v-model="formData.type" placeholder="请选择检测项类型" clearable class="!w-1/1">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="检测工具" prop="tool">
-        <el-input v-model="formData.tool" placeholder="请输入检测工具" :maxlength="100" />
-      </el-form-item>
-      <el-form-item label="结果值类型" prop="resultType">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="检测工具" prop="tool">
+        <ElInput v-model="formData.tool" placeholder="请输入检测工具" :maxlength="100" />
+      </ElFormItem>
+      <ElFormItem label="结果值类型" prop="resultType">
+        <ElSelect
           v-model="formData.resultType"
           placeholder="请选择结果值类型"
           clearable
           class="!w-1/1"
           @change="handleResultTypeChange"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
       <!-- 动态显示：FILE 类型 -->
-      <el-form-item
+      <ElFormItem
         v-if="formData.resultType === MesQcResultValueType.FILE"
         label="文件类型"
         prop="resultSpecification"
       >
-        <el-radio-group v-model="formData.resultSpecification">
-          <el-radio label="IMG">图片/照片</el-radio>
-          <el-radio label="FILE">文件</el-radio>
-        </el-radio-group>
-      </el-form-item>
+        <ElRadioGroup v-model="formData.resultSpecification">
+          <ElRadio label="IMG">图片/照片</ElRadio>
+          <ElRadio label="FILE">文件</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
       <!-- 动态显示：DICT 类型 -->
-      <el-form-item
+      <ElFormItem
         v-else-if="formData.resultType === MesQcResultValueType.DICT"
         label="字典类型"
         prop="resultSpecification"
       >
-        <el-select
+        <ElSelect
           v-model="formData.resultSpecification"
           placeholder="请选择字典类型"
           filterable
           class="!w-1/1"
         >
-          <el-option
+          <ElOption
             v-for="dictType in dictTypeList"
             :key="dictType.type"
             :label="dictType.name"
             :value="dictType.type"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           type="textarea"
           v-model="formData.remark"
           placeholder="请输入备注"
           :maxlength="250"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

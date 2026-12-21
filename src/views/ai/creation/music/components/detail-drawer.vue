@@ -81,11 +81,11 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="visible" title="作品详情" size="460px">
+  <ElDrawer v-model="visible" title="作品详情" size="460px">
     <div v-loading="loading" class="min-h-200px">
       <template v-if="detailData">
         <div class="flex gap-16px">
-          <el-image
+          <ElImage
             :src="detailData.coverUrl"
             :preview-src-list="detailData.coverUrl ? [detailData.coverUrl] : []"
             preview-teleported
@@ -97,7 +97,7 @@ defineExpose({ open })
                 <Icon icon="ep:headset" :size="32" />
               </div>
             </template>
-          </el-image>
+          </ElImage>
           <div class="min-w-0 flex-1">
             <div class="break-all text-20px font-bold">{{ getMusicTitle(detailData.title) }}</div>
             <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
@@ -109,16 +109,16 @@ defineExpose({ open })
               {{ formatSeconds(detailData.duration) }}
             </div>
             <div class="mt-10px flex flex-wrap gap-8px">
-              <el-button
+              <ElButton
                 type="primary"
                 size="small"
                 :disabled="!canPlay"
                 @click="emit('play', detailData)"
               >
                 <Icon icon="ep:video-play" class="mr-4px" /> 播放 {{ detailData.playCount || 0 }}
-              </el-button>
-              <el-button size="small" @click="copyLink">复制链接</el-button>
-              <el-button
+              </ElButton>
+              <ElButton size="small" @click="copyLink">复制链接</ElButton>
+              <ElButton
                 v-if="canPlay"
                 size="small"
                 tag="a"
@@ -127,7 +127,7 @@ defineExpose({ open })
                 target="_blank"
               >
                 下载
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </div>
@@ -154,7 +154,7 @@ defineExpose({ open })
 
         <template v-if="detailData.videoUrl">
           <div class="mb-8px mt-20px font-bold">视频</div>
-          <el-button
+          <ElButton
             size="small"
             type="primary"
             plain
@@ -163,12 +163,12 @@ defineExpose({ open })
             target="_blank"
           >
             <Icon icon="ep:video-play" class="mr-4px" /> 在线查看
-          </el-button>
-          <el-button size="small" tag="a" :href="detailData.videoUrl" download target="_blank">
+          </ElButton>
+          <ElButton size="small" tag="a" :href="detailData.videoUrl" download target="_blank">
             下载视频
-          </el-button>
+          </ElButton>
         </template>
       </template>
     </div>
-  </el-drawer>
+  </ElDrawer>
 </template>

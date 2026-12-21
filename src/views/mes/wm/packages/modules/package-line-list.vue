@@ -155,32 +155,32 @@ onMounted(handleRefresh)
 
 <template>
   <div class="overflow-hidden">
-    <el-button v-if="isEditable" type="primary" plain @click="handleForm()" class="mb-10px">
+    <ElButton v-if="isEditable" type="primary" plain @click="handleForm()" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加明细
-    </el-button>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="产品物料编码" align="center" prop="itemCode" min-width="120" />
-      <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="140" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="装箱数量" align="center" prop="quantity" width="100" />
-      <el-table-column label="生产工单编号" align="center" prop="workOrderCode" min-width="140" />
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="产品物料编码" align="center" prop="itemCode" min-width="120" />
+      <ElTableColumn label="产品物料名称" align="center" prop="itemName" min-width="140" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="装箱数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn label="生产工单编号" align="center" prop="workOrderCode" min-width="140" />
       <!-- TODO @芋艿：批次号？到底怎么设置好？ -->
-      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
-      <el-table-column
+      <ElTableColumn label="批次号" align="center" prop="batchCode" min-width="120" />
+      <ElTableColumn
         label="有效期"
         align="center"
         prop="expireDate"
         :formatter="dateColumnFormatter"
         width="120"
       />
-      <el-table-column v-if="isEditable" label="操作" align="center" width="120">
+      <ElTableColumn v-if="isEditable" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row.id)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -192,64 +192,64 @@ onMounted(handleRefresh)
 
   <!-- 添加/编辑明细弹窗 -->
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="生产工单" prop="workOrderId">
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="生产工单" prop="workOrderId">
             <ProWorkOrderSelect
               v-model="formData.workOrderId"
               :status="MesProWorkOrderStatusEnum.CONFIRMED"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="产品物料" prop="itemId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="产品物料" prop="itemId">
             <MdItemSelect v-model="formData.itemId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="装箱数量" prop="quantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="装箱数量" prop="quantity">
+            <ElInputNumber
               v-model="formData.quantity"
               :precision="2"
               :min="0.01"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- TODO @芋艿：批次号？到底怎么设置好？ -->
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="有效期" prop="expireDate">
-            <el-date-picker
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="有效期" prop="expireDate">
+            <ElDatePicker
               v-model="formData.expireDate"
               type="date"
               value-format="x"
               placeholder="请选择有效期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

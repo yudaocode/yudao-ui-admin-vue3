@@ -57,33 +57,33 @@ onMounted(handleQuery)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="签到用户" prop="nickname">
-        <el-input
+      <ElFormItem label="签到用户" prop="nickname">
+        <ElInput
           v-model="queryParams.nickname"
           placeholder="请输入签到用户"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="签到天数" prop="day">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="签到天数" prop="day">
+        <ElInput
           v-model="queryParams.day"
           placeholder="请输入签到天数"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="签到时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="签到时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -92,46 +92,46 @@ onMounted(handleQuery)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="签到用户" align="center" prop="nickname" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="签到用户" align="center" prop="nickname" />
+      <ElTableColumn
         label="签到天数"
         align="center"
         prop="day"
         :formatter="(_, __, cellValue) => ['第', cellValue, '天'].join(' ')"
       />
-      <el-table-column label="获得积分" align="center" prop="point" width="100">
+      <ElTableColumn label="获得积分" align="center" prop="point" width="100">
         <template #default="scope">
-          <el-tag v-if="scope.row.point > 0" class="ml-2" type="success" effect="dark">
+          <ElTag v-if="scope.row.point > 0" class="ml-2" type="success" effect="dark">
             +{{ scope.row.point }}
-          </el-tag>
-          <el-tag v-else class="ml-2" type="danger" effect="dark"> {{ scope.row.point }} </el-tag>
+          </ElTag>
+          <ElTag v-else class="ml-2" type="danger" effect="dark"> {{ scope.row.point }} </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="签到时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
       />
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

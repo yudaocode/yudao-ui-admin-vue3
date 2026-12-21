@@ -128,7 +128,7 @@ async function handleUnbind(edgeId: string) {
         "
       >
         <Handle v-if="data.kind === 'shot'" type="target" :position="Position.Left" />
-        <el-image
+        <ElImage
           v-if="data.imageUrl"
           :src="data.imageUrl"
           fit="cover"

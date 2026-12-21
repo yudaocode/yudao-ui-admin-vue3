@@ -229,18 +229,18 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="优惠券名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入优惠券名称" />
-      </el-form-item>
-      <el-form-item label="优惠券描述" prop="description">
-        <el-input
+      <ElFormItem label="优惠券名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入优惠券名称" />
+      </ElFormItem>
+      <ElFormItem label="优惠券描述" prop="description">
+        <ElInput
           v-model="formData.description"
           :autosize="{ minRows: 2, maxRows: 2 }"
           :clearable="true"
@@ -250,49 +250,49 @@ defineExpose({ open })
           placeholder="请输入优惠券描述"
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="优惠劵类型" prop="productScope">
-        <el-radio-group v-model="formData.productScope">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="优惠劵类型" prop="productScope">
+        <ElRadioGroup v-model="formData.productScope">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.productScope === PromotionProductScopeEnum.SPU.scope"
         label="商品"
         prop="productSpuIds"
       >
         <SpuShowcase v-model="formData.productSpuIds!" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.productScope === PromotionProductScopeEnum.CATEGORY.scope"
         label="分类"
         prop="productCategoryIds"
       >
         <ProductCategorySelect v-model="formData.productCategoryIds" />
-      </el-form-item>
-      <el-form-item label="优惠类型" prop="discountType">
-        <el-radio-group v-model="formData.discountType">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="优惠类型" prop="discountType">
+        <ElRadioGroup v-model="formData.discountType">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.discountType === PromotionDiscountTypeEnum.PRICE.type"
         label="优惠券面额"
         prop="discountPrice"
       >
-        <el-input-number
+        <ElInputNumber
           v-model="formData.discountPrice"
           :min="0"
           :precision="2"
@@ -300,13 +300,13 @@ defineExpose({ open })
           placeholder="请输入优惠金额，单位：元"
         />
         元
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.discountType === PromotionDiscountTypeEnum.PERCENT.type"
         label="优惠券折扣"
         prop="discountPercent"
       >
-        <el-input-number
+        <ElInputNumber
           v-model="formData.discountPercent"
           :max="9.9"
           :min="1"
@@ -315,13 +315,13 @@ defineExpose({ open })
           placeholder="优惠券折扣不能小于 1 折，且不可大于 9.9 折"
         />
         折
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.discountType === PromotionDiscountTypeEnum.PERCENT.type"
         label="最多优惠"
         prop="discountLimitPrice"
       >
-        <el-input-number
+        <ElInputNumber
           v-model="formData.discountLimitPrice"
           :min="0"
           :precision="2"
@@ -329,9 +329,9 @@ defineExpose({ open })
           placeholder="请输入最多优惠"
         />
         元
-      </el-form-item>
-      <el-form-item label="满多少元可以使用" prop="usePrice">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="满多少元可以使用" prop="usePrice">
+        <ElInputNumber
           v-model="formData.usePrice"
           :min="0"
           :precision="2"
@@ -339,16 +339,16 @@ defineExpose({ open })
           placeholder="无门槛请设为 0"
         />
         元
-      </el-form-item>
-      <el-form-item label="领取方式" prop="takeType">
-        <el-radio-group v-model="formData.takeType">
-          <el-radio :key="1" :value="1">直接领取</el-radio>
-          <el-radio :key="2" :value="2">指定发放</el-radio>
-          <el-radio :key="2" :value="3">新人劵</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.takeType === 1" label="发放数量" prop="totalCount">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="领取方式" prop="takeType">
+        <ElRadioGroup v-model="formData.takeType">
+          <ElRadio :key="1" :value="1">直接领取</ElRadio>
+          <ElRadio :key="2" :value="2">指定发放</ElRadio>
+          <ElRadio :key="2" :value="3">新人劵</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.takeType === 1" label="发放数量" prop="totalCount">
+        <ElInputNumber
           v-model="formData.totalCount"
           :min="-1"
           :precision="0"
@@ -356,9 +356,9 @@ defineExpose({ open })
           placeholder="发放数量，没有之后不能领取或发放，-1 为不限制"
         />
         张
-      </el-form-item>
-      <el-form-item v-if="formData.takeType === 1" label="每人限领个数" prop="takeLimitCount">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem v-if="formData.takeType === 1" label="每人限领个数" prop="takeLimitCount">
+        <ElInputNumber
           v-model="formData.takeLimitCount"
           :min="-1"
           :precision="0"
@@ -366,37 +366,37 @@ defineExpose({ open })
           placeholder="设置为 -1 时，可无限领取"
         />
         张
-      </el-form-item>
-      <el-form-item label="有效期类型" prop="validityType">
-        <el-radio-group v-model="formData.validityType">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="有效期类型" prop="validityType">
+        <ElRadioGroup v-model="formData.validityType">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_COUPON_TEMPLATE_VALIDITY_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.validityType === CouponTemplateValidityTypeEnum.DATE.type"
         label="固定日期"
         prop="validTimes"
       >
-        <el-date-picker
+        <ElDatePicker
           v-model="formData.validTimes"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           type="datetimerange"
           value-format="x"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.validityType === CouponTemplateValidityTypeEnum.TERM.type"
         label="领取日期"
         prop="fixedStartTerm"
       >
         第
-        <el-input-number
+        <ElInputNumber
           v-model="formData.fixedStartTerm"
           :min="0"
           :precision="0"
@@ -404,7 +404,7 @@ defineExpose({ open })
           placeholder="0 为今天生效"
         />
         至
-        <el-input-number
+        <ElInputNumber
           v-model="formData.fixedEndTerm"
           :min="0"
           :precision="0"
@@ -412,11 +412,11 @@ defineExpose({ open })
           placeholder="请输入结束天数"
         />
         天有效
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

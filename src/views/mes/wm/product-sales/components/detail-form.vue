@@ -156,32 +156,32 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="物料" prop="itemId">
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="物料" prop="itemId">
             <MdItemSelect v-model="formData.itemId" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="选择库存" prop="materialStockId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="选择库存" prop="materialStockId">
             <WmMaterialStockSelect
               v-model="formData.materialStockId"
               :item-id="formData.itemId"
               :batch-id="formData.batchId"
               @change="handleStockChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="数量" prop="quantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="数量" prop="quantity">
+            <ElInputNumber
               v-model="formData.quantity"
               :precision="2"
               :min="0"
@@ -189,50 +189,50 @@ defineExpose({ open })
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="出库仓库" prop="warehouseId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="出库仓库" prop="warehouseId">
             <WmWarehouseSelect v-model="formData.warehouseId" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="库区" prop="locationId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="库区" prop="locationId">
             <WmWarehouseLocationSelect
               v-model="formData.locationId"
               :warehouse-id="formData.warehouseId"
               disabled
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="库位" prop="areaId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="库位" prop="areaId">
             <WmWarehouseAreaSelect
               v-model="formData.areaId"
               :location-id="formData.locationId"
               disabled
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="批次号" prop="batchId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="批次号" prop="batchId">
             <WmBatchSelect
               v-model="formData.batchId"
               :item-id="formData.itemId"
               @change="handleBatchChange"
               disabled
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

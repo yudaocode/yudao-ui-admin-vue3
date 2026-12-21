@@ -73,63 +73,63 @@ onMounted(handleRefresh)
   />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="80px"
       class="-mb-15px"
     >
-      <el-form-item label="物品名称" prop="itemName">
-        <el-input
+      <ElFormItem label="物品名称" prop="itemName">
+        <ElInput
           v-model="queryParams.itemName"
           placeholder="请输入物品名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="申请人" prop="creatorName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="申请人" prop="creatorName">
+        <ElInput
           v-model="queryParams.creatorName"
           placeholder="请输入申请人"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="管理类型" prop="manageType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="管理类型" prop="manageType">
+        <ElSelect
           v-model="queryParams.manageType"
           placeholder="请选择管理类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="使用类型" prop="useType">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="使用类型" prop="useType">
+        <ElSelect
           v-model="queryParams.useType"
           placeholder="请选择使用类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_USE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="申请时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           type="daterange"
           start-placeholder="开始日期"
@@ -139,50 +139,50 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="申请单号" prop="no" min-width="160" />
-      <el-table-column label="申请人" prop="creatorName" min-width="100" />
-      <el-table-column label="申请部门" prop="deptName" min-width="120" />
-      <el-table-column label="使用类型" width="100">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="申请单号" prop="no" min-width="160" />
+      <ElTableColumn label="申请人" prop="creatorName" min-width="100" />
+      <ElTableColumn label="申请部门" prop="deptName" min-width="120" />
+      <ElTableColumn label="使用类型" width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SUPPLY_USE_TYPE" :value="row.useType" />
         </template>
-      </el-table-column>
-      <el-table-column label="物品名称" prop="itemName" min-width="140" />
-      <el-table-column label="规格型号" prop="model" min-width="100" />
-      <el-table-column label="计量单位" prop="unit" width="80" align="center" />
-      <el-table-column label="管理类型" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="物品名称" prop="itemName" min-width="140" />
+      <ElTableColumn label="规格型号" prop="model" min-width="100" />
+      <ElTableColumn label="计量单位" prop="unit" width="80" align="center" />
+      <ElTableColumn label="管理类型" width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="row.manageType" />
         </template>
-      </el-table-column>
-      <el-table-column label="申请数量" prop="applyQuantity" width="80" align="center" />
-      <el-table-column label="实发数量" prop="issuedQuantity" width="80" align="center" />
-      <el-table-column label="已归还" prop="returnedQuantity" width="80" align="center" />
-      <el-table-column label="状态" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="申请数量" prop="applyQuantity" width="80" align="center" />
+      <ElTableColumn label="实发数量" prop="issuedQuantity" width="80" align="center" />
+      <ElTableColumn label="已归还" prop="returnedQuantity" width="80" align="center" />
+      <ElTableColumn label="状态" width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SUPPLY_ITEM_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="发放人" prop="issueUserName" min-width="100" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="发放人" prop="issueUserName" min-width="100" />
+      <ElTableColumn
         label="发放时间"
         prop="issueTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" fixed="right" width="80">
+      <ElTableColumn label="操作" fixed="right" width="80">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-if="row.status === 0"
             v-hasPermi="['oa:supply-issue:issue']"
             link
@@ -190,8 +190,8 @@ onMounted(handleRefresh)
             @click="openIssueForm(row)"
           >
             发放
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="row.status === 2"
             v-hasPermi="['oa:supply-issue:return']"
             link
@@ -199,10 +199,10 @@ onMounted(handleRefresh)
             @click="openReturnForm(row)"
           >
             归还
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

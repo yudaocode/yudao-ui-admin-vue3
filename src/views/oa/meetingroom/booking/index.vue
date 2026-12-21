@@ -151,31 +151,31 @@ onMounted(handleRefresh)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="110px"
       class="-mb-15px"
     >
-      <el-form-item label="单据编号" prop="no">
-        <el-input
+      <ElFormItem label="单据编号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入单据编号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="单据状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="单据状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择单据状态"
           clearable
           class="!w-240px"
         >
-          <el-option label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
-          <el-option
+          <ElOption label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
               (item) => item.value !== BpmProcessInstanceStatus.NOT_START
             )"
@@ -183,55 +183,55 @@ onMounted(handleRefresh)
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="会议室名称" prop="roomName">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="会议室名称" prop="roomName">
+        <ElInput
           v-model="queryParams.roomName"
           placeholder="请输入会议室名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="会议主题" prop="title">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="会议主题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           placeholder="请输入会议主题"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="主持人" prop="moderatorName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="主持人" prop="moderatorName">
+        <ElInput
           v-model="queryParams.moderatorName"
           placeholder="请输入主持人"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="申请部门" prop="deptId">
+      </ElFormItem>
+      <ElFormItem label="申请部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="使用状态" prop="useStatus">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="使用状态" prop="useStatus">
+        <ElSelect
           v-model="queryParams.useStatus"
           placeholder="请选择使用状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_USE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="会议开始时间" prop="startTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="会议开始时间" prop="startTime">
+        <ElDatePicker
           v-model="queryParams.startTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="datetimerange"
@@ -239,9 +239,9 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="会议结束时间" prop="endTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="会议结束时间" prop="endTime">
+        <ElDatePicker
           v-model="queryParams.endTime"
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -249,12 +249,12 @@ onMounted(handleRefresh)
           end-placeholder="结束时间"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建人" prop="creator">
+      </ElFormItem>
+      <ElFormItem label="创建人" prop="creator">
         <UserSelectV2 v-model="queryParams.creator" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="datetimerange"
@@ -262,80 +262,75 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:meeting-room-booking:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="单据编号" prop="no" min-width="220">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="单据编号" prop="no" min-width="220">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
+          <ElButton link type="primary" @click="handleDetail(row.id)">{{ row.no }}</ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="单据状态" prop="status" min-width="110">
+      </ElTableColumn>
+      <ElTableColumn label="单据状态" prop="status" min-width="110">
         <template #default="{ row }">
-          <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
+          <ElTag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
             未提交
-          </el-tag>
+          </ElTag>
           <DictTag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="使用状态" prop="useStatus" min-width="110">
+      </ElTableColumn>
+      <ElTableColumn label="使用状态" prop="useStatus" min-width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_MEETING_ROOM_USE_STATUS" :value="row.useStatus" />
         </template>
-      </el-table-column>
-      <el-table-column label="会议室名称" prop="roomName" min-width="160" show-overflow-tooltip />
-      <el-table-column
-        label="会议室位置"
-        prop="roomLocation"
-        min-width="160"
-        show-overflow-tooltip
-      />
-      <el-table-column label="会议室类型" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="会议室名称" prop="roomName" min-width="160" show-overflow-tooltip />
+      <ElTableColumn label="会议室位置" prop="roomLocation" min-width="160" show-overflow-tooltip />
+      <ElTableColumn label="会议室类型" width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="row.roomType" />
         </template>
-      </el-table-column>
-      <el-table-column label="会议主题" prop="title" min-width="180" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="会议主题" prop="title" min-width="180" show-overflow-tooltip />
+      <ElTableColumn
         label="会议开始时间"
         prop="startTime"
         min-width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="会议结束时间"
         prop="endTime"
         min-width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="主持人" prop="moderatorName" min-width="120" show-overflow-tooltip />
-      <el-table-column label="申请人" prop="creatorName" min-width="120" show-overflow-tooltip />
-      <el-table-column label="申请部门" prop="deptName" min-width="140" show-overflow-tooltip />
-      <el-table-column
+      <ElTableColumn label="主持人" prop="moderatorName" min-width="120" show-overflow-tooltip />
+      <ElTableColumn label="申请人" prop="creatorName" min-width="120" show-overflow-tooltip />
+      <ElTableColumn label="申请部门" prop="deptName" min-width="140" show-overflow-tooltip />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         min-width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" width="200" fixed="right">
+      <ElTableColumn label="操作" width="200" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-if="row.processInstanceId"
             link
             type="primary"
@@ -347,34 +342,34 @@ onMounted(handleRefresh)
             "
           >
             进度
-          </el-button>
+          </ElButton>
           <template v-if="row.status === BpmProcessInstanceStatus.NOT_START">
-            <el-button
+            <ElButton
               v-hasPermi="['oa:meeting-room-booking:update']"
               link
               type="primary"
               @click="handleForm(row.id)"
             >
               修改
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:meeting-room-booking:create']"
               link
               type="primary"
               @click="handleSubmit(row.id)"
             >
               提交
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:meeting-room-booking:delete']"
               link
               type="danger"
               @click="handleDelete(row.id)"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
-          <el-button
+          <ElButton
             v-if="
               row.status === BpmProcessInstanceStatus.APPROVE &&
               row.useStatus === OaMeetingRoomUseStatus.PENDING
@@ -385,8 +380,8 @@ onMounted(handleRefresh)
             @click="handleStart(row.id)"
           >
             开始
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.status === BpmProcessInstanceStatus.APPROVE &&
               row.useStatus === OaMeetingRoomUseStatus.IN_USE
@@ -397,8 +392,8 @@ onMounted(handleRefresh)
             @click="handleFinish(row.id)"
           >
             完成
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.status === BpmProcessInstanceStatus.RUNNING ||
               (row.status === BpmProcessInstanceStatus.APPROVE &&
@@ -410,10 +405,10 @@ onMounted(handleRefresh)
             @click="handleCancel(row.id)"
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

@@ -129,30 +129,30 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="96px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="候选人姓名" prop="name">
-            <el-input v-model="formData.name" maxlength="255" placeholder="请输入候选人姓名" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="手机号码" prop="mobile">
-            <el-input v-model="formData.mobile" maxlength="18" placeholder="请输入手机号码" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="性别" prop="sex">
-            <el-radio-group v-model="formData.sex">
-              <el-radio
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="候选人姓名" prop="name">
+            <ElInput v-model="formData.name" maxlength="255" placeholder="请输入候选人姓名" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="手机号码" prop="mobile">
+            <ElInput v-model="formData.mobile" maxlength="18" placeholder="请输入手机号码" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="性别" prop="sex">
+            <ElRadioGroup v-model="formData.sex">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).filter(
                   (item) => item.value !== SystemUserSexEnum.UNKNOWN
                 )"
@@ -160,13 +160,13 @@ defineExpose({ open })
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="年龄" prop="age">
-            <el-input-number
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="年龄" prop="age">
+            <ElInputNumber
               v-model="formData.age"
               :controls="false"
               :max="99"
@@ -174,30 +174,30 @@ defineExpose({ open })
               class="!w-1/1"
               placeholder="请输入年龄"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="应聘职位" prop="postId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="邮箱" prop="email">
+            <ElInput v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="应聘职位" prop="postId">
             <RecruitPostSelect
               v-model="formData.postId"
               :clearable="false"
               class="!w-1/1"
               placeholder="请选择应聘职位"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="工作年限" prop="workTime">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="工作年限" prop="workTime">
+            <ElInputNumber
               v-model="formData.workTime"
               :controls="false"
               :max="60"
@@ -205,53 +205,53 @@ defineExpose({ open })
               class="!w-1/1"
               placeholder="请输入工作年限"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="学历" prop="education">
-            <el-select v-model="formData.education" class="!w-1/1" placeholder="请选择学历">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="学历" prop="education">
+            <ElSelect v-model="formData.education" class="!w-1/1" placeholder="请选择学历">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="毕业院校" prop="graduateSchool">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="毕业院校" prop="graduateSchool">
+            <ElInput
               v-model="formData.graduateSchool"
               maxlength="255"
               placeholder="请输入毕业院校"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="最近工作单位" prop="latestWorkPlace">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="最近工作单位" prop="latestWorkPlace">
+            <ElInput
               v-model="formData.latestWorkPlace"
               maxlength="255"
               placeholder="请输入最近工作单位"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="招聘渠道" prop="channelId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="招聘渠道" prop="channelId">
             <RecruitChannelSelect
               v-model="formData.channelId"
               class="!w-1/1"
               placeholder="请选择招聘渠道"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="简历附件" prop="resumeUrls">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="简历附件" prop="resumeUrls">
         <FileUpload
           v-model="formData.resumeUrls"
           :max-size="20"
@@ -259,9 +259,9 @@ defineExpose({ open })
           :max-number="5"
           directory="hrm/recruit/candidate/resume"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           :rows="3"
           maxlength="255"
@@ -269,11 +269,11 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

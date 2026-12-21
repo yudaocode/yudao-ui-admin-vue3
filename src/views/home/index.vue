@@ -257,14 +257,14 @@ getAllApi()
 
 <template>
   <div>
-    <el-card shadow="never">
-      <el-skeleton :loading="loading" animated>
-        <el-row :gutter="16" justify="space-between">
-          <el-col :xl="12" :lg="12" :md="12" :sm="24" :xs="24">
+    <ElCard shadow="never">
+      <ElSkeleton :loading="loading" animated>
+        <ElRow :gutter="16" justify="space-between">
+          <ElCol :xl="12" :lg="12" :md="12" :sm="24" :xs="24">
             <div class="flex items-center">
-              <el-avatar :src="avatar" :size="70" class="mr-16px">
+              <ElAvatar :src="avatar" :size="70" class="mr-16px">
                 <img src="@/assets/common/avatar.gif" alt="" />
-              </el-avatar>
+              </ElAvatar>
               <div>
                 <div class="text-20px">
                   {{ t('workplace.welcome') }} {{ username }} {{ t('workplace.happyDay') }}
@@ -274,8 +274,8 @@ getAllApi()
                 </div>
               </div>
             </div>
-          </el-col>
-          <el-col :xl="12" :lg="12" :md="12" :sm="24" :xs="24">
+          </ElCol>
+          <ElCol :xl="12" :lg="12" :md="12" :sm="24" :xs="24">
             <div class="h-70px flex items-center justify-end lt-sm:mt-10px">
               <div class="px-8px text-right">
                 <div class="mb-16px text-14px text-gray-400">{{ t('workplace.project') }}</div>
@@ -286,7 +286,7 @@ getAllApi()
                   :duration="2600"
                 />
               </div>
-              <el-divider direction="vertical" />
+              <ElDivider direction="vertical" />
               <div class="px-8px text-right">
                 <div class="mb-16px text-14px text-gray-400">{{ t('workplace.toDo') }}</div>
                 <CountTo
@@ -296,7 +296,7 @@ getAllApi()
                   :duration="2600"
                 />
               </div>
-              <el-divider direction="vertical" border-style="dashed" />
+              <ElDivider direction="vertical" border-style="dashed" />
               <div class="px-8px text-right">
                 <div class="mb-16px text-14px text-gray-400">{{ t('workplace.access') }}</div>
                 <CountTo
@@ -307,31 +307,31 @@ getAllApi()
                 />
               </div>
             </div>
-          </el-col>
-        </el-row>
-      </el-skeleton>
-    </el-card>
+          </ElCol>
+        </ElRow>
+      </ElSkeleton>
+    </ElCard>
   </div>
 
-  <el-row class="mt-8px" :gutter="8" justify="space-between">
-    <el-col :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-8px">
-      <el-card shadow="never">
+  <ElRow class="mt-8px" :gutter="8" justify="space-between">
+    <ElCol :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-8px">
+      <ElCard shadow="never">
         <template #header>
           <div class="h-3 flex justify-between">
             <span>{{ t('workplace.project') }}</span>
-            <el-link
+            <ElLink
               type="primary"
               :underline="false"
               href="https://github.com/yudaocode"
               target="_blank"
             >
               {{ t('action.more') }}
-            </el-link>
+            </ElLink>
           </div>
         </template>
-        <el-skeleton :loading="loading" animated>
-          <el-row :gutter="8" class="gap-y-8px">
-            <el-col
+        <ElSkeleton :loading="loading" animated>
+          <ElRow :gutter="8" class="gap-y-8px">
+            <ElCol
               v-for="(item, index) in projects"
               :key="`card-${index}`"
               :xl="8"
@@ -341,7 +341,7 @@ getAllApi()
               :xs="24"
               class="!flex"
             >
-              <el-card
+              <ElCard
                 shadow="hover"
                 class="flex-1 cursor-pointer"
                 body-class="flex h-full flex-col"
@@ -372,66 +372,66 @@ getAllApi()
                     {{ formatDate(item.time) }}
                   </span>
                 </div>
-              </el-card>
-            </el-col>
-          </el-row>
-        </el-skeleton>
-      </el-card>
+              </ElCard>
+            </ElCol>
+          </ElRow>
+        </ElSkeleton>
+      </ElCard>
 
-      <el-card shadow="never" class="mt-8px">
-        <el-skeleton :loading="loading" animated>
-          <el-row :gutter="20" justify="space-between">
-            <el-col :xl="10" :lg="10" :md="24" :sm="24" :xs="24">
-              <el-card shadow="hover" class="mb-8px">
-                <el-skeleton :loading="loading" animated>
+      <ElCard shadow="never" class="mt-8px">
+        <ElSkeleton :loading="loading" animated>
+          <ElRow :gutter="20" justify="space-between">
+            <ElCol :xl="10" :lg="10" :md="24" :sm="24" :xs="24">
+              <ElCard shadow="hover" class="mb-8px">
+                <ElSkeleton :loading="loading" animated>
                   <Echart :options="pieOptionsData" :height="280" />
-                </el-skeleton>
-              </el-card>
-            </el-col>
-            <el-col :xl="14" :lg="14" :md="24" :sm="24" :xs="24">
-              <el-card shadow="hover" class="mb-8px">
-                <el-skeleton :loading="loading" animated>
+                </ElSkeleton>
+              </ElCard>
+            </ElCol>
+            <ElCol :xl="14" :lg="14" :md="24" :sm="24" :xs="24">
+              <ElCard shadow="hover" class="mb-8px">
+                <ElSkeleton :loading="loading" animated>
                   <Echart :options="barOptionsData" :height="280" />
-                </el-skeleton>
-              </el-card>
-            </el-col>
-          </el-row>
-        </el-skeleton>
-      </el-card>
-    </el-col>
-    <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-8px">
-      <el-card shadow="never">
+                </ElSkeleton>
+              </ElCard>
+            </ElCol>
+          </ElRow>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
+    <ElCol :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-8px">
+      <ElCard shadow="never">
         <template #header>
           <div class="h-3 flex justify-between">
             <span>{{ t('workplace.shortcutOperation') }}</span>
           </div>
         </template>
-        <el-skeleton :loading="loading" animated>
-          <el-row>
-            <el-col v-for="item in shortcut" :key="`team-${item.name}`" :span="8" class="mb-8px">
+        <ElSkeleton :loading="loading" animated>
+          <ElRow>
+            <ElCol v-for="item in shortcut" :key="`team-${item.name}`" :span="8" class="mb-8px">
               <div class="flex items-center">
                 <Icon :icon="item.icon" class="mr-8px" :style="{ color: item.color }" />
-                <el-link type="default" :underline="false" @click="handleShortcutClick(item.url)">
+                <ElLink type="default" :underline="false" @click="handleShortcutClick(item.url)">
                   {{ item.name }}
-                </el-link>
+                </ElLink>
               </div>
-            </el-col>
-          </el-row>
-        </el-skeleton>
-      </el-card>
-      <el-card shadow="never" class="mt-8px">
+            </ElCol>
+          </ElRow>
+        </ElSkeleton>
+      </ElCard>
+      <ElCard shadow="never" class="mt-8px">
         <template #header>
           <div class="h-3 flex justify-between">
             <span>{{ t('workplace.notice') }}</span>
-            <el-link type="primary" :underline="false">{{ t('action.more') }}</el-link>
+            <ElLink type="primary" :underline="false">{{ t('action.more') }}</ElLink>
           </div>
         </template>
-        <el-skeleton :loading="loading" animated>
+        <ElSkeleton :loading="loading" animated>
           <div v-for="(item, index) in notice" :key="`dynamics-${index}`">
             <div class="flex items-center">
-              <el-avatar :src="avatar" :size="35" class="mr-16px">
+              <ElAvatar :src="avatar" :size="35" class="mr-16px">
                 <img src="@/assets/common/avatar.gif" alt="" />
-              </el-avatar>
+              </ElAvatar>
               <div>
                 <div class="text-14px">
                   {{ item.type }} :
@@ -447,10 +447,10 @@ getAllApi()
                 </div>
               </div>
             </div>
-            <el-divider />
+            <ElDivider />
           </div>
-        </el-skeleton>
-      </el-card>
-    </el-col>
-  </el-row>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
+  </ElRow>
 </template>

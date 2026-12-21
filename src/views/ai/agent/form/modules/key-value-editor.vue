@@ -91,7 +91,7 @@ defineExpose({ validate })
 <template>
   <div class="w-1/1">
     <div v-for="(row, index) in rows" :key="index" class="mb-8px flex items-center gap-8px">
-      <el-select
+      <ElSelect
         v-if="keyOptions"
         v-model="row.key"
         filterable
@@ -99,15 +99,15 @@ defineExpose({ validate })
         class="!w-180px flex-shrink-0"
         @change="emitValue"
       >
-        <el-option
+        <ElOption
           v-for="option in keyOptions"
           :key="option"
           :label="option"
           :value="option"
           :disabled="rows.some((item) => item !== row && item.key === option)"
         />
-      </el-select>
-      <el-input
+      </ElSelect>
+      <ElInput
         v-else
         v-model="row.key"
         :placeholder="keyPlaceholder"
@@ -115,7 +115,7 @@ defineExpose({ validate })
         class="!w-180px flex-shrink-0"
         @input="emitValue"
       />
-      <el-input
+      <ElInput
         v-model="row.value"
         :placeholder="valuePlaceholder"
         maxlength="2000"
@@ -124,17 +124,12 @@ defineExpose({ validate })
         autocomplete="new-password"
         @input="emitValue"
       />
-      <el-button
-        link
-        type="danger"
-        :aria-label="`删除第 ${index + 1} 行`"
-        @click="removeRow(index)"
-      >
+      <ElButton link type="danger" :aria-label="`删除第 ${index + 1} 行`" @click="removeRow(index)">
         <Icon icon="ep:delete" />
-      </el-button>
+      </ElButton>
     </div>
-    <el-button plain size="small" :disabled="rows.length >= max" @click="addRow">
+    <ElButton plain size="small" :disabled="rows.length >= max" @click="addRow">
       <Icon icon="ep:plus" class="mr-5px" /> {{ addText }}
-    </el-button>
+    </ElButton>
   </div>
 </template>

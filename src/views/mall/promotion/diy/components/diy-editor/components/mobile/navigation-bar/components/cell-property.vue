@@ -58,66 +58,66 @@ function handleHotAreaSelected(cellValue: NavigationBarCellProperty, index: numb
   </div>
   <template v-for="(cell, cellIndex) in cellList" :key="cellIndex">
     <template v-if="selectedHotAreaIndex === cellIndex">
-      <el-form-item :prop="`cell[${cellIndex}].type`" label="类型">
-        <el-radio-group v-model="cell.type" @change="handleHotAreaSelected(cell, cellIndex)">
-          <el-radio value="text">文字</el-radio>
-          <el-radio value="image">图片</el-radio>
-          <el-radio value="search">搜索框</el-radio>
-        </el-radio-group>
-      </el-form-item>
+      <ElFormItem :prop="`cell[${cellIndex}].type`" label="类型">
+        <ElRadioGroup v-model="cell.type" @change="handleHotAreaSelected(cell, cellIndex)">
+          <ElRadio value="text">文字</ElRadio>
+          <ElRadio value="image">图片</ElRadio>
+          <ElRadio value="search">搜索框</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
       <!-- 1. 文字 -->
       <template v-if="cell.type === 'text'">
-        <el-form-item :prop="`cell[${cellIndex}].text`" label="内容">
-          <el-input v-model="cell!.text" maxlength="10" show-word-limit />
-        </el-form-item>
-        <el-form-item :prop="`cell[${cellIndex}].text`" label="颜色">
+        <ElFormItem :prop="`cell[${cellIndex}].text`" label="内容">
+          <ElInput v-model="cell!.text" maxlength="10" show-word-limit />
+        </ElFormItem>
+        <ElFormItem :prop="`cell[${cellIndex}].text`" label="颜色">
           <ColorInput v-model="cell!.textColor" />
-        </el-form-item>
-        <el-form-item :prop="`cell[${cellIndex}].url`" label="链接">
+        </ElFormItem>
+        <ElFormItem :prop="`cell[${cellIndex}].url`" label="链接">
           <AppLinkInput v-model="cell.url" />
-        </el-form-item>
+        </ElFormItem>
       </template>
       <!-- 2. 图片 -->
       <template v-else-if="cell.type === 'image'">
-        <el-form-item :prop="`cell[${cellIndex}].imgUrl`" label="图片">
+        <ElFormItem :prop="`cell[${cellIndex}].imgUrl`" label="图片">
           <ImageUpload v-model="cell.imgUrl" height="56px" width="56px">
             <template #tip>建议尺寸 56*56</template>
           </ImageUpload>
-        </el-form-item>
-        <el-form-item :prop="`cell[${cellIndex}].url`" label="链接">
+        </ElFormItem>
+        <ElFormItem :prop="`cell[${cellIndex}].url`" label="链接">
           <AppLinkInput v-model="cell.url" />
-        </el-form-item>
+        </ElFormItem>
       </template>
       <!-- 3. 搜索框 -->
       <template v-else>
-        <el-form-item label="框体颜色" prop="backgroundColor">
+        <ElFormItem label="框体颜色" prop="backgroundColor">
           <ColorInput v-model="cell.backgroundColor" />
-        </el-form-item>
-        <el-form-item class="lef" label="文本颜色" prop="textColor">
+        </ElFormItem>
+        <ElFormItem class="lef" label="文本颜色" prop="textColor">
           <ColorInput v-model="cell.textColor" />
-        </el-form-item>
-        <el-form-item :prop="`cell[${cellIndex}].placeholder`" label="提示文字">
-          <el-input v-model="cell.placeholder" maxlength="10" show-word-limit />
-        </el-form-item>
-        <el-form-item label="文本位置" prop="placeholderPosition">
-          <el-radio-group v-model="cell!.placeholderPosition">
-            <el-tooltip content="居左" placement="top">
-              <el-radio-button value="left">
+        </ElFormItem>
+        <ElFormItem :prop="`cell[${cellIndex}].placeholder`" label="提示文字">
+          <ElInput v-model="cell.placeholder" maxlength="10" show-word-limit />
+        </ElFormItem>
+        <ElFormItem label="文本位置" prop="placeholderPosition">
+          <ElRadioGroup v-model="cell!.placeholderPosition">
+            <ElTooltip content="居左" placement="top">
+              <ElRadioButton value="left">
                 <Icon icon="ant-design:align-left-outlined" />
-              </el-radio-button>
-            </el-tooltip>
-            <el-tooltip content="居中" placement="top">
-              <el-radio-button value="center">
+              </ElRadioButton>
+            </ElTooltip>
+            <ElTooltip content="居中" placement="top">
+              <ElRadioButton value="center">
                 <Icon icon="ant-design:align-center-outlined" />
-              </el-radio-button>
-            </el-tooltip>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="扫一扫" prop="showScan">
-          <el-switch v-model="cell!.showScan" />
-        </el-form-item>
-        <el-form-item :prop="`cell[${cellIndex}].borderRadius`" label="圆角">
-          <el-slider
+              </ElRadioButton>
+            </ElTooltip>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="扫一扫" prop="showScan">
+          <ElSwitch v-model="cell!.showScan" />
+        </ElFormItem>
+        <ElFormItem :prop="`cell[${cellIndex}].borderRadius`" label="圆角">
+          <ElSlider
             v-model="cell.borderRadius"
             :max="100"
             :min="0"
@@ -125,7 +125,7 @@ function handleHotAreaSelected(cellValue: NavigationBarCellProperty, index: numb
             input-size="small"
             show-input
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
     </template>
   </template>

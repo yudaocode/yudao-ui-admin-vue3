@@ -104,53 +104,53 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="固件名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入固件名称" />
-      </el-form-item>
-      <el-form-item label="固件描述" prop="description">
-        <el-input
+      <ElFormItem label="固件名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入固件名称" />
+      </ElFormItem>
+      <ElFormItem label="固件描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="3"
           placeholder="请输入固件描述"
         />
-      </el-form-item>
-      <el-form-item label="所属产品" prop="productId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="所属产品" prop="productId">
+        <ElSelect
           v-model="formData.productId"
           placeholder="请选择产品"
           clearable
           class="!w-100%"
           :disabled="!!formData.id"
         >
-          <el-option
+          <ElOption
             v-for="product in productList"
             :key="product.id"
             :label="product.name"
             :value="product.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="版本号" prop="version" v-if="!formData.id">
-        <el-input v-model="formData.version" placeholder="请输入版本号" />
-      </el-form-item>
-      <el-form-item label="固件文件" prop="fileUrl" v-if="!formData.id">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="版本号" prop="version" v-if="!formData.id">
+        <ElInput v-model="formData.version" placeholder="请输入版本号" />
+      </ElFormItem>
+      <ElFormItem label="固件文件" prop="fileUrl" v-if="!formData.id">
         <FileUpload v-model="formData.fileUrl" :accept="['bin', 'zip', 'pdf']" :max-size="50" />
-      </el-form-item>
+      </ElFormItem>
       <!-- 更新时显示只读信息 -->
       <template v-if="!!formData.id">
-        <el-form-item label="版本号">
-          <el-input v-model="formData.version" readonly />
-        </el-form-item>
-        <el-form-item label="固件文件">
-          <el-link
+        <ElFormItem label="版本号">
+          <ElInput v-model="formData.version" readonly />
+        </ElFormItem>
+        <ElFormItem label="固件文件">
+          <ElLink
             type="primary"
             :href="formData.fileUrl"
             target="_blank"
@@ -159,14 +159,14 @@ defineExpose({ open })
           >
             <Icon icon="ep:download" class="mr-5px" />
             下载固件文件
-          </el-link>
+          </ElLink>
           <span v-else>无文件</span>
-        </el-form-item>
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

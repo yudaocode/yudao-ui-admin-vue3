@@ -165,9 +165,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
     class="min-h-480px min-w-0 flex flex-1 flex-col overflow-hidden rounded-6px border border-[var(--el-border-color-light)] border-solid"
   >
     <!-- 未选中 -->
-    <el-empty v-if="!file" description="请选择左侧文件" />
+    <ElEmpty v-if="!file" description="请选择左侧文件" />
     <!-- 选中目录 -->
-    <el-empty
+    <ElEmpty
       v-else-if="file.type === AiSkillFileTypeEnum.DIRECTORY"
       :description="`目录[${file.name}]下可新建文件或子目录`"
     />
@@ -178,26 +178,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
       >
         <span class="flex items-center gap-8px font-600">
           {{ file.name }}
-          <el-tag v-if="file.fileType" size="small">{{ file.fileType }}</el-tag>
-          <el-tag v-if="file.locked" size="small" type="warning">固定</el-tag>
-          <el-tag v-if="dirty" size="small" type="danger">未保存</el-tag>
+          <ElTag v-if="file.fileType" size="small">{{ file.fileType }}</ElTag>
+          <ElTag v-if="file.locked" size="small" type="warning">固定</ElTag>
+          <ElTag v-if="dirty" size="small" type="danger">未保存</ElTag>
         </span>
         <!-- 间距统一由 gap 控制：el-button 自带相邻按钮的左外边距，局部清掉，避免叠加 -->
         <div class="flex flex-wrap items-center gap-12px">
-          <el-radio-group v-if="isMarkdown" v-model="editorMode">
-            <el-radio-button value="edit">编辑</el-radio-button>
-            <el-radio-button value="preview">预览</el-radio-button>
-          </el-radio-group>
+          <ElRadioGroup v-if="isMarkdown" v-model="editorMode">
+            <ElRadioButton value="edit">编辑</ElRadioButton>
+            <ElRadioButton value="preview">预览</ElRadioButton>
+          </ElRadioGroup>
           <!-- AI 草稿：生成整篇，或优化 / 改写当前内容；只读（市场查看）时不展示 -->
-          <el-button
+          <ElButton
             v-if="!readonly && isSkillMd"
             v-hasPermi="['ai:skill:update']"
             class="!ml-0"
             @click="handleOpenDraft('generate')"
           >
             <Icon icon="ep:magic-stick" class="mr-5px" /> AI 生成
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="!readonly && isSkillMd"
             v-hasPermi="['ai:skill:update']"
             class="!ml-0"
@@ -205,8 +205,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
             @click="handleOpenDraft('optimize')"
           >
             <Icon icon="ep:edit-pen" class="mr-5px" /> AI 优化 / 改写
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="primary"
             class="!ml-0"
             :loading="saving"
@@ -215,11 +215,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
             @click="handleSave"
           >
             保存内容（{{ saveShortcut }}）
-          </el-button>
+          </ElButton>
         </div>
       </div>
       <div v-show="editorMode === 'edit'" class="flex-1 p-10px">
-        <el-input
+        <ElInput
           v-model="content"
           type="textarea"
           :maxlength="16777215"

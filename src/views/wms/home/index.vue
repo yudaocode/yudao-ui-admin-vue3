@@ -58,10 +58,10 @@ onMounted(handleRefresh)
             placeholder="全部仓库"
             @change="handleRefresh()"
           />
-          <el-button :loading="loading" @click="handleRefresh">
+          <ElButton :loading="loading" @click="handleRefresh">
             <Icon class="mr-5px" icon="ep:refresh" />
             刷新
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </div>

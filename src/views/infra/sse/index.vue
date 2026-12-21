@@ -299,7 +299,7 @@ onUnmounted(() => {
   <doc-alert title="SSE 实时推送" url="https://doc.iocoder.cn/sse/" />
 
   <!-- 状态栏 -->
-  <el-card shadow="never" class="mb-12px">
+  <ElCard shadow="never" class="mb-12px">
     <div class="grid grid-cols-5 gap-16px">
       <div v-for="item in statusItems" :key="item.label">
         <div class="text-12px text-[var(--el-text-color-secondary)]">{{ item.label }}</div>
@@ -308,62 +308,62 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 
-  <el-row :gutter="12">
+  <ElRow :gutter="12">
     <!-- 左侧：连接管理、发送测试事件 -->
-    <el-col :span="10">
-      <el-card shadow="never" class="h-full">
+    <ElCol :span="10">
+      <ElCard shadow="never" class="h-full">
         <template #header>
           <div class="flex items-center justify-between">
             <span class="flex items-center gap-8px font-medium">
               <span class="h-8px w-8px rounded-full" :class="statusMeta.dot"></span>
               连接与发送（SSE 下行 · HTTP 上行）
             </span>
-            <el-tag :type="statusMeta.tag" effect="plain">{{ statusMeta.text }}</el-tag>
+            <ElTag :type="statusMeta.tag" effect="plain">{{ statusMeta.text }}</ElTag>
           </div>
         </template>
-        <el-form label-width="84px" label-position="left">
-          <el-form-item label="服务地址">
-            <el-input :model-value="maskedServer" readonly />
-          </el-form-item>
-          <el-form-item label="客户端编号">
-            <el-input :model-value="clientId" readonly />
-          </el-form-item>
-          <el-form-item label="连接编号">
-            <el-input :model-value="connectionId || '连接后由服务端分配'" readonly />
-          </el-form-item>
-        </el-form>
+        <ElForm label-width="84px" label-position="left">
+          <ElFormItem label="服务地址">
+            <ElInput :model-value="maskedServer" readonly />
+          </ElFormItem>
+          <ElFormItem label="客户端编号">
+            <ElInput :model-value="clientId" readonly />
+          </ElFormItem>
+          <ElFormItem label="连接编号">
+            <ElInput :model-value="connectionId || '连接后由服务端分配'" readonly />
+          </ElFormItem>
+        </ElForm>
         <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
         <div
           class="flex items-center justify-between gap-12px rounded-4px bg-[var(--el-fill-color-light)] px-12px py-8px"
         >
           <span class="text-13px text-[var(--el-text-color-secondary)]">{{ statusMeta.hint }}</span>
           <div class="flex shrink-0">
-            <el-button
+            <ElButton
               type="primary"
               :disabled="!!source"
               :loading="status === 'CONNECTING'"
               @click="handleConnect"
             >
               <Icon v-if="status !== 'CONNECTING'" icon="ep:link" class="mr-5px" /> 开启连接
-            </el-button>
-            <el-button type="danger" plain :disabled="!source" @click="handleDisconnect">
+            </ElButton>
+            <ElButton type="danger" plain :disabled="!source" @click="handleDisconnect">
               <Icon icon="ep:close" class="mr-5px" /> 关闭连接
-            </el-button>
+            </ElButton>
           </div>
         </div>
 
-        <el-divider content-position="left">发送测试事件（HTTP 上行）</el-divider>
-        <el-form label-width="84px" label-position="left">
-          <el-form-item label="接收人">
+        <ElDivider content-position="left">发送测试事件（HTTP 上行）</ElDivider>
+        <ElForm label-width="84px" label-position="left">
+          <ElFormItem label="接收人">
             <UserSelect v-model="toUserId" placeholder="所有人（群发）" />
-          </el-form-item>
-          <el-form-item label="事件类型">
-            <el-input :model-value="DEMO_EVENT" readonly />
-          </el-form-item>
-          <el-form-item label="内容">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="事件类型">
+            <ElInput :model-value="DEMO_EVENT" readonly />
+          </ElFormItem>
+          <ElFormItem label="内容">
+            <ElInput
               v-model="sendText"
               type="textarea"
               :rows="3"
@@ -371,9 +371,9 @@ onUnmounted(() => {
               show-word-limit
               placeholder="SSE 没有上行通道，通过 HTTP 接口发布测试事件"
             />
-          </el-form-item>
-        </el-form>
-        <el-button
+          </ElFormItem>
+        </ElForm>
+        <ElButton
           type="primary"
           class="w-full"
           :disabled="!connected || !sendText"
@@ -382,53 +382,53 @@ onUnmounted(() => {
           @click="handleSend"
         >
           <Icon icon="ep:promotion" class="mr-5px" /> 发送测试事件
-        </el-button>
+        </ElButton>
         <div class="mt-12px text-12px leading-20px text-[var(--el-text-color-secondary)]">
           服务端以 messageType 作为 event 名下发；心跳使用注释帧 : ping，浏览器不会触发事件； 断线后
           EventSource 按 retry 自动重连，主动关闭后不再重连。
         </div>
-      </el-card>
-    </el-col>
+      </ElCard>
+    </ElCol>
 
     <!-- 右侧：事件流 -->
-    <el-col :span="14">
-      <el-card shadow="never" class="h-full">
+    <ElCol :span="14">
+      <ElCard shadow="never" class="h-full">
         <template #header>
           <div class="flex items-center justify-between">
             <span class="font-medium">事件流</span>
             <div class="flex items-center gap-8px">
-              <el-radio-group v-model="filter" size="small">
-                <el-radio-button value="all">全部</el-radio-button>
-                <el-radio-button value="business">业务</el-radio-button>
-                <el-radio-button value="system">系统</el-radio-button>
-              </el-radio-group>
-              <el-button size="small" @click="events = []">清空</el-button>
+              <ElRadioGroup v-model="filter" size="small">
+                <ElRadioButton value="all">全部</ElRadioButton>
+                <ElRadioButton value="business">业务</ElRadioButton>
+                <ElRadioButton value="system">系统</ElRadioButton>
+              </ElRadioGroup>
+              <ElButton size="small" @click="events = []">清空</ElButton>
             </div>
           </div>
         </template>
         <div class="mb-8px text-12px text-[var(--el-text-color-secondary)]">
           业务事件 {{ businessCount }} · 系统事件 {{ events.length - businessCount }}
         </div>
-        <el-empty
+        <ElEmpty
           v-if="filteredEvents.length === 0"
           :image-size="96"
           :description="connected ? '已连接，等待服务端推送事件' : '尚未连接，请先点击「开启连接」'"
         />
-        <el-table v-else :data="filteredEvents" size="small" max-height="520">
-          <el-table-column label="时间" prop="time" width="90" />
-          <el-table-column label="事件" width="140">
+        <ElTable v-else :data="filteredEvents" size="small" max-height="520">
+          <ElTableColumn label="时间" prop="time" width="90" />
+          <ElTableColumn label="事件" width="140">
             <template #default="{ row }">
-              <el-tag size="small" :type="getEventTagType(row.kind)">{{ row.kind }}</el-tag>
+              <ElTag size="small" :type="getEventTagType(row.kind)">{{ row.kind }}</ElTag>
             </template>
-          </el-table-column>
-          <el-table-column label="eventId" prop="eventId" width="150" show-overflow-tooltip />
-          <el-table-column label="内容" min-width="200">
+          </ElTableColumn>
+          <ElTableColumn label="eventId" prop="eventId" width="150" show-overflow-tooltip />
+          <ElTableColumn label="内容" min-width="200">
             <template #default="{ row }">
               <span class="whitespace-pre-wrap break-all">{{ row.text }}</span>
             </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
-    </el-col>
-  </el-row>
+          </ElTableColumn>
+        </ElTable>
+      </ElCard>
+    </ElCol>
+  </ElRow>
 </template>

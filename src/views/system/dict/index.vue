@@ -133,48 +133,48 @@ onMounted(handleQuery)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="字典名称" prop="name">
-        <el-input
+      <ElFormItem label="字典名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入字典名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="字典类型" prop="type">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="字典类型" prop="type">
+        <ElInput
           v-model="queryParams.type"
           class="!w-240px"
           clearable
           placeholder="请输入字典类型"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择字典状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -183,21 +183,21 @@ onMounted(handleQuery)
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['system:dict:create']" plain type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['system:dict:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['system:dict:export']"
           :loading="exportLoading"
           plain
@@ -206,8 +206,8 @@ onMounted(handleQuery)
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['system:dict:delete']"
           :disabled="checkedIds.length === 0"
           plain
@@ -216,55 +216,55 @@ onMounted(handleQuery)
         >
           <Icon class="mr-5px" icon="ep:delete" />
           批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column align="center" label="字典编号" prop="id" />
-      <el-table-column align="center" label="字典名称" prop="name" show-overflow-tooltip />
-      <el-table-column align="center" label="字典类型" prop="type" width="300" />
-      <el-table-column align="center" label="状态" prop="status">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn align="center" label="字典编号" prop="id" />
+      <ElTableColumn align="center" label="字典名称" prop="name" show-overflow-tooltip />
+      <ElTableColumn align="center" label="字典类型" prop="type" width="300" />
+      <ElTableColumn align="center" label="状态" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="备注" prop="remark" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="备注" prop="remark" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作">
+      <ElTableColumn align="center" label="操作">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['system:dict:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
+          </ElButton>
           <router-link :to="{ name: 'SystemDictData', params: { dictType: scope.row.type } }">
-            <el-button link type="primary">数据</el-button>
+            <ElButton link type="primary">数据</ElButton>
           </router-link>
-          <el-button
+          <ElButton
             v-hasPermi="['system:dict:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

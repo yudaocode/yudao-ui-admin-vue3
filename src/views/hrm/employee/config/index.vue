@@ -30,15 +30,15 @@ async function submitForm() {
 
   <ContentWrap>
     <div class="relative">
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="新建员工字段设置" name="create">
+      <ElTabs v-model="activeTab">
+        <ElTabPane label="新建员工字段设置" name="create">
           <EmployeeCreateFieldConfig ref="createFieldConfigRef" />
-        </el-tab-pane>
-        <el-tab-pane label="员工档案设置" name="archive">
+        </ElTabPane>
+        <ElTabPane label="员工档案设置" name="archive">
           <EmployeeArchiveFieldConfig ref="archiveFieldConfigRef" />
-        </el-tab-pane>
-      </el-tabs>
-      <el-button
+        </ElTabPane>
+      </ElTabs>
+      <ElButton
         v-hasPermi="['hrm:employee:config:update']"
         class="absolute right-0 top-0"
         type="primary"
@@ -46,7 +46,7 @@ async function submitForm() {
         @click="submitForm"
       >
         <Icon icon="ep:check" class="mr-5px" />保存
-      </el-button>
+      </ElButton>
     </div>
   </ContentWrap>
 </template>

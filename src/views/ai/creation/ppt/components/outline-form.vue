@@ -66,7 +66,7 @@ defineExpose({ open })
 
         <!-- 分镜 -->
         <div class="mb-8px mt-16px font-bold">分镜（共 {{ slides.length }} 页）</div>
-        <el-empty v-if="slides.length === 0" description="还没有分镜" :image-size="60" />
+        <ElEmpty v-if="slides.length === 0" description="还没有分镜" :image-size="60" />
         <div
           v-for="slide in slides"
           :key="slide.index"
@@ -95,7 +95,7 @@ defineExpose({ open })
       </template>
     </div>
     <template #footer>
-      <el-button @click="dialogVisible = false">关闭</el-button>
+      <ElButton @click="dialogVisible = false">关闭</ElButton>
     </template>
   </Dialog>
 </template>

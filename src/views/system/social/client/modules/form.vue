@@ -94,68 +94,68 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="应用名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入应用名" />
-      </el-form-item>
-      <el-form-item label="社交平台" prop="socialType">
-        <el-radio-group v-model="formData.socialType">
-          <el-radio
+      <ElFormItem label="应用名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入应用名" />
+      </ElFormItem>
+      <ElFormItem label="社交平台" prop="socialType">
+        <ElRadioGroup v-model="formData.socialType">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="用户类型" prop="userType">
-        <el-radio-group v-model="formData.userType">
-          <el-radio
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="用户类型" prop="userType">
+        <ElRadioGroup v-model="formData.userType">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="客户端编号" prop="clientId">
-        <el-input v-model="formData.clientId" placeholder="请输入客户端编号,对应各平台的appKey" />
-      </el-form-item>
-      <el-form-item label="客户端密钥" prop="clientSecret">
-        <el-input
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="客户端编号" prop="clientId">
+        <ElInput v-model="formData.clientId" placeholder="请输入客户端编号,对应各平台的appKey" />
+      </ElFormItem>
+      <ElFormItem label="客户端密钥" prop="clientSecret">
+        <ElInput
           v-model="formData.clientSecret"
           placeholder="请输入客户端密钥,对应各平台的appSecret"
         />
-      </el-form-item>
-      <el-form-item label="agentId" prop="agentId" v-if="formData!.socialType === 30">
-        <el-input v-model="formData.agentId" placeholder="授权方的网页应用 ID，有则填" />
-      </el-form-item>
-      <el-form-item label="publicKey" prop="publicKey" v-if="formData!.socialType === 40">
-        <el-input v-model="formData.publicKey" placeholder="请输入 publicKey 公钥" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="agentId" prop="agentId" v-if="formData!.socialType === 30">
+        <ElInput v-model="formData.agentId" placeholder="授权方的网页应用 ID，有则填" />
+      </ElFormItem>
+      <ElFormItem label="publicKey" prop="publicKey" v-if="formData!.socialType === 40">
+        <ElInput v-model="formData.publicKey" placeholder="请输入 publicKey 公钥" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

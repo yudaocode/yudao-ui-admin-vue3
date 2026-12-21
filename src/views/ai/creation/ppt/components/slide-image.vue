@@ -26,7 +26,7 @@ const slideRunning = computed(
 <template>
   <div class="relative aspect-video w-full overflow-hidden bg-[var(--el-fill-color-light)]">
     <template v-if="slide.imageUrl">
-      <el-image
+      <ElImage
         :src="slide.imageUrl"
         fit="contain"
         class="h-full w-full"

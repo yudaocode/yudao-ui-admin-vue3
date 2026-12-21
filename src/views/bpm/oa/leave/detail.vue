@@ -56,23 +56,23 @@ defineExpose({ open: getDetail })
   <ContentWrap>
     <!-- 编辑：是否可以修改由后端校验（审批中），保存后再在流程详情中审批 -->
     <div v-if="updatable" class="mb-10px flex justify-end">
-      <el-button type="primary" plain @click="handleUpdate">
+      <ElButton type="primary" plain @click="handleUpdate">
         <Icon icon="ep:edit" class="mr-5px" /> 编辑
-      </el-button>
+      </ElButton>
     </div>
-    <el-descriptions :column="1" border>
-      <el-descriptions-item label="请假类型">
+    <ElDescriptions :column="1" border>
+      <ElDescriptionsItem label="请假类型">
         <DictTag :type="DICT_TYPE.BPM_OA_LEAVE_TYPE" :value="detailData.type" />
-      </el-descriptions-item>
-      <el-descriptions-item label="开始时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="开始时间">
         {{ formatDate(detailData.startTime, 'YYYY-MM-DD') }}
-      </el-descriptions-item>
-      <el-descriptions-item label="结束时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="结束时间">
         {{ formatDate(detailData.endTime, 'YYYY-MM-DD') }}
-      </el-descriptions-item>
-      <el-descriptions-item label="原因">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="原因">
         {{ detailData.reason }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

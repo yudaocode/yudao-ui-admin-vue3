@@ -270,7 +270,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="65%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -279,19 +279,19 @@ defineExpose({ open })
       label-width="auto"
       @submit.prevent
     >
-      <el-row :gutter="20" class="!mx-0">
-        <el-col :span="24">
-          <el-form-item label="砍价活动名称" prop="name">
-            <el-input
+      <ElRow :gutter="20" class="!mx-0">
+        <ElCol :span="24">
+          <ElFormItem label="砍价活动名称" prop="name">
+            <ElInput
               v-model="formData.name"
               clearable
               :placeholder="t('common.inputText') + '砍价活动名称'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="活动开始时间" prop="startTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="活动开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               class="!w-full"
               clearable
@@ -299,11 +299,11 @@ defineExpose({ open })
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="活动结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="活动结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               class="!w-full"
               clearable
@@ -311,82 +311,82 @@ defineExpose({ open })
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item prop="helpMaxCount">
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem prop="helpMaxCount">
             <template #label>
               <span>砍价人数</span>
-              <el-tooltip content="参与人数不能少于两人" placement="right">
+              <ElTooltip content="参与人数不能少于两人" placement="right">
                 <Icon
                   :size="16"
                   class="relative top-1px ml-2px"
                   color="var(--el-color-primary)"
                   icon="ep:warning"
                 />
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-input-number
+            <ElInputNumber
               v-model="formData.helpMaxCount"
               class="!w-full"
               :placeholder="t('common.inputText') + '砍价人数'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item prop="bargainCount">
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem prop="bargainCount">
             <template #label>
               <span>最大帮砍次数</span>
-              <el-tooltip content="参与人数不能少于两人" placement="right">
+              <ElTooltip content="参与人数不能少于两人" placement="right">
                 <Icon
                   :size="16"
                   class="relative top-1px ml-2px"
                   color="var(--el-color-primary)"
                   icon="ep:warning"
                 />
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-input-number
+            <ElInputNumber
               v-model="formData.bargainCount"
               class="!w-full"
               :placeholder="t('common.inputText') + '最大帮砍次数'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item prop="totalLimitCount">
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem prop="totalLimitCount">
             <template #label>
               <span>总限购数量</span>
-              <el-tooltip content="用户最大能发起砍价的次数" placement="right">
+              <ElTooltip content="用户最大能发起砍价的次数" placement="right">
                 <Icon
                   :size="16"
                   class="relative top-1px ml-2px"
                   color="var(--el-color-primary)"
                   icon="ep:warning"
                 />
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-input-number
+            <ElInputNumber
               v-model="formData.totalLimitCount"
               class="!w-full"
               :placeholder="t('common.inputText') + '总限购数量'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item prop="randomMinPrice">
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem prop="randomMinPrice">
             <template #label>
               <span>砍价的最小金额</span>
-              <el-tooltip content="用户每次砍价的最小金额" placement="right">
+              <ElTooltip content="用户每次砍价的最小金额" placement="right">
                 <Icon
                   :size="16"
                   class="relative top-1px ml-2px"
                   color="var(--el-color-primary)"
                   icon="ep:warning"
                 />
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-input-number
+            <ElInputNumber
               v-model="formData.randomMinPrice"
               :min="0"
               :precision="2"
@@ -394,22 +394,22 @@ defineExpose({ open })
               class="!w-full"
               :placeholder="t('common.inputText') + '砍价的最小金额'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item prop="randomMaxPrice">
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem prop="randomMaxPrice">
             <template #label>
               <span>砍价的最大金额</span>
-              <el-tooltip content="用户每次砍价的最大金额" placement="right">
+              <ElTooltip content="用户每次砍价的最大金额" placement="right">
                 <Icon
                   :size="16"
                   class="relative top-1px ml-2px"
                   color="var(--el-color-primary)"
                   icon="ep:warning"
                 />
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-input-number
+            <ElInputNumber
               v-model="formData.randomMaxPrice"
               :min="0"
               :precision="2"
@@ -417,20 +417,20 @@ defineExpose({ open })
               class="!w-full"
               :placeholder="t('common.inputText') + '砍价的最大金额'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="砍价商品" prop="spuId">
-            <el-button :disabled="formLoading" @click="spuSelectRef?.open()">选择商品</el-button>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="砍价商品" prop="spuId">
+            <ElButton :disabled="formLoading" @click="spuSelectRef?.open()">选择商品</ElButton>
             <SpuAndSkuList
               ref="spuAndSkuListRef"
               :rule-config="ruleConfig"
               :spu-list="spuList"
               :spu-property-list-p="spuPropertyList"
             >
-              <el-table-column align="center" label="砍价起始价格(元)" min-width="168">
+              <ElTableColumn align="center" label="砍价起始价格(元)" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="sku.productConfig.bargainFirstPrice"
                     :min="0"
                     :precision="2"
@@ -438,10 +438,10 @@ defineExpose({ open })
                     class="w-100%"
                   />
                 </template>
-              </el-table-column>
-              <el-table-column align="center" label="砍价底价(元)" min-width="168">
+              </ElTableColumn>
+              <ElTableColumn align="center" label="砍价底价(元)" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="sku.productConfig.bargainMinPrice"
                     :min="0"
                     :precision="2"
@@ -449,20 +449,20 @@ defineExpose({ open })
                     class="w-100%"
                   />
                 </template>
-              </el-table-column>
-              <el-table-column align="center" label="活动库存" min-width="168">
+              </ElTableColumn>
+              <ElTableColumn align="center" label="活动库存" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number v-model="sku.productConfig.stock" class="w-100%" />
+                  <ElInputNumber v-model="sku.productConfig.stock" class="w-100%" />
                 </template>
-              </el-table-column>
+              </ElTableColumn>
             </SpuAndSkuList>
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <SpuSelect ref="spuSelectRef" :isSelectSku="true" :radio="true" @confirm="selectSpu" />

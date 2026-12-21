@@ -104,7 +104,7 @@ function goSalaryRecord() {
           :height="220"
           :options="salaryDeptChartOptions"
         />
-        <el-empty v-else :image-size="72" description="暂无数据" />
+        <ElEmpty v-else :image-size="72" description="暂无数据" />
       </div>
     </div>
   </ContentWrap>

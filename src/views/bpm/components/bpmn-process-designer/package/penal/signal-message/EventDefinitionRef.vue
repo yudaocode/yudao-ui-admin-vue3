@@ -68,28 +68,28 @@ watch(
 
 <template>
   <div class="panel-tab__content">
-    <el-alert
+    <ElAlert
       v-if="isMessageThrow"
       type="warning"
       :closable="false"
       title="Flowable 不支持消息中间抛出事件，请改用信号抛出，或者通过服务任务、监听器发送消息"
     />
-    <el-form v-else label-width="90px">
-      <el-form-item :label="isMessage ? '消息实例' : '信号实例'">
-        <el-select
+    <ElForm v-else label-width="90px">
+      <ElFormItem :label="isMessage ? '消息实例' : '信号实例'">
+        <ElSelect
           v-model="bindRefId"
           clearable
           placeholder="可在流程的「消息与信号」中创建"
           @change="updateEventRef"
         >
-          <el-option
+          <ElOption
             v-for="item in refOptions"
             :key="item.id"
             :label="item.name || item.id"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
   </div>
 </template>

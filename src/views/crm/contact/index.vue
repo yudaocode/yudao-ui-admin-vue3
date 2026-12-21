@@ -127,15 +127,15 @@ onMounted(async () => {
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="客户" prop="customerId">
-        <el-select
+      <ElFormItem label="客户" prop="customerId">
+        <ElSelect
           v-model="queryParams.customerId"
           class="!w-240px"
           clearable
@@ -144,73 +144,73 @@ onMounted(async () => {
           value-key="id"
           @keyup.enter="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="item in customerList"
             :key="item.id"
             :label="item.name"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="姓名" prop="name">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="姓名" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入姓名"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="手机号" prop="mobile">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="手机号" prop="mobile">
+        <ElInput
           v-model="queryParams.mobile"
           class="!w-240px"
           clearable
           placeholder="请输入手机号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="电话" prop="telephone">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="电话" prop="telephone">
+        <ElInput
           v-model="queryParams.telephone"
           class="!w-240px"
           clearable
           placeholder="请输入电话"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="微信" prop="wechat">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="微信" prop="wechat">
+        <ElInput
           v-model="queryParams.wechat"
           class="!w-240px"
           clearable
           placeholder="请输入微信"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="电子邮箱" prop="email">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="电子邮箱" prop="email">
+        <ElInput
           v-model="queryParams.email"
           class="!w-240px"
           clearable
           placeholder="请输入电子邮箱"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['crm:contact:export']"
           :loading="exportLoading"
           plain
@@ -219,113 +219,113 @@ onMounted(async () => {
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs v-model="activeName" @tab-click="handleTabClick">
-      <el-tab-pane label="我负责的" name="1" />
-      <el-tab-pane label="我参与的" name="2" />
-      <el-tab-pane label="下属负责的" name="3" />
-    </el-tabs>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" fixed="left" label="联系人姓名" prop="name" width="160">
+    <ElTabs v-model="activeName" @tab-click="handleTabClick">
+      <ElTabPane label="我负责的" name="1" />
+      <ElTabPane label="我参与的" name="2" />
+      <ElTabPane label="下属负责的" name="3" />
+    </ElTabs>
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" fixed="left" label="联系人姓名" prop="name" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="left" label="客户名称" prop="customerName" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="left" label="客户名称" prop="customerName" width="120">
         <template #default="scope">
-          <el-link
+          <ElLink
             :underline="false"
             type="primary"
             @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="手机" prop="mobile" width="120" />
-      <el-table-column align="center" label="电话" prop="telephone" width="130" />
-      <el-table-column align="center" label="邮箱" prop="email" width="180" />
-      <el-table-column align="center" label="职位" prop="post" width="120" />
-      <el-table-column align="center" label="地址" prop="detailAddress" width="120" />
-      <el-table-column align="center" label="关键决策人" prop="master" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="手机" prop="mobile" width="120" />
+      <ElTableColumn align="center" label="电话" prop="telephone" width="130" />
+      <ElTableColumn align="center" label="邮箱" prop="email" width="180" />
+      <ElTableColumn align="center" label="职位" prop="post" width="120" />
+      <ElTableColumn align="center" label="地址" prop="detailAddress" width="120" />
+      <ElTableColumn align="center" label="关键决策人" prop="master" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="直属上级" prop="parentName" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="直属上级" prop="parentName" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.parentId)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.parentId)">
             {{ scope.row.parentName }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="地址" align="center" prop="detailAddress" width="180" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="地址" align="center" prop="detailAddress" width="180" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
         width="180px"
       />
-      <el-table-column align="center" label="性别" prop="sex">
+      <ElTableColumn align="center" label="性别" prop="sex">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="备注" prop="remark" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="备注" prop="remark" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
         width="180px"
       />
-      <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
-      <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100" />
-      <el-table-column
+      <ElTableColumn align="center" label="负责人" prop="ownerUserName" width="120" />
+      <ElTableColumn align="center" label="所属部门" prop="ownerUserDeptName" width="100" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180px"
       />
-      <el-table-column align="center" label="创建人" prop="creatorName" width="120" />
-      <el-table-column align="center" fixed="right" label="操作" width="200">
+      <ElTableColumn align="center" label="创建人" prop="creatorName" width="120" />
+      <ElTableColumn align="center" fixed="right" label="操作" width="200">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['crm:contact:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['crm:contact:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

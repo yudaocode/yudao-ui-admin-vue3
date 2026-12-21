@@ -201,70 +201,70 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="退料单编号" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="退料单编号" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入退料单编号"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="退料单名称" prop="name">
-            <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="退料单名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入退料单名称"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="退料类型" prop="type">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="退料类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择退料类型"
               :disabled="isHeaderReadonly"
               class="!w-full"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_RETURN_ISSUE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="生产工单" prop="workOrderId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="生产工单" prop="workOrderId">
             <ProWorkOrderSelect
               v-model="formData.workOrderId"
               :status="MesProWorkOrderStatusEnum.CONFIRMED"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工作站" prop="workstationId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工作站" prop="workstationId">
             <MdWorkstationSelect v-model="formData.workstationId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="退料日期" prop="returnDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="退料日期" prop="returnDate">
+            <ElDatePicker
               v-model="formData.returnDate"
               type="datetime"
               value-format="x"
@@ -272,44 +272,44 @@ defineExpose({ open })
               :disabled="isHeaderReadonly"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 非新建模式展示行项目信息（退料物料） -->
     <template v-if="formData.id">
-      <el-divider content-position="center">物料信息</el-divider>
+      <ElDivider content-position="center">物料信息</ElDivider>
       <ReturnIssueLineList :issue-id="formData.id" :form-type="formType" />
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesWmReturnIssueStatusEnum.PREPARE"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button v-if="isStock" @click="handleStock" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isStock" @click="handleStock" type="primary" :disabled="formLoading">
         入库上架
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
         执行退料
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

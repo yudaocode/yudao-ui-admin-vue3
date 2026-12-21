@@ -122,7 +122,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="账套授权" width="820px">
-    <el-alert
+    <ElAlert
       :closable="false"
       show-icon
       type="info"
@@ -134,73 +134,73 @@ defineExpose({ open })
         <span class="text-14px text-[var(--el-text-color-secondary)]">账套名称：</span>
         <span class="font-600">{{ accountSet?.companyName }}</span>
       </div>
-      <el-button type="primary" @click="openAddForm">
+      <ElButton type="primary" @click="openAddForm">
         <Icon icon="ep:plus" class="mr-5px" /> 添加成员
-      </el-button>
+      </ElButton>
     </div>
 
-    <el-table v-loading="formLoading" :data="memberList" border max-height="420">
-      <el-table-column type="index" label="序号" width="70" align="center" />
-      <el-table-column label="姓名" min-width="140">
+    <ElTable v-loading="formLoading" :data="memberList" border max-height="420">
+      <ElTableColumn type="index" label="序号" width="70" align="center" />
+      <ElTableColumn label="姓名" min-width="140">
         <template #default="scope">
           {{ scope.row.nickname || `用户 #${scope.row.userId}` }}
-          <el-tag v-if="scope.row.founder" class="ml-6px" type="success" effect="plain">
+          <ElTag v-if="scope.row.founder" class="ml-6px" type="success" effect="plain">
             创建人
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column prop="deptName" label="部门" min-width="140" show-overflow-tooltip>
+      </ElTableColumn>
+      <ElTableColumn prop="deptName" label="部门" min-width="140" show-overflow-tooltip>
         <template #default="scope">{{ scope.row.deptName }}</template>
-      </el-table-column>
-      <el-table-column prop="mobile" label="手机号码" width="140">
+      </ElTableColumn>
+      <ElTableColumn prop="mobile" label="手机号码" width="140">
         <template #default="scope">{{ scope.row.mobile }}</template>
-      </el-table-column>
-      <el-table-column label="状态" width="90" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="状态" width="90" align="center">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="权限级别" width="130" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="权限级别" width="130" align="center">
         <template #default="scope">
           <dict-tag
             v-if="scope.row.founder"
             :type="DICT_TYPE.FMS_ACCOUNT_USER_LEVEL"
             :value="scope.row.level"
           />
-          <el-select v-else v-model="scope.row.level" class="!w-100px">
-            <el-option
+          <ElSelect v-else v-model="scope.row.level" class="!w-100px">
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
+          </ElSelect>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="90" align="center" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="90" align="center" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="danger"
             :disabled="scope.row.founder"
             @click="handleRemove(scope.$index)"
           >
             移出
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 
   <!-- 弹窗：添加账套成员 -->
   <Dialog v-model="addDialogVisible" title="添加成员" width="560px" append-to-body>
-    <el-form ref="addFormRef" :model="addFormData" :rules="addFormRules" label-width="88px">
-      <el-form-item label="选择用户" prop="userIds">
+    <ElForm ref="addFormRef" :model="addFormData" :rules="addFormRules" label-width="88px">
+      <ElFormItem label="选择用户" prop="userIds">
         <UserSelectV2
           v-model="addFormData.userIds"
           :multiple="true"
@@ -208,21 +208,21 @@ defineExpose({ open })
           placeholder="请选择需要加入账套的用户"
           @change="handleAddUserChange"
         />
-      </el-form-item>
-      <el-form-item label="权限级别" prop="level">
-        <el-select v-model="addFormData.level" class="!w-100%" placeholder="请选择权限级别">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="权限级别" prop="level">
+        <ElSelect v-model="addFormData.level" class="!w-100%" placeholder="请选择权限级别">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitAddForm">确 定</el-button>
-      <el-button @click="addDialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitAddForm">确 定</ElButton>
+      <ElButton @click="addDialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

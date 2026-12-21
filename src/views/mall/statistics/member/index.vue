@@ -193,8 +193,8 @@ onMounted(async () => {
   <DocAlert title="【统计】会员、商品、交易统计" url="https://doc.iocoder.cn/mall/statistics/" />
 
   <div class="flex flex-col">
-    <el-row :gutter="16" class="summary">
-      <el-col v-loading="loading" :sm="6" :xs="12">
+    <ElRow :gutter="16" class="summary">
+      <ElCol v-loading="loading" :sm="6" :xs="12">
         <SummaryCard
           :value="summary?.userCount || 0"
           icon="fa-solid:users"
@@ -202,8 +202,8 @@ onMounted(async () => {
           icon-color="bg-blue-100"
           title="累计会员数"
         />
-      </el-col>
-      <el-col v-loading="loading" :sm="6" :xs="12">
+      </ElCol>
+      <ElCol v-loading="loading" :sm="6" :xs="12">
         <SummaryCard
           :value="summary?.rechargeUserCount || 0"
           icon="fa-solid:user"
@@ -211,8 +211,8 @@ onMounted(async () => {
           icon-color="bg-purple-100"
           title="累计充值人数"
         />
-      </el-col>
-      <el-col v-loading="loading" :sm="6" :xs="12">
+      </ElCol>
+      <ElCol v-loading="loading" :sm="6" :xs="12">
         <SummaryCard
           :decimals="2"
           :value="fenToYuan(summary?.rechargePrice || 0)"
@@ -222,8 +222,8 @@ onMounted(async () => {
           prefix="￥"
           title="累计充值金额"
         />
-      </el-col>
-      <el-col v-loading="loading" :sm="6" :xs="12">
+      </ElCol>
+      <ElCol v-loading="loading" :sm="6" :xs="12">
         <SummaryCard
           :decimals="2"
           :value="fenToYuan(summary?.expensePrice || 0)"
@@ -233,31 +233,31 @@ onMounted(async () => {
           prefix="￥"
           title="累计消费金额"
         />
-      </el-col>
-    </el-row>
-    <el-row :gutter="16" class="mb-4">
-      <el-col :md="18" :sm="24">
+      </ElCol>
+    </ElRow>
+    <ElRow :gutter="16" class="mb-4">
+      <ElCol :md="18" :sm="24">
         <!-- 会员概览 -->
         <MemberFunnelCard />
-      </el-col>
-      <el-col :md="6" :sm="24">
+      </ElCol>
+      <ElCol :md="6" :sm="24">
         <!-- 会员终端 -->
         <MemberTerminalCard />
-      </el-col>
-    </el-row>
-    <el-row :gutter="16">
-      <el-col :md="18" :sm="24">
-        <el-card shadow="never">
+      </ElCol>
+    </ElRow>
+    <ElRow :gutter="16">
+      <ElCol :md="18" :sm="24">
+        <ElCard shadow="never">
           <template #header>
             <CardTitle title="会员地域分布" />
           </template>
-          <el-row v-loading="loading">
-            <el-col :span="10">
+          <ElRow v-loading="loading">
+            <ElCol :span="10">
               <Echart :height="300" :options="areaChartOptions" />
-            </el-col>
-            <el-col :span="14">
-              <el-table :data="areaStatisticsList" :height="300">
-                <el-table-column
+            </ElCol>
+            <ElCol :span="14">
+              <ElTable :data="areaStatisticsList" :height="300">
+                <ElTableColumn
                   :sort-method="(obj1, obj2) => obj1.areaName.localeCompare(obj2.areaName, 'zh-CN')"
                   align="center"
                   label="省份"
@@ -266,28 +266,28 @@ onMounted(async () => {
                   show-overflow-tooltip
                   sortable
                 />
-                <el-table-column
+                <ElTableColumn
                   align="center"
                   label="会员数量"
                   min-width="105"
                   prop="userCount"
                   sortable
                 />
-                <el-table-column
+                <ElTableColumn
                   align="center"
                   label="订单创建数量"
                   min-width="135"
                   prop="orderCreateUserCount"
                   sortable
                 />
-                <el-table-column
+                <ElTableColumn
                   align="center"
                   label="订单支付数量"
                   min-width="135"
                   prop="orderPayUserCount"
                   sortable
                 />
-                <el-table-column
+                <ElTableColumn
                   :formatter="fenToYuanFormatter"
                   align="center"
                   label="订单支付金额"
@@ -295,20 +295,20 @@ onMounted(async () => {
                   prop="orderPayPrice"
                   sortable
                 />
-              </el-table>
-            </el-col>
-          </el-row>
-        </el-card>
-      </el-col>
-      <el-col :md="6" :sm="24">
-        <el-card v-loading="loading" shadow="never">
+              </ElTable>
+            </ElCol>
+          </ElRow>
+        </ElCard>
+      </ElCol>
+      <ElCol :md="6" :sm="24">
+        <ElCard v-loading="loading" shadow="never">
           <template #header>
             <CardTitle title="会员性别比例" />
           </template>
           <Echart :height="300" :options="sexChartOptions" />
-        </el-card>
-      </el-col>
-    </el-row>
+        </ElCard>
+      </ElCol>
+    </ElRow>
   </div>
 </template>
 

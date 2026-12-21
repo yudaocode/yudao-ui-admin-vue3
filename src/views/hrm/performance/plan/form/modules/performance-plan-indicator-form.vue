@@ -61,15 +61,15 @@ defineExpose({ validate })
         target-value-readonly
       >
         <template #after-score-config>
-          <el-form-item label="考核指标模板" prop="assessmentTemplateId">
+          <ElFormItem label="考核指标模板" prop="assessmentTemplateId">
             <PerformanceAssessmentTemplateSelect
               v-model="model.assessmentTemplateId"
               @change="handleAssessmentTemplateChange"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
       </PerformanceAssessmentConfigEditor>
-      <el-empty
+      <ElEmpty
         v-if="!model.assessmentTemplateId"
         :image-size="96"
         description="请选择考核指标模板"

@@ -94,45 +94,45 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="回复状态" prop="replyStatus">
-        <el-select v-model="queryParams.replyStatus" class="!w-240px">
-          <el-option label="已回复" :value="true" />
-          <el-option label="未回复" :value="false" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="商品名称" prop="spuName">
-        <el-input
+      <ElFormItem label="回复状态" prop="replyStatus">
+        <ElSelect v-model="queryParams.replyStatus" class="!w-240px">
+          <ElOption label="已回复" :value="true" />
+          <ElOption label="未回复" :value="false" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="商品名称" prop="spuName">
+        <ElInput
           v-model="queryParams.spuName"
           placeholder="请输入商品名称"
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="用户名称" prop="userNickname">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="用户名称" prop="userNickname">
+        <ElInput
           v-model="queryParams.userNickname"
           placeholder="请输入用户名称"
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="订单编号" prop="orderId">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="订单编号" prop="orderId">
+        <ElInput
           v-model="queryParams.orderId"
           placeholder="请输入订单编号"
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="评论时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="评论时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -141,17 +141,17 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
@@ -159,19 +159,19 @@ onMounted(handleRefresh)
         >
           <Icon icon="ep:plus" class="mr-5px" />
           添加虚拟评论
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="false">
-      <el-table-column label="评论编号" align="center" prop="id" min-width="80" />
-      <el-table-column label="商品信息" align="center" min-width="400">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="false">
+      <ElTableColumn label="评论编号" align="center" prop="id" min-width="80" />
+      <ElTableColumn label="商品信息" align="center" min-width="400">
         <template #default="scope">
           <div class="row flex items-center gap-x-4px">
-            <el-image
+            <ElImage
               v-if="scope.row.skuPicUrl"
               :src="scope.row.skuPicUrl"
               :preview-src-list="[scope.row.skuPicUrl]"
@@ -179,24 +179,24 @@ onMounted(handleRefresh)
               preview-teleported
             />
             <div>{{ scope.row.spuName }}</div>
-            <el-tag
+            <ElTag
               v-for="property in scope.row.skuProperties"
               :key="property.propertyId"
               class="mr-10px"
             >
               {{ property.propertyName }}: {{ property.valueName }}
-            </el-tag>
+            </ElTag>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="用户名称" align="center" prop="userNickname" width="100" />
-      <el-table-column label="商品评分" align="center" prop="descriptionScores" width="90" />
-      <el-table-column label="服务评分" align="center" prop="benefitScores" width="90" />
-      <el-table-column label="评论内容" align="center" prop="content" min-width="210">
+      </ElTableColumn>
+      <ElTableColumn label="用户名称" align="center" prop="userNickname" width="100" />
+      <ElTableColumn label="商品评分" align="center" prop="descriptionScores" width="90" />
+      <ElTableColumn label="服务评分" align="center" prop="benefitScores" width="90" />
+      <ElTableColumn label="评论内容" align="center" prop="content" min-width="210">
         <template #default="scope">
           <p>{{ scope.row.content }}</p>
           <div class="flex justify-center gap-x-4px">
-            <el-image
+            <ElImage
               v-for="(picUrl, index) in scope.row.picUrls"
               :key="index"
               :src="picUrl"
@@ -207,24 +207,24 @@ onMounted(handleRefresh)
             />
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="回复内容"
         align="center"
         prop="replyContent"
         min-width="250"
         show-overflow-tooltip
       />
-      <el-table-column
+      <ElTableColumn
         label="评论时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="是否展示" align="center" width="80px">
+      <ElTableColumn label="是否展示" align="center" width="80px">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.visible"
             :active-value="true"
             :inactive-value="false"
@@ -232,20 +232,20 @@ onMounted(handleRefresh)
             @change="handleVisibleChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" min-width="60px" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" min-width="60px" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleReply(scope.row.id)"
             v-hasPermi="['product:comment:update']"
           >
             回复
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -87,37 +87,37 @@ onMounted(init)
 </script>
 
 <template>
-  <el-form ref="formRef" :label-width="200" :model="formData" :rules="rules" @submit.prevent>
-    <el-form-item :label="t('profile.user.nickname')" prop="nickname">
-      <el-input
+  <ElForm ref="formRef" :label-width="200" :model="formData" :rules="rules" @submit.prevent>
+    <ElFormItem :label="t('profile.user.nickname')" prop="nickname">
+      <ElInput
         v-model="formData.nickname"
         :placeholder="t('common.inputText') + t('profile.user.nickname')"
         clearable
       />
-    </el-form-item>
-    <el-form-item :label="t('profile.user.mobile')" prop="mobile">
-      <el-input
+    </ElFormItem>
+    <ElFormItem :label="t('profile.user.mobile')" prop="mobile">
+      <ElInput
         v-model="formData.mobile"
         :placeholder="t('common.inputText') + t('profile.user.mobile')"
         clearable
       />
-    </el-form-item>
-    <el-form-item :label="t('profile.user.email')" prop="email">
-      <el-input
+    </ElFormItem>
+    <ElFormItem :label="t('profile.user.email')" prop="email">
+      <ElInput
         v-model="formData.email"
         :placeholder="t('common.inputText') + t('profile.user.email')"
         clearable
       />
-    </el-form-item>
-    <el-form-item :label="t('profile.user.sex')" prop="sex">
-      <el-radio-group v-model="formData.sex">
-        <el-radio :value="1">{{ t('profile.user.man') }}</el-radio>
-        <el-radio :value="2">{{ t('profile.user.woman') }}</el-radio>
-      </el-radio-group>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+    <ElFormItem :label="t('profile.user.sex')" prop="sex">
+      <ElRadioGroup v-model="formData.sex">
+        <ElRadio :value="1">{{ t('profile.user.man') }}</ElRadio>
+        <ElRadio :value="2">{{ t('profile.user.woman') }}</ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+  </ElForm>
   <div style="text-align: center">
-    <el-button type="primary" @click="submit()">{{ t('common.save') }}</el-button>
-    <el-button type="danger" @click="init()">{{ t('common.reset') }}</el-button>
+    <ElButton type="primary" @click="submit()">{{ t('common.save') }}</ElButton>
+    <ElButton type="danger" @click="init()">{{ t('common.reset') }}</ElButton>
   </div>
 </template>

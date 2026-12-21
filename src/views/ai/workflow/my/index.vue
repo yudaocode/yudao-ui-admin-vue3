@@ -180,135 +180,135 @@ onActivated(handleActivated)
   <DocAlert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入工作流名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="标识" prop="code">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="标识" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入工作流标识"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="发布状态" prop="published">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="发布状态" prop="published">
+        <ElSelect
           v-model="queryParams.published"
           placeholder="请选择发布状态"
           clearable
           class="!w-240px"
         >
-          <el-option label="已发布" :value="true" />
-          <el-option label="未发布" :value="false" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="公开状态" prop="publicStatus">
-        <el-select
+          <ElOption label="已发布" :value="true" />
+          <ElOption label="未发布" :value="false" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="公开状态" prop="publicStatus">
+        <ElSelect
           v-model="queryParams.publicStatus"
           placeholder="请选择公开状态"
           clearable
           class="!w-240px"
         >
-          <el-option label="已公开" :value="true" />
-          <el-option label="未公开" :value="false" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+          <ElOption label="已公开" :value="true" />
+          <ElOption label="未公开" :value="false" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['ai:workflow:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button @click="handleMarket">
+        </ElButton>
+        <ElButton @click="handleMarket">
           <Icon icon="ep:shop" class="mr-5px" /> 工作流广场
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="名称" prop="name" min-width="140" />
-      <el-table-column label="标识" prop="code" min-width="140" />
-      <el-table-column label="备注" prop="remark" min-width="160" />
-      <el-table-column label="节点 / 连线" align="center" width="100">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="名称" prop="name" min-width="140" />
+      <ElTableColumn label="标识" prop="code" min-width="140" />
+      <ElTableColumn label="备注" prop="remark" min-width="160" />
+      <ElTableColumn label="节点 / 连线" align="center" width="100">
         <template #default="scope">
           {{ scope.row.nodeCount ?? 0 }} / {{ scope.row.edgeCount ?? 0 }}
         </template>
-      </el-table-column>
-      <el-table-column label="发布状态" align="center" width="105">
+      </ElTableColumn>
+      <ElTableColumn label="发布状态" align="center" width="105">
         <template #default="scope">
-          <el-tag v-if="scope.row.version" type="success">已发布 v{{ scope.row.version }}</el-tag>
-          <el-tag v-else type="info">未发布</el-tag>
+          <ElTag v-if="scope.row.version" type="success">已发布 v{{ scope.row.version }}</ElTag>
+          <ElTag v-else type="info">未发布</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="公开状态" align="center" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="公开状态" align="center" width="90">
         <template #default="scope">
-          <el-tag v-if="scope.row.publicStatus" type="primary">已公开</el-tag>
-          <el-tag v-else type="info">未公开</el-tag>
+          <ElTag v-if="scope.row.publicStatus" type="primary">已公开</ElTag>
+          <ElTag v-else type="info">未公开</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" width="70">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" width="70">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="170"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="240">
+      <ElTableColumn label="操作" align="center" fixed="right" width="240">
         <template #default="scope">
           <div class="flex flex-nowrap items-center justify-center">
-            <el-button
+            <ElButton
               type="primary"
               link
               @click="handleForm('update', scope.row.id)"
               v-hasPermi="['ai:workflow:update']"
             >
               修改
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="primary"
               link
               :disabled="!isRunnable(scope.row)"
@@ -316,44 +316,44 @@ onActivated(handleActivated)
               v-hasPermi="['ai:workflow:test']"
             >
               运行
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="primary"
               link
               @click="recordListRef?.open(scope.row.id, scope.row.name)"
             >
               运行记录
-            </el-button>
-            <el-dropdown class="ml-12px" @command="(command) => handleCommand(command, scope.row)">
-              <el-button type="primary" link> <Icon icon="ep:d-arrow-right" /> 更多 </el-button>
+            </ElButton>
+            <ElDropdown class="ml-12px" @command="(command) => handleCommand(command, scope.row)">
+              <ElButton type="primary" link> <Icon icon="ep:d-arrow-right" /> 更多 </ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="version">版本</el-dropdown-item>
-                  <el-dropdown-item v-if="checkPermi(['ai:workflow:create'])" command="copy">
+                <ElDropdownMenu>
+                  <ElDropdownItem command="version">版本</ElDropdownItem>
+                  <ElDropdownItem v-if="checkPermi(['ai:workflow:create'])" command="copy">
                     复制
-                  </el-dropdown-item>
+                  </ElDropdownItem>
                   <template v-if="checkPermi(['ai:workflow:update'])">
-                    <el-dropdown-item v-if="scope.row.publicStatus" command="private">
+                    <ElDropdownItem v-if="scope.row.publicStatus" command="private">
                       取消公开
-                    </el-dropdown-item>
-                    <el-dropdown-item v-else command="public" :disabled="!scope.row.version">
+                    </ElDropdownItem>
+                    <ElDropdownItem v-else command="public" :disabled="!scope.row.version">
                       公开到广场
-                    </el-dropdown-item>
+                    </ElDropdownItem>
                   </template>
-                  <el-dropdown-item
+                  <ElDropdownItem
                     v-if="checkPermi(['ai:workflow:delete'])"
                     command="delete"
                     divided
                   >
                     <span class="text-[var(--el-color-danger)]">删除</span>
-                  </el-dropdown-item>
-                </el-dropdown-menu>
+                  </ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
+            </ElDropdown>
           </div>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

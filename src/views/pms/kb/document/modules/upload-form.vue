@@ -98,14 +98,14 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="上传文件" width="560px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="文件" prop="content">
+      <ElFormItem label="文件" prop="content">
         <FileUpload
           v-model="formData.content"
           :max-size="PmsKnowledgeUploadFileSize"
@@ -114,14 +114,14 @@ defineExpose({ open })
           @update:model-value="handleFileChange"
           @update:file-size="handleFileSizeChange"
         />
-      </el-form-item>
-      <el-form-item label="文件名称" prop="title">
-        <el-input v-model="formData.title" maxlength="255" placeholder="上传后自动填充，可修改" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="文件名称" prop="title">
+        <ElInput v-model="formData.title" maxlength="255" placeholder="上传后自动填充，可修改" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

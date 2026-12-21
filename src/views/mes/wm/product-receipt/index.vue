@@ -115,49 +115,49 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="入库单编号" prop="code">
-        <el-input
+      <ElFormItem label="入库单编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入入库单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="入库单名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="入库单名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入入库单名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="生产工单" prop="workOrderId">
+      </ElFormItem>
+      <ElFormItem label="生产工单" prop="workOrderId">
         <ProWorkOrderSelect v-model="queryParams.workOrderId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="产品物料" prop="itemId">
+      </ElFormItem>
+      <ElFormItem label="产品物料" prop="itemId">
         <MdItemSelect v-model="queryParams.itemId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:wm-product-receipt:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -165,43 +165,43 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:wm-product-receipt:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="入库单编号" align="center" prop="code" min-width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="入库单编号" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="入库单名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="生产工单" align="center" prop="workOrderCode" min-width="140" />
-      <el-table-column label="产品物料编码" align="center" prop="itemCode" min-width="120" />
-      <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="150" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="计量单位" align="center" prop="unitMeasureName" min-width="100" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="入库单名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="生产工单" align="center" prop="workOrderCode" min-width="140" />
+      <ElTableColumn label="产品物料编码" align="center" prop="itemCode" min-width="120" />
+      <ElTableColumn label="产品物料名称" align="center" prop="itemName" min-width="150" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="计量单位" align="center" prop="unitMeasureName" min-width="100" />
+      <ElTableColumn
         label="入库日期"
         align="center"
         prop="receiptDate"
         :formatter="dateColumnFormatter"
         width="180px"
       />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="110">
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_PRODUCT_RECEIPT_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="240" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="240" fixed="right">
         <template #default="scope">
           <!-- 草稿：编辑、删除 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -209,8 +209,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmProductReceiptStatusEnum.PREPARE"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -218,9 +218,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmProductReceiptStatusEnum.PREPARE"
           >
             删除
-          </el-button>
+          </ElButton>
           <!-- 待上架：执行上架、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('stock', scope.row.id)"
@@ -228,9 +228,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmProductReceiptStatusEnum.APPROVING"
           >
             执行上架
-          </el-button>
+          </ElButton>
           <!-- 待执行入库：执行入库、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('finish', scope.row.id)"
@@ -238,8 +238,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmProductReceiptStatusEnum.APPROVED"
           >
             执行入库
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleCancel(scope.row.id)"
@@ -252,10 +252,10 @@ onMounted(handleRefresh)
             "
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -145,7 +145,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="860px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -153,58 +153,58 @@ defineExpose({ open })
       v-loading="formLoading"
     >
       <div class="mb-12px text-16px font-bold">基本信息</div>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="Agent 名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入 Agent 名称" maxlength="64" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="头像" prop="avatar">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="Agent 名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入 Agent 名称" maxlength="64" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="头像" prop="avatar">
             <ImageUpload v-model="formData.avatar" height="60px" width="60px" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="分类" prop="category">
-            <el-select v-model="formData.category" placeholder="请选择分类" class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="分类" prop="category">
+            <ElSelect v-model="formData.category" placeholder="请选择分类" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="排序" prop="sort">
-            <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="描述" prop="description">
-        <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="排序" prop="sort">
+            <ElInputNumber v-model="formData.sort" :min="0" class="!w-1/1" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="2"
           placeholder="请输入 Agent 描述"
           maxlength="500"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <div class="mb-12px text-16px font-bold">模型</div>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="模型供应商" prop="providerId">
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="模型供应商" prop="providerId">
             <ModelProviderSelect
               v-model="formData.providerId"
               class="!w-1/1"
               @change="formData.modelId = undefined"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="对话模型" prop="modelId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="对话模型" prop="modelId">
             <ModelSelect
               v-model="formData.modelId"
               :type="AiModelTypeEnum.CHAT"
@@ -212,11 +212,11 @@ defineExpose({ open })
               placeholder="请选择对话模型"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="温度参数" prop="temperature">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="温度参数" prop="temperature">
+            <ElInputNumber
               v-model="formData.temperature"
               :min="0"
               :max="2"
@@ -225,33 +225,33 @@ defineExpose({ open })
               placeholder="默认"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="最大 Token" prop="maxTokens">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="最大 Token" prop="maxTokens">
+            <ElInputNumber
               v-model="formData.maxTokens"
               :min="1"
               :step="256"
               placeholder="默认"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
       <div class="mb-12px text-16px font-bold">对话设定</div>
-      <el-form-item label="系统指令" prop="systemPrompt">
-        <el-input
+      <ElFormItem label="系统指令" prop="systemPrompt">
+        <ElInput
           v-model="formData.systemPrompt"
           type="textarea"
           :rows="6"
           maxlength="10000"
           placeholder="请输入 Agent 系统指令"
         />
-      </el-form-item>
-      <el-form-item label="欢迎语" prop="welcomeMessage">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="欢迎语" prop="welcomeMessage">
+        <ElInput
           v-model="formData.welcomeMessage"
           type="textarea"
           :rows="2"
@@ -259,43 +259,39 @@ defineExpose({ open })
           maxlength="500"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="预设问题" prop="presetQuestions">
+      </ElFormItem>
+      <ElFormItem label="预设问题" prop="presetQuestions">
         <div class="w-1/1">
           <div
             v-for="(_, index) in formData.presetQuestions!"
             :key="index"
             class="mb-8px flex items-center gap-8px"
           >
-            <el-input
+            <ElInput
               v-model="formData.presetQuestions![index]"
               maxlength="100"
               show-word-limit
               placeholder="请输入预设问题"
             />
-            <el-button link type="danger" @click="formData.presetQuestions!.splice(index, 1)">
+            <ElButton link type="danger" @click="formData.presetQuestions!.splice(index, 1)">
               <Icon icon="ep:delete" />
-            </el-button>
+            </ElButton>
           </div>
-          <el-button
+          <ElButton
             plain
             size="small"
             :disabled="formData.presetQuestions!.length >= 5"
             @click="formData.presetQuestions!.push('')"
           >
             <Icon icon="ep:plus" class="mr-5px" /> 添加问题（最多 5 条）
-          </el-button>
+          </ElButton>
         </div>
-      </el-form-item>
+      </ElFormItem>
 
       <div class="mb-12px text-16px font-bold">能力</div>
-      <el-form-item label="SKILL" prop="skillIds">
+      <ElFormItem label="SKILL" prop="skillIds">
         <div class="w-1/1 flex items-center gap-12px">
-          <el-switch
-            v-model="formData.skillEnabled"
-            aria-label="启用 SKILL"
-            class="flex-shrink-0"
-          />
+          <ElSwitch v-model="formData.skillEnabled" aria-label="启用 SKILL" class="flex-shrink-0" />
           <SkillSelect
             v-model="formData.skillIds"
             multiple
@@ -306,10 +302,10 @@ defineExpose({ open })
             class="min-w-0 flex-1"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="MCP" prop="mcpIds">
+      </ElFormItem>
+      <ElFormItem label="MCP" prop="mcpIds">
         <div class="w-1/1 flex items-center gap-12px">
-          <el-switch v-model="formData.mcpEnabled" aria-label="启用 MCP" class="flex-shrink-0" />
+          <ElSwitch v-model="formData.mcpEnabled" aria-label="启用 MCP" class="flex-shrink-0" />
           <McpSelect
             v-model="formData.mcpIds"
             multiple
@@ -320,10 +316,10 @@ defineExpose({ open })
             class="min-w-0 flex-1"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="工具" prop="toolIds">
+      </ElFormItem>
+      <ElFormItem label="工具" prop="toolIds">
         <div class="w-1/1 flex items-center gap-12px">
-          <el-switch v-model="formData.toolEnabled" aria-label="启用工具" class="flex-shrink-0" />
+          <ElSwitch v-model="formData.toolEnabled" aria-label="启用工具" class="flex-shrink-0" />
           <ToolSelect
             v-model="formData.toolIds"
             multiple
@@ -334,10 +330,10 @@ defineExpose({ open })
             class="min-w-0 flex-1"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="知识库" prop="knowledgeBaseIds">
+      </ElFormItem>
+      <ElFormItem label="知识库" prop="knowledgeBaseIds">
         <div class="w-1/1 flex items-center gap-12px">
-          <el-switch
+          <ElSwitch
             v-model="formData.knowledgeEnabled"
             aria-label="启用知识库"
             class="flex-shrink-0"
@@ -352,10 +348,10 @@ defineExpose({ open })
             class="min-w-0 flex-1"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="子 Agent" prop="subAgentIds">
+      </ElFormItem>
+      <ElFormItem label="子 Agent" prop="subAgentIds">
         <div class="w-1/1 flex items-center gap-12px">
-          <el-switch
+          <ElSwitch
             v-model="formData.subAgentEnabled"
             aria-label="启用子 Agent"
             class="flex-shrink-0"
@@ -371,18 +367,18 @@ defineExpose({ open })
             class="min-w-0 flex-1"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="沙箱" prop="sandboxConfigId">
+      </ElFormItem>
+      <ElFormItem label="沙箱" prop="sandboxConfigId">
         <SandboxConfigSelect
           v-model="formData.sandboxConfigId"
           clearable
           aria-label="沙箱配置"
           placeholder="无（不使用沙箱）"
         />
-      </el-form-item>
-      <el-form-item label="敏感词" prop="sensitiveWordConfigId">
+      </ElFormItem>
+      <ElFormItem label="敏感词" prop="sensitiveWordConfigId">
         <div class="w-1/1 flex items-center gap-12px">
-          <el-switch
+          <ElSwitch
             v-model="formData.sensitiveFilterEnabled"
             aria-label="开启敏感词过滤"
             class="flex-shrink-0"
@@ -396,8 +392,8 @@ defineExpose({ open })
             class="min-w-0 flex-1"
           />
         </div>
-      </el-form-item>
-      <el-form-item prop="hookIds">
+      </ElFormItem>
+      <ElFormItem prop="hookIds">
         <template #label>
           <Tooltip
             title="Hook"
@@ -410,23 +406,23 @@ defineExpose({ open })
           aria-label="Hook"
           placeholder="无（不使用 Hook）"
         />
-      </el-form-item>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="联网搜索" prop="webSearchEnabled">
-            <el-switch v-model="formData.webSearchEnabled" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="长期记忆" prop="memoryEnabled">
-            <el-switch v-model="formData.memoryEnabled" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+      </ElFormItem>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="联网搜索" prop="webSearchEnabled">
+            <ElSwitch v-model="formData.webSearchEnabled" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="长期记忆" prop="memoryEnabled">
+            <ElSwitch v-model="formData.memoryEnabled" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

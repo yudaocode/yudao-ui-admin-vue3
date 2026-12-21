@@ -41,69 +41,69 @@ watch(
 <template>
   <ContentWrap>
     <!-- 会议室预定信息 -->
-    <el-descriptions v-loading="detailLoading" :column="2" border>
-      <el-descriptions-item label="预定单号">{{ detailData.no }}</el-descriptions-item>
-      <el-descriptions-item label="会议室">{{ detailData.roomName }}</el-descriptions-item>
-      <el-descriptions-item label="位置">{{ detailData.roomLocation }}</el-descriptions-item>
-      <el-descriptions-item label="会议室类型">
+    <ElDescriptions v-loading="detailLoading" :column="2" border>
+      <ElDescriptionsItem label="预定单号">{{ detailData.no }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="会议室">{{ detailData.roomName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="位置">{{ detailData.roomLocation }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="会议室类型">
         <DictTag
           v-if="detailData.roomType !== undefined"
           :type="DICT_TYPE.OA_MEETING_ROOM_TYPE"
           :value="detailData.roomType"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="会议主题">{{ detailData.title }}</el-descriptions-item>
-      <el-descriptions-item label="申请人">{{ detailData.creatorName }}</el-descriptions-item>
-      <el-descriptions-item label="申请部门">{{ detailData.deptName }}</el-descriptions-item>
-      <el-descriptions-item label="主持人">{{ detailData.moderatorName }}</el-descriptions-item>
-      <el-descriptions-item label="开始时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="会议主题">{{ detailData.title }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="申请人">{{ detailData.creatorName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="申请部门">{{ detailData.deptName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="主持人">{{ detailData.moderatorName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="开始时间">
         {{ formatDateTime(detailData.startTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="结束时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="结束时间">
         {{ formatDateTime(detailData.endTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="参会人">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="参会人">
         {{ detailData.attendeeNames?.join('、') }}
-      </el-descriptions-item>
-      <el-descriptions-item label="提醒方式">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="提醒方式">
         <DictTag
           v-if="detailData.reminderType !== undefined"
           :type="DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE"
           :value="detailData.reminderType"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="审批状态">
-        <el-tag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="审批状态">
+        <ElTag v-if="detailData.status === BpmProcessInstanceStatus.NOT_START" type="info">
           未提交
-        </el-tag>
+        </ElTag>
         <DictTag
           v-else-if="detailData.status !== undefined"
           :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
           :value="detailData.status"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="使用状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="使用状态">
         <DictTag
           v-if="detailData.useStatus !== undefined"
           :type="DICT_TYPE.OA_MEETING_ROOM_USE_STATUS"
           :value="detailData.useStatus"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="需要审批">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="需要审批">
         <DictTag
           v-if="detailData.needApproval != null"
           :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
           :value="detailData.needApproval"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="会议内容">{{ detailData.description }}</el-descriptions-item>
-      <el-descriptions-item label="备注">{{ detailData.remark }}</el-descriptions-item>
-      <el-descriptions-item label="附件" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="会议内容">{{ detailData.description }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="备注">{{ detailData.remark }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="附件" :span="2">
         <FileUpload :model-value="detailData.fileUrls" disabled :show-description="false" />
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

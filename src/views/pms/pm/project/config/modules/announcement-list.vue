@@ -57,67 +57,67 @@ onMounted(handleRefresh)
     <!-- 公告列表标题与操作 -->
     <div class="mb-16px flex items-center justify-between">
       <h3 class="m-0 text-18px font-600">项目公告（{{ list.length }}）</h3>
-      <el-button
+      <ElButton
         v-if="editable"
         v-hasPermi="['pms:pm:project:update']"
         type="primary"
         @click="handleForm()"
       >
         发布公告
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 公告列表 -->
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true">
-      <el-table-column label="公告内容" min-width="360">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn label="公告内容" min-width="360">
         <template #default="scope">
           <div class="line-clamp-2 whitespace-pre-wrap leading-22px">
             {{ scope.row.content }}
           </div>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="附件" width="110">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="附件" width="110">
         <template #default="scope">
-          <el-dropdown v-if="scope.row.fileUrls?.length" trigger="click">
-            <el-button link type="primary">{{ scope.row.fileUrls.length }} 个附件</el-button>
+          <ElDropdown v-if="scope.row.fileUrls?.length" trigger="click">
+            <ElButton link type="primary">{{ scope.row.fileUrls.length }} 个附件</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item v-for="(url, index) in scope.row.fileUrls" :key="url">
-                  <el-link :href="url" target="_blank">附件 {{ Number(index) + 1 }}</el-link>
-                </el-dropdown-item>
-              </el-dropdown-menu>
+              <ElDropdownMenu>
+                <ElDropdownItem v-for="(url, index) in scope.row.fileUrls" :key="url">
+                  <ElLink :href="url" target="_blank">附件 {{ Number(index) + 1 }}</ElLink>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-      <el-table-column label="发布人" min-width="140" prop="creatorUserName" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="发布人" min-width="140" prop="creatorUserName" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         label="发布时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column v-if="editable" align="center" fixed="right" label="操作" width="120">
+      <ElTableColumn v-if="editable" align="center" fixed="right" label="操作" width="120">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['pms:pm:project:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['pms:pm:project:update']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <ProjectAnnouncementForm ref="formRef" @success="handleRefresh" />

@@ -238,9 +238,9 @@ defineExpose({ open })
   >
     <div class="w-full">
       <!-- 第一行：位置搜索 -->
-      <el-form label-width="80px">
-        <el-form-item label="定位位置">
-          <el-select
+      <ElForm label-width="80px">
+        <ElFormItem label="定位位置">
+          <ElSelect
             class="w-full"
             v-model="state.address"
             clearable
@@ -252,22 +252,22 @@ defineExpose({ open })
             @change="handleAddressSelect"
             :loading="state.loading"
           >
-            <el-option
+            <ElOption
               v-for="item in state.mapAddressOptions"
               :key="item.value"
               :label="item.name"
               :value="item.value"
             />
-          </el-select>
-        </el-form-item>
+          </ElSelect>
+        </ElFormItem>
         <!-- 第二行：坐标显示 -->
-        <el-form-item label="当前坐标">
+        <ElFormItem label="当前坐标">
           <div class="flex items-center gap-4">
             <span>经度: {{ state.longitude }}</span>
             <span>纬度: {{ state.latitude }}</span>
           </div>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <!-- 第三行：地图 -->
       <iframe
         v-if="state.mapContainerReady && mapFrameHtml"
@@ -281,8 +281,8 @@ defineExpose({ open })
       </div>
     </div>
     <template #footer>
-      <el-button @click="handleConfirm" type="primary">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="handleConfirm" type="primary">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

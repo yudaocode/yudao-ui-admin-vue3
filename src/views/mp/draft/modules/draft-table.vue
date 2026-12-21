@@ -21,32 +21,32 @@ const emit = defineEmits<{
       <div class="waterfall-item" v-if="item.content && item.content.newsItem">
         <WxNews :articles="item.content.newsItem" />
         <!-- 操作按钮 -->
-        <el-row>
-          <el-button
+        <ElRow>
+          <ElButton
             type="success"
             circle
             @click="emit('publish', item)"
             v-hasPermi="['mp:free-publish:submit']"
           >
             <Icon icon="fa:upload" />
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="primary"
             circle
             @click="emit('update', item)"
             v-hasPermi="['mp:draft:update']"
           >
             <Icon icon="ep:edit" />
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="danger"
             circle
             @click="emit('delete', item)"
             v-hasPermi="['mp:draft:delete']"
           >
             <Icon icon="ep:delete" />
-          </el-button>
-        </el-row>
+          </ElButton>
+        </ElRow>
       </div>
     </template>
   </div>

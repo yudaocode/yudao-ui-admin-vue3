@@ -158,35 +158,35 @@ onMounted(() => {
   />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="成员姓名" prop="userName">
-        <el-input
+      <ElFormItem label="成员姓名" prop="userName">
+        <ElInput
           v-model="queryParams.userName"
           clearable
           class="!w-240px"
           placeholder="请输入成员姓名"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="计划类型" prop="type">
-        <el-radio-group v-model="queryParams.type" @change="handleTypeChange">
-          <el-radio-button
+      </ElFormItem>
+      <ElFormItem label="计划类型" prop="type">
+        <ElRadioGroup v-model="queryParams.type" @change="handleTypeChange">
+          <ElRadioButton
             v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE)"
             :key="item.value"
             :value="item.value"
           >
             {{ item.label }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="统计周期">
-        <el-date-picker
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="统计周期">
+        <ElDatePicker
           v-model="periodDate"
           :type="queryParams.type === OA_PLAN_TYPE.MONTH ? 'month' : 'date'"
           :format="queryParams.type === OA_PLAN_TYPE.MONTH ? 'YYYY-MM' : 'YYYY-MM-DD'"
@@ -196,22 +196,22 @@ onMounted(() => {
           class="!w-240px"
           @change="handlePeriodDateChange"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handlePeriodChange(-1)">上一周期</el-button>
-        <el-button @click="handlePeriodChange(1)">下一周期</el-button>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handlePeriodChange(-1)">上一周期</ElButton>
+        <ElButton @click="handlePeriodChange(1)">下一周期</ElButton>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 报表列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="部门" prop="deptName" min-width="120" />
-      <el-table-column label="成员" prop="userName" min-width="110" />
-      <el-table-column label="计划" min-width="260">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="部门" prop="deptName" min-width="120" />
+      <ElTableColumn label="成员" prop="userName" min-width="110" />
+      <ElTableColumn label="计划" min-width="260">
         <template #default="scope">
           <template v-if="scope.row.planId">
             <div class="font-medium">
@@ -221,7 +221,7 @@ onMounted(() => {
               {{ scope.row.content }}
             </div>
             <div v-if="scope.row.fileUrls?.length" class="mt-4px">
-              <el-link
+              <ElLink
                 v-for="(fileUrl, index) in scope.row.fileUrls"
                 :key="fileUrl"
                 :href="fileUrl"
@@ -230,13 +230,13 @@ onMounted(() => {
                 type="primary"
               >
                 附件 {{ Number(index) + 1 }}
-              </el-link>
+              </ElLink>
             </div>
           </template>
           <span v-else class="text-gray-400">未提交</span>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" width="90">
         <template #default="scope">
           <dict-tag
             v-if="scope.row.planId"
@@ -244,16 +244,16 @@ onMounted(() => {
             :value="scope.row.status"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="总结" prop="summary" min-width="180" show-overflow-tooltip />
-      <el-table-column label="点评" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="总结" prop="summary" min-width="180" show-overflow-tooltip />
+      <ElTableColumn label="点评" min-width="180">
         <template #default="scope">
           <div class="whitespace-pre-line">{{ scope.row.comment }}</div>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="90" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="90" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.planId"
             type="primary"
             link
@@ -261,10 +261,10 @@ onMounted(() => {
             @click="openCommentForm(scope.row.planId)"
           >
             点评
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -275,15 +275,15 @@ onMounted(() => {
   </ContentWrap>
   <!-- 计划点评表单 -->
   <Dialog v-model="commentDialogVisible" title="点评工作计划" width="560px">
-    <el-form
+    <ElForm
       ref="commentFormRef"
       v-loading="commentLoading"
       :model="commentFormData"
       :rules="commentFormRules"
       label-width="80px"
     >
-      <el-form-item label="点评内容" prop="comment">
-        <el-input
+      <ElFormItem label="点评内容" prop="comment">
+        <ElInput
           v-model="commentFormData.comment"
           type="textarea"
           :rows="5"
@@ -291,11 +291,11 @@ onMounted(() => {
           placeholder="请输入本次点评内容"
           show-word-limit
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="commentLoading" @click="submitComment">确 定</el-button>
-      <el-button @click="commentDialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="commentLoading" @click="submitComment">确 定</ElButton>
+      <ElButton @click="commentDialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

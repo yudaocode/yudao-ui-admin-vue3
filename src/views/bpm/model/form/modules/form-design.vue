@@ -63,65 +63,65 @@ defineExpose({
 </script>
 
 <template>
-  <el-form ref="formRef" :model="modelData" :rules="rules" label-width="120px" class="mt-20px">
-    <el-form-item label="表单类型" prop="formType" class="mb-20px">
-      <el-radio-group v-model="modelData.formType">
-        <el-radio
+  <ElForm ref="formRef" :model="modelData" :rules="rules" label-width="120px" class="mt-20px">
+    <ElFormItem label="表单类型" prop="formType" class="mb-20px">
+      <ElRadioGroup v-model="modelData.formType">
+        <ElRadio
           v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_FORM_TYPE)"
           :key="dict.value"
           :value="dict.value"
         >
           {{ dict.label }}
-        </el-radio>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item
+        </ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem
       v-if="modelData.formType === BpmModelFormType.NORMAL"
       label="流程表单"
       prop="formId"
     >
-      <el-select v-model="modelData.formId" clearable style="width: 100%">
-        <el-option v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+      <ElSelect v-model="modelData.formId" clearable style="width: 100%">
+        <ElOption v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="modelData.formType === BpmModelFormType.CUSTOM"
       label="表单提交路由"
       prop="formCustomCreatePath"
     >
-      <el-input
+      <ElInput
         v-model="modelData.formCustomCreatePath"
         placeholder="请输入表单提交路由"
         style="width: 330px"
       />
-      <el-tooltip
+      <ElTooltip
         class="item"
         content="自定义表单的提交路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/create.vue"
         effect="light"
         placement="top"
       >
         <Icon icon="ep:question" class="ml-5px" />
-      </el-tooltip>
-    </el-form-item>
-    <el-form-item
+      </ElTooltip>
+    </ElFormItem>
+    <ElFormItem
       v-if="modelData.formType === BpmModelFormType.CUSTOM"
       label="表单查看地址"
       prop="formCustomViewPath"
     >
-      <el-input
+      <ElInput
         v-model="modelData.formCustomViewPath"
         placeholder="请输入表单查看的组件地址"
         style="width: 330px"
       />
-      <el-tooltip
+      <ElTooltip
         class="item"
         content="自定义表单的查看组件地址，使用 Vue 的组件地址，例如说：bpm/oa/leave/detail.vue"
         effect="light"
         placement="top"
       >
         <Icon icon="ep:question" class="ml-5px" />
-      </el-tooltip>
-    </el-form-item>
+      </ElTooltip>
+    </ElFormItem>
     <!-- 表单预览 -->
     <div
       v-if="
@@ -141,5 +141,5 @@ defineExpose({
         :option="formPreview.option"
       />
     </div>
-  </el-form>
+  </ElForm>
 </template>

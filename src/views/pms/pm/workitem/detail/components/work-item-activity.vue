@@ -31,18 +31,18 @@ defineExpose({ getWorkItemActivityList: loadActivityList })
 </script>
 
 <template>
-  <el-divider v-if="showTitle" content-position="left">工作项动态</el-divider>
+  <ElDivider v-if="showTitle" content-position="left">工作项动态</ElDivider>
   <div v-loading="loading">
-    <el-empty v-if="activityList.length === 0" :image-size="60" description="暂无动态" />
+    <ElEmpty v-if="activityList.length === 0" :image-size="60" description="暂无动态" />
     <div v-else>
       <div
         v-for="activity in activityList"
         :key="activity.id"
         class="flex gap-10px border-b border-solid border-[var(--el-border-color-lighter)] py-10px last:border-b-0"
       >
-        <el-avatar :size="32" :src="activity.operatorUserAvatar">
+        <ElAvatar :size="32" :src="activity.operatorUserAvatar">
           {{ activity.operatorUserName?.slice(0, 1) }}
-        </el-avatar>
+        </ElAvatar>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-8px">
             <span>{{ activity.operatorUserName }}</span>

@@ -403,29 +403,29 @@ onMounted(async () => {
       <div class="mb-12px flex items-center justify-between">
         <div class="flex items-center text-16px font-bold">
           分段规则
-          <el-tooltip
+          <ElTooltip
             content="规则随本次导入的文档逐个保存，之后可在文档列表里单独修改。"
             placement="top"
           >
             <Icon icon="ep:warning" class="ml-5px text-gray-400" />
-          </el-tooltip>
+          </ElTooltip>
         </div>
-        <el-button type="primary" plain size="small" @click="handleAutoSegment">预览分段</el-button>
+        <ElButton type="primary" plain size="small" @click="handleAutoSegment">预览分段</ElButton>
       </div>
 
-      <el-form ref="ruleFormRef" :model="modelData" :rules="ruleRules" label-width="110px">
-        <el-form-item label="分段方式" prop="chunkStrategy">
-          <el-radio-group v-model="modelData.chunkStrategy">
-            <el-radio-button
+      <ElForm ref="ruleFormRef" :model="modelData" :rules="ruleRules" label-width="110px">
+        <ElFormItem label="分段方式" prop="chunkStrategy">
+          <ElRadioGroup v-model="modelData.chunkStrategy">
+            <ElRadioButton
               v-for="item in getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY)"
               :key="item.value"
               :value="item.value"
             >
               {{ item.label }}
-            </el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item
+            </ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem
           v-if="modelData.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER"
           label="分隔符"
           prop="delimiter"
@@ -433,19 +433,19 @@ onMounted(async () => {
           <template #label>
             <Tooltip message="填写一个字面分隔符，超长段继续按 Token 上限切分" title="分隔符" />
           </template>
-          <el-input v-model="modelData.delimiter" maxlength="255" placeholder="请输入分隔符" />
+          <ElInput v-model="modelData.delimiter" maxlength="255" placeholder="请输入分隔符" />
           <div class="mt-4px">
-            <el-button
+            <ElButton
               v-for="item in KnowledgeDelimiterPresets"
               :key="item.label"
               size="small"
               @click="modelData.delimiter = item.value"
             >
               {{ item.label }}
-            </el-button>
+            </ElButton>
           </div>
-        </el-form-item>
-        <el-form-item
+        </ElFormItem>
+        <ElFormItem
           v-if="modelData.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX"
           label="正则表达式"
           prop="chunkRegex"
@@ -453,24 +453,24 @@ onMounted(async () => {
           <template #label>
             <Tooltip message="RE2 语法，匹配处作为新段开头并保留匹配文字" title="正则表达式" />
           </template>
-          <el-input
+          <ElInput
             v-model="modelData.chunkRegex"
             maxlength="200"
             show-word-limit
             placeholder="请输入正则表达式"
           />
           <div class="mt-4px">
-            <el-button
+            <ElButton
               v-for="item in KnowledgeRegexPresets"
               :key="item.label"
               size="small"
               @click="modelData.chunkRegex = item.value"
             >
               {{ item.label }}
-            </el-button>
+            </ElButton>
           </div>
-        </el-form-item>
-        <el-form-item
+        </ElFormItem>
+        <ElFormItem
           v-if="modelData.chunkStrategy === KnowledgeChunkStrategyEnum.SMART"
           label="分段模型"
           prop="chunkModelId"
@@ -492,29 +492,29 @@ onMounted(async () => {
             {{ smartEstimatedCalls }}
             次（当前文件）。调用按所选模型计费，点击“预览分段”或重新分段会再次调用。
           </div>
-        </el-form-item>
-        <el-form-item label="Token 上限" prop="chunkMaxTokens">
-          <el-input-number v-model="modelData.chunkMaxTokens" :min="1" :max="100000" />
-        </el-form-item>
-        <el-form-item label="分段重叠" prop="chunkOverlapTokens">
+        </ElFormItem>
+        <ElFormItem label="Token 上限" prop="chunkMaxTokens">
+          <ElInputNumber v-model="modelData.chunkMaxTokens" :min="1" :max="100000" />
+        </ElFormItem>
+        <ElFormItem label="分段重叠" prop="chunkOverlapTokens">
           <template #label>
             <Tooltip message="留空按切分器默认值" title="分段重叠" />
           </template>
-          <el-input-number
+          <ElInputNumber
             v-model="modelData.chunkOverlapTokens"
             :min="0"
             :max="Math.max(0, (modelData.chunkMaxTokens || 1) - 1)"
             placeholder="默认"
           />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
 
       <!-- 解析设置（只读） -->
       <div v-if="knowledge" class="rounded bg-gray-50 px-12px py-8px text-13px text-gray-600">
         解析设置（只读，来自知识库）：{{ parseSummary }}
-        <el-tooltip :content="parseEngineTip" placement="top">
+        <ElTooltip :content="parseEngineTip" placement="top">
           <Icon icon="ep:question-filled" class="relative top-1px ml-2px" />
-        </el-tooltip>
+        </ElTooltip>
       </div>
     </div>
 
@@ -524,7 +524,7 @@ onMounted(async () => {
 
       <!-- 文件选择器 -->
       <div class="mb-10px">
-        <el-dropdown v-if="modelData.list && modelData.list.length > 0" trigger="click">
+        <ElDropdown v-if="modelData.list && modelData.list.length > 0" trigger="click">
           <div class="flex cursor-pointer items-center">
             <Icon icon="ep:document" class="mr-5px text-danger" />
             <span>{{ currentFile?.name || '请选择文件' }}</span>
@@ -534,8 +534,8 @@ onMounted(async () => {
             <Icon icon="ep:arrow-down" class="ml-5px" />
           </div>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
+            <ElDropdownMenu>
+              <ElDropdownItem
                 v-for="(file, index) in modelData.list"
                 :key="index"
                 @click="selectFile(Number(index))"
@@ -544,10 +544,10 @@ onMounted(async () => {
                 <span v-if="file.chunks" class="ml-5px text-12px text-gray-500">
                   ({{ file.chunks.length }}个分段)
                 </span>
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
         <div v-else class="text-gray-400">暂无文件</div>
       </div>
 
@@ -566,26 +566,24 @@ onMounted(async () => {
             <div class="whitespace-pre-wrap rounded-md bg-white p-10px">{{ chunk.content }}</div>
           </div>
         </template>
-        <el-empty v-else description="暂无预览内容" />
+        <ElEmpty v-else description="暂无预览内容" />
       </div>
     </div>
 
     <!-- 底部按钮 -->
     <div class="mt-20px flex justify-between">
       <div>
-        <el-button v-if="!modelData.id" @click="handlePrevStep">上一步</el-button>
+        <ElButton v-if="!modelData.id" @click="handlePrevStep">上一步</ElButton>
       </div>
       <div>
-        <el-button type="primary" :loading="submitLoading" @click="handleSave"
-          >保存并处理</el-button
-        >
+        <ElButton type="primary" :loading="submitLoading" @click="handleSave">保存并处理</ElButton>
       </div>
     </div>
   </div>
 
   <!-- 导入预览：重复文件处理 -->
   <Dialog title="导入预览 · 重复文件" v-model="previewVisible" width="760px">
-    <el-alert
+    <ElAlert
       v-if="previewChanged"
       class="!mb-12px"
       type="warning"
@@ -603,45 +601,43 @@ onMounted(async () => {
       基本信息 › 文档上传／排重”修改。
     </div>
     <div class="mb-12px">
-      <el-tag
+      <ElTag
         v-for="(count, key) in previewCounts"
         :key="key"
         :type="KnowledgeImportResultOptions[Number(key)]?.type as any"
         class="mr-8px"
       >
         {{ KnowledgeImportResultOptions[Number(key)]?.label }} {{ count }}
-      </el-tag>
+      </ElTag>
     </div>
-    <el-table :data="previewList">
-      <el-table-column label="文件" prop="name" min-width="200" />
-      <el-table-column label="处理结果" width="130">
+    <ElTable :data="previewList">
+      <ElTableColumn label="文件" prop="name" min-width="200" />
+      <ElTableColumn label="处理结果" width="130">
         <template #default="scope">
-          <el-tag :type="KnowledgeImportResultOptions[scope.row.result]?.type as any">
+          <ElTag :type="KnowledgeImportResultOptions[scope.row.result]?.type as any">
             {{ KnowledgeImportResultOptions[scope.row.result]?.label }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="说明" min-width="260">
+      </ElTableColumn>
+      <ElTableColumn label="说明" min-width="260">
         <template #default="scope">
           <span v-if="scope.row.matchedDocumentName"
             >旧文档：{{ scope.row.matchedDocumentName }}；</span
           >
           {{ scope.row.message }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div v-if="hasReject" class="mt-8px text-12px text-[var(--el-color-danger)]">
       冲突动作为“拒绝”：移除重复文件后才能提交。
     </div>
     <template #footer>
-      <el-button v-if="hasReject" type="primary" @click="removeRejected">移除重复项</el-button>
-      <el-button v-else type="primary" :loading="submitLoading" @click="doCreate"
-        >确认提交</el-button
-      >
-      <el-button v-if="previewChanged && modelData.importItems?.length" @click="skipChanged">
+      <ElButton v-if="hasReject" type="primary" @click="removeRejected">移除重复项</ElButton>
+      <ElButton v-else type="primary" :loading="submitLoading" @click="doCreate">确认提交</ElButton>
+      <ElButton v-if="previewChanged && modelData.importItems?.length" @click="skipChanged">
         不导入这些文件，查看已处理结果
-      </el-button>
-      <el-button @click="previewVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="previewVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

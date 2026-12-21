@@ -259,90 +259,90 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="发送工资条" top="4vh" width="1180">
-    <el-steps :active="currentStep" align-center class="mx-auto mb-24px max-w-680px">
-      <el-step title="设置工资条模板" />
-      <el-step title="选择发放员工" />
-    </el-steps>
+    <ElSteps :active="currentStep" align-center class="mx-auto mb-24px max-w-680px">
+      <ElStep title="设置工资条模板" />
+      <ElStep title="选择发放员工" />
+    </ElSteps>
 
     <!-- 第一步：设置工资条模板 -->
     <div v-if="currentStep === 0" v-loading="templateLoading">
-      <el-form label-width="100px">
-        <el-form-item label="工资条模板" required>
+      <ElForm label-width="100px">
+        <ElFormItem label="工资条模板" required>
           <div class="flex w-full items-center gap-12px">
-            <el-select
+            <ElSelect
               v-model="selectedTemplateId"
               class="flex-1"
               filterable
               placeholder="请选择工资条模板"
               @change="handleTemplateChange"
             >
-              <el-option
+              <ElOption
                 v-for="template in templateList"
                 :key="template.id"
                 :label="template.name"
                 :value="template.id as number"
               />
-            </el-select>
-            <el-button
+            </ElSelect>
+            <ElButton
               v-hasPermi="['hrm:salary:slip:update']"
               plain
               type="primary"
               @click="templateFormRef?.open()"
             >
               <Icon class="mr-5px" icon="ep:plus" />新增模板
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['hrm:salary:slip:update']"
               :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
               @click="templateFormRef?.open(selectedTemplateId)"
             >
               <Icon class="mr-5px" icon="ep:edit" />编辑模板
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['hrm:salary:slip:delete']"
               :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
               type="danger"
               @click="handleDeleteTemplate(selectedTemplateId)"
             >
               <Icon class="mr-5px" icon="ep:delete" />删除模板
-            </el-button>
+            </ElButton>
           </div>
-        </el-form-item>
-        <el-empty v-if="!sendTemplate" description="暂无工资条模板，请先新增模板" />
+        </ElFormItem>
+        <ElEmpty v-if="!sendTemplate" description="暂无工资条模板，请先新增模板" />
         <template v-else>
-          <el-form-item label="隐藏空项">
-            <el-switch
+          <ElFormItem label="隐藏空项">
+            <ElSwitch
               v-model="sendTemplate.hideEmpty"
               active-text="隐藏金额为空的工资项"
               inactive-text="保留全部工资项"
             />
-          </el-form-item>
-          <el-form-item label="模板明细">
+          </ElFormItem>
+          <ElFormItem label="模板明细">
             <SalarySlipTemplateOptionEditor
               ref="templateEditorRef"
               v-model="sendTemplate.options"
               :max-height="320"
             >
               <template #actions>
-                <el-button
+                <ElButton
                   v-hasPermi="['hrm:salary:slip:update']"
                   plain
                   @click="handleSaveAsTemplate"
                 >
                   <Icon class="mr-5px" icon="ep:document-copy" />另存为模板
-                </el-button>
+                </ElButton>
               </template>
             </SalarySlipTemplateOptionEditor>
-          </el-form-item>
+          </ElFormItem>
         </template>
-      </el-form>
+      </ElForm>
     </div>
 
     <!-- 第二步：选择发放员工 -->
-    <el-form v-else v-loading="sendLoading" label-width="100px">
-      <el-form-item label="员工筛选">
+    <ElForm v-else v-loading="sendLoading" label-width="100px">
+      <ElFormItem label="员工筛选">
         <div class="flex w-full items-center gap-12px">
-          <el-input
+          <ElInput
             v-model="queryParams.search"
             class="!w-220px"
             clearable
@@ -350,17 +350,17 @@ defineExpose({ open })
             @keyup.enter="handleQuery"
           />
           <DeptSelect v-model="queryParams.deptId" class="!w-220px" />
-          <el-select v-model="queryParams.sent" class="!w-150px" clearable placeholder="发送状态">
-            <el-option label="未发送" :value="false" />
-            <el-option label="已发送" :value="true" />
-          </el-select>
-          <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-          <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+          <ElSelect v-model="queryParams.sent" class="!w-150px" clearable placeholder="发送状态">
+            <ElOption label="未发送" :value="false" />
+            <ElOption label="已发送" :value="true" />
+          </ElSelect>
+          <ElButton @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</ElButton>
+          <ElButton @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</ElButton>
         </div>
-      </el-form-item>
-      <el-form-item label="发放员工">
+      </ElFormItem>
+      <ElFormItem label="发放员工">
         <div class="w-full">
-          <el-table
+          <ElTable
             ref="employeeTableRef"
             v-loading="employeeLoading"
             :data="employeeList"
@@ -369,33 +369,28 @@ defineExpose({ open })
             row-key="employeeId"
             @selection-change="handleSelectionChange"
           >
-            <el-table-column :reserve-selection="true" type="selection" width="45" />
-            <el-table-column
-              label="员工"
-              min-width="120"
-              prop="employeeName"
-              show-overflow-tooltip
-            />
-            <el-table-column label="工号" prop="jobNumber" width="110" />
-            <el-table-column label="部门" min-width="130" prop="deptName" show-overflow-tooltip />
-            <el-table-column label="岗位" min-width="130" prop="postName" show-overflow-tooltip />
-            <el-table-column label="手机号" prop="mobile" width="130" />
-            <el-table-column align="center" label="发送状态" width="100">
+            <ElTableColumn :reserve-selection="true" type="selection" width="45" />
+            <ElTableColumn label="员工" min-width="120" prop="employeeName" show-overflow-tooltip />
+            <ElTableColumn label="工号" prop="jobNumber" width="110" />
+            <ElTableColumn label="部门" min-width="130" prop="deptName" show-overflow-tooltip />
+            <ElTableColumn label="岗位" min-width="130" prop="postName" show-overflow-tooltip />
+            <ElTableColumn label="手机号" prop="mobile" width="130" />
+            <ElTableColumn align="center" label="发送状态" width="100">
               <template #default="scope">
-                <el-tag :type="scope.row.sent ? 'success' : 'info'">
+                <ElTag :type="scope.row.sent ? 'success' : 'info'">
                   {{ scope.row.sent ? '已发送' : '未发送' }}
-                </el-tag>
+                </ElTag>
               </template>
-            </el-table-column>
-            <el-table-column align="right" label="应发工资" width="120">
+            </ElTableColumn>
+            <ElTableColumn align="right" label="应发工资" width="120">
               <template #default="scope">
                 {{ formatHrmMoney(scope.row.expectedPaySalary) }}
               </template>
-            </el-table-column>
-            <el-table-column align="right" label="实发工资" width="120">
+            </ElTableColumn>
+            <ElTableColumn align="right" label="实发工资" width="120">
               <template #default="scope">{{ formatHrmMoney(scope.row.realPaySalary) }}</template>
-            </el-table-column>
-          </el-table>
+            </ElTableColumn>
+          </ElTable>
           <Pagination
             v-model:limit="queryParams.pageSize"
             v-model:page="queryParams.pageNo"
@@ -403,30 +398,30 @@ defineExpose({ open })
             @pagination="loadEmployees"
           />
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
       <template v-if="currentStep === 0">
-        <el-button :disabled="templateLoading" type="primary" @click="handleNextStep">
+        <ElButton :disabled="templateLoading" type="primary" @click="handleNextStep">
           下一步
-        </el-button>
+        </ElButton>
       </template>
       <template v-else>
         <span class="mr-12px text-gray-500">已选 {{ selectedEmployeeIds.length }} 人</span>
-        <el-button :disabled="sendLoading" @click="currentStep = 0">上一步</el-button>
-        <el-button :disabled="sendLoading" type="primary" @click="submitForm(false)">
+        <ElButton :disabled="sendLoading" @click="currentStep = 0">上一步</ElButton>
+        <ElButton :disabled="sendLoading" type="primary" @click="submitForm(false)">
           发放已选员工
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           :disabled="sendLoading || !employeeTotal"
           type="primary"
           @click="submitForm(true)"
         >
           全部发放
-        </el-button>
+        </ElButton>
       </template>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

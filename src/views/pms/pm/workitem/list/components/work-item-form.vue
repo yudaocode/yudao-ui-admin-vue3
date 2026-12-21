@@ -156,47 +156,47 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" max-height="55vh" scroll :title="title" width="900px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="96px"
     >
-      <el-form-item :label="`${workItemTypeName}标题`" prop="name">
-        <el-input
+      <ElFormItem :label="`${workItemTypeName}标题`" prop="name">
+        <ElInput
           v-model="formData.name"
           maxlength="100"
           :placeholder="`请输入${workItemTypeName}标题`"
         />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="优先级" prop="priority">
-            <el-select v-model="formData.priority" class="!w-100%">
-              <el-option
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="优先级" prop="priority">
+            <ElSelect v-model="formData.priority" class="!w-100%">
+              <ElOption
                 v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY)"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="assigneeUserId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="负责人" prop="assigneeUserId">
             <ProjectMemberSelect
               v-model="formData.assigneeUserId"
               class="!w-100%"
               :project-id="projectId"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               class="!w-100%"
               clearable
@@ -204,11 +204,11 @@ defineExpose({ open })
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="截止时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="截止时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               class="!w-100%"
               clearable
@@ -216,21 +216,21 @@ defineExpose({ open })
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col v-if="projectType === PmsProjectType.AGILE" :span="12">
-          <el-form-item label="所属迭代" prop="iterationId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol v-if="projectType === PmsProjectType.AGILE" :span="12">
+          <ElFormItem label="所属迭代" prop="iterationId">
             <IterationSelect
               v-model="formData.iterationId"
               class="!w-100%"
               :project-id="projectId"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="projectType === PmsProjectType.AGILE ? 12 : 24">
-          <el-form-item label="父级工作项" prop="parentId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="projectType === PmsProjectType.AGILE ? 12 : 24">
+          <ElFormItem label="父级工作项" prop="parentId">
             <WorkItemSelect
               v-model="formData.parentId"
               class="!w-100%"
@@ -239,15 +239,15 @@ defineExpose({ open })
               :project-id="projectId"
               :type="type"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow
         v-if="projectType === PmsProjectType.AGILE && type !== PmsWorkItemType.REQUIREMENT"
         :gutter="20"
       >
-        <el-col :span="12">
-          <el-form-item label="关联需求" prop="relatedRequirementId">
+        <ElCol :span="12">
+          <ElFormItem label="关联需求" prop="relatedRequirementId">
             <WorkItemSelect
               v-model="formData.relatedRequirementId"
               class="!w-100%"
@@ -255,108 +255,108 @@ defineExpose({ open })
               :project-id="projectId"
               :type="PmsWorkItemType.REQUIREMENT"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="type === PmsWorkItemType.DEFECT" :span="12">
-          <el-form-item label="缺陷类型" prop="defectType">
-            <el-select v-model="formData.defectType" class="!w-100%">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="type === PmsWorkItemType.DEFECT" :span="12">
+          <ElFormItem label="缺陷类型" prop="defectType">
+            <ElSelect v-model="formData.defectType" class="!w-100%">
+              <ElOption
                 v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE)"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="预估工时" prop="estimatedHours">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="预估工时" prop="estimatedHours">
+            <ElInputNumber
               v-model="formData.estimatedHours"
               class="!w-100%"
               :min="0"
               placeholder="请输入预估工时"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="完成进度" prop="progress">
-            <el-slider v-model="formData.progress" show-input :max="100" :min="0" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="参与人" prop="memberUserIds">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="完成进度" prop="progress">
+            <ElSlider v-model="formData.progress" show-input :max="100" :min="0" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="参与人" prop="memberUserIds">
         <ProjectMemberSelect
           v-model="formData.memberUserIds"
           class="!w-100%"
           multiple
           :project-id="projectId"
         />
-      </el-form-item>
-      <el-form-item label="标签" prop="labelIds">
+      </ElFormItem>
+      <ElFormItem label="标签" prop="labelIds">
         <div class="flex w-100% gap-8px">
           <WorkItemLabelSelect ref="labelSelectRef" v-model="formData.labelIds" class="flex-1" />
-          <el-button @click="labelManageRef?.open()">标签管理</el-button>
+          <ElButton @click="labelManageRef?.open()">标签管理</ElButton>
         </div>
-      </el-form-item>
-      <el-form-item :label="`${workItemTypeName}描述`" prop="description">
+      </ElFormItem>
+      <ElFormItem :label="`${workItemTypeName}描述`" prop="description">
         <Editor v-model="formData.description" height="320px" />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
+      </ElFormItem>
       <template v-if="!formData.id">
-        <el-form-item label="子工作项">
+        <ElFormItem label="子工作项">
           <div class="flex w-100% flex-col gap-8px">
             <div
               v-for="(_, index) in formData.childWorkItemNames"
               :key="index"
               class="flex items-center gap-8px"
             >
-              <el-input
+              <ElInput
                 v-model="formData.childWorkItemNames![index]"
                 maxlength="100"
                 placeholder="请输入子工作项标题"
               />
-              <el-button link type="danger" @click="formData.childWorkItemNames?.splice(index, 1)">
+              <ElButton link type="danger" @click="formData.childWorkItemNames?.splice(index, 1)">
                 删除
-              </el-button>
+              </ElButton>
             </div>
-            <el-button class="!w-fit" plain @click="formData.childWorkItemNames?.push('')">
+            <ElButton class="!w-fit" plain @click="formData.childWorkItemNames?.push('')">
               <Icon class="mr-4px" icon="ep:plus" />添加子工作项
-            </el-button>
+            </ElButton>
           </div>
-        </el-form-item>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="实际投入" prop="actualHours">
-              <el-input-number
+        </ElFormItem>
+        <ElRow :gutter="20">
+          <ElCol :span="12">
+            <ElFormItem label="实际投入" prop="actualHours">
+              <ElInputNumber
                 v-model="formData.actualHours"
                 class="!w-100%"
                 :min="1"
                 placeholder="请输入实际投入工时"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="剩余工时" prop="remainingHours">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="剩余工时" prop="remainingHours">
+              <ElInputNumber
                 v-model="formData.remainingHours"
                 class="!w-100%"
                 :min="0"
                 placeholder="请输入剩余工时"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
       </template>
-    </el-form>
+    </ElForm>
 
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

@@ -202,10 +202,10 @@ onMounted(handleRefresh)
 
 <template>
   <div class="overflow-hidden">
-    <el-button v-if="isUpdate" type="primary" plain @click="handleForm()" class="mb-10px">
+    <ElButton v-if="isUpdate" type="primary" plain @click="handleForm()" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加物料
-    </el-button>
-    <el-table
+    </ElButton>
+    <ElTable
       v-loading="loading"
       :data="list"
       :stripe="true"
@@ -213,7 +213,7 @@ onMounted(handleRefresh)
       border
       :row-key="(row: any) => row.id"
     >
-      <el-table-column type="expand">
+      <ElTableColumn type="expand">
         <template #default="scope">
           <ItemReceiptDetailList
             :ref="(el: any) => setDetailListRef(scope.row.id, el)"
@@ -226,14 +226,14 @@ onMounted(handleRefresh)
             "
           />
         </template>
-      </el-table-column>
-      <el-table-column label="物料编码" align="center" prop="itemCode" min-width="120" />
-      <el-table-column label="物料名称" align="center" prop="itemName" min-width="140" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="入库数量" align="center" prop="receivedQuantity" width="100" />
-      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="物料编码" align="center" prop="itemCode" min-width="120" />
+      <ElTableColumn label="物料名称" align="center" prop="itemName" min-width="140" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="入库数量" align="center" prop="receivedQuantity" width="100" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" min-width="120" />
+      <ElTableColumn
         v-if="isUpdate || isStock"
         label="操作"
         align="center"
@@ -241,15 +241,15 @@ onMounted(handleRefresh)
         fixed="right"
       >
         <template #default="scope">
-          <el-button v-if="isUpdate" link type="primary" @click="handleForm(scope.row.id)">
+          <ElButton v-if="isUpdate" link type="primary" @click="handleForm(scope.row.id)">
             编辑
-          </el-button>
-          <el-button v-if="isUpdate" link type="danger" @click="handleDelete(scope.row.id)">
+          </ElButton>
+          <ElButton v-if="isUpdate" link type="danger" @click="handleDelete(scope.row.id)">
             删除
-          </el-button>
-          <el-button v-if="isStock" link type="success" @click="handleStock(scope.row.id)">
+          </ElButton>
+          <ElButton v-if="isStock" link type="success" @click="handleStock(scope.row.id)">
             上架
-          </el-button>
+          </ElButton>
           <PrinterLabel
             v-if="isStock"
             :bizId="scope.row.batchId"
@@ -257,8 +257,8 @@ onMounted(handleRefresh)
             :bizType="BarcodeBizTypeEnum.BATCH"
           />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
@@ -269,90 +269,90 @@ onMounted(handleRefresh)
 
   <!-- 添加/编辑行弹窗 -->
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="8" v-if="hasNoticeId">
-          <el-form-item label="到货通知单行" prop="arrivalNoticeLineId">
+      <ElRow>
+        <ElCol :span="8" v-if="hasNoticeId">
+          <ElFormItem label="到货通知单行" prop="arrivalNoticeLineId">
             <WmArrivalNoticeLineSelect
               v-model="formData.arrivalNoticeLineId"
               :notice-id="props.noticeId"
               @change="handleNoticeLineChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="物料" prop="itemId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="物料" prop="itemId">
             <MdItemSelect
               v-model="formData.itemId"
               placeholder="请选择物料"
               class="!w-1/1"
               :disabled="!!formData.arrivalNoticeLineId"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="入库数量" prop="receivedQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="入库数量" prop="receivedQuantity">
+            <ElInputNumber
               v-model="formData.receivedQuantity"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="生产日期" prop="productionDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="生产日期" prop="productionDate">
+            <ElDatePicker
               v-model="formData.productionDate"
               type="date"
               value-format="x"
               placeholder="请选择生产日期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="有效期" prop="expireDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="有效期" prop="expireDate">
+            <ElDatePicker
               v-model="formData.expireDate"
               type="date"
               value-format="x"
               placeholder="请选择有效期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="生产批号" prop="lotNumber">
-            <el-input v-model="formData.lotNumber" placeholder="请输入生产批号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="批次号" prop="batchCode">
-            <el-input v-model="formData.batchCode" disabled placeholder="由填写信息自动生成" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="生产批号" prop="lotNumber">
+            <ElInput v-model="formData.lotNumber" placeholder="请输入生产批号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="批次号" prop="batchCode">
+            <ElInput v-model="formData.batchCode" disabled placeholder="由填写信息自动生成" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

@@ -187,15 +187,15 @@ function submit() {
     <!-- 表单区域内部滚动，底部操作按钮固定可见 -->
     <div class="mb-12px flex items-center justify-between">
       <div class="text-16px font-bold">AI 写作翻译</div>
-      <el-link type="primary" :underline="false" @click="example">
+      <ElLink type="primary" :underline="false" @click="example">
         <Icon icon="ep:question-filled" class="mr-4px" />示例
-      </el-link>
+      </ElLink>
     </div>
-    <el-form label-position="top" class="min-h-0 flex-1 overflow-y-auto" @submit.prevent>
-      <el-form-item label="场景">
+    <ElForm label-position="top" class="min-h-0 flex-1 overflow-y-auto" @submit.prevent>
+      <ElFormItem label="场景">
         <Tag :model-value="formData.type" :tags="sceneOptions" @update:model-value="switchScene" />
-      </el-form-item>
-      <el-form-item label="模型" required>
+      </ElFormItem>
+      <ElFormItem label="模型" required>
         <ModelSelect
           v-model="modelId"
           :type="AiModelTypeEnum.CHAT"
@@ -203,11 +203,11 @@ function submit() {
           class="!w-full"
           @loaded="handleModelLoaded"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 原文类输入：回复、周报、润色 / 改写、文本翻译 -->
-      <el-form-item v-if="originalLabel" :label="originalLabel" required>
-        <el-input
+      <ElFormItem v-if="originalLabel" :label="originalLabel" required>
+        <ElInput
           v-model="formData.originalContent"
           :rows="6"
           type="textarea"
@@ -216,91 +216,91 @@ function submit() {
         <div class="w-full text-right text-12px text-[var(--el-text-color-secondary)]">
           {{ formData.originalContent.length }} 字
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 主题 / 要求 / 补充说明 -->
-      <el-form-item :label="promptLabel" :required="promptRequired">
-        <el-input
+      <ElFormItem :label="promptLabel" :required="promptRequired">
+        <ElInput
           v-model="formData.prompt"
           :rows="promptRequired ? 5 : 3"
           type="textarea"
           :placeholder="promptRequired ? `请输入${promptLabel}` : '选填'"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 周报 -->
       <template v-if="formData.type === AiWriteTypeEnum.WEEKLY_REPORT">
-        <el-form-item label="周期">
-          <el-input
+        <ElFormItem label="周期">
+          <ElInput
             v-model="formData.sceneParams!.period"
             maxlength="50"
             placeholder="选填，如：本周"
           />
-        </el-form-item>
-        <el-form-item label="岗位 / 团队">
-          <el-input v-model="formData.sceneParams!.role" maxlength="50" placeholder="选填" />
-        </el-form-item>
+        </ElFormItem>
+        <ElFormItem label="岗位 / 团队">
+          <ElInput v-model="formData.sceneParams!.role" maxlength="50" placeholder="选填" />
+        </ElFormItem>
       </template>
       <!-- 小红书 -->
       <template v-if="formData.type === AiWriteTypeEnum.XIAOHONGSHU">
-        <el-form-item label="目标受众" required>
-          <el-input
+        <ElFormItem label="目标受众" required>
+          <ElInput
             v-model="formData.sceneParams!.audience"
             maxlength="100"
             placeholder="如：刚入职的程序员"
           />
-        </el-form-item>
-        <el-form-item label="风格" required>
+        </ElFormItem>
+        <ElFormItem label="风格" required>
           <Tag v-model="formData.sceneParams!.style" :tags="toOptions(AiWriteXhsStyles)" />
-        </el-form-item>
-        <el-form-item label="使用 emoji">
-          <el-switch v-model="formData.sceneParams!.emoji" />
-        </el-form-item>
-        <el-form-item label="话题标签数">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="使用 emoji">
+          <ElSwitch v-model="formData.sceneParams!.emoji" />
+        </ElFormItem>
+        <ElFormItem label="话题标签数">
+          <ElInputNumber
             v-model="formData.sceneParams!.tagCount"
             :min="0"
             :max="10"
             :value-on-clear="5"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
       <!-- 润色 / 改写 -->
-      <el-form-item v-if="formData.type === AiWriteTypeEnum.REWRITE" label="方式" required>
+      <ElFormItem v-if="formData.type === AiWriteTypeEnum.REWRITE" label="方式" required>
         <Tag v-model="formData.sceneParams!.mode" :tags="toOptions(AiWriteRewriteModes)" />
-      </el-form-item>
+      </ElFormItem>
       <!-- 文本翻译：目标语言必选且不同于源语言；不使用“输出语言” -->
       <template v-if="formData.type === AiWriteTypeEnum.TRANSLATE">
-        <el-form-item label="源语言">
+        <ElFormItem label="源语言">
           <Tag v-model="formData.sceneParams!.sourceLanguage" :tags="sourceLanguageOptions" />
-        </el-form-item>
-        <el-form-item label="目标语言" required>
+        </ElFormItem>
+        <ElFormItem label="目标语言" required>
           <Tag v-model="formData.sceneParams!.targetLanguage" :tags="targetLanguageOptions" />
-        </el-form-item>
-        <el-form-item label="领域" required>
+        </ElFormItem>
+        <ElFormItem label="领域" required>
           <Tag v-model="formData.sceneParams!.domain" :tags="toOptions(AiWriteTranslateDomains)" />
-        </el-form-item>
-        <el-form-item label="保留格式（换行、列表、Markdown、代码、链接）">
-          <el-switch v-model="formData.sceneParams!.preserveFormat" />
-        </el-form-item>
+        </ElFormItem>
+        <ElFormItem label="保留格式（换行、列表、Markdown、代码、链接）">
+          <ElSwitch v-model="formData.sceneParams!.preserveFormat" />
+        </ElFormItem>
       </template>
 
       <!-- 字典项：按场景显示 -->
-      <el-form-item v-if="show.format" label="格式">
+      <ElFormItem v-if="show.format" label="格式">
         <Tag v-model="formData.format" :tags="getIntDictOptions(DICT_TYPE.AI_WRITE_FORMAT)" />
-      </el-form-item>
-      <el-form-item v-if="show.tone" label="语气">
+      </ElFormItem>
+      <ElFormItem v-if="show.tone" label="语气">
         <Tag v-model="formData.tone" :tags="getIntDictOptions(DICT_TYPE.AI_WRITE_TONE)" />
-      </el-form-item>
-      <el-form-item v-if="show.language" label="输出语言">
+      </ElFormItem>
+      <ElFormItem v-if="show.language" label="输出语言">
         <Tag v-model="formData.language" :tags="getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE)" />
-      </el-form-item>
-      <el-form-item v-if="show.length" label="长度">
+      </ElFormItem>
+      <ElFormItem v-if="show.length" label="长度">
         <Tag v-model="formData.length" :tags="getIntDictOptions(DICT_TYPE.AI_WRITE_LENGTH)" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <div class="mt-12px flex flex-shrink-0 gap-12px">
-      <el-button class="flex-1" :disabled="isWriting" @click="reset">重置</el-button>
-      <el-button
+      <ElButton class="flex-1" :disabled="isWriting" @click="reset">重置</ElButton>
+      <ElButton
         class="flex-1"
         type="primary"
         :loading="isWriting"
@@ -308,7 +308,7 @@ function submit() {
         @click="submit"
       >
         生成
-      </el-button>
+      </ElButton>
     </div>
   </ContentWrap>
 </template>

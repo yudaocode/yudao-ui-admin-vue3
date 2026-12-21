@@ -55,16 +55,16 @@ defineExpose({ open })
 <template>
   <!-- 笔记共享设置，独立于内容编辑 -->
   <Dialog v-model="dialogVisible" title="共享笔记" width="600px">
-    <el-form v-loading="formLoading" label-width="80px">
-      <el-form-item label="笔记标题">{{ title }}</el-form-item>
-      <el-form-item label="共享给">
+    <ElForm v-loading="formLoading" label-width="80px">
+      <ElFormItem label="笔记标题">{{ title }}</ElFormItem>
+      <ElFormItem label="共享给">
         <UserSelectV2 v-model="receiverUserIds" multiple placeholder="请选择共享接收人" />
-      </el-form-item>
+      </ElFormItem>
       <div class="text-13px text-gray-500">清空接收人后保存，将取消这篇笔记的全部共享。</div>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

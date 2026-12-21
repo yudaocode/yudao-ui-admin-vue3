@@ -84,97 +84,97 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="模板名称" prop="name">
-        <el-input
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入模板名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择模板状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+        <ElButton
           v-hasPermi="['pms:kb:library-template:create']"
           plain
           type="primary"
           @click="handleForm()"
         >
           <Icon icon="ep:plus" />新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="模板名称" min-width="180" prop="name" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" label="模板名称" min-width="180" prop="name" />
+      <ElTableColumn
         align="center"
         label="模板描述"
         min-width="260"
         prop="description"
         show-overflow-tooltip
       />
-      <el-table-column align="center" label="状态" prop="status" width="100">
+      <ElTableColumn align="center" label="状态" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="排序" prop="sort" width="80" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="排序" prop="sort" width="80" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="140">
+      <ElTableColumn align="center" fixed="right" label="操作" width="140">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['pms:kb:library-template:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['pms:kb:library-template:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

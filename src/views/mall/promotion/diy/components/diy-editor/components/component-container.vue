@@ -106,26 +106,26 @@ function handleDeleteComponent() {
       <!-- 右侧：组件操作工具栏 -->
       <div class="component-toolbar" v-if="showToolbar && component.name && active">
         <VerticalButtonGroup type="primary">
-          <el-tooltip content="上移" placement="right">
-            <el-button :disabled="!canMoveUp" @click.stop="handleMoveComponent(-1)">
+          <ElTooltip content="上移" placement="right">
+            <ElButton :disabled="!canMoveUp" @click.stop="handleMoveComponent(-1)">
               <Icon icon="ep:arrow-up" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="下移" placement="right">
-            <el-button :disabled="!canMoveDown" @click.stop="handleMoveComponent(1)">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip content="下移" placement="right">
+            <ElButton :disabled="!canMoveDown" @click.stop="handleMoveComponent(1)">
               <Icon icon="ep:arrow-down" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="复制" placement="right">
-            <el-button @click.stop="handleCopyComponent()">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip content="复制" placement="right">
+            <ElButton @click.stop="handleCopyComponent()">
               <Icon icon="ep:copy-document" />
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="删除" placement="right">
-            <el-button @click.stop="handleDeleteComponent()">
+            </ElButton>
+          </ElTooltip>
+          <ElTooltip content="删除" placement="right">
+            <ElButton @click.stop="handleDeleteComponent()">
               <Icon icon="ep:delete" />
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
         </VerticalButtonGroup>
       </div>
     </div>

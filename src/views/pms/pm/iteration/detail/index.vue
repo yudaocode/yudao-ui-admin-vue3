@@ -287,17 +287,17 @@ onMounted(async () => {
     <!-- 迭代详情标题 -->
     <div class="mb-16px flex items-center justify-between gap-16px">
       <div class="flex min-w-0 items-center gap-12px">
-        <el-button circle @click="close">
+        <ElButton circle @click="close">
           <Icon icon="ep:arrow-left" />
-        </el-button>
+        </ElButton>
         <div class="min-w-0">
           <div class="flex items-center gap-8px">
             <h2 class="m-0 truncate text-20px font-600">
               {{ iteration?.name || '迭代详情' }}
             </h2>
-            <el-tag v-if="iteration" :type="getIterationStatusTagType(iteration.status)">
+            <ElTag v-if="iteration" :type="getIterationStatusTagType(iteration.status)">
               {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
-            </el-tag>
+            </ElTag>
           </div>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
             {{ iteration?.target || '暂无迭代目标' }}
@@ -305,7 +305,7 @@ onMounted(async () => {
         </div>
       </div>
       <div v-if="iteration && editable" class="flex shrink-0 items-center gap-8px">
-        <el-button
+        <ElButton
           v-if="
             iteration.status === PmsIterationStatus.PLANNED &&
             checkPermi(['pms:pm:iteration:update'])
@@ -314,8 +314,8 @@ onMounted(async () => {
           @click="handleStartForm"
         >
           开始迭代
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="
             iteration.status === PmsIterationStatus.ACTIVE &&
             checkPermi(['pms:pm:iteration:update'])
@@ -324,110 +324,110 @@ onMounted(async () => {
           @click="handleComplete"
         >
           完成迭代
-        </el-button>
-        <el-dropdown trigger="click" @command="handleIterationCommand">
-          <el-button aria-label="更多操作"><Icon icon="ep:more-filled" /></el-button>
+        </ElButton>
+        <ElDropdown trigger="click" @command="handleIterationCommand">
+          <ElButton aria-label="更多操作"><Icon icon="ep:more-filled" /></ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item v-if="checkPermi(['pms:pm:iteration:update'])" command="edit">
+            <ElDropdownMenu>
+              <ElDropdownItem v-if="checkPermi(['pms:pm:iteration:update'])" command="edit">
                 编辑迭代
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="checkPermi(['pms:pm:iteration:delete'])"
                 command="delete"
                 divided
               >
                 删除迭代
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
       </div>
     </div>
 
     <!-- 迭代概览与事项 -->
     <div v-if="iteration">
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="概览" name="overview">
+      <ElTabs v-model="activeTab">
+        <ElTabPane label="概览" name="overview">
           <!-- 迭代核心指标 -->
-          <el-row :gutter="12">
-            <el-col v-for="card in cards" :key="card.label" :span="6">
-              <el-card shadow="never">
+          <ElRow :gutter="12">
+            <ElCol v-for="card in cards" :key="card.label" :span="6">
+              <ElCard shadow="never">
                 <div class="text-13px text-[var(--el-text-color-secondary)]">{{ card.label }}</div>
                 <div class="mt-8px text-24px font-600">{{ card.value }}</div>
-              </el-card>
-            </el-col>
-          </el-row>
+              </ElCard>
+            </ElCol>
+          </ElRow>
           <div class="my-18px">
             <div class="mb-8px flex justify-between">
               <span>迭代进度</span><span>{{ overview.progress }}%</span>
             </div>
-            <el-progress :percentage="overview.progress" :stroke-width="12" />
+            <ElProgress :percentage="overview.progress" :stroke-width="12" />
           </div>
           <!-- 迭代信息与事项类型分布 -->
-          <el-row :gutter="16">
-            <el-col :span="12">
-              <el-card header="迭代信息" shadow="never">
-                <el-descriptions :column="2" border>
-                  <el-descriptions-item label="状态">
+          <ElRow :gutter="16">
+            <ElCol :span="12">
+              <ElCard header="迭代信息" shadow="never">
+                <ElDescriptions :column="2" border>
+                  <ElDescriptionsItem label="状态">
                     {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration?.status) }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="负责人">
+                  </ElDescriptionsItem>
+                  <ElDescriptionsItem label="负责人">
                     {{ iteration?.ownerUserName || '未设置' }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="开始时间">
+                  </ElDescriptionsItem>
+                  <ElDescriptionsItem label="开始时间">
                     {{ formatDate(iteration?.startTime, 'YYYY-MM-DD') }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="结束时间">
+                  </ElDescriptionsItem>
+                  <ElDescriptionsItem label="结束时间">
                     {{ formatDate(iteration?.endTime, 'YYYY-MM-DD') }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="迭代目标" :span="2">
+                  </ElDescriptionsItem>
+                  <ElDescriptionsItem label="迭代目标" :span="2">
                     {{ iteration?.target || '未设置' }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="参与成员" :span="2">
+                  </ElDescriptionsItem>
+                  <ElDescriptionsItem label="参与成员" :span="2">
                     {{ teamNames.join('、') || '暂无参与成员' }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="迭代描述" :span="2">
+                  </ElDescriptionsItem>
+                  <ElDescriptionsItem label="迭代描述" :span="2">
                     {{ iteration?.description || '暂无描述' }}
-                  </el-descriptions-item>
-                </el-descriptions>
-              </el-card>
-            </el-col>
-            <el-col :span="12">
-              <el-card header="事项分布" shadow="never">
+                  </ElDescriptionsItem>
+                </ElDescriptions>
+              </ElCard>
+            </ElCol>
+            <ElCol :span="12">
+              <ElCard header="事项分布" shadow="never">
                 <Echart :height="220" :options="distributionChartOptions" />
-              </el-card>
-            </el-col>
-          </el-row>
+              </ElCard>
+            </ElCol>
+          </ElRow>
           <!-- 状态趋势与燃尽数据 -->
-          <el-row class="mt-16px" :gutter="16">
-            <el-col :span="12">
-              <el-card header="事项状态趋势" shadow="never">
+          <ElRow class="mt-16px" :gutter="16">
+            <ElCol :span="12">
+              <ElCard header="事项状态趋势" shadow="never">
                 <Echart :height="210" :options="statusTrendChartOptions" />
-              </el-card>
-            </el-col>
-            <el-col :span="12">
-              <el-card header="燃尽数据" shadow="never">
+              </ElCard>
+            </ElCol>
+            <ElCol :span="12">
+              <ElCard header="燃尽数据" shadow="never">
                 <!-- 列表 -->
-                <el-table :data="overview.burnDowns" height="210" size="small">
-                  <el-table-column label="日期" prop="date" />
-                  <el-table-column align="center" label="理想剩余工时" prop="idealRemaining" />
-                  <el-table-column align="center" label="实际剩余工时" prop="actualRemaining" />
-                </el-table>
-              </el-card>
-            </el-col>
-          </el-row>
+                <ElTable :data="overview.burnDowns" height="210" size="small">
+                  <ElTableColumn label="日期" prop="date" />
+                  <ElTableColumn align="center" label="理想剩余工时" prop="idealRemaining" />
+                  <ElTableColumn align="center" label="实际剩余工时" prop="actualRemaining" />
+                </ElTable>
+              </ElCard>
+            </ElCol>
+          </ElRow>
           <!-- 状态分布与最近活动 -->
-          <el-row class="mt-16px items-stretch" :gutter="16">
-            <el-col class="!flex" :span="12">
-              <el-card class="h-full w-full" header="当前状态分布" shadow="never">
+          <ElRow class="mt-16px items-stretch" :gutter="16">
+            <ElCol class="!flex" :span="12">
+              <ElCard class="h-full w-full" header="当前状态分布" shadow="never">
                 <div
                   v-for="item in statusDistribution"
                   :key="item.name"
                   class="min-h-56px flex items-center gap-12px"
                 >
                   <span class="!w-56px">{{ item.name }}</span>
-                  <el-progress
+                  <ElProgress
                     class="flex-1"
                     :percentage="getTypePercentage(item.count)"
                     :status="item.progressStatus"
@@ -435,17 +435,17 @@ onMounted(async () => {
                   />
                   <strong class="w-28px text-right">{{ item.count }}</strong>
                 </div>
-              </el-card>
-            </el-col>
-            <el-col class="!flex" :span="12">
-              <el-card class="h-full w-full" header="最近活动" shadow="never">
-                <el-empty
+              </ElCard>
+            </ElCol>
+            <ElCol class="!flex" :span="12">
+              <ElCard class="h-full w-full" header="最近活动" shadow="never">
+                <ElEmpty
                   v-if="overview.recentActivities.length === 0"
                   :image-size="60"
                   description="暂无活动"
                 />
-                <el-timeline v-else class="max-h-260px overflow-y-auto pr-8px">
-                  <el-timeline-item
+                <ElTimeline v-else class="max-h-260px overflow-y-auto pr-8px">
+                  <ElTimelineItem
                     v-for="activity in overview.recentActivities"
                     :key="activity.id"
                     :timestamp="formatDateTime(activity.createTime)"
@@ -457,16 +457,16 @@ onMounted(async () => {
                     <div class="mt-3px text-12px text-[var(--el-text-color-secondary)]">
                       #{{ activity.workItemSerialNumber }} {{ activity.workItemName }}
                     </div>
-                  </el-timeline-item>
-                </el-timeline>
-              </el-card>
-            </el-col>
-          </el-row>
-        </el-tab-pane>
+                  </ElTimelineItem>
+                </ElTimeline>
+              </ElCard>
+            </ElCol>
+          </ElRow>
+        </ElTabPane>
         <!-- 迭代事项 -->
-        <el-tab-pane :label="`事项（${workItemList.length}）`" name="items">
-          <el-tabs v-model="activeWorkItemTab" type="card">
-            <el-tab-pane label="全部" lazy name="all">
+        <ElTabPane :label="`事项（${workItemList.length}）`" name="items">
+          <ElTabs v-model="activeWorkItemTab" type="card">
+            <ElTabPane label="全部" lazy name="all">
               <WorkItemAllList
                 :active="activeTab === 'items' && activeWorkItemTab === 'all'"
                 :editable="editable"
@@ -475,8 +475,8 @@ onMounted(async () => {
                 :project-type="project?.type || PmsProjectType.AGILE"
                 @changed="loadData"
               />
-            </el-tab-pane>
-            <el-tab-pane label="需求" lazy name="requirement">
+            </ElTabPane>
+            <ElTabPane label="需求" lazy name="requirement">
               <WorkItemList
                 :active="activeTab === 'items' && activeWorkItemTab === 'requirement'"
                 default-view-mode="board"
@@ -487,8 +487,8 @@ onMounted(async () => {
                 :type="PmsWorkItemType.REQUIREMENT"
                 @changed="loadData"
               />
-            </el-tab-pane>
-            <el-tab-pane label="任务" lazy name="task">
+            </ElTabPane>
+            <ElTabPane label="任务" lazy name="task">
               <WorkItemList
                 :active="activeTab === 'items' && activeWorkItemTab === 'task'"
                 default-view-mode="board"
@@ -499,8 +499,8 @@ onMounted(async () => {
                 :type="PmsWorkItemType.TASK"
                 @changed="loadData"
               />
-            </el-tab-pane>
-            <el-tab-pane label="缺陷" lazy name="defect">
+            </ElTabPane>
+            <ElTabPane label="缺陷" lazy name="defect">
               <WorkItemList
                 :active="activeTab === 'items' && activeWorkItemTab === 'defect'"
                 default-view-mode="board"
@@ -511,10 +511,10 @@ onMounted(async () => {
                 :type="PmsWorkItemType.DEFECT"
                 @changed="loadData"
               />
-            </el-tab-pane>
-          </el-tabs>
-        </el-tab-pane>
-      </el-tabs>
+            </ElTabPane>
+          </ElTabs>
+        </ElTabPane>
+      </ElTabs>
     </div>
   </ContentWrap>
   <!-- 表单弹窗 -->

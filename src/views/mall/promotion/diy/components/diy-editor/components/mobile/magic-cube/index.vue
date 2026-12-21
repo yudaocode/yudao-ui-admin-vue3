@@ -44,7 +44,7 @@ const rowCount = computed(() => {
         left: `${item.left * CUBE_SIZE}px`
       }"
     >
-      <el-image
+      <ElImage
         class="h-full w-full"
         fit="cover"
         :src="item.imgUrl"
@@ -68,7 +68,7 @@ const rowCount = computed(() => {
             </div>
           </div>
         </template>
-      </el-image>
+      </ElImage>
     </div>
   </div>
 </template>

@@ -138,7 +138,7 @@ defineExpose({ calculationLastMessageTime })
 </script>
 
 <template>
-  <el-aside class="kefu pt-5px h-100%" width="260px">
+  <ElAside class="kefu pt-5px h-100%" width="260px">
     <div class="color-[#999] font-bold my-10px">
       会话记录({{ kefuStore.getConversationList.length }})
     </div>
@@ -153,13 +153,13 @@ defineExpose({ calculationLastMessageTime })
       <div class="flex justify-center items-center w-100%">
         <div class="flex justify-center items-center w-50px h-50px">
           <!-- 头像 + 未读 -->
-          <el-badge
+          <ElBadge
             :hidden="item.adminUnreadMessageCount === 0"
             :max="99"
             :value="item.adminUnreadMessageCount"
           >
-            <el-avatar :src="item.userAvatar" alt="avatar" />
-          </el-badge>
+            <ElAvatar :src="item.userAvatar" alt="avatar" />
+          </ElBadge>
         </div>
         <div class="ml-10px w-100%">
           <div class="flex justify-between items-center w-100%">
@@ -207,7 +207,7 @@ defineExpose({ calculationLastMessageTime })
         取消
       </li>
     </ul>
-  </el-aside>
+  </ElAside>
 </template>
 
 <style lang="scss" scoped>

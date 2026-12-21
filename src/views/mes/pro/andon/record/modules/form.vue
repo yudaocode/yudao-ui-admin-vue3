@@ -175,7 +175,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="600px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formType === 'create' ? createRules : undefined"
@@ -183,44 +183,44 @@ defineExpose({ open })
       v-loading="formLoading"
     >
       <!-- ====== 呼叫信息（create 可编辑，update/detail 只读） ====== -->
-      <el-form-item label="工作站" prop="workstationId">
+      <ElFormItem label="工作站" prop="workstationId">
         <MdWorkstationSelect
           v-if="formType === 'create'"
           v-model="formData.workstationId"
           placeholder="请选择工作站"
         />
-        <el-input v-else :model-value="formData.workstationName" disabled />
-      </el-form-item>
-      <el-form-item label="发起人" prop="userId">
+        <ElInput v-else :model-value="formData.workstationName" disabled />
+      </ElFormItem>
+      <ElFormItem label="发起人" prop="userId">
         <UserSelectV2 v-if="formType === 'create'" v-model="formData.userId" />
-        <el-input v-else :model-value="formData.userNickname" disabled />
-      </el-form-item>
-      <el-form-item label="生产工单" prop="workOrderId">
+        <ElInput v-else :model-value="formData.userNickname" disabled />
+      </ElFormItem>
+      <ElFormItem label="生产工单" prop="workOrderId">
         <ProWorkOrderSelect
           v-if="formType === 'create'"
           v-model="formData.workOrderId"
           :status="MesProWorkOrderStatusEnum.CONFIRMED"
           placeholder="请选择工单（可选）"
         />
-        <el-input v-else :model-value="formData.workOrderCode" disabled />
-      </el-form-item>
-      <el-form-item label="工序" prop="processId">
+        <ElInput v-else :model-value="formData.workOrderCode" disabled />
+      </ElFormItem>
+      <ElFormItem label="工序" prop="processId">
         <ProProcessSelect
           v-if="formType === 'create'"
           v-model="formData.processId"
           placeholder="请选择工序（可选）"
         />
-        <el-input v-else :model-value="formData.processName" disabled />
-      </el-form-item>
-      <el-form-item label="呼叫原因" prop="configId">
+        <ElInput v-else :model-value="formData.processName" disabled />
+      </ElFormItem>
+      <ElFormItem label="呼叫原因" prop="configId">
         <AndonConfigSelect
           v-if="formType === 'create'"
           v-model="formData.configId"
           @change="handleConfigChange"
         />
-        <el-input v-else :model-value="formData.reason" disabled />
-      </el-form-item>
-      <el-form-item label="级别">
+        <ElInput v-else :model-value="formData.reason" disabled />
+      </ElFormItem>
+      <ElFormItem label="级别">
         <template v-if="formType === 'create'">
           <DictTag
             v-if="formData.level"
@@ -230,16 +230,16 @@ defineExpose({ open })
           <span v-else class="text-gray-400">由呼叫原因自动带出</span>
         </template>
         <DictTag v-else :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="formData.level" />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- ====== 处置信息（update 可编辑，detail 只读，create 不展示） ====== -->
       <template v-if="formType !== 'create'">
-        <el-divider content-position="left">处置信息</el-divider>
-        <el-form-item label="状态">
+        <ElDivider content-position="left">处置信息</ElDivider>
+        <ElFormItem label="状态">
           <DictTag :type="DICT_TYPE.MES_PRO_ANDON_STATUS" :value="formData.status" />
-        </el-form-item>
-        <el-form-item label="处置时间">
-          <el-date-picker
+        </ElFormItem>
+        <ElFormItem label="处置时间">
+          <ElDatePicker
             v-if="formType === 'update'"
             v-model="formData.handleTime"
             type="datetime"
@@ -247,42 +247,42 @@ defineExpose({ open })
             placeholder="请选择处置时间"
             class="!w-full"
           />
-          <el-input v-else :model-value="formData.handleTime" disabled />
-        </el-form-item>
-        <el-form-item label="处置人">
+          <ElInput v-else :model-value="formData.handleTime" disabled />
+        </ElFormItem>
+        <ElFormItem label="处置人">
           <UserSelectV2 v-if="formType === 'update'" v-model="formData.handlerUserId" />
-          <el-input v-else :model-value="formData.handlerUserNickname" disabled />
-        </el-form-item>
+          <ElInput v-else :model-value="formData.handlerUserNickname" disabled />
+        </ElFormItem>
       </template>
 
       <!-- ====== 备注（create/update 可编辑，detail 只读） ====== -->
-      <el-form-item label="备注">
-        <el-input
+      <ElFormItem label="备注">
+        <ElInput
           v-if="formType !== 'detail'"
           v-model="formData.remark"
           type="textarea"
           placeholder="请输入备注"
         />
         <span v-else>{{ formData.remark }}</span>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
 
     <!-- ====== 底部按钮 ====== -->
     <template #footer>
       <!-- create 模式 -->
       <template v-if="formType === 'create'">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="handleCreate" :disabled="formLoading">确 定</el-button>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="handleCreate" :disabled="formLoading">确 定</ElButton>
       </template>
       <!-- update 模式 -->
       <template v-else-if="formType === 'update'">
-        <el-button @click="dialogVisible = false">关 闭</el-button>
-        <el-button type="primary" @click="handleSave" :disabled="formLoading">保 存</el-button>
-        <el-button type="success" @click="handleFinish" :disabled="formLoading">已处置</el-button>
+        <ElButton @click="dialogVisible = false">关 闭</ElButton>
+        <ElButton type="primary" @click="handleSave" :disabled="formLoading">保 存</ElButton>
+        <ElButton type="success" @click="handleFinish" :disabled="formLoading">已处置</ElButton>
       </template>
       <!-- detail 模式 -->
       <template v-else>
-        <el-button @click="dialogVisible = false">关 闭</el-button>
+        <ElButton @click="dialogVisible = false">关 闭</ElButton>
       </template>
     </template>
   </Dialog>

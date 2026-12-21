@@ -66,15 +66,15 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="760px">
-    <el-form label-width="90px">
-      <el-form-item label="方式">
+    <ElForm label-width="90px">
+      <ElFormItem label="方式">
         <div>
-          <el-radio-group v-model="mode" :disabled="generating">
-            <el-radio-button value="generate">生成</el-radio-button>
-            <el-radio-button value="optimize" :disabled="!currentContent.trim()">
+          <ElRadioGroup v-model="mode" :disabled="generating">
+            <ElRadioButton value="generate">生成</ElRadioButton>
+            <ElRadioButton value="optimize" :disabled="!currentContent.trim()">
               优化 / 改写
-            </el-radio-button>
-          </el-radio-group>
+            </ElRadioButton>
+          </ElRadioGroup>
           <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
             {{
               mode === 'optimize'
@@ -83,9 +83,9 @@ defineExpose({ open })
             }}
           </div>
         </div>
-      </el-form-item>
-      <el-form-item :label="mode === 'optimize' ? '优化方向' : '需求说明'">
-        <el-input
+      </ElFormItem>
+      <ElFormItem :label="mode === 'optimize' ? '优化方向' : '需求说明'">
+        <ElInput
           v-model="requirements[mode]"
           type="textarea"
           :rows="3"
@@ -97,17 +97,17 @@ defineExpose({ open })
               : '例如：分析订单统计口径，输出日报表格式'
           "
         />
-      </el-form-item>
-      <el-form-item label=" ">
-        <el-button type="primary" :loading="generating" @click="handleGenerate">
+      </ElFormItem>
+      <ElFormItem label=" ">
+        <ElButton type="primary" :loading="generating" @click="handleGenerate">
           {{ drafts[mode] ? '重新生成' : '生成草稿' }}
-        </el-button>
+        </ElButton>
         <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
           草稿只在这里预览，确认回填后仍需手动保存
         </span>
-      </el-form-item>
-      <el-form-item label="草稿">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="草稿">
+        <ElInput
           v-model="drafts[mode]"
           type="textarea"
           :rows="14"
@@ -115,13 +115,13 @@ defineExpose({ open })
           placeholder="生成后在此预览，可直接修改"
           :input-style="{ fontFamily: 'monospace', fontSize: '13px', lineHeight: 1.6 }"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="!drafts[mode].trim() || generating" @click="handleApply">
+      <ElButton type="primary" :disabled="!drafts[mode].trim() || generating" @click="handleApply">
         确认回填
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -76,38 +76,38 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="修改订单收货地址" width="35%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="收件人" prop="receiverName">
-        <el-input v-model="formData.receiverName" placeholder="请输入收件人名称" />
-      </el-form-item>
-      <el-form-item label="手机号" prop="receiverMobile">
-        <el-input v-model="formData.receiverMobile" placeholder="请输入收件人手机号" />
-      </el-form-item>
-      <el-form-item label="所在地" prop="receiverAreaId">
+      <ElFormItem label="收件人" prop="receiverName">
+        <ElInput v-model="formData.receiverName" placeholder="请输入收件人名称" />
+      </ElFormItem>
+      <ElFormItem label="手机号" prop="receiverMobile">
+        <ElInput v-model="formData.receiverMobile" placeholder="请输入收件人手机号" />
+      </ElFormItem>
+      <ElFormItem label="所在地" prop="receiverAreaId">
         <AreaCascader
           v-model="formData.receiverAreaId"
           class="!w-1/1"
           placeholder="请选择收件人所在地"
         />
-      </el-form-item>
-      <el-form-item label="详细地址" prop="receiverDetailAddress">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="详细地址" prop="receiverDetailAddress">
+        <ElInput
           v-model="formData.receiverDetailAddress"
           :rows="3"
           placeholder="请输入收件人详细地址"
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -65,13 +65,13 @@ defineExpose({ open })
       :accept="FMS_VOUCHER_ATTACHMENT_FILE_TYPES"
       :max-number="100"
     />
-    <el-empty v-else description="暂无附件" />
+    <ElEmpty v-else description="暂无附件" />
     <template #footer>
       <template v-if="editable">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button :loading="formLoading" type="primary" @click="submitForm">保 存</el-button>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
+        <ElButton :loading="formLoading" type="primary" @click="submitForm">保 存</ElButton>
       </template>
-      <el-button v-else type="primary" @click="dialogVisible = false">确 定</el-button>
+      <ElButton v-else type="primary" @click="dialogVisible = false">确 定</ElButton>
     </template>
   </Dialog>
 </template>

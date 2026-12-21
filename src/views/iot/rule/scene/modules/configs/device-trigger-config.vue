@@ -140,7 +140,7 @@ defineExpose({ validate, clearValidate })
                 </div>
                 <span>主条件</span>
               </div>
-              <el-tag size="small" type="success">必须满足</el-tag>
+              <ElTag size="small" type="success">必须满足</ElTag>
             </div>
           </div>
 
@@ -173,13 +173,13 @@ defineExpose({ validate, clearValidate })
               </div>
               <span>附加条件组</span>
             </div>
-            <el-tag size="small" type="success">与"主条件"为且关系</el-tag>
-            <el-tag size="small" type="info">
+            <ElTag size="small" type="success">与"主条件"为且关系</ElTag>
+            <ElTag size="small" type="info">
               {{ trigger.conditionGroups?.length || 0 }} 个子条件组
-            </el-tag>
+            </ElTag>
           </div>
           <div class="flex items-center gap-8px">
-            <el-button
+            <ElButton
               type="primary"
               size="small"
               @click="handleSubGroupAdd"
@@ -187,11 +187,11 @@ defineExpose({ validate, clearValidate })
             >
               <Icon icon="ep:plus" />
               添加子条件组
-            </el-button>
-            <el-button type="danger" size="small" text @click="handleConditionGroupRemove">
+            </ElButton>
+            <ElButton type="danger" size="small" text @click="handleConditionGroupRemove">
               <Icon icon="ep:delete" />
               删除条件组
-            </el-button>
+            </ElButton>
           </div>
         </div>
 
@@ -223,10 +223,10 @@ defineExpose({ validate, clearValidate })
                       </div>
                       <span>子条件组 {{ subGroupIndex + 1 }}</span>
                     </div>
-                    <el-tag size="small" type="warning" class="font-500">组内条件为"且"关系</el-tag>
-                    <el-tag size="small" type="info"> {{ subGroup?.length || 0 }}个条件 </el-tag>
+                    <ElTag size="small" type="warning" class="font-500">组内条件为"且"关系</ElTag>
+                    <ElTag size="small" type="info"> {{ subGroup?.length || 0 }}个条件 </ElTag>
                   </div>
-                  <el-button
+                  <ElButton
                     type="danger"
                     size="small"
                     text
@@ -235,7 +235,7 @@ defineExpose({ validate, clearValidate })
                   >
                     <Icon icon="ep:delete" />
                     删除组
-                  </el-button>
+                  </ElButton>
                 </div>
 
                 <SubConditionGroupConfig

@@ -168,54 +168,50 @@ function applyAdvanced() {
 </script>
 
 <template>
-  <el-form :model="form" label-width="78px" class="aj-excel-chart-panel">
-    <el-form-item label="图表类型">
-      <el-select :model-value="options.chartAllType" class="!w-full" @change="changeType">
-        <el-option-group
-          v-for="group in AJ_EXCEL_CHART_TYPES"
-          :key="group.type"
-          :label="group.name"
-        >
-          <el-option
+  <ElForm :model="form" label-width="78px" class="aj-excel-chart-panel">
+    <ElFormItem label="图表类型">
+      <ElSelect :model-value="options.chartAllType" class="!w-full" @change="changeType">
+        <ElOptionGroup v-for="group in AJ_EXCEL_CHART_TYPES" :key="group.type" :label="group.name">
+          <ElOption
             v-for="item in group.styles"
             :key="item.style"
             :label="item.name"
             :value="`echarts|${group.type}|${item.style}`"
           />
-        </el-option-group>
-      </el-select>
-    </el-form-item>
-    <el-form-item label="数据区域">
-      <el-input :model-value="options.rangeTxt" readonly />
-      <el-tooltip content="把表格里当前选中的区域设为数据区域" placement="top">
-        <el-button class="mt-6px" size="small" @click="emit('use-selection')">取当前选区</el-button>
-      </el-tooltip>
-    </el-form-item>
+        </ElOptionGroup>
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="数据区域">
+      <ElInput :model-value="options.rangeTxt" readonly />
+      <ElTooltip content="把表格里当前选中的区域设为数据区域" placement="top">
+        <ElButton class="mt-6px" size="small" @click="emit('use-selection')">取当前选区</ElButton>
+      </ElTooltip>
+    </ElFormItem>
     <!-- 导入的显式系列（seriesRefs）：系列名、分类按各系列的引用，标题行列与方向固定 -->
     <template v-if="!options.seriesRefs">
-      <el-form-item label="标题行">
-        <el-switch
+      <ElFormItem label="标题行">
+        <ElSwitch
           :model-value="!!options.rangeRowCheck?.exits"
           @change="(value) => changeTitle('rangeRowCheck', !!value)"
         />
         <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">首行是系列名</span>
-      </el-form-item>
-      <el-form-item label="标题列">
-        <el-switch
+      </ElFormItem>
+      <ElFormItem label="标题列">
+        <ElSwitch
           :model-value="!!options.rangeColCheck?.exits"
           @change="(value) => changeTitle('rangeColCheck', !!value)"
         />
         <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">首列是分类名</span>
-      </el-form-item>
-      <el-form-item label="转置">
-        <el-switch
+      </ElFormItem>
+      <ElFormItem label="转置">
+        <ElSwitch
           :model-value="!!options.rangeConfigCheck"
           @change="(value) => update({ rangeConfigCheck: !!value })"
         />
         <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">按行出系列</span>
-      </el-form-item>
+      </ElFormItem>
     </template>
-    <el-form-item v-if="seriesNames.length > 1" label="系列顺序">
+    <ElFormItem v-if="seriesNames.length > 1" label="系列顺序">
       <div class="w-full">
         <div
           v-for="(name, position) in seriesNames"
@@ -223,81 +219,81 @@ function applyAdvanced() {
           class="flex items-center leading-26px"
         >
           <span class="min-w-0 flex-auto truncate">{{ name }}</span>
-          <el-button link :disabled="position === 0" @click="moveSeries(position, -1)">
+          <ElButton link :disabled="position === 0" @click="moveSeries(position, -1)">
             <Icon icon="ep:top" />
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             :disabled="position === seriesNames.length - 1"
             @click="moveSeries(position, 1)"
           >
             <Icon icon="ep:bottom" />
-          </el-button>
+          </ElButton>
         </div>
       </div>
-    </el-form-item>
-    <el-divider class="!my-8px" />
-    <el-form-item label="标题">
-      <el-switch
+    </ElFormItem>
+    <ElDivider class="!my-8px" />
+    <ElFormItem label="标题">
+      <ElSwitch
         :model-value="!!form.title.show"
         @change="(value) => patch('title', { show: !!value })"
       />
-    </el-form-item>
-    <el-form-item v-if="form.title.show" label="标题文字">
-      <el-input v-model="titleText" @input="(value: string) => patch('title', { text: value })" />
-    </el-form-item>
-    <el-form-item v-if="form.title.show" label="副标题">
-      <el-input
+    </ElFormItem>
+    <ElFormItem v-if="form.title.show" label="标题文字">
+      <ElInput v-model="titleText" @input="(value: string) => patch('title', { text: value })" />
+    </ElFormItem>
+    <ElFormItem v-if="form.title.show" label="副标题">
+      <ElInput
         v-model="subtitleText"
         @input="(value: string) => patch('subtitle', { text: value, show: !!value })"
       />
-    </el-form-item>
-    <el-form-item label="图例">
-      <el-switch
+    </ElFormItem>
+    <ElFormItem label="图例">
+      <ElSwitch
         :model-value="form.legend.show !== false"
         @change="(value) => patch('legend', { show: !!value })"
       />
-    </el-form-item>
-    <el-form-item v-if="form.legend.show !== false" label="图例位置">
-      <el-select
+    </ElFormItem>
+    <ElFormItem v-if="form.legend.show !== false" label="图例位置">
+      <ElSelect
         :model-value="form.legend.position?.value"
         class="!w-full"
         @change="
           (value: string) => patch('legend', { position: { ...form.legend.position, value } })
         "
       >
-        <el-option
+        <ElOption
           v-for="item in POSITIONS"
           :key="item.value"
           :label="item.label"
           :value="item.value"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item v-if="form.legend.show !== false" label="图例方向">
-      <el-radio-group
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem v-if="form.legend.show !== false" label="图例方向">
+      <ElRadioGroup
         :model-value="form.legend.position?.direction || 'horizontal'"
         @change="
           (value) => patch('legend', { position: { ...form.legend.position, direction: value } })
         "
       >
-        <el-radio value="horizontal">横排</el-radio>
-        <el-radio value="vertical">竖排</el-radio>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="提示">
-      <el-switch
+        <ElRadio value="horizontal">横排</ElRadio>
+        <ElRadio value="vertical">竖排</ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="提示">
+      <ElSwitch
         :model-value="form.tooltip.show !== false"
         @change="(value) => patch('tooltip', { show: !!value })"
       />
-    </el-form-item>
+    </ElFormItem>
     <template v-if="!isPie">
-      <el-form-item label="横轴">
-        <el-switch
+      <ElFormItem label="横轴">
+        <ElSwitch
           :model-value="form.axis.xAxisDown?.show !== false"
           @change="(value) => patchAxis('xAxisDown', { show: !!value })"
         />
-        <el-checkbox
+        <ElCheckbox
           class="ml-12px"
           :model-value="!!form.axis.xAxisDown?.netLine?.show"
           @change="
@@ -308,14 +304,14 @@ function applyAdvanced() {
           "
         >
           网格线
-        </el-checkbox>
-      </el-form-item>
-      <el-form-item label="纵轴">
-        <el-switch
+        </ElCheckbox>
+      </ElFormItem>
+      <ElFormItem label="纵轴">
+        <ElSwitch
           :model-value="form.axis.yAxisLeft?.show !== false"
           @change="(value) => patchAxis('yAxisLeft', { show: !!value })"
         />
-        <el-checkbox
+        <ElCheckbox
           class="ml-12px"
           :model-value="!!form.axis.yAxisLeft?.netLine?.show"
           @change="
@@ -326,28 +322,28 @@ function applyAdvanced() {
           "
         >
           网格线
-        </el-checkbox>
-      </el-form-item>
+        </ElCheckbox>
+      </ElFormItem>
     </template>
-    <el-form-item label=" ">
-      <el-button @click="openAdvanced">高级设置</el-button>
-      <el-popconfirm title="确定删除这个图表吗？" @confirm="emit('remove')">
+    <ElFormItem label=" ">
+      <ElButton @click="openAdvanced">高级设置</ElButton>
+      <ElPopconfirm title="确定删除这个图表吗？" @confirm="emit('remove')">
         <template #reference>
-          <el-button type="danger" plain>删除图表</el-button>
+          <ElButton type="danger" plain>删除图表</ElButton>
         </template>
-      </el-popconfirm>
-    </el-form-item>
+      </ElPopconfirm>
+    </ElFormItem>
 
-    <el-dialog v-model="advancedVisible" title="图表高级设置" width="720px" append-to-body>
+    <ElDialog v-model="advancedVisible" title="图表高级设置" width="720px" append-to-body>
       <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         这里是图表的全部设置项（标题、图例、提示、坐标轴、各系列的样式），结构与原图表设置一致。系列的数据由数据区域生成，改这里的
         data 不生效。
       </div>
-      <el-input v-model="advancedText" type="textarea" :rows="22" spellcheck="false" />
+      <ElInput v-model="advancedText" type="textarea" :rows="22" spellcheck="false" />
       <template #footer>
-        <el-button @click="advancedVisible = false">取 消</el-button>
-        <el-button type="primary" @click="applyAdvanced">确 定</el-button>
+        <ElButton @click="advancedVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="applyAdvanced">确 定</ElButton>
       </template>
-    </el-dialog>
-  </el-form>
+    </ElDialog>
+  </ElForm>
 </template>

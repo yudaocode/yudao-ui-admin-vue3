@@ -135,63 +135,63 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="" prop="name">
-        <el-input
+      <ElFormItem label="" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入流程名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
+      </ElFormItem>
 
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-      </el-form-item>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+      </ElFormItem>
 
-      <el-form-item label="" prop="category" class="absolute right-[300px]">
-        <el-select
+      <ElFormItem label="" prop="category" class="absolute right-[300px]">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择流程分类"
           clearable
           class="!w-155px"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="category in categoryList"
             :key="category.code"
             :label="category.name"
             :value="category.code"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="" prop="status" class="absolute right-[130px]">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="" prop="status" class="absolute right-[130px]">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择流程状态"
           clearable
           class="!w-155px"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
 
       <!-- 高级筛选 -->
-      <el-form-item class="absolute right-0">
-        <el-popover
+      <ElFormItem class="absolute right-0">
+        <ElPopover
           :visible="showPopover"
           persistent
           :width="400"
@@ -199,33 +199,33 @@ onMounted(async () => {
           placement="bottom-end"
         >
           <template #reference>
-            <el-button @click="showPopover = !showPopover">
+            <ElButton @click="showPopover = !showPopover">
               <Icon icon="ep:plus" class="mr-5px" />高级筛选
-            </el-button>
+            </ElButton>
           </template>
-          <el-form-item
+          <ElFormItem
             label="所属流程"
             class="font-bold"
             label-position="top"
             prop="processDefinitionKey"
           >
-            <el-select
+            <ElSelect
               v-model="queryParams.processDefinitionKey"
               placeholder="请选择流程定义"
               clearable
               class="!w-390px"
               @change="handleQuery"
             >
-              <el-option
+              <ElOption
                 v-for="item in processDefinitionList"
                 :key="item.key"
                 :label="item.name"
                 :value="item.key"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="发起时间" class="font-bold" label-position="top" prop="createTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="发起时间" class="font-bold" label-position="top" prop="createTime">
+            <ElDatePicker
               v-model="queryParams.createTime"
               value-format="YYYY-MM-DD HH:mm:ss"
               type="daterange"
@@ -234,40 +234,40 @@ onMounted(async () => {
               :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
               class="!w-240px"
             />
-          </el-form-item>
-          <el-form-item class="font-bold" label-position="top">
+          </ElFormItem>
+          <ElFormItem class="font-bold" label-position="top">
             <div class="flex justify-end w-full">
-              <el-button @click="handleReset">清空</el-button>
-              <el-button @click="showPopover = false">取消</el-button>
-              <el-button type="primary" @click="handleQuery">确认</el-button>
+              <ElButton @click="handleReset">清空</ElButton>
+              <ElButton @click="showPopover = false">取消</ElButton>
+              <ElButton type="primary" @click="handleQuery">确认</ElButton>
             </div>
-          </el-form-item>
-        </el-popover>
-      </el-form-item>
-    </el-form>
+          </ElFormItem>
+        </ElPopover>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="流程名称" align="center" prop="name" min-width="200px" fixed="left" />
-      <el-table-column label="摘要" prop="summary" width="180" fixed="left">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="流程名称" align="center" prop="name" min-width="200px" fixed="left" />
+      <ElTableColumn label="摘要" prop="summary" width="180" fixed="left">
         <template #default="scope">
           <div class="flex flex-col" v-if="scope.row.summary && scope.row.summary.length > 0">
             <div v-for="(item, index) in scope.row.summary" :key="index">
-              <el-text type="info"> {{ item.key }} : {{ item.value }} </el-text>
+              <ElText type="info"> {{ item.key }} : {{ item.value }} </ElText>
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="流程分类"
         align="center"
         prop="categoryName"
         min-width="100"
         fixed="left"
       />
-      <el-table-column label="流程状态" prop="status" min-width="200">
+      <ElTableColumn label="流程状态" prop="status" min-width="200">
         <template #default="scope">
           <!-- 审批中状态 -->
           <template
@@ -278,18 +278,18 @@ onMounted(async () => {
             <!-- 单人审批 -->
             <template v-if="scope.row.tasks.length === 1">
               <span>
-                <el-button link type="primary" @click="handleDetail(scope.row)">
+                <ElButton link type="primary" @click="handleDetail(scope.row)">
                   {{ scope.row.tasks[0].assigneeUser?.nickname }}
-                </el-button>
+                </ElButton>
                 ({{ scope.row.tasks[0].name }}) 审批中
               </span>
             </template>
             <!-- 多人审批 -->
             <template v-else>
               <span>
-                <el-button link type="primary" @click="handleDetail(scope.row)">
+                <ElButton link type="primary" @click="handleDetail(scope.row)">
                   {{ scope.row.tasks[0].assigneeUser?.nickname }}
-                </el-button>
+                </ElButton>
                 等 {{ scope.row.tasks.length }} 人 ({{ scope.row.tasks[0].name }})审批中
               </span>
             </template>
@@ -299,32 +299,32 @@ onMounted(async () => {
             <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
           </template>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="发起时间"
         align="center"
         prop="startTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束时间"
         align="center"
         prop="endTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="180">
+      <ElTableColumn label="操作" align="center" fixed="right" width="180">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             v-hasPermi="['bpm:process-instance:query']"
             @click="handleDetail(scope.row)"
           >
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             v-if="scope.row.status === BpmProcessInstanceStatus.RUNNING"
@@ -332,13 +332,13 @@ onMounted(async () => {
             @click="handleCancel(scope.row)"
           >
             取消
-          </el-button>
-          <el-button link type="primary" v-else @click="handleCreate(scope.row)">
+          </ElButton>
+          <ElButton link type="primary" v-else @click="handleCreate(scope.row)">
             重新发起
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

@@ -130,44 +130,44 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="模板名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="编码" prop="code">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="模板编码"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 查询</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 查询</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['report:aj:print:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
@@ -188,49 +188,49 @@ onMounted(handleRefresh)
         </div>
         <div>版本 {{ item.version }} · {{ formatDateTime(item.updateTime) }}</div>
         <template #actions>
-          <el-button
+          <ElButton
             v-if="checkPermi([AJ_PERMISSION.PRINT.query, AJ_PERMISSION.PRINT.design])"
             link
             type="primary"
             @click="handleOpenPage(item, 'viewer')"
           >
             <Icon icon="ep:view" class="mr-3px" /> 预览打印
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleOpenPage(item, 'designer')"
             v-hasPermi="['report:aj:print:design']"
           >
             <Icon icon="ep:edit" class="mr-3px" /> 设计
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             v-if="hasMoreAction"
             trigger="click"
             @command="(command) => handleCommand(command, item)"
           >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="update" v-if="checkPermi([AJ_PERMISSION.PRINT.update])">
+              <ElDropdownMenu>
+                <ElDropdownItem command="update" v-if="checkPermi([AJ_PERMISSION.PRINT.update])">
                   编辑
-                </el-dropdown-item>
-                <el-dropdown-item command="copy" v-if="checkPermi([AJ_PERMISSION.PRINT.create])">
+                </ElDropdownItem>
+                <ElDropdownItem command="copy" v-if="checkPermi([AJ_PERMISSION.PRINT.create])">
                   复制
-                </el-dropdown-item>
-                <el-dropdown-item command="share" v-if="checkPermi([AJ_PERMISSION.PRINT.share])">
+                </ElDropdownItem>
+                <ElDropdownItem command="share" v-if="checkPermi([AJ_PERMISSION.PRINT.share])">
                   分享
-                </el-dropdown-item>
-                <el-dropdown-item command="delete" v-if="checkPermi([AJ_PERMISSION.PRINT.delete])">
+                </ElDropdownItem>
+                <ElDropdownItem command="delete" v-if="checkPermi([AJ_PERMISSION.PRINT.delete])">
                   删除
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
       </ReportCard>
     </div>
-    <el-empty v-if="!loading && list.length === 0" description="暂无打印模板" />
+    <ElEmpty v-if="!loading && list.length === 0" description="暂无打印模板" />
     <!-- 分页 -->
     <Pagination
       :total="total"

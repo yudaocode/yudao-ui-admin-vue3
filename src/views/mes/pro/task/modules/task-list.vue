@@ -180,40 +180,40 @@ defineExpose({ handleRefresh })
   <div>
     <!-- 操作栏 -->
     <div v-if="!disabled" class="mb-10px">
-      <el-button
+      <ElButton
         type="primary"
         plain
         @click="handleForm('create')"
         v-hasPermi="['mes:pro-task:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增任务
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 任务列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="任务编码" align="center" prop="code" width="140" />
-      <el-table-column label="任务名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="工作站编号" align="center" prop="workstationCode" width="120" />
-      <el-table-column label="工作站名称" align="center" prop="workstationName" width="120" />
-      <el-table-column label="排产数量" align="center" prop="quantity" width="100" />
-      <el-table-column label="已生产数量" align="center" prop="producedQuantity" width="100" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="任务编码" align="center" prop="code" width="140" />
+      <ElTableColumn label="任务名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="工作站编号" align="center" prop="workstationCode" width="120" />
+      <ElTableColumn label="工作站名称" align="center" prop="workstationName" width="120" />
+      <ElTableColumn label="排产数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn label="已生产数量" align="center" prop="producedQuantity" width="100" />
+      <ElTableColumn
         label="开始生产时间"
         align="center"
         prop="startTime"
         :formatter="dateTimeColumnFormatter"
         width="170"
       />
-      <el-table-column label="生产时长" align="center" prop="duration" width="80" />
-      <el-table-column
+      <ElTableColumn label="生产时长" align="center" prop="duration" width="80" />
+      <ElTableColumn
         label="预计完成时间"
         align="center"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="170"
       />
-      <el-table-column label="显示颜色" align="center" prop="colorCode" width="100">
+      <ElTableColumn label="显示颜色" align="center" prop="colorCode" width="100">
         <template #default="scope">
           <div
             :style="{
@@ -225,66 +225,66 @@ defineExpose({ handleRefresh })
             }"
           ></div>
         </template>
-      </el-table-column>
-      <el-table-column v-if="!disabled" label="操作" align="center" width="160" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn v-if="!disabled" label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:pro-task:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:pro-task:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
 
   <!-- 添加/编辑任务弹窗 -->
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="工作站" prop="workstationId">
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="工作站" prop="workstationId">
             <MdWorkstationSelect v-model="formData.workstationId" :disabled="isDetail" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="排产数量" prop="quantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="排产数量" prop="quantity">
+            <ElInputNumber
               v-model="formData.quantity"
               :min="0.01"
               :precision="2"
               class="!w-1/1"
               :disabled="isDetail"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="甘特颜色" prop="colorCode">
-            <el-color-picker v-model="formData.colorCode" :disabled="isDetail" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="甘特颜色" prop="colorCode">
+            <ElColorPicker v-model="formData.colorCode" :disabled="isDetail" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               type="datetime"
               placeholder="请选择开始时间"
@@ -292,11 +292,11 @@ defineExpose({ handleRefresh })
               class="!w-1/1"
               :disabled="isDetail"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="生产时长" prop="duration">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="生产时长" prop="duration">
+            <ElInputNumber
               v-model="formData.duration"
               :min="1"
               :precision="0"
@@ -304,36 +304,36 @@ defineExpose({ handleRefresh })
               :disabled="isDetail"
               @change="handleDurationChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="结束时间">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="结束时间">
+            <ElDatePicker
               v-model="formData.endTime"
               type="datetime"
               disabled
               value-format="x"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               type="textarea"
               v-model="formData.remark"
               placeholder="请输入备注"
               :disabled="isDetail"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer v-if="!isDetail">
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

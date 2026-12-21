@@ -124,8 +124,8 @@ defineExpose({ getSkuConfigs })
 </script>
 
 <template>
-  <el-table :data="spuData" :expand-row-keys="expandRowKeys" row-key="id">
-    <el-table-column type="expand" width="30">
+  <ElTable :data="spuData" :expand-row-keys="expandRowKeys" row-key="id">
+    <ElTableColumn type="expand" width="30">
       <template #default="{ row }">
         <SkuList
           :is-activity-component="true"
@@ -138,30 +138,30 @@ defineExpose({ getSkuConfigs })
           </template>
         </SkuList>
       </template>
-    </el-table-column>
-    <el-table-column key="id" align="center" label="商品编号" prop="id" />
-    <el-table-column label="商品图" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn key="id" align="center" label="商品编号" prop="id" />
+    <ElTableColumn label="商品图" min-width="80">
       <template #default="{ row }">
-        <el-image :src="row.picUrl" class="h-30px w-30px" @click="imagePreview(row.picUrl)" />
+        <ElImage :src="row.picUrl" class="h-30px w-30px" @click="imagePreview(row.picUrl)" />
       </template>
-    </el-table-column>
-    <el-table-column :show-overflow-tooltip="true" label="商品名称" min-width="300" prop="name" />
-    <el-table-column align="center" label="商品售价" min-width="90" prop="price">
+    </ElTableColumn>
+    <ElTableColumn :show-overflow-tooltip="true" label="商品名称" min-width="300" prop="name" />
+    <ElTableColumn align="center" label="商品售价" min-width="90" prop="price">
       <template #default="{ row }">
         {{ formatFenToYuan(row.price) }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />
-    <el-table-column align="center" label="库存" min-width="90" prop="stock" />
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn align="center" label="销量" min-width="90" prop="salesCount" />
+    <ElTableColumn align="center" label="库存" min-width="90" prop="stock" />
+    <ElTableColumn
       v-if="spuData.length > 1 && deletable"
       align="center"
       label="操作"
       min-width="90"
     >
       <template #default="scope">
-        <el-button link type="primary" @click="deleteSpu(scope.row.id)"> 删除</el-button>
+        <ElButton link type="primary" @click="deleteSpu(scope.row.id)"> 删除</ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

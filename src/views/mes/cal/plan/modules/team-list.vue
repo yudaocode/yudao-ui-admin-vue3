@@ -125,7 +125,7 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-button
+    <ElButton
       v-if="!isDetail"
       type="primary"
       plain
@@ -134,11 +134,11 @@ watch(
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加班组
-    </el-button>
-    <el-row :gutter="20">
+    </ElButton>
+    <ElRow :gutter="20">
       <!-- 左侧：班组列表 -->
-      <el-col :span="14">
-        <el-table
+      <ElCol :span="14">
+        <ElTable
           v-loading="loading"
           :data="list"
           :stripe="true"
@@ -147,29 +147,29 @@ watch(
           highlight-current-row
           @current-change="handleTeamSelect"
         >
-          <el-table-column label="班组编号" align="center" prop="teamId" width="100" />
-          <el-table-column label="班组编码" align="center" prop="teamCode" min-width="100" />
-          <el-table-column label="班组名称" align="center" prop="teamName" min-width="100" />
-          <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-          <el-table-column v-if="!isDetail" label="操作" align="center" width="80">
+          <ElTableColumn label="班组编号" align="center" prop="teamId" width="100" />
+          <ElTableColumn label="班组编码" align="center" prop="teamCode" min-width="100" />
+          <ElTableColumn label="班组名称" align="center" prop="teamName" min-width="100" />
+          <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+          <ElTableColumn v-if="!isDetail" label="操作" align="center" width="80">
             <template #default="scope">
-              <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+              <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
             </template>
-          </el-table-column>
-        </el-table>
-      </el-col>
+          </ElTableColumn>
+        </ElTable>
+      </ElCol>
       <!-- 右侧：成员预览 -->
-      <el-col :span="10">
-        <el-card shadow="never" class="member-card">
+      <ElCol :span="10">
+        <ElCard shadow="never" class="member-card">
           <template #header>
             <div class="member-card-header">
               <span>{{ selectedTeamName ? `「${selectedTeamName}」班组成员` : '班组成员' }}</span>
             </div>
           </template>
           <div v-if="!selectedTeamId" class="member-empty-tip">
-            <el-empty description="请点击左侧班组查看成员" :image-size="60" />
+            <ElEmpty description="请点击左侧班组查看成员" :image-size="60" />
           </div>
-          <el-table
+          <ElTable
             v-else
             v-loading="memberLoading"
             :data="memberList"
@@ -178,19 +178,19 @@ watch(
             border
             size="small"
           >
-            <el-table-column label="用户昵称" align="center" prop="nickname" min-width="100" />
-            <el-table-column label="手机号" align="center" prop="telephone" min-width="120" />
-            <el-table-column label="备注" align="center" prop="remark" min-width="100" />
-          </el-table>
+            <ElTableColumn label="用户昵称" align="center" prop="nickname" min-width="100" />
+            <ElTableColumn label="手机号" align="center" prop="telephone" min-width="120" />
+            <ElTableColumn label="备注" align="center" prop="remark" min-width="100" />
+          </ElTable>
           <div
             v-if="selectedTeamId && !memberLoading && memberList.length === 0"
             class="member-empty-tip"
           >
-            <el-empty description="暂无成员" :image-size="60" />
+            <ElEmpty description="暂无成员" :image-size="60" />
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </ElCard>
+      </ElCol>
+    </ElRow>
 
     <!-- 班组多选弹窗 -->
     <CalTeamSelectDialog ref="teamDialogRef" :multiple="true" @selected="handleTeamsSelected" />

@@ -60,45 +60,45 @@ function handleAuthInfoDialogClose() {
 <template>
   <div>
     <ContentWrap>
-      <el-descriptions :column="3" border>
-        <el-descriptions-item label="产品名称">{{ product.name }}</el-descriptions-item>
-        <el-descriptions-item label="ProductKey">{{ product.productKey }}</el-descriptions-item>
-        <el-descriptions-item label="设备类型">
+      <ElDescriptions :column="3" border>
+        <ElDescriptionsItem label="产品名称">{{ product.name }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="ProductKey">{{ product.productKey }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="设备类型">
           <DictTag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="product.deviceType" />
-        </el-descriptions-item>
-        <el-descriptions-item label="DeviceName">{{ device.deviceName }}</el-descriptions-item>
-        <el-descriptions-item label="备注名称">{{ device.nickname }}</el-descriptions-item>
-        <el-descriptions-item label="当前状态">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="DeviceName">{{ device.deviceName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="备注名称">{{ device.nickname }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="当前状态">
           <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建时间">
           {{ formatDateTime(device.createTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="激活时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="激活时间">
           {{ formatDateTime(device.activeTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="最后上线时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="最后上线时间">
           {{ formatDateTime(device.onlineTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="最后离线时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="最后离线时间">
           {{ formatDateTime(device.offlineTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="设备位置">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="设备位置">
           <template v-if="hasLocation">
             <span class="mr-2">{{ device.longitude }}, {{ device.latitude }}</span>
-            <el-button type="primary" link @click="openMapDialog">
+            <ElButton type="primary" link @click="openMapDialog">
               <Icon icon="ep:location" class="mr-1" />
               查看地图
-            </el-button>
+            </ElButton>
           </template>
           <span v-else class="text-[var(--el-text-color-secondary)]">暂无位置信息</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="认证信息" v-if="checkPermi(['iot:device:auth-info'])">
-          <el-button type="primary" @click="handleAuthInfoDialogOpen" plain size="small">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="认证信息" v-if="checkPermi(['iot:device:auth-info'])">
+          <ElButton type="primary" @click="handleAuthInfoDialogOpen" plain size="small">
             查看
-          </el-button>
-        </el-descriptions-item>
-      </el-descriptions>
+          </ElButton>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
 
     <!-- 认证信息弹框 -->
@@ -108,44 +108,44 @@ function handleAuthInfoDialogClose() {
       width="640px"
       :before-close="handleAuthInfoDialogClose"
     >
-      <el-form :model="authInfo" label-width="120px">
-        <el-form-item label="clientId">
-          <el-input v-model="authInfo.clientId" readonly>
+      <ElForm :model="authInfo" label-width="120px">
+        <ElFormItem label="clientId">
+          <ElInput v-model="authInfo.clientId" readonly>
             <template #append>
-              <el-button @click="copyToClipboard(authInfo.clientId)" type="primary">
+              <ElButton @click="copyToClipboard(authInfo.clientId)" type="primary">
                 <Icon icon="ph:copy" />
-              </el-button>
+              </ElButton>
             </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="username">
-          <el-input v-model="authInfo.username" readonly>
+          </ElInput>
+        </ElFormItem>
+        <ElFormItem label="username">
+          <ElInput v-model="authInfo.username" readonly>
             <template #append>
-              <el-button @click="copyToClipboard(authInfo.username)" type="primary">
+              <ElButton @click="copyToClipboard(authInfo.username)" type="primary">
                 <Icon icon="ph:copy" />
-              </el-button>
+              </ElButton>
             </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="password">
-          <el-input
+          </ElInput>
+        </ElFormItem>
+        <ElFormItem label="password">
+          <ElInput
             v-model="authInfo.password"
             readonly
             :type="authPasswordVisible ? 'text' : 'password'"
           >
             <template #append>
-              <el-button @click="authPasswordVisible = !authPasswordVisible" type="primary">
+              <ElButton @click="authPasswordVisible = !authPasswordVisible" type="primary">
                 <Icon :icon="authPasswordVisible ? 'ph:eye-slash' : 'ph:eye'" />
-              </el-button>
-              <el-button @click="copyToClipboard(authInfo.password)" type="primary">
+              </ElButton>
+              <ElButton @click="copyToClipboard(authInfo.password)" type="primary">
                 <Icon icon="ph:copy" />
-              </el-button>
+              </ElButton>
             </template>
-          </el-input>
-        </el-form-item>
-      </el-form>
+          </ElInput>
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="handleAuthInfoDialogClose">关闭</el-button>
+        <ElButton @click="handleAuthInfoDialogClose">关闭</ElButton>
       </template>
     </Dialog>
 

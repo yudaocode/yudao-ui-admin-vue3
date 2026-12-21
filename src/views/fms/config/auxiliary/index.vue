@@ -94,7 +94,7 @@ watch(
     <ContentWrap>
       <div class="mb-16px flex items-center justify-between">
         <span class="text-16px font-bold">核算类别</span>
-        <el-button
+        <ElButton
           v-hasPermi="['fms:config:auxiliary:create']"
           plain
           type="primary"
@@ -102,9 +102,9 @@ watch(
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon class="mr-5px" icon="ep:plus" /> 新增
-        </el-button>
+        </ElButton>
       </div>
-      <el-table
+      <ElTable
         ref="typeTableRef"
         v-loading="loading"
         :data="list"
@@ -113,16 +113,16 @@ watch(
         row-key="id"
         @row-click="handleTypeChange"
       >
-        <el-table-column min-width="170">
+        <ElTableColumn min-width="170">
           <template #default="scope">
             <div class="flex items-center justify-between">
               <div class="min-w-0 flex items-center">
                 <span class="truncate">{{ scope.row.name }}</span>
-                <el-tag v-if="!scope.row.systemPreset" class="ml-6px" size="small"> 自定义 </el-tag>
+                <ElTag v-if="!scope.row.systemPreset" class="ml-6px" size="small"> 自定义 </ElTag>
               </div>
               <div v-if="!scope.row.systemPreset" class="ml-4px flex shrink-0">
-                <el-tooltip content="编辑" placement="top">
-                  <el-button
+                <ElTooltip content="编辑" placement="top">
+                  <ElButton
                     v-hasPermi="['fms:config:auxiliary:update']"
                     link
                     type="primary"
@@ -130,10 +130,10 @@ watch(
                     v-if="fmsStore.isAccountSetWritable"
                   >
                     <Icon icon="ep:edit" />
-                  </el-button>
-                </el-tooltip>
-                <el-tooltip content="删除" placement="top">
-                  <el-button
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip content="删除" placement="top">
+                  <ElButton
                     v-hasPermi="['fms:config:auxiliary:delete']"
                     link
                     type="danger"
@@ -141,13 +141,13 @@ watch(
                     v-if="fmsStore.isAccountSetWritable"
                   >
                     <Icon icon="ep:delete" />
-                  </el-button>
-                </el-tooltip>
+                  </ElButton>
+                </ElTooltip>
               </div>
             </div>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </ContentWrap>
 
     <!-- 核算项目 -->

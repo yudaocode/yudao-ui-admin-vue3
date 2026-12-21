@@ -234,114 +234,114 @@ onMounted(() => {
     url="https://doc.iocoder.cn/oa/collaboration/communication/"
   />
 
-  <el-row :gutter="20">
+  <ElRow :gutter="20">
     <!-- 左侧联系人分类及共享入口 -->
-    <el-col :span="4" :xs="24">
+    <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
         <div
           class="mb-12px flex items-center justify-between gap-8px border-b border-[var(--el-border-color-lighter)] pb-12px font-semibold"
         >
           <span>分类</span>
-          <el-button link type="primary" @click="categoryDialogRef?.open()"> 管理分类 </el-button>
+          <ElButton link type="primary" @click="categoryDialogRef?.open()"> 管理分类 </ElButton>
         </div>
-        <el-menu
+        <ElMenu
           class="!border-r-0"
           :default-active="activeCategory"
           aria-label="联系人分类"
           @select="handleCategorySelect"
         >
-          <el-menu-item
+          <ElMenuItem
             class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
             index="all"
           >
             <span>全部联系人</span>
-          </el-menu-item>
-          <el-menu-item
+          </ElMenuItem>
+          <ElMenuItem
             class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
             v-for="category in categoryList"
             :key="category.id"
             :index="'category-' + category.id"
           >
             <span class="truncate" :title="category.name">{{ category.name }}</span>
-          </el-menu-item>
-        </el-menu>
+          </ElMenuItem>
+        </ElMenu>
         <!-- 类型导航，与分类组合筛选 -->
-        <el-divider class="!my-16px" />
+        <ElDivider class="!my-16px" />
         <div class="mb-12px font-semibold">类型</div>
-        <el-menu
+        <ElMenu
           class="!border-r-0"
           :default-active="String(activeScene)"
           aria-label="联系人类型"
           @select="handleTypeSelect"
         >
-          <el-menu-item
+          <ElMenuItem
             class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
             :index="String(OA_CONTACT_SCENE_TYPE.MINE)"
           >
             <span>我的联系人</span>
-          </el-menu-item>
-          <el-menu-item
+          </ElMenuItem>
+          <ElMenuItem
             class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
             :index="String(OA_CONTACT_SCENE_TYPE.SENT)"
           >
             <span>我共享的</span>
-          </el-menu-item>
-          <el-menu-item
+          </ElMenuItem>
+          <ElMenuItem
             class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
             :index="String(OA_CONTACT_SCENE_TYPE.RECEIVED)"
           >
             <span>共享与我</span>
-          </el-menu-item>
-        </el-menu>
+          </ElMenuItem>
+        </ElMenu>
       </ContentWrap>
-    </el-col>
-    <el-col :span="20" :xs="24" class="min-w-0">
+    </ElCol>
+    <ElCol :span="20" :xs="24" class="min-w-0">
       <!-- 搜索 -->
       <ContentWrap>
-        <el-form ref="queryFormRef" :inline="true" :model="queryParams" class="-mb-15px">
-          <el-form-item label="关键字" prop="keyword">
-            <el-input
+        <ElForm ref="queryFormRef" :inline="true" :model="queryParams" class="-mb-15px">
+          <ElFormItem label="关键字" prop="keyword">
+            <ElInput
               v-model="queryParams.keyword"
               clearable
               placeholder="请输入姓名、拼音、手机或公司"
               class="!w-240px"
               @keyup.enter="handleQuery"
             />
-          </el-form-item>
-          <el-form-item label="首字母" prop="alphabet">
-            <el-select
+          </ElFormItem>
+          <ElFormItem label="首字母" prop="alphabet">
+            <ElSelect
               v-model="queryParams.alphabet"
               clearable
               placeholder="请选择姓名首字母"
               class="!w-240px"
             >
-              <el-option
+              <ElOption
                 v-for="item in alphabetOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem
             v-if="activeScene === OA_CONTACT_SCENE_TYPE.RECEIVED"
             label="处理状态"
             prop="handleStatus"
           >
-            <el-select
+            <ElSelect
               v-model="queryParams.handleStatus"
               clearable
               placeholder="请选择处理状态"
               class="!w-240px"
             >
-              <el-option label="待处理" :value="false" />
-              <el-option label="已处理" :value="true" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-            <el-button
+              <ElOption label="待处理" :value="false" />
+              <ElOption label="已处理" :value="true" />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+            <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+            <ElButton
               v-if="activeScene === OA_CONTACT_SCENE_TYPE.MINE"
               v-hasPermi="['oa:contact:create']"
               type="primary"
@@ -349,131 +349,129 @@ onMounted(() => {
               @click="handleForm()"
             >
               <Icon icon="ep:plus" /> 新增
-            </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
 
       <!-- 联系人及共享记录列表 -->
       <ContentWrap>
-        <el-table v-loading="loading" :data="list">
-          <el-table-column label="姓名" prop="name" min-width="130">
+        <ElTable v-loading="loading" :data="list">
+          <ElTableColumn label="姓名" prop="name" min-width="130">
             <template #default="scope">
-              <el-button type="primary" link @click="detailRef?.open(scope.row.id)">
+              <ElButton type="primary" link @click="detailRef?.open(scope.row.id)">
                 {{ scope.row.name }}
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-          <el-table-column label="头像" width="75" align="center">
-            <template #default="{ row }"><el-avatar :src="row.avatar" :size="32" /></template>
-          </el-table-column>
-          <el-table-column label="性别" width="80" align="center">
+          </ElTableColumn>
+          <ElTableColumn label="头像" width="75" align="center">
+            <template #default="{ row }"><ElAvatar :src="row.avatar" :size="32" /></template>
+          </ElTableColumn>
+          <ElTableColumn label="性别" width="80" align="center">
             <template #default="{ row }">
               <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="row.sex" />
             </template>
-          </el-table-column>
-          <el-table-column label="分类" width="120">
+          </ElTableColumn>
+          <ElTableColumn label="分类" width="120">
             <template #default="scope">
               {{ scope.row.sharedCategoryName || '未分类' }}
             </template>
-          </el-table-column>
-          <el-table-column label="手机号码" prop="mobile" width="140" />
-          <el-table-column label="邮箱" prop="email" min-width="180" show-overflow-tooltip />
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn label="手机号码" prop="mobile" width="140" />
+          <ElTableColumn label="邮箱" prop="email" min-width="180" show-overflow-tooltip />
+          <ElTableColumn
             label="公司名称"
             prop="companyName"
             min-width="160"
             show-overflow-tooltip
           />
-          <el-table-column label="创建人" prop="ownerUserName" width="120" />
-          <el-table-column
+          <ElTableColumn label="创建人" prop="ownerUserName" width="120" />
+          <ElTableColumn
             v-if="activeScene === OA_CONTACT_SCENE_TYPE.RECEIVED"
             label="分享人"
             prop="sharerName"
             width="120"
           />
-          <el-table-column
+          <ElTableColumn
             v-if="activeScene === OA_CONTACT_SCENE_TYPE.SENT"
             label="接收人"
             prop="share.userName"
             width="120"
           />
-          <el-table-column
+          <ElTableColumn
             v-if="activeScene === OA_CONTACT_SCENE_TYPE.SENT"
             label="共享时间"
             prop="share.createTime"
             :formatter="dateTimeColumnFormatter"
             width="180"
           />
-          <el-table-column
+          <ElTableColumn
             v-if="activeScene === OA_CONTACT_SCENE_TYPE.SENT"
             label="处理状态"
             width="100"
           >
             <template #default="scope">
-              <el-tag :type="scope.row.share?.handleStatus ? 'success' : 'warning'">
+              <ElTag :type="scope.row.share?.handleStatus ? 'success' : 'warning'">
                 {{ scope.row.share?.handleStatus ? '已处理' : '待处理' }}
-              </el-tag>
+              </ElTag>
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             v-if="activeScene === OA_CONTACT_SCENE_TYPE.RECEIVED"
             label="处理状态"
             width="100"
           >
             <template #default="scope">
-              <el-tag :type="scope.row.handleStatus ? 'success' : 'warning'">
+              <ElTag :type="scope.row.handleStatus ? 'success' : 'warning'">
                 {{ scope.row.handleStatus ? '已处理' : '待处理' }}
-              </el-tag>
+              </ElTag>
             </template>
-          </el-table-column>
-          <el-table-column label="操作" width="220" fixed="right">
+          </ElTableColumn>
+          <ElTableColumn label="操作" width="220" fixed="right">
             <template #default="scope">
-              <el-button type="primary" link @click="openShareForm(scope.row)">共享</el-button>
+              <ElButton type="primary" link @click="openShareForm(scope.row)">共享</ElButton>
               <template v-if="activeScene === OA_CONTACT_SCENE_TYPE.MINE">
                 <template v-if="isContactOwner(scope.row)">
-                  <el-button
+                  <ElButton
                     v-hasPermi="['oa:contact:update']"
                     type="primary"
                     link
                     @click="handleForm(scope.row.id)"
                   >
                     修改
-                  </el-button>
-                  <el-button
+                  </ElButton>
+                  <ElButton
                     v-hasPermi="['oa:contact:delete']"
                     type="danger"
                     link
                     @click="handleDelete(scope.row.id, false)"
                   >
                     删除
-                  </el-button>
+                  </ElButton>
                 </template>
                 <template v-else>
-                  <el-button type="primary" link @click="openHandleForm(scope.row)">
-                    移动
-                  </el-button>
-                  <el-button type="danger" link @click="handleDelete(scope.row.id, true)">
+                  <ElButton type="primary" link @click="openHandleForm(scope.row)"> 移动 </ElButton>
+                  <ElButton type="danger" link @click="handleDelete(scope.row.id, true)">
                     删除
-                  </el-button>
+                  </ElButton>
                 </template>
               </template>
               <template v-else-if="activeScene === OA_CONTACT_SCENE_TYPE.RECEIVED">
-                <el-button
+                <ElButton
                   v-if="!scope.row.handleStatus"
                   type="primary"
                   link
                   @click="openHandleForm(scope.row)"
                 >
                   处理
-                </el-button>
-                <el-button type="danger" link @click="handleDelete(scope.row.id, true)">
+                </ElButton>
+                <ElButton type="danger" link @click="handleDelete(scope.row.id, true)">
                   删除
-                </el-button>
+                </ElButton>
               </template>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <Pagination
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"
@@ -481,8 +479,8 @@ onMounted(() => {
           @pagination="handleRefresh"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 联系人表单 -->
   <OaContactForm ref="formRef" @success="handleCategoryChange" />
@@ -492,8 +490,8 @@ onMounted(() => {
   <!-- 共享接收人明细 -->
   <!-- 共享联系人 -->
   <Dialog v-model="shareDialogVisible" title="共享联系人" width="560px">
-    <el-form v-loading="shareLoading" label-width="100px">
-      <el-form-item label="共享接收人">
+    <ElForm v-loading="shareLoading" label-width="100px">
+      <ElFormItem label="共享接收人">
         <UserSelectV2
           v-model="shareUserIds"
           :disabled="shareLoading"
@@ -502,35 +500,35 @@ onMounted(() => {
           placeholder="请选择共享接收人"
         />
         <div class="text-12px text-gray-400">此处仅追加共享接收人，取消勾选不会撤销已有共享。</div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button
+      <ElButton
         :disabled="shareLoading || !shareUserIds.some((id) => !sharedUserIds.includes(id))"
         :loading="shareLoading"
         type="primary"
         @click="submitShare"
       >
         确 定
-      </el-button>
-      <el-button @click="shareDialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="shareDialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 处理共享 -->
   <Dialog v-model="handleDialogVisible" :title="handleDialogTitle" width="480px">
-    <el-form label-width="90px">
-      <el-form-item label="归入分类">
+    <ElForm label-width="90px">
+      <ElFormItem label="归入分类">
         <OaContactCategorySelect
           v-model="handleCategoryId"
           :categories="categoryList"
           placeholder="不选择时暂不分类"
           class="w-full"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :loading="handleLoading" type="primary" @click="submitHandle">确 定</el-button>
-      <el-button @click="handleDialogVisible = false">取 消</el-button>
+      <ElButton :loading="handleLoading" type="primary" @click="submitHandle">确 定</ElButton>
+      <ElButton @click="handleDialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 联系人分类管理 -->

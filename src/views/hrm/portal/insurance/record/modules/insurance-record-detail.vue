@@ -76,61 +76,61 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="`${record?.month || ''} 月社保表`" width="1060px">
     <div v-loading="loading">
-      <el-descriptions :column="2" border class="mb-16px">
-        <el-descriptions-item label="参保方案">{{ record?.schemeName }}</el-descriptions-item>
-        <el-descriptions-item label="方案类型">
+      <ElDescriptions :column="2" border class="mb-16px">
+        <ElDescriptionsItem label="参保方案">{{ record?.schemeName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="方案类型">
           <dict-tag
             v-if="record?.schemeType"
             :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
             :value="record.schemeType"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="个人缴纳">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="个人缴纳">
           ¥ {{ formatHrmMoney(personalTotal) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="公司缴纳">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="公司缴纳">
           ¥ {{ formatHrmMoney(corporateTotal) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="本月合计" :span="2">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="本月合计" :span="2">
           <b class="text-16px text-[var(--el-color-primary)]">
             ¥ {{ formatHrmMoney(personalTotal + corporateTotal) }}
           </b>
-        </el-descriptions-item>
-      </el-descriptions>
-      <el-table :data="record?.projects || []" border show-summary :summary-method="projectSummary">
-        <el-table-column label="缴纳项目" prop="name" min-width="150" />
-        <el-table-column label="缴纳基数" align="right" width="130">
+        </ElDescriptionsItem>
+      </ElDescriptions>
+      <ElTable :data="record?.projects || []" border show-summary :summary-method="projectSummary">
+        <ElTableColumn label="缴纳项目" prop="name" min-width="150" />
+        <ElTableColumn label="缴纳基数" align="right" width="130">
           <template #default="scope">¥ {{ formatHrmMoney(scope.row.baseAmount) }}</template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           v-if="record?.schemeType === HrmInsuranceSchemeType.PROPORTION"
           label="个人比例"
           align="right"
           width="110"
         >
           <template #default="scope">{{ formatHrmRate(scope.row.personalRate) }}</template>
-        </el-table-column>
-        <el-table-column label="个人金额" prop="personalAmount" align="right" width="130">
+        </ElTableColumn>
+        <ElTableColumn label="个人金额" prop="personalAmount" align="right" width="130">
           <template #default="scope">¥ {{ formatHrmMoney(scope.row.personalAmount) }}</template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           v-if="record?.schemeType === HrmInsuranceSchemeType.PROPORTION"
           label="公司比例"
           align="right"
           width="110"
         >
           <template #default="scope">{{ formatHrmRate(scope.row.corporateRate) }}</template>
-        </el-table-column>
-        <el-table-column label="公司金额" prop="corporateAmount" align="right" width="130">
+        </ElTableColumn>
+        <ElTableColumn label="公司金额" prop="corporateAmount" align="right" width="130">
           <template #default="scope">¥ {{ formatHrmMoney(scope.row.corporateAmount) }}</template>
-        </el-table-column>
-        <el-table-column label="合计" prop="totalAmount" align="right" width="130">
+        </ElTableColumn>
+        <ElTableColumn label="合计" prop="totalAmount" align="right" width="130">
           <template #default="scope">
             ¥
             {{ formatHrmMoney((scope.row.personalAmount || 0) + (scope.row.corporateAmount || 0)) }}
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </div>
   </Dialog>
 </template>

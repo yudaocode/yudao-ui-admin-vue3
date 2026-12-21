@@ -230,7 +230,7 @@ onMounted(loadShadow)
         <span class="text-sm text-gray-600">最后更新：{{ formatTime(shadow.shadowTime) }}</span>
         <span class="text-sm text-gray-600 flex items-center gap-2">
           影子开关：
-          <el-switch
+          <ElSwitch
             v-model="shadowEnabled"
             :active-value="CommonStatusEnum.ENABLE"
             :inactive-value="CommonStatusEnum.DISABLE"
@@ -241,10 +241,10 @@ onMounted(loadShadow)
         </span>
       </div>
       <div class="flex gap-2">
-        <el-button @click="loadShadow" :loading="loading">
+        <ElButton @click="loadShadow" :loading="loading">
           <Icon icon="ep:refresh" class="mr-1" />刷新
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           @click="handleReset"
@@ -252,54 +252,54 @@ onMounted(loadShadow)
           v-hasPermi="['iot:device:shadow-update']"
         >
           重置影子
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
     <!-- 属性对比表 -->
-    <el-table
+    <ElTable
       :data="shadow.properties"
       :show-overflow-tooltip="true"
       :stripe="true"
       :row-class-name="({ row }) => (isDelta(row) ? 'shadow-delta-row' : '')"
       v-loading="loading"
     >
-      <el-table-column align="center" label="标识符" prop="identifier" width="140" />
-      <el-table-column align="center" label="名称" prop="name" width="120" />
-      <el-table-column align="center" label="数据类型" prop="dataType" width="100" />
-      <el-table-column align="center" label="期望值 (desired)" min-width="150">
+      <ElTableColumn align="center" label="标识符" prop="identifier" width="140" />
+      <ElTableColumn align="center" label="名称" prop="name" width="120" />
+      <ElTableColumn align="center" label="数据类型" prop="dataType" width="100" />
+      <ElTableColumn align="center" label="期望值 (desired)" min-width="150">
         <template #default="{ row }">
           <span :class="{ 'text-orange-500 font-bold': isDelta(row) }">
             {{ formatValue(row.desiredValue) }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="上报值 (reported)" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="上报值 (reported)" min-width="150">
         <template #default="{ row }">
           <span :class="{ 'text-orange-500 font-bold': isDelta(row) }">
             {{ formatValue(row.reportedValue) }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="期望更新时间" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="期望更新时间" width="160">
         <template #default="{ row }">{{ formatTime(row.desiredTime) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="上报更新时间" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="上报更新时间" width="160">
         <template #default="{ row }">{{ formatTime(row.reportedTime) }}</template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 下发期望 -->
     <template v-if="canUpdate">
-      <el-divider content-position="left">下发期望状态</el-divider>
-      <el-table :data="writableProperties" :show-overflow-tooltip="true" :stripe="true">
-        <el-table-column align="center" label="标识符" prop="identifier" width="140" />
-        <el-table-column align="center" label="名称" prop="name" width="120" />
-        <el-table-column align="center" label="数据类型" prop="property.dataType" width="100" />
-        <el-table-column align="center" label="期望值" min-width="200">
+      <ElDivider content-position="left">下发期望状态</ElDivider>
+      <ElTable :data="writableProperties" :show-overflow-tooltip="true" :stripe="true">
+        <ElTableColumn align="center" label="标识符" prop="identifier" width="140" />
+        <ElTableColumn align="center" label="名称" prop="name" width="120" />
+        <ElTableColumn align="center" label="数据类型" prop="property.dataType" width="100" />
+        <ElTableColumn align="center" label="期望值" min-width="200">
           <template #default="{ row }">
             <!-- 布尔、枚举：按物模型定义选择取值 -->
-            <el-select
+            <ElSelect
               v-if="getDesiredInputType(row) === 'select'"
               v-model="desiredForm[row.identifier]"
               placeholder="选择期望值"
@@ -307,15 +307,15 @@ onMounted(loadShadow)
               clearable
               class="!w-full"
             >
-              <el-option
+              <ElOption
                 v-for="item in row.property?.dataSpecsList || []"
                 :key="item.value"
                 :label="`${item.name}（${item.value}）`"
                 :value="item.value"
               />
-            </el-select>
+            </ElSelect>
             <!-- 数值：int 取整，float / double 保留输入精度 -->
-            <el-input-number
+            <ElInputNumber
               v-else-if="getDesiredInputType(row) === 'number'"
               v-model="desiredForm[row.identifier]"
               :precision="row.property.dataType === IoTDataSpecsDataTypeEnum.INT ? 0 : undefined"
@@ -325,7 +325,7 @@ onMounted(loadShadow)
               class="!w-full"
             />
             <!-- 时间：毫秒时间戳 -->
-            <el-date-picker
+            <ElDatePicker
               v-else-if="getDesiredInputType(row) === 'date'"
               v-model="desiredForm[row.identifier]"
               type="datetime"
@@ -335,7 +335,7 @@ onMounted(loadShadow)
               class="!w-full"
             />
             <!-- 结构体、数组：输入 JSON -->
-            <el-input
+            <ElInput
               v-else-if="getDesiredInputType(row) === 'json'"
               v-model="desiredForm[row.identifier]"
               :placeholder="
@@ -346,28 +346,28 @@ onMounted(loadShadow)
               size="small"
             />
             <!-- 文本等：输入字符串 -->
-            <el-input
+            <ElInput
               v-else
               v-model="desiredForm[row.identifier]"
               placeholder="输入期望值"
               size="small"
             />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <div class="flex justify-end mt-4">
-        <el-button type="primary" @click="handleUpdateDesired" :loading="updating">
+        <ElButton type="primary" @click="handleUpdateDesired" :loading="updating">
           下发期望状态
-        </el-button>
+        </ElButton>
       </div>
     </template>
 
     <!-- 原始 JSON -->
-    <el-collapse class="mt-4">
-      <el-collapse-item title="原始影子文档 (JSON)" name="raw">
+    <ElCollapse class="mt-4">
+      <ElCollapseItem title="原始影子文档 (JSON)" name="raw">
         <pre class="text-xs bg-gray-50 p-4 rounded overflow-auto max-h-96">{{ rawJson }}</pre>
-      </el-collapse-item>
-    </el-collapse>
+      </ElCollapseItem>
+    </ElCollapse>
   </ContentWrap>
 </template>
 

@@ -123,8 +123,8 @@ function handleSelected(rows: HrmEmployeeRespVO[]) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-tooltip :content="displayLabel" :disabled="!displayLabel" placement="top" :show-after="500">
-      <el-input
+    <ElTooltip :content="displayLabel" :disabled="!displayLabel" placement="top" :show-after="500">
+      <ElInput
         :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
         :disabled="disabled"
         :model-value="displayLabel"
@@ -132,7 +132,7 @@ function handleSelected(rows: HrmEmployeeRespVO[]) {
         :suffix-icon="suffixIcon"
         readonly
       />
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <HrmEmployeeSelectDialog
     ref="dialogRef"

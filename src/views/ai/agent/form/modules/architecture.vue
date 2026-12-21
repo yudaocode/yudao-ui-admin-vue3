@@ -214,9 +214,9 @@ defineExpose({ fit })
           class="w-190px flex items-center gap-10px border-2 border-[var(--el-color-primary)] rounded-8px border-solid bg-[var(--el-bg-color)] px-12px py-10px"
         >
           <Handle type="target" :position="Position.Left" />
-          <el-avatar :size="36" :src="data.avatar || undefined" class="flex-shrink-0">
+          <ElAvatar :size="36" :src="data.avatar || undefined" class="flex-shrink-0">
             <Icon icon="ep:cpu" />
-          </el-avatar>
+          </ElAvatar>
           <div class="min-w-0">
             <div class="truncate font-bold">{{ data.title }}</div>
             <div class="truncate text-12px text-[var(--el-text-color-secondary)]">
@@ -234,7 +234,7 @@ defineExpose({ fit })
           <div class="flex items-center gap-6px">
             <Icon :icon="data.icon" class="flex-shrink-0 text-[var(--el-color-primary)]" />
             <span class="text-13px font-bold">{{ data.title }}</span>
-            <el-tag v-if="data.names.length > 1" size="small" round>{{ data.names.length }}</el-tag>
+            <ElTag v-if="data.names.length > 1" size="small" round>{{ data.names.length }}</ElTag>
           </div>
           <div
             v-for="(name, index) in data.names.slice(0, NAME_LIMIT)"

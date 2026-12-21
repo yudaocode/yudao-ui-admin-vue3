@@ -153,7 +153,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="900px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -161,65 +161,65 @@ defineExpose({ open })
       label-width="100px"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="设备" prop="machineryId">
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="设备" prop="machineryId">
             <DvMachinerySelect v-model="formData.machineryId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="点检计划" prop="planId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="点检计划" prop="planId">
             <DvCheckPlanSelect
               v-model="formData.planId"
               :type="MesDvSubjectTypeEnum.CHECK"
               :status="MesDvCheckPlanStatusEnum.ENABLED"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="点检人" prop="userId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="点检人" prop="userId">
             <UserSelectV2 v-model="formData.userId" placeholder="请选择点检人" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="点检时间" prop="checkTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="点检时间" prop="checkTime">
+            <ElDatePicker
               v-model="formData.checkTime"
               type="datetime"
               value-format="x"
               placeholder="选择点检时间"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 编辑时展示点检项目明细 -->
     <template v-if="formData.id">
-      <el-divider content-position="center">点检项目明细</el-divider>
+      <ElDivider content-position="center">点检项目明细</ElDivider>
       <CheckRecordLineList :record-id="formData.id" :disabled="isDetail" />
     </template>
     <template #footer>
-      <el-button v-if="isEditable" :disabled="formLoading" type="primary" @click="submitForm">
+      <ElButton v-if="isEditable" :disabled="formLoading" type="primary" @click="submitForm">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesDvCheckRecordStatusEnum.DRAFT"
         :disabled="formLoading"
         type="warning"
         @click="handleSubmit"
       >
         提 交
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

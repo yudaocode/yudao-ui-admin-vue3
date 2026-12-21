@@ -199,45 +199,45 @@ onMounted(loadTree)
       class="flex items-center justify-between px-10px py-8px border-b border-b-[var(--el-border-color-lighter)] border-b-solid"
     >
       <span class="font-600">文件</span>
-      <el-button-group>
-        <el-tooltip content="新建文件" placement="top">
-          <el-button v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(false)">
+      <ElButtonGroup>
+        <ElTooltip content="新建文件" placement="top">
+          <ElButton v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(false)">
             <Icon icon="ep:document-add" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="新建目录" placement="top">
-          <el-button v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(true)">
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip content="新建目录" placement="top">
+          <ElButton v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(true)">
             <Icon icon="ep:folder-add" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="重命名" placement="top">
-          <el-button
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip content="重命名" placement="top">
+          <ElButton
             :disabled="!selectedNode || selectedNode.locked"
             v-if="!readonly"
             v-hasPermi="['ai:skill:update']"
             @click="handleRename"
           >
             <Icon icon="ep:edit" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="删除" placement="top">
-          <el-button
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip content="删除" placement="top">
+          <ElButton
             :disabled="!selectedNode || selectedNode.locked"
             v-if="!readonly"
             v-hasPermi="['ai:skill:update']"
             @click="handleDelete"
           >
             <Icon icon="ep:delete" />
-          </el-button>
-        </el-tooltip>
-      </el-button-group>
+          </ElButton>
+        </ElTooltip>
+      </ElButtonGroup>
     </div>
     <!-- 文件树 -->
     <div
       v-loading="loading"
       class="max-h-[calc(100vh-260px)] min-h-420px flex-1 overflow-auto px-6px py-8px"
     >
-      <el-tree
+      <ElTree
         ref="treeRef"
         :data="treeData"
         node-key="id"
@@ -255,17 +255,17 @@ onMounted(loadTree)
           <span class="w-full flex items-center gap-4px overflow-hidden">
             <Icon :icon="isDirectory(data) ? 'ep:folder' : 'ep:document'" />
             <span class="truncate">{{ data.name }}</span>
-            <el-tooltip v-if="dirtyIds?.includes(data.id)" content="有未保存的修改">
+            <ElTooltip v-if="dirtyIds?.includes(data.id)" content="有未保存的修改">
               <span
                 class="h-8px w-8px flex-shrink-0 rounded-full bg-[var(--el-color-warning)]"
               ></span>
-            </el-tooltip>
-            <el-tooltip v-if="data.locked" content="固定文件/目录不可删除、改名或移动">
+            </ElTooltip>
+            <ElTooltip v-if="data.locked" content="固定文件/目录不可删除、改名或移动">
               <Icon icon="ep:lock" class="ml-auto mr-8px text-[var(--el-color-warning)]" />
-            </el-tooltip>
+            </ElTooltip>
           </span>
         </template>
-      </el-tree>
+      </ElTree>
     </div>
   </div>
 </template>

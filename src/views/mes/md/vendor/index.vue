@@ -106,74 +106,74 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="85px"
     >
-      <el-form-item label="供应商编码" prop="code">
-        <el-input
+      <ElFormItem label="供应商编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入供应商编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="供应商名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="供应商名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入供应商名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="供应商简称" prop="nickname">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="供应商简称" prop="nickname">
+        <ElInput
           v-model="queryParams.nickname"
           placeholder="请输入供应商简称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="英文名称" prop="englishName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="英文名称" prop="englishName">
+        <ElInput
           v-model="queryParams.englishName"
           placeholder="请输入英文名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:md-vendor:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button type="warning" plain @click="handleImport" v-hasPermi="['mes:md-vendor:import']">
+        </ElButton>
+        <ElButton type="warning" plain @click="handleImport" v-hasPermi="['mes:md-vendor:import']">
           <Icon icon="ep:upload" class="mr-5px" /> 导入
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -181,57 +181,57 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:md-vendor:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="供应商编码" align="center" prop="code" width="120">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="供应商编码" align="center" prop="code" width="120">
         <template #default="scope">
-          <el-link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElLink type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="供应商名称" align="center" prop="name" min-width="180" />
-      <el-table-column label="供应商简称" align="center" prop="nickname" width="100" />
-      <el-table-column label="供应商等级" align="center" prop="level" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="供应商名称" align="center" prop="name" min-width="180" />
+      <ElTableColumn label="供应商简称" align="center" prop="nickname" width="100" />
+      <ElTableColumn label="供应商等级" align="center" prop="level" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_VENDOR_LEVEL" :value="scope.row.level" />
         </template>
-      </el-table-column>
-      <el-table-column label="供应商评分" align="center" prop="score" width="100" />
-      <el-table-column label="供应商电话" align="center" prop="telephone" width="130" />
-      <el-table-column label="状态" align="center" prop="status" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="供应商评分" align="center" prop="score" width="100" />
+      <ElTableColumn label="供应商电话" align="center" prop="telephone" width="130" />
+      <ElTableColumn label="状态" align="center" prop="status" width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" width="120" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" prop="remark" />
+      <ElTableColumn label="操作" align="center" width="120" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:md-vendor:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:md-vendor:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

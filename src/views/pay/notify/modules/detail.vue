@@ -38,69 +38,69 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="通知详情" width="50%" :loading="detailLoading">
-    <el-descriptions :column="2">
-      <el-descriptions-item label="通知状态" :span="2">
+    <ElDescriptions :column="2">
+      <ElDescriptionsItem label="通知状态" :span="2">
         <DictTag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="detailData.status!" />
-      </el-descriptions-item>
-      <el-descriptions-item label="商户订单编号" :span="2">
-        <el-tag>{{ detailData.merchantOrderId }}</el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="商户退款编号" :span="2" v-if="detailData.merchantRefundId">
-        <el-tag>{{ detailData.merchantRefundId }}</el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="商户转账编号" :span="2" v-if="detailData.merchantTransferId">
-        <el-tag>{{ detailData.merchantTransferId }}</el-tag>
-      </el-descriptions-item>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="商户订单编号" :span="2">
+        <ElTag>{{ detailData.merchantOrderId }}</ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="商户退款编号" :span="2" v-if="detailData.merchantRefundId">
+        <ElTag>{{ detailData.merchantRefundId }}</ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="商户转账编号" :span="2" v-if="detailData.merchantTransferId">
+        <ElTag>{{ detailData.merchantTransferId }}</ElTag>
+      </ElDescriptionsItem>
 
-      <el-descriptions-item label="应用编号">{{ detailData.appId }}</el-descriptions-item>
-      <el-descriptions-item label="应用名称">{{ detailData.appName }}</el-descriptions-item>
+      <ElDescriptionsItem label="应用编号">{{ detailData.appId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="应用名称">{{ detailData.appName }}</ElDescriptionsItem>
 
-      <el-descriptions-item label="关联编号">{{ detailData.dataId }}</el-descriptions-item>
-      <el-descriptions-item label="通知类型">
+      <ElDescriptionsItem label="关联编号">{{ detailData.dataId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="通知类型">
         <DictTag :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="detailData.type!" />
-      </el-descriptions-item>
+      </ElDescriptionsItem>
 
-      <el-descriptions-item label="通知次数">{{ detailData.notifyTimes }}</el-descriptions-item>
-      <el-descriptions-item label="最大通知次数">
+      <ElDescriptionsItem label="通知次数">{{ detailData.notifyTimes }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="最大通知次数">
         {{ detailData.maxNotifyTimes }}
-      </el-descriptions-item>
+      </ElDescriptionsItem>
 
-      <el-descriptions-item label="最后通知时间">
+      <ElDescriptionsItem label="最后通知时间">
         {{ formatDateTime(detailData.lastExecuteTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="下次通知时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="下次通知时间">
         {{ formatDateTime(detailData.nextNotifyTime) }}
-      </el-descriptions-item>
+      </ElDescriptionsItem>
 
-      <el-descriptions-item label="创建时间">
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="更新时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="更新时间">
         {{ formatDateTime(detailData.updateTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
 
     <!-- 分割线 -->
-    <el-divider />
+    <ElDivider />
 
-    <el-descriptions :column="1" direction="vertical" border>
-      <el-descriptions-item label="回调日志">
-        <el-table :data="detailData.logs || []">
-          <el-table-column label="日志编号" align="center" prop="id" />
-          <el-table-column label="通知状态" align="center" prop="status">
+    <ElDescriptions :column="1" direction="vertical" border>
+      <ElDescriptionsItem label="回调日志">
+        <ElTable :data="detailData.logs || []">
+          <ElTableColumn label="日志编号" align="center" prop="id" />
+          <ElTableColumn label="通知状态" align="center" prop="status">
             <template #default="scope">
               <DictTag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="scope.row.status" />
             </template>
-          </el-table-column>
-          <el-table-column label="通知次数" align="center" prop="notifyTimes" />
-          <el-table-column label="通知时间" align="center" prop="lastExecuteTime" width="180">
+          </ElTableColumn>
+          <ElTableColumn label="通知次数" align="center" prop="notifyTimes" />
+          <ElTableColumn label="通知时间" align="center" prop="lastExecuteTime" width="180">
             <template #default="scope">
               <span>{{ formatDateTime(scope.row.createTime) }}</span>
             </template>
-          </el-table-column>
-          <el-table-column label="响应结果" align="center" prop="response" />
-        </el-table>
-      </el-descriptions-item>
-    </el-descriptions>
+          </ElTableColumn>
+          <ElTableColumn label="响应结果" align="center" prop="response" />
+        </ElTable>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>

@@ -667,43 +667,43 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="80%" scroll max-height="62vh">
     <div v-loading="formLoading">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-        <el-row :gutter="10">
-          <el-col v-if="isSql" :span="8">
-            <el-form-item label="数据源" prop="sourceCode">
+      <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+        <ElRow :gutter="10">
+          <ElCol v-if="isSql" :span="8">
+            <ElFormItem label="数据源" prop="sourceCode">
               <DataSourceSelect
                 v-model="formData.sourceCode"
                 class="!w-full"
                 @load="dataSources = $event"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="数据集编码" prop="code">
-              <el-input
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="数据集编码" prop="code">
+              <ElInput
                 v-model="formData.code"
                 :disabled="isUpdate"
                 placeholder="唯一标识，创建后不可修改"
               >
                 <template v-if="!isUpdate" #append>
-                  <el-button @click="generateCode">生成</el-button>
+                  <ElButton @click="generateCode">生成</ElButton>
                 </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="数据集名称" prop="name">
-              <el-input v-model="formData.name" placeholder="请输入数据集名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="16">
-            <el-form-item label="数据集描述" prop="description">
-              <el-input v-model="formData.description" placeholder="请输入数据集描述" />
-            </el-form-item>
-          </el-col>
-          <el-col v-if="isSql" :span="8">
-            <el-form-item label="结果缓存" prop="cacheTime">
-              <el-input-number
+              </ElInput>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="数据集名称" prop="name">
+              <ElInput v-model="formData.name" placeholder="请输入数据集名称" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="16">
+            <ElFormItem label="数据集描述" prop="description">
+              <ElInput v-model="formData.description" placeholder="请输入数据集描述" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol v-if="isSql" :span="8">
+            <ElFormItem label="结果缓存" prop="cacheTime">
+              <ElInputNumber
                 v-model="formData.cacheTime"
                 :min="0"
                 :max="AJ_DATA_SET_CACHE_TIME_MAX"
@@ -712,27 +712,27 @@ defineExpose({ open })
                 class="!w-140px"
               />
               <span class="ml-6px text-[var(--el-text-color-secondary)]">秒</span>
-              <el-tooltip placement="top" :content="CACHE_TIME_TIP">
+              <ElTooltip placement="top" :content="CACHE_TIME_TIP">
                 <Icon icon="ep:question-filled" class="ml-4px cursor-help" />
-              </el-tooltip>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="状态" prop="status">
-              <el-radio-group v-model="formData.status">
-                <el-radio
+              </ElTooltip>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="状态" prop="status">
+              <ElRadioGroup v-model="formData.status">
+                <ElRadio
                   v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                   :key="dict.value"
                   :value="dict.value"
                 >
                   {{ dict.label }}
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
+                </ElRadio>
+              </ElRadioGroup>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
         <!-- SQL：查询语句；MongoDB、Redis 数据源是 JSON 查询配置 -->
-        <el-form-item v-if="isSql" :label="queryLabel" prop="query">
+        <ElFormItem v-if="isSql" :label="queryLabel" prop="query">
           <ScriptEditor
             v-model="formData.query"
             :mode="queryExample ? AJ_EDITOR_MODE.JAVASCRIPT : AJ_EDITOR_MODE.SQL"
@@ -741,14 +741,14 @@ defineExpose({ open })
           />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             {{ sqlEditorTip }}
-            <el-button
+            <ElButton
               v-if="queryExample"
               link
               type="primary"
               @click="formData.query = queryExample"
             >
               填入示例
-            </el-button>
+            </ElButton>
           </div>
           <!-- 动态 SQL 指令：只有关系型数据库（JDBC）数据源支持 -->
           <div
@@ -756,12 +756,12 @@ defineExpose({ open })
             class="text-12px leading-18px text-[var(--el-text-color-secondary)]"
           >
             {{ DYNAMIC_SQL_TIP }}
-            <el-popover placement="top-start" :width="460" trigger="click">
+            <ElPopover placement="top-start" :width="460" trigger="click">
               <template #reference>
-                <el-button link type="primary">查看示例</el-button>
+                <ElButton link type="primary">查看示例</ElButton>
               </template>
               <pre class="m-0 whitespace-pre text-12px leading-18px">{{ DYNAMIC_SQL_EXAMPLE }}</pre>
-            </el-popover>
+            </ElPopover>
           </div>
           <!-- MyBatis 动态标签（兼容 AJ-Report Pro 模板）：只有关系型数据库（JDBC）数据源支持 -->
           <div
@@ -769,59 +769,59 @@ defineExpose({ open })
             class="text-12px leading-18px text-[var(--el-text-color-secondary)]"
           >
             {{ MYBATIS_SQL_TIP }}
-            <el-popover placement="top-start" :width="560" trigger="click">
+            <ElPopover placement="top-start" :width="560" trigger="click">
               <template #reference>
-                <el-button link type="primary">查看 Pro 模板示例</el-button>
+                <ElButton link type="primary">查看 Pro 模板示例</ElButton>
               </template>
               <pre class="m-0 whitespace-pre text-12px leading-18px">{{ MYBATIS_SQL_EXAMPLE }}</pre>
-            </el-popover>
+            </ElPopover>
           </div>
-        </el-form-item>
+        </ElFormItem>
         <!-- HTTP：query 不是标准 JSON（AJ 的宽松写法）时按原文编辑 -->
-        <el-form-item v-else-if="formData.http.raw !== undefined" label="请求配置" prop="http.raw">
-          <el-input v-model="formData.http.raw" type="textarea" :rows="6" />
+        <ElFormItem v-else-if="formData.http.raw !== undefined" label="请求配置" prop="http.raw">
+          <ElInput v-model="formData.http.raw" type="textarea" :rows="6" />
           <div class="text-12px text-[var(--el-text-color-secondary)]">
             AJ 的宽松 JSON 写法（如单引号、键不带引号），按原文保存，由后端按 AJ 解析
           </div>
-        </el-form-item>
+        </ElFormItem>
         <!-- HTTP：请求字段，保存时合成 query 的 JSON 字符串 -->
         <template v-else>
-          <el-form-item label="请求路径" prop="http.apiUrl">
-            <el-input v-model="formData.http.apiUrl" placeholder="请输入请求路径">
+          <ElFormItem label="请求路径" prop="http.apiUrl">
+            <ElInput v-model="formData.http.apiUrl" placeholder="请输入请求路径">
               <template #prepend>
-                <el-select v-model="formData.http.method" class="!w-110px">
-                  <el-option
+                <ElSelect v-model="formData.http.method" class="!w-110px">
+                  <ElOption
                     v-for="item in AJ_HTTP_METHOD_OPTIONS"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
+                </ElSelect>
               </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="请求头" prop="http.header">
-            <el-input v-model="formData.http.header" :placeholder="HTTP_HEADER_PLACEHOLDER" />
-          </el-form-item>
-          <el-form-item label="请求体" prop="http.body">
-            <el-input v-model="formData.http.body" placeholder="请输入请求体" />
-          </el-form-item>
+            </ElInput>
+          </ElFormItem>
+          <ElFormItem label="请求头" prop="http.header">
+            <ElInput v-model="formData.http.header" :placeholder="HTTP_HEADER_PLACEHOLDER" />
+          </ElFormItem>
+          <ElFormItem label="请求体" prop="http.body">
+            <ElInput v-model="formData.http.body" placeholder="请输入请求体" />
+          </ElFormItem>
         </template>
-      </el-form>
+      </ElForm>
 
-      <el-tabs v-model="activeTab" type="card" @tab-change="handleTabChange">
+      <ElTabs v-model="activeTab" type="card" @tab-change="handleTabChange">
         <!-- 查询参数 -->
-        <el-tab-pane label="查询参数" name="params">
+        <ElTabPane label="查询参数" name="params">
           <DataSetParamTable v-model="params" :set-code="formData.code" />
-        </el-tab-pane>
+        </ElTabPane>
 
         <!-- 数据转换 -->
-        <el-tab-pane label="数据转换" name="transform">
+        <ElTabPane label="数据转换" name="transform">
           <DataSetTransformList v-model="transforms" />
-        </el-tab-pane>
+        </ElTabPane>
 
         <!-- 测试预览 -->
-        <el-tab-pane label="测试预览" name="test" lazy>
+        <ElTabPane label="测试预览" name="test" lazy>
           <div v-loading="testing">
             <ScriptEditor
               v-model="testResultText"
@@ -833,12 +833,12 @@ defineExpose({ open })
               JSON 格式错误：{{ testResultError }}
             </div>
           </div>
-        </el-tab-pane>
-      </el-tabs>
+        </ElTabPane>
+      </ElTabs>
     </div>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

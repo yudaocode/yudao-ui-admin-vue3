@@ -98,72 +98,72 @@ onMounted(handleRefresh)
   <DocAlert title="AI 内容安全" url="https://doc.iocoder.cn/ai/safety/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="配置名称" prop="name">
-        <el-input
+      <ElFormItem label="配置名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入配置名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="分类" prop="category">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="分类" prop="category">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择分类"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SENSITIVE_WORD_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['ai:sensitive-word-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="配置名称" align="left" prop="name" min-width="200">
+      <ElTableColumn label="配置名称" align="left" prop="name" min-width="200">
         <template #default="scope">
           <div class="truncate">{{ scope.row.name }}</div>
           <div
@@ -173,30 +173,30 @@ onMounted(handleRefresh)
             {{ scope.row.description }}
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="分类" align="center" prop="category" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="分类" align="center" prop="category" min-width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_SENSITIVE_WORD_CATEGORY" :value="scope.row.category" />
         </template>
-      </el-table-column>
-      <el-table-column label="词条数" align="center" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="词条数" align="center" width="90">
         <template #default="scope">
           {{ scope.row.words?.length ?? 0 }}
         </template>
-      </el-table-column>
-      <el-table-column label="命中动作" align="center" prop="action" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="命中动作" align="center" prop="action" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_SENSITIVE_WORD_ACTION" :value="scope.row.action" />
         </template>
-      </el-table-column>
-      <el-table-column label="替换文本" align="center" prop="replacement" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="替换文本" align="center" prop="replacement" min-width="120">
         <template #default="scope">
           {{ scope.row.action === AiSensitiveWordActionEnum.REPLACE ? scope.row.replacement : '-' }}
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="90">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.status"
             :active-value="CommonStatusEnum.ENABLE"
             :inactive-value="CommonStatusEnum.DISABLE"
@@ -204,35 +204,35 @@ onMounted(handleRefresh)
             @change="handleStatusChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="130" fixed="right">
+      <ElTableColumn label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['ai:sensitive-word-config:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row)"
             v-hasPermi="['ai:sensitive-word-config:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

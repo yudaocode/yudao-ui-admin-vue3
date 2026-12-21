@@ -99,43 +99,43 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="560px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="88px"
     >
-      <el-form-item v-if="!currentMember" label="项目成员" prop="userIds">
+      <ElFormItem v-if="!currentMember" label="项目成员" prop="userIds">
         <UserSelectV2
           v-model="formData.userIds"
           :disabled-ids="existingUserIds"
           :multiple="true"
           placeholder="请选择需要加入项目的用户"
         />
-      </el-form-item>
-      <el-form-item v-else label="项目成员">
+      </ElFormItem>
+      <ElFormItem v-else label="项目成员">
         <div class="flex items-center gap-8px">
-          <el-avatar :size="30" :src="currentMember?.avatar">
+          <ElAvatar :size="30" :src="currentMember?.avatar">
             {{ currentMember?.nickname?.slice(0, 1) }}
-          </el-avatar>
+          </ElAvatar>
           <span>{{ currentMember?.nickname || `用户 #${currentMember?.userId}` }}</span>
         </div>
-      </el-form-item>
-      <el-form-item label="权限级别" prop="level">
-        <el-select v-model="formData.level" class="!w-100%" placeholder="请选择权限级别">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="权限级别" prop="level">
+        <ElSelect v-model="formData.level" class="!w-100%" placeholder="请选择权限级别">
+          <ElOption
             v-for="option in assignableLevelOptions"
             :key="option.value"
             :label="option.label"
             :value="option.value"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

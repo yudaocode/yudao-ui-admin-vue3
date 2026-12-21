@@ -190,7 +190,7 @@ defineExpose({ open })
 <template>
   <Dialog title="发货通知单选择" v-model="dialogVisible" width="70%">
     <ContentWrap>
-      <el-alert
+      <ElAlert
         v-if="status != null"
         :title="`仅展示状态为【${getDictLabel(DICT_TYPE.MES_WM_SALES_NOTICE_STATUS, status)}】的发货通知单`"
         type="info"
@@ -198,65 +198,61 @@ defineExpose({ open })
         show-icon
         class="!mb-10px"
       />
-      <el-form :inline="true" :model="queryParams" label-width="100px">
-        <el-form-item label="通知单编号">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="100px">
+        <ElFormItem label="通知单编号">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入通知单编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="通知单名称">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="通知单名称">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入通知单名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="销售订单编号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="销售订单编号">
+          <ElInput
             v-model="queryParams.salesOrderCode"
             placeholder="请输入销售订单编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="客户">
+        </ElFormItem>
+        <ElFormItem label="客户">
           <MdClientSelect v-model="queryParams.clientId" class="!w-220px" />
-        </el-form-item>
-        <el-form-item v-if="props.status == null" label="单据状态">
-          <el-select
+        </ElFormItem>
+        <ElFormItem v-if="props.status == null" label="单据状态">
+          <ElSelect
             v-model="queryParams.status"
             placeholder="请选择单据状态"
             clearable
             class="!w-220px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_SALES_NOTICE_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -269,7 +265,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -277,34 +273,34 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="通知单编号" align="center" prop="code" width="180" />
-        <el-table-column label="通知单名称" align="left" prop="name" min-width="150" />
-        <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" width="160" />
-        <el-table-column label="客户名称" align="center" prop="clientName" width="120" />
-        <el-table-column label="发货日期" align="center" prop="salesDate" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="通知单编号" align="center" prop="code" width="180" />
+        <ElTableColumn label="通知单名称" align="left" prop="name" min-width="150" />
+        <ElTableColumn label="销售订单编号" align="center" prop="salesOrderCode" width="160" />
+        <ElTableColumn label="客户名称" align="center" prop="clientName" width="120" />
+        <ElTableColumn label="发货日期" align="center" prop="salesDate" width="120">
           <template #default="scope">
             <span>{{ formatDate(scope.row.salesDate, 'YYYY-MM-DD') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="收货人" align="center" prop="recipientName" width="100" />
-        <el-table-column label="联系方式" align="center" prop="recipientTelephone" width="130" />
-        <el-table-column label="收货地址" align="center" prop="recipientAddress" min-width="200" />
-        <el-table-column label="单据状态" align="center" prop="status" width="100">
+        </ElTableColumn>
+        <ElTableColumn label="收货人" align="center" prop="recipientName" width="100" />
+        <ElTableColumn label="联系方式" align="center" prop="recipientTelephone" width="130" />
+        <ElTableColumn label="收货地址" align="center" prop="recipientAddress" min-width="200" />
+        <ElTableColumn label="单据状态" align="center" prop="status" width="100">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.MES_WM_SALES_NOTICE_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -313,8 +309,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

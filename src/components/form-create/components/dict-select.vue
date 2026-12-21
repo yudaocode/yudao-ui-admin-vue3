@@ -47,43 +47,43 @@ function handleChange(value: any) {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-if="selectType === 'select'"
     v-model="selectedValue"
     class="w-1/1"
     v-bind="attrs"
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="(dict, index) in getDictOptions"
       :key="index"
       :label="dict.label"
       :value="dict.value"
     />
-  </el-select>
-  <el-radio-group
+  </ElSelect>
+  <ElRadioGroup
     v-if="selectType === 'radio'"
     v-model="selectedValue"
     class="w-1/1"
     v-bind="attrs"
     @change="handleChange"
   >
-    <el-radio v-for="(dict, index) in getDictOptions" :key="index" :value="dict.value">
+    <ElRadio v-for="(dict, index) in getDictOptions" :key="index" :value="dict.value">
       {{ dict.label }}
-    </el-radio>
-  </el-radio-group>
-  <el-checkbox-group
+    </ElRadio>
+  </ElRadioGroup>
+  <ElCheckboxGroup
     v-if="selectType === 'checkbox'"
     v-model="selectedValue"
     class="w-1/1"
     v-bind="attrs"
     @change="handleChange"
   >
-    <el-checkbox
+    <ElCheckbox
       v-for="(dict, index) in getDictOptions"
       :key="index"
       :label="dict.label"
       :value="dict.value"
     />
-  </el-checkbox-group>
+  </ElCheckboxGroup>
 </template>

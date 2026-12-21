@@ -34,7 +34,7 @@ const percent = computed(() =>
   <div class="flex flex-col gap-2 bg-[var(--el-bg-color-overlay)] p-6">
     <div class="flex items-center justify-between text-gray-500">
       <span>{{ title }}</span>
-      <el-tag>{{ tag }}</el-tag>
+      <ElTag>{{ tag }}</ElTag>
     </div>
     <div class="flex flex-row items-baseline justify-between">
       <CountTo :prefix="prefix" :end-val="value" :decimals="decimals" class="text-3xl" />
@@ -43,7 +43,7 @@ const percent = computed(() =>
         <Icon :icon="toNumber(percent) > 0 ? 'ep:caret-top' : 'ep:caret-bottom'" class="!text-sm" />
       </span>
     </div>
-    <el-divider class="mb-1! mt-2!" />
+    <ElDivider class="mb-1! mt-2!" />
     <div class="flex flex-row items-center justify-between text-sm">
       <span class="text-gray-500">昨日数据</span>
       <span>{{ prefix || '' }}{{ reference }}</span>

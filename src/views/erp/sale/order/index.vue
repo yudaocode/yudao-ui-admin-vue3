@@ -147,40 +147,40 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="订单单号" prop="no">
-        <el-input
+      <ElFormItem label="订单单号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入订单单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="产品" prop="productId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="产品" prop="productId">
+        <ElSelect
           v-model="queryParams.productId"
           clearable
           filterable
           placeholder="请选择产品"
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in productList"
             :key="item.id"
             :label="item.name"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="订单时间" prop="orderTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="订单时间" prop="orderTime">
+        <ElDatePicker
           v-model="queryParams.orderTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -189,94 +189,89 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="客户" prop="customerId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="客户" prop="customerId">
+        <ElSelect
           v-model="queryParams.customerId"
           clearable
           filterable
           placeholder="请选择客户"
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in customerList"
             :key="item.id"
             :label="item.name"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建人" prop="creator">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建人" prop="creator">
+        <ElSelect
           v-model="queryParams.creator"
           clearable
           filterable
           placeholder="请选择创建人"
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in userList"
             :key="item.id"
             :label="item.nickname"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="queryParams.remark"
           placeholder="请输入备注"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="出库数量" prop="outStatus">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="出库数量" prop="outStatus">
+        <ElSelect
           v-model="queryParams.outStatus"
           placeholder="请选择出库数量"
           clearable
           class="!w-240px"
         >
-          <el-option label="未出库" value="0" />
-          <el-option label="部分出库" value="1" />
-          <el-option label="全部出库" value="2" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="退货数量" prop="returnStatus">
-        <el-select
+          <ElOption label="未出库" value="0" />
+          <ElOption label="部分出库" value="1" />
+          <ElOption label="全部出库" value="2" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="退货数量" prop="returnStatus">
+        <ElSelect
           v-model="queryParams.returnStatus"
           placeholder="请选择退货数量"
           clearable
           class="!w-240px"
         >
-          <el-option label="未退货" value="0" />
-          <el-option label="部分退货" value="1" />
-          <el-option label="全部退货" value="2" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="handleForm()"
-          v-hasPermi="['erp:sale-order:create']"
-        >
+          <ElOption label="未退货" value="0" />
+          <ElOption label="部分退货" value="1" />
+          <ElOption label="全部退货" value="2" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['erp:sale-order:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -284,8 +279,8 @@ onMounted(async () => {
           v-hasPermi="['erp:sale-order:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           @click="handleDelete(selectionList.map((item) => item.id))"
@@ -293,79 +288,64 @@ onMounted(async () => {
           :disabled="selectionList.length === 0"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column width="30" label="选择" type="selection" />
-      <el-table-column min-width="180" label="订单单号" align="center" prop="no" />
-      <el-table-column label="产品信息" align="center" prop="productNames" min-width="200" />
-      <el-table-column label="客户" align="center" prop="customerName" />
-      <el-table-column
+      <ElTableColumn width="30" label="选择" type="selection" />
+      <ElTableColumn min-width="180" label="订单单号" align="center" prop="no" />
+      <ElTableColumn label="产品信息" align="center" prop="productNames" min-width="200" />
+      <ElTableColumn label="客户" align="center" prop="customerName" />
+      <ElTableColumn
         label="订单时间"
         align="center"
         prop="orderTime"
         :formatter="dateColumnFormatter"
         width="120px"
       />
-      <el-table-column label="创建人" align="center" prop="creatorName" />
-      <el-table-column
-        label="总数量"
-        align="center"
-        prop="totalCount"
-        :formatter="countFormatter"
-      />
-      <el-table-column
-        label="出库数量"
-        align="center"
-        prop="outCount"
-        :formatter="countFormatter"
-      />
-      <el-table-column
+      <ElTableColumn label="创建人" align="center" prop="creatorName" />
+      <ElTableColumn label="总数量" align="center" prop="totalCount" :formatter="countFormatter" />
+      <ElTableColumn label="出库数量" align="center" prop="outCount" :formatter="countFormatter" />
+      <ElTableColumn
         label="退货数量"
         align="center"
         prop="returnCount"
         :formatter="countFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="金额合计"
         align="center"
         prop="totalProductPrice"
         :formatter="yuanFormatter"
       />
-      <el-table-column
-        label="含税金额"
-        align="center"
-        prop="totalPrice"
-        :formatter="yuanFormatter"
-      />
-      <el-table-column
+      <ElTableColumn label="含税金额" align="center" prop="totalPrice" :formatter="yuanFormatter" />
+      <ElTableColumn
         label="收取订金"
         align="center"
         prop="depositPrice"
         :formatter="yuanFormatter"
       />
-      <el-table-column label="状态" align="center" fixed="right" width="90" prop="status">
+      <ElTableColumn label="状态" align="center" fixed="right" width="90" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right" width="220">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" fixed="right" width="220">
         <template #default="scope">
-          <el-button link @click="handleDetail(scope.row.id)" v-hasPermi="['erp:sale-order:query']">
+          <ElButton link @click="handleDetail(scope.row.id)" v-hasPermi="['erp:sale-order:query']">
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
@@ -373,8 +353,8 @@ onMounted(async () => {
             :disabled="scope.row.status === ErpAuditStatusEnum.AUDITED"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.AUDITED)"
@@ -382,8 +362,8 @@ onMounted(async () => {
             v-if="scope.row.status === ErpAuditStatusEnum.UNAUDITED"
           >
             审批
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.UNAUDITED)"
@@ -391,18 +371,18 @@ onMounted(async () => {
             v-else
           >
             反审批
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete([scope.row.id])"
             v-hasPermi="['erp:sale-order:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

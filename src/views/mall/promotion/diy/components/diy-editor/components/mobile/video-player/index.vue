@@ -9,7 +9,7 @@ defineProps<{ property: VideoPlayerProperty }>()
 
 <template>
   <div class="w-full" :style="{ height: `${property.style.height}px` }">
-    <el-image class="w-full w-full" :src="property.posterUrl" v-if="property.posterUrl" />
+    <ElImage class="w-full w-full" :src="property.posterUrl" v-if="property.posterUrl" />
     <video
       v-else
       class="w-full w-full"

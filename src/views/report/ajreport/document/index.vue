@@ -177,67 +177,67 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="报表类型" prop="type">
-        <el-select
+      <ElFormItem label="报表类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择报表类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in typeOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="报表名称" prop="name">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="报表名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入报表名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="报表编码" prop="code">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="报表编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入报表编码"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="制作人" prop="author">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="制作人" prop="author">
+        <ElInput
           v-model="queryParams.author"
           placeholder="请输入制作人"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['report:aj:document:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -245,22 +245,22 @@ onMounted(handleRefresh)
           v-hasPermi="['report:aj:document:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <!-- 全选当前页：有删除权限时才有勾选；卡片列表中只有本页开启 ReportCard 的 checkable，是批量删除（delete-list）的前端入口 -->
     <div v-if="canDelete && list.length > 0" class="mb-12px">
-      <el-checkbox
+      <ElCheckbox
         :model-value="allChecked"
         :indeterminate="checkedIds.length > 0 && !allChecked"
         @change="(value) => handleCheckAll(!!value)"
       >
         全选当前页
-      </el-checkbox>
+      </ElCheckbox>
       <span
         v-if="checkedIds.length > 0"
         class="ml-8px text-12px text-[var(--el-text-color-secondary)]"
@@ -292,53 +292,50 @@ onMounted(handleRefresh)
           {{ item.description }}
         </div>
         <template #actions>
-          <el-button
+          <ElButton
             v-if="checkPermi([getReportPermission(item.type, 'query')])"
             link
             type="primary"
             @click="handleOpenPage(item, 'viewer')"
           >
             <Icon icon="ep:view" class="mr-3px" /> 预览
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="checkPermi([getReportPermission(item.type, 'design')])"
             link
             type="primary"
             @click="handleOpenPage(item, 'designer')"
           >
             <Icon icon="ep:edit" class="mr-3px" /> 设计
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             v-if="hasMoreAction(item)"
             trigger="click"
             @command="(command) => handleCommand(command, item)"
           >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
-                  command="update"
-                  v-if="checkPermi([AJ_PERMISSION.DOCUMENT.update])"
-                >
+              <ElDropdownMenu>
+                <ElDropdownItem command="update" v-if="checkPermi([AJ_PERMISSION.DOCUMENT.update])">
                   编辑
-                </el-dropdown-item>
-                <el-dropdown-item command="copy" v-if="checkPermi([AJ_PERMISSION.DOCUMENT.create])">
+                </ElDropdownItem>
+                <ElDropdownItem command="copy" v-if="checkPermi([AJ_PERMISSION.DOCUMENT.create])">
                   复制
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   command="share"
                   v-if="checkPermi([getReportPermission(item.type, 'share')])"
                 >
                   分享
-                </el-dropdown-item>
-                <el-dropdown-item command="delete" v-if="canDelete">删除</el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+                <ElDropdownItem command="delete" v-if="canDelete">删除</ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
       </ReportCard>
     </div>
-    <el-empty v-if="!loading && list.length === 0" description="暂无报表" />
+    <ElEmpty v-if="!loading && list.length === 0" description="暂无报表" />
     <!-- 分页 -->
     <Pagination
       :total="total"

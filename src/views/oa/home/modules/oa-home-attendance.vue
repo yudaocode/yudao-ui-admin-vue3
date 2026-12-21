@@ -72,7 +72,7 @@ onMounted(getList)
     <div class="min-w-0 flex-1">
       <div class="mb-4px flex flex-wrap items-center gap-x-12px text-14px">
         <span class="opacity-90">今日考勤</span>
-        <el-button
+        <ElButton
           :loading="clockLoading"
           class="!text-12px !text-white"
           link
@@ -80,7 +80,7 @@ onMounted(getList)
           @click.stop="handleClock"
         >
           立即打卡
-        </el-button>
+        </ElButton>
       </div>
       <div v-if="loadError" class="mt-4px truncate text-12px opacity-85" @click.stop="getList">
         加载失败，点击重试

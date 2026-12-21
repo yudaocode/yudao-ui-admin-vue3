@@ -51,12 +51,12 @@ defineExpose({ times })
 
 <template>
   <div class="flex flex-row items-center gap-2">
-    <el-radio-group v-model="shortcutDays" @change="handleShortcutDaysChange">
-      <el-radio-button :value="1">昨天</el-radio-button>
-      <el-radio-button :value="7">最近7天</el-radio-button>
-      <el-radio-button :value="30">最近30天</el-radio-button>
-    </el-radio-group>
-    <el-date-picker
+    <ElRadioGroup v-model="shortcutDays" @change="handleShortcutDaysChange">
+      <ElRadioButton :value="1">昨天</ElRadioButton>
+      <ElRadioButton :value="7">最近7天</ElRadioButton>
+      <ElRadioButton :value="30">最近30天</ElRadioButton>
+    </ElRadioGroup>
+    <ElDatePicker
       v-model="times"
       value-format="YYYY-MM-DD HH:mm:ss"
       type="daterange"

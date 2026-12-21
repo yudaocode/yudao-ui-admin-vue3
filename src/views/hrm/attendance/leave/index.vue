@@ -111,15 +111,15 @@ onMounted(handleRefresh)
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="月份" prop="month">
-        <el-date-picker
+      <ElFormItem label="月份" prop="month">
+        <ElDatePicker
           v-model="queryParams.month"
           type="month"
           value-format="YYYY-MM"
@@ -127,21 +127,21 @@ onMounted(handleRefresh)
           class="!w-240px"
           @change="handleMonthChange"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="employeeKeyword">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="员工" prop="employeeKeyword">
+        <ElInput
           v-model="queryParams.employeeKeyword"
           placeholder="请输入员工姓名或工号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="部门" prop="deptIds">
+      </ElFormItem>
+      <ElFormItem label="部门" prop="deptIds">
         <DeptSelect v-model="queryParams.deptIds" multiple class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="请假类型" prop="types">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="请假类型" prop="types">
+        <ElSelect
           v-model="queryParams.types"
           placeholder="请选择请假类型"
           clearable
@@ -149,63 +149,63 @@ onMounted(handleRefresh)
           collapse-tags
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="审批状态" prop="approvalStatus">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="审批状态" prop="approvalStatus">
+        <ElSelect
           v-model="queryParams.approvalStatus"
           placeholder="请选择审批状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['hrm:attendance:leave:export']"
           plain
           :loading="exportLoading"
           @click="handleExport"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
       stripe
       @sort-change="handleSortChange"
     >
-      <el-table-column label="姓名" align="center" prop="employeeName" min-width="110" />
-      <el-table-column label="工号" align="center" prop="jobNumber" min-width="110" />
-      <el-table-column label="部门" align="center" prop="deptName" min-width="120" />
-      <el-table-column label="岗位" align="center" prop="postName" min-width="120" />
-      <el-table-column label="请假类型" align="center" width="110">
+      <ElTableColumn label="姓名" align="center" prop="employeeName" min-width="110" />
+      <ElTableColumn label="工号" align="center" prop="jobNumber" min-width="110" />
+      <ElTableColumn label="部门" align="center" prop="deptName" min-width="120" />
+      <ElTableColumn label="岗位" align="center" prop="postName" min-width="120" />
+      <ElTableColumn label="请假类型" align="center" width="110">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="请假开始时间"
         align="center"
         prop="startTime"
@@ -213,7 +213,7 @@ onMounted(handleRefresh)
         sortable="custom"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="请假结束时间"
         align="center"
         prop="endTime"
@@ -221,32 +221,32 @@ onMounted(handleRefresh)
         sortable="custom"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="请假天数" align="center" prop="day" width="100" sortable="custom">
+      <ElTableColumn label="请假天数" align="center" prop="day" width="100" sortable="custom">
         <template #default="scope">{{ scope.row.day || 0 }} 天</template>
-      </el-table-column>
-      <el-table-column label="请假事由" align="center" prop="reason" min-width="160" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="140" />
-      <el-table-column label="审批状态" align="center" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="请假事由" align="center" prop="reason" min-width="160" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="140" />
+      <ElTableColumn label="审批状态" align="center" width="110">
         <template #default="scope">
           <dict-tag
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
             :value="scope.row.approvalStatus"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.processInstanceId"
             link
             type="primary"
             @click="openProcessDetail(scope.row.processInstanceId)"
           >
             审批进度
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

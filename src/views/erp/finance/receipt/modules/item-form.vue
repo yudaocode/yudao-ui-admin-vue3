@@ -154,7 +154,7 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="formRef"
     :model="formData"
     v-loading="formLoading"
@@ -162,63 +162,63 @@ defineExpose({ validate })
     :inline-message="true"
     :disabled="disabled"
   >
-    <el-table :data="formData" show-summary :summary-method="getSummaries" class="-mt-10px">
-      <el-table-column label="序号" type="index" align="center" width="60" />
-      <el-table-column label="销售单据编号" min-width="200">
+    <ElTable :data="formData" show-summary :summary-method="getSummaries" class="-mt-10px">
+      <ElTableColumn label="序号" type="index" align="center" width="60" />
+      <ElTableColumn label="销售单据编号" min-width="200">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.bizNo" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.bizNo" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="应收金额" prop="totalPrice" fixed="right" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="应收金额" prop="totalPrice" fixed="right" min-width="100">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.totalPrice" :formatter="formatYuan" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.totalPrice" :formatter="formatYuan" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="已收金额" prop="receiptedPrice" fixed="right" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="已收金额" prop="receiptedPrice" fixed="right" min-width="100">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.receiptedPrice" :formatter="formatYuan" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.receiptedPrice" :formatter="formatYuan" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="本次收款" prop="receiptPrice" fixed="right" min-width="115">
+      </ElTableColumn>
+      <ElTableColumn label="本次收款" prop="receiptPrice" fixed="right" min-width="115">
         <template #default="{ row, $index }">
-          <el-form-item
+          <ElFormItem
             :prop="`${$index}.receiptPrice`"
             :rules="getReceiptPriceRules(row)"
             class="mb-0px!"
           >
-            <el-input-number
+            <ElInputNumber
               v-model="row.receiptPrice"
               controls-position="right"
               :precision="2"
               class="!w-100%"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="备注" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="备注" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.remark`" class="mb-0px!">
-            <el-input v-model="row.remark" placeholder="请输入备注" />
-          </el-form-item>
+          <ElFormItem :prop="`${$index}.remark`" class="mb-0px!">
+            <ElInput v-model="row.remark" placeholder="请输入备注" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="60">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleRemove($index)" link>—</el-button>
+          <ElButton @click="handleRemove($index)" link>—</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
-  </el-form>
-  <el-row justify="center" class="mt-3" v-if="!disabled">
-    <el-button @click="handleOpenSaleOut" round>+ 添加销售出库单</el-button>
-    <el-button @click="handleOpenSaleReturn" round>+ 添加销售退货单</el-button>
-  </el-row>
+      </ElTableColumn>
+    </ElTable>
+  </ElForm>
+  <ElRow justify="center" class="mt-3" v-if="!disabled">
+    <ElButton @click="handleOpenSaleOut" round>+ 添加销售出库单</ElButton>
+    <ElButton @click="handleOpenSaleReturn" round>+ 添加销售退货单</ElButton>
+  </ElRow>
 
   <!-- 可收款的【销售出库单】列表 -->
   <SaleOutReceiptEnableList ref="saleOutReceiptEnableListRef" @success="handleAddSaleOut" />

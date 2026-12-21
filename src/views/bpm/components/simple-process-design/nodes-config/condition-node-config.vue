@@ -146,7 +146,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -181,13 +181,13 @@ defineExpose({ open })
       </div>
     </div>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="closeDrawer">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="closeDrawer">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>
 
 <style lang="scss" scoped>

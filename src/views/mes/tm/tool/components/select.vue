@@ -121,7 +121,7 @@ function handleSelected(rows: MesTmToolRespVO[]) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+    <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
           <div>工具编码：{{ selectedItem.code }}</div>
@@ -131,7 +131,7 @@ function handleSelected(rows: MesTmToolRespVO[]) {
           <div v-if="selectedItem.toolTypeName">工具类型：{{ selectedItem.toolTypeName }}</div>
         </div>
       </template>
-      <el-input
+      <ElInput
         :model-value="displayLabel"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -139,7 +139,7 @@ function handleSelected(rows: MesTmToolRespVO[]) {
         :suffix-icon="suffixIcon"
         :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
       />
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 弹窗必须放在 div 外部，否则弹窗内的点击事件会冒泡到 div 触发 handleClick -->
   <TmToolSelectDialog ref="dialogRef" :multiple="false" @selected="handleSelected" />

@@ -121,7 +121,7 @@ defineExpose({ refresh: refreshCalendar })
 <template>
   <ContentWrap title="日历" class="calendar-panel">
     <div v-loading="loading">
-      <el-calendar v-model="calendarDate">
+      <ElCalendar v-model="calendarDate">
         <template #date-cell="{ data }">
           <div
             class="relative h-full w-full flex flex-col items-center justify-center"
@@ -139,7 +139,7 @@ defineExpose({ refresh: refreshCalendar })
             ></i>
           </div>
         </template>
-      </el-calendar>
+      </ElCalendar>
 
       <div
         class="mt-16px flex items-center rounded-4px bg-[var(--el-color-primary-light-9)] px-14px py-10px"
@@ -153,7 +153,7 @@ defineExpose({ refresh: refreshCalendar })
             {{ getHrmLunarDateInfo(selectedDate).monthDayText }}
           </div>
         </div>
-        <el-button
+        <ElButton
           v-hasPermi="['hrm:employee:personal-note:create']"
           class="ml-auto"
           link
@@ -161,7 +161,7 @@ defineExpose({ refresh: refreshCalendar })
           @click="personalNoteFormRef?.open(selectedDate)"
         >
           <Icon icon="ep:plus" class="mr-3px" />添加备忘录
-        </el-button>
+        </ElButton>
       </div>
 
       <div class="mt-18px font-600">当天事项</div>
@@ -171,9 +171,9 @@ defineExpose({ refresh: refreshCalendar })
           :key="`${item.type}-${item.personalNoteId || item.typeId || item.content}`"
           class="min-h-32px flex items-center gap-8px"
         >
-          <el-tag size="small" :type="eventTagType(item.type)" effect="light">
+          <ElTag size="small" :type="eventTagType(item.type)" effect="light">
             {{ item.typeName }}
-          </el-tag>
+          </ElTag>
           <span
             v-if="shouldShowItemTime(item)"
             class="flex-none text-12px text-[var(--el-text-color-secondary)] tabular-nums"
@@ -192,7 +192,7 @@ defineExpose({ refresh: refreshCalendar })
           >
             {{ item.content }}
           </button>
-          <el-button
+          <ElButton
             v-if="item.personalNoteId"
             v-hasPermi="['hrm:employee:personal-note:delete']"
             link
@@ -200,17 +200,17 @@ defineExpose({ refresh: refreshCalendar })
             @click="handleDeletePersonalNote(item.personalNoteId)"
           >
             删除
-          </el-button>
+          </ElButton>
         </div>
-        <el-button
+        <ElButton
           v-if="dayItems.length > 4 && !showAllEvents"
           link
           type="primary"
           @click="showAllEvents = true"
         >
           查看更多事项
-        </el-button>
-        <el-empty v-if="dayItems.length === 0" :image-size="72" description="暂无数据" />
+        </ElButton>
+        <ElEmpty v-if="dayItems.length === 0" :image-size="72" description="暂无数据" />
       </div>
     </div>
 

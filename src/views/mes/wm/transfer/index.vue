@@ -111,73 +111,73 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="100px"
       class="-mb-15px"
     >
-      <el-form-item label="转移单编号" prop="code">
-        <el-input
+      <ElFormItem label="转移单编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入转移单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="转移单名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="转移单名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入转移单名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="转移单类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="转移单类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择转移单类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_TRANSFER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="单据状态" prop="status">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="单据状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择单据状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_TRANSFER_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:wm-transfer:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -185,50 +185,50 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:wm-transfer:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="转移单编号" align="center" prop="code" min-width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="转移单编号" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="转移单名称" align="center" prop="name" min-width="160" />
-      <el-table-column label="转移单类型" align="center" prop="type" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="转移单名称" align="center" prop="name" min-width="160" />
+      <ElTableColumn label="转移单类型" align="center" prop="type" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_TRANSFER_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="是否配送" align="center" prop="deliveryFlag" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="是否配送" align="center" prop="deliveryFlag" width="100">
         <template #default="scope">
-          <el-tag :type="scope.row.deliveryFlag ? 'success' : 'info'">
+          <ElTag :type="scope.row.deliveryFlag ? 'success' : 'info'">
             {{ scope.row.deliveryFlag ? '是' : '否' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="转移日期"
         align="center"
         prop="transferDate"
         :formatter="dateColumnFormatter"
         width="180"
       />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="110">
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_TRANSFER_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="240" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="240" fixed="right">
         <template #default="scope">
           <!-- 草稿：编辑、删除 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -236,8 +236,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmTransferStatusEnum.PREPARE"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -245,9 +245,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmTransferStatusEnum.PREPARE"
           >
             删除
-          </el-button>
+          </ElButton>
           <!-- 待确认：到货确认、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('confirm', scope.row.id)"
@@ -255,9 +255,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmTransferStatusEnum.UNCONFIRMED"
           >
             到货确认
-          </el-button>
+          </ElButton>
           <!-- 待上架：执行上架、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('stock', scope.row.id)"
@@ -265,9 +265,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmTransferStatusEnum.APPROVING"
           >
             执行上架
-          </el-button>
+          </ElButton>
           <!-- 待执行：执行转移、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('finish', scope.row.id)"
@@ -275,8 +275,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmTransferStatusEnum.APPROVED"
           >
             执行转移
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleCancel(scope.row.id)"
@@ -290,10 +290,10 @@ onMounted(handleRefresh)
             "
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

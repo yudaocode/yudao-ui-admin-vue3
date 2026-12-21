@@ -101,15 +101,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="移动凭证" width="480px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="88px"
     >
-      <el-form-item label="期间" prop="month">
-        <el-date-picker
+      <ElFormItem label="期间" prop="month">
+        <ElDatePicker
           v-model="formData.month"
           :clearable="false"
           class="!w-1/1"
@@ -117,18 +117,18 @@ defineExpose({ open })
           type="month"
           value-format="YYYY-MM"
         />
-      </el-form-item>
-      <el-form-item label="凭证字" prop="voucherWordId">
+      </ElFormItem>
+      <ElFormItem label="凭证字" prop="voucherWordId">
         <FmsVoucherWordSelect
           v-model="formData.voucherWordId"
           :options="voucherWords"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="移动规则" prop="sourceNumber">
+      </ElFormItem>
+      <ElFormItem label="移动规则" prop="sourceNumber">
         <div class="flex items-center whitespace-nowrap">
           <span>将上述期间的：</span>
-          <el-input-number
+          <ElInputNumber
             v-model="formData.sourceNumber"
             :controls="false"
             :min="1"
@@ -136,7 +136,7 @@ defineExpose({ open })
             @blur="formRef?.validateField('sourceNumber', () => undefined)"
           />
           <span>号移动到：</span>
-          <el-input-number
+          <ElInputNumber
             v-model="formData.targetNumber"
             :controls="false"
             :min="1"
@@ -144,11 +144,11 @@ defineExpose({ open })
           />
           <span>号之前</span>
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

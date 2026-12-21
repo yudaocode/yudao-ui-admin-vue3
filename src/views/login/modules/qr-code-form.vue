@@ -108,12 +108,12 @@ onBeforeUnmount(() => stopPolling())
 </script>
 
 <template>
-  <el-row v-show="getShow" class="login-form mx-[-10px]">
-    <el-col :span="24" class="px-10px">
+  <ElRow v-show="getShow" class="login-form mx-[-10px]">
+    <ElCol :span="24" class="px-10px">
       <LoginFormTitle class="w-full" />
-    </el-col>
-    <el-col :span="24" class="px-10px">
-      <el-card v-loading="loading" class="mb-10px min-h-260px text-center" shadow="hover">
+    </ElCol>
+    <ElCol :span="24" class="px-10px">
+      <ElCard v-loading="loading" class="mb-10px min-h-260px text-center" shadow="hover">
         <Qrcode
           v-if="qrcode"
           :text="qrcode.qrContent"
@@ -122,14 +122,14 @@ onBeforeUnmount(() => stopPolling())
           disabled-text="请刷新二维码"
         />
         <p class="mt-12px text-14px">{{ error || '请使用管理后台手机端扫一扫，并确认登录' }}</p>
-        <el-button v-if="error" class="mt-8px" @click="createQrcode">刷新二维码</el-button>
-      </el-card>
-    </el-col>
-    <el-divider class="enter-x">{{ t('login.qrcode') }}</el-divider>
-    <el-col :span="24" class="px-10px">
+        <ElButton v-if="error" class="mt-8px" @click="createQrcode">刷新二维码</ElButton>
+      </ElCard>
+    </ElCol>
+    <ElDivider class="enter-x">{{ t('login.qrcode') }}</ElDivider>
+    <ElCol :span="24" class="px-10px">
       <div class="mt-4 w-full">
-        <el-button class="w-full" @click="handleBackLogin()">{{ t('login.backLogin') }}</el-button>
+        <ElButton class="w-full" @click="handleBackLogin()">{{ t('login.backLogin') }}</ElButton>
       </div>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 </template>

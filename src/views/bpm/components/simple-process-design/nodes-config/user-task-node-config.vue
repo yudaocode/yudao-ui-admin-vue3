@@ -558,7 +558,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -589,60 +589,60 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
       class="flex flex-items-center mb-3"
     >
       <span class="font-size-16px mr-3">审批类型 :</span>
-      <el-radio-group v-model="approveType">
-        <el-radio
+      <ElRadioGroup v-model="approveType">
+        <ElRadio
           v-for="(item, index) in APPROVE_TYPE"
           :key="index"
           :value="item.value"
           :label="item.value"
         >
           {{ item.label }}
-        </el-radio>
-      </el-radio-group>
+        </ElRadio>
+      </ElRadioGroup>
     </div>
-    <el-tabs
+    <ElTabs
       type="border-card"
       v-model="activeTabName"
       v-if="approveType === BpmUserTaskApproveTypeEnum.USER"
     >
-      <el-tab-pane :label="`${nodeTypeName}人`" name="user">
+      <ElTabPane :label="`${nodeTypeName}人`" name="user">
         <div>
-          <el-form ref="formRef" :model="configForm" label-position="top" :rules="formRules">
-            <el-form-item :label="`${nodeTypeName}人设置`" prop="candidateStrategy">
-              <el-radio-group
+          <ElForm ref="formRef" :model="configForm" label-position="top" :rules="formRules">
+            <ElFormItem :label="`${nodeTypeName}人设置`" prop="candidateStrategy">
+              <ElRadioGroup
                 v-model="configForm.candidateStrategy"
                 @change="changeCandidateStrategy"
               >
-                <el-row>
-                  <el-col v-for="(dict, index) in CANDIDATE_STRATEGY" :key="index" :span="8">
-                    <el-radio :value="dict.value" :label="dict.value">
+                <ElRow>
+                  <ElCol v-for="(dict, index) in CANDIDATE_STRATEGY" :key="index" :span="8">
+                    <ElRadio :value="dict.value" :label="dict.value">
                       {{ dict.label }}
-                    </el-radio>
-                  </el-col>
-                </el-row>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item
+                    </ElRadio>
+                  </ElCol>
+                </ElRow>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.ROLE"
               label="指定角色"
               prop="roleIds"
             >
-              <el-select
+              <ElSelect
                 filterable
                 v-model="configForm.roleIds"
                 clearable
                 multiple
                 style="width: 100%"
               >
-                <el-option
+                <ElOption
                   v-for="item in roleOptions"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_MEMBER ||
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_LEADER ||
@@ -652,7 +652,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               prop="deptIds"
               span="24"
             >
-              <el-tree-select
+              <ElTreeSelect
                 ref="treeRef"
                 v-model="configForm.deptIds"
                 :data="deptTreeOptions"
@@ -664,100 +664,100 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                 style="width: 100%"
                 show-checkbox
               />
-            </el-form-item>
-            <el-form-item
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.POST"
               label="指定岗位"
               prop="postIds"
               span="24"
             >
-              <el-select
+              <ElSelect
                 filterable
                 v-model="configForm.postIds"
                 clearable
                 multiple
                 style="width: 100%"
               >
-                <el-option
+                <ElOption
                   v-for="item in postOptions"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id!"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.USER"
               label="指定用户"
               prop="userIds"
               span="24"
             >
-              <el-select
+              <ElSelect
                 filterable
                 v-model="configForm.userIds"
                 clearable
                 multiple
                 style="width: 100%"
               >
-                <el-option
+                <ElOption
                   v-for="item in userOptions"
                   :key="item.id"
                   :label="item.nickname"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.USER_GROUP"
               label="指定用户组"
               prop="userGroups"
             >
-              <el-select
+              <ElSelect
                 filterable
                 v-model="configForm.userGroups"
                 clearable
                 multiple
                 style="width: 100%"
               >
-                <el-option
+                <ElOption
                   v-for="item in userGroupOptions"
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER"
               label="表单内用户字段"
               prop="formUser"
             >
-              <el-select filterable v-model="configForm.formUser" clearable style="width: 100%">
-                <el-option
+              <ElSelect filterable v-model="configForm.formUser" clearable style="width: 100%">
+                <ElOption
                   v-for="(item, idx) in userFieldOnFormOptions"
                   :key="idx"
                   :label="item.title"
                   :value="item.field"
                   :disabled="!item.required"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_DEPT_LEADER"
               label="表单内部门字段"
               prop="formDept"
             >
-              <el-select filterable v-model="configForm.formDept" clearable style="width: 100%">
-                <el-option
+              <ElSelect filterable v-model="configForm.formDept" clearable style="width: 100%">
+                <ElOption
                   v-for="(item, idx) in deptFieldOnFormOptions"
                   :key="idx"
                   :label="item.title"
                   :value="item.field"
                   :disabled="!item.required"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
                 configForm.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
@@ -769,53 +769,53 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               prop="deptLevel"
               span="24"
             >
-              <el-select filterable v-model="configForm.deptLevel" clearable>
-                <el-option
+              <ElSelect filterable v-model="configForm.deptLevel" clearable>
+                <ElOption
                   v-for="(item, index) in MULTI_LEVEL_DEPT"
                   :key="index"
                   :label="item.label"
                   :value="item.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION"
               label="流程表达式"
               prop="expression"
             >
-              <el-input
+              <ElInput
                 type="textarea"
                 v-model="configForm.expression"
                 clearable
                 style="width: 100%"
               />
-              <el-button
+              <ElButton
                 class="mt-5px"
                 type="success"
                 size="small"
                 @click="processExpressionDialogRef?.open()"
               >
                 <Icon icon="ep:select" class="mr-1px" /> 选择表达式
-              </el-button>
+              </ElButton>
               <ProcessExpressionDialog
                 ref="processExpressionDialogRef"
                 append-to-body
                 @select="selectProcessExpression"
               />
-            </el-form-item>
-            <el-form-item :label="`多人${nodeTypeName}方式`" prop="approveMethod">
-              <el-radio-group v-model="configForm.approveMethod" @change="approveMethodChanged">
+            </ElFormItem>
+            <ElFormItem :label="`多人${nodeTypeName}方式`" prop="approveMethod">
+              <ElRadioGroup v-model="configForm.approveMethod" @change="approveMethodChanged">
                 <div class="flex-col">
                   <div
                     v-for="(item, index) in APPROVE_METHODS"
                     :key="index"
                     class="flex items-center"
                   >
-                    <el-radio :value="item.value" :label="item.value">
+                    <ElRadio :value="item.value" :label="item.value">
                       {{ item.label }}
-                    </el-radio>
-                    <el-form-item prop="approveRatio">
-                      <el-input-number
+                    </ElRadio>
+                    <ElFormItem prop="approveRatio">
+                      <ElInputNumber
                         v-model="configForm.approveRatio"
                         :min="10"
                         :max="100"
@@ -826,58 +826,58 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                           configForm.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
                         "
                       />
-                    </el-form-item>
+                    </ElFormItem>
                   </div>
                 </div>
-              </el-radio-group>
-            </el-form-item>
+              </ElRadioGroup>
+            </ElFormItem>
 
             <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
-              <el-divider content-position="left">审批人拒绝时</el-divider>
-              <el-form-item prop="rejectHandlerType">
-                <el-radio-group v-model="configForm.rejectHandlerType">
+              <ElDivider content-position="left">审批人拒绝时</ElDivider>
+              <ElFormItem prop="rejectHandlerType">
+                <ElRadioGroup v-model="configForm.rejectHandlerType">
                   <div class="flex-col">
                     <div v-for="(item, index) in REJECT_HANDLER_TYPES" :key="index">
-                      <el-radio :key="item.value" :value="item.value" :label="item.label" />
+                      <ElRadio :key="item.value" :value="item.value" :label="item.label" />
                     </div>
                   </div>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item
+                </ElRadioGroup>
+              </ElFormItem>
+              <ElFormItem
                 v-if="
                   configForm.rejectHandlerType == BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK
                 "
                 label="驳回节点"
                 prop="returnNodeId"
               >
-                <el-select
+                <ElSelect
                   filterable
                   v-model="configForm.returnNodeId"
                   clearable
                   style="width: 100%"
                 >
-                  <el-option
+                  <ElOption
                     v-for="item in returnTaskList"
                     :key="item.id"
                     :label="item.name"
                     :value="item.id"
                   />
-                </el-select>
-              </el-form-item>
+                </ElSelect>
+              </ElFormItem>
             </div>
 
             <!-- 仅流程表单支持：修改人只能修改目标节点有编辑权限的表单字段 -->
             <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE && formType === 10">
-              <el-divider content-position="left">退回后的审批方式</el-divider>
-              <el-form-item prop="returnApproveMode">
+              <ElDivider content-position="left">退回后的审批方式</ElDivider>
+              <ElFormItem prop="returnApproveMode">
                 <div>
-                  <el-radio-group v-model="configForm.returnApproveMode">
+                  <ElRadioGroup v-model="configForm.returnApproveMode">
                     <div class="flex-col">
                       <div v-for="(item, index) in RETURN_APPROVE_MODES" :key="index">
-                        <el-radio :key="item.value" :value="item.value" :label="item.label" />
+                        <ElRadio :key="item.value" :value="item.value" :label="item.label" />
                       </div>
                     </div>
-                  </el-radio-group>
+                  </ElRadioGroup>
                   <div class="text-12px text-gray-500">
                     从当前节点审批：退回后由目标节点审批通过的处理人修改表单并重新提交，再回到当前节点审批
                   </div>
@@ -885,37 +885,37 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                     仅当前节点只有一位审批人时生效；多人审批（会签、或签、依次审批）、加签中的任务，或目标节点没有处理人（例如自动通过）时，仍重新依次审批
                   </div>
                 </div>
-              </el-form-item>
+              </ElFormItem>
             </div>
 
             <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
-              <el-divider content-position="left">审批人超时未处理时</el-divider>
-              <el-form-item label="启用开关" prop="timeoutHandlerEnable">
-                <el-switch
+              <ElDivider content-position="left">审批人超时未处理时</ElDivider>
+              <ElFormItem label="启用开关" prop="timeoutHandlerEnable">
+                <ElSwitch
                   v-model="configForm.timeoutHandlerEnable"
                   active-text="开启"
                   inactive-text="关闭"
                   @change="timeoutHandlerChange"
                 />
-              </el-form-item>
-              <el-form-item
+              </ElFormItem>
+              <ElFormItem
                 label="执行动作"
                 prop="timeoutHandlerType"
                 v-if="configForm.timeoutHandlerEnable"
               >
-                <el-radio-group
+                <ElRadioGroup
                   v-model="configForm.timeoutHandlerType"
                   @change="timeoutHandlerTypeChanged"
                 >
-                  <el-radio-button
+                  <ElRadioButton
                     v-for="item in timeoutHandlerTypes"
                     :key="item.value"
                     :value="item.value"
                     :label="item.label"
                   />
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item
+                </ElRadioGroup>
+              </ElFormItem>
+              <ElFormItem
                 v-if="
                   configForm.timeoutHandlerEnable &&
                   configForm.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
@@ -924,20 +924,20 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                 prop="timeoutJumpNodeId"
               >
                 <div class="w-full">
-                  <el-select
+                  <ElSelect
                     filterable
                     v-model="configForm.timeoutJumpNodeId"
                     clearable
                     placeholder="请选择跳转的审批节点"
                     style="width: 100%"
                   >
-                    <el-option
+                    <ElOption
                       v-for="item in timeoutJumpNodeList"
                       :key="item.id"
                       :label="item.name"
                       :value="item.id"
                     />
-                  </el-select>
+                  </ElSelect>
                   <div v-if="!timeoutJumpSupported" class="text-12px text-red-500">
                     当前节点位于并行分支、包容分支内，不支持自动跳转，请修改执行动作
                   </div>
@@ -945,54 +945,54 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                     可跳转到其它条件分支的人工审批节点；不支持并行、包容分支内的节点，以及审批人自选、发起人自选的节点
                   </div>
                 </div>
-              </el-form-item>
-              <el-form-item label="超时时间设置" v-if="configForm.timeoutHandlerEnable">
+              </ElFormItem>
+              <ElFormItem label="超时时间设置" v-if="configForm.timeoutHandlerEnable">
                 <span class="mr-2">当超过</span>
-                <el-form-item prop="timeDuration">
-                  <el-input-number
+                <ElFormItem prop="timeDuration">
+                  <ElInputNumber
                     class="mr-2"
                     :style="{ width: '100px' }"
                     v-model="configForm.timeDuration"
                     :min="1"
                     controls-position="right"
                   />
-                </el-form-item>
-                <el-select
+                </ElFormItem>
+                <ElSelect
                   filterable
                   v-model="timeUnit"
                   class="mr-2"
                   :style="{ width: '100px' }"
                   @change="timeUnitChange"
                 >
-                  <el-option
+                  <ElOption
                     v-for="item in TIME_UNIT_TYPES"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
+                </ElSelect>
                 未处理
-              </el-form-item>
-              <el-form-item
+              </ElFormItem>
+              <ElFormItem
                 label="最大提醒次数"
                 prop="maxRemindCount"
                 v-if="configForm.timeoutHandlerEnable && configForm.timeoutHandlerType === 1"
               >
-                <el-input-number v-model="configForm.maxRemindCount" :min="1" :max="10" />
-              </el-form-item>
+                <ElInputNumber v-model="configForm.maxRemindCount" :min="1" :max="10" />
+              </ElFormItem>
             </div>
 
-            <el-divider content-position="left">{{ nodeTypeName }}人为空时</el-divider>
-            <el-form-item prop="assignEmptyHandlerType">
-              <el-radio-group v-model="configForm.assignEmptyHandlerType">
+            <ElDivider content-position="left">{{ nodeTypeName }}人为空时</ElDivider>
+            <ElFormItem prop="assignEmptyHandlerType">
+              <ElRadioGroup v-model="configForm.assignEmptyHandlerType">
                 <div class="flex-col">
                   <div v-for="(item, index) in ASSIGN_EMPTY_HANDLER_TYPES" :key="index">
-                    <el-radio :key="item.value" :value="item.value" :label="item.label" />
+                    <ElRadio :key="item.value" :value="item.value" :label="item.label" />
                   </div>
                 </div>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem
               v-if="
                 configForm.assignEmptyHandlerType ==
                 BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER
@@ -1001,62 +1001,62 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               prop="assignEmptyHandlerUserIds"
               span="24"
             >
-              <el-select
+              <ElSelect
                 filterable
                 v-model="configForm.assignEmptyHandlerUserIds"
                 clearable
                 multiple
                 style="width: 100%"
               >
-                <el-option
+                <ElOption
                   v-for="item in userOptions"
                   :key="item.id"
                   :label="item.nickname"
                   :value="item.id"
                 />
-              </el-select>
-            </el-form-item>
+              </ElSelect>
+            </ElFormItem>
 
             <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
-              <el-divider content-position="left">审批人与提交人为同一人时</el-divider>
-              <el-form-item prop="assignStartUserHandlerType">
-                <el-radio-group v-model="configForm.assignStartUserHandlerType">
+              <ElDivider content-position="left">审批人与提交人为同一人时</ElDivider>
+              <ElFormItem prop="assignStartUserHandlerType">
+                <ElRadioGroup v-model="configForm.assignStartUserHandlerType">
                   <div class="flex-col">
                     <div v-for="(item, index) in ASSIGN_START_USER_HANDLER_TYPES" :key="index">
-                      <el-radio :key="item.value" :value="item.value" :label="item.label" />
+                      <ElRadio :key="item.value" :value="item.value" :label="item.label" />
                     </div>
                   </div>
-                </el-radio-group>
-              </el-form-item>
+                </ElRadioGroup>
+              </ElFormItem>
             </div>
 
             <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
-              <el-divider content-position="left">是否需要签名</el-divider>
-              <el-form-item prop="signEnable">
-                <el-switch v-model="configForm.signEnable" active-text="是" inactive-text="否" />
-              </el-form-item>
+              <ElDivider content-position="left">是否需要签名</ElDivider>
+              <ElFormItem prop="signEnable">
+                <ElSwitch v-model="configForm.signEnable" active-text="是" inactive-text="否" />
+              </ElFormItem>
             </div>
 
             <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
-              <el-divider content-position="left">审批意见</el-divider>
-              <el-form-item prop="reasonRequire">
-                <el-switch
+              <ElDivider content-position="left">审批意见</ElDivider>
+              <ElFormItem prop="reasonRequire">
+                <ElSwitch
                   v-model="configForm.reasonRequire"
                   active-text="必填"
                   inactive-text="非必填"
                 />
-              </el-form-item>
+              </ElFormItem>
             </div>
             <div>
-              <el-divider content-position="left">跳过表达式</el-divider>
-              <el-form-item prop="skipExpression">
-                <el-input v-model="configForm.skipExpression" type="textarea" />
-              </el-form-item>
+              <ElDivider content-position="left">跳过表达式</ElDivider>
+              <ElFormItem prop="skipExpression">
+                <ElInput v-model="configForm.skipExpression" type="textarea" />
+              </ElFormItem>
             </div>
-          </el-form>
+          </ElForm>
         </div>
-      </el-tab-pane>
-      <el-tab-pane
+      </ElTabPane>
+      <ElTabPane
         label="操作按钮设置"
         v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE"
         name="buttons"
@@ -1080,35 +1080,35 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                 :placeholder="item.displayName"
                 v-if="btnDisplayNameEdit[index]"
               />
-              <el-button v-else text @click="changeBtnDisplayName(index)">
+              <ElButton v-else text @click="changeBtnDisplayName(index)">
                 {{ item.displayName }} &nbsp;<Icon icon="ep:edit" />
-              </el-button>
+              </ElButton>
             </div>
             <div class="button-setting-item-label">
-              <el-switch v-model="item.enable" />
+              <ElSwitch v-model="item.enable" />
             </div>
           </div>
         </div>
-      </el-tab-pane>
-      <el-tab-pane label="表单字段权限" name="fields" v-if="formType === 10">
+      </ElTabPane>
+      <ElTabPane label="表单字段权限" name="fields" v-if="formType === 10">
         <FieldsPermissionSetting v-model="fieldsPermissionConfig" title="字段权限" />
-      </el-tab-pane>
-      <el-tab-pane label="监听器" name="listener">
+      </ElTabPane>
+      <ElTabPane label="监听器" name="listener">
         <UserTaskListener
           ref="userTaskListenerRef"
           v-model="configForm"
           :form-field-options="formFieldOptions"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="closeDrawer">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="closeDrawer">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>
 
 <style lang="scss" scoped>

@@ -55,14 +55,14 @@ defineExpose({ open })
   >
     <div class="flex items-center my-10px">
       <span class="mr-10px">负责人</span>
-      <el-select v-model="ownerUserId" class="!w-240px" clearable>
-        <el-option
+      <ElSelect v-model="ownerUserId" class="!w-240px" clearable>
+        <ElOption
           v-for="item in userOptions"
           :key="item.id"
           :label="item.nickname"
           :value="item.id"
         />
-      </el-select>
+      </ElSelect>
     </div>
   </ExcelImportForm>
 </template>

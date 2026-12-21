@@ -103,87 +103,87 @@ onMounted(handleRefresh)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="标题" prop="title">
-        <el-input
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           placeholder="请输入讨论标题"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="讨论类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="讨论类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择讨论类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-if="isSuperAdmin" label="发布人" prop="userId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem v-if="isSuperAdmin" label="发布人" prop="userId">
         <UserSelectV2 v-model="queryParams.userId" placeholder="请选择发布人" class="!w-240px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           v-hasPermi="['oa:discussion:create']"
           @click="handleForm('create')"
         >
           <Icon icon="ep:plus" /> 发布
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 讨论列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @sort-change="handleSortChange">
-      <el-table-column label="标题" prop="title" min-width="220" show-overflow-tooltip>
+    <ElTable v-loading="loading" :data="list" @sort-change="handleSortChange">
+      <ElTableColumn label="标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+          <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="类型" prop="type" width="90" sortable="custom">
+      </ElTableColumn>
+      <ElTableColumn label="类型" prop="type" width="90" sortable="custom">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_DISCUSSION_TYPE" :value="scope.row.type ?? ''" />
         </template>
-      </el-table-column>
-      <el-table-column label="发布人" prop="userName" width="120" />
-      <el-table-column label="浏览" prop="visitCount" width="80" sortable="custom" />
-      <el-table-column label="回复" prop="replyCount" width="80" />
-      <el-table-column label="点赞" prop="likeCount" width="80" />
-      <el-table-column label="附件" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="发布人" prop="userName" width="120" />
+      <ElTableColumn label="浏览" prop="visitCount" width="80" sortable="custom" />
+      <ElTableColumn label="回复" prop="replyCount" width="80" />
+      <ElTableColumn label="点赞" prop="likeCount" width="80" />
+      <ElTableColumn label="附件" width="80">
         <template #default="scope">{{ scope.row.fileUrls?.length || 0 }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="发布时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
         sortable="custom"
       />
-      <el-table-column label="操作" align="center" width="130" fixed="right">
+      <ElTableColumn label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.userId === currentUserId"
             type="primary"
             link
@@ -191,8 +191,8 @@ onMounted(handleRefresh)
             @click="handleForm('update', scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="isSuperAdmin || scope.row.userId === currentUserId"
             type="danger"
             link
@@ -200,10 +200,10 @@ onMounted(handleRefresh)
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

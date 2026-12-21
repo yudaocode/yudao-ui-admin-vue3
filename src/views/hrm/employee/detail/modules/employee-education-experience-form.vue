@@ -111,72 +111,72 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-form-item label="学历" prop="education">
-        <el-select v-model="formData.education" class="!w-1/1" clearable placeholder="请选择学历">
-          <el-option
+      <ElFormItem label="学历" prop="education">
+        <ElSelect v-model="formData.education" class="!w-1/1" clearable placeholder="请选择学历">
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="毕业院校" prop="graduateSchool">
-        <el-input v-model="formData.graduateSchool" :maxlength="255" placeholder="请输入毕业院校" />
-      </el-form-item>
-      <el-form-item label="专业" prop="major">
-        <el-input v-model="formData.major" :maxlength="255" placeholder="请输入专业" />
-      </el-form-item>
-      <el-form-item label="入学日期" prop="admissionTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="毕业院校" prop="graduateSchool">
+        <ElInput v-model="formData.graduateSchool" :maxlength="255" placeholder="请输入毕业院校" />
+      </ElFormItem>
+      <ElFormItem label="专业" prop="major">
+        <ElInput v-model="formData.major" :maxlength="255" placeholder="请输入专业" />
+      </ElFormItem>
+      <ElFormItem label="入学日期" prop="admissionTime">
+        <ElDatePicker
           v-model="formData.admissionTime"
           class="!w-1/1"
           placeholder="请选择入学日期"
           type="date"
           value-format="x"
         />
-      </el-form-item>
-      <el-form-item label="毕业日期" prop="graduationTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="毕业日期" prop="graduationTime">
+        <ElDatePicker
           v-model="formData.graduationTime"
           class="!w-1/1"
           placeholder="请选择毕业日期"
           type="date"
           value-format="x"
         />
-      </el-form-item>
-      <el-form-item label="教学方式">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="教学方式">
+        <ElSelect
           v-model="formData.teachingMethods"
           class="!w-1/1"
           clearable
           placeholder="请选择教学方式"
         >
-          <el-option
+          <ElOption
             v-for="item in HrmEmployeeTeachingMethodOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="第一学历" prop="firstDegree">
-        <el-switch v-model="formData.firstDegree" />
-      </el-form-item>
-      <el-form-item label="排序">
-        <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="第一学历" prop="firstDegree">
+        <ElSwitch v-model="formData.firstDegree" />
+      </ElFormItem>
+      <ElFormItem label="排序">
+        <ElInputNumber v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

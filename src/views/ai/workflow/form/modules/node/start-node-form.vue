@@ -23,11 +23,11 @@ function handleAdd() {
     :key="index"
     class="mb-8px flex items-center gap-8px"
   >
-    <el-input v-model="item.name" placeholder="参数名" />
-    <el-checkbox v-model="item.required">必填</el-checkbox>
-    <el-button link type="danger" @click="config.parameters.splice(index, 1)">
+    <ElInput v-model="item.name" placeholder="参数名" />
+    <ElCheckbox v-model="item.required">必填</ElCheckbox>
+    <ElButton link type="danger" @click="config.parameters.splice(index, 1)">
       <Icon icon="ep:delete" />
-    </el-button>
+    </ElButton>
   </div>
-  <el-button plain @click="handleAdd">添加参数</el-button>
+  <ElButton plain @click="handleAdd">添加参数</ElButton>
 </template>

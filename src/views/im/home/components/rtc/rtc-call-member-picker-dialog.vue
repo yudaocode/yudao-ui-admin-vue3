@@ -71,7 +71,7 @@ defineExpose({ open })
     通话成员选择弹窗：发起群通话时选邀请人 / 通话中添加成员；
     选择 UI 委托 GroupMemberPickerPanel；自己 hide、已在通话内的成员 disabled
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     :title="title"
     width="720px"
@@ -87,10 +87,10 @@ defineExpose({ open })
       />
     </div>
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :disabled="!canSubmit" @click="handleOk">完成</el-button>
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton type="primary" :disabled="!canSubmit" @click="handleOk">完成</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

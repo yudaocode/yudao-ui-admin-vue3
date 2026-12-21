@@ -167,8 +167,8 @@ defineExpose({ load })
 </script>
 
 <template>
-  <el-row :gutter="16">
-    <el-col :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
+  <ElRow :gutter="16">
+    <ElCol :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
       <div
         class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
       >
@@ -182,12 +182,12 @@ defineExpose({ load })
             </div>
           </div>
         </div>
-        <el-skeleton :loading="loading" animated>
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="300" :options="goodsShareChartOptions" />
-        </el-skeleton>
+        </ElSkeleton>
       </div>
-    </el-col>
-    <el-col :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
+    </ElCol>
+    <ElCol :lg="12" :md="24" :sm="24" :xl="12" :xs="24">
       <div
         class="mb-16px border border-[var(--el-border-color-light)] border-solid rounded-[var(--wms-card-radius)] bg-[var(--el-bg-color)] p-18px shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
       >
@@ -202,10 +202,10 @@ defineExpose({ load })
             总库存 {{ formatQuantityText(totalQuantity) }}
           </div>
         </div>
-        <el-skeleton :loading="loading" animated>
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="300" :options="inventoryDistributionChartOptions" />
-        </el-skeleton>
+        </ElSkeleton>
       </div>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 </template>

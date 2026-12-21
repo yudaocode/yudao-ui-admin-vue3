@@ -95,7 +95,7 @@ function openFormula(item: FmsReportItemRespVO) {
         target="fms-income-statement-table"
         title="利润表"
       />
-      <el-button
+      <ElButton
         v-hasPermi="['fms:report:income-statement:export']"
         :disabled="!queryParams.endMonth"
         :loading="exportLoading"
@@ -105,25 +105,25 @@ function openFormula(item: FmsReportItemRespVO) {
       >
         <Icon icon="ep:download" class="mr-5px" />
         导出
-      </el-button>
+      </ElButton>
     </FmsReportPeriodBar>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <FmsReportCheckAlert :result="checkResult" :report-type="FMS_REPORT_TYPE.INCOME_STATEMENT" />
-    <el-table
+    <ElTable
       id="fms-income-statement-table"
       v-loading="loading"
       :data="list"
       border
       height="calc(100vh - 220px)"
     >
-      <el-table-column label="项目" min-width="420">
+      <ElTableColumn label="项目" min-width="420">
         <template #default="scope">
           <div class="flex items-center gap-4px">
             <span :class="itemClass(scope.row)">{{ scope.row.name }}</span>
-            <el-button
+            <ElButton
               v-if="scope.row.editable && fmsStore.isAccountSetWritable"
               v-hasPermi="['fms:report:income-statement:update']"
               link
@@ -132,18 +132,18 @@ function openFormula(item: FmsReportItemRespVO) {
               @click="openFormula(scope.row)"
             >
               <Icon icon="ep:edit-pen" />
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="行次" width="90" prop="rowNo" align="center" />
-      <el-table-column label="本年累计金额" min-width="180" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="行次" width="90" prop="rowNo" align="center" />
+      <ElTableColumn label="本年累计金额" min-width="180" align="right">
         <template #default="scope">{{ formatFmsAmount(scope.row.yearAmount) }}</template>
-      </el-table-column>
-      <el-table-column label="本期金额" min-width="180" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="本期金额" min-width="180" align="right">
         <template #default="scope">{{ formatFmsAmount(scope.row.currentAmount) }}</template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 公式编辑弹窗 -->

@@ -194,7 +194,7 @@ onBeforeUnmount(() => {
 
   <!-- 图片：el-image 内置预览；上传中半透明遮罩 -->
   <div v-else-if="isImage && imagePayload" class="relative inline-block">
-    <el-image
+    <ElImage
       class="max-w-[220px] rounded cursor-zoom-in"
       :src="getImageUrl(imagePayload)"
       :preview-src-list="isUploading ? [] : [imagePayload.url]"

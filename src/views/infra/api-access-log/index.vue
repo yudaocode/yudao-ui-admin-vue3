@@ -86,48 +86,48 @@ onMounted(handleQuery)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户编号" prop="userId">
-        <el-input
+      <ElFormItem label="用户编号" prop="userId">
+        <ElInput
           v-model="queryParams.userId"
           placeholder="请输入用户编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="用户类型" prop="userType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="用户类型" prop="userType">
+        <ElSelect
           v-model="queryParams.userType"
           placeholder="请选择用户类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="应用名" prop="applicationName">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="应用名" prop="applicationName">
+        <ElInput
           v-model="queryParams.applicationName"
           placeholder="请输入应用名"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="请求时间" prop="beginTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="请求时间" prop="beginTime">
+        <ElDatePicker
           v-model="queryParams.beginTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -136,29 +136,29 @@ onMounted(handleQuery)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="执行时长" prop="duration">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="执行时长" prop="duration">
+        <ElInput
           v-model="queryParams.duration"
           placeholder="请输入执行时长"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="结果码" prop="resultCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="结果码" prop="resultCode">
+        <ElInput
           v-model="queryParams.resultCode"
           placeholder="请输入结果码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -166,57 +166,57 @@ onMounted(handleQuery)
           v-hasPermi="['infra:api-access-log:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="日志编号" align="center" prop="id" width="100" />
-      <el-table-column label="用户编号" align="center" prop="userId" />
-      <el-table-column label="用户类型" align="center" prop="userType">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="日志编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="用户编号" align="center" prop="userId" />
+      <ElTableColumn label="用户类型" align="center" prop="userType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
         </template>
-      </el-table-column>
-      <el-table-column label="应用名" align="center" prop="applicationName" width="150" />
-      <el-table-column label="请求方法" align="center" prop="requestMethod" width="80" />
-      <el-table-column label="请求地址" align="center" prop="requestUrl" width="500" />
-      <el-table-column label="请求时间" align="center" prop="beginTime" width="180">
+      </ElTableColumn>
+      <ElTableColumn label="应用名" align="center" prop="applicationName" width="150" />
+      <ElTableColumn label="请求方法" align="center" prop="requestMethod" width="80" />
+      <ElTableColumn label="请求地址" align="center" prop="requestUrl" width="500" />
+      <ElTableColumn label="请求时间" align="center" prop="beginTime" width="180">
         <template #default="scope">
           <span>{{ formatDateTime(scope.row.beginTime) }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="执行时长" align="center" prop="duration" width="180">
+      </ElTableColumn>
+      <ElTableColumn label="执行时长" align="center" prop="duration" width="180">
         <template #default="scope"> {{ scope.row.duration }} ms </template>
-      </el-table-column>
-      <el-table-column label="操作结果" align="center" prop="resultCode">
+      </ElTableColumn>
+      <ElTableColumn label="操作结果" align="center" prop="resultCode">
         <template #default="scope">
           {{ scope.row.resultCode === 0 ? '成功' : '失败(' + scope.row.resultMsg + ')' }}
         </template>
-      </el-table-column>
-      <el-table-column label="操作模块" align="center" prop="operateModule" width="180" />
-      <el-table-column label="操作名" align="center" prop="operateName" width="180" />
-      <el-table-column label="操作类型" align="center" prop="operateType">
+      </ElTableColumn>
+      <ElTableColumn label="操作模块" align="center" prop="operateModule" width="180" />
+      <ElTableColumn label="操作名" align="center" prop="operateName" width="180" />
+      <ElTableColumn label="操作类型" align="center" prop="operateType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="scope.row.operateType" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right" width="60">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" fixed="right" width="60">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row)"
             v-hasPermi="['infra:api-access-log:query']"
           >
             详细
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

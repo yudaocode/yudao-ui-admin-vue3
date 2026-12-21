@@ -235,11 +235,11 @@ function menuToBackend(menu: any) {
   <DocAlert title="公众号菜单" url="https://doc.iocoder.cn/mp/menu/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" ref="queryFormRef" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
+    <ElForm class="-mb-15px" ref="queryFormRef" :inline="true" label-width="68px">
+      <ElFormItem label="公众号" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
@@ -260,17 +260,12 @@ function menuToBackend(menu: any) {
           />
         </div>
         <div class="save_div">
-          <el-button class="save_btn" type="success" @click="onSave" v-hasPermi="['mp:menu:save']">
+          <ElButton class="save_btn" type="success" @click="onSave" v-hasPermi="['mp:menu:save']">
             保存并发布菜单
-          </el-button>
-          <el-button
-            class="save_btn"
-            type="danger"
-            @click="onClear"
-            v-hasPermi="['mp:menu:delete']"
-          >
+          </ElButton>
+          <ElButton class="save_btn" type="danger" @click="onClear" v-hasPermi="['mp:menu:delete']">
             清空菜单
-          </el-button>
+          </ElButton>
         </div>
       </div>
       <!--右边配置-->

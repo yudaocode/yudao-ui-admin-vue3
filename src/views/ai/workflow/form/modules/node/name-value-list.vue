@@ -32,16 +32,16 @@ function handleAdd() {
 <template>
   <div class="w-full">
     <div v-for="(item, index) in items" :key="index" class="mb-8px flex items-center gap-8px">
-      <el-input v-model="item.name" class="w-110px! shrink-0" :placeholder="namePlaceholder" />
-      <el-input
+      <ElInput v-model="item.name" class="w-110px! shrink-0" :placeholder="namePlaceholder" />
+      <ElInput
         v-model="item.value"
         :placeholder="valuePlaceholder"
         @focus="emit('focus', field, Number(index))"
       />
-      <el-button link type="danger" @click="items.splice(index, 1)">
+      <ElButton link type="danger" @click="items.splice(index, 1)">
         <Icon icon="ep:delete" />
-      </el-button>
+      </ElButton>
     </div>
-    <el-button plain size="small" @click="handleAdd">添加</el-button>
+    <ElButton plain size="small" @click="handleAdd">添加</ElButton>
   </div>
 </template>

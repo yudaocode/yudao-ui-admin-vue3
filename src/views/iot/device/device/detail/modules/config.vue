@@ -101,7 +101,7 @@ async function updateDeviceConfig() {
 
 <template>
   <div>
-    <el-alert
+    <ElAlert
       title="支持远程更新设备的配置文件(JSON 格式)，可以在下方编辑配置模板，对设备的系统参数、网络参数等进行远程配置。配置完成后，需点击「下发」按钮，设备即可进行远程配置。"
       type="info"
       show-icon
@@ -130,8 +130,8 @@ async function updateDeviceConfig() {
       <JsonViewer :value="viewerConfig" copyable expanded />
     </div>
     <div class="mt-5 text-center">
-      <el-button v-if="isEditing" @click="cancelEdit">取消</el-button>
-      <el-button
+      <ElButton v-if="isEditing" @click="cancelEdit">取消</ElButton>
+      <ElButton
         v-if="isEditing"
         type="primary"
         @click="saveConfig"
@@ -139,9 +139,9 @@ async function updateDeviceConfig() {
         v-hasPermi="['iot:device:update']"
       >
         保存
-      </el-button>
-      <el-button v-else @click="enableEdit" v-hasPermi="['iot:device:update']">编辑</el-button>
-      <el-button
+      </ElButton>
+      <ElButton v-else @click="enableEdit" v-hasPermi="['iot:device:update']">编辑</ElButton>
+      <ElButton
         v-if="!isEditing"
         type="success"
         @click="handleConfigPush"
@@ -149,7 +149,7 @@ async function updateDeviceConfig() {
         v-hasPermi="['iot:device:message-send']"
       >
         配置推送
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

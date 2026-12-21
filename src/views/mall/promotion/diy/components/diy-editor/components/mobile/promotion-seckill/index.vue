@@ -100,7 +100,7 @@ function calculateWidth() {
     >
       <!-- 角标 -->
       <div v-if="property.badge.show" class="absolute left-0 top-0 z-1 items-center justify-center">
-        <el-image fit="cover" :src="property.badge.imgUrl" class="h-26px w-38px" />
+        <ElImage fit="cover" :src="property.badge.imgUrl" class="h-26px w-38px" />
       </div>
       <!-- 商品封面图 -->
       <div
@@ -112,7 +112,7 @@ function calculateWidth() {
           }
         ]"
       >
-        <el-image fit="cover" class="h-full w-full" :src="spu.picUrl" />
+        <ElImage fit="cover" class="h-full w-full" :src="spu.picUrl" />
       </div>
       <div
         :class="[
@@ -190,7 +190,7 @@ function calculateWidth() {
           {{ property.btnBuy.text }}
         </span>
         <!-- 图片按钮 -->
-        <el-image
+        <ElImage
           v-else
           class="h-28px w-28px rounded-full"
           fit="cover"

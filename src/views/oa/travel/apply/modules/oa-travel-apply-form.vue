@@ -114,61 +114,56 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1200px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="出差事由" prop="reason">
-        <el-input
-          v-model="formData.reason"
-          type="textarea"
-          :rows="2"
-          placeholder="请输入出差事由"
-        />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="9">
-          <el-form-item label="开始日期" prop="startTime">
-            <el-date-picker
+      <ElFormItem label="出差事由" prop="reason">
+        <ElInput v-model="formData.reason" type="textarea" :rows="2" placeholder="请输入出差事由" />
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="9">
+          <ElFormItem label="开始日期" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               type="datetime"
               value-format="x"
               placeholder="请选择开始日期"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="9">
-          <el-form-item label="结束日期" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="9">
+          <ElFormItem label="结束日期" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               type="datetime"
               value-format="x"
               placeholder="请选择结束日期"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="出差天数">
-            <el-input :model-value="days" placeholder="自动计算" disabled>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="6">
+          <ElFormItem label="出差天数">
+            <ElInput :model-value="days" placeholder="自动计算" disabled>
               <template #append>天</template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="同行人" prop="companion">
-            <el-input v-model="formData.companion" placeholder="请输入同行人" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="预计费用" prop="estimatedPrice">
-            <el-input-number
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="同行人" prop="companion">
+            <ElInput v-model="formData.companion" placeholder="请输入同行人" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="预计费用" prop="estimatedPrice">
+            <ElInputNumber
               v-model="formData.estimatedPrice"
               placeholder="请输入预计费用"
               :min="0"
@@ -176,24 +171,24 @@ defineExpose({ open })
               controls-position="right"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" type="textarea" :rows="2" placeholder="请输入备注" />
-      </el-form-item>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" type="textarea" :rows="2" placeholder="请输入备注" />
+      </ElFormItem>
       <!-- TODO DONE @AI：OA 附件上传统一使用 UploadFile 默认格式。 -->
-      <el-form-item label="附件" prop="fileUrls">
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" :show-description="false" />
-      </el-form-item>
+      </ElFormItem>
 
       <div class="mb-12px mt-20px flex items-center justify-between">
         <span class="font-bold">行程明细</span>
-        <el-button type="primary" plain @click="addItem">添加行程</el-button>
+        <ElButton type="primary" plain @click="addItem">添加行程</ElButton>
       </div>
-      <el-table :data="formData.items" border>
-        <el-table-column type="index" label="序号" width="60" align="center" />
-        <el-table-column label="出发城市" min-width="180">
+      <ElTable :data="formData.items" border>
+        <ElTableColumn type="index" label="序号" width="60" align="center" />
+        <ElTableColumn label="出发城市" min-width="180">
           <template #default="{ row }">
             <AreaCascader
               v-model="row.departureAreaId"
@@ -202,8 +197,8 @@ defineExpose({ open })
               class="!w-full"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="到达城市" min-width="180">
+        </ElTableColumn>
+        <ElTableColumn label="到达城市" min-width="180">
           <template #default="{ row }">
             <AreaCascader
               v-model="row.arrivalAreaId"
@@ -212,10 +207,10 @@ defineExpose({ open })
               class="!w-full"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="开始日期" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="开始日期" min-width="160">
           <template #default="{ row }">
-            <el-date-picker
+            <ElDatePicker
               v-model="row.startTime"
               type="date"
               value-format="x"
@@ -223,10 +218,10 @@ defineExpose({ open })
               class="!w-full"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="结束日期" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="结束日期" min-width="160">
           <template #default="{ row }">
-            <el-date-picker
+            <ElDatePicker
               v-model="row.endTime"
               type="date"
               value-format="x"
@@ -234,41 +229,41 @@ defineExpose({ open })
               class="!w-full"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="交通方式" min-width="140">
+        </ElTableColumn>
+        <ElTableColumn label="交通方式" min-width="140">
           <template #default="{ row }">
-            <el-select v-model="row.transportType" clearable placeholder="请选择交通方式">
-              <el-option
+            <ElSelect v-model="row.transportType" clearable placeholder="请选择交通方式">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_TRANSPORT_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column label="备注" min-width="180">
+        </ElTableColumn>
+        <ElTableColumn label="备注" min-width="180">
           <template #default="{ row }">
-            <el-input v-model="row.remark" placeholder="请输入备注" />
+            <ElInput v-model="row.remark" placeholder="请输入备注" />
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="75" fixed="right">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="75" fixed="right">
           <template #default="{ $index }">
-            <el-button link type="danger" @click="deleteItem($index)">删除</el-button>
+            <ElButton link type="danger" @click="deleteItem($index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
-    </el-form>
+        </ElTableColumn>
+      </ElTable>
+    </ElForm>
     <template #footer>
-      <el-button
+      <ElButton
         v-hasPermi="['oa:travel-apply:save']"
         :disabled="formLoading"
         type="primary"
         @click="submitForm"
       >
         保 存
-      </el-button>
-      <el-button :disabled="formLoading" @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton :disabled="formLoading" @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -118,58 +118,58 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="100px"
       class="-mb-15px"
     >
-      <el-form-item label="方案编码" prop="code">
-        <el-input
+      <ElFormItem label="方案编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入方案编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="方案名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="方案名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入方案名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="盘点类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="盘点类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择盘点类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:wm-stock-taking-plan:create']"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -177,54 +177,54 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:wm-stock-taking-plan:export']"
         >
           <Icon icon="ep:download" />导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="方案编码" align="center" prop="code" min-width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="方案编码" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="方案名称" align="center" prop="name" min-width="160" />
-      <el-table-column label="盘点类型" align="center" prop="type" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="方案名称" align="center" prop="name" min-width="160" />
+      <ElTableColumn label="盘点类型" align="center" prop="type" min-width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="开始时间"
         align="center"
         prop="startTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束时间"
         align="center"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="是否盲盘" align="center" prop="blindFlag" width="100">
+      <ElTableColumn label="是否盲盘" align="center" prop="blindFlag" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.blindFlag" />
         </template>
-      </el-table-column>
-      <el-table-column label="是否冻结库存" align="center" prop="frozen" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="是否冻结库存" align="center" prop="frozen" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.frozen" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="120">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             :model-value="scope.row.status"
             :active-value="CommonStatusEnum.ENABLE"
             :inactive-value="CommonStatusEnum.DISABLE"
@@ -232,16 +232,16 @@ onMounted(handleRefresh)
             @change="handleStatusChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="220" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="220" fixed="right">
         <template #default="scope">
-          <el-tooltip
+          <ElTooltip
             :disabled="scope.row.status === CommonStatusEnum.DISABLE"
             content="仅关闭状态，才可以操作"
             placement="top"
           >
             <span class="inline-block cursor-not-allowed">
-              <el-button
+              <ElButton
                 link
                 type="primary"
                 @click="handleForm('update', scope.row.id)"
@@ -249,16 +249,16 @@ onMounted(handleRefresh)
                 :disabled="scope.row.status !== CommonStatusEnum.DISABLE"
               >
                 编辑
-              </el-button>
+              </ElButton>
             </span>
-          </el-tooltip>
-          <el-tooltip
+          </ElTooltip>
+          <ElTooltip
             :disabled="scope.row.status === CommonStatusEnum.DISABLE"
             content="仅关闭状态，才可以操作"
             placement="top"
           >
             <span class="inline-block cursor-not-allowed ml-10px">
-              <el-button
+              <ElButton
                 link
                 type="danger"
                 @click="handleDelete(scope.row.id)"
@@ -266,12 +266,12 @@ onMounted(handleRefresh)
                 :disabled="scope.row.status !== CommonStatusEnum.DISABLE"
               >
                 删除
-              </el-button>
+              </ElButton>
             </span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

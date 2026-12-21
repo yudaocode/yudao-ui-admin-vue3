@@ -74,83 +74,83 @@ onMounted(handleRefresh)
   <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="68px"
       class="-mb-15px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:mail-provider:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="名称" prop="name" min-width="160" />
-      <el-table-column label="IMAP 服务器" min-width="220">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="名称" prop="name" min-width="160" />
+      <ElTableColumn label="IMAP 服务器" min-width="220">
         <template #default="{ row }">{{ row.imap.host }}:{{ row.imap.port }}</template>
-      </el-table-column>
-      <el-table-column label="SMTP 服务器" min-width="220">
+      </ElTableColumn>
+      <ElTableColumn label="SMTP 服务器" min-width="220">
         <template #default="{ row }">{{ row.smtp.host }}:{{ row.smtp.port }}</template>
-      </el-table-column>
-      <el-table-column label="状态" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" width="100">
         <template #default="{ row }">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="140">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-hasPermi="['oa:mail-provider:update']"
             type="primary"
             link
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:mail-provider:delete']"
             type="danger"
             link
             @click="handleDelete(row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 新增 / 修改弹窗 -->

@@ -77,8 +77,8 @@ const onUploadSuccess: UploadProps['onSuccess'] = () => {
 </script>
 
 <template>
-  <el-dialog title="新建视频" v-model="showDialog" width="600px">
-    <el-upload
+  <ElDialog title="新建视频" v-model="showDialog" width="600px">
+    <ElUpload
       :http-request="uploadRequest"
       multiple
       :limit="1"
@@ -90,34 +90,34 @@ const onUploadSuccess: UploadProps['onSuccess'] = () => {
       class="mb-5"
     >
       <template #trigger>
-        <el-button type="primary" plain>选择视频</el-button>
+        <ElButton type="primary" plain>选择视频</ElButton>
       </template>
       <template #tip>
         <span class="el-upload__tip" style="margin-left: 10px">
           格式支持 MP4，文件大小不超过 10MB
         </span>
       </template>
-    </el-upload>
-    <el-divider />
-    <el-form :model="uploadData" :rules="uploadRules" ref="uploadFormRef">
-      <el-form-item label="标题" prop="title">
-        <el-input
+    </ElUpload>
+    <ElDivider />
+    <ElForm :model="uploadData" :rules="uploadRules" ref="uploadFormRef">
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="uploadData.title"
           placeholder="标题将展示在相关播放页面，建议填写清晰、准确、生动的标题"
         />
-      </el-form-item>
-      <el-form-item label="描述" prop="introduction">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="描述" prop="introduction">
+        <ElInput
           :rows="3"
           type="textarea"
           v-model="uploadData.introduction"
           placeholder="介绍语将展示在相关播放页面，建议填写简洁明确、有信息量的内容"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="showDialog = false">取 消</el-button>
-      <el-button type="primary" @click="submitVideo">提 交</el-button>
+      <ElButton @click="showDialog = false">取 消</ElButton>
+      <ElButton type="primary" @click="submitVideo">提 交</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

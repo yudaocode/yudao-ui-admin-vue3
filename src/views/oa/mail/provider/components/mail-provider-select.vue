@@ -27,7 +27,7 @@ onMounted(async () => {
 
 <template>
   <!-- 邮箱服务选择 -->
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :disabled="disabled"
     :clearable="clearable"
@@ -35,6 +35,6 @@ onMounted(async () => {
     filterable
     class="w-full"
   >
-    <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
-  </el-select>
+    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
+  </ElSelect>
 </template>

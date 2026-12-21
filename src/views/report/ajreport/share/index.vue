@@ -128,59 +128,59 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="84px"
     >
-      <el-form-item label="分享编码" prop="code">
-        <el-input
+      <ElFormItem label="分享编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入分享编码"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="报表编码" prop="reportCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="报表编码" prop="reportCode">
+        <ElInput
           v-model="queryParams.reportCode"
           placeholder="请输入报表编码"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="报表名称" prop="reportName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="报表名称" prop="reportName">
+        <ElInput
           v-model="queryParams.reportName"
           placeholder="请输入报表名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="有效期类型" prop="validDays">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="有效期类型" prop="validDays">
+        <ElSelect
           v-model="queryParams.validDays"
           placeholder="请选择有效期类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -188,48 +188,48 @@ onMounted(handleRefresh)
           v-hasPermi="['report:aj:share:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn
         label="报表编码"
         align="center"
         prop="reportCode"
         min-width="120"
         show-overflow-tooltip
       />
-      <el-table-column
+      <ElTableColumn
         label="报表名称"
         align="center"
         prop="reportName"
         min-width="120"
         show-overflow-tooltip
       />
-      <el-table-column label="报表类型" align="center" prop="reportType" width="110">
+      <ElTableColumn label="报表类型" align="center" prop="reportType" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.REPORT_AJ_REPORT_TYPE" :value="scope.row.reportType" />
         </template>
-      </el-table-column>
-      <el-table-column label="分享编码" align="center" prop="code" min-width="110" />
-      <el-table-column label="有效期类型" align="center" prop="validDays" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="分享编码" align="center" prop="code" min-width="110" />
+      <ElTableColumn label="有效期类型" align="center" prop="validDays" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS" :value="scope.row.validDays" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="过期时间"
         align="center"
         prop="expireTime"
         width="170"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="分享链接"
         align="center"
         prop="url"
@@ -239,43 +239,43 @@ onMounted(handleRefresh)
         <template #default="scope">
           {{ resolveShareUrl(router, scope.row.url) }}
         </template>
-      </el-table-column>
-      <el-table-column label="分享码" align="center" prop="passwordEnabled" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="分享码" align="center" prop="passwordEnabled" width="90">
         <template #default="scope">
           {{ scope.row.passwordEnabled ? '已设置' : '未设置' }}
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="220" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="220" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleCopyUrl(scope.row)">复制链接</el-button>
+          <ElButton link type="primary" @click="handleCopyUrl(scope.row)">复制链接</ElButton>
           <!-- 二维码：内容同复制的链接，不含分享码；打开时才生成 -->
-          <el-popover trigger="click" placement="left" :width="192" :persistent="false">
+          <ElPopover trigger="click" placement="left" :width="192" :persistent="false">
             <template #reference>
-              <el-button link type="primary">二维码</el-button>
+              <ElButton link type="primary">二维码</ElButton>
             </template>
             <Qrcode :text="resolveShareUrl(router, scope.row.url)" :width="160" />
-          </el-popover>
-          <el-dropdown
+          </ElPopover>
+          <ElDropdown
             @command="(command) => handleCommand(command, scope.row)"
             v-hasPermi="['report:aj:share:delay', 'report:aj:share:delete']"
           >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
+              <ElDropdownMenu>
                 <template v-if="checkPermi(['report:aj:share:delay'])">
-                  <el-dropdown-item command="delay1">延期1天</el-dropdown-item>
-                  <el-dropdown-item command="delay7">延期1周</el-dropdown-item>
-                  <el-dropdown-item command="delay30">延期1月</el-dropdown-item>
+                  <ElDropdownItem command="delay1">延期1天</ElDropdownItem>
+                  <ElDropdownItem command="delay7">延期1周</ElDropdownItem>
+                  <ElDropdownItem command="delay30">延期1月</ElDropdownItem>
                 </template>
-                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj:share:delete'])">
+                <ElDropdownItem command="delete" v-if="checkPermi(['report:aj:share:delete'])">
                   删除
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

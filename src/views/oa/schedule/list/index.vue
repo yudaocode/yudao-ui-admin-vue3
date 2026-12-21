@@ -92,58 +92,58 @@ onMounted(handleRefresh)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="日程范围">
-        <el-checkbox v-model="queryParams.includeMine" label="我的日程" @change="handleQuery" />
-        <el-checkbox v-model="queryParams.includeReceived" label="共享给我" @change="handleQuery" />
-      </el-form-item>
-      <el-form-item label="标题" prop="title">
-        <el-input
+      <ElFormItem label="日程范围">
+        <ElCheckbox v-model="queryParams.includeMine" label="我的日程" @change="handleQuery" />
+        <ElCheckbox v-model="queryParams.includeReceived" label="共享给我" @change="handleQuery" />
+      </ElFormItem>
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           clearable
           placeholder="请输入日程标题"
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="日程类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="日程类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择日程类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="优先级" prop="priority">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="优先级" prop="priority">
+        <ElSelect
           v-model="queryParams.priority"
           placeholder="请选择优先级"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始时间" prop="startTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="开始时间" prop="startTime">
+        <ElDatePicker
           v-model="queryParams.startTime"
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -151,68 +151,68 @@ onMounted(handleRefresh)
           end-placeholder="结束时间"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button type="primary" plain v-hasPermi="['oa:schedule:create']" @click="handleForm()">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton type="primary" plain v-hasPermi="['oa:schedule:create']" @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 日程列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="标题" prop="title" min-width="180" show-overflow-tooltip>
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="标题" prop="title" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">
-          <el-link type="primary" :underline="false" @click="handleDetail(row.id)">
+          <ElLink type="primary" :underline="false" @click="handleDetail(row.id)">
             {{ row.title }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="类型" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="类型" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_SCHEDULE_TYPE" :value="scope.row.type ?? ''" />
         </template>
-      </el-table-column>
-      <el-table-column label="优先级" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="优先级" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="开始时间"
         prop="startTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束时间"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="参与人" min-width="150" show-overflow-tooltip>
+      <ElTableColumn label="参与人" min-width="150" show-overflow-tooltip>
         <template #default="scope">{{ scope.row.participantUserNames?.join('、') }}</template>
-      </el-table-column>
-      <el-table-column label="发布人" prop="creatorName" min-width="100" />
-      <el-table-column label="部门" prop="creatorDeptName" min-width="120" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="发布人" prop="creatorName" min-width="100" />
+      <ElTableColumn label="部门" prop="creatorDeptName" min-width="120" show-overflow-tooltip />
+      <ElTableColumn
         label="发布时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="提醒" width="70">
+      <ElTableColumn label="提醒" width="70">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.remind" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="140" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.creator === String(userStore.getUser.id)"
             type="primary"
             link
@@ -220,8 +220,8 @@ onMounted(handleRefresh)
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.creator === String(userStore.getUser.id)"
             type="danger"
             link
@@ -229,10 +229,10 @@ onMounted(handleRefresh)
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -133,31 +133,31 @@ onMounted(getStatistics)
     title="【协作】日程、任务、计划与汇报"
     url="https://doc.iocoder.cn/oa/collaboration/work/"
   />
-  <el-row :gutter="20">
+  <ElRow :gutter="20">
     <!-- 左侧部门树 -->
-    <el-col :span="4" :xs="24">
+    <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
         <DeptTreeSelect ref="deptTreeRef" @node-click="handleDeptNodeClick" />
       </ContentWrap>
-    </el-col>
-    <el-col :span="20" :xs="24">
+    </ElCol>
+    <ElCol :span="20" :xs="24">
       <ContentWrap>
-        <el-tabs v-model="activeType" @tab-change="handleTypeChange">
-          <el-tab-pane label="日报" :name="OA_WORK_REPORT_TYPE.DAILY" />
-          <el-tab-pane label="周报" :name="OA_WORK_REPORT_TYPE.WEEKLY" />
-          <el-tab-pane label="月报" :name="OA_WORK_REPORT_TYPE.MONTHLY" />
-        </el-tabs>
+        <ElTabs v-model="activeType" @tab-change="handleTypeChange">
+          <ElTabPane label="日报" :name="OA_WORK_REPORT_TYPE.DAILY" />
+          <ElTabPane label="周报" :name="OA_WORK_REPORT_TYPE.WEEKLY" />
+          <ElTabPane label="月报" :name="OA_WORK_REPORT_TYPE.MONTHLY" />
+        </ElTabs>
 
         <!-- 搜索工作栏 -->
-        <el-form
+        <ElForm
           ref="queryFormRef"
           :inline="true"
           :model="queryParams"
           class="-mb-15px mt-16px"
           label-width="68px"
         >
-          <el-form-item label="统计周期" prop="reportDate">
-            <el-date-picker
+          <ElFormItem label="统计周期" prop="reportDate">
+            <ElDatePicker
               v-model="reportDate"
               class="!w-260px"
               end-placeholder="结束日期"
@@ -165,19 +165,19 @@ onMounted(getStatistics)
               type="daterange"
               value-format="YYYY-MM-DD"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-          </el-form-item>
-        </el-form>
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+            <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
 
-      <el-empty v-if="!queryParams.deptId" description="请选择部门查看汇报统计" />
+      <ElEmpty v-if="!queryParams.deptId" description="请选择部门查看汇报统计" />
       <template v-else>
         <!-- 汇报统计概览 -->
         <div class="mb-16px grid grid-cols-2 gap-12px xl:grid-cols-5">
-          <el-card shadow="never" :body-style="{ padding: '12px 16px' }">
+          <ElCard shadow="never" :body-style="{ padding: '12px 16px' }">
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-14px text-gray-500">统计人数</div>
@@ -189,8 +189,8 @@ onMounted(getStatistics)
                 <Icon icon="ep:user" :size="20" class="text-blue-500" />
               </div>
             </div>
-          </el-card>
-          <el-card shadow="never" :body-style="{ padding: '12px 16px' }">
+          </ElCard>
+          <ElCard shadow="never" :body-style="{ padding: '12px 16px' }">
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-14px text-gray-500">应填汇报</div>
@@ -202,8 +202,8 @@ onMounted(getStatistics)
                 <Icon icon="ep:document" :size="20" class="text-orange-500" />
               </div>
             </div>
-          </el-card>
-          <el-card shadow="never" :body-style="{ padding: '12px 16px' }">
+          </ElCard>
+          <ElCard shadow="never" :body-style="{ padding: '12px 16px' }">
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-14px text-gray-500">已填汇报</div>
@@ -215,8 +215,8 @@ onMounted(getStatistics)
                 <Icon icon="ep:circle-check" :size="20" class="text-green-500" />
               </div>
             </div>
-          </el-card>
-          <el-card shadow="never" :body-style="{ padding: '12px 16px' }">
+          </ElCard>
+          <ElCard shadow="never" :body-style="{ padding: '12px 16px' }">
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-14px text-gray-500">未填汇报</div>
@@ -228,8 +228,8 @@ onMounted(getStatistics)
                 <Icon icon="ep:clock" :size="20" class="text-red-500" />
               </div>
             </div>
-          </el-card>
-          <el-card shadow="never" :body-style="{ padding: '12px 16px' }">
+          </ElCard>
+          <ElCard shadow="never" :body-style="{ padding: '12px 16px' }">
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-14px text-gray-500">整体填写率</div>
@@ -241,56 +241,56 @@ onMounted(getStatistics)
                 <Icon icon="ep:data-analysis" :size="20" class="text-purple-500" />
               </div>
             </div>
-          </el-card>
+          </ElCard>
         </div>
 
         <!-- 员工汇报统计 -->
         <ContentWrap>
-          <el-table v-loading="loading" :data="statistics.users">
-            <el-table-column type="index" label="序号" width="60" align="center" />
-            <el-table-column label="员工" prop="userName" min-width="120" align="center" />
-            <el-table-column
+          <ElTable v-loading="loading" :data="statistics.users">
+            <ElTableColumn type="index" label="序号" width="60" align="center" />
+            <ElTableColumn label="员工" prop="userName" min-width="120" align="center" />
+            <ElTableColumn
               label="部门"
               prop="deptName"
               min-width="120"
               align="center"
               show-overflow-tooltip
             />
-            <el-table-column label="应填" prop="expectedCount" min-width="100" align="center" />
-            <el-table-column label="已填" prop="submittedCount" min-width="100" align="center">
+            <ElTableColumn label="应填" prop="expectedCount" min-width="100" align="center" />
+            <ElTableColumn label="已填" prop="submittedCount" min-width="100" align="center">
               <template #default="scope">
-                <el-link
+                <ElLink
                   type="success"
                   :underline="false"
                   @click="openStatisticsDetail(scope.row, 'submitted')"
                 >
                   {{ scope.row.submittedCount }}
-                </el-link>
+                </ElLink>
               </template>
-            </el-table-column>
-            <el-table-column label="未填" prop="missingCount" min-width="100" align="center">
+            </ElTableColumn>
+            <ElTableColumn label="未填" prop="missingCount" min-width="100" align="center">
               <template #default="scope">
-                <el-link
+                <ElLink
                   :type="scope.row.missingCount ? 'danger' : 'info'"
                   :underline="false"
                   @click="openStatisticsDetail(scope.row, 'missing')"
                 >
                   {{ scope.row.missingCount }}
-                </el-link>
+                </ElLink>
               </template>
-            </el-table-column>
-            <el-table-column label="填写率" min-width="160" align="center">
+            </ElTableColumn>
+            <ElTableColumn label="填写率" min-width="160" align="center">
               <template #default="scope">
-                <el-progress
+                <ElProgress
                   :percentage="calculateFillRate(scope.row.submittedCount, scope.row.expectedCount)"
                 />
               </template>
-            </el-table-column>
-          </el-table>
+            </ElTableColumn>
+          </ElTable>
         </ContentWrap>
       </template>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 员工汇报明细 -->
   <OaWorkReportStatisticsDetail ref="statisticsDetailRef" />

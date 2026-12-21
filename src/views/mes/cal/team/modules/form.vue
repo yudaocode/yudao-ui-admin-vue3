@@ -112,7 +112,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -120,58 +120,58 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="班组编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入班组编码" :maxlength="64">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="班组编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入班组编码" :maxlength="64">
               <template #append>
-                <el-button @click="generateCode">生成</el-button>
+                <ElButton @click="generateCode">生成</ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="班组名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入班组名称" :maxlength="100" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="班组类型" prop="calendarType">
-            <el-select v-model="formData.calendarType" placeholder="请选择班组类型" class="!w-1/1">
-              <el-option
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="班组名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入班组名称" :maxlength="100" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="班组类型" prop="calendarType">
+            <ElSelect v-model="formData.calendarType" placeholder="请选择班组类型" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :maxlength="250"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 编辑/查看时显示成员管理 Tab -->
-    <el-tabs v-if="formType === 'update' || isDetail" v-model="activeTab" class="mt-10px">
-      <el-tab-pane label="班组成员" name="member">
+    <ElTabs v-if="formType === 'update' || isDetail" v-model="activeTab" class="mt-10px">
+      <ElTabPane label="班组成员" name="member">
         <CalTeamMemberList :team-id="formData.id!" :form-type="formType" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

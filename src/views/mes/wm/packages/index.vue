@@ -82,55 +82,55 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="装箱单编号" prop="code">
-        <el-input
+      <ElFormItem label="装箱单编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入装箱单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="销售订单编号" prop="salesOrderCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="销售订单编号" prop="salesOrderCode">
+        <ElInput
           v-model="queryParams.salesOrderCode"
           placeholder="请输入销售订单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="客户" prop="clientId">
+      </ElFormItem>
+      <ElFormItem label="客户" prop="clientId">
         <MdClientSelect v-model="queryParams.clientId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="检查员" prop="inspectorUserId">
+      </ElFormItem>
+      <ElFormItem label="检查员" prop="inspectorUserId">
         <UserSelectV2 v-model="queryParams.inspectorUserId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:wm-package:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :stripe="true"
@@ -139,41 +139,41 @@ onMounted(handleRefresh)
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
       default-expand-all
     >
-      <el-table-column label="装箱单编号" align="center" prop="code" min-width="250" fixed="left">
+      <ElTableColumn label="装箱单编号" align="center" prop="code" min-width="250" fixed="left">
         <template #default="scope">
-          <el-link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElLink type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="装箱日期"
         align="center"
         prop="packageDate"
         :formatter="dateColumnFormatter"
         width="120"
       />
-      <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" min-width="140" />
-      <el-table-column label="发票编号" align="center" prop="invoiceCode" min-width="120" />
-      <el-table-column label="客户编码" align="center" prop="clientCode" min-width="100" />
-      <el-table-column label="客户名称" align="center" prop="clientName" min-width="120" />
-      <el-table-column label="箱长度" align="center" prop="length" width="80" />
-      <el-table-column label="箱宽度" align="center" prop="width" width="80" />
-      <el-table-column label="箱高度" align="center" prop="height" width="80" />
-      <el-table-column label="尺寸单位" align="center" prop="sizeUnitName" width="90" />
-      <el-table-column label="净重" align="center" prop="netWeight" width="80" />
-      <el-table-column label="毛重" align="center" prop="grossWeight" width="80" />
-      <el-table-column label="重量单位" align="center" prop="weightUnitName" width="90" />
-      <el-table-column label="检查员" align="center" prop="inspectorName" min-width="100" />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="100">
+      <ElTableColumn label="销售订单编号" align="center" prop="salesOrderCode" min-width="140" />
+      <ElTableColumn label="发票编号" align="center" prop="invoiceCode" min-width="120" />
+      <ElTableColumn label="客户编码" align="center" prop="clientCode" min-width="100" />
+      <ElTableColumn label="客户名称" align="center" prop="clientName" min-width="120" />
+      <ElTableColumn label="箱长度" align="center" prop="length" width="80" />
+      <ElTableColumn label="箱宽度" align="center" prop="width" width="80" />
+      <ElTableColumn label="箱高度" align="center" prop="height" width="80" />
+      <ElTableColumn label="尺寸单位" align="center" prop="sizeUnitName" width="90" />
+      <ElTableColumn label="净重" align="center" prop="netWeight" width="80" />
+      <ElTableColumn label="毛重" align="center" prop="grossWeight" width="80" />
+      <ElTableColumn label="重量单位" align="center" prop="weightUnitName" width="90" />
+      <ElTableColumn label="检查员" align="center" prop="inspectorName" min-width="100" />
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="200" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
           <!-- 草稿：编辑、删除 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -181,8 +181,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmPackageStatusEnum.PREPARE"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -190,10 +190,10 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmPackageStatusEnum.PREPARE"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -174,9 +174,9 @@ onBeforeUnmount(stopPolling)
             <span v-if="hasRunning" class="text-12px text-[var(--el-text-color-secondary)]">
               自动刷新中
             </span>
-            <el-button @click="push({ name: 'AiMusicMarket' })">
+            <ElButton @click="push({ name: 'AiMusicMarket' })">
               <Icon icon="ep:shop" class="mr-5px" /> 音乐市场
-            </el-button>
+            </ElButton>
           </div>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto pr-4px">

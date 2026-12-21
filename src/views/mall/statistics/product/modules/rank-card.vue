@@ -53,7 +53,7 @@ onMounted(getSpuList)
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <!-- 标题 -->
       <div class="flex flex-row items-center justify-between">
@@ -63,40 +63,40 @@ onMounted(getSpuList)
       </div>
     </template>
     <!-- 排行列表 -->
-    <el-table v-loading="loading" :data="list" @sort-change="handleSortChange">
-      <el-table-column label="商品 ID" prop="spuId" min-width="70" />
-      <el-table-column label="商品图片" align="center" prop="picUrl" width="80">
+    <ElTable v-loading="loading" :data="list" @sort-change="handleSortChange">
+      <ElTableColumn label="商品 ID" prop="spuId" min-width="70" />
+      <ElTableColumn label="商品图片" align="center" prop="picUrl" width="80">
         <template #default="{ row }">
-          <el-image
+          <ElImage
             :src="row.picUrl"
             :preview-src-list="[row.picUrl]"
             class="h-30px w-30px"
             preview-teleported
           />
         </template>
-      </el-table-column>
-      <el-table-column label="商品名称" prop="name" min-width="200" :show-overflow-tooltip="true" />
-      <el-table-column label="浏览量" prop="browseCount" min-width="90" sortable="custom" />
-      <el-table-column label="访客数" prop="browseUserCount" min-width="90" sortable="custom" />
-      <el-table-column label="加购件数" prop="cartCount" min-width="105" sortable="custom" />
-      <el-table-column label="下单件数" prop="orderCount" min-width="105" sortable="custom" />
-      <el-table-column label="支付件数" prop="orderPayCount" min-width="105" sortable="custom" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="商品名称" prop="name" min-width="200" :show-overflow-tooltip="true" />
+      <ElTableColumn label="浏览量" prop="browseCount" min-width="90" sortable="custom" />
+      <ElTableColumn label="访客数" prop="browseUserCount" min-width="90" sortable="custom" />
+      <ElTableColumn label="加购件数" prop="cartCount" min-width="105" sortable="custom" />
+      <ElTableColumn label="下单件数" prop="orderCount" min-width="105" sortable="custom" />
+      <ElTableColumn label="支付件数" prop="orderPayCount" min-width="105" sortable="custom" />
+      <ElTableColumn
         label="支付金额"
         prop="orderPayPrice"
         min-width="105"
         sortable="custom"
         :formatter="fenToYuanFormatter"
       />
-      <el-table-column label="收藏数" prop="favoriteCount" min-width="90" sortable="custom" />
-      <el-table-column
+      <ElTableColumn label="收藏数" prop="favoriteCount" min-width="90" sortable="custom" />
+      <ElTableColumn
         label="访客-支付转化率(%)"
         prop="browseConvertPercent"
         min-width="180"
         sortable="custom"
         :formatter="formatConvertRate"
       />
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -104,7 +104,7 @@ onMounted(getSpuList)
       v-model:limit="queryParams.pageSize"
       @pagination="getSpuList"
     />
-  </el-card>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped></style>

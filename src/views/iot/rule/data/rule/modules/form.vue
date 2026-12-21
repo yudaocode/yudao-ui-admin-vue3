@@ -113,40 +113,40 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="870">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="规则名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入规则名称" />
-      </el-form-item>
-      <el-form-item label="规则描述" prop="description">
-        <el-input v-model="formData.description" height="150px" type="textarea" />
-      </el-form-item>
-      <el-form-item label="规则状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="规则名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入规则名称" />
+      </ElFormItem>
+      <ElFormItem label="规则描述" prop="description">
+        <ElInput v-model="formData.description" height="150px" type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="规则状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="数据目的" prop="sinkIds">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="数据目的" prop="sinkIds">
         <DataSinkSelect v-model="formData.sinkIds" multiple clearable />
-      </el-form-item>
-      <el-form-item label="数据源" prop="sourceConfigs">
+      </ElFormItem>
+      <ElFormItem label="数据源" prop="sourceConfigs">
         <SourceConfigForm ref="sourceConfigRef" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

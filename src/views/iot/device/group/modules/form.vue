@@ -86,34 +86,34 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="分组名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入分组名字" />
-      </el-form-item>
-      <el-form-item label="分组状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="分组名字" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入分组名字" />
+      </ElFormItem>
+      <ElFormItem label="分组状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="分组描述" prop="description">
-        <el-input type="textarea" v-model="formData.description" placeholder="请输入分组描述" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="分组描述" prop="description">
+        <ElInput type="textarea" v-model="formData.description" placeholder="请输入分组描述" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

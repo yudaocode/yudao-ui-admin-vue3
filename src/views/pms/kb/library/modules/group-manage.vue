@@ -114,35 +114,35 @@ defineExpose({ open })
       <span class="text-13px text-[var(--el-text-color-secondary)]">
         知识库分组是个人视图，不会影响其他成员
       </span>
-      <el-button v-hasPermi="['pms:kb:library:create']" type="primary" @click="handleForm()">
+      <ElButton v-hasPermi="['pms:kb:library:create']" type="primary" @click="handleForm()">
         新增分组
-      </el-button>
+      </ElButton>
     </div>
     <!-- 分组列表 -->
-    <el-table ref="tableRef" v-loading="loading" :data="groupList" row-key="id">
-      <el-table-column align="center" width="60">
+    <ElTable ref="tableRef" v-loading="loading" :data="groupList" row-key="id">
+      <ElTableColumn align="center" width="60">
         <template #default>
-          <el-tooltip content="拖动排序" placement="top">
+          <ElTooltip content="拖动排序" placement="top">
             <Icon
               class="drag-handle cursor-move text-[var(--el-text-color-secondary)]"
               icon="ep:rank"
             />
-          </el-tooltip>
+          </ElTooltip>
         </template>
-      </el-table-column>
-      <el-table-column label="分组名称" min-width="220" prop="name" />
-      <el-table-column align="center" label="操作" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="分组名称" min-width="220" prop="name" />
+      <ElTableColumn align="center" label="操作" width="140">
         <template #default="scope">
           <template v-if="scope.row.type === PmsKnowledgeGroupType.CUSTOM">
-            <el-button
+            <ElButton
               v-hasPermi="['pms:kb:library:update']"
               link
               type="primary"
               @click="handleForm(scope.row.id)"
             >
               编辑
-            </el-button>
-            <el-popconfirm
+            </ElButton>
+            <ElPopconfirm
               v-hasPermi="['pms:kb:library:delete']"
               cancel-button-text="取消"
               confirm-button-text="确定"
@@ -151,23 +151,23 @@ defineExpose({ open })
               @confirm="handleDelete(scope.row)"
             >
               <template #reference>
-                <el-button link type="danger">删除</el-button>
+                <ElButton link type="danger">删除</ElButton>
               </template>
-            </el-popconfirm>
+            </ElPopconfirm>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <template #footer>
-      <el-button
+      <ElButton
         v-hasPermi="['pms:kb:library:update']"
         :disabled="loading"
         type="primary"
         @click="handleSaveSort"
       >
         保存排序
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 

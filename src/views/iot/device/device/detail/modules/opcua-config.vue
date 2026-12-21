@@ -137,12 +137,12 @@ onMounted(async () => {
     <ContentWrap>
       <div class="flex items-center justify-between mb-4">
         <span class="text-lg font-medium">连接配置</span>
-        <el-button type="primary" @click="handleEditConfig" v-hasPermi="['iot:device:update']">
+        <ElButton type="primary" @click="handleEditConfig" v-hasPermi="['iot:device:update']">
           编辑
-        </el-button>
+        </ElButton>
       </div>
 
-      <el-alert
+      <ElAlert
         v-if="isUnsupportedConfig"
         title="当前配置不受支持：OPC UA Client 只支持用户名认证（非 None 安全策略 + SignAndEncrypt），网关会拒绝该设备，请编辑为用户名认证并填写凭据别名"
         type="warning"
@@ -152,161 +152,161 @@ onMounted(async () => {
       />
 
       <!-- 详情展示 -->
-      <el-descriptions :column="3" border direction="horizontal">
-        <el-descriptions-item label="端点地址" :span="3">
+      <ElDescriptions :column="3" border direction="horizontal">
+        <ElDescriptionsItem label="端点地址" :span="3">
           {{ opcUaConfig.endpointUrl }}
-        </el-descriptions-item>
-        <el-descriptions-item label="安全策略">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="安全策略">
           {{ opcUaConfig.securityPolicy }}
-        </el-descriptions-item>
-        <el-descriptions-item label="安全模式">{{ opcUaConfig.securityMode }}</el-descriptions-item>
-        <el-descriptions-item label="认证方式">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="安全模式">{{ opcUaConfig.securityMode }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="认证方式">
           {{ formatOption(OpcUaAuthTypeOptions, opcUaConfig.authType) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="凭据别名">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="凭据别名">
           {{ opcUaConfig.credentialAlias }}
-        </el-descriptions-item>
-        <el-descriptions-item label="请求超时">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="请求超时">
           {{ opcUaConfig.timeout ? `${opcUaConfig.timeout} ms` : '' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="重试间隔">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="重试间隔">
           {{ opcUaConfig.retryInterval ? `${opcUaConfig.retryInterval} ms` : '' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="状态">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="状态">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="opcUaConfig.status" />
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
 
     <!-- 点位配置区域 -->
     <ContentWrap class="mt-4">
       <div class="flex items-center justify-between mb-4">
         <span class="text-lg font-medium">点位配置</span>
-        <el-button type="primary" @click="handlePointForm()" v-hasPermi="['iot:device:update']">
+        <ElButton type="primary" @click="handlePointForm()" v-hasPermi="['iot:device:update']">
           <Icon icon="ep:plus" class="mr-1" />
           新增点位
-        </el-button>
+        </ElButton>
       </div>
 
       <!-- 搜索 -->
-      <el-form :model="queryParams" :inline="true" class="-mb-15px">
-        <el-form-item label="NodeId" prop="nodeId">
-          <el-input
+      <ElForm :model="queryParams" :inline="true" class="-mb-15px">
+        <ElFormItem label="NodeId" prop="nodeId">
+          <ElInput
             v-model="queryParams.nodeId"
             placeholder="请输入 NodeId"
             clearable
             class="!w-200px"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="采集方式" prop="collectMode">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="采集方式" prop="collectMode">
+          <ElSelect
             v-model="queryParams.collectMode"
             placeholder="请选择采集方式"
             clearable
             class="!w-240px"
           >
-            <el-option
+            <ElOption
               v-for="item in OpcUaCollectModeOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon icon="ep:search" class="mr-5px" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon icon="ep:refresh" class="mr-5px" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
 
       <!-- 点位列表 -->
-      <el-table
+      <ElTable
         v-loading="pointLoading"
         :data="pointList"
         :stripe="true"
         :show-overflow-tooltip="true"
         class="mt-4"
       >
-        <el-table-column label="属性名称" align="center" prop="name" min-width="120">
+        <ElTableColumn label="属性名称" align="center" prop="name" min-width="120">
           <template #default="scope">
             <span v-if="scope.row.thingModelValid">{{ scope.row.name }}</span>
-            <el-tooltip
+            <ElTooltip
               v-else
               content="物模型属性已删除或不再是属性，网关会跳过该点位"
               placement="top"
             >
               <span class="text-red-500">物模型已失效</span>
-            </el-tooltip>
+            </ElTooltip>
           </template>
-        </el-table-column>
-        <el-table-column label="标识符" align="center" prop="identifier" min-width="120">
+        </ElTableColumn>
+        <ElTableColumn label="标识符" align="center" prop="identifier" min-width="120">
           <template #default="scope">
-            <el-tag v-if="scope.row.thingModelValid" size="small" type="primary">
+            <ElTag v-if="scope.row.thingModelValid" size="small" type="primary">
               {{ scope.row.identifier }}
-            </el-tag>
+            </ElTag>
           </template>
-        </el-table-column>
-        <el-table-column label="NodeId" align="left" prop="nodeId" min-width="260">
+        </ElTableColumn>
+        <ElTableColumn label="NodeId" align="left" prop="nodeId" min-width="260">
           <template #default="scope">
             <!-- 告警图标放在前面：NodeId 过长省略时仍然可见 -->
-            <el-tooltip
+            <ElTooltip
               v-if="isNamespaceIndexBased(scope.row.nodeId)"
               content="ns= 索引可能随服务端重启变化，建议改为 nsu= 写法"
               placement="top"
             >
               <Icon icon="ep:warning" class="mr-1 text-orange-500" />
-            </el-tooltip>
+            </ElTooltip>
             <span class="font-mono">{{ scope.row.nodeId }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="采集方式" align="center" prop="collectMode" min-width="200">
+        </ElTableColumn>
+        <ElTableColumn label="采集方式" align="center" prop="collectMode" min-width="200">
           <template #default="scope">
             {{ formatOption(OpcUaCollectModeOptions, scope.row.collectMode) }}
           </template>
-        </el-table-column>
-        <el-table-column label="采集间隔" align="center" prop="collectInterval" min-width="100">
+        </ElTableColumn>
+        <ElTableColumn label="采集间隔" align="center" prop="collectInterval" min-width="100">
           <template #default="scope"> {{ scope.row.collectInterval }} ms </template>
-        </el-table-column>
-        <el-table-column label="是否可写" align="center" prop="writable" min-width="90">
+        </ElTableColumn>
+        <ElTableColumn label="是否可写" align="center" prop="writable" min-width="90">
           <template #default="scope">
-            <el-tag :type="scope.row.writable ? 'success' : 'info'">
+            <ElTag :type="scope.row.writable ? 'success' : 'info'">
               {{ scope.row.writable ? '可写' : '只读' }}
-            </el-tag>
+            </ElTag>
           </template>
-        </el-table-column>
-        <el-table-column label="状态" align="center" prop="status" min-width="90">
+        </ElTableColumn>
+        <ElTableColumn label="状态" align="center" prop="status" min-width="90">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="操作" align="center" fixed="right" width="120">
           <template #default="scope">
-            <el-button
+            <ElButton
               link
               type="primary"
               @click="handlePointForm(scope.row.id)"
               v-hasPermi="['iot:device:update']"
             >
               编辑
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               type="danger"
               @click="handleDeletePoint(scope.row)"
               v-hasPermi="['iot:device:update']"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
 
       <!-- 分页 -->
       <Pagination

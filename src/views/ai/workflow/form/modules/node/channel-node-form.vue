@@ -43,9 +43,9 @@ onMounted(getChannelList)
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="消息渠道" required>
-      <el-select
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="消息渠道" required>
+      <ElSelect
         v-model="config.channelId"
         class="w-full"
         placeholder="请选择消息渠道"
@@ -53,7 +53,7 @@ onMounted(getChannelList)
         :loading="loading"
         data-testid="workflow-channel-select"
       >
-        <el-option
+        <ElOption
           v-for="channel in channels"
           :key="channel.id"
           :label="channel.name"
@@ -63,31 +63,31 @@ onMounted(getChannelList)
           <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
             {{ getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, channel.type) }}
           </span>
-        </el-option>
-      </el-select>
+        </ElOption>
+      </ElSelect>
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         列出你自己的、已启用的消息渠道；运行时按发起用户校验，其他人运行这个工作流时不能使用你的渠道
       </div>
-    </el-form-item>
-    <el-form-item label="标题">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="标题">
+      <ElInput
         v-model="config.title"
         placeholder="可选，例如：{{start.title}}"
         maxlength="200"
         @focus="focusedField = 'title'"
       />
-    </el-form-item>
-    <el-form-item label="消息内容" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="消息内容" required>
+      <ElInput
         v-model="config.content"
         type="textarea"
         :rows="6"
         placeholder="例如：{{llm_1.text}}"
         @focus="focusedField = 'content'"
       />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -97,10 +97,10 @@ onMounted(getChannelList)
         controls-position="right"
         :placeholder="`默认 ${timeout.default}`"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
       推送失败时节点失败，不重试；输出：<code v-pre>{{ 节点编号.success }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

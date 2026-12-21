@@ -68,59 +68,59 @@ onMounted(getConfigInfo)
   <DocAlert title="会员手册（功能开启）" url="https://doc.iocoder.cn/member/build/" />
 
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item v-show="false" label="hideId">
-        <el-input v-model="formData.id" />
-      </el-form-item>
+      <ElFormItem v-show="false" label="hideId">
+        <ElInput v-model="formData.id" />
+      </ElFormItem>
 
-      <el-tabs>
-        <el-tab-pane label="积分">
-          <el-form-item label="积分抵扣" prop="pointTradeDeductEnable">
-            <el-switch v-model="formData.pointTradeDeductEnable" style="user-select: none" />
-            <el-text class="w-full" size="small" type="info">下单积分是否抵用订单金额</el-text>
-          </el-form-item>
-          <el-form-item label="积分抵扣" prop="pointTradeDeductUnitPrice">
-            <el-input-number
+      <ElTabs>
+        <ElTabPane label="积分">
+          <ElFormItem label="积分抵扣" prop="pointTradeDeductEnable">
+            <ElSwitch v-model="formData.pointTradeDeductEnable" style="user-select: none" />
+            <ElText class="w-full" size="small" type="info">下单积分是否抵用订单金额</ElText>
+          </ElFormItem>
+          <ElFormItem label="积分抵扣" prop="pointTradeDeductUnitPrice">
+            <ElInputNumber
               v-model="computedPointTradeDeductUnitPrice"
               placeholder="请输入积分抵扣金额"
               :precision="2"
             />
-            <el-text class="w-full" size="small" type="info">
+            <ElText class="w-full" size="small" type="info">
               积分抵用比例(1 积分抵多少金额)，单位：元
-            </el-text>
-          </el-form-item>
-          <el-form-item label="积分抵扣最大值" prop="pointTradeDeductMaxPrice">
-            <el-input-number
+            </ElText>
+          </ElFormItem>
+          <ElFormItem label="积分抵扣最大值" prop="pointTradeDeductMaxPrice">
+            <ElInputNumber
               v-model="formData.pointTradeDeductMaxPrice"
               placeholder="请输入积分抵扣最大值"
             />
-            <el-text class="w-full" size="small" type="info">
+            <ElText class="w-full" size="small" type="info">
               单次下单积分使用上限，0 不限制
-            </el-text>
-          </el-form-item>
-          <el-form-item label="1 元赠送多少分" prop="pointTradeGivePoint">
-            <el-input-number
+            </ElText>
+          </ElFormItem>
+          <ElFormItem label="1 元赠送多少分" prop="pointTradeGivePoint">
+            <ElInputNumber
               v-model="formData.pointTradeGivePoint"
               placeholder="请输入 1 元赠送多少积分"
             />
-            <el-text class="w-full" size="small" type="info">
+            <ElText class="w-full" size="small" type="info">
               下单支付金额按比例赠送积分（实际支付 1 元赠送多少积分）
-            </el-text>
-          </el-form-item>
-        </el-tab-pane>
-      </el-tabs>
+            </ElText>
+          </ElFormItem>
+        </ElTabPane>
+      </ElTabs>
 
-      <el-form-item>
-        <el-button v-hasPermi="['member:config:save']" type="primary" @click="handleSubmit">
+      <ElFormItem>
+        <ElButton v-hasPermi="['member:config:save']" type="primary" @click="handleSubmit">
           保存
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 </template>

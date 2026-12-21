@@ -134,7 +134,7 @@ defineExpose({ open })
         <div
           class="h-360px flex items-center justify-center overflow-hidden rounded-8px bg-[var(--el-fill-color-light)]"
         >
-          <el-image
+          <ElImage
             v-if="detailData?.picUrl && detailData.status === AiImageStatusEnum.SUCCESS"
             :src="detailData.picUrl"
             :preview-src-list="[detailData.picUrl]"
@@ -151,7 +151,7 @@ defineExpose({ open })
           <div class="mb-6px text-13px font-bold">输入图片</div>
           <div class="flex flex-wrap gap-8px">
             <div v-for="(item, index) in inputImages" :key="index" class="w-80px text-center">
-              <el-image
+              <ElImage
                 :src="item.url"
                 :preview-src-list="inputImages.map((input) => input.url)"
                 :initial-index="index"
@@ -169,74 +169,74 @@ defineExpose({ open })
 
       <!-- 右：信息 -->
       <div v-if="detailData" class="min-w-0 flex-1">
-        <el-descriptions :column="2" size="small" border>
-          <el-descriptions-item label="类型">
-            <el-tag v-if="detailData.platform === AiImagePlatformEnum.BYTEDANCE" size="small">
+        <ElDescriptions :column="2" size="small" border>
+          <ElDescriptionsItem label="类型">
+            <ElTag v-if="detailData.platform === AiImagePlatformEnum.BYTEDANCE" size="small">
               Seedream
-            </el-tag>
+            </ElTag>
             <DictTag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="detailData.mode" />
-          </el-descriptions-item>
-          <el-descriptions-item label="状态">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="状态">
             <DictTag :type="DICT_TYPE.AI_IMAGE_STATUS" :value="detailData.status" />
             <span v-if="detailData.status === AiImageStatusEnum.IN_PROGRESS" class="ml-4px">
               {{ detailData.progress || 0 }}%
             </span>
-          </el-descriptions-item>
-          <el-descriptions-item label="平台">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="平台">
             <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
-          </el-descriptions-item>
-          <el-descriptions-item label="模型">{{ detailData.model }}</el-descriptions-item>
-          <el-descriptions-item label="尺寸">{{ sizeText }}</el-descriptions-item>
-          <el-descriptions-item v-if="scope === 'admin'" label="公开">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="模型">{{ detailData.model }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="尺寸">{{ sizeText }}</ElDescriptionsItem>
+          <ElDescriptionsItem v-if="scope === 'admin'" label="公开">
             {{ detailData.publicStatus ? '已公开' : '未公开' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="提交时间">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="提交时间">
             {{ formatDateTime(detailData.createTime) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="完成时间">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="完成时间">
             {{ formatDateTime(detailData.finishTime) }}
-          </el-descriptions-item>
+          </ElDescriptionsItem>
           <template v-if="scope !== 'public'">
-            <el-descriptions-item v-if="scope === 'admin'" label="用户编号">
+            <ElDescriptionsItem v-if="scope === 'admin'" label="用户编号">
               {{ detailData.userId }}
-            </el-descriptions-item>
-            <el-descriptions-item v-if="scope === 'admin'" label="供应商编号">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem v-if="scope === 'admin'" label="供应商编号">
               {{ detailData.providerId }}
-            </el-descriptions-item>
-            <el-descriptions-item label="上游任务号" :span="2">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="上游任务号" :span="2">
               <span class="break-all">{{ detailData.taskId }}</span>
-            </el-descriptions-item>
+            </ElDescriptionsItem>
           </template>
-        </el-descriptions>
+        </ElDescriptions>
 
         <!-- 提示词：三段 -->
         <div class="mt-16px text-13px font-bold">提示词</div>
-        <el-descriptions :column="1" size="small" border class="mt-6px">
-          <el-descriptions-item label="画面描述">
+        <ElDescriptions :column="1" size="small" border class="mt-6px">
+          <ElDescriptionsItem label="画面描述">
             <div class="whitespace-pre-wrap break-all">{{ detailData.prompt }}</div>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="detailData.negativePrompt" label="不希望出现">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="detailData.negativePrompt" label="不希望出现">
             <div class="whitespace-pre-wrap break-all">{{ detailData.negativePrompt }}</div>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="detailData.midjourneyOptions?.finalPrompt" label="最终提示词">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="detailData.midjourneyOptions?.finalPrompt" label="最终提示词">
             <div class="whitespace-pre-wrap break-all">
               {{ detailData.midjourneyOptions.finalPrompt }}
             </div>
-          </el-descriptions-item>
-        </el-descriptions>
+          </ElDescriptionsItem>
+        </ElDescriptions>
 
         <!-- 参数 -->
         <template v-if="params.length > 0">
           <div class="mt-16px text-13px font-bold">参数</div>
-          <el-descriptions :column="2" size="small" border class="mt-6px">
-            <el-descriptions-item v-for="item in params" :key="item.label" :label="item.label">
+          <ElDescriptions :column="2" size="small" border class="mt-6px">
+            <ElDescriptionsItem v-for="item in params" :key="item.label" :label="item.label">
               <span class="break-all">{{ item.value }}</span>
-            </el-descriptions-item>
-          </el-descriptions>
+            </ElDescriptionsItem>
+          </ElDescriptions>
         </template>
 
         <!-- 失败原因：公开视角不展示 -->
-        <el-alert
+        <ElAlert
           v-if="scope !== 'public' && detailData.errorMessage"
           :title="detailData.errorMessage"
           type="error"
@@ -250,9 +250,9 @@ defineExpose({ open })
           <div class="mt-6px flex flex-col gap-6px text-13px">
             <div v-if="detailData.parentId">
               来源作品：
-              <el-button link type="primary" @click="open(detailData.parentId, scope)">
+              <ElButton link type="primary" @click="open(detailData.parentId, scope)">
                 #{{ detailData.parentId }}
-              </el-button>
+              </ElButton>
             </div>
             <div
               v-for="child in detailData.children"
@@ -260,8 +260,8 @@ defineExpose({ open })
               class="flex items-center gap-8px"
             >
               <span>派生作品：</span>
-              <el-button link type="primary" @click="open(child.id, scope)"
-                >#{{ child.id }}</el-button
+              <ElButton link type="primary" @click="open(child.id, scope)"
+                >#{{ child.id }}</ElButton
               >
               <DictTag :type="DICT_TYPE.AI_IMAGE_MODE" :value="child.mode" />
               <span class="text-[var(--el-text-color-secondary)]">

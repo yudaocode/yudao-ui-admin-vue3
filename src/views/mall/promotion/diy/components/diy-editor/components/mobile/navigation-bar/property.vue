@@ -29,74 +29,74 @@ watch(
 </script>
 
 <template>
-  <el-form label-width="80px" :model="formData">
-    <el-form-item label="样式" prop="styleType">
-      <el-radio-group v-model="formData!.styleType">
-        <el-radio value="normal">标准</el-radio>
-        <el-tooltip
+  <ElForm label-width="80px" :model="formData">
+    <ElFormItem label="样式" prop="styleType">
+      <ElRadioGroup v-model="formData!.styleType">
+        <ElRadio value="normal">标准</ElRadio>
+        <ElTooltip
           content="沉侵式头部仅支持微信小程序、APP，建议页面第一个组件为图片展示类组件"
           placement="top"
         >
-          <el-radio value="inner">沉浸式</el-radio>
-        </el-tooltip>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="显示方式" prop="showType" v-if="formData.styleType === 'inner'">
-      <el-radio-group v-model="formData!.showType">
-        <el-tooltip content="头部导航栏固定显示" placement="top">
-          <el-radio value="always">常驻显示</el-radio>
-        </el-tooltip>
-        <el-tooltip content="头部导航栏将在页面滑动时淡入" placement="top">
-          <el-radio value="scroll">滚动显示</el-radio>
-        </el-tooltip>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="背景类型" prop="bgType">
-      <el-radio-group v-model="formData.bgType">
-        <el-radio value="color">纯色</el-radio>
-        <el-radio value="img">图片</el-radio>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="背景颜色" prop="bgColor" v-if="formData.bgType === 'color'">
+          <ElRadio value="inner">沉浸式</ElRadio>
+        </ElTooltip>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="显示方式" prop="showType" v-if="formData.styleType === 'inner'">
+      <ElRadioGroup v-model="formData!.showType">
+        <ElTooltip content="头部导航栏固定显示" placement="top">
+          <ElRadio value="always">常驻显示</ElRadio>
+        </ElTooltip>
+        <ElTooltip content="头部导航栏将在页面滑动时淡入" placement="top">
+          <ElRadio value="scroll">滚动显示</ElRadio>
+        </ElTooltip>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="背景类型" prop="bgType">
+      <ElRadioGroup v-model="formData.bgType">
+        <ElRadio value="color">纯色</ElRadio>
+        <ElRadio value="img">图片</ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="背景颜色" prop="bgColor" v-if="formData.bgType === 'color'">
       <ColorInput v-model="formData.bgColor" />
-    </el-form-item>
-    <el-form-item label="背景图片" prop="bgImg" v-else>
+    </ElFormItem>
+    <ElFormItem label="背景图片" prop="bgImg" v-else>
       <div class="flex items-center">
         <ImageUpload v-model="formData.bgImg" width="56px" height="56px" />
         <span class="text-xs text-gray-400 ml-2 mb-2">建议宽度：750</span>
       </div>
-    </el-form-item>
-    <el-card class="property-group" shadow="never">
+    </ElFormItem>
+    <ElCard class="property-group" shadow="never">
       <template #header>
         <div class="flex items-center justify-between">
           <span>内容（小程序）</span>
-          <el-form-item prop="_local.previewMp" class="m-b-0!">
-            <el-checkbox
+          <ElFormItem prop="_local.previewMp" class="m-b-0!">
+            <ElCheckbox
               v-model="formData._local.previewMp"
               @change="formData._local.previewOther = !formData._local.previewMp"
             >
               预览
-            </el-checkbox>
-          </el-form-item>
+            </ElCheckbox>
+          </ElFormItem>
         </div>
       </template>
       <NavigationBarCellProperty v-model="formData.mpCells" is-mp />
-    </el-card>
-    <el-card class="property-group" shadow="never">
+    </ElCard>
+    <ElCard class="property-group" shadow="never">
       <template #header>
         <div class="flex items-center justify-between">
           <span>内容（非小程序）</span>
-          <el-form-item prop="_local.previewOther" class="m-b-0!">
-            <el-checkbox
+          <ElFormItem prop="_local.previewOther" class="m-b-0!">
+            <ElCheckbox
               v-model="formData._local.previewOther"
               @change="formData._local.previewMp = !formData._local.previewOther"
             >
               预览
-            </el-checkbox>
-          </el-form-item>
+            </ElCheckbox>
+          </ElFormItem>
         </div>
       </template>
       <NavigationBarCellProperty v-model="formData.otherCells" :is-mp="false" />
-    </el-card>
-  </el-form>
+    </ElCard>
+  </ElForm>
 </template>

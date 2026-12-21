@@ -112,28 +112,28 @@ onMounted(() => openNode(nodes.value[0]?.key || ''))
       class="mb-16px flex items-center justify-between gap-16px border-b border-[var(--el-border-color-lighter)] pb-12px"
     >
       <div class="flex min-w-0 items-center gap-8px">
-        <el-button link type="primary" @click="emit('back')">
+        <ElButton link type="primary" @click="emit('back')">
           <Icon icon="ep:arrow-left" />最近删除
-        </el-button>
-        <el-breadcrumb separator="/" class="min-w-0">
-          <el-breadcrumb-item v-for="item in breadcrumbs" :key="item.key">
-            <el-button link class="max-w-220px truncate !text-14px" @click="openNode(item.key)">
+        </ElButton>
+        <ElBreadcrumb separator="/" class="min-w-0">
+          <ElBreadcrumbItem v-for="item in breadcrumbs" :key="item.key">
+            <ElButton link class="max-w-220px truncate !text-14px" @click="openNode(item.key)">
               {{ item.name }}
-            </el-button>
-          </el-breadcrumb-item>
-        </el-breadcrumb>
+            </ElButton>
+          </ElBreadcrumbItem>
+        </ElBreadcrumb>
       </div>
       <div class="flex shrink-0 items-center gap-8px">
-        <el-button size="small" type="primary" @click="emit('restore', detail.root)">
+        <ElButton size="small" type="primary" @click="emit('restore', detail.root)">
           <Icon icon="ep:refresh-left" />恢复
-        </el-button>
-        <el-button size="small" type="danger" @click="emit('permanent-delete', detail.root)">
+        </ElButton>
+        <ElButton size="small" type="danger" @click="emit('permanent-delete', detail.root)">
           <Icon icon="ep:delete" />彻底删除
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
-    <el-alert
+    <ElAlert
       :closable="false"
       :title="`“${detail.root.name}”删除于 ${detail.root.deleteTime ? formatDate(detail.root.deleteTime, 'YYYY-MM-DD HH:mm') : '未知时间'}`"
       type="info"
@@ -167,7 +167,7 @@ onMounted(() => openNode(nodes.value[0]?.key || ''))
           <Icon icon="ep:arrow-right" class="text-[var(--el-text-color-secondary)]" />
         </button>
       </div>
-      <el-empty v-else description="该文件夹没有级联删除内容" />
+      <ElEmpty v-else description="该文件夹没有级联删除内容" />
     </div>
 
     <!-- 文档或文件详情：按内容类型展示预览 -->
@@ -190,7 +190,7 @@ onMounted(() => openNode(nodes.value[0]?.key || ''))
         >
           <!-- 文件元数据和在线预览 -->
           <div class="mb-12px flex items-center justify-end gap-8px">
-            <el-tag type="info">{{ preview.fileType || '文件' }}</el-tag>
+            <ElTag type="info">{{ preview.fileType || '文件' }}</ElTag>
             <span
               v-if="preview.fileSize !== undefined && preview.fileSize !== null"
               class="text-12px text-[var(--el-text-color-secondary)]"
@@ -204,7 +204,7 @@ onMounted(() => openNode(nodes.value[0]?.key || ''))
             :url="preview.content"
           />
         </template>
-        <el-empty v-else description="该内容暂无可预览数据" />
+        <ElEmpty v-else description="该内容暂无可预览数据" />
       </div>
     </div>
   </div>

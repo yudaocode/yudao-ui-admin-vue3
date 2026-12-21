@@ -53,9 +53,9 @@ function scrollCards(direction: -1 | 1) {
     </div>
 
     <div class="mt-24px flex items-center gap-12px">
-      <el-button circle :disabled="!canScrollLeft" @click="scrollCards(-1)">
+      <ElButton circle :disabled="!canScrollLeft" @click="scrollCards(-1)">
         <Icon icon="ep:arrow-left" />
-      </el-button>
+      </ElButton>
       <div
         ref="cardScrollerRef"
         class="metric-card-scroller flex min-w-0 flex-1 gap-14px overflow-x-auto py-4px"
@@ -78,9 +78,9 @@ function scrollCards(direction: -1 | 1) {
           </div>
         </button>
       </div>
-      <el-button circle :disabled="!canScrollRight" @click="scrollCards(1)">
+      <ElButton circle :disabled="!canScrollRight" @click="scrollCards(1)">
         <Icon icon="ep:arrow-right" />
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

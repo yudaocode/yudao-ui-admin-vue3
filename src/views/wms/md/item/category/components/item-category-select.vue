@@ -41,7 +41,7 @@ onMounted(getCategoryTree)
 </script>
 
 <template>
-  <el-tree-select
+  <ElTreeSelect
     v-bind="$attrs"
     v-model="selectValue"
     :data="categoryTree"

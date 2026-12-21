@@ -119,7 +119,7 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-button
+    <ElButton
       type="primary"
       plain
       size="small"
@@ -128,51 +128,51 @@ watch(
       v-if="!isDetail"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加设备
-    </el-button>
+    </ElButton>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="设备编号" align="center" prop="machineryId" />
-      <el-table-column label="设备名称" align="center" prop="machineryName" />
-      <el-table-column label="数量" align="center" prop="quantity" width="100" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" width="80" v-if="!isDetail">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="设备编号" align="center" prop="machineryId" />
+      <ElTableColumn label="设备名称" align="center" prop="machineryName" />
+      <ElTableColumn label="数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn label="备注" align="center" prop="remark" />
+      <ElTableColumn label="操作" align="center" width="80" v-if="!isDetail">
         <template #default="scope">
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog :title="title" v-model="dialogVisible" width="500px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="80px"
         v-loading="formLoading"
       >
-        <el-form-item label="设备" prop="machineryId">
+        <ElFormItem label="设备" prop="machineryId">
           <DvMachinerySelect
             v-model="formData.machineryId"
             placeholder="请选择设备"
             class="!w-1/1"
           />
-        </el-form-item>
-        <el-form-item label="数量" prop="quantity">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="数量" prop="quantity">
+          <ElInputNumber
             v-model="formData.quantity"
             :min="1"
             controls-position="right"
             class="!w-1/1"
           />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

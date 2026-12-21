@@ -62,17 +62,17 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="WiFi 名称" prop="ssid">
-        <el-input v-model="formData.ssid" maxlength="50" placeholder="请输入 WiFi 名称" />
-      </el-form-item>
-      <el-form-item label="MAC 地址" prop="mac">
-        <el-input v-model="formData.mac" maxlength="17" placeholder="例如 00:11:22:33:44:55" />
-      </el-form-item>
-    </el-form>
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <ElFormItem label="WiFi 名称" prop="ssid">
+        <ElInput v-model="formData.ssid" maxlength="50" placeholder="请输入 WiFi 名称" />
+      </ElFormItem>
+      <ElFormItem label="MAC 地址" prop="mac">
+        <ElInput v-model="formData.mac" maxlength="17" placeholder="例如 00:11:22:33:44:55" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

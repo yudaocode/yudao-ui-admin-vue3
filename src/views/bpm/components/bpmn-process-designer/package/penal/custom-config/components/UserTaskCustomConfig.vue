@@ -367,91 +367,91 @@ onMounted(async () => {
 
 <template>
   <div>
-    <el-divider content-position="left">审批类型</el-divider>
-    <el-form-item prop="approveType">
-      <el-radio-group v-model="approveType.value">
-        <el-radio
+    <ElDivider content-position="left">审批类型</ElDivider>
+    <ElFormItem prop="approveType">
+      <ElRadioGroup v-model="approveType.value">
+        <ElRadio
           v-for="(item, index) in APPROVE_TYPE"
           :key="index"
           :value="item.value"
           :label="item.value"
         >
           {{ item.label }}
-        </el-radio>
-      </el-radio-group>
-    </el-form-item>
+        </ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
 
-    <el-divider content-position="left">审批人拒绝时</el-divider>
-    <el-form-item prop="rejectHandlerType">
-      <el-radio-group
+    <ElDivider content-position="left">审批人拒绝时</ElDivider>
+    <ElFormItem prop="rejectHandlerType">
+      <ElRadioGroup
         v-model="rejectHandlerType"
         :disabled="returnTaskList.length === 0"
         @change="updateRejectHandlerType"
       >
         <div class="flex-col">
           <div v-for="(item, index) in REJECT_HANDLER_TYPES" :key="index">
-            <el-radio :key="item.value" :value="item.value" :label="item.label" />
+            <ElRadio :key="item.value" :value="item.value" :label="item.label" />
           </div>
         </div>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem
       v-if="rejectHandlerType == BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK"
       label="驳回节点"
       prop="returnNodeId"
     >
-      <el-select v-model="returnNodeId" clearable style="width: 100%" @change="updateReturnNodeId">
-        <el-option
+      <ElSelect v-model="returnNodeId" clearable style="width: 100%" @change="updateReturnNodeId">
+        <ElOption
           v-for="item in returnTaskList"
           :key="item.id"
           :label="item.name"
           :value="item.id"
         />
-      </el-select>
-    </el-form-item>
+      </ElSelect>
+    </ElFormItem>
 
-    <el-divider content-position="left">审批人为空时</el-divider>
-    <el-form-item prop="assignEmptyHandlerType">
-      <el-radio-group v-model="assignEmptyHandlerType" @change="updateAssignEmptyHandlerType">
+    <ElDivider content-position="left">审批人为空时</ElDivider>
+    <ElFormItem prop="assignEmptyHandlerType">
+      <ElRadioGroup v-model="assignEmptyHandlerType" @change="updateAssignEmptyHandlerType">
         <div class="flex-col">
           <div v-for="(item, index) in ASSIGN_EMPTY_HANDLER_TYPES" :key="index">
-            <el-radio :key="item.value" :value="item.value" :label="item.label" />
+            <ElRadio :key="item.value" :value="item.value" :label="item.label" />
           </div>
         </div>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem
       v-if="assignEmptyHandlerType == BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER"
       label="指定用户"
       prop="assignEmptyHandlerUserIds"
       span="24"
     >
-      <el-select
+      <ElSelect
         v-model="assignEmptyUserIds"
         clearable
         multiple
         style="width: 100%"
         @change="updateAssignEmptyUserIds"
       >
-        <el-option
+        <ElOption
           v-for="item in userOptions"
           :key="item.id"
           :label="item.nickname"
           :value="item.id"
         />
-      </el-select>
-    </el-form-item>
+      </ElSelect>
+    </ElFormItem>
 
-    <el-divider content-position="left">审批人与提交人为同一人时</el-divider>
-    <el-radio-group v-model="assignStartUserHandlerType" @change="updateAssignStartUserHandlerType">
+    <ElDivider content-position="left">审批人与提交人为同一人时</ElDivider>
+    <ElRadioGroup v-model="assignStartUserHandlerType" @change="updateAssignStartUserHandlerType">
       <div class="flex-col">
         <div v-for="(item, index) in ASSIGN_START_USER_HANDLER_TYPES" :key="index">
-          <el-radio :key="item.value" :value="item.value" :label="item.label" />
+          <ElRadio :key="item.value" :value="item.value" :label="item.label" />
         </div>
       </div>
-    </el-radio-group>
+    </ElRadioGroup>
 
-    <el-divider content-position="left">操作按钮</el-divider>
+    <ElDivider content-position="left">操作按钮</ElDivider>
     <div class="button-setting-pane">
       <div class="button-setting-title">
         <div class="button-title-label">操作按钮</div>
@@ -470,42 +470,42 @@ onMounted(async () => {
             :placeholder="item.displayName"
             v-if="btnDisplayNameEdit[index]"
           />
-          <el-button v-else text @click="changeBtnDisplayName(index)">
+          <ElButton v-else text @click="changeBtnDisplayName(index)">
             {{ item.displayName }} &nbsp;<Icon icon="ep:edit" />
-          </el-button>
+          </ElButton>
         </div>
         <div class="button-setting-item-label">
-          <el-switch v-model="item.enable" @change="updateElementExtensions" />
+          <ElSwitch v-model="item.enable" @change="updateElementExtensions" />
         </div>
       </div>
     </div>
 
-    <el-divider content-position="left">字段权限</el-divider>
+    <ElDivider content-position="left">字段权限</ElDivider>
     <FieldsPermissionSetting
       v-if="formType === BpmModelFormType.NORMAL"
       v-model="fieldsPermissionConfig"
       @change="updateFieldsPermission"
     />
 
-    <el-divider content-position="left">是否需要签名</el-divider>
-    <el-form-item prop="signEnable">
-      <el-switch
+    <ElDivider content-position="left">是否需要签名</ElDivider>
+    <ElFormItem prop="signEnable">
+      <ElSwitch
         v-model="signEnable.value"
         active-text="是"
         inactive-text="否"
         @change="updateElementExtensions"
       />
-    </el-form-item>
+    </ElFormItem>
 
-    <el-divider content-position="left">审批意见</el-divider>
-    <el-form-item prop="reasonRequire">
-      <el-switch
+    <ElDivider content-position="left">审批意见</ElDivider>
+    <ElFormItem prop="reasonRequire">
+      <ElSwitch
         v-model="reasonRequire.value"
         active-text="必填"
         inactive-text="非必填"
         @change="updateElementExtensions"
       />
-    </el-form-item>
+    </ElFormItem>
   </div>
 </template>
 

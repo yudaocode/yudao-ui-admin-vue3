@@ -38,7 +38,7 @@ onMounted(getProductList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     @update:model-value="handleChange"
     placeholder="请选择产品"
@@ -47,11 +47,11 @@ onMounted(getProductList)
     class="w-full"
     :loading="loading"
   >
-    <el-option
+    <ElOption
       v-for="product in productList"
       :key="product.id"
       :label="product.name"
       :value="product.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

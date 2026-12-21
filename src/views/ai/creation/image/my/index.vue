@@ -167,11 +167,11 @@ onMounted(loadModels)
             选择模型后，表单按模型能力显示可用的参数
           </div>
         </div>
-        <el-form label-position="top">
-          <el-form-item label="模型">
-            <el-select v-model="modelId" placeholder="请选择绘图模型" filterable class="!w-full">
-              <el-option-group v-for="group in modelGroups" :key="group.label" :label="group.label">
-                <el-option
+        <ElForm label-position="top">
+          <ElFormItem label="模型">
+            <ElSelect v-model="modelId" placeholder="请选择绘图模型" filterable class="!w-full">
+              <ElOptionGroup v-for="group in modelGroups" :key="group.label" :label="group.label">
+                <ElOption
                   v-for="item in group.models"
                   :key="item.model.id"
                   :label="item.model.name"
@@ -181,22 +181,22 @@ onMounted(loadModels)
                   <div class="flex items-center justify-between gap-8px">
                     <span class="truncate">{{ item.model.name }}</span>
                     <span class="flex flex-shrink-0 items-center gap-4px">
-                      <el-tag v-if="item.disabledReason" type="info" size="small">不可用</el-tag>
-                      <el-tag v-else-if="item.legacy" type="warning" size="small">legacy</el-tag>
-                      <el-tag v-else-if="item.unregistered" type="info" size="small">
+                      <ElTag v-if="item.disabledReason" type="info" size="small">不可用</ElTag>
+                      <ElTag v-else-if="item.legacy" type="warning" size="small">legacy</ElTag>
+                      <ElTag v-else-if="item.unregistered" type="info" size="small">
                         未登记 · 仅文生图
-                      </el-tag>
-                      <el-tag v-for="tag in item.tags" :key="tag" size="small" effect="plain">
+                      </ElTag>
+                      <ElTag v-for="tag in item.tags" :key="tag" size="small" effect="plain">
                         {{ tag }}
-                      </el-tag>
+                      </ElTag>
                     </span>
                   </div>
-                </el-option>
-              </el-option-group>
-            </el-select>
+                </ElOption>
+              </ElOptionGroup>
+            </ElSelect>
             <div v-if="modelsError" class="text-12px text-[var(--el-color-danger)]">
               模型列表加载失败
-              <el-button link type="primary" size="small" @click="loadModels">重试</el-button>
+              <ElButton link type="primary" size="small" @click="loadModels">重试</ElButton>
             </div>
             <div
               v-else-if="modelsLoaded && modelGroups.length === 0"
@@ -211,8 +211,8 @@ onMounted(loadModels)
             >
               {{ item.model.name }}：{{ item.disabledReason }}
             </div>
-          </el-form-item>
-        </el-form>
+          </ElFormItem>
+        </ElForm>
         <ImageMidjourneyForm
           v-if="selectedModel && isMidjourney"
           ref="midjourneyFormRef"

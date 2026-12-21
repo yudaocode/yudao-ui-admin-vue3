@@ -115,7 +115,7 @@ onMounted(loadConfig)
 
   <!-- 计薪配置 -->
   <ContentWrap>
-    <el-alert
+    <ElAlert
       v-if="initialized"
       title="计薪初始化已完成，仅可调整对应社保自然月。"
       type="info"
@@ -123,7 +123,7 @@ onMounted(loadConfig)
       :closable="false"
       class="mb-15px"
     />
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="loading"
       :model="formData"
@@ -131,34 +131,34 @@ onMounted(loadConfig)
       label-width="132px"
       class="max-w-900px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="计薪周期开始日" prop="cycleStartDay">
-            <el-input-number
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="计薪周期开始日" prop="cycleStartDay">
+            <ElInputNumber
               v-model="formData.cycleStartDay"
               :disabled="initialized"
               :min="1"
               :max="31"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="工资周期结束日">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="工资周期结束日">
+            <ElInputNumber
               :model-value="getCycleEndDay(formData.cycleStartDay)"
               disabled
               :min="1"
               :max="31"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row v-if="!initialized" :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="薪资启用月份" prop="startYearMonth">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow v-if="!initialized" :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="薪资启用月份" prop="startYearMonth">
+            <ElDatePicker
               v-model="formData.startYearMonth"
               :disabled="initialized"
               type="month"
@@ -166,31 +166,31 @@ onMounted(loadConfig)
               placeholder="请选择月份"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="对应社保自然月" prop="socialSecurityMonthType">
-        <el-radio-group v-model="formData.socialSecurityMonthType">
-          <el-radio
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="对应社保自然月" prop="socialSecurityMonthType">
+        <ElRadioGroup v-model="formData.socialSecurityMonthType">
+          <ElRadio
             v-for="item in HrmSalarySocialSecurityMonthTypeOptions"
             :key="item.value"
             :value="item.value"
           >
             {{ item.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item>
-        <el-button
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton
           type="primary"
           :disabled="loading"
           @click="submitForm"
           v-hasPermi="['hrm:salary:config:update']"
         >
           <Icon icon="ep:check" class="mr-5px" /> 保存
-        </el-button>
-        <el-button @click="loadConfig"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+        <ElButton @click="loadConfig"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 </template>

@@ -53,13 +53,13 @@ watch(
 </script>
 
 <template>
-  <el-carousel
+  <ElCarousel
     :height="`${carouselHeight}px`"
     :autoplay="false"
     arrow="hover"
     indicator-position="outside"
   >
-    <el-carousel-item v-for="(page, pageIndex) in pages" :key="pageIndex">
+    <ElCarouselItem v-for="(page, pageIndex) in pages" :key="pageIndex">
       <div class="flex flex-row flex-wrap">
         <div
           v-for="(item, index) in page"
@@ -77,7 +77,7 @@ watch(
             >
               {{ item.badge.text }}
             </span>
-            <el-image v-if="item.iconUrl" :src="item.iconUrl" class="h-full w-full" />
+            <ElImage v-if="item.iconUrl" :src="item.iconUrl" class="h-full w-full" />
           </div>
           <!-- 标题 -->
           <span
@@ -93,8 +93,8 @@ watch(
           </span>
         </div>
       </div>
-    </el-carousel-item>
-  </el-carousel>
+    </ElCarouselItem>
+  </ElCarousel>
 </template>
 
 <style lang="scss">

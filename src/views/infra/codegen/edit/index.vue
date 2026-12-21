@@ -80,26 +80,26 @@ onMounted(getDetail)
 
 <template>
   <ContentWrap v-loading="formLoading">
-    <el-tabs v-model="activeName">
-      <el-tab-pane label="基本信息" name="basicInfo">
+    <ElTabs v-model="activeName">
+      <ElTabPane label="基本信息" name="basicInfo">
         <basic-info-form ref="basicInfoRef" :table="formData.table" />
-      </el-tab-pane>
-      <el-tab-pane label="字段信息" name="colum">
+      </ElTabPane>
+      <ElTabPane label="字段信息" name="colum">
         <colum-info-form ref="columInfoRef" :columns="formData.columns" />
-      </el-tab-pane>
-      <el-tab-pane label="生成信息" name="generateInfo">
+      </ElTabPane>
+      <ElTabPane label="生成信息" name="generateInfo">
         <generate-info-form
           ref="generateInfoRef"
           :table="formData.table"
           :columns="formData.columns"
         />
-      </el-tab-pane>
-    </el-tabs>
-    <el-form>
-      <el-form-item style="float: right">
-        <el-button :loading="formLoading" type="primary" @click="submitForm">保存</el-button>
-        <el-button @click="handleClose">返回</el-button>
-      </el-form-item>
-    </el-form>
+      </ElTabPane>
+    </ElTabs>
+    <ElForm>
+      <ElFormItem style="float: right">
+        <ElButton :loading="formLoading" type="primary" @click="submitForm">保存</ElButton>
+        <ElButton @click="handleClose">返回</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 </template>

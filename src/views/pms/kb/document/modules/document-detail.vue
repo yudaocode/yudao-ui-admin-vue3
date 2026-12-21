@@ -88,9 +88,9 @@ async function handleDelete() {
       >
         <span v-if="document.creatorUserName">{{ document.creatorUserName }} 创建于</span>
         <span>{{ formatDateTime(document.createTime) }}</span>
-        <el-tag size="small" :type="getKnowledgeDocumentStatusTagType(document.status)">
+        <ElTag size="small" :type="getKnowledgeDocumentStatusTagType(document.status)">
           {{ getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_DOCUMENT_STATUS, document.status) }}
-        </el-tag>
+        </ElTag>
       </div>
       <div v-if="labels.length" class="mt-10px flex flex-wrap items-center gap-8px">
         <span
@@ -108,7 +108,7 @@ async function handleDelete() {
       </div>
     </div>
     <div class="flex shrink-0 flex-wrap items-center gap-8px">
-      <el-button
+      <ElButton
         v-if="canEditKnowledgeContent(document.currentUserLevel)"
         v-hasPermi="['pms:kb:library:update']"
         class="!ml-0"
@@ -116,8 +116,8 @@ async function handleDelete() {
         @click="emit('update')"
       >
         <Icon icon="ep:edit" />编辑
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="canManage"
         v-hasPermi="['pms:kb:library:update']"
         class="!ml-0"
@@ -125,12 +125,12 @@ async function handleDelete() {
         @click="emit('permission')"
       >
         <Icon icon="ep:user" />协作
-      </el-button>
-      <el-button class="!ml-0" size="small" @click="emit('collect')">
+      </ElButton>
+      <ElButton class="!ml-0" size="small" @click="emit('collect')">
         <Icon :icon="document.favoriteStatus ? 'ep:star-filled' : 'ep:star'" />
         {{ document.favoriteStatus ? '已关注' : '关注' }}
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="canEditKnowledgeContent(document.currentUserLevel)"
         v-hasPermi="['pms:kb:library:update']"
         class="!ml-0"
@@ -139,32 +139,28 @@ async function handleDelete() {
         @click="emit('share')"
       >
         <Icon icon="ep:share" />分享
-      </el-button>
-      <el-dropdown
+      </ElButton>
+      <ElDropdown
         v-if="canEditKnowledgeContent(document.currentUserLevel)"
         @command="handleMoreCommand"
       >
-        <el-button class="!ml-0" size="small"><Icon icon="ep:more-filled" /></el-button>
+        <ElButton class="!ml-0" size="small"><Icon icon="ep:more-filled" /></ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
-              v-if="canManage"
-              v-hasPermi="['pms:kb:library:update']"
-              command="move"
-            >
+          <ElDropdownMenu>
+            <ElDropdownItem v-if="canManage" v-hasPermi="['pms:kb:library:update']" command="move">
               移动
-            </el-dropdown-item>
-            <el-dropdown-item
+            </ElDropdownItem>
+            <ElDropdownItem
               v-if="canDeleteKnowledgeContent(document.currentUserLevel)"
               v-hasPermi="['pms:kb:library:delete']"
               command="delete"
               divided
             >
               删除
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
   </div>
 
@@ -177,21 +173,21 @@ async function handleDelete() {
   <div v-else>
     <template v-if="document.content">
       <div class="mb-12px flex items-center justify-end gap-8px">
-        <el-tag type="info">{{ document.fileType || '文件' }}</el-tag>
+        <ElTag type="info">{{ document.fileType || '文件' }}</ElTag>
         <span
           v-if="document.fileSize !== undefined"
           class="text-12px text-[var(--el-text-color-secondary)]"
         >
           {{ formatFileSize(document.fileSize) }}
         </span>
-        <el-link
+        <ElLink
           v-if="document.downloadStatus"
           :href="document.content"
           target="_blank"
           type="primary"
         >
           下载文件
-        </el-link>
+        </ElLink>
         <span v-else class="text-12px text-[var(--el-text-color-secondary)]">
           当前角色仅可在线预览
         </span>
@@ -203,7 +199,7 @@ async function handleDelete() {
         :url="document.previewUrl || document.content"
       />
     </template>
-    <el-empty v-else description="文件未上传" />
+    <ElEmpty v-else description="文件未上传" />
   </div>
 
   <!-- 仅富文本支持点赞和评论；文件类型不支持互动 -->
@@ -211,19 +207,19 @@ async function handleDelete() {
     v-if="document.type === PmsKnowledgeDocumentType.RICH_TEXT"
     class="mt-12px flex items-center gap-10px text-12px text-[var(--el-text-color-secondary)]"
   >
-    <el-button link :type="document.likeStatus ? 'primary' : 'info'" @click="emit('like')">
+    <ElButton link :type="document.likeStatus ? 'primary' : 'info'" @click="emit('like')">
       <Icon :icon="document.likeStatus ? 'ant-design:like-filled' : 'ant-design:like-outlined'" />
       {{ document.likeStatus ? '取消点赞' : '点赞' }}
-    </el-button>
+    </ElButton>
     <span v-if="likeSummary">{{ likeSummary }}</span>
-    <el-avatar
+    <ElAvatar
       v-for="user in document.likeUsers?.slice(0, 5)"
       :key="user.id"
       :size="22"
       :src="user.avatar"
     >
       {{ user.nickname?.slice(0, 1) }}
-    </el-avatar>
+    </ElAvatar>
   </div>
 
   <!-- 文档评论 -->

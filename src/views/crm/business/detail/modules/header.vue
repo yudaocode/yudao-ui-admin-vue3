@@ -12,11 +12,11 @@ const { business } = defineProps<{ business: CrmBusinessRespVO }>()
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ business.name }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
@@ -25,16 +25,16 @@ const { business } = defineProps<{ business: CrmBusinessRespVO }>()
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="客户名称">{{ business.customerName }}</el-descriptions-item>
-      <el-descriptions-item label="商机金额（元）">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="客户名称">{{ business.customerName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="商机金额（元）">
         {{ formatYuan(business.totalPrice) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="商机组">{{ business.statusTypeName }}</el-descriptions-item>
-      <el-descriptions-item label="负责人">{{ business.ownerUserName }}</el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="商机组">{{ business.statusTypeName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="负责人">{{ business.ownerUserName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(business.createTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

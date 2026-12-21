@@ -11,145 +11,145 @@ withDefaults(defineProps<{ user: MemberUserRespVO; mode?: string }>(), {
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <slot name="header"></slot>
     </template>
-    <el-row v-if="mode === 'member'">
-      <el-col :span="4">
+    <ElRow v-if="mode === 'member'">
+      <ElCol :span="4">
         <ElAvatar :size="140" :src="user.avatar || undefined" shape="square" />
-      </el-col>
-      <el-col :span="20">
-        <el-descriptions :column="2">
-          <el-descriptions-item>
+      </ElCol>
+      <ElCol :span="20">
+        <ElDescriptions :column="2">
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="ep:user" label="用户名" />
             </template>
             {{ user.name || '空' }}
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="ep:user" label="昵称" />
             </template>
             {{ user.nickname }}
-          </el-descriptions-item>
-          <el-descriptions-item label="手机号">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="手机号">
             <template #label>
               <DescriptionsItemLabel icon="ep:phone" label="手机号" />
             </template>
             {{ user.mobile }}
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="ep:message" label="邮箱" />
             </template>
             {{ user.email || '空' }}
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="fa:mars-double" label="性别" />
             </template>
             <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="user.sex ?? 0" />
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="ep:location" label="所在地" />
             </template>
             {{ user.areaName }}
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="ep:position" label="注册 IP" />
             </template>
             {{ user.registerIp }}
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="fa:birthday-cake" label="生日" />
             </template>
             {{ user.birthday ? formatDateTime(user.birthday as any) : '空' }}
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="ep:calendar" label="注册时间" />
             </template>
             {{ user.createTime ? formatDateTime(user.createTime as any) : '空' }}
-          </el-descriptions-item>
-          <el-descriptions-item>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <DescriptionsItemLabel icon="ep:calendar" label="最后登录时间" />
             </template>
             {{ user.loginDate ? formatDateTime(user.loginDate as any) : '空' }}
-          </el-descriptions-item>
-        </el-descriptions>
-      </el-col>
-    </el-row>
+          </ElDescriptionsItem>
+        </ElDescriptions>
+      </ElCol>
+    </ElRow>
     <template v-if="mode === 'kefu'">
       <ElAvatar :size="140" :src="user.avatar || undefined" shape="square" />
-      <el-descriptions :column="1" class="kefu-descriptions">
-        <el-descriptions-item>
+      <ElDescriptions :column="1" class="kefu-descriptions">
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:user" label="用户名" />
           </template>
           {{ user.name || '空' }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:user" label="昵称" />
           </template>
           {{ user.nickname }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:phone" label="手机号" />
           </template>
           {{ user.mobile }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:message" label="邮箱" />
           </template>
           {{ user.email || '空' }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="fa:mars-double" label="性别" />
           </template>
           <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="user.sex ?? 0" />
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:location" label="所在地" />
           </template>
           {{ user.areaName }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:position" label="注册 IP" />
           </template>
           {{ user.registerIp }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="fa:birthday-cake" label="生日" />
           </template>
           {{ user.birthday ? formatDateTime(user.birthday as any) : '空' }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:calendar" label="注册时间" />
           </template>
           {{ user.createTime ? formatDateTime(user.createTime as any) : '空' }}
-        </el-descriptions-item>
-        <el-descriptions-item>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem>
           <template #label>
             <DescriptionsItemLabel icon="ep:calendar" label="最后登录时间" />
           </template>
           {{ user.loginDate ? formatDateTime(user.loginDate as any) : '空' }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </template>
-  </el-card>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped>

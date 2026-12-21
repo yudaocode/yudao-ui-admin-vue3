@@ -50,36 +50,36 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="选择办公用品" width="850px">
     <!-- 搜索工作栏 -->
-    <el-form :inline="true" :model="queryParams" class="-mb-15px">
-      <el-form-item label="物品名称">
-        <el-input
+    <ElForm :inline="true" :model="queryParams" class="-mb-15px">
+      <ElFormItem label="物品名称">
+        <ElInput
           v-model="queryParams.name"
           clearable
           placeholder="请输入物品名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+      </ElFormItem>
+    </ElForm>
     <!-- 可选物品 -->
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="物品名称" prop="name" min-width="150" />
-      <el-table-column label="规格型号" prop="model" min-width="110" />
-      <el-table-column label="计量单位" prop="unit" width="90" />
-      <el-table-column label="管理类型" width="100">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="物品名称" prop="name" min-width="150" />
+      <ElTableColumn label="规格型号" prop="model" min-width="110" />
+      <ElTableColumn label="计量单位" prop="unit" width="90" />
+      <ElTableColumn label="管理类型" width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="row.manageType" />
         </template>
-      </el-table-column>
-      <el-table-column label="库存数量" prop="stockQuantity" width="95" />
-      <el-table-column label="操作" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="库存数量" prop="stockQuantity" width="95" />
+      <ElTableColumn label="操作" width="80">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleSelect(row)">选择</el-button>
+          <ElButton link type="primary" @click="handleSelect(row)">选择</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       class="!float-none justify-end"
       v-model:page="queryParams.pageNo"

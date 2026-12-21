@@ -52,19 +52,19 @@ onMounted(handleRefresh)
 
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-button type="primary" plain @click="handleIpQuery">
+    <ElButton type="primary" plain @click="handleIpQuery">
       <Icon icon="ep:plus" class="mr-5px" /> IP 查询
-    </el-button>
+    </ElButton>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <div style="width: 100%; height: 700px">
       <!-- AutoResizer 自动调节大小 -->
-      <el-auto-resizer>
+      <ElAutoResizer>
         <template #default="{ height, width }">
           <!-- Virtualized Table 虚拟化表格：高性能，解决表格在大数据量下的卡顿问题 -->
-          <el-table-v2
+          <ElTableV2
             v-loading="loading"
             :columns="columns"
             :data="list"
@@ -73,7 +73,7 @@ onMounted(handleRefresh)
             expand-column-key="id"
           />
         </template>
-      </el-auto-resizer>
+      </ElAutoResizer>
     </div>
   </ContentWrap>
 

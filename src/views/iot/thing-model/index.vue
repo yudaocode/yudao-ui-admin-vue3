@@ -87,31 +87,31 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="功能类型" prop="name">
-        <el-select
+      <ElFormItem label="功能类型" prop="name">
+        <ElSelect
           v-model="queryParams.type"
           class="!w-240px"
           clearable
           placeholder="请选择功能类型"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton
           v-hasPermi="['iot:thing-model:create']"
           plain
           type="primary"
@@ -119,56 +119,56 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           添加功能
-        </el-button>
-        <el-button v-hasPermi="['iot:thing-model:query']" plain type="success" @click="openTSL">
+        </ElButton>
+        <ElButton v-hasPermi="['iot:thing-model:query']" plain type="success" @click="openTSL">
           TSL
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs>
-      <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-        <el-table-column align="center" label="功能类型" prop="type">
+    <ElTabs>
+      <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+        <ElTableColumn align="center" label="功能类型" prop="type">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.IOT_THING_MODEL_TYPE" :value="scope.row.type" />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="功能名称" prop="name" />
-        <el-table-column align="center" label="标识符" prop="identifier" />
-        <el-table-column align="center" label="数据类型" prop="identifier">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="功能名称" prop="name" />
+        <ElTableColumn align="center" label="标识符" prop="identifier" />
+        <ElTableColumn align="center" label="数据类型" prop="identifier">
           <template #default="{ row }">
             {{ getDataTypeOptionsLabel(row.property?.dataType) }}
           </template>
-        </el-table-column>
-        <el-table-column align="left" label="数据定义" prop="identifier">
+        </ElTableColumn>
+        <ElTableColumn align="left" label="数据定义" prop="identifier">
           <template #default="{ row }">
             <DataDefinition :data="row" />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="操作">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="操作">
           <template #default="scope">
-            <el-button
+            <ElButton
               v-hasPermi="['iot:thing-model:update']"
               link
               type="primary"
               @click="handleForm(scope.row.id)"
             >
               编辑
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['iot:thing-model:delete']"
               link
               type="danger"
               @click="handleDelete(scope.row.id)"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
@@ -176,7 +176,7 @@ onMounted(handleRefresh)
         :total="total"
         @pagination="handleRefresh"
       />
-    </el-tabs>
+    </ElTabs>
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->

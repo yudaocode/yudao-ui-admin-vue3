@@ -56,57 +56,52 @@ onMounted(handleRefresh)
 
 <template>
   <!-- 操作栏 -->
-  <el-row class="mb-12px" justify="end">
-    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="handleForm()">
+  <ElRow class="mb-12px" justify="end">
+    <ElButton v-hasPermi="['hrm:employee:update']" type="primary" plain @click="handleForm()">
       <Icon icon="ep:plus" class="mr-5px" />新增
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
   <!-- 列表 -->
-  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-    <el-table-column label="证书名称" prop="name" min-width="150" />
-    <el-table-column label="证书级别" prop="level" min-width="110" />
-    <el-table-column label="证书编号" prop="no" min-width="140" />
-    <el-table-column
+  <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+    <ElTableColumn label="证书名称" prop="name" min-width="150" />
+    <ElTableColumn label="证书级别" prop="level" min-width="110" />
+    <ElTableColumn label="证书编号" prop="no" min-width="140" />
+    <ElTableColumn
       label="有效开始日期"
       prop="startTime"
       width="120"
       :formatter="dateColumnFormatter"
     />
-    <el-table-column
+    <ElTableColumn
       label="有效结束日期"
       prop="endTime"
       width="120"
       :formatter="dateColumnFormatter"
     />
-    <el-table-column label="发证机构" prop="issuingAuthority" min-width="150" />
-    <el-table-column
+    <ElTableColumn label="发证机构" prop="issuingAuthority" min-width="150" />
+    <ElTableColumn
       label="发证日期"
       prop="issuingTime"
       width="120"
       :formatter="dateColumnFormatter"
     />
-    <el-table-column label="备注" prop="remark" min-width="160" />
-    <el-table-column label="操作" fixed="right" width="120">
+    <ElTableColumn label="备注" prop="remark" min-width="160" />
+    <ElTableColumn label="操作" fixed="right" width="120">
       <template #default="{ row }">
-        <el-button
-          v-hasPermi="['hrm:employee:update']"
-          link
-          type="primary"
-          @click="handleForm(row)"
-        >
+        <ElButton v-hasPermi="['hrm:employee:update']" link type="primary" @click="handleForm(row)">
           编辑
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['hrm:employee:delete']"
           link
           type="danger"
           @click="handleDelete(row.id)"
         >
           删除
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 
   <!-- 表单弹窗：添加/修改 -->
   <EmployeeCertificateForm ref="formRef" @success="handleRefresh" />

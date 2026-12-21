@@ -159,7 +159,7 @@ const rtcCallTipText = computed(() => {
   <span v-if="isText" class="whitespace-pre-wrap break-all">{{ textContent }}</span>
 
   <!-- 图片：缩略图 + 点击放大 -->
-  <el-image
+  <ElImage
     v-else-if="isImage && imagePayload"
     class="w-60px h-60px rounded align-middle"
     :src="getImageUrl(imagePayload)"

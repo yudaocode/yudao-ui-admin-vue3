@@ -128,96 +128,96 @@ onMounted(async () => {
   <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="所属文档">
-        <el-tag type="info">{{ documentName || `文档#${queryParams.documentId}` }}</el-tag>
-      </el-form-item>
-      <el-form-item label="分段编号" prop="id">
-        <el-input
+      <ElFormItem label="所属文档">
+        <ElTag type="info">{{ documentName || `文档#${queryParams.documentId}` }}</ElTag>
+      </ElFormItem>
+      <ElFormItem label="分段编号" prop="id">
+        <ElInput
           v-model="queryParams.id"
           placeholder="请输入分段编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-160px"
         />
-      </el-form-item>
-      <el-form-item label="分段内容" prop="content">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="分段内容" prop="content">
+        <ElInput
           v-model="queryParams.content"
           placeholder="请输入分段内容关键字"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-160px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-160px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm('create')">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 新增分段
-        </el-button>
-        <el-button @click="handleBack"><Icon icon="ep:back" class="mr-5px" /> 返回文档</el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+        <ElButton @click="handleBack"><Icon icon="ep:back" class="mr-5px" /> 返回文档</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="文档内序号" align="center" width="100">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="文档内序号" align="center" width="100">
         <template #default="scope">
           {{ scope.row.sort != null ? `#${scope.row.sort}` : '' }}
         </template>
-      </el-table-column>
-      <el-table-column label="来源" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="来源" align="center" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="scope.row.source" />
         </template>
-      </el-table-column>
-      <el-table-column label="分段内容" prop="content" min-width="320" />
-      <el-table-column label="Tokens" align="center" prop="tokens" width="90" />
-      <el-table-column label="召回次数" align="center" prop="retrievalCount" width="90" />
-      <el-table-column label="启用" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="分段内容" prop="content" min-width="320" />
+      <ElTableColumn label="Tokens" align="center" prop="tokens" width="90" />
+      <ElTableColumn label="召回次数" align="center" prop="retrievalCount" width="90" />
+      <ElTableColumn label="启用" align="center" prop="status" width="90">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.status"
             :active-value="0"
             :inactive-value="1"
             @change="handleStatusChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="right" width="180" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="right" width="180" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('view', scope.row.id)">查看</el-button>
-          <el-button
+          <ElButton link type="primary" @click="handleForm('view', scope.row.id)">查看</ElButton>
+          <ElButton
             link
             type="primary"
             :disabled="scope.row.source === KnowledgeChunkSourceEnum.IMAGE"
             @click="handleForm('update', scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          </ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

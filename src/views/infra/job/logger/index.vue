@@ -88,24 +88,24 @@ onMounted(handleQuery)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="120px"
     >
-      <el-form-item label="处理器的名字" prop="handlerName">
-        <el-input
+      <ElFormItem label="处理器的名字" prop="handlerName">
+        <ElInput
           v-model="queryParams.handlerName"
           placeholder="请输入处理器的名字"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="开始执行时间" prop="beginTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="开始执行时间" prop="beginTime">
+        <ElDatePicker
           v-model="queryParams.beginTime"
           type="date"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -113,9 +113,9 @@ onMounted(handleQuery)
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="结束执行时间" prop="endTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="结束执行时间" prop="endTime">
+        <ElDatePicker
           v-model="queryParams.endTime"
           type="date"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -124,26 +124,26 @@ onMounted(handleQuery)
           :default-time="new Date('1 23:59:59')"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="任务状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="任务状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择任务状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_JOB_LOG_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -151,49 +151,49 @@ onMounted(handleQuery)
           v-hasPermi="['infra:job:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="日志编号" align="center" prop="id" />
-      <el-table-column label="任务编号" align="center" prop="jobId" />
-      <el-table-column label="处理器的名字" align="center" prop="handlerName" />
-      <el-table-column label="处理器的参数" align="center" prop="handlerParam" />
-      <el-table-column label="第几次执行" align="center" prop="executeIndex" />
-      <el-table-column label="执行时间" align="center" width="170s">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="日志编号" align="center" prop="id" />
+      <ElTableColumn label="任务编号" align="center" prop="jobId" />
+      <ElTableColumn label="处理器的名字" align="center" prop="handlerName" />
+      <ElTableColumn label="处理器的参数" align="center" prop="handlerParam" />
+      <ElTableColumn label="第几次执行" align="center" prop="executeIndex" />
+      <ElTableColumn label="执行时间" align="center" width="170s">
         <template #default="scope">
           <span>
             {{ formatDateRangeText(scope.row.beginTime, scope.row.endTime, 'YYYY-MM-DD HH:mm:ss') }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="执行时长" align="center" prop="duration">
+      </ElTableColumn>
+      <ElTableColumn label="执行时长" align="center" prop="duration">
         <template #default="scope">
           <span>{{ scope.row.duration + ' 毫秒' }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="任务状态" align="center" prop="status">
+      </ElTableColumn>
+      <ElTableColumn label="任务状态" align="center" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_JOB_LOG_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             type="primary"
             link
             @click="handleDetail(scope.row.id)"
             v-hasPermi="['infra:job:query']"
           >
             详细
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

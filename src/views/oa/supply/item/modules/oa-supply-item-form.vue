@@ -93,135 +93,135 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="110px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="所属部门" prop="deptId">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="所属部门" prop="deptId">
             <DeptSelect v-model="formData.deptId" class="!w-full" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="物品名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入物品名称" maxlength="128" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="物品编码" prop="no">
-            <el-input v-model="formData.no" placeholder="请输入物品编码" maxlength="64" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="类别" prop="category">
-            <el-select v-model="formData.category" placeholder="请选择类别" class="!w-full">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="物品名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入物品名称" maxlength="128" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="物品编码" prop="no">
+            <ElInput v-model="formData.no" placeholder="请输入物品编码" maxlength="64" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="类别" prop="category">
+            <ElSelect v-model="formData.category" placeholder="请选择类别" class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="管理类型" prop="manageType">
-            <el-select v-model="formData.manageType" placeholder="请选择管理类型" class="!w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="管理类型" prop="manageType">
+            <ElSelect v-model="formData.manageType" placeholder="请选择管理类型" class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="规格型号" prop="model">
-            <el-input v-model="formData.model" placeholder="请输入规格型号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计量单位" prop="unit">
-            <el-input v-model="formData.unit" placeholder="请输入计量单位" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="参考单价" prop="referencePrice">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="规格型号" prop="model">
+            <ElInput v-model="formData.model" placeholder="请输入规格型号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="计量单位" prop="unit">
+            <ElInput v-model="formData.unit" placeholder="请输入计量单位" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="参考单价" prop="referencePrice">
+            <ElInputNumber
               v-model="formData.referencePrice"
               placeholder="请输入参考单价"
               :min="0"
               :precision="2"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="库存数量" prop="stockQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="库存数量" prop="stockQuantity">
+            <ElInputNumber
               v-model="formData.stockQuantity"
               placeholder="请输入库存数量"
               :min="0"
               :precision="0"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="最低库存预警" prop="minStockQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="最低库存预警" prop="minStockQuantity">
+            <ElInputNumber
               v-model="formData.minStockQuantity"
               placeholder="请输入最低库存预警值"
               :min="0"
               :precision="0"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="物品图片" prop="picUrl">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="物品图片" prop="picUrl">
             <ImageUpload v-model="formData.picUrl" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio :value="0">正常</el-radio>
-              <el-radio :value="1">停用</el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="排序" prop="sort">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio :value="0">正常</ElRadio>
+              <ElRadio :value="1">停用</ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="排序" prop="sort">
+            <ElInputNumber
               v-model="formData.sort"
               placeholder="请输入排序"
               :precision="0"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               :rows="3"
               placeholder="请输入备注"
               maxlength="500"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

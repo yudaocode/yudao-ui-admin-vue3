@@ -126,11 +126,11 @@ onMounted(init)
   <doc-alert title="【账簿】账簿管理" url="https://doc.iocoder.cn/fms/ledger/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true" label-width="68px">
-      <el-form-item label="会计期间">
+    <ElForm class="-mb-15px" :inline="true" label-width="68px">
+      <ElFormItem label="会计期间">
         <FmsLedgerMonthRangePicker v-model="monthRange" />
-      </el-form-item>
-      <el-form-item label="辅助类">
+      </ElFormItem>
+      <ElFormItem label="辅助类">
         <FmsAuxiliaryTypeSelect
           v-model="queryParams.auxiliaryTypeId"
           class="!w-240px"
@@ -138,8 +138,8 @@ onMounted(init)
           @change="handleTypeChange"
           @loaded="handleTypeLoaded"
         />
-      </el-form-item>
-      <el-form-item label="辅助项目">
+      </ElFormItem>
+      <ElFormItem label="辅助项目">
         <FmsAuxiliaryItemSelect
           v-model="queryParams.auxiliaryItemId"
           :auxiliary-type-id="queryParams.auxiliaryTypeId"
@@ -147,18 +147,18 @@ onMounted(init)
           placeholder="全部辅助项目"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="科目">
+      </ElFormItem>
+      <ElFormItem label="科目">
         <FmsSubjectSelect
           v-model="queryParams.subjectId"
           clearable
           placeholder="全部科目"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
         <FmsLedgerPrintButton
           :end-month="monthRange[1]"
           permission-prefix="fms:ledger:subject-balance"
@@ -166,7 +166,7 @@ onMounted(init)
           target="fms-auxiliary-balance-table"
           title="核算项目余额表"
         />
-        <el-button
+        <ElButton
           v-hasPermi="['fms:ledger:subject-balance:export']"
           :loading="exportLoading"
           class="!ml-12px"
@@ -175,14 +175,14 @@ onMounted(init)
           @click="handleExport"
         >
           <Icon icon="ep:download" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       id="fms-auxiliary-balance-table"
       v-loading="loading"
       :data="list"
@@ -190,56 +190,56 @@ onMounted(init)
       stripe
       height="calc(100vh - 245px)"
     >
-      <el-table-column align="center" label="编码" min-width="120" prop="code" fixed="left" />
-      <el-table-column label="项目名称" min-width="180" prop="name" fixed="left" />
-      <el-table-column align="center" label="期初余额">
-        <el-table-column align="right" label="借方" min-width="130">
+      <ElTableColumn align="center" label="编码" min-width="120" prop="code" fixed="left" />
+      <ElTableColumn label="项目名称" min-width="180" prop="name" fixed="left" />
+      <ElTableColumn align="center" label="期初余额">
+        <ElTableColumn align="right" label="借方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.openingDebitAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="贷方" min-width="130">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="贷方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.openingCreditAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="本期发生额">
-        <el-table-column align="right" label="借方" min-width="130">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="本期发生额">
+        <ElTableColumn align="right" label="借方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.periodDebitAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="贷方" min-width="130">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="贷方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.periodCreditAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="本年累计发生额">
-        <el-table-column align="right" label="借方" min-width="130">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="本年累计发生额">
+        <ElTableColumn align="right" label="借方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.yearDebitAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="贷方" min-width="130">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="贷方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.yearCreditAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="期末余额">
-        <el-table-column align="right" label="借方" min-width="130">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="期末余额">
+        <ElTableColumn align="right" label="借方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.endingDebitAmount) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="贷方" min-width="130">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="贷方" min-width="130">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.endingCreditAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-    </el-table>
+        </ElTableColumn>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

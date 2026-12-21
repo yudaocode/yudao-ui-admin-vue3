@@ -120,81 +120,81 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="月份" prop="month">
-        <el-date-picker
+      <ElFormItem label="月份" prop="month">
+        <ElDatePicker
           v-model="queryParams.month"
           type="month"
           value-format="YYYY-MM"
           :clearable="false"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="search">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="员工" prop="search">
+        <ElInput
           v-model="queryParams.search"
           placeholder="请输入员工姓名或工号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="部门" prop="deptIds">
+      </ElFormItem>
+      <ElFormItem label="部门" prop="deptIds">
         <DeptSelect v-model="queryParams.deptIds" multiple class="!w-240px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           plain
           :loading="exportLoading"
           @click="handleExport"
           v-hasPermi="['hrm:attendance:clock:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" border scrollbar-always-on>
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" border scrollbar-always-on>
+      <ElTableColumn
         label="员工"
         prop="employeeName"
         fixed="left"
         width="120"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="工号"
         prop="jobNumber"
         fixed="left"
         width="120"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="部门"
         prop="deptName"
         fixed="left"
         width="140"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="岗位"
         prop="postName"
         fixed="left"
         width="140"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         v-for="day in dayColumns"
         :key="day.date"
         :label="day.day"
@@ -208,7 +208,7 @@ onMounted(handleRefresh)
           </div>
         </template>
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.dailyClockMap?.[day.date]"
             link
             class="!h-auto min-h-52px w-full !justify-start !px-8px !py-6px text-left"
@@ -235,10 +235,10 @@ onMounted(handleRefresh)
                 </span>
               </span>
             </span>
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

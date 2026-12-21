@@ -141,7 +141,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="780px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -149,106 +149,101 @@ defineExpose({ open })
       label-width="80px"
     >
       <!-- 基础信息 -->
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="计划类型" prop="type">
-            <el-select
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="计划类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择计划类型"
               class="w-full"
               @change="handlePlanTypeChange"
             >
-              <el-option
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计划状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择计划状态" class="w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="计划状态" prop="status">
+            <ElSelect v-model="formData.status" placeholder="请选择计划状态" class="w-full">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_STATUS)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="计划标题" prop="title">
-        <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="计划标题" prop="title">
+        <ElInput
           v-model="formData.title"
           placeholder="请输入计划标题"
           maxlength="50"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="计划标签" prop="label">
-        <el-input v-model="formData.label" maxlength="255" placeholder="例如：重点、销售" />
-      </el-form-item>
+      </ElFormItem>
+      <ElFormItem label="计划标签" prop="label">
+        <ElInput v-model="formData.label" maxlength="255" placeholder="例如：重点、销售" />
+      </ElFormItem>
       <!-- 计划周期 -->
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               placeholder="请选择开始时间"
               type="datetime"
               value-format="x"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               placeholder="请选择结束时间"
               type="datetime"
               value-format="x"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 计划内容 -->
-      <el-form-item label="计划内容" prop="content">
-        <el-input
+      <ElFormItem label="计划内容" prop="content">
+        <ElInput
           v-model="formData.content"
           placeholder="请输入计划内容"
           type="textarea"
           :rows="5"
         />
-      </el-form-item>
-      <el-form-item label="计划总结" prop="summary">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="计划总结" prop="summary">
+        <ElInput
           v-model="formData.summary"
           placeholder="请输入计划总结"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item v-if="!!formData.id" label="计划点评">
-        <el-input
-          :model-value="formData.comment || '暂无点评'"
-          type="textarea"
-          :rows="3"
-          readonly
-        />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem v-if="!!formData.id" label="计划点评">
+        <ElInput :model-value="formData.comment || '暂无点评'" type="textarea" :rows="3" readonly />
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

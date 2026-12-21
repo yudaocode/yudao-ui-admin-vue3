@@ -101,7 +101,7 @@ defineExpose({ open })
     width="min(960px, 94vw)"
   >
     <div v-loading="loading" class="min-h-360px">
-      <el-empty v-if="!loading && !images.length" description="该文档没有提取到图片" />
+      <ElEmpty v-if="!loading && !images.length" description="该文档没有提取到图片" />
       <div v-else-if="images.length" class="flex gap-16px lt-md:flex-col">
         <!-- 左侧：统计 + 按页选图 -->
         <div class="w-280px flex flex-shrink-0 flex-col lt-md:w-full">
@@ -117,7 +117,7 @@ defineExpose({ open })
               </div>
             </div>
           </div>
-          <el-scrollbar max-height="500px" class="lt-md:max-h-220px">
+          <ElScrollbar max-height="500px" class="lt-md:max-h-220px">
             <div v-for="group in groups" :key="group.pageNo" class="mb-12px pr-8px">
               <div
                 class="mb-6px flex justify-between text-12px font-600 text-[var(--el-text-color-secondary)]"
@@ -138,8 +138,8 @@ defineExpose({ open })
                   @click="current = item"
                 >
                   <div class="relative">
-                    <el-image :src="item.url" fit="cover" class="block h-72px w-full" />
-                    <el-tag
+                    <ElImage :src="item.url" fit="cover" class="block h-72px w-full" />
+                    <ElTag
                       v-if="item.ocrText"
                       size="small"
                       type="success"
@@ -147,7 +147,7 @@ defineExpose({ open })
                       class="absolute right-4px top-4px"
                     >
                       OCR
-                    </el-tag>
+                    </ElTag>
                   </div>
                   <div class="truncate px-6px py-4px text-12px" :title="getTitle(item)">
                     {{ getTitle(item) }}
@@ -155,29 +155,29 @@ defineExpose({ open })
                 </div>
               </div>
             </div>
-          </el-scrollbar>
+          </ElScrollbar>
         </div>
         <!-- 右侧：原图、来源与 OCR -->
         <div v-if="current" class="images-detail min-w-0 flex-1">
           <div class="mb-8px flex items-start justify-between gap-12px">
             <div class="min-w-0">
               <span class="break-words text-15px font-600">{{ getTitle(current) }}</span>
-              <el-tag
+              <ElTag
                 size="small"
                 class="ml-8px"
                 :type="current.ocrText ? 'success' : 'info'"
                 disable-transitions
               >
                 {{ current.ocrText ? '有 OCR 文本' : '无 OCR 文本' }}
-              </el-tag>
+              </ElTag>
             </div>
             <div class="flex-shrink-0 whitespace-nowrap">
-              <el-button link type="primary" @click="openOrigin">查看原图</el-button>
-              <el-button link type="primary" @click="downloadImage">下载</el-button>
+              <ElButton link type="primary" @click="openOrigin">查看原图</ElButton>
+              <ElButton link type="primary" @click="downloadImage">下载</ElButton>
             </div>
           </div>
           <div class="rounded-4px bg-[var(--el-fill-color-light)] p-8px">
-            <el-image
+            <ElImage
               :src="current.url"
               :preview-src-list="[current.url]"
               preview-teleported
@@ -185,19 +185,19 @@ defineExpose({ open })
               class="block h-300px w-full lt-md:h-220px"
             />
           </div>
-          <el-descriptions :column="2" border size="small" class="mt-12px">
-            <el-descriptions-item label="来源页">{{ current.pageNo }}</el-descriptions-item>
-            <el-descriptions-item label="页内顺序">{{ current.sort }}</el-descriptions-item>
-            <el-descriptions-item v-if="current.sectionTitle" label="章节" :span="2">
+          <ElDescriptions :column="2" border size="small" class="mt-12px">
+            <ElDescriptionsItem label="来源页">{{ current.pageNo }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="页内顺序">{{ current.sort }}</ElDescriptionsItem>
+            <ElDescriptionsItem v-if="current.sectionTitle" label="章节" :span="2">
               {{ current.sectionTitle }}
-            </el-descriptions-item>
-            <el-descriptions-item v-if="current.chunkId" label="关联分段" :span="2">
-              <el-button link type="primary" @click="handleChunk">#{{ current.chunkId }}</el-button>
-            </el-descriptions-item>
-            <el-descriptions-item v-if="current.caption" label="图注" :span="2">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem v-if="current.chunkId" label="关联分段" :span="2">
+              <ElButton link type="primary" @click="handleChunk">#{{ current.chunkId }}</ElButton>
+            </ElDescriptionsItem>
+            <ElDescriptionsItem v-if="current.caption" label="图注" :span="2">
               <div class="whitespace-pre-wrap break-words">{{ current.caption }}</div>
-            </el-descriptions-item>
-          </el-descriptions>
+            </ElDescriptionsItem>
+          </ElDescriptions>
           <template v-if="current.ocrText">
             <div class="mb-4px mt-12px text-13px font-600">OCR 文本</div>
             <div

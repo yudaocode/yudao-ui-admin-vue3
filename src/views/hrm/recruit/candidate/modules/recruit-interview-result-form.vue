@@ -103,29 +103,29 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="96px"
     >
-      <el-form-item v-if="!cancelMode" label="面试结果" prop="result">
-        <el-select v-model="formData.result" class="!w-1/1" placeholder="请选择面试结果">
-          <el-option
+      <ElFormItem v-if="!cancelMode" label="面试结果" prop="result">
+        <ElSelect v-model="formData.result" class="!w-1/1" placeholder="请选择面试结果">
+          <ElOption
             v-for="dict in resultOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.result === HrmRecruitInterviewResult.CANCELED"
         label="取消原因"
         prop="cancelReason"
       >
-        <el-input
+        <ElInput
           v-model="formData.cancelReason"
           :rows="3"
           maxlength="255"
@@ -133,9 +133,9 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item v-else label="面试评价" prop="evaluate">
-        <el-input
+      </ElFormItem>
+      <ElFormItem v-else label="面试评价" prop="evaluate">
+        <ElInput
           v-model="formData.evaluate"
           :rows="4"
           maxlength="255"
@@ -143,11 +143,11 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

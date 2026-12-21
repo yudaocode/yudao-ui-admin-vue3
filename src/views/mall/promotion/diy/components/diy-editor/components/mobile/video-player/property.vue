@@ -15,8 +15,8 @@ const formData = useVModel(props, 'modelValue', emit)
 <template>
   <ComponentContainerProperty v-model="formData.style">
     <template #style>
-      <el-form-item label="高度" prop="height">
-        <el-slider
+      <ElFormItem label="高度" prop="height">
+        <ElSlider
           v-model="formData.style.height"
           :max="500"
           :min="100"
@@ -24,18 +24,18 @@ const formData = useVModel(props, 'modelValue', emit)
           input-size="small"
           :show-input-controls="false"
         />
-      </el-form-item>
+      </ElFormItem>
     </template>
-    <el-form label-width="80px" :model="formData">
-      <el-form-item label="上传视频" prop="videoUrl">
+    <ElForm label-width="80px" :model="formData">
+      <ElFormItem label="上传视频" prop="videoUrl">
         <FileUpload
           v-model="formData.videoUrl"
           :accept="['mp4']"
           :max-size="100"
           class="min-w-80px"
         />
-      </el-form-item>
-      <el-form-item label="上传封面" prop="posterUrl">
+      </ElFormItem>
+      <ElFormItem label="上传封面" prop="posterUrl">
         <ImageUpload
           v-model="formData.posterUrl"
           draggable="false"
@@ -45,10 +45,10 @@ const formData = useVModel(props, 'modelValue', emit)
         >
           <template #tip> 建议宽度750 </template>
         </ImageUpload>
-      </el-form-item>
-      <el-form-item label="自动播放" prop="autoplay">
-        <el-switch v-model="formData.autoplay" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="自动播放" prop="autoplay">
+        <ElSwitch v-model="formData.autoplay" />
+      </ElFormItem>
+    </ElForm>
   </ComponentContainerProperty>
 </template>

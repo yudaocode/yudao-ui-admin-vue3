@@ -61,22 +61,22 @@ onBeforeUnmount(() => {
 
 <template>
   <div style="margin-top: 16px">
-    <el-form-item label="脚本格式">
-      <el-input
+    <ElFormItem label="脚本格式">
+      <ElInput
         v-model="scriptTaskForm.scriptFormat"
         clearable
         @input="updateElementTask()"
         @change="updateElementTask()"
       />
-    </el-form-item>
-    <el-form-item label="脚本类型">
-      <el-select v-model="scriptTaskForm.scriptType">
-        <el-option label="内联脚本" value="inline" />
-        <el-option label="外部资源" value="external" />
-      </el-select>
-    </el-form-item>
-    <el-form-item label="脚本" v-show="scriptTaskForm.scriptType === 'inline'">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="脚本类型">
+      <ElSelect v-model="scriptTaskForm.scriptType">
+        <ElOption label="内联脚本" value="inline" />
+        <ElOption label="外部资源" value="external" />
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="脚本" v-show="scriptTaskForm.scriptType === 'inline'">
+      <ElInput
         v-model="scriptTaskForm.script"
         type="textarea"
         resize="vertical"
@@ -85,22 +85,22 @@ onBeforeUnmount(() => {
         @input="updateElementTask()"
         @change="updateElementTask()"
       />
-    </el-form-item>
-    <el-form-item label="资源地址" v-show="scriptTaskForm.scriptType === 'external'">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="资源地址" v-show="scriptTaskForm.scriptType === 'external'">
+      <ElInput
         v-model="scriptTaskForm.resource"
         clearable
         @input="updateElementTask()"
         @change="updateElementTask()"
       />
-    </el-form-item>
-    <el-form-item label="结果变量">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="结果变量">
+      <ElInput
         v-model="scriptTaskForm.resultVariable"
         clearable
         @input="updateElementTask()"
         @change="updateElementTask()"
       />
-    </el-form-item>
+    </ElFormItem>
   </div>
 </template>

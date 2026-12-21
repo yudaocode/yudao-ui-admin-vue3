@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
 
         <!-- 右侧按钮 -->
         <div class="w-200px flex items-center justify-end gap-2">
-          <el-button
+          <ElButton
             v-if="actionType === 'update'"
             type="success"
             :loading="deployLoading"
@@ -423,8 +423,8 @@ onBeforeUnmount(() => {
             @click="handleDeploy"
           >
             发 布
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="primary"
             :loading="saveLoading"
             :disabled="currentStep < 0"
@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
           >
             <span v-if="actionType === 'definition'">恢 复</span>
             <span v-else>保 存</span>
-          </el-button>
+          </ElButton>
         </div>
       </div>
 

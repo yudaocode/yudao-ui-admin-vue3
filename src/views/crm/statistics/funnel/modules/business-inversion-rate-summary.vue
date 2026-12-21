@@ -206,95 +206,89 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card class="mt-16px" shadow="never">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" fixed="left" label="序号" type="index" width="80" />
-      <el-table-column align="center" fixed="left" label="商机名称" prop="name" width="160">
+  <ElCard class="mt-16px" shadow="never">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" fixed="left" label="序号" type="index" width="80" />
+      <ElTableColumn align="center" fixed="left" label="商机名称" prop="name" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="left" label="客户名称" prop="customerName" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="left" label="客户名称" prop="customerName" width="120">
         <template #default="scope">
-          <el-link
+          <ElLink
             :underline="false"
             type="primary"
             @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="yuanFormatter"
         align="center"
         label="商机金额（元）"
         prop="totalPrice"
         width="140"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="预计成交日期"
         prop="dealTime"
         width="180px"
       />
-      <el-table-column align="center" label="备注" prop="remark" width="200" />
-      <el-table-column
+      <ElTableColumn align="center" label="备注" prop="remark" width="200" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
         width="180px"
       />
-      <el-table-column align="center" label="负责人" prop="ownerUserName" width="100px" />
-      <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
-      <el-table-column
+      <ElTableColumn align="center" label="负责人" prop="ownerUserName" width="100px" />
+      <ElTableColumn align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180px"
       />
-      <el-table-column align="center" label="创建人" prop="creatorName" width="100px" />
-      <el-table-column
+      <ElTableColumn align="center" label="创建人" prop="creatorName" width="100px" />
+      <ElTableColumn
         align="center"
         fixed="right"
         label="商机状态组"
         prop="statusTypeName"
         width="140"
       />
-      <el-table-column
-        align="center"
-        fixed="right"
-        label="商机阶段"
-        prop="statusName"
-        width="120"
-      />
-    </el-table>
+      <ElTableColumn align="center" fixed="right" label="商机阶段" prop="statusName" width="120" />
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams0.pageSize"
@@ -302,5 +296,5 @@ defineExpose({ loadData })
       :total="total"
       @pagination="getList"
     />
-  </el-card>
+  </ElCard>
 </template>

@@ -85,13 +85,13 @@ defineExpose({ handleRefresh })
 
 <template>
   <ContentWrap>
-    <el-table v-loading="loading" :data="recordList" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="类型" prop="recordType" width="90">
+    <ElTable v-loading="loading" :data="recordList" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="类型" prop="recordType" width="90">
         <template #default="scope">
           {{ scope.row.recordType === HrmSalaryRecordType.FIXED ? '定薪' : '调薪' }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="调整原因" prop="changeReason" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="调整原因" prop="changeReason" width="120">
         <template #default="scope">
           <dict-tag
             v-if="scope.row.changeReason != null"
@@ -99,29 +99,29 @@ defineExpose({ handleRefresh })
             :value="scope.row.changeReason"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="生效日期"
         prop="effectTime"
         width="120"
       />
-      <el-table-column align="right" label="正式调整前" width="120">
+      <ElTableColumn align="right" label="正式调整前" width="120">
         <template #default="scope">{{ formatHrmMoney(scope.row.beforeTotal) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="正式调整后" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="正式调整后" width="120">
         <template #default="scope">{{ formatHrmMoney(scope.row.afterTotal) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="试用调整前" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="试用调整前" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.probationBeforeTotal) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="试用调整后" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="试用调整后" width="120">
         <template #default="scope">{{ formatHrmMoney(scope.row.probationAfterTotal) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="状态" prop="status" width="110">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="状态" prop="status" width="110">
         <template #default="scope">
           <dict-tag
             v-if="scope.row.status != null"
@@ -129,11 +129,11 @@ defineExpose({ handleRefresh })
             :value="scope.row.status"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" min-width="160" prop="remark" />
-      <el-table-column align="center" fixed="right" label="操作" width="176">
+      </ElTableColumn>
+      <ElTableColumn label="备注" min-width="160" prop="remark" />
+      <ElTableColumn align="center" fixed="right" label="操作" width="176">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="canEditRecord(scope.row)"
             v-hasPermi="['hrm:salary:employee-info:update']"
             link
@@ -141,8 +141,8 @@ defineExpose({ handleRefresh })
             @click="emit('edit', scope.row)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmSalaryChangeRecordStatus.PENDING"
             v-hasPermi="['hrm:salary:employee-info:update']"
             link
@@ -150,8 +150,8 @@ defineExpose({ handleRefresh })
             @click="handleCancel(scope.row.id)"
           >
             取消
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status !== HrmSalaryChangeRecordStatus.EFFECTIVE"
             v-hasPermi="['hrm:salary:change-record:delete']"
             link
@@ -159,9 +159,9 @@ defineExpose({ handleRefresh })
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

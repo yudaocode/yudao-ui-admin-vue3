@@ -37,27 +37,27 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="邮件日志详情" width="800">
-    <el-descriptions v-loading="detailLoading" :column="1" border>
-      <el-descriptions-item label="日志主键" min-width="120">
+    <ElDescriptions v-loading="detailLoading" :column="1" border>
+      <ElDescriptionsItem label="日志主键" min-width="120">
         {{ detailData.id }}
-      </el-descriptions-item>
-      <el-descriptions-item label="邮箱账号">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="邮箱账号">
         {{ accountList.find((account) => account.id === detailData.accountId)?.mail }}
-      </el-descriptions-item>
-      <el-descriptions-item label="邮件模板">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="邮件模板">
         {{ detailData.templateId }} | {{ detailData.templateCode }}
-      </el-descriptions-item>
-      <el-descriptions-item label="模版发送人名称">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模版发送人名称">
         {{ detailData.templateNickname }}
-      </el-descriptions-item>
-      <el-descriptions-item label="接收用户">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="接收用户">
         <span v-if="detailData.userType && detailData.userId">
           <DictTag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
           ({{ detailData.userId }})
         </span>
         <span v-else>无</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="接收信息">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="接收信息">
         <div>
           <div v-if="detailData.toMails && detailData.toMails.length > 0">
             收件：
@@ -78,31 +78,31 @@ defineExpose({ open })
             </span>
           </div>
         </div>
-      </el-descriptions-item>
-      <el-descriptions-item label="邮件标题">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="邮件标题">
         {{ detailData.templateTitle }}
-      </el-descriptions-item>
-      <el-descriptions-item label="邮件内容">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="邮件内容">
         <div v-dompurify-html="detailData.templateContent"></div>
-      </el-descriptions-item>
-      <el-descriptions-item label="邮件参数">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="邮件参数">
         {{ detailData.templateParams }}
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="发送状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="发送状态">
         <DictTag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="detailData.sendStatus" />
-      </el-descriptions-item>
-      <el-descriptions-item label="发送时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="发送时间">
         {{ formatDateTime(detailData.sendTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="发送返回的消息编号">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="发送返回的消息编号">
         {{ detailData.sendMessageId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="发送异常">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="发送异常">
         {{ detailData.sendException }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>

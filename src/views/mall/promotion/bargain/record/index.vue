@@ -67,30 +67,30 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="砍价状态" prop="status">
-        <el-select
+      <ElFormItem label="砍价状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择砍价状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_BARGAIN_RECORD_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -99,21 +99,21 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" min-width="50" prop="id" />
-      <el-table-column label="发起用户" min-width="120">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" min-width="50" prop="id" />
+      <ElTableColumn label="发起用户" min-width="120">
         <template #default="scope">
-          <el-image
+          <ElImage
             :src="scope.row.avatar"
             class="h-20px w-20px"
             :preview-src-list="[scope.row.avatar]"
@@ -121,55 +121,55 @@ onMounted(handleRefresh)
           />
           {{ scope.row.nickname }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="发起时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="砍价活动" min-width="150" prop="activity.name" />
-      <el-table-column
+      <ElTableColumn label="砍价活动" min-width="150" prop="activity.name" />
+      <ElTableColumn
         label="最低价"
         min-width="100"
         prop="activity.bargainMinPrice"
         :formatter="fenToYuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="当前价"
         min-width="100"
         prop="bargainPrice"
         :formatter="fenToYuanFormatter"
       />
-      <el-table-column label="总砍价次数" min-width="100" prop="activity.helpMaxCount" />
-      <el-table-column label="剩余砍价次数" min-width="100" prop="helpCount" />
-      <el-table-column label="砍价状态" align="center" prop="status">
+      <ElTableColumn label="总砍价次数" min-width="100" prop="activity.helpMaxCount" />
+      <ElTableColumn label="剩余砍价次数" min-width="100" prop="helpCount" />
+      <ElTableColumn label="砍价状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PROMOTION_BARGAIN_RECORD_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="结束时间"
         align="center"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="订单编号" align="center" prop="orderId" />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="订单编号" align="center" prop="orderId" />
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="openRecordListDialog(scope.row.id)"
             v-hasPermi="['promotion:bargain-help:query']"
           >
             助力
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

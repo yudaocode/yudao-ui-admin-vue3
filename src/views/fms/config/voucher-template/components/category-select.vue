@@ -31,15 +31,15 @@ const categoryManageRef = ref<InstanceType<typeof FmsVoucherTemplateCategoryMana
 
 <template>
   <div class="flex w-full gap-8px [&_.el-select]:flex-1">
-    <el-select
+    <ElSelect
       :model-value="modelValue"
       :disabled="disabled"
       :placeholder="placeholder"
       @update:model-value="emit('update:modelValue', $event)"
     >
-      <el-option v-for="item in categories" :key="item.id" :label="item.name" :value="item.id!" />
-    </el-select>
-    <el-button :disabled="disabled" @click="categoryManageRef?.open()">管理分类</el-button>
+      <ElOption v-for="item in categories" :key="item.id" :label="item.name" :value="item.id!" />
+    </ElSelect>
+    <ElButton :disabled="disabled" @click="categoryManageRef?.open()">管理分类</ElButton>
   </div>
   <FmsVoucherTemplateCategoryManage
     ref="categoryManageRef"

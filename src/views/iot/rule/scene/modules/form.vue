@@ -235,7 +235,7 @@ watch(
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     v-model="drawerVisible"
     :title="title"
     size="80%"
@@ -244,25 +244,25 @@ watch(
     :close-on-press-escape="false"
     @close="handleClose"
   >
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="110px">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="110px">
       <!-- 基础信息配置 -->
       <BasicInfoSection v-model="formData" :rules="formRules" />
       <!-- 触发器配置 -->
       <TriggerSection ref="triggerSectionRef" v-model:triggers="formData.triggers" />
       <!-- 执行器配置 -->
       <ActionSection ref="actionSectionRef" v-model:actions="formData.actions" />
-    </el-form>
+    </ElForm>
     <template #footer>
       <div class="drawer-footer">
-        <el-button :disabled="submitLoading" type="primary" @click="handleSubmit">
+        <ElButton :disabled="submitLoading" type="primary" @click="handleSubmit">
           <Icon icon="ep:check" />
           确 定
-        </el-button>
-        <el-button @click="handleClose">
+        </ElButton>
+        <ElButton @click="handleClose">
           <Icon icon="ep:close" />
           取 消
-        </el-button>
+        </ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

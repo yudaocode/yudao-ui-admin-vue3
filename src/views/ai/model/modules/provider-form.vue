@@ -124,46 +124,46 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="720px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="所属平台" prop="platform">
-        <el-select v-model="formData.platform" placeholder="请选择平台" clearable class="!w-1/1">
-          <el-option
+      <ElFormItem label="所属平台" prop="platform">
+        <ElSelect v-model="formData.platform" placeholder="请选择平台" clearable class="!w-1/1">
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模型供应商" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入模型供应商" maxlength="50" />
-      </el-form-item>
-      <el-form-item label="头像" prop="avatar">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模型供应商" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入模型供应商" maxlength="50" />
+      </ElFormItem>
+      <ElFormItem label="头像" prop="avatar">
         <ImageUpload v-model="formData.avatar" />
-      </el-form-item>
-      <el-form-item label="接口地址" prop="url">
+      </ElFormItem>
+      <ElFormItem label="接口地址" prop="url">
         <template #label>
           <Tooltip
             message="选填，自定义 API 地址，如 https://api.deepseek.com/v1"
             title="接口地址"
           />
         </template>
-        <el-input v-model="formData.url" placeholder="请输入接口地址" maxlength="200" />
-      </el-form-item>
-      <el-form-item label="API 密钥" prop="apiKey">
+        <ElInput v-model="formData.url" placeholder="请输入接口地址" maxlength="200" />
+      </ElFormItem>
+      <ElFormItem label="API 密钥" prop="apiKey">
         <template #label>
           <Tooltip
             message="可填写明文密钥，或 ${OPENAI_API_KEY} 这样的环境变量；${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置"
             title="API 密钥"
           />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.apiKey"
           placeholder="请输入 API 密钥"
           type="password"
@@ -171,8 +171,8 @@ defineExpose({ open })
           autocomplete="new-password"
           maxlength="200"
         />
-      </el-form-item>
-      <el-form-item label="请求 Header">
+      </ElFormItem>
+      <ElFormItem label="请求 Header">
         <template #label>
           <Tooltip
             message="值中可使用 {session} 占位符，发起请求时自动替换为当前会话编号，例如 x-opencode-session: {session}"
@@ -185,41 +185,41 @@ defineExpose({ open })
             :key="index"
             class="mb-8px flex items-center gap-8px"
           >
-            <el-input v-model="header.key" placeholder="Header 名称" class="!w-200px" />
-            <el-input v-model="header.value" placeholder="Header 值" />
-            <el-button link type="danger" @click="headerList.splice(index, 1)">
+            <ElInput v-model="header.key" placeholder="Header 名称" class="!w-200px" />
+            <ElInput v-model="header.value" placeholder="Header 值" />
+            <ElButton link type="danger" @click="headerList.splice(index, 1)">
               <Icon icon="ep:delete" />
-            </el-button>
+            </ElButton>
           </div>
-          <el-button plain @click="headerList.push({ key: '', value: '' })">
+          <ElButton plain @click="headerList.push({ key: '', value: '' })">
             <Icon icon="ep:plus" class="mr-5px" /> 添加 Header
-          </el-button>
+          </ElButton>
         </div>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           :rows="2"
           placeholder="请输入备注"
           maxlength="255"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

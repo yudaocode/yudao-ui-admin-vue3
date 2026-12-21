@@ -76,99 +76,99 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="办理转正" width="760px">
-    <el-descriptions :column="2" border class="mb-18px">
-      <el-descriptions-item label="员工姓名">{{ employee?.name }}</el-descriptions-item>
-      <el-descriptions-item label="当前岗位">{{ employee?.postName }}</el-descriptions-item>
-    </el-descriptions>
+    <ElDescriptions :column="2" border class="mb-18px">
+      <ElDescriptionsItem label="员工姓名">{{ employee?.name }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="当前岗位">{{ employee?.postName }}</ElDescriptionsItem>
+    </ElDescriptions>
 
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="异动原因" prop="reason">
-            <el-select v-model="formData.reason" class="!w-1/1">
-              <el-option
+      <ElRow :gutter="18">
+        <ElCol :span="12">
+          <ElFormItem label="异动原因" prop="reason">
+            <ElSelect v-model="formData.reason" class="!w-1/1">
+              <ElOption
                 v-for="item in changeReasonOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="生效日期" prop="effectTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="生效日期" prop="effectTime">
+            <ElDatePicker
               v-model="formData.effectTime"
               class="!w-1/1"
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="转正后部门" prop="newDeptId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="18">
+        <ElCol :span="12">
+          <ElFormItem label="转正后部门" prop="newDeptId">
             <DeptSelect v-model="formData.newDeptId" class="!w-1/1" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="转正后岗位" prop="newPostName">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="转正后岗位" prop="newPostName">
+            <ElInput
               v-model="formData.newPostName"
               maxlength="255"
               placeholder="未调整则保持当前岗位"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="转正后职级" prop="newPostLevel">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="18">
+        <ElCol :span="12">
+          <ElFormItem label="转正后职级" prop="newPostLevel">
+            <ElInput
               v-model="formData.newPostLevel"
               maxlength="255"
               placeholder="未调整则保持当前职级"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="转正后上级" prop="newLeaderEmployeeId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="转正后上级" prop="newLeaderEmployeeId">
             <HrmEmployeeSelect
               v-model="formData.newLeaderEmployeeId"
               :disabled-ids="formData.employeeId ? [formData.employeeId] : []"
               placeholder="未调整则保持当前直属上级"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="转正后工作地点" prop="newWorkAddress">
-        <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="转正后工作地点" prop="newWorkAddress">
+        <ElInput
           v-model="formData.newWorkAddress"
           maxlength="255"
           placeholder="未调整则保持当前工作地点"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           :rows="3"
           maxlength="500"
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
 
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">确认转正</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">确认转正</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

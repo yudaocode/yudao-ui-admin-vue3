@@ -39,18 +39,18 @@ function getData() {
 defineExpose({ load, validate, getData })
 </script>
 <template>
-  <el-form
+  <ElForm
     ref="formRef"
     :model="formData"
     :rules="formRules"
     label-width="100px"
     v-loading="formLoading"
   >
-    <el-form-item label="名字" prop="name">
-      <el-input v-model="formData.name" placeholder="请输入名字" />
-    </el-form-item>
-    <el-form-item label="班主任" prop="teacher">
-      <el-input v-model="formData.teacher" placeholder="请输入班主任" />
-    </el-form-item>
-  </el-form>
+    <ElFormItem label="名字" prop="name">
+      <ElInput v-model="formData.name" placeholder="请输入名字" />
+    </ElFormItem>
+    <ElFormItem label="班主任" prop="teacher">
+      <ElInput v-model="formData.teacher" placeholder="请输入班主任" />
+    </ElFormItem>
+  </ElForm>
 </template>

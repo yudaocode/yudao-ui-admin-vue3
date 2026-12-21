@@ -149,7 +149,7 @@ watch(
 
 <template>
   <div>
-    <el-button
+    <ElButton
       v-if="!isReadOnly"
       type="primary"
       plain
@@ -159,14 +159,14 @@ watch(
       v-hasPermi="['mes:md-item:create']"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加 SIP
-    </el-button>
+    </ElButton>
     <!-- SIP 卡片列表 -->
-    <el-row :gutter="12" v-loading="loading">
-      <el-col :span="6" v-for="item in list" :key="item.id" class="mb-12px">
-        <el-card shadow="hover" :body-style="{ padding: '0px' }">
+    <ElRow :gutter="12" v-loading="loading">
+      <ElCol :span="6" v-for="item in list" :key="item.id" class="mb-12px">
+        <ElCard shadow="hover" :body-style="{ padding: '0px' }">
           <!-- 图片区域 -->
           <div class="cursor-pointer" @click="handlePreview(item.url)">
-            <el-image v-if="item.url" :src="item.url" fit="cover" class="w-full h-160px block" />
+            <ElImage v-if="item.url" :src="item.url" fit="cover" class="w-full h-160px block" />
             <div
               v-else
               class="w-full h-160px flex items-center justify-center bg-#f5f7fa color-#c0c4cc"
@@ -182,7 +182,7 @@ watch(
             </div>
             <!-- 操作按钮 -->
             <div v-if="!isReadOnly" class="flex justify-end mt-8px">
-              <el-button
+              <ElButton
                 link
                 type="primary"
                 size="small"
@@ -190,8 +190,8 @@ watch(
                 v-hasPermi="['mes:md-item:update']"
               >
                 编辑
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 type="danger"
                 size="small"
@@ -199,58 +199,58 @@ watch(
                 v-hasPermi="['mes:md-item:delete']"
               >
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </ElCard>
+      </ElCol>
       <!-- 空状态 -->
-      <el-col :span="24" v-if="!loading && list.length === 0">
-        <el-empty description="暂无 SIP 数据" />
-      </el-col>
-    </el-row>
+      <ElCol :span="24" v-if="!loading && list.length === 0">
+        <ElEmpty description="暂无 SIP 数据" />
+      </ElCol>
+    </ElRow>
 
     <!-- 表单弹窗 -->
     <Dialog :title="title" v-model="dialogVisible" width="500px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="100px"
         v-loading="formLoading"
       >
-        <el-form-item label="标题" prop="title">
-          <el-input v-model="formData.title" placeholder="请输入标题" />
-        </el-form-item>
-        <el-form-item label="展示顺序" prop="sort">
-          <el-input-number
+        <ElFormItem label="标题" prop="title">
+          <ElInput v-model="formData.title" placeholder="请输入标题" />
+        </ElFormItem>
+        <ElFormItem label="展示顺序" prop="sort">
+          <ElInputNumber
             v-model="formData.sort"
             :min="0"
             controls-position="right"
             class="!w-1/1"
           />
-        </el-form-item>
-        <el-form-item label="内容说明" prop="description">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="内容说明" prop="description">
+          <ElInput
             v-model="formData.description"
             type="textarea"
             :rows="3"
             placeholder="请输入详细描述"
           />
-        </el-form-item>
-        <el-form-item label="所属工序" prop="processId">
+        </ElFormItem>
+        <ElFormItem label="所属工序" prop="processId">
           <ProProcessSelect v-model="formData.processId" />
-        </el-form-item>
-        <el-form-item label="图片" prop="url">
+        </ElFormItem>
+        <ElFormItem label="图片" prop="url">
           <ImageUpload v-model="formData.url" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

@@ -199,7 +199,7 @@ defineExpose({ open })
 <template>
   <Dialog title="生产任务选择" v-model="dialogVisible" width="80%">
     <ContentWrap>
-      <el-alert
+      <ElAlert
         v-if="statuses?.length"
         :title="`仅展示状态为【${statuses!.map((s) => getDictLabel(DICT_TYPE.MES_PRO_TASK_STATUS, s)).join('、')}】的任务`"
         type="info"
@@ -207,59 +207,55 @@ defineExpose({ open })
         show-icon
         class="!mb-10px"
       />
-      <el-form :inline="true" :model="queryParams" label-width="100px">
-        <el-form-item label="所属工序">
+      <ElForm :inline="true" :model="queryParams" label-width="100px">
+        <ElFormItem label="所属工序">
           <ProProcessSelect
             v-model="queryParams.processId"
             placeholder="请选择工序"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="生产工单">
+        </ElFormItem>
+        <ElFormItem label="生产工单">
           <ProWorkOrderSelect
             v-model="queryParams.workOrderId"
             placeholder="请选择生产工单"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="工作站">
+        </ElFormItem>
+        <ElFormItem label="工作站">
           <MdWorkstationSelect
             v-model="queryParams.workstationId"
             placeholder="请选择工作站"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="任务编号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="任务编号">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入任务编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="任务名称">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="任务名称">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入任务名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -272,7 +268,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -280,48 +276,48 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="任务编号" align="center" prop="code" width="180" />
-        <el-table-column label="任务名称" align="left" prop="name" min-width="140" />
-        <el-table-column label="工作站编码" align="center" prop="workstationCode" width="140" />
-        <el-table-column label="工作站名称" align="center" prop="workstationName" width="140" />
-        <el-table-column label="工序" align="center" prop="processName" width="120" />
-        <el-table-column label="是否质检" align="center" prop="checkFlag" width="100">
+        </ElTableColumn>
+        <ElTableColumn label="任务编号" align="center" prop="code" width="180" />
+        <ElTableColumn label="任务名称" align="left" prop="name" min-width="140" />
+        <ElTableColumn label="工作站编码" align="center" prop="workstationCode" width="140" />
+        <ElTableColumn label="工作站名称" align="center" prop="workstationName" width="140" />
+        <ElTableColumn label="工序" align="center" prop="processName" width="120" />
+        <ElTableColumn label="是否质检" align="center" prop="checkFlag" width="100">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.checkFlag" />
           </template>
-        </el-table-column>
-        <el-table-column label="物料编码" align="center" prop="itemCode" width="140" />
-        <el-table-column label="物料名称" align="center" prop="itemName" width="140" />
-        <el-table-column label="规格型号" align="center" prop="itemSpecification" width="120" />
-        <el-table-column label="排产数量" align="center" prop="quantity" width="100" />
-        <el-table-column label="已生产数量" align="center" prop="producedQuantity" width="110" />
-        <el-table-column label="开始生产时间" align="center" prop="startTime" width="170">
+        </ElTableColumn>
+        <ElTableColumn label="物料编码" align="center" prop="itemCode" width="140" />
+        <ElTableColumn label="物料名称" align="center" prop="itemName" width="140" />
+        <ElTableColumn label="规格型号" align="center" prop="itemSpecification" width="120" />
+        <ElTableColumn label="排产数量" align="center" prop="quantity" width="100" />
+        <ElTableColumn label="已生产数量" align="center" prop="producedQuantity" width="110" />
+        <ElTableColumn label="开始生产时间" align="center" prop="startTime" width="170">
           <template #default="scope">
             <span>{{ formatDate(scope.row.startTime, 'YYYY-MM-DD HH:mm') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="生产时长" align="center" prop="duration" width="100" />
-        <el-table-column label="预计完成时间" align="center" prop="endTime" width="170">
+        </ElTableColumn>
+        <ElTableColumn label="生产时长" align="center" prop="duration" width="100" />
+        <ElTableColumn label="预计完成时间" align="center" prop="endTime" width="170">
           <template #default="scope">
             <span>{{ formatDate(scope.row.endTime, 'YYYY-MM-DD HH:mm') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="任务状态" align="center" prop="status" width="100">
+        </ElTableColumn>
+        <ElTableColumn label="任务状态" align="center" prop="status" width="100">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.MES_PRO_TASK_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -330,8 +326,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

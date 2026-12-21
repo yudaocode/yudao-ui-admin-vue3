@@ -14,18 +14,18 @@ const emit = defineEmits<{ change: [] }>() // 账号切换事件
 
 <template>
   <!-- 邮箱账号选择 -->
-  <el-select
+  <ElSelect
     v-model="selectValue"
     placeholder="请选择邮箱账号"
     :disabled="disabled"
     filterable
     @change="emit('change')"
   >
-    <el-option
+    <ElOption
       v-for="account in accounts"
       :key="account.id"
       :value="account.id!"
       :label="account.mail"
     />
-  </el-select>
+  </ElSelect>
 </template>

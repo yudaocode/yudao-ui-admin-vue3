@@ -68,43 +68,43 @@ onMounted(getReasonList)
   <ContentWrap title="原因列表">
     <!-- 操作栏 -->
     <div class="mb-16px flex justify-end">
-      <el-button v-hasPermi="['hrm:recruit:config:update']" type="primary" plain @click="addReason">
+      <ElButton v-hasPermi="['hrm:recruit:config:update']" type="primary" plain @click="addReason">
         <Icon icon="ep:plus" class="mr-5px" />新增
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-hasPermi="['hrm:recruit:config:update']"
         :loading="saving"
         type="primary"
         @click="saveReasonList"
       >
         <Icon icon="ep:check" class="mr-5px" />保存
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="reasonList" border>
-      <el-table-column label="序号" type="index" align="center" width="80" />
-      <el-table-column label="淘汰原因" min-width="320">
+    <ElTable v-loading="loading" :data="reasonList" border>
+      <ElTableColumn label="序号" type="index" align="center" width="80" />
+      <ElTableColumn label="淘汰原因" min-width="320">
         <template #default="scope">
-          <el-input
+          <ElInput
             v-model="reasonList[scope.$index]"
             maxlength="255"
             placeholder="请输入淘汰原因"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="100">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:recruit:config:update']"
             link
             type="danger"
             @click="removeReason(scope.$index)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

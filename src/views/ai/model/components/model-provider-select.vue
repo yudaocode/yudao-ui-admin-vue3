@@ -32,7 +32,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" filterable>
-    <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
-  </el-select>
+  <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" filterable>
+    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
+  </ElSelect>
 </template>

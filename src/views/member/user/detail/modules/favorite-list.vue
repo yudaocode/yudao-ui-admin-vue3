@@ -39,36 +39,36 @@ onMounted(() => {
 <template>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column key="id" align="center" label="商品编号" width="180" prop="id" />
-      <el-table-column label="商品图" min-width="80">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn key="id" align="center" label="商品编号" width="180" prop="id" />
+      <ElTableColumn label="商品图" min-width="80">
         <template #default="{ row }">
-          <el-image
+          <ElImage
             :src="row.picUrl"
             :preview-src-list="row.picUrl ? [row.picUrl] : []"
             class="h-30px w-30px"
             preview-teleported
           />
         </template>
-      </el-table-column>
-      <el-table-column :show-overflow-tooltip="true" label="商品名称" min-width="300" prop="name" />
-      <el-table-column align="center" label="商品售价" min-width="90" prop="price">
+      </ElTableColumn>
+      <ElTableColumn :show-overflow-tooltip="true" label="商品名称" min-width="300" prop="name" />
+      <ElTableColumn align="center" label="商品售价" min-width="90" prop="price">
         <template #default="{ row }"> {{ formatFenToYuan(row.price) }}元</template>
-      </el-table-column>
-      <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="销量" min-width="90" prop="salesCount" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="收藏时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="状态" min-width="80">
+      <ElTableColumn align="center" label="状态" min-width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PRODUCT_SPU_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

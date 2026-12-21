@@ -36,18 +36,18 @@ const selectValue = computed({
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :clearable="clearable"
     :disabled="disabled"
     :placeholder="placeholder"
     class="w-full"
   >
-    <el-option
+    <ElOption
       v-for="level in levels"
       :key="level"
       :label="formatHrmPerformanceRaterLevel(raterType, level)"
       :value="level"
     />
-  </el-select>
+  </ElSelect>
 </template>

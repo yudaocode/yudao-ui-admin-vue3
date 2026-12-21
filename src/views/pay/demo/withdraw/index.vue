@@ -75,94 +75,89 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm()">
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" />创建示例提现单
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true">
-      <el-table-column label="操作" align="center" width="100">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn label="操作" align="center" width="100">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.status === 0 && !scope.row.payTransferId"
             type="primary"
             link
             @click="handleTransfer(scope.row.id)"
           >
             发起转账
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="scope.row.status === 20"
             type="warning"
             link
             @click="handleTransfer(scope.row.id)"
           >
             重新转账
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="提现单编号" align="center" prop="id" width="100" />
-      <el-table-column label="提现标题" align="center" prop="subject" min-width="120" />
-      <el-table-column label="提现类型" align="center" prop="type" min-width="90">
+      </ElTableColumn>
+      <ElTableColumn label="提现单编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="提现标题" align="center" prop="subject" min-width="120" />
+      <ElTableColumn label="提现类型" align="center" prop="type" min-width="90">
         <template #default="scope">
-          <el-tag v-if="scope.row.type === 1">支付宝</el-tag>
-          <el-tag v-else-if="scope.row.type === 2">微信余额</el-tag>
-          <el-tag v-else-if="scope.row.type === 3">钱包余额</el-tag>
+          <ElTag v-if="scope.row.type === 1">支付宝</ElTag>
+          <ElTag v-else-if="scope.row.type === 2">微信余额</ElTag>
+          <ElTag v-else-if="scope.row.type === 3">钱包余额</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="提现金额" align="center" prop="price" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="提现金额" align="center" prop="price" width="120">
         <template #default="scope">
           <span>￥{{ formatFenToYuan(scope.row.price) }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="收款人姓名" align="center" prop="userName" min-width="150" />
-      <el-table-column label="收款人账号" align="center" prop="userAccount" min-width="250" />
-      <el-table-column label="提现状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="收款人姓名" align="center" prop="userName" min-width="150" />
+      <ElTableColumn label="收款人账号" align="center" prop="userAccount" min-width="250" />
+      <ElTableColumn label="提现状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <el-tag v-if="scope.row.status === 0 && !scope.row.payTransferId" type="warning">
+          <ElTag v-if="scope.row.status === 0 && !scope.row.payTransferId" type="warning">
             等待转账
-          </el-tag>
-          <el-tag v-else-if="scope.row.status === 0 && scope.row.payTransferId" type="info">
+          </ElTag>
+          <ElTag v-else-if="scope.row.status === 0 && scope.row.payTransferId" type="info">
             转账中
-          </el-tag>
-          <el-tag v-else-if="scope.row.status === 10" type="success">转账成功</el-tag>
-          <el-tag v-else-if="scope.row.status === 20" type="danger">转账失败</el-tag>
+          </ElTag>
+          <ElTag v-else-if="scope.row.status === 10" type="success">转账成功</ElTag>
+          <ElTag v-else-if="scope.row.status === 20" type="danger">转账失败</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="转账单号" align="center" prop="payTransferId" min-width="120" />
-      <el-table-column label="转账渠道" align="center" prop="transferChannelCode" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="转账单号" align="center" prop="payTransferId" min-width="120" />
+      <ElTableColumn label="转账渠道" align="center" prop="transferChannelCode" min-width="180">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="scope.row.transferChannelCode" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="转账时间"
         align="center"
         prop="transferTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column
-        label="转账失败原因"
-        align="center"
-        prop="transferErrorMsg"
-        min-width="200"
-      />
-    </el-table>
+      <ElTableColumn label="转账失败原因" align="center" prop="transferErrorMsg" min-width="200" />
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

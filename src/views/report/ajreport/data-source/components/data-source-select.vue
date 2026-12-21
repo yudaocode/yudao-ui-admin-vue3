@@ -39,18 +39,18 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :placeholder="placeholder"
     :disabled="disabled"
     :clearable="clearable"
     filterable
   >
-    <el-option
+    <ElOption
       v-for="item in list"
       :key="item.code"
       :label="`${item.name}[${item.code}]`"
       :value="item.code"
     />
-  </el-select>
+  </ElSelect>
 </template>

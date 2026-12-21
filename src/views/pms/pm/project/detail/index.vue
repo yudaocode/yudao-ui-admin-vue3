@@ -165,9 +165,9 @@ onMounted(() => {
     <!-- 项目工作区标题 -->
     <div class="flex items-center justify-between gap-16px pb-16px">
       <div class="flex min-w-0 items-center gap-12px">
-        <el-button circle @click="close">
+        <ElButton circle @click="close">
           <Icon icon="ep:arrow-left" />
-        </el-button>
+        </ElButton>
         <div class="min-w-0">
           <h2 class="m-0 truncate text-20px font-600">{{ project.name }}</h2>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
@@ -175,55 +175,53 @@ onMounted(() => {
           </div>
         </div>
       </div>
-      <el-dropdown v-if="project.id" trigger="click" @command="handleProjectCommand">
-        <el-button>
+      <ElDropdown v-if="project.id" trigger="click" @command="handleProjectCommand">
+        <ElButton>
           更多
           <Icon class="ml-4px" icon="ep:arrow-down" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item v-if="project.memberStatus" command="favorite">
+          <ElDropdownMenu>
+            <ElDropdownItem v-if="project.memberStatus" command="favorite">
               {{ project.favoriteStatus ? '取消星标' : '星标项目' }}
-            </el-dropdown-item>
-            <el-dropdown-item v-if="project.adminStatus" command="config">
-              项目设置
-            </el-dropdown-item>
-            <el-dropdown-item v-if="project.exitStatus" command="exit" divided>
+            </ElDropdownItem>
+            <ElDropdownItem v-if="project.adminStatus" command="config"> 项目设置 </ElDropdownItem>
+            <ElDropdownItem v-if="project.exitStatus" command="exit" divided>
               退出项目
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
 
-    <el-tabs
+    <ElTabs
       v-if="project.id"
       v-model="activeTab"
       class="[&_.el-tabs__header]:!mb-20px"
       @tab-change="handleTabChange"
     >
-      <el-tab-pane label="项目概况" lazy name="overview">
+      <ElTabPane label="项目概况" lazy name="overview">
         <ProjectOverview v-if="activeTab === 'overview'" :editable="editable" :project="project" />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="待规划" lazy name="planning">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="待规划" lazy name="planning">
         <PlanningBoard :editable="editable" :project-id="project.id" :project-type="project.type" />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="迭代" lazy name="iteration">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="迭代" lazy name="iteration">
         <IterationList
           :active="activeTab === 'iteration'"
           :editable="editable"
           :project-id="project.id"
         />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="全部事项" lazy name="all">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="全部事项" lazy name="all">
         <WorkItemAllList
           :active="activeTab === 'all'"
           :editable="editable"
           :project-id="project.id"
           :project-type="project.type"
         />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="需求" lazy name="requirement">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="需求" lazy name="requirement">
         <WorkItemList
           :active="activeTab === 'requirement'"
           :editable="editable"
@@ -231,8 +229,8 @@ onMounted(() => {
           :project-type="project.type"
           :type="PmsWorkItemType.REQUIREMENT"
         />
-      </el-tab-pane>
-      <el-tab-pane label="任务" lazy name="task">
+      </ElTabPane>
+      <ElTabPane label="任务" lazy name="task">
         <WorkItemList
           :active="activeTab === 'task'"
           default-view-mode="board"
@@ -241,8 +239,8 @@ onMounted(() => {
           :project-type="project.type"
           :type="PmsWorkItemType.TASK"
         />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="缺陷" lazy name="defect">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="缺陷" lazy name="defect">
         <WorkItemList
           :active="activeTab === 'defect'"
           :editable="editable"
@@ -250,17 +248,17 @@ onMounted(() => {
           :project-type="project.type"
           :type="PmsWorkItemType.DEFECT"
         />
-      </el-tab-pane>
-      <el-tab-pane label="甘特图" lazy name="gantt">
+      </ElTabPane>
+      <ElTabPane label="甘特图" lazy name="gantt">
         <ProjectGantt :editable="editable" :project-id="project.id" :project-type="project.type" />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="工时" lazy name="worklog">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="工时" lazy name="worklog">
         <ProjectWorkLog
           :editable="editable"
           :project-id="project.id"
           :project-type="project.type"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

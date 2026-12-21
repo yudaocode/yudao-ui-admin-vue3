@@ -19,7 +19,7 @@ defineExpose({
 
 <template>
   <div>
-    <el-link
+    <ElLink
       type="success"
       :underline="false"
       target="_blank"
@@ -37,7 +37,7 @@ defineExpose({
           <div class="avue-card__info" style="height: unset">{{ description }}</div>
         </div>
       </div>
-    </el-link>
+    </ElLink>
   </div>
 </template>
 

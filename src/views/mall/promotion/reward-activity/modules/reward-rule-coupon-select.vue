@@ -99,7 +99,7 @@ defineExpose({ setGiveCouponList })
 </script>
 
 <template>
-  <el-button class="ml-10px" type="text" @click="selectCoupon">添加优惠劵</el-button>
+  <ElButton class="ml-10px" type="text" @click="selectCoupon">添加优惠劵</ElButton>
 
   <div
     v-for="(item, index) in list"
@@ -120,9 +120,9 @@ defineExpose({ setGiveCouponList })
     </div>
     <div class="coupon-list-item-right">
       送
-      <el-input v-model="item.giveCount" class="w-150px! p-x-20px!" placeholder="" type="number" />
+      <ElInput v-model="item.giveCount" class="w-150px! p-x-20px!" placeholder="" type="number" />
       张
-      <el-button class="ml-20px" link type="danger" @click="deleteCoupon(index)">删除</el-button>
+      <ElButton class="ml-20px" link type="danger" @click="deleteCoupon(index)">删除</ElButton>
     </div>
   </div>
 

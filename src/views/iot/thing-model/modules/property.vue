@@ -71,21 +71,21 @@ watch(
 </script>
 
 <template>
-  <el-form-item
+  <ElFormItem
     :rules="[{ required: true, message: '请选择数据类型', trigger: 'change' }]"
     label="数据类型"
     prop="property.dataType"
   >
-    <el-select v-model="property.dataType" placeholder="请选择数据类型" @change="handleChange">
+    <ElSelect v-model="property.dataType" placeholder="请选择数据类型" @change="handleChange">
       <!-- ARRAY 和 STRUCT 类型数据相互嵌套时，最多支持递归嵌套 2 层（父和子） -->
-      <el-option
+      <ElOption
         v-for="option in getDataTypeOptions2"
         :key="option.value"
         :label="`${option.value}(${option.label})`"
         :value="option.value"
       />
-    </el-select>
-  </el-form-item>
+    </ElSelect>
+  </ElFormItem>
   <!-- 数值型配置 -->
   <ThingModelNumberDataSpecs
     v-if="
@@ -103,12 +103,12 @@ watch(
     v-model="property.dataSpecsList"
   />
   <!-- 布尔型配置 -->
-  <el-form-item v-if="property.dataType === IoTDataSpecsDataTypeEnum.BOOL" label="布尔值">
+  <ElFormItem v-if="property.dataType === IoTDataSpecsDataTypeEnum.BOOL" label="布尔值">
     <template v-for="(item, index) in property.dataSpecsList" :key="item.value">
       <div class="flex items-center justify-start w-1/1 mb-5px">
         <span>{{ item.value }}</span>
         <span class="mx-2">-</span>
-        <el-form-item
+        <ElFormItem
           :prop="`property.dataSpecsList[${index}].name`"
           :rules="[
             { required: true, message: '枚举描述不能为空' },
@@ -116,37 +116,37 @@ watch(
           ]"
           class="flex-1 mb-0"
         >
-          <el-input
+          <ElInput
             v-model="item.name"
             :placeholder="`如：${item.value === 0 ? '关' : '开'}`"
             class="w-255px!"
           />
-        </el-form-item>
+        </ElFormItem>
       </div>
     </template>
-  </el-form-item>
+  </ElFormItem>
   <!-- 文本型配置 -->
-  <el-form-item
+  <ElFormItem
     v-if="property.dataType === IoTDataSpecsDataTypeEnum.TEXT"
     label="数据长度"
     prop="property.dataSpecs.length"
   >
-    <el-input
+    <ElInput
       v-model="property.dataSpecs!['length']"
       class="w-255px!"
       placeholder="请输入文本字节长度"
     >
       <template #append>字节</template>
-    </el-input>
-  </el-form-item>
+    </ElInput>
+  </ElFormItem>
   <!-- 时间型配置 -->
-  <el-form-item
+  <ElFormItem
     v-if="property.dataType === IoTDataSpecsDataTypeEnum.DATE"
     label="时间格式"
     prop="date"
   >
-    <el-input class="w-255px!" disabled placeholder="String 类型的 UTC 时间戳（毫秒）" />
-  </el-form-item>
+    <ElInput class="w-255px!" disabled placeholder="String 类型的 UTC 时间戳（毫秒）" />
+  </ElFormItem>
   <!-- 数组型配置-->
   <ThingModelArrayDataSpecs
     v-if="property.dataType === IoTDataSpecsDataTypeEnum.ARRAY"
@@ -157,17 +157,17 @@ watch(
     v-if="property.dataType === IoTDataSpecsDataTypeEnum.STRUCT"
     v-model="property.dataSpecsList"
   />
-  <el-form-item v-if="!isStructDataSpecs && !isParams" label="读写类型" prop="property.accessMode">
-    <el-radio-group v-model="property.accessMode">
-      <el-radio
+  <ElFormItem v-if="!isStructDataSpecs && !isParams" label="读写类型" prop="property.accessMode">
+    <ElRadioGroup v-model="property.accessMode">
+      <ElRadio
         v-for="accessMode in Object.values(IoTThingModelAccessModeEnum)"
         :key="accessMode.value"
         :label="accessMode.value"
       >
         {{ accessMode.label }}
-      </el-radio>
-    </el-radio-group>
-  </el-form-item>
+      </ElRadio>
+    </ElRadioGroup>
+  </ElFormItem>
 </template>
 
 <style lang="scss" scoped>

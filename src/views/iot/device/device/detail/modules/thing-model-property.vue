@@ -89,7 +89,7 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
@@ -97,8 +97,8 @@ onMounted(handleRefresh)
       label-width="68px"
       @submit.prevent
     >
-      <el-form-item label="" prop="keyword">
-        <el-input
+      <ElFormItem label="" prop="keyword">
+        <ElInput
           v-model="queryParams.keyword"
           placeholder="请输入属性名称、标志符"
           clearable
@@ -106,20 +106,20 @@ onMounted(handleRefresh)
           @keyup.enter="handleQuery"
           @clear="handleQuery"
         />
-      </el-form-item>
-      <el-form-item class="float-right !mr-0 !mb-0">
-        <el-button-group>
-          <el-button :type="viewMode === 'card' ? 'primary' : 'default'" @click="viewMode = 'card'">
+      </ElFormItem>
+      <ElFormItem class="float-right !mr-0 !mb-0">
+        <ElButtonGroup>
+          <ElButton :type="viewMode === 'card' ? 'primary' : 'default'" @click="viewMode = 'card'">
             <Icon icon="ep:grid" />
-          </el-button>
-          <el-button :type="viewMode === 'list' ? 'primary' : 'default'" @click="viewMode = 'list'">
+          </ElButton>
+          <ElButton :type="viewMode === 'list' ? 'primary' : 'default'" @click="viewMode = 'list'">
             <Icon icon="ep:list" />
-          </el-button>
-        </el-button-group>
-      </el-form-item>
+          </ElButton>
+        </ElButtonGroup>
+      </ElFormItem>
       <!-- TODO @芋艿：参考阿里云，实时刷新！ -->
-      <el-form-item>
-        <el-switch
+      <ElFormItem>
+        <ElSwitch
           size="large"
           width="80"
           v-model="autoRefresh"
@@ -129,14 +129,14 @@ onMounted(handleRefresh)
           inactive-text="定时刷新"
           :style="{ '--el-switch-on-color': '#13ce66' }"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <ContentWrap>
     <!-- 卡片视图 -->
     <template v-if="viewMode === 'card'">
-      <el-row :gutter="16" v-loading="loading">
-        <el-col
+      <ElRow :gutter="16" v-loading="loading">
+        <ElCol
           v-for="item in list"
           :key="item.identifier"
           :xs="24"
@@ -145,7 +145,7 @@ onMounted(handleRefresh)
           :lg="6"
           class="mb-4"
         >
-          <el-card
+          <ElCard
             class="h-full transition-colors relative overflow-hidden"
             :body-style="{ padding: '0' }"
           >
@@ -163,15 +163,15 @@ onMounted(handleRefresh)
                 <div class="text-[16px] font-600 flex-1">{{ item.name }}</div>
                 <!-- 标识符 -->
                 <div class="inline-flex items-center mr-2">
-                  <el-tag size="small" type="primary">
+                  <ElTag size="small" type="primary">
                     {{ item.identifier }}
-                  </el-tag>
+                  </ElTag>
                 </div>
                 <!-- 数据类型标签 -->
                 <div class="inline-flex items-center mr-2">
-                  <el-tag size="small" type="info">
+                  <ElTag size="small" type="info">
                     {{ item.dataType }}
-                  </el-tag>
+                  </ElTag>
                 </div>
                 <!-- 数据图标 - 可点击 -->
                 <div
@@ -198,40 +198,40 @@ onMounted(handleRefresh)
                 </div>
               </div>
             </div>
-          </el-card>
-        </el-col>
-      </el-row>
+          </ElCard>
+        </ElCol>
+      </ElRow>
     </template>
 
     <!-- 列表视图 -->
-    <el-table v-else v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="属性标识符" align="center" prop="identifier" />
-      <el-table-column label="属性名称" align="center" prop="name" />
-      <el-table-column label="数据类型" align="center" prop="dataType" />
-      <el-table-column label="属性值" align="center" prop="value">
+    <ElTable v-else v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="属性标识符" align="center" prop="identifier" />
+      <ElTableColumn label="属性名称" align="center" prop="name" />
+      <ElTableColumn label="数据类型" align="center" prop="dataType" />
+      <ElTableColumn label="属性值" align="center" prop="value">
         <template #default="scope">
           {{ formatValueWithUnit(scope.row) }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="openHistory(props.deviceId, scope.row.identifier, scope.row.dataType)"
           >
             查看数据
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 弹窗：属性历史 -->
     <DeviceDetailsThingModelPropertyHistory ref="historyRef" :deviceId="props.deviceId" />

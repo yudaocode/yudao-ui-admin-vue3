@@ -24,7 +24,7 @@ async function handleTimeRangeChange(times: [string, string]) {
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <div class="my--1.5 flex flex-row items-center justify-between">
         <CardTitle title="会员概览" />
@@ -108,7 +108,7 @@ async function handleTimeRangeChange(times: [string, string]) {
         </div>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped>

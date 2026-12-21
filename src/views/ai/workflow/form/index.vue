@@ -476,10 +476,10 @@ onBeforeUnmount(cancelAutoSave)
       >
         <!-- 左侧：返回、名称、发布状态、保存状态 -->
         <div class="min-w-0 flex flex-1 items-center gap-8px">
-          <el-button link aria-label="返回列表" @click="handleBack">
+          <ElButton link aria-label="返回列表" @click="handleBack">
             <Icon icon="ep:arrow-left" :size="16" />
-          </el-button>
-          <el-input
+          </ElButton>
+          <ElInput
             v-if="nameEditing"
             ref="nameInputRef"
             v-model="formData.name"
@@ -489,7 +489,7 @@ onBeforeUnmount(cancelAutoSave)
             @blur="nameEditing = false"
             @keyup.enter="nameEditing = false"
           />
-          <el-tooltip v-else content="点击修改名称" placement="bottom" :show-after="400">
+          <ElTooltip v-else content="点击修改名称" placement="bottom" :show-after="400">
             <button
               type="button"
               class="min-w-0 flex cursor-pointer items-center gap-6px border-none rounded-4px bg-transparent px-4px py-2px text-16px text-[var(--el-text-color-primary)] font-600 hover:bg-[var(--el-fill-color-light)]"
@@ -503,21 +503,21 @@ onBeforeUnmount(cancelAutoSave)
                 class="shrink-0 text-[var(--el-text-color-placeholder)]"
               />
             </button>
-          </el-tooltip>
+          </ElTooltip>
           <!-- 发布状态：线上版本号、草稿是否有未发布的修改 -->
           <template v-if="loaded && isUpdate">
-            <el-tag v-if="formData.version" type="success" size="small" class="shrink-0">
+            <ElTag v-if="formData.version" type="success" size="small" class="shrink-0">
               已发布 v{{ formData.version }}
-            </el-tag>
-            <el-tag v-else type="info" size="small" class="shrink-0">未发布</el-tag>
-            <el-tag
+            </ElTag>
+            <ElTag v-else type="info" size="small" class="shrink-0">未发布</ElTag>
+            <ElTag
               v-if="formData.version && formData.draftChanged"
               type="warning"
               size="small"
               class="shrink-0"
             >
               草稿有未发布修改
-            </el-tag>
+            </ElTag>
           </template>
           <span
             v-if="saveStatusText"
@@ -534,24 +534,24 @@ onBeforeUnmount(cancelAutoSave)
 
         <!-- 右侧：操作 -->
         <div class="flex shrink-0 items-center">
-          <el-button data-testid="workflow-basic-info" @click="openBasicInfo">
+          <ElButton data-testid="workflow-basic-info" @click="openBasicInfo">
             <Icon icon="ep:setting" class="mr-4px" />基本信息
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['ai:workflow:query']"
             :disabled="!isUpdate"
             @click="workflowDesignRef?.openRecords()"
           >
             <Icon icon="ep:list" class="mr-4px" />运行记录
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             :disabled="!workflowDesignRef"
             data-testid="workflow-validate"
             @click="workflowDesignRef?.validateGraph()"
           >
             <Icon icon="ep:circle-check" class="mr-4px" />校验
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['ai:workflow:test']"
             :disabled="!workflowDesignRef"
             type="primary"
@@ -560,33 +560,33 @@ onBeforeUnmount(cancelAutoSave)
             @click="workflowDesignRef?.openDebug()"
           >
             <Icon icon="ep:video-play" class="mr-4px" />调试
-          </el-button>
+          </ElButton>
           <template v-if="isUpdate">
-            <el-button v-hasPermi="['ai:workflow:query']" @click="openVersion">版本</el-button>
-            <el-button
+            <ElButton v-hasPermi="['ai:workflow:query']" @click="openVersion">版本</ElButton>
+            <ElButton
               v-hasPermi="['ai:workflow:update']"
               type="success"
               plain
               @click="handlePublish"
             >
               发布
-            </el-button>
+            </ElButton>
           </template>
-          <el-button
+          <ElButton
             type="primary"
             :loading="saving"
             data-testid="workflow-save"
             @click="handleSave"
           >
             保存
-          </el-button>
+          </ElButton>
         </div>
       </div>
 
       <!-- 画布 -->
       <div v-loading="!loaded" class="min-h-0 flex-1">
         <div v-if="graphUnreadable" class="p-16px">
-          <el-alert type="error" :title="GRAPH_UNREADABLE_MESSAGE" :closable="false" show-icon />
+          <ElAlert type="error" :title="GRAPH_UNREADABLE_MESSAGE" :closable="false" show-icon />
         </div>
         <WorkflowDesign
           v-else-if="loaded"
@@ -606,7 +606,7 @@ onBeforeUnmount(cancelAutoSave)
   <Dialog v-model="basicInfoVisible" title="基本信息" width="560px">
     <BasicInfo ref="basicInfoRef" v-model="formData" />
     <template #footer>
-      <el-button type="primary" @click="confirmBasicInfo">确 定</el-button>
+      <ElButton type="primary" @click="confirmBasicInfo">确 定</ElButton>
     </template>
   </Dialog>
   <!-- 发布：校验已保存的草稿，填写发布说明 -->

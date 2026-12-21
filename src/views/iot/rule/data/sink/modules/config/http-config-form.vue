@@ -64,32 +64,32 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-form-item label="请求地址" prop="config.url">
-    <el-input v-model="urlPath" placeholder="请输入请求地址">
+  <ElFormItem label="请求地址" prop="config.url">
+    <ElInput v-model="urlPath" placeholder="请输入请求地址">
       <template #prepend>
-        <el-select v-model="urlPrefix" placeholder="Select" style="width: 115px">
+        <ElSelect v-model="urlPrefix" placeholder="Select" style="width: 115px">
           <!--suppress HttpUrlsUsage -->
-          <el-option label="http://" value="http://" />
-          <el-option label="https://" value="https://" />
-        </el-select>
+          <ElOption label="http://" value="http://" />
+          <ElOption label="https://" value="https://" />
+        </ElSelect>
       </template>
-    </el-input>
-  </el-form-item>
-  <el-form-item label="请求方法" prop="config.method">
-    <el-select v-model="config.method" placeholder="请选择请求方法">
-      <el-option label="GET" value="GET" />
-      <el-option label="POST" value="POST" />
-      <el-option label="PUT" value="PUT" />
-      <el-option label="DELETE" value="DELETE" />
-    </el-select>
-  </el-form-item>
-  <el-form-item label="请求头" prop="config.headers">
+    </ElInput>
+  </ElFormItem>
+  <ElFormItem label="请求方法" prop="config.method">
+    <ElSelect v-model="config.method" placeholder="请选择请求方法">
+      <ElOption label="GET" value="GET" />
+      <ElOption label="POST" value="POST" />
+      <ElOption label="PUT" value="PUT" />
+      <ElOption label="DELETE" value="DELETE" />
+    </ElSelect>
+  </ElFormItem>
+  <ElFormItem label="请求头" prop="config.headers">
     <KeyValueEditor v-model="config.headers" add-button-text="添加请求头" />
-  </el-form-item>
-  <el-form-item label="请求参数" prop="config.query">
+  </ElFormItem>
+  <ElFormItem label="请求参数" prop="config.query">
     <KeyValueEditor v-model="config.query" add-button-text="添加参数" />
-  </el-form-item>
-  <el-form-item label="请求体" prop="config.body">
-    <el-input v-model="config.body" placeholder="请输入内容" type="textarea" />
-  </el-form-item>
+  </ElFormItem>
+  <ElFormItem label="请求体" prop="config.body">
+    <ElInput v-model="config.body" placeholder="请输入内容" type="textarea" />
+  </ElFormItem>
 </template>

@@ -112,7 +112,7 @@ async function loadReadUsers() {
     - 已读名单按需拉：popover 触发 show 才打 /im/message/group/get-read-user-ids，避免每条群消息都预拉
     - 未读名单 = 当前群成员 − 自己 − 已退群 − 已读集合（前端聚合，后端只回已读 userId）
   -->
-  <el-popover
+  <ElPopover
     v-model:visible="popVisible"
     placement="left"
     trigger="click"
@@ -127,8 +127,8 @@ async function loadReadUsers() {
       </span>
     </template>
 
-    <el-tabs v-model="activeTab" stretch>
-      <el-tab-pane :label="`已读(${readMembers.length})`" name="read">
+    <ElTabs v-model="activeTab" stretch>
+      <ElTabPane :label="`已读(${readMembers.length})`" name="read">
         <PagedScroller :items="readMembers" :page-size="20" item-key="userId" class="h-75">
           <template #default="{ item }">
             <GroupMember :member="item as GroupMemberLite" :height="40" :clickable="false" />
@@ -140,8 +140,8 @@ async function loadReadUsers() {
         >
           {{ groupMembers.length === 0 ? '群成员未加载' : '暂无已读' }}
         </div>
-      </el-tab-pane>
-      <el-tab-pane :label="`未读(${unreadMembers.length})`" name="unread">
+      </ElTabPane>
+      <ElTabPane :label="`未读(${unreadMembers.length})`" name="unread">
         <PagedScroller :items="unreadMembers" :page-size="20" item-key="userId" class="h-75">
           <template #default="{ item }">
             <GroupMember :member="item as GroupMemberLite" :height="40" :clickable="false" />
@@ -153,7 +153,7 @@ async function loadReadUsers() {
         >
           {{ groupMembers.length === 0 ? '群成员未加载' : '全部已读' }}
         </div>
-      </el-tab-pane>
-    </el-tabs>
-  </el-popover>
+      </ElTabPane>
+    </ElTabs>
+  </ElPopover>
 </template>

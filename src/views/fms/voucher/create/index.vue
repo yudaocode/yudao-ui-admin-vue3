@@ -1141,23 +1141,23 @@ onBeforeUnmount(removePageShortcutListener)
   <ContentWrap>
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-8px [&_.el-button+_.el-button]:!ml-0">
-        <el-button
+        <ElButton
           v-if="formData.id && currentAccountWritable && checkPermi(['fms:voucher:create'])"
           type="primary"
           @click="resetForm()"
         >
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="canSaveAndCreate"
           type="primary"
           :loading="loading"
           @click="submitForm(true)"
         >
           保存并新增
-        </el-button>
-        <el-button v-if="canSave" :loading="loading" @click="submitForm(false)">保存</el-button>
-        <el-button
+        </ElButton>
+        <ElButton v-if="canSave" :loading="loading" @click="submitForm(false)">保存</ElButton>
+        <ElButton
           v-if="
             formData.id &&
             currentAccountWritable &&
@@ -1168,8 +1168,8 @@ onBeforeUnmount(removePageShortcutListener)
           @click="handleReview(FMS_VOUCHER_STATUS.APPROVED)"
         >
           审核
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="
             formData.id &&
             currentAccountWritable &&
@@ -1180,8 +1180,8 @@ onBeforeUnmount(removePageShortcutListener)
           @click="handleReview(FMS_VOUCHER_STATUS.PENDING_REVIEW)"
         >
           反审核
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="
             formData.id &&
             currentAccountWritable &&
@@ -1192,53 +1192,53 @@ onBeforeUnmount(removePageShortcutListener)
           @click="handleDelete"
         >
           删除
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="formData.id && currentAccountWritable && checkPermi(['fms:voucher:create'])"
           @click="copyVoucher"
         >
           复制
-        </el-button>
-        <el-button v-if="formData.id && checkPermi(['fms:voucher:print'])" @click="printVoucher">
+        </ElButton>
+        <ElButton v-if="formData.id && checkPermi(['fms:voucher:print'])" @click="printVoucher">
           打印
-        </el-button>
-        <el-dropdown
+        </ElButton>
+        <ElDropdown
           v-if="!formData.id && !editingTemplate && !readOnly"
           trigger="click"
           @command="handleMoreCommand"
         >
-          <el-button>更多<Icon icon="ep:arrow-down" class="ml-5px" /></el-button>
+          <ElButton>更多<Icon icon="ep:arrow-down" class="ml-5px" /></ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
+            <ElDropdownMenu>
+              <ElDropdownItem
                 v-if="checkPermi(['fms:config:voucher-template:create'])"
                 command="saveTemplate"
               >
                 保存为模板
-              </el-dropdown-item>
-              <el-dropdown-item command="applyTemplate">使用模板</el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+              <ElDropdownItem command="applyTemplate">使用模板</ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
       </div>
       <div class="flex items-center gap-8px">
         <FmsVoucherShortcutHelp />
-        <el-button
+        <ElButton
           circle
           :disabled="!previousVoucherId"
           title="上一张"
           @click="navigateVoucher(previousVoucherId)"
         >
           <Icon icon="ep:arrow-left" />
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           circle
           :disabled="!nextVoucherId"
           title="下一张"
           @click="navigateVoucher(nextVoucherId)"
         >
           <Icon icon="ep:arrow-right" />
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </ContentWrap>
@@ -1279,7 +1279,7 @@ onBeforeUnmount(removePageShortcutListener)
               placeholder="请选择凭证字"
               @update:model-value="refreshVoucherNumber"
             />
-            <el-input
+            <ElInput
               v-model.number="formData.voucherNumber"
               :disabled="readOnly"
               :min="1"
@@ -1287,9 +1287,9 @@ onBeforeUnmount(removePageShortcutListener)
               type="number"
             >
               <template #append>号</template>
-            </el-input>
+            </ElInput>
           </div>
-          <el-date-picker
+          <ElDatePicker
             v-model="formData.voucherTime"
             :clearable="false"
             :disabled="readOnly"
@@ -1304,14 +1304,14 @@ onBeforeUnmount(removePageShortcutListener)
           class="flex items-center gap-8px whitespace-nowrap [&_.el-input]:!w-110px [&_.el-input-group__append]:!px-8px"
         >
           <span>附单据</span>
-          <el-input
+          <ElInput
             v-model.number="formData.attachmentCount"
             :disabled="readOnly"
             :min="0"
             type="number"
           >
             <template #append>张</template>
-          </el-input>
+          </ElInput>
         </div>
       </div>
 
@@ -1371,22 +1371,22 @@ onBeforeUnmount(removePageShortcutListener)
                   v-if="!readOnly"
                   class="flex h-full flex-col items-center justify-center opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [&_.el-button+_.el-button]:!ml-0"
                 >
-                  <el-dropdown
+                  <ElDropdown
                     placement="right-start"
                     trigger="hover"
                     @command="handleInsertEntry($event, index)"
                   >
-                    <el-button circle link title="插入分录">
+                    <ElButton circle link title="插入分录">
                       <Icon icon="ep:circle-plus" />
-                    </el-button>
+                    </ElButton>
                     <template #dropdown>
-                      <el-dropdown-menu>
-                        <el-dropdown-item command="before">从上方插入行</el-dropdown-item>
-                        <el-dropdown-item command="after">从下方插入行</el-dropdown-item>
-                      </el-dropdown-menu>
+                      <ElDropdownMenu>
+                        <ElDropdownItem command="before">从上方插入行</ElDropdownItem>
+                        <ElDropdownItem command="after">从下方插入行</ElDropdownItem>
+                      </ElDropdownMenu>
                     </template>
-                  </el-dropdown>
-                  <el-button
+                  </ElDropdown>
+                  <ElButton
                     :disabled="entries.length <= 2"
                     circle
                     link
@@ -1394,7 +1394,7 @@ onBeforeUnmount(removePageShortcutListener)
                     @click="handleRemove(index)"
                   >
                     <Icon icon="ep:remove" />
-                  </el-button>
+                  </ElButton>
                 </div>
               </td>
               <td class="entry-digest relative !px-10px">
@@ -1402,15 +1402,15 @@ onBeforeUnmount(removePageShortcutListener)
                   {{ entry.digest }}
                 </div>
                 <div v-else class="digest-editor relative flex h-full items-center justify-center">
-                  <el-input
+                  <ElInput
                     v-model="entry.digest"
                     maxlength="500"
                     placeholder=""
                     @focus="fillDigest(index)"
                   />
-                  <el-button link type="primary" @click="openDigestLibrary(index)">
+                  <ElButton link type="primary" @click="openDigestLibrary(index)">
                     摘要库
-                  </el-button>
+                  </ElButton>
                 </div>
               </td>
               <td class="entry-subject relative !px-10px">
@@ -1418,13 +1418,13 @@ onBeforeUnmount(removePageShortcutListener)
                   {{ formatEntrySubject(entry) }}
                 </div>
                 <template v-else>
-                  <el-select
+                  <ElSelect
                     v-model="entry.subjectId"
                     filterable
                     placeholder=""
                     @change="handleSubjectChange(entry)"
                   >
-                    <el-option
+                    <ElOption
                       v-for="subject in getEntrySubjectOptions(entry)"
                       :key="subject.id"
                       :disabled="
@@ -1435,34 +1435,32 @@ onBeforeUnmount(removePageShortcutListener)
                       :value="subject.id"
                     />
                     <template #footer>
-                      <el-dropdown
+                      <ElDropdown
                         v-hasPermi="['fms:config:subject:create']"
                         placement="bottom-start"
                         @command="openSubjectForm"
                         v-if="fmsStore.isAccountSetWritable"
                       >
-                        <el-button link type="primary">
-                          <Icon icon="ep:plus" /> 新增科目
-                        </el-button>
+                        <ElButton link type="primary"> <Icon icon="ep:plus" /> 新增科目 </ElButton>
                         <template #dropdown>
-                          <el-dropdown-menu>
-                            <el-dropdown-item
+                          <ElDropdownMenu>
+                            <ElDropdownItem
                               v-for="subjectType in subjectTypeOptions"
                               :key="subjectType.value"
                               :command="subjectType.value"
                             >
                               {{ subjectType.label }}类科目
-                            </el-dropdown-item>
-                          </el-dropdown-menu>
+                            </ElDropdownItem>
+                          </ElDropdownMenu>
                         </template>
-                      </el-dropdown>
+                      </ElDropdown>
                     </template>
-                  </el-select>
+                  </ElSelect>
                   <div
                     v-if="getSubject(entry.subjectId)?.auxiliaryTypeIds?.length"
                     class="mt-4px flex flex-wrap gap-4px"
                   >
-                    <el-select
+                    <ElSelect
                       v-for="auxiliaryTypeId in getSubject(entry.subjectId)?.auxiliaryTypeIds"
                       :key="auxiliaryTypeId"
                       v-model="getEntryAuxiliary(entry, auxiliaryTypeId).itemId"
@@ -1471,14 +1469,14 @@ onBeforeUnmount(removePageShortcutListener)
                       class="!w-[calc(50%-2px)]"
                       @change="loadEntryAuxiliaryBalance(entry)"
                     >
-                      <el-option
+                      <ElOption
                         v-for="item in auxiliaryOptions[auxiliaryTypeId] || []"
                         :key="item.id"
                         :label="`${item.code} ${item.name}`"
                         :value="item.id"
                       />
                       <template #footer>
-                        <el-button
+                        <ElButton
                           v-hasPermi="['fms:config:auxiliary:create']"
                           link
                           type="primary"
@@ -1487,9 +1485,9 @@ onBeforeUnmount(removePageShortcutListener)
                         >
                           <Icon icon="ep:plus" />
                           新增{{ auxiliaryTypeMap.get(auxiliaryTypeId)?.name }}
-                        </el-button>
+                        </ElButton>
                       </template>
-                    </el-select>
+                    </ElSelect>
                   </div>
                 </template>
                 <div
@@ -1505,7 +1503,7 @@ onBeforeUnmount(removePageShortcutListener)
                     class="my-2px flex items-center justify-center gap-4px whitespace-nowrap text-12px [&_.el-input-number]:!w-64px"
                   >
                     <span>数量</span>
-                    <el-input-number
+                    <ElInputNumber
                       v-model="entry.quantity"
                       :controls="false"
                       :disabled="readOnly"
@@ -1519,7 +1517,7 @@ onBeforeUnmount(removePageShortcutListener)
                     class="my-2px flex items-center justify-center gap-4px whitespace-nowrap text-12px [&_.el-input-number]:!w-64px"
                   >
                     <span>单价</span>
-                    <el-input-number
+                    <ElInputNumber
                       v-model="entry.unitPrice"
                       :controls="false"
                       :disabled="readOnly"
@@ -1532,7 +1530,7 @@ onBeforeUnmount(removePageShortcutListener)
               </td>
               <td class="entry-money relative !p-0" data-entry-money data-entry-direction="debit">
                 <div class="money-editor relative h-60px">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="entry.debitAmount"
                     :controls="false"
                     :disabled="readOnly"
@@ -1554,7 +1552,7 @@ onBeforeUnmount(removePageShortcutListener)
               </td>
               <td class="entry-money relative !p-0" data-entry-money data-entry-direction="credit">
                 <div class="money-editor relative h-60px">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="entry.creditAmount"
                     :controls="false"
                     :disabled="readOnly"
@@ -1617,10 +1615,10 @@ onBeforeUnmount(removePageShortcutListener)
         <span>制单人：{{ creatorUserName }}</span>
         <template v-if="formData.id">
           <span>审核人：{{ detail?.reviewerUserName }}</span>
-          <el-tag :type="isApproved ? 'success' : 'warning'">
+          <ElTag :type="isApproved ? 'success' : 'warning'">
             {{ isApproved ? '已审核' : '待审核' }}
-          </el-tag>
-          <el-tag v-if="isClosingGenerated" type="info">结账生成凭证</el-tag>
+          </ElTag>
+          <ElTag v-if="isClosingGenerated" type="info">结账生成凭证</ElTag>
         </template>
       </div>
       <div
@@ -1631,15 +1629,10 @@ onBeforeUnmount(removePageShortcutListener)
       </div>
     </div>
     <div v-if="canSave" class="mt-16px flex justify-end">
-      <el-button
-        v-if="canSaveAndCreate"
-        type="primary"
-        :loading="loading"
-        @click="submitForm(true)"
-      >
+      <ElButton v-if="canSaveAndCreate" type="primary" :loading="loading" @click="submitForm(true)">
         保存并新增
-      </el-button>
-      <el-button :loading="loading" @click="submitForm(false)">保存</el-button>
+      </ElButton>
+      <ElButton :loading="loading" @click="submitForm(false)">保存</ElButton>
     </div>
   </ContentWrap>
 

@@ -119,7 +119,7 @@ onMounted(init)
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       id="fms-quantity-general-ledger-table"
       v-loading="loading"
       :data="list"
@@ -127,81 +127,81 @@ onMounted(init)
       stripe
       height="calc(100vh - 245px)"
     >
-      <el-table-column align="center" label="科目编码" prop="subjectCode" width="125" />
-      <el-table-column label="科目名称" min-width="150" prop="subjectName" />
-      <el-table-column align="center" label="单位" prop="quantityUnit" width="80" />
-      <el-table-column align="center" label="期初余额">
-        <el-table-column align="center" label="方向" prop="openingBalanceDirection" width="70" />
-        <el-table-column align="right" label="数量" width="105">
+      <ElTableColumn align="center" label="科目编码" prop="subjectCode" width="125" />
+      <ElTableColumn label="科目名称" min-width="150" prop="subjectName" />
+      <ElTableColumn align="center" label="单位" prop="quantityUnit" width="80" />
+      <ElTableColumn align="center" label="期初余额">
+        <ElTableColumn align="center" label="方向" prop="openingBalanceDirection" width="70" />
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">{{ formatFmsQuantity(scope.row.openingQuantity) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="单价" width="110">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="单价" width="110">
           <template #default="scope">{{ formatFmsUnitPrice(scope.row.openingUnitPrice) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">{{ formatFmsAmount(getOpeningAmount(scope.row)) }}</template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="本期借方">
-        <el-table-column align="right" label="数量" width="105">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="本期借方">
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">
             {{ formatFmsEntryQuantity(scope.row.periodDebitQuantity) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.periodDebitAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="本期贷方">
-        <el-table-column align="right" label="数量" width="105">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="本期贷方">
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">
             {{ formatFmsEntryQuantity(scope.row.periodCreditQuantity) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.periodCreditAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="本年累计借方">
-        <el-table-column align="right" label="数量" width="105">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="本年累计借方">
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">
             {{ formatFmsEntryQuantity(scope.row.yearDebitQuantity) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.yearDebitAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="本年累计贷方">
-        <el-table-column align="right" label="数量" width="105">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="本年累计贷方">
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">
             {{ formatFmsEntryQuantity(scope.row.yearCreditQuantity) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">
             {{ formatFmsEntryAmount(scope.row.yearCreditAmount) }}
           </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column align="center" label="期末余额">
-        <el-table-column align="center" label="方向" prop="endingBalanceDirection" width="70" />
-        <el-table-column align="right" label="数量" width="105">
+        </ElTableColumn>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="期末余额">
+        <ElTableColumn align="center" label="方向" prop="endingBalanceDirection" width="70" />
+        <ElTableColumn align="right" label="数量" width="105">
           <template #default="scope">{{ formatFmsQuantity(scope.row.endingQuantity) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="单价" width="110">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="单价" width="110">
           <template #default="scope">{{ formatFmsUnitPrice(scope.row.endingUnitPrice) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" width="125">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" width="125">
           <template #default="scope">{{ formatFmsAmount(getEndingAmount(scope.row)) }}</template>
-        </el-table-column>
-      </el-table-column>
-    </el-table>
+        </ElTableColumn>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

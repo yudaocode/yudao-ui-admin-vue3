@@ -178,13 +178,13 @@ onMounted(fetchMessageData)
 </script>
 
 <template>
-  <el-card class="chart-card" shadow="never" :loading="loading">
+  <ElCard class="chart-card" shadow="never" :loading="loading">
     <template #header>
       <div class="flex items-center justify-between">
         <span class="text-base font-medium text-gray-600">消息量统计</span>
         <div class="flex flex-wrap items-center gap-4">
-          <el-form-item label="时间范围" class="!mb-0">
-            <el-date-picker
+          <ElFormItem label="时间范围" class="!mb-0">
+            <ElDatePicker
               v-model="queryParams.times"
               :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
               :shortcuts="defaultShortcuts"
@@ -195,31 +195,31 @@ onMounted(fetchMessageData)
               value-format="YYYY-MM-DD HH:mm:ss"
               @change="handleQuery"
             />
-          </el-form-item>
-          <el-form-item label="时间间隔" class="!mb-0">
-            <el-select
+          </ElFormItem>
+          <ElFormItem label="时间间隔" class="!mb-0">
+            <ElSelect
               v-model="queryParams.interval"
               class="!w-120px"
               placeholder="间隔类型"
               @change="handleQuery"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.DATE_INTERVAL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </div>
       </div>
     </template>
     <div v-if="loading && !hasData" class="h-[300px] flex justify-center items-center">
-      <el-empty description="加载中..." />
+      <ElEmpty description="加载中..." />
     </div>
     <div v-else-if="!hasData" class="h-[300px] flex justify-center items-center">
-      <el-empty description="暂无数据" />
+      <ElEmpty description="暂无数据" />
     </div>
     <div v-else ref="messageChartRef" class="h-[300px]"></div>
-  </el-card>
+  </ElCard>
 </template>

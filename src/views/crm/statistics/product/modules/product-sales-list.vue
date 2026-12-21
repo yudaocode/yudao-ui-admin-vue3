@@ -230,8 +230,8 @@ defineExpose({ loadData })
 
 <template>
   <!-- 统计列表 -->
-  <el-card shadow="never">
-    <el-table
+  <ElCard shadow="never">
+    <ElTable
       v-loading="loading"
       :cell-class-name="getCellClassName"
       :data="list"
@@ -239,64 +239,64 @@ defineExpose({ loadData })
       :show-overflow-tooltip="true"
       :span-method="spanMethod"
     >
-      <el-table-column label="序号" align="center" width="80">
+      <ElTableColumn label="序号" align="center" width="80">
         <template #default="{ row }">
           <span v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">{{ row.index }}</span>
           <span v-else>{{ row.summaryLabel }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="产品分类" align="center" prop="categoryName" min-width="140" />
-      <el-table-column label="产品名称" align="center" prop="productName" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="产品分类" align="center" prop="categoryName" min-width="140" />
+      <ElTableColumn label="产品名称" align="center" prop="productName" min-width="180">
         <template #default="{ row }">
-          <el-link
+          <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
             :underline="false"
             type="primary"
             @click="handleProductDetail(row.productId)"
           >
             {{ row.productName }}
-          </el-link>
+          </ElLink>
           <span v-else>{{ row.summaryLabel }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="合同编号" align="center" prop="contractNo" min-width="160">
+      </ElTableColumn>
+      <ElTableColumn label="合同编号" align="center" prop="contractNo" min-width="160">
         <template #default="{ row }">
-          <el-link
+          <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
             :underline="false"
             type="primary"
             @click="handleContractDetail(row.contractId)"
           >
             {{ row.contractNo }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="合同名称" align="center" prop="contractName" min-width="180" />
-      <el-table-column label="负责人" align="center" prop="ownerUserName" min-width="120" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="合同名称" align="center" prop="contractName" min-width="180" />
+      <ElTableColumn label="负责人" align="center" prop="ownerUserName" min-width="120" />
+      <ElTableColumn label="客户名称" align="center" prop="customerName" min-width="180">
         <template #default="{ row }">
-          <el-link
+          <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL && row.customerId"
             :underline="false"
             type="primary"
             @click="handleCustomerDetail(row.customerId)"
           >
             {{ row.customerName }}
-          </el-link>
+          </ElLink>
           <span v-else-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">
             {{ row.customerName }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="销售单价（元）" align="right" prop="productPrice" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="销售单价（元）" align="right" prop="productPrice" min-width="140">
         <template #default="{ row }">
           <span v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">
             {{ formatYuan(row.productPrice) }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="数量" align="right" prop="productCount" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="数量" align="right" prop="productCount" min-width="120" />
+      <ElTableColumn
         label="订单产品小计（元）"
         align="right"
         prop="productTotalPrice"
@@ -305,9 +305,9 @@ defineExpose({ loadData })
         <template #default="{ row }">
           {{ formatYuan(row.productTotalPrice) }}
         </template>
-      </el-table-column>
-    </el-table>
-  </el-card>
+      </ElTableColumn>
+    </ElTable>
+  </ElCard>
 </template>
 
 <style scoped>

@@ -110,99 +110,99 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1000px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="规则编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入规则编码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="规则名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入规则名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="规则描述" prop="description">
-            <el-input v-model="formData.description" placeholder="请输入规则描述" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="最大长度" prop="maxLength">
-            <el-input-number
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="规则编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入规则编码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="规则名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入规则名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="规则描述" prop="description">
+            <ElInput v-model="formData.description" placeholder="请输入规则描述" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="最大长度" prop="maxLength">
+            <ElInputNumber
               v-model="formData.maxLength"
               placeholder="请输入最大长度"
               :min="1"
               :max="100"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="是否补齐" prop="padded">
-            <el-radio-group v-model="formData.padded">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="是否补齐" prop="padded">
+            <ElRadioGroup v-model="formData.padded">
+              <ElRadio
                 v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
                 :key="dict.value + ''"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24" v-if="formData.padded">
-          <el-form-item label="补齐字符" prop="paddedChar">
-            <el-input v-model="formData.paddedChar" placeholder="请输入补齐字符" maxlength="1" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24" v-if="formData.padded">
-          <el-form-item label="补齐方式" prop="paddedMethod">
-            <el-radio-group v-model="formData.paddedMethod">
-              <el-radio
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24" v-if="formData.padded">
+          <ElFormItem label="补齐字符" prop="paddedChar">
+            <ElInput v-model="formData.paddedChar" placeholder="请输入补齐字符" maxlength="1" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24" v-if="formData.padded">
+          <ElFormItem label="补齐方式" prop="paddedMethod">
+            <ElRadioGroup v-model="formData.paddedMethod">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_MD_AUTO_CODE_PADDED_METHOD)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 规则组成：仅修改时展示 -->
     <template v-if="!!formData.id && formData.id">
-      <el-divider>规则组成</el-divider>
+      <ElDivider>规则组成</ElDivider>
       <AutoCodePartList :ruleId="formData.id!" />
     </template>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

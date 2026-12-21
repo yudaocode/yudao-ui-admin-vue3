@@ -147,56 +147,51 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="回款编号" prop="no">
-        <el-input
+      <ElFormItem label="回款编号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           class="!w-240px"
           clearable
           placeholder="请输入回款编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="客户名称" prop="customerId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="客户名称" prop="customerId">
+        <ElSelect
           v-model="queryParams.customerId"
           class="!w-240px"
           placeholder="请选择客户"
           @keyup.enter="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="item in customerList"
             :key="item.id"
             :label="item.name"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
-          v-hasPermi="['crm:receivable:create']"
-          plain
-          type="primary"
-          @click="handleForm()"
-        >
+        </ElButton>
+        <ElButton v-hasPermi="['crm:receivable:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['crm:receivable:export']"
           :loading="exportLoading"
           plain
@@ -205,100 +200,100 @@ onMounted(async () => {
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs v-model="activeName" @tab-click="handleTabClick">
-      <el-tab-pane label="我负责的" name="1" />
-      <el-tab-pane label="我参与的" name="2" />
-      <el-tab-pane label="下属负责的" name="3" />
-    </el-tabs>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" fixed="left" label="回款编号" prop="no" width="180">
+    <ElTabs v-model="activeName" @tab-click="handleTabClick">
+      <ElTabPane label="我负责的" name="1" />
+      <ElTabPane label="我参与的" name="2" />
+      <ElTabPane label="下属负责的" name="3" />
+    </ElTabs>
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" fixed="left" label="回款编号" prop="no" width="180">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.no }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="客户名称" prop="customerName" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="客户名称" prop="customerName" width="120">
         <template #default="scope">
-          <el-link
+          <ElLink
             :underline="false"
             type="primary"
             @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="合同编号" prop="contractNo" width="180">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="合同编号" prop="contractNo" width="180">
         <template #default="scope">
-          <el-link
+          <ElLink
             :underline="false"
             type="primary"
             @click="handleContractDetail(scope.row.contractId)"
           >
             {{ scope.row.contract.no }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="回款日期"
         prop="returnTime"
         width="150px"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="回款金额(元)"
         prop="price"
         width="140"
         :formatter="yuanFormatter"
       />
-      <el-table-column align="center" label="回款方式" prop="returnType" width="130px">
+      <ElTableColumn align="center" label="回款方式" prop="returnType" width="130px">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="scope.row.returnType" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="备注" prop="remark" width="200" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="备注" prop="remark" width="200" />
+      <ElTableColumn
         align="center"
         label="合同金额（元）"
         prop="contract.totalPrice"
         width="140"
         :formatter="yuanFormatter"
       />
-      <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
-      <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
-      <el-table-column
+      <ElTableColumn align="center" label="负责人" prop="ownerUserName" width="120" />
+      <ElTableColumn align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180px"
       />
-      <el-table-column align="center" label="创建人" prop="creatorName" width="120" />
-      <el-table-column align="center" fixed="right" label="回款状态" prop="auditStatus" width="120">
+      <ElTableColumn align="center" label="创建人" prop="creatorName" width="120" />
+      <ElTableColumn align="center" fixed="right" label="回款状态" prop="auditStatus" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="180px">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="180px">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
@@ -306,8 +301,8 @@ onMounted(async () => {
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
@@ -315,8 +310,8 @@ onMounted(async () => {
             @click="handleSubmit(scope.row)"
           >
             提交审核
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else
             v-hasPermi="['crm:receivable:update']"
             link
@@ -324,18 +319,18 @@ onMounted(async () => {
             @click="handleProcessDetail(scope.row)"
           >
             查看审批
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['crm:receivable:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

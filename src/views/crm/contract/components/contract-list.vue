@@ -82,51 +82,51 @@ watch(
 
 <template>
   <!-- 操作栏 -->
-  <el-row justify="end">
-    <el-button v-hasPermi="['crm:contract:create']" @click="handleForm()">
+  <ElRow justify="end">
+    <ElButton v-hasPermi="['crm:contract:create']" @click="handleForm()">
       <Icon class="mr-5px" icon="clarity:contract-line" />
       创建合同
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
 
   <!-- 列表 -->
   <ContentWrap class="mt-10px">
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="合同名称" fixed="left" align="center" prop="name">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="合同名称" fixed="left" align="center" prop="name">
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+          <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="合同编号" align="center" prop="no" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="合同编号" align="center" prop="no" />
+      <ElTableColumn label="客户名称" align="center" prop="customerName" />
+      <ElTableColumn
         label="合同金额（元）"
         align="center"
         prop="totalPrice"
         :formatter="yuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="开始时间"
         align="center"
         prop="startTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束时间"
         align="center"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column align="center" label="状态" prop="auditStatus">
+      <ElTableColumn align="center" label="状态" prop="auditStatus">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

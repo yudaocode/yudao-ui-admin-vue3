@@ -281,7 +281,7 @@ onMounted(handleRefresh)
     <ContentWrap class="w-210px shrink-0">
       <div class="mb-12px font-bold">企业云盘</div>
       <div class="flex flex-col gap-4px">
-        <el-button
+        <ElButton
           v-for="item in OA_FILE_SCOPE_OPTIONS"
           :key="item.value"
           class="!ml-0 !justify-start"
@@ -290,12 +290,12 @@ onMounted(handleRefresh)
           @click="handleScope(item.value)"
         >
           <Icon :icon="item.icon" class="mr-8px" />{{ item.label }}
-        </el-button>
+        </ElButton>
       </div>
-      <el-divider />
+      <ElDivider />
       <div class="mb-8px text-13px text-gray-500">文件分类</div>
       <div class="flex flex-col gap-4px">
-        <el-button
+        <ElButton
           v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY)"
           :key="item.value"
           class="!ml-0 !justify-start"
@@ -306,37 +306,37 @@ onMounted(handleRefresh)
           @click="handleCategory(item.value)"
         >
           <Icon :icon="fileCategoryIcons[item.value]" class="mr-8px" />{{ item.label }}
-        </el-button>
+        </ElButton>
       </div>
     </ContentWrap>
 
     <div class="min-w-0 flex-1">
       <!-- 查询与操作 -->
       <ContentWrap>
-        <el-form
+        <ElForm
           ref="queryFormRef"
           :model="queryParams"
           :inline="true"
           label-width="68px"
           class="-mb-15px"
         >
-          <el-form-item label="名称" prop="name">
-            <el-input
+          <ElFormItem label="名称" prop="name">
+            <ElInput
               v-model="queryParams.name"
               placeholder="请输入名称"
               clearable
               class="!w-240px"
               @keyup.enter="handleQuery"
             />
-          </el-form-item>
-          <el-form-item label="类型" prop="category">
-            <el-select
+          </ElFormItem>
+          <ElFormItem label="类型" prop="category">
+            <ElSelect
               v-model="queryParams.category"
               placeholder="请选择类型"
               clearable
               class="!w-240px"
             >
-              <el-option
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY).filter(
                   (item) => item.value !== OA_FILE_CATEGORY.ALL
                 )"
@@ -344,10 +344,10 @@ onMounted(handleRefresh)
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="创建时间" prop="createTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="创建时间" prop="createTime">
+            <ElDatePicker
               v-model="queryParams.createTime"
               value-format="YYYY-MM-DD HH:mm:ss"
               type="datetimerange"
@@ -355,11 +355,11 @@ onMounted(handleRefresh)
               end-placeholder="结束日期"
               class="!w-240px"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-            <el-button
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+            <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+            <ElButton
               v-if="canCreate"
               v-hasPermi="['oa:file:create']"
               type="primary"
@@ -367,7 +367,7 @@ onMounted(handleRefresh)
               @click="handleForm('create')"
             >
               <Icon icon="ep:folder-add" /> 新建文件夹
-            </el-button>
+            </ElButton>
             <OaFileUpload
               v-if="canCreate"
               v-hasPermi="['oa:file:create']"
@@ -375,19 +375,19 @@ onMounted(handleRefresh)
               class="ml-12px flex items-center"
               @success="handleSuccess"
             />
-          </el-form-item>
-        </el-form>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
 
       <!-- 文件列表与目录面包屑 -->
       <ContentWrap>
-        <el-breadcrumb separator="/" class="mb-20px">
-          <el-breadcrumb-item v-for="(item, index) in paths" :key="item.id">
-            <el-link :underline="false" @click="handlePath(index)">{{ item.name }}</el-link>
-          </el-breadcrumb-item>
-        </el-breadcrumb>
-        <el-table v-loading="loading" :data="list" row-key="id">
-          <el-table-column label="名称" min-width="240" show-overflow-tooltip>
+        <ElBreadcrumb separator="/" class="mb-20px">
+          <ElBreadcrumbItem v-for="(item, index) in paths" :key="item.id">
+            <ElLink :underline="false" @click="handlePath(index)">{{ item.name }}</ElLink>
+          </ElBreadcrumbItem>
+        </ElBreadcrumb>
+        <ElTable v-loading="loading" :data="list" row-key="id">
+          <ElTableColumn label="名称" min-width="240" show-overflow-tooltip>
             <template #default="{ row }">
               <div class="flex items-center gap-8px">
                 <Icon
@@ -395,52 +395,52 @@ onMounted(handleRefresh)
                     row.type === OA_FILE_NODE_TYPE.FOLDER ? 'ep:folder' : getFileIcon(row.name)
                   "
                 />
-                <el-link
+                <ElLink
                   v-if="scope !== OA_FILE_SCOPE.RECYCLE"
                   type="primary"
                   :underline="false"
                   @click="handleOpen(row)"
                 >
                   {{ row.name }}
-                </el-link>
+                </ElLink>
                 <span v-else>{{ row.name }}</span>
               </div>
             </template>
-          </el-table-column>
-          <el-table-column label="大小" width="110">
+          </ElTableColumn>
+          <ElTableColumn label="大小" width="110">
             <template #default="{ row }">
               {{ row.type === OA_FILE_NODE_TYPE.FILE ? formatFileSize(row.size) : '' }}
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             label="创建时间"
             prop="createTime"
             :formatter="dateTimeColumnFormatter"
             width="180"
           />
-          <el-table-column label="操作" align="center" width="180" fixed="right">
+          <ElTableColumn label="操作" align="center" width="180" fixed="right">
             <template #default="{ row }">
               <div class="flex items-center justify-center gap-12px [&_.el-button]:!ml-0">
                 <template v-if="scope === OA_FILE_SCOPE.RECYCLE">
-                  <el-button
+                  <ElButton
                     v-hasPermi="['oa:file:delete']"
                     link
                     type="primary"
                     @click="handleRestore(row)"
                   >
                     恢复
-                  </el-button>
-                  <el-button
+                  </ElButton>
+                  <ElButton
                     v-hasPermi="['oa:file:delete']"
                     link
                     type="danger"
                     @click="handleDelete(row)"
                   >
                     彻底删除
-                  </el-button>
+                  </ElButton>
                 </template>
                 <template v-else>
-                  <el-button
+                  <ElButton
                     v-if="
                       row.type === OA_FILE_NODE_TYPE.FILE &&
                       row.level >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD
@@ -450,8 +450,8 @@ onMounted(handleRefresh)
                     @click="handleDownload(row)"
                   >
                     下载
-                  </el-button>
-                  <el-button
+                  </ElButton>
+                  <ElButton
                     v-if="
                       row.level >= OA_FILE_PERMISSION_LEVEL.MANAGE && checkPermi(['oa:file:share'])
                     "
@@ -460,19 +460,19 @@ onMounted(handleRefresh)
                     @click="openPermissionForm(row.id)"
                   >
                     共享
-                  </el-button>
-                  <el-dropdown
+                  </ElButton>
+                  <ElDropdown
                     trigger="click"
                     class="flex items-center"
                     @command="(command) => handleCommand(command, row)"
                   >
-                    <el-button link type="primary">更多</el-button>
+                    <ElButton link type="primary">更多</ElButton>
                     <template #dropdown>
-                      <el-dropdown-menu>
-                        <el-dropdown-item command="favorite">
+                      <ElDropdownMenu>
+                        <ElDropdownItem command="favorite">
                           {{ row.favorite ? '取消收藏' : '收藏' }}
-                        </el-dropdown-item>
-                        <el-dropdown-item
+                        </ElDropdownItem>
+                        <ElDropdownItem
                           v-if="
                             row.level >= OA_FILE_PERMISSION_LEVEL.EDIT &&
                             checkPermi(['oa:file:update'])
@@ -480,8 +480,8 @@ onMounted(handleRefresh)
                           command="rename"
                         >
                           重命名
-                        </el-dropdown-item>
-                        <el-dropdown-item
+                        </ElDropdownItem>
+                        <ElDropdownItem
                           v-if="
                             row.level >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD &&
                             checkPermi(['oa:file:create'])
@@ -489,29 +489,29 @@ onMounted(handleRefresh)
                           command="copy"
                         >
                           复制
-                        </el-dropdown-item>
-                        <el-dropdown-item
+                        </ElDropdownItem>
+                        <ElDropdownItem
                           v-if="isOwner(row) && checkPermi(['oa:file:update'])"
                           command="move"
                         >
                           移动
-                        </el-dropdown-item>
-                        <el-dropdown-item
+                        </ElDropdownItem>
+                        <ElDropdownItem
                           v-if="isOwner(row) && checkPermi(['oa:file:delete'])"
                           command="recycle"
                           divided
                           class="!text-[var(--el-color-danger)]"
                         >
                           删除
-                        </el-dropdown-item>
-                      </el-dropdown-menu>
+                        </ElDropdownItem>
+                      </ElDropdownMenu>
                     </template>
-                  </el-dropdown>
+                  </ElDropdown>
                 </template>
               </div>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <Pagination
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"

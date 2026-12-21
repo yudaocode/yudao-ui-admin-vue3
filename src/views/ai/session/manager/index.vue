@@ -103,31 +103,31 @@ onMounted(() => {
   <DocAlert title="Agent 对话" url="https://doc.iocoder.cn/ai/session/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="Agent" prop="agentId">
+      <ElFormItem label="Agent" prop="agentId">
         <AgentSelect v-model="queryParams.agentId" clearable class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="标题" prop="title">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           placeholder="请输入标题"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="用户" prop="userId">
+      </ElFormItem>
+      <ElFormItem label="用户" prop="userId">
         <div class="!w-240px">
           <UserSelect v-model="queryParams.userId" />
         </div>
-      </el-form-item>
-      <el-form-item v-if="sandboxQueryable" label="沙箱配置" prop="sandboxConfigId">
+      </ElFormItem>
+      <ElFormItem v-if="sandboxQueryable" label="沙箱配置" prop="sandboxConfigId">
         <SandboxConfigSelect
           ref="sandboxConfigSelectRef"
           v-model="queryParams.sandboxConfigId"
@@ -135,45 +135,45 @@ onMounted(() => {
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item v-if="sandboxQueryable" label="沙箱实例" prop="sandboxInstanceId">
-        <el-input
+      </ElFormItem>
+      <ElFormItem v-if="sandboxQueryable" label="沙箱实例" prop="sandboxInstanceId">
+        <ElInput
           v-model="queryParams.sandboxInstanceId"
           placeholder="请输入沙箱实例编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="Agent" align="center" prop="agentName" min-width="160">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="Agent" align="center" prop="agentName" min-width="160">
         <template #default="scope">{{ scope.row.agentName || scope.row.agentId }}</template>
-      </el-table-column>
-      <el-table-column label="标题" align="left" prop="title" min-width="220" />
-      <el-table-column label="会话模型" align="center" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="标题" align="left" prop="title" min-width="220" />
+      <ElTableColumn label="会话模型" align="center" min-width="140">
         <template #default="scope">
           <span v-if="scope.row.modelName">{{ scope.row.modelName }}</span>
           <span v-else class="text-[var(--el-text-color-secondary)]">Agent 默认模型</span>
         </template>
-      </el-table-column>
-      <el-table-column label="消息数" align="center" prop="messageCount" width="90" />
-      <el-table-column label="沙箱" align="center" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="消息数" align="center" prop="messageCount" width="90" />
+      <ElTableColumn label="沙箱" align="center" min-width="150">
         <template #default="scope">
           <template v-if="scope.row.sandboxConfigId">
             {{ getSandboxConfigName(scope.row.sandboxConfigId) }}
@@ -182,37 +182,37 @@ onMounted(() => {
             </span>
           </template>
         </template>
-      </el-table-column>
-      <el-table-column label="用户" align="center" prop="userNickname" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="用户" align="center" prop="userNickname" min-width="140">
         <template #default="scope">{{ scope.row.userNickname || scope.row.userId }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         label="最近活跃"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="120px" fixed="right">
+      <ElTableColumn label="操作" align="right" width="120px" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row)"
             v-hasPermi="['ai:session:query']"
           >
             查看
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

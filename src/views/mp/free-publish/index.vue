@@ -57,17 +57,17 @@ async function handleDelete(item: MpFreePublishItem) {
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <ElFormItem label="公众号" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
@@ -80,16 +80,16 @@ async function handleDelete(item: MpFreePublishItem) {
         :key="item.articleId"
       >
         <WxNews :articles="item.content.newsItem" />
-        <el-row justify="center" class="ope-row">
-          <el-button
+        <ElRow justify="center" class="ope-row">
+          <ElButton
             type="danger"
             circle
             @click="handleDelete(item)"
             v-hasPermi="['mp:free-publish:delete']"
           >
             <Icon icon="ep:delete" />
-          </el-button>
-        </el-row>
+          </ElButton>
+        </ElRow>
       </div>
     </div>
     <!-- 分页 -->

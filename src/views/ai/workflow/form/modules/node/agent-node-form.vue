@@ -20,23 +20,23 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="Agent" required>
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="Agent" required>
       <AgentSelect v-model="config.agentId" :admin="false" />
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         列出你可用的 Agent（启用，且已公开或由你创建）；运行时按发起用户再次校验
       </div>
-    </el-form-item>
-    <el-form-item label="输入提示" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="输入提示" required>
+      <ElInput
         v-model="config.prompt"
         type="textarea"
         :rows="6"
         placeholder="例如：请总结 {{start.question}}"
       />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -46,7 +46,7 @@ function handleInsert(reference: string) {
         controls-position="right"
         placeholder="默认 120"
       />
-    </el-form-item>
+    </ElFormItem>
     <StructuredOutputField v-model:config="config" />
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       使用 Agent 的系统指令、模型与知识库、MCP、技能工具，单次回答，不创建会话、不重试； Agent
@@ -57,5 +57,5 @@ function handleInsert(reference: string) {
       >（回答）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

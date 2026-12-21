@@ -207,23 +207,23 @@ defineExpose({ getUsage })
   <!-- 使用概览：只统计当前用户 -->
   <div class="mb-12px mt-4px flex flex-wrap items-center gap-y-8px">
     <span class="text-16px font-600 text-[var(--el-text-color-primary)]">使用概览</span>
-    <el-tag size="small" class="ml-10px">我的</el-tag>
+    <ElTag size="small" class="ml-10px">我的</ElTag>
     <span v-if="usage" class="ml-12px text-13px text-[var(--el-text-color-secondary)]">
       {{ formatDate(usage.beginTime, 'YYYY-MM-DD') }} 至
       {{ formatDate(usage.endTime, 'YYYY-MM-DD') }}
     </span>
     <div class="ml-auto flex items-center">
-      <el-radio-group v-model="usageDays" @change="getUsage">
-        <el-radio-button v-for="days in AI_HOME_USAGE_DAYS" :key="days" :value="days">
+      <ElRadioGroup v-model="usageDays" @change="getUsage">
+        <ElRadioButton v-for="days in AI_HOME_USAGE_DAYS" :key="days" :value="days">
           近 {{ days }} 天
-        </el-radio-button>
-      </el-radio-group>
-      <el-tooltip content="刷新" placement="top">
-        <el-button class="ml-12px !px-8px" :loading="usageLoading" @click="getUsage">
+        </ElRadioButton>
+      </ElRadioGroup>
+      <ElTooltip content="刷新" placement="top">
+        <ElButton class="ml-12px !px-8px" :loading="usageLoading" @click="getUsage">
           <Icon v-if="!usageLoading" icon="ep:refresh" />
-        </el-button>
-      </el-tooltip>
-      <el-link
+        </ElButton>
+      </ElTooltip>
+      <ElLink
         type="primary"
         :underline="false"
         class="ml-16px"
@@ -231,14 +231,14 @@ defineExpose({ getUsage })
         v-hasPermi="['ai:usage:query']"
       >
         用量分析 <Icon icon="ep:arrow-right" :size="12" />
-      </el-link>
+      </ElLink>
     </div>
   </div>
-  <el-row v-loading="usageLoading" :gutter="16">
+  <ElRow v-loading="usageLoading" :gutter="16">
     <!-- 指标与消息趋势 -->
-    <el-col :xs="24" :lg="16" class="mb-16px">
+    <ElCol :xs="24" :lg="16" class="mb-16px">
       <div class="ai-home-card h-full p-24px pt-20px">
-        <el-empty
+        <ElEmpty
           v-if="usageError"
           :image-size="72"
           description="使用概览暂不可用，请稍后重试"
@@ -254,9 +254,9 @@ defineExpose({ getUsage })
             >
               <div class="flex items-center text-13px text-[var(--el-text-color-secondary)]">
                 {{ metric.label }}
-                <el-tooltip :content="metric.help" placement="top">
+                <ElTooltip :content="metric.help" placement="top">
                   <Icon icon="ep:question-filled" :size="13" class="ml-4px cursor-help" />
-                </el-tooltip>
+                </ElTooltip>
               </div>
               <div class="mt-6px truncate text-[var(--el-text-color-primary)]">
                 <span class="text-26px font-600">{{ metric.value }}</span>
@@ -281,14 +281,14 @@ defineExpose({ getUsage })
               </div>
             </div>
           </div>
-          <el-divider class="!my-16px" />
+          <ElDivider class="!my-16px" />
           <div class="mb-4px flex items-center">
             <span class="text-14px font-600 text-[var(--el-text-color-primary)]">消息趋势</span>
             <span class="ml-10px text-12px text-[var(--el-text-color-secondary)]">
               每日会话消息数（条）
             </span>
           </div>
-          <el-empty
+          <ElEmpty
             v-if="trendEmpty"
             :image-size="72"
             :description="`近 ${usageDays} 天暂无会话消息`"
@@ -297,10 +297,10 @@ defineExpose({ getUsage })
           <Echart v-else :options="trendOptions" :height="200" />
         </template>
       </div>
-    </el-col>
+    </ElCol>
 
     <!-- Agent 消息占比 -->
-    <el-col :xs="24" :lg="8" class="mb-16px">
+    <ElCol :xs="24" :lg="8" class="mb-16px">
       <div class="ai-home-card h-full p-24px pt-20px">
         <div class="mb-8px flex items-center">
           <span class="text-14px font-600 text-[var(--el-text-color-primary)]">Agent 消息占比</span>
@@ -308,7 +308,7 @@ defineExpose({ getUsage })
             近 {{ usageDays }} 天
           </span>
         </div>
-        <el-empty
+        <ElEmpty
           v-if="usageError || agentShares.length === 0"
           :image-size="72"
           :description="usageError ? '暂不可用，请稍后重试' : `近 ${usageDays} 天暂无会话消息`"
@@ -339,8 +339,8 @@ defineExpose({ getUsage })
           </div>
         </template>
       </div>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 </template>
 
 <style lang="scss" scoped>

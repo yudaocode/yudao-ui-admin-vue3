@@ -127,7 +127,7 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="400">
     <slot></slot>
-    <el-upload
+    <ElUpload
       ref="uploadRef"
       :auto-upload="false"
       :disabled="formLoading"
@@ -144,11 +144,11 @@ defineExpose({ open })
       <template #tip>
         <div class="el-upload__tip text-center">
           <div v-if="updateSupportText" class="el-upload__tip">
-            <el-checkbox v-model="updateSupport" />
+            <ElCheckbox v-model="updateSupport" />
             {{ updateSupportText }}
           </div>
           <span>仅允许导入 xls、xlsx 格式文件{{ maxSize ? `，不超过 ${maxSize}MB` : '' }}。</span>
-          <el-link
+          <ElLink
             v-if="templateApi"
             :underline="false"
             style="font-size: 12px; vertical-align: baseline"
@@ -156,13 +156,13 @@ defineExpose({ open })
             @click="handleDownloadTemplate"
           >
             下载模板
-          </el-link>
+          </ElLink>
         </div>
       </template>
-    </el-upload>
+    </ElUpload>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

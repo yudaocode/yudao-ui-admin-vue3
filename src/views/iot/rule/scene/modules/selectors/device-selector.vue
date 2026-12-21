@@ -62,7 +62,7 @@ watch(
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     @update:model-value="handleChange"
     placeholder="请选择设备"
@@ -72,7 +72,7 @@ watch(
     :loading="deviceLoading"
     :disabled="!productId"
   >
-    <el-option
+    <ElOption
       v-for="device in deviceList"
       :key="device.id"
       :label="device.deviceName"
@@ -89,6 +89,6 @@ watch(
           <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />
         </div>
       </div>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

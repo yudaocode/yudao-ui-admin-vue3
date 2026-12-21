@@ -66,7 +66,7 @@ watch(accountSetId, loadCurrencyList, { immediate: true })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -79,11 +79,11 @@ watch(accountSetId, loadCurrencyList, { immediate: true })
     class="!w-1/1"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="item in currencyList"
       :key="item.id"
       :label="`${item.code} ${item.name}`"
       :value="item.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

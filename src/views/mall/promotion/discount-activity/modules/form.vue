@@ -300,7 +300,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="65%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -308,19 +308,19 @@ defineExpose({ open })
       label-width="auto"
       @submit.prevent
     >
-      <el-row :gutter="20" class="!mx-0">
-        <el-col :span="24">
-          <el-form-item label="活动名称" prop="name">
-            <el-input
+      <ElRow :gutter="20" class="!mx-0">
+        <ElCol :span="24">
+          <ElFormItem label="活动名称" prop="name">
+            <ElInput
               v-model="formData.name"
               clearable
               :placeholder="t('common.inputText') + '活动名称'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="活动开始时间" prop="startTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="活动开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               class="!w-full"
               clearable
@@ -328,11 +328,11 @@ defineExpose({ open })
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-bind="colProps">
-          <el-form-item label="活动结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-bind="colProps">
+          <ElFormItem label="活动结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               class="!w-full"
               clearable
@@ -340,12 +340,12 @@ defineExpose({ open })
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="活动商品" prop="spuId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="活动商品" prop="spuId">
             <!-- 先选择 -->
-            <el-button :disabled="formLoading" @click="spuSelectRef?.open()">选择商品</el-button>
+            <ElButton :disabled="formLoading" @click="spuSelectRef?.open()">选择商品</ElButton>
             <SpuAndSkuList
               ref="spuAndSkuListRef"
               :deletable="true"
@@ -354,9 +354,9 @@ defineExpose({ open })
               :spu-property-list-p="spuPropertyList"
               @delete="deleteSpu"
             >
-              <el-table-column align="center" label="优惠金额" min-width="168">
+              <ElTableColumn align="center" label="优惠金额" min-width="168">
                 <template #default="{ row }">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="row.productConfig.discountPrice"
                     :max="fenToYuan(row.price)"
                     :min="0"
@@ -366,10 +366,10 @@ defineExpose({ open })
                     @change="handleSkuDiscountPriceChange(row)"
                   />
                 </template>
-              </el-table-column>
-              <el-table-column align="center" label="折扣百分比(%)" min-width="168">
+              </ElTableColumn>
+              <ElTableColumn align="center" label="折扣百分比(%)" min-width="168">
                 <template #default="{ row }">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="row.productConfig.discountPercent"
                     :max="100"
                     :min="0"
@@ -379,26 +379,26 @@ defineExpose({ open })
                     @change="handleSkuDiscountPercentChange(row)"
                   />
                 </template>
-              </el-table-column>
+              </ElTableColumn>
             </SpuAndSkuList>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               :rows="4"
               clearable
               :placeholder="t('common.inputText') + '备注'"
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <SpuSelect ref="spuSelectRef" :isSelectSku="true" @confirm="selectSpu" />

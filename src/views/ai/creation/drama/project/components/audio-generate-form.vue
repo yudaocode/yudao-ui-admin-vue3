@@ -49,20 +49,20 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-form :model="formData" label-width="70px" size="small">
-    <el-form-item label="语音模型">
-      <el-select v-model="formData.modelId" placeholder="请选择语音模型" filterable class="!w-full">
-        <el-option v-for="item in models" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-form-item>
-    <el-form-item label="音色">
+  <ElForm :model="formData" label-width="70px" size="small">
+    <ElFormItem label="语音模型">
+      <ElSelect v-model="formData.modelId" placeholder="请选择语音模型" filterable class="!w-full">
+        <ElOption v-for="item in models" :key="item.id" :label="item.name" :value="item.id" />
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="音色">
       <template #label>
         <Tooltip message="服务商的音色标识，例如 longxiaochun" title="音色" />
       </template>
-      <el-input v-model="formData.voice" placeholder="请输入音色" maxlength="128" />
-    </el-form-item>
-    <el-form-item label="语速">
-      <el-input-number
+      <ElInput v-model="formData.voice" placeholder="请输入音色" maxlength="128" />
+    </ElFormItem>
+    <ElFormItem label="语速">
+      <ElInputNumber
         v-model="formData.speed"
         :min="0.5"
         :max="2"
@@ -70,27 +70,21 @@ onMounted(async () => {
         :precision="1"
         controls-position="right"
       />
-    </el-form-item>
-    <el-form-item label="文本">
-      <el-input
-        v-model="formData.text"
-        type="textarea"
-        :rows="3"
-        maxlength="2000"
-        show-word-limit
-      />
-    </el-form-item>
-    <el-form-item>
+    </ElFormItem>
+    <ElFormItem label="文本">
+      <ElInput v-model="formData.text" type="textarea" :rows="3" maxlength="2000" show-word-limit />
+    </ElFormItem>
+    <ElFormItem>
       <div class="w-full flex justify-end">
-        <el-button
+        <ElButton
           type="primary"
           :loading="generating"
           :disabled="!formData.modelId || !formData.voice.trim() || !formData.text.trim()"
           @click="handleGenerate"
         >
           生成{{ characterId ? '样音' : '旁白' }}
-        </el-button>
+        </ElButton>
       </div>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>

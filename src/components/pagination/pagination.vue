@@ -65,7 +65,7 @@ function handleCurrentChange(val) {
 </script>
 
 <template>
-  <el-pagination
+  <ElPagination
     v-show="total > 0"
     v-model:current-page="currentPage"
     v-model:page-size="pageSize"

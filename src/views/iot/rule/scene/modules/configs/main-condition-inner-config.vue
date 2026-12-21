@@ -184,7 +184,7 @@ defineExpose({ validate, clearValidate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="innerFormRef"
     :model="condition"
     :rules="conditionRules"
@@ -192,52 +192,52 @@ defineExpose({ validate, clearValidate })
     class="space-y-16px"
   >
     <!-- 触发事件类型选择 -->
-    <el-form-item label="触发事件类型" required>
-      <el-select
+    <ElFormItem label="触发事件类型" required>
+      <ElSelect
         :model-value="triggerType"
         @update:model-value="handleTriggerTypeChange"
         placeholder="请选择触发事件类型"
         class="w-full"
       >
-        <el-option
+        <ElOption
           v-for="option in triggerTypeOptions"
           :key="option.value"
           :label="option.label"
           :value="option.value"
         />
-      </el-select>
-    </el-form-item>
+      </ElSelect>
+    </ElFormItem>
 
     <!-- 设备属性条件配置 -->
     <div v-if="isDevicePropertyTrigger" class="space-y-16px">
       <!-- 产品设备选择 -->
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="产品" prop="productId" required>
+      <ElRow :gutter="16">
+        <ElCol :span="12">
+          <ElFormItem label="产品" prop="productId" required>
             <ProductSelector
               :model-value="condition.productId"
               @update:model-value="(value) => updateConditionField('productId', value)"
               @change="handleProductChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="设备" prop="deviceId" required>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="设备" prop="deviceId" required>
             <DeviceSelector
               :model-value="condition.deviceId"
               @update:model-value="(value) => updateConditionField('deviceId', value)"
               :product-id="condition.productId"
               @change="handleDeviceChange"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
       <!-- 属性配置 -->
-      <el-row :gutter="16">
+      <ElRow :gutter="16">
         <!-- 属性/事件/服务选择 -->
-        <el-col :span="6">
-          <el-form-item label="监控项" prop="identifier" required>
+        <ElCol :span="6">
+          <ElFormItem label="监控项" prop="identifier" required>
             <PropertySelector
               :model-value="condition.identifier"
               @update:model-value="(value) => updateConditionField('identifier', value)"
@@ -246,23 +246,23 @@ defineExpose({ validate, clearValidate })
               :device-id="condition.deviceId"
               @change="handlePropertyChange"
             />
-          </el-form-item>
-        </el-col>
+          </ElFormItem>
+        </ElCol>
 
         <!-- 操作符选择 - 服务调用和事件上报不需要操作符 -->
-        <el-col v-if="needsOperatorSelector" :span="6">
-          <el-form-item label="操作符" prop="operator" required>
+        <ElCol v-if="needsOperatorSelector" :span="6">
+          <ElFormItem label="操作符" prop="operator" required>
             <OperatorSelector
               :model-value="condition.operator"
               @update:model-value="(value) => updateConditionField('operator', value)"
               :property-type="propertyType"
             />
-          </el-form-item>
-        </el-col>
+          </ElFormItem>
+        </ElCol>
 
         <!-- 值输入 -->
-        <el-col :span="isWideValueColumn ? 18 : 12">
-          <el-form-item :label="valueInputLabel" prop="value" :required="needsValueRequired">
+        <ElCol :span="isWideValueColumn ? 18 : 12">
+          <ElFormItem :label="valueInputLabel" prop="value" :required="needsValueRequired">
             <!-- 服务调用参数配置 -->
             <JsonParamsInput
               v-if="triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE"
@@ -273,7 +273,7 @@ defineExpose({ validate, clearValidate })
             />
             <!-- 事件上报比较值：标量填裸值；结构体／数组填 JSON 整体相等；留空则事件发生即匹配 -->
             <template v-else-if="triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST">
-              <el-input
+              <ElInput
                 :model-value="condition.value"
                 @update:model-value="(value) => updateConditionField('value', value)"
                 placeholder="留空则事件发生即匹配"
@@ -293,69 +293,69 @@ defineExpose({ validate, clearValidate })
               :operator="condition.operator"
               :property-config="propertyConfig"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
     </div>
 
     <!-- 设备状态条件配置 -->
     <div v-else-if="isDeviceStatusTrigger" class="space-y-16px">
       <!-- 设备状态触发器使用简化的配置 -->
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="产品" prop="productId" required>
+      <ElRow :gutter="16">
+        <ElCol :span="12">
+          <ElFormItem label="产品" prop="productId" required>
             <ProductSelector
               :model-value="condition.productId"
               @update:model-value="(value) => updateConditionField('productId', value)"
               @change="handleProductChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="设备" prop="deviceId" required>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="设备" prop="deviceId" required>
             <DeviceSelector
               :model-value="condition.deviceId"
               @update:model-value="(value) => updateConditionField('deviceId', value)"
               :product-id="condition.productId"
               @change="handleDeviceChange"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="16">
-        <el-col :span="6">
-          <el-form-item label="操作符" prop="operator" required>
-            <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="16">
+        <ElCol :span="6">
+          <ElFormItem label="操作符" prop="operator" required>
+            <ElSelect
               :model-value="condition.operator"
               @update:model-value="(value) => updateConditionField('operator', value)"
               placeholder="请选择操作符"
               class="w-full"
             >
-              <el-option
+              <ElOption
                 :label="IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.name"
                 :value="IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="参数" prop="value" required>
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="6">
+          <ElFormItem label="参数" prop="value" required>
+            <ElSelect
               :model-value="condition.value"
               @update:model-value="(value) => updateConditionField('value', value)"
               placeholder="请选择设备状态"
               class="w-full"
             >
-              <el-option
+              <ElOption
                 v-for="option in deviceStatusChangeOptions"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
     </div>
 
     <!-- 其他触发类型的提示 -->
@@ -367,5 +367,5 @@ defineExpose({ validate, clearValidate })
         此触发类型暂不需要配置额外条件
       </p>
     </div>
-  </el-form>
+  </ElForm>
 </template>

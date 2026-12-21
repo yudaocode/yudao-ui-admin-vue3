@@ -62,7 +62,7 @@ defineExpose({
 </script>
 
 <template>
-  <el-card class="my-card h-full">
+  <ElCard class="my-card h-full">
     <template #header>
       <h3 class="m-0 px-7 shrink-0 flex items-center justify-between">
         <span>预览</span>
@@ -75,12 +75,12 @@ defineExpose({
             :output-tokens="usage.outputTokens"
             :total-tokens="usage.totalTokens"
           />
-          <el-button type="primary" v-show="showCopy" @click="copyContent" size="small">
+          <ElButton type="primary" v-show="showCopy" @click="copyContent" size="small">
             <template #icon>
               <Icon icon="ph:copy-bold" />
             </template>
             复制
-          </el-button>
+          </ElButton>
         </div>
       </h3>
     </template>
@@ -89,7 +89,7 @@ defineExpose({
       <!-- 编辑框撑满预览区、内部滚动（与 OCR 识别结果一致），不依赖 autosize 测量，避免文字被裁切 -->
       <div class="w-full h-full relative flex flex-col bg-white box-border p-3 sm:p-7">
         <!-- 终止生成内容的按钮 -->
-        <el-button
+        <ElButton
           v-show="isWriting"
           class="absolute bottom-2 sm:bottom-5 left-1/2 -translate-x-1/2 z-36"
           @click="emits('stopStream')"
@@ -99,8 +99,8 @@ defineExpose({
             <Icon icon="material-symbols:stop" />
           </template>
           终止生成
-        </el-button>
-        <el-input
+        </ElButton>
+        <ElInput
           id="inputId"
           ref="inputRef"
           type="textarea"
@@ -112,7 +112,7 @@ defineExpose({
         />
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped>

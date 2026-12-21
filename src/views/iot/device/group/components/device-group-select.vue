@@ -31,7 +31,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
-    <el-option v-for="group in groupList" :key="group.id" :label="group.name" :value="group.id" />
-  </el-select>
+  <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
+    <ElOption v-for="group in groupList" :key="group.id" :label="group.name" :value="group.id" />
+  </ElSelect>
 </template>

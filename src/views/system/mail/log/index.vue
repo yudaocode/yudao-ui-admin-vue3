@@ -81,87 +81,87 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="接收邮箱" prop="toMail">
-        <el-input
+      <ElFormItem label="接收邮箱" prop="toMail">
+        <ElInput
           v-model="queryParams.toMail"
           placeholder="请输入接收邮箱"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="邮箱账号" prop="accountId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="邮箱账号" prop="accountId">
+        <ElSelect
           v-model="queryParams.accountId"
           placeholder="请选择邮箱账号"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="account in accountList"
             :key="account.id"
             :value="account.id!"
             :label="account.mail"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模板编号" prop="templateId">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模板编号" prop="templateId">
+        <ElInput
           v-model="queryParams.templateId"
           placeholder="请输入模板编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="发送状态" prop="sendStatus">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="发送状态" prop="sendStatus">
+        <ElSelect
           v-model="queryParams.sendStatus"
           placeholder="请选择发送状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用户编号" prop="userId">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="用户编号" prop="userId">
+        <ElInput
           v-model="queryParams.userId"
           placeholder="请输入用户编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="用户类型" prop="userType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="用户类型" prop="userType">
+        <ElSelect
           v-model="queryParams.userType"
           placeholder="请选择用户类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发送时间" prop="sendTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="发送时间" prop="sendTime">
+        <ElDatePicker
           v-model="queryParams.sendTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -170,34 +170,34 @@ onMounted(async () => {
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn
         label="发送时间"
         align="center"
         prop="sendTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="接收用户" align="center" width="150">
+      <ElTableColumn label="接收用户" align="center" width="150">
         <template #default="scope">
           <div v-if="scope.row.userType && scope.row.userId">
             <DictTag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
             <div>{{ '(' + scope.row.userId + ')' }}</div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="接收信息" align="center" width="300">
+      </ElTableColumn>
+      <ElTableColumn label="接收信息" align="center" width="300">
         <template #default="scope">
           <div class="text-left">
             <div v-if="scope.row.toMails && scope.row.toMails.length > 0">
@@ -220,32 +220,32 @@ onMounted(async () => {
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="邮件标题" align="center" prop="templateTitle" width="200" />
-      <el-table-column label="发送状态" align="center" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="邮件标题" align="center" prop="templateTitle" width="200" />
+      <ElTableColumn label="发送状态" align="center" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="scope.row.sendStatus" />
         </template>
-      </el-table-column>
-      <el-table-column label="邮箱账号" align="center" width="200">
+      </ElTableColumn>
+      <ElTableColumn label="邮箱账号" align="center" width="200">
         <template #default="scope">
           {{ getAccountMail(scope.row.accountId) }}
         </template>
-      </el-table-column>
-      <el-table-column label="模板编号" align="center" prop="templateId" />
-      <el-table-column label="操作" align="center" fixed="right" class-name="fixed-width">
+      </ElTableColumn>
+      <ElTableColumn label="模板编号" align="center" prop="templateId" />
+      <ElTableColumn label="操作" align="center" fixed="right" class-name="fixed-width">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row.id)"
             v-hasPermi="['system:mail-log:query']"
           >
             详情
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

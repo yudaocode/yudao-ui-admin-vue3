@@ -67,7 +67,7 @@ onMounted(loadAreaTree)
 </script>
 
 <template>
-  <el-cascader
+  <ElCascader
     v-loading="loading"
     :model-value="modelValue"
     :options="areaTree"

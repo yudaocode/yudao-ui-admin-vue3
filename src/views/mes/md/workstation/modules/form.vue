@@ -176,7 +176,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -184,58 +184,58 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="工作站编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入工作站编码">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="工作站编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入工作站编码">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工作站名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入工作站名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="所在车间" prop="workshopId">
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工作站名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入工作站名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="所在车间" prop="workshopId">
             <MdWorkshopSelect v-model="formData.workshopId" placeholder="请选择车间" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="工作站地点" prop="address">
-            <el-input v-model="formData.address" placeholder="请输入工作站地点" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="所属工序" prop="processId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="工作站地点" prop="address">
+            <ElInput v-model="formData.address" placeholder="请输入工作站地点" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="所属工序" prop="processId">
             <ProProcessSelect
               v-model="formData.processId"
               placeholder="请选择所属工序"
               clearable
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="仓库" prop="warehouseId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="仓库" prop="warehouseId">
             <WmWarehouseSelect
               v-model="formData.warehouseId"
               placeholder="请选择仓库"
               clearable
               @change="handleWarehouseSelectChange"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="库区" prop="locationId">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="库区" prop="locationId">
+            <ElSelect
               v-model="formData.locationId"
               placeholder="请选择库区"
               clearable
@@ -243,75 +243,75 @@ defineExpose({ open })
               :disabled="!formData.warehouseId"
               @change="handleLocationChange"
             >
-              <el-option
+              <ElOption
                 v-for="location in locationList"
                 :key="location.id"
                 :label="location.name"
                 :value="location.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="库位" prop="areaId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="库位" prop="areaId">
+            <ElSelect
               v-model="formData.areaId"
               placeholder="请选择库位"
               clearable
               class="!w-1/1"
               :disabled="!formData.locationId"
             >
-              <el-option
+              <ElOption
                 v-for="area in areaList"
                 :key="area.id"
                 :label="area.name"
                 :value="area.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 编辑时显示子资源 Tab -->
-    <el-tabs v-if="formType !== 'create'" v-model="activeTab" class="mt-10px">
-      <el-tab-pane label="设备资源" name="machine">
+    <ElTabs v-if="formType !== 'create'" v-model="activeTab" class="mt-10px">
+      <ElTabPane label="设备资源" name="machine">
         <WorkstationMachineList :workstation-id="formData.id!" :formType="formType" />
-      </el-tab-pane>
-      <el-tab-pane label="工装夹具" name="tool">
+      </ElTabPane>
+      <ElTabPane label="工装夹具" name="tool">
         <WorkstationToolList :workstation-id="formData.id!" :formType="formType" />
-      </el-tab-pane>
-      <el-tab-pane label="人力资源" name="worker">
+      </ElTabPane>
+      <ElTabPane label="人力资源" name="worker">
         <WorkstationWorkerList :workstation-id="formData.id!" :formType="formType" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
+      <ElButton v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
         查看条码
-      </el-button>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
+      </ElButton>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

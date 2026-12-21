@@ -140,93 +140,93 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-row :gutter="16">
-        <el-col :span="24">
-          <el-form-item label="样品编号" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入样品编号">
+      <ElRow :gutter="16">
+        <ElCol :span="24">
+          <ElFormItem label="样品编号" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入样品编号">
               <template #append>
-                <el-button @click="handleGenerateCode"> 生成 </el-button>
+                <ElButton @click="handleGenerateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="物资SN" prop="sn">
-            <el-input v-model="formData.sn" placeholder="请输入物资SN" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="物资SN" prop="sn">
+            <ElInput v-model="formData.sn" placeholder="请输入物资SN" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
       <!-- 检测值列表 -->
-      <el-divider>检测值</el-divider>
+      <ElDivider>检测值</ElDivider>
       <div v-for="(item, index) in formData.items" :key="index">
-        <el-row :gutter="16">
-          <el-col :span="12">
-            <el-form-item :label="'检测项' + (index + 1)">
-              <el-input :model-value="item.indicatorName" readonly />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
+        <ElRow :gutter="16">
+          <ElCol :span="12">
+            <ElFormItem :label="'检测项' + (index + 1)">
+              <ElInput :model-value="item.indicatorName" readonly />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
             <!-- 数值（浮点/整数） -->
-            <el-form-item
+            <ElFormItem
               v-if="
                 [MesQcResultValueType.FLOAT, MesQcResultValueType.INTEGER].includes(item.valueType)
               "
               label="检测值"
             >
-              <el-input-number
+              <ElInputNumber
                 v-model="item.valueNumber"
                 :precision="item.valueType === MesQcResultValueType.FLOAT ? 4 : 0"
                 placeholder="请输入"
                 class="!w-1/1"
               />
-            </el-form-item>
+            </ElFormItem>
             <!-- 文本值 -->
-            <el-form-item v-else-if="item.valueType === MesQcResultValueType.TEXT" label="检测值">
-              <el-input v-model="item.value" type="textarea" placeholder="请输入检测值" />
-            </el-form-item>
+            <ElFormItem v-else-if="item.valueType === MesQcResultValueType.TEXT" label="检测值">
+              <ElInput v-model="item.value" type="textarea" placeholder="请输入检测值" />
+            </ElFormItem>
             <!-- 字典值 -->
-            <el-form-item v-else-if="item.valueType === MesQcResultValueType.DICT" label="检测值">
-              <el-select v-model="item.value" placeholder="请选择" class="!w-1/1">
-                <el-option
+            <ElFormItem v-else-if="item.valueType === MesQcResultValueType.DICT" label="检测值">
+              <ElSelect v-model="item.value" placeholder="请选择" class="!w-1/1">
+                <ElOption
                   v-for="dict in getStringDictOptions(item.valueSpecification)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
+              </ElSelect>
+            </ElFormItem>
             <!-- 文件值 -->
-            <el-form-item v-else-if="item.valueType === MesQcResultValueType.FILE" label="检测值">
-              <el-input v-model="item.value" placeholder="请输入文件地址" />
-            </el-form-item>
+            <ElFormItem v-else-if="item.valueType === MesQcResultValueType.FILE" label="检测值">
+              <ElInput v-model="item.value" placeholder="请输入文件地址" />
+            </ElFormItem>
             <!-- 未知类型 -->
-            <el-form-item v-else label="检测值">
-              <el-input v-model="item.value" placeholder="请输入" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-divider v-if="index < formData.items.length - 1" />
+            <ElFormItem v-else label="检测值">
+              <ElInput v-model="item.value" placeholder="请输入" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElDivider v-if="index < formData.items.length - 1" />
       </div>
-    </el-form>
+    </ElForm>
 
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

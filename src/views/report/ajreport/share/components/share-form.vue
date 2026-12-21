@@ -106,7 +106,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="520" :fullscreen="false">
-    <el-form
+    <ElForm
       v-if="!created"
       ref="formRef"
       v-loading="formLoading"
@@ -114,56 +114,56 @@ defineExpose({ open })
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="有效期" prop="validDays">
-        <el-select v-model="formData.validDays" placeholder="请选择有效期" class="!w-full">
-          <el-option
+      <ElFormItem label="有效期" prop="validDays">
+        <ElSelect v-model="formData.validDays" placeholder="请选择有效期" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="分享码" prop="passwordEnabled">
-        <el-switch v-model="formData.passwordEnabled" />
-      </el-form-item>
-      <el-form-item v-if="formData.passwordEnabled" label="自定义" prop="password">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="分享码" prop="passwordEnabled">
+        <ElSwitch v-model="formData.passwordEnabled" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.passwordEnabled" label="自定义" prop="password">
+        <ElInput
           v-model="formData.password"
           maxlength="10"
           clearable
           placeholder="4 ~ 10 位字母或数字，区分大小写；不填则随机生成"
         />
-      </el-form-item>
-    </el-form>
-    <el-form v-else label-width="80px">
-      <el-form-item label="链接">
-        <el-input v-model="result.url" readonly>
+      </ElFormItem>
+    </ElForm>
+    <ElForm v-else label-width="80px">
+      <ElFormItem label="链接">
+        <ElInput v-model="result.url" readonly>
           <template #append>
-            <el-button @click="copy(result.url)">复制</el-button>
+            <ElButton @click="copy(result.url)">复制</ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item v-if="result.password" label="分享码">
-        <el-input v-model="result.password" readonly>
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem v-if="result.password" label="分享码">
+        <ElInput v-model="result.password" readonly>
           <template #append>
-            <el-button @click="copy(result.password)">复制</el-button>
+            <ElButton @click="copy(result.password)">复制</ElButton>
           </template>
-        </el-input>
-      </el-form-item>
+        </ElInput>
+      </ElFormItem>
       <!-- 二维码：内容同复制的链接，不含分享码；设置了分享码时扫码后仍要输入 -->
-      <el-form-item label="二维码">
+      <ElFormItem label="二维码">
         <Qrcode :text="result.url" :width="160" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button v-if="!created" :disabled="formLoading" type="primary" @click="submitForm">
+      <ElButton v-if="!created" :disabled="formLoading" type="primary" @click="submitForm">
         创建链接
-      </el-button>
-      <el-button v-else type="primary" @click="copy(shareText)">
+      </ElButton>
+      <ElButton v-else type="primary" @click="copy(shareText)">
         {{ result.password ? '复制链接和分享码' : '复制链接' }}
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

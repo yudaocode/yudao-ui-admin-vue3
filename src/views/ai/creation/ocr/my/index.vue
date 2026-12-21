@@ -246,15 +246,15 @@ onBeforeUnmount(revokeObjectUrl)
       >
         <div class="mb-16px flex items-center justify-between gap-8px">
           <span class="whitespace-nowrap text-16px font-bold">AI 图片识别</span>
-          <el-link type="primary" :underline="false" @click="historyRef?.open()">
+          <ElLink type="primary" :underline="false" @click="historyRef?.open()">
             <Icon icon="ep:clock" class="mr-4px" /> 识别记录
-          </el-link>
+          </ElLink>
         </div>
 
         <div class="mb-8px whitespace-nowrap text-14px">
           <span class="mr-4px text-[var(--el-color-danger)]">*</span>识别服务
         </div>
-        <el-select
+        <ElSelect
           v-model="modelId"
           placeholder="请选择识别服务"
           class="mb-16px !w-full"
@@ -262,15 +262,15 @@ onBeforeUnmount(revokeObjectUrl)
           :disabled="recognizing"
           no-data-text="暂无可用的识别服务，请联系管理员配置"
         >
-          <el-option v-for="model in models" :key="model.id" :label="model.name" :value="model.id">
+          <ElOption v-for="model in models" :key="model.id" :label="model.name" :value="model.id">
             <div class="flex items-center justify-between gap-12px">
               <span>{{ model.name }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">
                 {{ getDictLabel(DICT_TYPE.AI_PLATFORM, model.platform) || model.platform }}
               </span>
             </div>
-          </el-option>
-        </el-select>
+          </ElOption>
+        </ElSelect>
 
         <OcrImagePane
           ref="imagePaneRef"
@@ -280,7 +280,7 @@ onBeforeUnmount(revokeObjectUrl)
           @select="selectFile"
         />
 
-        <el-button
+        <ElButton
           type="primary"
           size="large"
           class="mt-16px !w-full"
@@ -289,7 +289,7 @@ onBeforeUnmount(revokeObjectUrl)
           @click="recognize"
         >
           {{ recognizing ? '识别中' : record || requestError ? '重新识别' : '开始识别' }}
-        </el-button>
+        </ElButton>
       </ContentWrap>
 
       <!-- 右：识别结果 -->
@@ -309,24 +309,24 @@ onBeforeUnmount(revokeObjectUrl)
             </span>
           </div>
           <div v-if="phase === 'success'" class="flex flex-wrap items-center gap-8px">
-            <el-button size="small" @click="handleCopy">
+            <ElButton size="small" @click="handleCopy">
               <Icon icon="ep:document-copy" class="mr-4px" /> 复制
-            </el-button>
-            <el-button size="small" @click="handleDownload">
+            </ElButton>
+            <ElButton size="small" @click="handleDownload">
               <Icon icon="ep:download" class="mr-4px" /> 下载 TXT
-            </el-button>
+            </ElButton>
           </div>
         </div>
 
         <div class="min-h-0 flex flex-1 flex-col">
           <!-- 空状态 -->
-          <el-empty
+          <ElEmpty
             v-if="phase === 'empty'"
             class="h-full"
             description="在左侧选择识别服务、上传图片后，点击「开始识别」"
           />
           <!-- 待识别：识别按钮统一在左侧底部 -->
-          <el-empty
+          <ElEmpty
             v-else-if="phase === 'ready'"
             class="h-full"
             :description="
@@ -342,21 +342,21 @@ onBeforeUnmount(revokeObjectUrl)
             <span>正在识别，请稍候…</span>
           </div>
           <!-- 识别失败：失败原因按纯文本展示 -->
-          <el-result v-else-if="phase === 'fail'" icon="error" title="识别失败" class="h-full">
+          <ElResult v-else-if="phase === 'fail'" icon="error" title="识别失败" class="h-full">
             <template #sub-title>
               <div class="max-w-480px whitespace-pre-wrap break-all text-13px">
                 {{ record?.errorMessage || requestError }}
               </div>
             </template>
             <template #extra>
-              <el-button v-if="file" type="primary" :disabled="!modelId" @click="recognize">
+              <ElButton v-if="file" type="primary" :disabled="!modelId" @click="recognize">
                 重试
-              </el-button>
-              <el-button v-else type="primary" @click="imagePaneRef?.chooseFile()">
+              </ElButton>
+              <ElButton v-else type="primary" @click="imagePaneRef?.chooseFile()">
                 重新上传图片
-              </el-button>
+              </ElButton>
             </template>
-          </el-result>
+          </ElResult>
           <!-- 识别成功：只展示识别出的原文 -->
           <template v-else>
             <div

@@ -236,15 +236,15 @@ function setLayout(patch: Record<string, any>) {
     <template v-if="selection">
       <div class="panel-header">
         <span>{{ selection.title }}（{{ selection.type }}）</span>
-        <el-button link type="danger" @click="emit('delete')">
+        <ElButton link type="danger" @click="emit('delete')">
           <Icon icon="ep:delete" class="mr-4px" /> 删除
-        </el-button>
+        </ElButton>
       </div>
-      <el-form label-position="top" size="small" @submit.prevent>
+      <ElForm label-position="top" size="small" @submit.prevent>
         <div class="panel-group-title">位置与尺寸（pt）</div>
         <div class="grid-2">
-          <el-form-item v-for="key in GEOMETRY_KEYS" :key="key" :label="GEOMETRY_LABELS[key]">
-            <el-input-number
+          <ElFormItem v-for="key in GEOMETRY_KEYS" :key="key" :label="GEOMETRY_LABELS[key]">
+            <ElInputNumber
               :model-value="selection.options[key]"
               :min="0"
               :precision="1"
@@ -253,10 +253,10 @@ function setLayout(patch: Record<string, any>) {
               class="!w-full"
               @change="(value) => emit('geometry', { [key]: value ?? 0 })"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
-        <el-form-item v-if="has('field')" label="字段（a.b 路径，表格填明细数组路径）">
-          <el-select
+        <ElFormItem v-if="has('field')" label="字段（a.b 路径，表格填明细数组路径）">
+          <ElSelect
             :model-value="selection.options.field || ''"
             filterable
             allow-create
@@ -266,31 +266,31 @@ function setLayout(patch: Record<string, any>) {
             class="!w-full"
             @change="(value) => emitOption('field', value)"
           >
-            <el-option
+            <ElOption
               v-for="item in fieldOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item v-if="has('src')" label="图片地址（本站路径、http(s) 或栅格图片 data URL）">
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem v-if="has('src')" label="图片地址（本站路径、http(s) 或栅格图片 data URL）">
           <DraftInput
             :value="selection.options.src"
             clearable
             @change="(value) => handleImageSrc(value)"
           />
-        </el-form-item>
+        </ElFormItem>
         <template v-for="group in groups" :key="group.title">
           <div class="panel-group-title">{{ group.title }}</div>
-          <el-form-item v-for="key in group.keys" :key="key" :label="catalog[key].label">
+          <ElFormItem v-for="key in group.keys" :key="key" :label="catalog[key].label">
             <OptionEditor
               :name="key"
               :meta="catalog[key]"
               :value="selection.options[key]"
               @change="(value) => emitOption(key, value)"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
         <template v-if="selection.type === 'table'">
           <div class="panel-group-title">表格列</div>
@@ -300,31 +300,31 @@ function setLayout(patch: Record<string, any>) {
             @change="(columns) => emit('columns', columns)"
           />
         </template>
-      </el-form>
+      </ElForm>
     </template>
 
     <template v-else>
       <div class="panel-header"><span>纸张与面板</span></div>
-      <el-form label-position="top" size="small" @submit.prevent>
+      <ElForm label-position="top" size="small" @submit.prevent>
         <div class="panel-group-title">纸张（mm）</div>
-        <el-form-item label="常用纸张">
-          <el-select
+        <ElFormItem label="常用纸张">
+          <ElSelect
             :model-value="paperPresetKey"
             placeholder="自定义"
             class="!w-full"
             @change="handlePaperPreset"
           >
-            <el-option
+            <ElOption
               v-for="item in PRINT_PAPER_PRESETS"
               :key="item.key"
               :label="item.label"
               :value="item.key"
             />
-          </el-select>
-        </el-form-item>
+          </ElSelect>
+        </ElFormItem>
         <div class="grid-2">
-          <el-form-item label="宽">
-            <el-input-number
+          <ElFormItem label="宽">
+            <ElInputNumber
               :model-value="panelOptions.width"
               :min="10"
               :max="2000"
@@ -333,9 +333,9 @@ function setLayout(patch: Record<string, any>) {
               class="!w-full"
               @change="(value) => value && emit('panel', { width: value })"
             />
-          </el-form-item>
-          <el-form-item label="高">
-            <el-input-number
+          </ElFormItem>
+          <ElFormItem label="高">
+            <ElInputNumber
               :model-value="panelOptions.height"
               :min="10"
               :max="5000"
@@ -344,124 +344,124 @@ function setLayout(patch: Record<string, any>) {
               class="!w-full"
               @change="(value) => value && emit('panel', { height: value })"
             />
-          </el-form-item>
-          <el-form-item label="页眉线（pt）">
-            <el-input-number
+          </ElFormItem>
+          <ElFormItem label="页眉线（pt）">
+            <ElInputNumber
               :model-value="panelOptions.paperHeader"
               :min="0"
               controls-position="right"
               class="!w-full"
               @change="(value) => emit('panel', { paperHeader: value ?? 0 })"
             />
-          </el-form-item>
-          <el-form-item label="页脚线（pt）">
-            <el-input-number
+          </ElFormItem>
+          <ElFormItem label="页脚线（pt）">
+            <ElInputNumber
               :model-value="panelOptions.paperFooter"
               :min="0"
               controls-position="right"
               class="!w-full"
               @change="(value) => emit('panel', { paperFooter: value ?? 0 })"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
         <div class="panel-group-title">页码</div>
-        <el-form-item label="页码格式（只允许 ${paperNo}、${paperCount} 占位符）">
+        <ElFormItem label="页码格式（只允许 ${paperNo}、${paperCount} 占位符）">
           <DraftInput
             :value="panelOptions.paperNumberFormat"
             placeholder="默认：${paperNo}-${paperCount}"
             clearable
             @change="handlePaperNumberFormat"
           />
-        </el-form-item>
+        </ElFormItem>
         <div class="grid-2">
-          <el-form-item label="页码左（pt）">
-            <el-input-number
+          <ElFormItem label="页码左（pt）">
+            <ElInputNumber
               :model-value="panelOptions.paperNumberLeft"
               controls-position="right"
               class="!w-full"
               @change="(value) => emit('panel', { paperNumberLeft: value })"
             />
-          </el-form-item>
-          <el-form-item label="页码上（pt）">
-            <el-input-number
+          </ElFormItem>
+          <ElFormItem label="页码上（pt）">
+            <ElInputNumber
               :model-value="panelOptions.paperNumberTop"
               controls-position="right"
               class="!w-full"
               @change="(value) => emit('panel', { paperNumberTop: value })"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
-        <el-form-item v-for="key in PANEL_OPTION_KEYS" :key="key" :label="catalog[key].label">
+        <ElFormItem v-for="key in PANEL_OPTION_KEYS" :key="key" :label="catalog[key].label">
           <OptionEditor
             :name="key"
             :meta="catalog[key]"
             :value="panelOptions[key]"
             @change="(value) => emit('panel', { [key]: value })"
           />
-        </el-form-item>
+        </ElFormItem>
         <div class="panel-group-title">水印</div>
-        <el-form-item label="水印文字">
+        <ElFormItem label="水印文字">
           <DraftInput
             :value="watermark.content"
             clearable
             @change="(value) => setWatermark({ content: value })"
           />
-        </el-form-item>
+        </ElFormItem>
         <div class="grid-2">
-          <el-form-item label="颜色">
-            <el-color-picker
+          <ElFormItem label="颜色">
+            <ElColorPicker
               :model-value="watermark.fillstyle || ''"
               show-alpha
               @change="(value) => setWatermark({ fillstyle: value || undefined })"
             />
-          </el-form-item>
-          <el-form-item label="字号（px）">
-            <el-input-number
+          </ElFormItem>
+          <ElFormItem label="字号（px）">
+            <ElInputNumber
               :model-value="watermark.fontSize ? parseFloat(watermark.fontSize) : undefined"
               :min="6"
               controls-position="right"
               class="!w-full"
               @change="(value) => setWatermark({ fontSize: value ? `${value}px` : undefined })"
             />
-          </el-form-item>
-          <el-form-item label="旋转角度">
-            <el-input-number
+          </ElFormItem>
+          <ElFormItem label="旋转角度">
+            <ElInputNumber
               :model-value="watermark.rotate"
               controls-position="right"
               class="!w-full"
               @change="(value) => setWatermark({ rotate: value })"
             />
-          </el-form-item>
-          <el-form-item label="附加时间">
-            <el-switch
+          </ElFormItem>
+          <ElFormItem label="附加时间">
+            <ElSwitch
               :model-value="!!watermark.timestamp"
               @change="(value) => setWatermark({ timestamp: !!value })"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
         <div class="panel-group-title">面板排列</div>
         <div class="grid-2">
-          <el-form-item label="排列方式">
-            <el-select
+          <ElFormItem label="排列方式">
+            <ElSelect
               :model-value="layout.layoutType || 'column'"
               class="!w-full"
               @change="(value) => setLayout({ layoutType: value })"
             >
-              <el-option label="纵向" value="column" />
-              <el-option label="横向" value="row" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="间隔（mm）">
-            <el-input-number
+              <ElOption label="纵向" value="column" />
+              <ElOption label="横向" value="row" />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="间隔（mm）">
+            <ElInputNumber
               :model-value="layout.layoutRowGap"
               :min="0"
               controls-position="right"
               class="!w-full"
               @change="(value) => setLayout({ layoutRowGap: value, layoutColumnGap: value })"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
-      </el-form>
+      </ElForm>
     </template>
   </div>
 </template>

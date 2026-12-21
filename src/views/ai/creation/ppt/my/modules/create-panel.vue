@@ -161,9 +161,9 @@ onMounted(getImageModels)
         粘贴你的大纲，或上传材料一键生成分镜和配图
       </div>
     </div>
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">
       <!-- 格式 -->
-      <el-form-item label="格式" prop="mode">
+      <ElFormItem label="格式" prop="mode">
         <div class="grid grid-cols-2 w-full gap-8px">
           <div
             v-for="item in MODE_OPTIONS"
@@ -182,24 +182,24 @@ onMounted(getImageModels)
             </span>
           </div>
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 语言 -->
-      <el-form-item label="选择语言" prop="language">
-        <el-select v-model="formData.language" class="!w-full">
-          <el-option label="中文" :value="AiPptLanguageEnum.ZH_CN" />
-          <el-option label="English" :value="AiPptLanguageEnum.EN" />
-        </el-select>
-      </el-form-item>
+      <ElFormItem label="选择语言" prop="language">
+        <ElSelect v-model="formData.language" class="!w-full">
+          <ElOption label="中文" :value="AiPptLanguageEnum.ZH_CN" />
+          <ElOption label="English" :value="AiPptLanguageEnum.EN" />
+        </ElSelect>
+      </ElFormItem>
       <!-- 时长、页数：时长只是页数的快捷设置 -->
       <div class="flex gap-16px">
-        <el-form-item label="时长">
-          <el-radio-group v-model="duration" @change="handleDurationChange">
-            <el-radio-button value="short">短</el-radio-button>
-            <el-radio-button value="default">默认</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="PPT 页数" prop="pageCount" class="flex-1">
-          <el-input-number
+        <ElFormItem label="时长">
+          <ElRadioGroup v-model="duration" @change="handleDurationChange">
+            <ElRadioButton value="short">短</ElRadioButton>
+            <ElRadioButton value="default">默认</ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="PPT 页数" prop="pageCount" class="flex-1">
+          <ElInputNumber
             v-model="formData.pageCount"
             :min="3"
             :max="30"
@@ -207,39 +207,39 @@ onMounted(getImageModels)
             class="!w-full"
             @change="handlePageCountChange"
           />
-        </el-form-item>
+        </ElFormItem>
       </div>
       <!-- 绘图模型：只列出支持整页文生图的平台 -->
-      <el-form-item label="绘图模型" prop="imageModelId">
-        <el-select
+      <ElFormItem label="绘图模型" prop="imageModelId">
+        <ElSelect
           v-model="formData.imageModelId"
           placeholder="请选择绘图模型"
           filterable
           class="!w-full"
         >
-          <el-option v-for="item in imageModels" :key="item.id" :label="item.name" :value="item.id">
+          <ElOption v-for="item in imageModels" :key="item.id" :label="item.name" :value="item.id">
             <span>{{ item.name }}</span>
             <span class="float-right text-12px text-[var(--el-text-color-secondary)]">
               {{ item.platform }}
             </span>
-          </el-option>
-        </el-select>
+          </ElOption>
+        </ElSelect>
         <div
           v-if="imageModelsLoaded && imageModels.length === 0"
           class="text-12px text-[var(--el-color-warning)]"
         >
           没有可用的绘图模型，请先在「模型配置」启用 OpenAI、硅基流动或通义千问平台的绘图模型
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 素材：粘贴大纲、上传材料二选一；表单项按来源 v-if，只校验当前的素材 -->
-      <el-tabs v-model="formData.source">
-        <el-tab-pane label="粘贴大纲" :name="AiPptSourceEnum.PASTE">
-          <el-form-item
+      <ElTabs v-model="formData.source">
+        <ElTabPane label="粘贴大纲" :name="AiPptSourceEnum.PASTE">
+          <ElFormItem
             v-if="formData.source === AiPptSourceEnum.PASTE"
             label="把你的大纲或者内容粘贴在这里"
             prop="content"
           >
-            <el-input
+            <ElInput
               v-model="formData.content"
               type="textarea"
               :rows="8"
@@ -247,15 +247,15 @@ onMounted(getImageModels)
               show-word-limit
               placeholder="添加一份概略提纲，或指定受众、风格和重点，例如：为新手用户创建一套演示文稿，采用大胆活泼的风格，注重分步说明。"
             />
-          </el-form-item>
-        </el-tab-pane>
-        <el-tab-pane label="上传材料" :name="AiPptSourceEnum.UPLOAD">
-          <el-form-item
+          </ElFormItem>
+        </ElTabPane>
+        <ElTabPane label="上传材料" :name="AiPptSourceEnum.UPLOAD">
+          <ElFormItem
             v-if="formData.source === AiPptSourceEnum.UPLOAD"
             label="上传 PPT 材料（支持 PDF/Word/TXT/Markdown 格式）"
             prop="fileUrl"
           >
-            <el-upload
+            <ElUpload
               v-if="!uploadFile"
               drag
               :auto-upload="false"
@@ -273,7 +273,7 @@ onMounted(getImageModels)
               <div class="text-12px text-[var(--el-text-color-secondary)]">
                 {{ AiPptFileTypes.join(' / ') }}，≤ {{ FILE_MAX_SIZE_MB }} MB
               </div>
-            </el-upload>
+            </ElUpload>
             <div
               v-else
               class="w-full flex items-center gap-8px rounded-6px bg-[var(--el-fill-color-light)] px-10px py-6px"
@@ -288,14 +288,14 @@ onMounted(getImageModels)
               <span class="text-12px text-[var(--el-text-color-secondary)]">
                 {{ uploadFile.uploading ? '上传中...' : formatFileSize(uploadFile.raw.size) }}
               </span>
-              <el-button link type="danger" @click="handleFileRemove">移除</el-button>
+              <ElButton link type="danger" @click="handleFileRemove">移除</ElButton>
             </div>
-          </el-form-item>
-        </el-tab-pane>
-      </el-tabs>
+          </ElFormItem>
+        </ElTabPane>
+      </ElTabs>
       <!-- 风格与设计要求 -->
-      <el-form-item label="风格与设计要求（可选）" prop="prompt">
-        <el-input
+      <ElFormItem label="风格与设计要求（可选）" prop="prompt">
+        <ElInput
           v-model="formData.prompt"
           type="textarea"
           :rows="3"
@@ -303,11 +303,11 @@ onMounted(getImageModels)
           show-word-limit
           placeholder="例如：极简商务风、卡通手绘风"
         />
-      </el-form-item>
-      <el-button type="primary" class="!w-full" :loading="submitting" @click="handleSubmit">
+      </ElFormItem>
+      <ElButton type="primary" class="!w-full" :loading="submitting" @click="handleSubmit">
         {{ submitting ? '任务创建中...' : '生成' }}
-      </el-button>
-    </el-form>
+      </ElButton>
+    </ElForm>
     <div class="mt-16px text-12px leading-20px text-[var(--el-text-color-secondary)]">
       <div>小提示：</div>
       <ul class="m-0 pl-18px">

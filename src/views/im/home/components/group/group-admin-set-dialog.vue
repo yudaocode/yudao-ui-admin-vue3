@@ -85,7 +85,7 @@ defineExpose({
     - 群主从候选里隐藏（不能设为管理员）
     - 对外接口：ref + open({ groupId, members, currentAdminIds, hideIds, maxSize }) + emit reload()
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     title="设置群管理员"
     width="700px"
@@ -103,10 +103,10 @@ defineExpose({
     </div>
 
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleOk">确定</el-button>
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton type="primary" :loading="submitting" @click="handleOk">确定</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

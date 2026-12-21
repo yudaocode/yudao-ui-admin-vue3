@@ -236,7 +236,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -244,144 +244,144 @@ defineExpose({ open })
       label-width="110px"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="维修单编码" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="维修单编码" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入维修单编码"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode" :disabled="isHeaderReadonly"> 生成 </el-button>
+                <ElButton @click="generateCode" :disabled="isHeaderReadonly"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="维修单名称" prop="name">
-            <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="维修单名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入维修单名称"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="设备" prop="machineryId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="设备" prop="machineryId">
             <DvMachinerySelect v-model="formData.machineryId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="报修日期" prop="requireDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="报修日期" prop="requireDate">
+            <ElDatePicker
               v-model="formData.requireDate"
               type="datetime"
               value-format="x"
               placeholder="选择报修日期"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="showFinishFields">
-          <el-form-item label="维修完成日期" prop="finishDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="showFinishFields">
+          <ElFormItem label="维修完成日期" prop="finishDate">
+            <ElDatePicker
               v-model="formData.finishDate"
               type="datetime"
               value-format="x"
               placeholder="选择完成日期"
               :disabled="!isConfirm"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="showConfirmFields">
-          <el-form-item label="维修人" prop="acceptedUserId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="showConfirmFields">
+          <ElFormItem label="维修人" prop="acceptedUserId">
             <UserSelectV2 v-model="formData.acceptedUserId" placeholder="请选择维修人" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8" v-if="showDetailFields">
-          <el-form-item label="维修结果" prop="result">
-            <el-select v-model="formData.result" placeholder="请选择维修结果" clearable disabled>
-              <el-option
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8" v-if="showDetailFields">
+          <ElFormItem label="维修结果" prop="result">
+            <ElSelect v-model="formData.result" placeholder="请选择维修结果" clearable disabled>
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="showDetailFields">
-          <el-form-item label="验收日期" prop="confirmDate">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="showDetailFields">
+          <ElFormItem label="验收日期" prop="confirmDate">
+            <ElDatePicker
               v-model="formData.confirmDate"
               type="datetime"
               value-format="x"
               placeholder="选择验收日期"
               disabled
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="showDetailFields">
-          <el-form-item label="验收人" prop="confirmUserId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="showDetailFields">
+          <ElFormItem label="验收人" prop="confirmUserId">
             <UserSelectV2 v-model="formData.confirmUserId" placeholder="请选择验收人" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 非新建模式展示维修项目明细 -->
     <template v-if="formData.id">
-      <el-divider content-position="center">维修项目明细</el-divider>
+      <ElDivider content-position="center">维修项目明细</ElDivider>
       <RepairLineList :repair-id="formData.id" :disabled="isHeaderReadonly" />
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesDvRepairStatusEnum.PREPARE"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button v-if="isConfirm" @click="handleConfirm" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isConfirm" @click="handleConfirm" type="primary" :disabled="formLoading">
         完成维修
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isFinish"
         @click="handleFinish(MesDvRepairResultEnum.PASS)"
         type="success"
         :disabled="formLoading"
       >
         验 收 通 过
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isFinish"
         @click="handleFinish(MesDvRepairResultEnum.FAIL)"
         type="warning"
         :disabled="formLoading"
       >
         不 通 过
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

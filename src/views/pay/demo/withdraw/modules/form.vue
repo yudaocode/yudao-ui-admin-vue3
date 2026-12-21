@@ -88,25 +88,25 @@ defineExpose({ open, close })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="800px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="提现标题" prop="subject">
-        <el-input v-model="formData.subject" placeholder="请输入提现标题" />
-      </el-form-item>
-      <el-form-item label="提现类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio :value="1">支付宝</el-radio>
-          <el-radio :value="2">微信余额</el-radio>
-          <el-radio :value="3">钱包</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="提现金额" prop="price">
-        <el-input-number
+      <ElFormItem label="提现标题" prop="subject">
+        <ElInput v-model="formData.subject" placeholder="请输入提现标题" />
+      </ElFormItem>
+      <ElFormItem label="提现类型" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadio :value="1">支付宝</ElRadio>
+          <ElRadio :value="2">微信余额</ElRadio>
+          <ElRadio :value="3">钱包</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="提现金额" prop="price">
+        <ElInputNumber
           v-model="formData.price"
           :min="0.01"
           :precision="2"
@@ -114,17 +114,17 @@ defineExpose({ open, close })
           placeholder="请输入提现金额"
           style="width: 200px"
         />
-      </el-form-item>
-      <el-form-item label="收款人账号" prop="userAccount">
-        <el-input v-model="formData.userAccount" :placeholder="getAccountPlaceholder()" />
-      </el-form-item>
-      <el-form-item label="收款人姓名" prop="userName">
-        <el-input v-model="formData.userName" placeholder="请输入收款人姓名" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="收款人账号" prop="userAccount">
+        <ElInput v-model="formData.userAccount" :placeholder="getAccountPlaceholder()" />
+      </ElFormItem>
+      <ElFormItem label="收款人姓名" prop="userName">
+        <ElInput v-model="formData.userName" placeholder="请输入收款人姓名" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

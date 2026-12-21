@@ -398,23 +398,23 @@ defineExpose({ refresh: handleRefresh })
   <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
     <!-- 搜索与高级筛选 -->
     <div class="flex flex-wrap items-center gap-8px">
-      <el-form
+      <ElForm
         ref="queryFormRef"
         :inline="true"
         :model="queryParams"
         class="!m-0 flex items-center gap-8px"
       >
-        <el-form-item class="!mb-0 !mr-0">
-          <el-input
+        <ElFormItem class="!mb-0 !mr-0">
+          <ElInput
             v-model="searchKeyword"
             class="!w-240px"
             clearable
             :placeholder="`请输入${workItemTypeName}标题`"
           />
-        </el-form-item>
+        </ElFormItem>
         <!-- 高级筛选 -->
-        <el-form-item class="!mb-0 !mr-0">
-          <el-popover
+        <ElFormItem class="!mb-0 !mr-0">
+          <ElPopover
             :visible="showFilterPopover"
             :show-arrow="false"
             :width="420"
@@ -422,29 +422,29 @@ defineExpose({ refresh: handleRefresh })
             placement="bottom-start"
           >
             <template #reference>
-              <el-button @click="showFilterPopover = !showFilterPopover">
+              <ElButton @click="showFilterPopover = !showFilterPopover">
                 <Icon class="mr-5px" icon="ep:plus" />高级筛选
-              </el-button>
+              </ElButton>
             </template>
             <div class="max-h-360px overflow-y-auto pr-4px">
-              <el-form-item
+              <ElFormItem
                 class="font-bold"
                 label="数据范围"
                 label-position="top"
                 prop="lifecycleStatus"
               >
-                <el-radio-group v-model="queryParams.lifecycleStatus">
-                  <el-radio-button :value="PmsWorkItemLifecycleStatus.ACTIVE">当前</el-radio-button>
-                  <el-radio-button :value="PmsWorkItemLifecycleStatus.ARCHIVED">
+                <ElRadioGroup v-model="queryParams.lifecycleStatus">
+                  <ElRadioButton :value="PmsWorkItemLifecycleStatus.ACTIVE">当前</ElRadioButton>
+                  <ElRadioButton :value="PmsWorkItemLifecycleStatus.ARCHIVED">
                     已归档
-                  </el-radio-button>
-                  <el-radio-button :value="PmsWorkItemLifecycleStatus.RECYCLED">
+                  </ElRadioButton>
+                  <ElRadioButton :value="PmsWorkItemLifecycleStatus.RECYCLED">
                     回收站
-                  </el-radio-button>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item class="font-bold" label="语义状态" label-position="top" prop="statuses">
-                <el-select
+                  </ElRadioButton>
+                </ElRadioGroup>
+              </ElFormItem>
+              <ElFormItem class="font-bold" label="语义状态" label-position="top" prop="statuses">
+                <ElSelect
                   v-model="queryParams.statuses"
                   class="!w-full"
                   clearable
@@ -453,16 +453,16 @@ defineExpose({ refresh: handleRefresh })
                   multiple
                   placeholder="全部状态"
                 >
-                  <el-option
+                  <ElOption
                     v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE)"
                     :key="option.value"
                     :label="option.label"
                     :value="option.value"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item class="font-bold" label="优先级" label-position="top" prop="priorities">
-                <el-select
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem class="font-bold" label="优先级" label-position="top" prop="priorities">
+                <ElSelect
                   v-model="queryParams.priorities"
                   class="!w-full"
                   clearable
@@ -471,15 +471,15 @@ defineExpose({ refresh: handleRefresh })
                   multiple
                   placeholder="全部优先级"
                 >
-                  <el-option
+                  <ElOption
                     v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY)"
                     :key="option.value"
                     :label="option.label"
                     :value="option.value"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem
                 v-if="projectType === PmsProjectType.AGILE && !iterationId"
                 class="font-bold"
                 label="所属迭代"
@@ -493,8 +493,8 @@ defineExpose({ refresh: handleRefresh })
                   :project-id="projectId"
                   placeholder="全部迭代"
                 />
-              </el-form-item>
-              <el-form-item
+              </ElFormItem>
+              <ElFormItem
                 v-if="projectType === PmsProjectType.AGILE && !iterationId"
                 class="font-bold"
                 label="排除迭代"
@@ -508,8 +508,8 @@ defineExpose({ refresh: handleRefresh })
                   :project-id="projectId"
                   placeholder="不显示所选迭代"
                 />
-              </el-form-item>
-              <el-form-item
+              </ElFormItem>
+              <ElFormItem
                 class="font-bold"
                 label="负责人"
                 label-position="top"
@@ -523,112 +523,112 @@ defineExpose({ refresh: handleRefresh })
                   placeholder="全部负责人"
                   @loaded="memberOptions = $event"
                 />
-              </el-form-item>
-              <el-form-item class="font-bold" label="标签" label-position="top" prop="labelIds">
+              </ElFormItem>
+              <ElFormItem class="font-bold" label="标签" label-position="top" prop="labelIds">
                 <WorkItemLabelSelect
                   v-model="queryParams.labelIds"
                   class="!w-full"
                   placeholder="全部标签"
                 />
-              </el-form-item>
+              </ElFormItem>
             </div>
-            <el-form-item class="font-bold" label-position="top">
+            <ElFormItem class="font-bold" label-position="top">
               <div class="flex w-full justify-end">
-                <el-button @click="handleReset">清空</el-button>
-                <el-button @click="showFilterPopover = false">取消</el-button>
-                <el-button type="primary" @click="handleAdvancedQuery">确认</el-button>
+                <ElButton @click="handleReset">清空</ElButton>
+                <ElButton @click="showFilterPopover = false">取消</ElButton>
+                <ElButton type="primary" @click="handleAdvancedQuery">确认</ElButton>
               </div>
-            </el-form-item>
-          </el-popover>
-        </el-form-item>
-      </el-form>
+            </ElFormItem>
+          </ElPopover>
+        </ElFormItem>
+      </ElForm>
       <!-- 展示模式 -->
-      <el-radio-group v-model="viewMode" @change="handleRefresh">
-        <el-radio-button value="list">列表</el-radio-button>
-        <el-radio-button :disabled="!isActiveLifecycle" value="board">看板</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="viewMode" @change="handleRefresh">
+        <ElRadioButton value="list">列表</ElRadioButton>
+        <ElRadioButton :disabled="!isActiveLifecycle" value="board">看板</ElRadioButton>
+      </ElRadioGroup>
     </div>
 
     <!-- 创建与更多操作 -->
     <div class="flex items-center gap-8px">
-      <el-button
+      <ElButton
         v-if="editable && isActiveLifecycle"
         v-hasPermi="['pms:pm:work-item:create']"
         type="primary"
         @click="handleForm()"
       >
         创建{{ workItemTypeName }}
-      </el-button>
-      <el-dropdown trigger="click" @command="handleToolbarCommand">
-        <el-button aria-label="更多操作">
+      </ElButton>
+      <ElDropdown trigger="click" @command="handleToolbarCommand">
+        <ElButton aria-label="更多操作">
           <Icon icon="ep:more-filled" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
+          <ElDropdownMenu>
+            <ElDropdownItem
               v-if="editable && isActiveLifecycle && checkPermi(['pms:pm:work-item:update'])"
               command="status-config"
             >
               状态设置
-            </el-dropdown-item>
-            <el-dropdown-item
+            </ElDropdownItem>
+            <ElDropdownItem
               v-if="editable && isActiveLifecycle && checkPermi(['pms:pm:work-item:import'])"
               command="import"
             >
               导入
-            </el-dropdown-item>
-            <el-dropdown-item v-if="checkPermi(['pms:pm:work-item:export'])" command="export">
+            </ElDropdownItem>
+            <ElDropdownItem v-if="checkPermi(['pms:pm:work-item:export'])" command="export">
               导出
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
   </div>
 
   <template v-if="viewMode === 'list'">
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="filteredWorkItemList" :show-overflow-tooltip="true">
-      <el-table-column :label="`${workItemTypeName}编号`" width="100">
+    <ElTable v-loading="loading" :data="filteredWorkItemList" :show-overflow-tooltip="true">
+      <ElTableColumn :label="`${workItemTypeName}编号`" width="100">
         <template #default="scope">#{{ scope.row.serialNumber }}</template>
-      </el-table-column>
-      <el-table-column :label="`${workItemTypeName}标题`" min-width="220">
+      </ElTableColumn>
+      <ElTableColumn :label="`${workItemTypeName}标题`" min-width="220">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row)">
+          <ElButton link type="primary" @click="handleDetail(scope.row)">
             {{ scope.row.name }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="优先级" width="90">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="优先级" width="90">
         <template #default="scope">
-          <el-tag :type="getPriorityTagType(scope.row.priority)">
+          <ElTag :type="getPriorityTagType(scope.row.priority)">
             {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority) }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="状态" min-width="140">
         <template #default="scope">
-          <el-select
+          <ElSelect
             v-if="editable && isActiveLifecycle"
             v-model="scope.row.statusId"
             size="small"
             @change="handleStatusChange(scope.row)"
           >
-            <el-option
+            <ElOption
               v-for="status in statusOptions"
               :key="status.id"
               :label="status.name"
               :value="status.id"
             />
-          </el-select>
+          </ElSelect>
           <span v-else>{{ scope.row.statusName }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="负责人" min-width="110" prop="assigneeUserName" />
-      <el-table-column label="标签" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="负责人" min-width="110" prop="assigneeUserName" />
+      <ElTableColumn label="标签" min-width="150">
         <template #default="scope">
-          <el-space wrap>
-            <el-tag
+          <ElSpace wrap>
+            <ElTag
               v-for="label in scope.row.labels"
               :key="label.id"
               :color="label.color"
@@ -636,30 +636,30 @@ defineExpose({ refresh: handleRefresh })
               size="small"
             >
               {{ label.name }}
-            </el-tag>
-          </el-space>
+            </ElTag>
+          </ElSpace>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="projectType === PmsProjectType.AGILE"
         label="所属迭代"
         min-width="130"
         prop="iterationName"
       />
-      <el-table-column align="center" label="进度" width="150">
+      <ElTableColumn align="center" label="进度" width="150">
         <template #default="scope">
-          <el-progress :percentage="scope.row.progress" :stroke-width="8" />
+          <ElProgress :percentage="scope.row.progress" :stroke-width="8" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         label="截止时间"
         prop="endTime"
         width="180"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="220">
+      <ElTableColumn align="center" fixed="right" label="操作" width="220">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="editable && isActiveLifecycle"
             v-hasPermi="['pms:pm:work-item:update']"
             link
@@ -667,17 +667,17 @@ defineExpose({ refresh: handleRefresh })
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button v-else link type="primary" @click="handleDetail(scope.row)"> 查看 </el-button>
-          <el-button
+          </ElButton>
+          <ElButton v-else link type="primary" @click="handleDetail(scope.row)"> 查看 </ElButton>
+          <ElButton
             v-if="editable && isActiveLifecycle"
             v-hasPermi="['pms:pm:work-item:update']"
             link
             @click="handleArchive(scope.row)"
           >
             归档
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="editable && queryParams.lifecycleStatus !== PmsWorkItemLifecycleStatus.RECYCLED"
             v-hasPermi="['pms:pm:work-item:update']"
             link
@@ -685,8 +685,8 @@ defineExpose({ refresh: handleRefresh })
             @click="handleRecycle(scope.row)"
           >
             回收站
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="editable && !isActiveLifecycle"
             v-hasPermi="['pms:pm:work-item:update']"
             link
@@ -694,8 +694,8 @@ defineExpose({ refresh: handleRefresh })
             @click="handleRestore(scope.row)"
           >
             恢复
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="editable && queryParams.lifecycleStatus === PmsWorkItemLifecycleStatus.RECYCLED"
             v-hasPermi="['pms:pm:work-item:delete']"
             link
@@ -703,10 +703,10 @@ defineExpose({ refresh: handleRefresh })
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <Pagination
       v-if="!normalizedSearchKeyword"
@@ -731,7 +731,7 @@ defineExpose({ refresh: handleRefresh })
             {{ getBoardColumnStatusNames(column) }}
           </div>
         </div>
-        <el-tag round size="small" type="info">{{ getBoardColumnItemCount(column) }}</el-tag>
+        <ElTag round size="small" type="info">{{ getBoardColumnItemCount(column) }}</ElTag>
       </header>
       <!-- 合并列按具体状态拆分投放区，避免拖入列后静默落到第一个状态 -->
       <div
@@ -761,9 +761,9 @@ defineExpose({ refresh: handleRefresh })
             >
               <div class="line-clamp-2 text-14px font-500 leading-21px">{{ element.name }}</div>
               <div v-if="element.endTime" class="mt-8px">
-                <el-tag :type="isWorkItemOverdue(element) ? 'danger' : 'info'" size="small">
+                <ElTag :type="isWorkItemOverdue(element) ? 'danger' : 'info'" size="small">
                   {{ formatDate(element.endTime, 'MM月DD日') }}截止
-                </el-tag>
+                </ElTag>
               </div>
               <div class="mt-12px flex items-center justify-between gap-8px">
                 <span
@@ -779,14 +779,14 @@ defineExpose({ refresh: handleRefresh })
                     <span class="h-8px w-8px rounded-full bg-current"></span>
                     {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, element.priority) }}
                   </span>
-                  <el-tag :type="getWorkItemStatusTagType(element.status)" size="small">
+                  <ElTag :type="getWorkItemStatusTagType(element.status)" size="small">
                     {{ element.statusName }}
-                  </el-tag>
-                  <el-tooltip :content="element.assigneeUserName || '未分配'" placement="top">
-                    <el-avatar :size="24" :src="memberMap.get(element.assigneeUserId || 0)?.avatar">
+                  </ElTag>
+                  <ElTooltip :content="element.assigneeUserName || '未分配'" placement="top">
+                    <ElAvatar :size="24" :src="memberMap.get(element.assigneeUserId || 0)?.avatar">
                       {{ element.assigneeUserName?.slice(0, 1) || '未' }}
-                    </el-avatar>
-                  </el-tooltip>
+                    </ElAvatar>
+                  </ElTooltip>
                 </div>
               </div>
             </article>

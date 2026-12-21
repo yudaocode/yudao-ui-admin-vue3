@@ -125,63 +125,63 @@ onMounted(handleRefresh)
     url="https://doc.iocoder.cn/mes/wm/stock/"
   />
 
-  <el-row :gutter="20">
+  <ElRow :gutter="20">
     <!-- 左侧分类树 -->
-    <el-col :span="4" :xs="24">
+    <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
         <MdItemTypeTree @node-click="handleTypeNodeClick" />
       </ContentWrap>
-    </el-col>
-    <el-col :span="20" :xs="24">
+    </ElCol>
+    <ElCol :span="20" :xs="24">
       <!-- 搜索 -->
       <ContentWrap>
-        <el-form
+        <ElForm
           class="-mb-15px"
           :model="queryParams"
           ref="queryFormRef"
           :inline="true"
           label-width="68px"
         >
-          <el-form-item label="物料" prop="itemId">
+          <ElFormItem label="物料" prop="itemId">
             <MdItemSelect v-model="queryParams.itemId" placeholder="请选择物料" class="!w-240px" />
-          </el-form-item>
-          <el-form-item label="批次号" prop="batchCode">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="批次号" prop="batchCode">
+            <ElInput
               v-model="queryParams.batchCode"
               placeholder="请输入批次号"
               clearable
               @keyup.enter="handleQuery"
               class="!w-200px"
             />
-          </el-form-item>
-          <el-form-item label="仓库" prop="warehouseId">
+          </ElFormItem>
+          <ElFormItem label="仓库" prop="warehouseId">
             <WmWarehouseSelect
               v-model="queryParams.warehouseId"
               class="!w-200px"
               @change="handleWarehouseChange"
             />
-          </el-form-item>
-          <el-form-item label="库区" prop="locationId">
+          </ElFormItem>
+          <ElFormItem label="库区" prop="locationId">
             <WmWarehouseLocationSelect
               v-model="queryParams.locationId"
               :warehouse-id="queryParams.warehouseId"
               class="!w-200px"
             />
-          </el-form-item>
-          <el-form-item label="是否冻结" prop="frozen">
-            <el-select v-model="queryParams.frozen" placeholder="请选择" clearable class="!w-200px">
-              <el-option :value="true" label="是" />
-              <el-option :value="false" label="否" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery">
+          </ElFormItem>
+          <ElFormItem label="是否冻结" prop="frozen">
+            <ElSelect v-model="queryParams.frozen" placeholder="请选择" clearable class="!w-200px">
+              <ElOption :value="true" label="是" />
+              <ElOption :value="false" label="否" />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery">
               <Icon icon="ep:search" class="mr-5px" /> 搜索
-            </el-button>
-            <el-button @click="handleReset">
+            </ElButton>
+            <ElButton @click="handleReset">
               <Icon icon="ep:refresh" class="mr-5px" /> 重置
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="success"
               plain
               @click="handleExport"
@@ -189,55 +189,55 @@ onMounted(handleRefresh)
               v-hasPermi="['mes:wm-material-stock:export']"
             >
               <Icon icon="ep:download" class="mr-5px" /> 导出
-            </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
 
       <!-- 列表 -->
       <ContentWrap>
-        <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-          <el-table-column label="产品物料编码" align="center" prop="itemCode" min-width="120" />
-          <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="140" />
-          <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-          <el-table-column label="在库数量" align="center" prop="quantity" min-width="100" />
-          <el-table-column label="单位" align="center" prop="unitMeasureName" min-width="80" />
-          <el-table-column label="批次号" align="center" prop="batchCode" min-width="140">
+        <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+          <ElTableColumn label="产品物料编码" align="center" prop="itemCode" min-width="120" />
+          <ElTableColumn label="产品物料名称" align="center" prop="itemName" min-width="140" />
+          <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+          <ElTableColumn label="在库数量" align="center" prop="quantity" min-width="100" />
+          <ElTableColumn label="单位" align="center" prop="unitMeasureName" min-width="80" />
+          <ElTableColumn label="批次号" align="center" prop="batchCode" min-width="140">
             <template #default="scope">
-              <el-button
+              <ElButton
                 v-if="scope.row.batchId"
                 link
                 type="primary"
                 @click="openBatchDetail(scope.row.batchId)"
               >
                 {{ scope.row.batchCode }}
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-          <el-table-column label="仓库" align="center" prop="warehouseName" min-width="100" />
-          <el-table-column label="库区" align="center" prop="locationName" min-width="100" />
-          <el-table-column label="库位" align="center" prop="areaName" min-width="100">
+          </ElTableColumn>
+          <ElTableColumn label="仓库" align="center" prop="warehouseName" min-width="100" />
+          <ElTableColumn label="库区" align="center" prop="locationName" min-width="100" />
+          <ElTableColumn label="库位" align="center" prop="areaName" min-width="100">
             <template #default="scope">
-              <el-button
+              <ElButton
                 v-if="scope.row.areaId"
                 link
                 type="primary"
                 @click="openAreaDetail(scope.row.areaId)"
               >
                 {{ scope.row.areaName }}
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             label="入库日期"
             align="center"
             prop="receiptTime"
             :formatter="dateColumnFormatter"
             width="180px"
           />
-          <el-table-column label="冻结" align="center" prop="frozen" min-width="80">
+          <ElTableColumn label="冻结" align="center" prop="frozen" min-width="80">
             <template #default="scope">
-              <el-switch
+              <ElSwitch
                 v-model="scope.row.frozen"
                 :active-value="true"
                 :inactive-value="false"
@@ -245,8 +245,8 @@ onMounted(handleRefresh)
                 @change="handleFrozenChange(scope.row)"
               />
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <!-- 分页 -->
         <Pagination
           :total="total"
@@ -255,8 +255,8 @@ onMounted(handleRefresh)
           @pagination="handleRefresh"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 库位详情弹窗 -->
   <AreaForm ref="areaFormRef" />

@@ -155,7 +155,7 @@ async function handleAnalyze() {
 
 <template>
   <ContentWrap>
-    <el-alert
+    <ElAlert
       v-if="detail.project.status === AiDramaProjectStatusEnum.SCRIPT_CHANGED"
       type="warning"
       :closable="false"
@@ -174,39 +174,39 @@ async function handleAnalyze() {
         </template>
         <template v-else>尚无剧本：可直接编写正文后保存，或回到上一步生成</template>
       </span>
-      <el-button link type="primary" :disabled="!versions.length" @click="historyVisible = true">
+      <ElButton link type="primary" :disabled="!versions.length" @click="historyVisible = true">
         <Icon icon="ep:clock" class="mr-4px" /> 版本历史（{{ versions.length }}）
-      </el-button>
+      </ElButton>
     </div>
-    <el-form :model="formData" label-width="100px">
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="剧名">
-            <el-input v-model="formData.title" maxlength="128" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="叙事基调">
-            <el-input v-model="formData.tone" maxlength="255" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="剧情大纲">
-        <el-input
+    <ElForm :model="formData" label-width="100px">
+      <ElRow :gutter="16">
+        <ElCol :span="12">
+          <ElFormItem label="剧名">
+            <ElInput v-model="formData.title" maxlength="128" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="叙事基调">
+            <ElInput v-model="formData.tone" maxlength="255" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="剧情大纲">
+        <ElInput
           v-model="formData.outline"
           type="textarea"
           :rows="3"
           maxlength="5000"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="剧本正文">
+      </ElFormItem>
+      <ElFormItem label="剧本正文">
         <div class="w-full">
           <div class="mb-8px flex justify-end">
-            <el-radio-group v-model="contentMode" size="small">
-              <el-radio-button value="read">阅读</el-radio-button>
-              <el-radio-button value="edit">编辑</el-radio-button>
-            </el-radio-group>
+            <ElRadioGroup v-model="contentMode" size="small">
+              <ElRadioButton value="read">阅读</ElRadioButton>
+              <ElRadioButton value="edit">编辑</ElRadioButton>
+            </ElRadioGroup>
           </div>
           <div
             v-if="contentMode === 'read'"
@@ -214,7 +214,7 @@ async function handleAnalyze() {
           >
             {{ formData.content || '暂无正文，切换到「编辑」直接编写' }}
           </div>
-          <el-input
+          <ElInput
             v-else
             v-model="formData.content"
             type="textarea"
@@ -222,11 +222,11 @@ async function handleAnalyze() {
             placeholder="可直接编写，或在上一步生成"
           />
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 打磨剧本：在正文下方原位展开修改意见，重写后新增版本，留在本页查看 -->
       <template v-if="polishVisible">
-        <el-form-item label="修改意见">
-          <el-input
+        <ElFormItem label="修改意见">
+          <ElInput
             v-model="note"
             type="textarea"
             :rows="3"
@@ -234,8 +234,8 @@ async function handleAnalyze() {
             maxlength="1000"
             show-word-limit
           />
-        </el-form-item>
-        <el-form-item label="对话模型">
+        </ElFormItem>
+        <ElFormItem label="对话模型">
           <ModelSelect
             v-model="chatModelId"
             :type="AiModelTypeEnum.CHAT"
@@ -243,54 +243,54 @@ async function handleAnalyze() {
             clearable
             class="!w-full"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
       <!-- 更多剧本信息：默认折叠 -->
-      <el-collapse v-model="moreActive" class="mb-16px">
-        <el-collapse-item name="more">
+      <ElCollapse v-model="moreActive" class="mb-16px">
+        <ElCollapseItem name="more">
           <template #title>
             <span class="font-500">更多剧本信息</span>
             <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
               世界观 · 原始素材
             </span>
           </template>
-          <el-form-item label="世界观">
+          <ElFormItem label="世界观">
             <template #label>
               <Tooltip message="时代、地点、规则等设定，生成、打磨剧本时沿用" title="世界观" />
             </template>
-            <el-input
+            <ElInput
               v-model="formData.worldbuilding"
               type="textarea"
               :rows="3"
               placeholder="请输入世界观"
             />
-          </el-form-item>
-          <el-form-item label="原始素材">
+          </ElFormItem>
+          <ElFormItem label="原始素材">
             <template #label>
               <Tooltip message="改编的小说片段、新闻等原始素材，可不填" title="原始素材" />
             </template>
-            <el-input
+            <ElInput
               v-model="formData.sourceMaterial"
               type="textarea"
               :rows="3"
               placeholder="请输入原始素材"
             />
-          </el-form-item>
-        </el-collapse-item>
-      </el-collapse>
+          </ElFormItem>
+        </ElCollapseItem>
+      </ElCollapse>
       <!-- 底部操作：左侧上一步，右侧打磨、保存、保存并分析 -->
       <div class="flex items-center justify-between gap-12px">
-        <el-button :disabled="busy" @click="emit('next', AiDramaStepEnum.IDEA)">上一步</el-button>
+        <ElButton :disabled="busy" @click="emit('next', AiDramaStepEnum.IDEA)">上一步</ElButton>
         <div class="flex items-center">
-          <el-button
+          <ElButton
             type="primary"
             plain
             :disabled="busy || !detail.script?.content"
             @click="polishVisible = !polishVisible"
           >
             {{ polishVisible ? '收起打磨' : '打磨剧本' }}
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="polishVisible"
             type="primary"
             plain
@@ -299,45 +299,45 @@ async function handleAnalyze() {
             @click="handlePolish"
           >
             按意见重写
-          </el-button>
-          <el-button :loading="saving" :disabled="busy && !saving" @click="handleSave">
+          </ElButton>
+          <ElButton :loading="saving" :disabled="busy && !saving" @click="handleSave">
             保存剧本
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="primary"
             :loading="analyzing"
             :disabled="(busy && !analyzing) || !formData.content.trim()"
             @click="handleAnalyze"
           >
             保存并分析资产
-          </el-button>
+          </ElButton>
         </div>
       </div>
-    </el-form>
+    </ElForm>
   </ContentWrap>
 
   <!-- 版本历史：生成、打磨都会新增版本，新的在前；点击只读查看 -->
-  <el-drawer v-model="historyVisible" title="版本历史" size="360px">
-    <el-timeline class="!pl-2px">
-      <el-timeline-item
+  <ElDrawer v-model="historyVisible" title="版本历史" size="360px">
+    <ElTimeline class="!pl-2px">
+      <ElTimelineItem
         v-for="item in versions"
         :key="item.id"
         :timestamp="formatDateTime(item.createTime)"
         :type="item.id === detail.script?.id ? 'primary' : undefined"
         placement="top"
       >
-        <el-link :underline="false" class="!break-all" @click="openVersion(item)">
+        <ElLink :underline="false" class="!break-all" @click="openVersion(item)">
           {{ item.id === detail.script?.id ? '当前版本' : item.title || '剧本版本' }}
-        </el-link>
+        </ElLink>
         <div
           v-if="item.revisionNote"
           class="mt-4px break-all text-12px text-[var(--el-text-color-secondary)]"
         >
           打磨：{{ item.revisionNote }}
         </div>
-      </el-timeline-item>
-    </el-timeline>
-  </el-drawer>
+      </ElTimelineItem>
+    </ElTimeline>
+  </ElDrawer>
 
   <!-- 剧本版本：只读查看 -->
   <Dialog
@@ -345,39 +345,39 @@ async function handleAnalyze() {
     :title="`剧本版本 · ${formatDateTime(version?.createTime)}${version?.id === detail.script?.id ? '（当前）' : ''}`"
     width="760px"
   >
-    <el-descriptions v-if="version" :column="2" border>
-      <el-descriptions-item label="剧名">{{ version.title }}</el-descriptions-item>
-      <el-descriptions-item label="叙事基调">{{ version.tone }}</el-descriptions-item>
-      <el-descriptions-item label="修订要求" :span="2">
+    <ElDescriptions v-if="version" :column="2" border>
+      <ElDescriptionsItem label="剧名">{{ version.title }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="叙事基调">{{ version.tone }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="修订要求" :span="2">
         {{ version.revisionNote }}
-      </el-descriptions-item>
-      <el-descriptions-item label="剧情大纲" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="剧情大纲" :span="2">
         <div class="whitespace-pre-wrap">{{ version.outline }}</div>
-      </el-descriptions-item>
-      <el-descriptions-item label="世界观" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="世界观" :span="2">
         <div class="whitespace-pre-wrap">{{ version.worldbuilding }}</div>
-      </el-descriptions-item>
-      <el-descriptions-item label="剧本正文" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="剧本正文" :span="2">
         <div class="max-h-400px overflow-auto whitespace-pre-wrap">{{ version.content }}</div>
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
     <!-- 该版本的镜头：只读；角色、场景、道具等资产为项目级，不随版本保存 -->
     <div class="mb-8px mt-16px font-500">镜头（{{ versionStoryboards.length }}）</div>
-    <el-table
+    <ElTable
       v-loading="versionStoryboardLoading"
       :data="versionStoryboards"
       max-height="320"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="镜头" prop="sceneNo" width="60" align="center" />
-      <el-table-column label="标题" prop="title" min-width="120" />
-      <el-table-column label="时长" prop="duration" width="70" align="center" />
-      <el-table-column label="画面描述" prop="sceneText" min-width="200" />
-      <el-table-column label="视频" width="100" align="center" :show-overflow-tooltip="false">
+      <ElTableColumn label="镜头" prop="sceneNo" width="60" align="center" />
+      <ElTableColumn label="标题" prop="title" min-width="120" />
+      <ElTableColumn label="时长" prop="duration" width="70" align="center" />
+      <ElTableColumn label="画面描述" prop="sceneText" min-width="200" />
+      <ElTableColumn label="视频" width="100" align="center" :show-overflow-tooltip="false">
         <template #default="{ row }">
-          <el-link v-if="row.videoUrl" type="primary" :href="row.videoUrl" target="_blank">
+          <ElLink v-if="row.videoUrl" type="primary" :href="row.videoUrl" target="_blank">
             播放
-          </el-link>
+          </ElLink>
           <DictTag
             v-else-if="row.videoStatus"
             :type="DICT_TYPE.AI_DRAMA_STATUS"
@@ -385,7 +385,7 @@ async function handleAnalyze() {
           />
           <span v-else>未生成</span>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 </template>

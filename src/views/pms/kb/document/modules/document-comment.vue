@@ -127,13 +127,13 @@ watch(
 
 <template>
   <!-- 文档评论 -->
-  <el-divider content-position="left">
+  <ElDivider content-position="left">
     {{ commentCount ? `评论（${commentCount}）` : '评论' }}
-  </el-divider>
+  </ElDivider>
   <div v-loading="loading">
     <!-- 发表评论 -->
     <div class="mb-16px">
-      <el-input
+      <ElInput
         v-model="newContent"
         :rows="2"
         maxlength="2000"
@@ -142,21 +142,21 @@ watch(
         type="textarea"
       />
       <div class="mt-8px flex justify-end">
-        <el-button :loading="submitting" type="primary" @click="submitRootComment">
+        <ElButton :loading="submitting" type="primary" @click="submitRootComment">
           发表评论
-        </el-button>
+        </ElButton>
       </div>
     </div>
-    <el-empty v-if="comments.length === 0" :image-size="72" description="暂无评论" />
+    <ElEmpty v-if="comments.length === 0" :image-size="72" description="暂无评论" />
     <!-- 评论列表 -->
     <div
       v-for="comment in comments"
       :key="comment.id"
       class="flex gap-12px border-b border-[var(--el-border-color-lighter)] py-16px text-14px leading-[1.6]"
     >
-      <el-avatar :size="32" class="knowledge-comment-avatar shrink-0">
+      <ElAvatar :size="32" class="knowledge-comment-avatar shrink-0">
         {{ comment.userName?.slice(0, 1) }}
-      </el-avatar>
+      </ElAvatar>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-10px">
           <span class="font-500">{{ comment.userName }}</span>
@@ -166,7 +166,7 @@ watch(
         </div>
         <div class="mt-6px whitespace-pre-wrap break-all">{{ comment.content }}</div>
         <div class="mt-6px flex items-center gap-12px">
-          <el-button
+          <ElButton
             v-if="comment.userId === loginUserId"
             class="!ml-0"
             link
@@ -174,8 +174,8 @@ watch(
             @click="handleDelete(comment)"
           >
             删除
-          </el-button>
-          <el-button link type="primary" @click="startReply(comment, comment)">回复</el-button>
+          </ElButton>
+          <ElButton link type="primary" @click="startReply(comment, comment)">回复</ElButton>
         </div>
         <!-- 评论回复 -->
         <div
@@ -183,9 +183,9 @@ watch(
           :key="reply.id"
           class="mt-12px flex gap-10px rounded-4px bg-[var(--el-fill-color-light)] px-16px py-12px"
         >
-          <el-avatar :size="28" class="knowledge-comment-avatar shrink-0">
+          <ElAvatar :size="28" class="knowledge-comment-avatar shrink-0">
             {{ reply.userName?.slice(0, 1) }}
-          </el-avatar>
+          </ElAvatar>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-10px">
               <span class="font-500">{{ reply.userName }}</span>
@@ -201,7 +201,7 @@ watch(
             </div>
             <div class="mt-4px whitespace-pre-wrap break-all">{{ reply.content }}</div>
             <div class="mt-6px flex items-center gap-12px">
-              <el-button
+              <ElButton
                 v-if="reply.userId === loginUserId"
                 class="!ml-0"
                 link
@@ -209,21 +209,21 @@ watch(
                 @click="handleDelete(reply)"
               >
                 删除
-              </el-button>
-              <el-button link type="primary" @click="startReply(comment, reply)">回复</el-button>
+              </ElButton>
+              <ElButton link type="primary" @click="startReply(comment, reply)">回复</ElButton>
             </div>
           </div>
         </div>
         <!-- 回复评论 -->
         <div v-if="replyMainId === comment.id" class="mt-8px flex gap-8px">
-          <el-input
+          <ElInput
             v-model="replyContent"
             :placeholder="`回复 ${replyUserName}`"
             maxlength="2000"
             @keyup.enter="submitReply"
           />
-          <el-button :loading="submitting" type="primary" @click="submitReply">回复</el-button>
-          <el-button @click="cancelReply">取消</el-button>
+          <ElButton :loading="submitting" type="primary" @click="submitReply">回复</ElButton>
+          <ElButton @click="cancelReply">取消</ElButton>
         </div>
       </div>
     </div>

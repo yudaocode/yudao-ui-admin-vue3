@@ -70,7 +70,7 @@ onMounted(() => {
     <!-- 右侧：日历 -->
     <div class="flex-1">
       <CalendarLegend />
-      <el-calendar v-model="currentDate" v-loading="loading">
+      <ElCalendar v-model="currentDate" v-loading="loading">
         <template #date-cell="{ data }">
           <CalendarDateCell
             :day="data.day"
@@ -78,7 +78,7 @@ onMounted(() => {
             :calendar-day-map="calendarDayMap"
           />
         </template>
-      </el-calendar>
+      </ElCalendar>
     </div>
   </div>
 </template>

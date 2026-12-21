@@ -61,64 +61,64 @@ onMounted(handleRefresh)
 
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-button v-hasPermi="['hrm:salary:group:create']" plain type="primary" @click="handleForm()">
+    <ElButton v-hasPermi="['hrm:salary:group:create']" plain type="primary" @click="handleForm()">
       <Icon class="mr-5px" icon="ep:plus" />新增
-    </el-button>
+    </ElButton>
   </ContentWrap>
 
   <!-- 薪资组列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn
         label="薪资组名称"
         align="center"
         prop="name"
         min-width="150"
         show-overflow-tooltip
       />
-      <el-table-column label="计薪标准" align="center" prop="salaryStandard" width="110">
+      <ElTableColumn label="计薪标准" align="center" prop="salaryStandard" width="110">
         <template #default="scope">{{ scope.row.salaryStandard ?? 0 }} 天/月</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="计税规则"
         align="center"
         prop="taxRuleName"
         min-width="150"
         show-overflow-tooltip
       />
-      <el-table-column
+      <ElTableColumn
         label="调薪规则"
         align="center"
         prop="changeRule"
         min-width="220"
         show-overflow-tooltip
       />
-      <el-table-column align="center" label="适用范围" min-width="180">
+      <ElTableColumn align="center" label="适用范围" min-width="180">
         <template #default="scope">
           {{ formatSalaryGroupScope(scope.row) }}
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="160" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:salary:group:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id!)"
           >
             <Icon icon="ep:edit" />编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['hrm:salary:group:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id!)"
           >
             <Icon icon="ep:delete" />删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

@@ -112,101 +112,101 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1100px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="150px"
     >
-      <el-form-item label="标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入标题" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="紧急程度" prop="urgency">
-        <el-select v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
-          <el-option
+      <ElFormItem label="标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入标题" maxlength="255" />
+      </ElFormItem>
+      <ElFormItem label="紧急程度" prop="urgency">
+        <ElSelect v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="证明人" prop="witnessUserId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="证明人" prop="witnessUserId">
         <UserSelect v-model="formData.witnessUserId" placeholder="请选择证明人" />
-      </el-form-item>
-      <el-form-item label="相关客户" prop="customerName">
-        <el-input v-model="formData.customerName" placeholder="请输入相关客户" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="报销方式" prop="paymentMethod">
-        <el-select v-model="formData.paymentMethod" placeholder="请选择报销方式" class="!w-full">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="相关客户" prop="customerName">
+        <ElInput v-model="formData.customerName" placeholder="请输入相关客户" maxlength="255" />
+      </ElFormItem>
+      <ElFormItem label="报销方式" prop="paymentMethod">
+        <ElSelect v-model="formData.paymentMethod" placeholder="请选择报销方式" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="申请原因" prop="reason">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="申请原因" prop="reason">
+        <ElInput
           v-model="formData.reason"
           maxlength="5000"
           placeholder="请输入申请原因"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" :show-description="false" />
-      </el-form-item>
+      </ElFormItem>
       <!-- 报销费用明细 -->
       <div class="mb-12px flex items-center justify-between">
         <span class="font-bold">报销明细</span>
-        <el-button type="primary" plain @click="addItem">新增明细</el-button>
+        <ElButton type="primary" plain @click="addItem">新增明细</ElButton>
       </div>
-      <el-table :data="formData.items" border>
-        <el-table-column type="index" label="序号" width="60" />
-        <el-table-column label="费用发生时间" min-width="210">
+      <ElTable :data="formData.items" border>
+        <ElTableColumn type="index" label="序号" width="60" />
+        <ElTableColumn label="费用发生时间" min-width="210">
           <template #default="{ row, $index }">
-            <el-form-item
+            <ElFormItem
               :prop="`items.${$index}.expenseTime`"
               :label-width="0"
               :rules="[{ required: true, message: '费用发生时间不能为空', trigger: 'change' }]"
               class="!mb-0"
             >
-              <el-date-picker
+              <ElDatePicker
                 v-model="row.expenseTime"
                 type="datetime"
                 value-format="x"
                 placeholder="请选择费用时间"
                 class="!w-full"
               />
-            </el-form-item>
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="费用类型" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="费用类型" min-width="160">
           <template #default="{ row, $index }">
-            <el-form-item
+            <ElFormItem
               :prop="`items.${$index}.expenseType`"
               :label-width="0"
               :rules="[{ required: true, message: '费用类型不能为空', trigger: 'change' }]"
               class="!mb-0"
             >
-              <el-select v-model="row.expenseType" placeholder="请选择费用类型">
-                <el-option
+              <ElSelect v-model="row.expenseType" placeholder="请选择费用类型">
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
+              </ElSelect>
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="费用说明" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="费用说明" min-width="160">
           <template #default="{ row, $index }">
-            <el-form-item
+            <ElFormItem
               :prop="`items.${$index}.description`"
               :label-width="0"
               :rules="[
@@ -214,13 +214,13 @@ defineExpose({ open })
               ]"
               class="!mb-0"
             >
-              <el-input v-model="row.description" placeholder="请输入费用说明" />
-            </el-form-item>
+              <ElInput v-model="row.description" placeholder="请输入费用说明" />
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="票据张数" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="票据张数" min-width="160">
           <template #default="{ row, $index }">
-            <el-form-item
+            <ElFormItem
               :prop="`items.${$index}.invoiceCount`"
               :label-width="0"
               :rules="[
@@ -229,7 +229,7 @@ defineExpose({ open })
               ]"
               class="!mb-0"
             >
-              <el-input-number
+              <ElInputNumber
                 v-model="row.invoiceCount"
                 :min="0"
                 :precision="0"
@@ -237,12 +237,12 @@ defineExpose({ open })
                 controls-position="right"
                 class="!w-full"
               />
-            </el-form-item>
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="报销金额" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="报销金额" min-width="160">
           <template #default="{ row, $index }">
-            <el-form-item
+            <ElFormItem
               :prop="`items.${$index}.price`"
               :label-width="0"
               :rules="[
@@ -255,7 +255,7 @@ defineExpose({ open })
               ]"
               class="!mb-0"
             >
-              <el-input-number
+              <ElInputNumber
                 v-model="row.price"
                 :min="0"
                 :precision="2"
@@ -263,22 +263,22 @@ defineExpose({ open })
                 controls-position="right"
                 class="!w-full"
               />
-            </el-form-item>
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="75">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="75">
           <template #default="{ $index }">
-            <el-button link type="danger" @click="deleteItem($index)">删除</el-button>
+            <ElButton link type="danger" @click="deleteItem($index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <div class="my-12px text-right">
         票据合计：{{ invoiceCount }} 张；金额合计：{{ totalPrice }} 元
       </div>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

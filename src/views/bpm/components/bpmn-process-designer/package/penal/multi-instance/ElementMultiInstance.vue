@@ -290,18 +290,18 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="panel-tab__content">
-    <el-radio-group
+    <ElRadioGroup
       v-if="type === 'UserTask'"
       v-model="approveMethod"
       @change="onApproveMethodChange"
     >
       <div class="flex-col">
         <div v-for="(item, index) in APPROVE_METHODS" :key="index">
-          <el-radio :value="item.value" :label="item.value">
+          <ElRadio :value="item.value" :label="item.value">
             {{ item.label }}
-          </el-radio>
-          <el-form-item prop="approveRatio">
-            <el-input-number
+          </ElRadio>
+          <ElFormItem prop="approveRatio">
+            <ElInputNumber
               v-model="approveRatio"
               :min="10"
               :max="100"
@@ -313,83 +313,83 @@ onBeforeUnmount(() => {
               "
               @change="onApproveRatioChange"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
       </div>
-    </el-radio-group>
+    </ElRadioGroup>
     <div v-else> 除了UserTask以外节点的多实例待实现 </div>
     <!-- 与Simple设计器配置合并，保留以前的代码 -->
-    <el-form label-width="90px" style="display: none">
-      <el-form-item label="快捷配置">
-        <el-button size="small" @click="changeConfig('依次审批')">依次审批</el-button>
-        <el-button size="small" @click="changeConfig('会签')">会签</el-button>
-        <el-button size="small" @click="changeConfig('或签')">或签</el-button>
-      </el-form-item>
-      <el-form-item label="会签类型">
-        <el-select v-model="loopCharacteristics" @change="changeLoopCharacteristicsType">
-          <el-option label="并行多重事件" value="ParallelMultiInstance" />
-          <el-option label="时序多重事件" value="SequentialMultiInstance" />
-          <el-option label="无" value="Null" />
-        </el-select>
-      </el-form-item>
+    <ElForm label-width="90px" style="display: none">
+      <ElFormItem label="快捷配置">
+        <ElButton size="small" @click="changeConfig('依次审批')">依次审批</ElButton>
+        <ElButton size="small" @click="changeConfig('会签')">会签</ElButton>
+        <ElButton size="small" @click="changeConfig('或签')">或签</ElButton>
+      </ElFormItem>
+      <ElFormItem label="会签类型">
+        <ElSelect v-model="loopCharacteristics" @change="changeLoopCharacteristicsType">
+          <ElOption label="并行多重事件" value="ParallelMultiInstance" />
+          <ElOption label="时序多重事件" value="SequentialMultiInstance" />
+          <ElOption label="无" value="Null" />
+        </ElSelect>
+      </ElFormItem>
       <template
         v-if="
           loopCharacteristics === 'ParallelMultiInstance' ||
           loopCharacteristics === 'SequentialMultiInstance'
         "
       >
-        <el-form-item label="循环数量" key="loopCardinality">
-          <el-input
+        <ElFormItem label="循环数量" key="loopCardinality">
+          <ElInput
             v-model="loopInstanceForm.loopCardinality"
             clearable
             @change="updateLoopCardinality"
           />
-        </el-form-item>
-        <el-form-item label="集合" key="collection" v-show="false">
-          <el-input v-model="loopInstanceForm.collection" clearable @change="updateLoopBase" />
-        </el-form-item>
+        </ElFormItem>
+        <ElFormItem label="集合" key="collection" v-show="false">
+          <ElInput v-model="loopInstanceForm.collection" clearable @change="updateLoopBase" />
+        </ElFormItem>
         <!-- add by 芋艿：由于「元素变量」暂时用不到，所以这里 display 为 none -->
-        <el-form-item label="元素变量" key="elementVariable" style="display: none">
-          <el-input v-model="loopInstanceForm.elementVariable" clearable @change="updateLoopBase" />
-        </el-form-item>
-        <el-form-item label="完成条件" key="completionCondition">
-          <el-input
+        <ElFormItem label="元素变量" key="elementVariable" style="display: none">
+          <ElInput v-model="loopInstanceForm.elementVariable" clearable @change="updateLoopBase" />
+        </ElFormItem>
+        <ElFormItem label="完成条件" key="completionCondition">
+          <ElInput
             v-model="loopInstanceForm.completionCondition"
             clearable
             @change="updateLoopCondition"
           />
-        </el-form-item>
+        </ElFormItem>
         <!-- add by 芋艿：由于「异步状态」暂时用不到，所以这里 display 为 none -->
-        <el-form-item label="异步状态" key="async" style="display: none">
-          <el-checkbox
+        <ElFormItem label="异步状态" key="async" style="display: none">
+          <ElCheckbox
             v-model="loopInstanceForm.asyncBefore"
             label="异步前"
             value="异步前"
             @change="updateLoopAsync('asyncBefore')"
           />
-          <el-checkbox
+          <ElCheckbox
             v-model="loopInstanceForm.asyncAfter"
             label="异步后"
             value="异步后"
             @change="updateLoopAsync('asyncAfter')"
           />
-          <el-checkbox
+          <ElCheckbox
             v-model="loopInstanceForm.exclusive"
             v-if="loopInstanceForm.asyncAfter || loopInstanceForm.asyncBefore"
             label="排除"
             value="排除"
             @change="updateLoopAsync('exclusive')"
           />
-        </el-form-item>
-        <el-form-item
+        </ElFormItem>
+        <ElFormItem
           label="重试周期"
           prop="timeCycle"
           v-if="loopInstanceForm.asyncAfter || loopInstanceForm.asyncBefore"
           key="timeCycle"
         >
-          <el-input v-model="loopInstanceForm.timeCycle" clearable @change="updateLoopTimeCycle" />
-        </el-form-item>
+          <ElInput v-model="loopInstanceForm.timeCycle" clearable @change="updateLoopTimeCycle" />
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
   </div>
 </template>

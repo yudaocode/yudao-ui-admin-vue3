@@ -65,15 +65,15 @@ onMounted(handleRefresh)
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="年份" prop="year">
-        <el-date-picker
+      <ElFormItem label="年份" prop="year">
+        <ElDatePicker
           v-model="queryParams.year"
           class="!w-160px"
           clearable
@@ -81,45 +81,45 @@ onMounted(handleRefresh)
           type="year"
           value-format="YYYY"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 历史工资表列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column fixed="left" label="工资表" min-width="180" prop="title">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn fixed="left" label="工资表" min-width="180" prop="title">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="月份" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="月份" width="100">
         <template #default="scope">
           {{ formatHrmYearMonth(scope.row.year, scope.row.month) }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="计薪人数" prop="employeeCount" width="100" />
-      <el-table-column align="right" label="应发工资" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="计薪人数" prop="employeeCount" width="100" />
+      <ElTableColumn align="right" label="应发工资" width="130">
         <template #default="scope">{{ formatHrmMoney(scope.row.expectedPaySalary) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="实发工资" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="实发工资" width="130">
         <template #default="scope">{{ formatHrmMoney(scope.row.realPaySalary) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="个税总额" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="个税总额" width="130">
         <template #default="scope">{{ formatHrmMoney(scope.row.personalTax) }}</template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="90">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="90">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row.id)">详情</el-button>
+          <ElButton link type="primary" @click="handleDetail(scope.row.id)">详情</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

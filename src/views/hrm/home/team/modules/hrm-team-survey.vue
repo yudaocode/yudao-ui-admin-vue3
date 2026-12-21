@@ -105,7 +105,7 @@ function buildChartOptions(
           :height="230"
           :options="buildChartOptions(chart.data, chart.formatType)"
         />
-        <el-empty v-else :image-size="64" description="暂无数据" />
+        <ElEmpty v-else :image-size="64" description="暂无数据" />
       </div>
     </div>
   </ContentWrap>

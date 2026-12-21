@@ -80,25 +80,25 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="添加参保人员" width="560">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="76px"
     >
-      <el-form-item label="员工" prop="employeeIds">
+      <ElFormItem label="员工" prop="employeeIds">
         <HrmEmployeeSelect
           v-model="formData.employeeIds"
           multiple
           placeholder="请选择员工"
           :selectable="isEmployeeSelectable"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

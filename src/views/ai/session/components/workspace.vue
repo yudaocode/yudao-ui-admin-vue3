@@ -386,7 +386,7 @@ defineExpose({ refresh })
       >
         {{ workspace.workingDirectory }}
       </span>
-      <el-button
+      <ElButton
         text
         circle
         class="!ml-auto flex-shrink-0"
@@ -396,8 +396,8 @@ defineExpose({ refresh })
         @click="refresh()"
       >
         <Icon icon="ep:refresh" :size="15" :class="{ 'animate-spin': loading }" />
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         text
         circle
         class="!ml-0 flex-shrink-0"
@@ -406,18 +406,18 @@ defineExpose({ refresh })
         @click="emit('close')"
       >
         <Icon icon="ep:close" :size="16" />
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 工具栏 -->
     <div class="flex flex-shrink-0 flex-wrap items-center gap-6px px-12px pt-10px">
-      <el-button size="small" :disabled="!uploadable" @click="pickFiles(false)">
+      <ElButton size="small" :disabled="!uploadable" @click="pickFiles(false)">
         <Icon icon="ep:upload" :size="13" class="mr-4px" /> 上传文件
-      </el-button>
-      <el-button size="small" class="!ml-0" :disabled="!uploadable" @click="pickFiles(true)">
+      </ElButton>
+      <ElButton size="small" class="!ml-0" :disabled="!uploadable" @click="pickFiles(true)">
         <Icon icon="ep:files" :size="13" class="mr-4px" /> 上传 ZIP
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         size="small"
         class="!ml-0"
         :disabled="fileCount === 0"
@@ -425,8 +425,8 @@ defineExpose({ refresh })
         @click="handleDownloadZip()"
       >
         <Icon icon="ep:download" :size="13" class="mr-4px" /> 下载全部
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         text
         type="danger"
         size="small"
@@ -435,7 +435,7 @@ defineExpose({ refresh })
         @click="handleClear"
       >
         清空
-      </el-button>
+      </ElButton>
       <input ref="fileInputRef" type="file" multiple class="hidden" @change="handleFilePick" />
       <input ref="zipInputRef" type="file" accept=".zip" class="hidden" @change="handleFilePick" />
     </div>
@@ -467,14 +467,10 @@ defineExpose({ refresh })
       class="mx-12px mt-8px flex flex-shrink-0 items-center gap-6px rounded-6px bg-[var(--el-color-primary-light-9)] px-10px py-6px text-12px text-[var(--el-color-primary)]"
     >
       <span class="mr-auto">已选 {{ checkedPaths.length }} 项</span>
-      <el-button
-        size="small"
-        :loading="downloadingChecked"
-        @click="handleDownloadZip(checkedPaths)"
-      >
+      <ElButton size="small" :loading="downloadingChecked" @click="handleDownloadZip(checkedPaths)">
         打包下载
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         size="small"
         type="danger"
         plain
@@ -483,7 +479,7 @@ defineExpose({ refresh })
         @click="handleDelete(checkedPaths)"
       >
         删除
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 目录树 -->
@@ -491,7 +487,7 @@ defineExpose({ refresh })
       v-loading="loading && files.length === 0"
       class="min-h-0 flex-1 overflow-y-auto px-6px py-8px"
     >
-      <el-tree
+      <ElTree
         v-if="treeData.length > 0"
         ref="treeRef"
         :data="treeData"
@@ -523,7 +519,7 @@ defineExpose({ refresh })
               {{ data.directory ? `${data.children.length} 项` : formatFileSize(data.size || 0) }}
             </span>
             <span class="session-workspace__actions">
-              <el-button
+              <ElButton
                 v-if="!data.directory"
                 link
                 size="small"
@@ -532,8 +528,8 @@ defineExpose({ refresh })
                 @click.stop="handleDownload(data)"
               >
                 <Icon icon="ep:download" :size="13" />
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="workspace?.writable"
                 link
                 size="small"
@@ -543,12 +539,12 @@ defineExpose({ refresh })
                 @click.stop="handleDelete([data.path])"
               >
                 <Icon icon="ep:delete" :size="13" />
-              </el-button>
+              </ElButton>
             </span>
           </div>
         </template>
-      </el-tree>
-      <el-empty
+      </ElTree>
+      <ElEmpty
         v-else-if="!loading"
         :image-size="60"
         :description="workspace?.available ? '还没有文件' : unavailableText"

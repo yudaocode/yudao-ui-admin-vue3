@@ -325,7 +325,7 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
         <span>{{ title }}</span>
       </div>
       <div class="flex items-center gap-8px">
-        <el-button
+        <ElButton
           v-if="!shareToken"
           :disabled="!content || !dataSetReady"
           :loading="previewLoading"
@@ -334,23 +334,23 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
         >
           <Icon icon="ep:refresh" class="mr-5px" />
           {{ source === SOURCE.DATA_SET ? '查询并预览' : '按样例预览' }}
-        </el-button>
-        <el-button :disabled="!rendered || previewLoading" @click="handlePrint">
+        </ElButton>
+        <ElButton :disabled="!rendered || previewLoading" @click="handlePrint">
           <Icon icon="ep:printer" class="mr-5px" /> 浏览器打印
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="!shareToken"
           :disabled="!rendered || previewLoading"
           :loading="pdfLoading"
           @click="handleDownloadPdf"
         >
           <Icon icon="ep:download" class="mr-5px" /> 下载 PDF
-        </el-button>
+        </ElButton>
       </div>
     </div>
     <div class="aj-print-preview-page__body">
       <div v-if="!shareToken" class="aj-print-preview-page__side">
-        <el-alert
+        <ElAlert
           v-if="loadError"
           type="error"
           :title="loadError"
@@ -360,22 +360,22 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
         />
         <template v-if="template">
           <!-- 数据来源：模板关联了数据集时默认按数据集取数，样例 JSON 试打照常可用 -->
-          <el-radio-group
+          <ElRadioGroup
             v-if="template.setCode"
             v-model="source"
             size="small"
             :disabled="previewLoading || pdfLoading"
             @change="clearPreview"
           >
-            <el-radio-button :value="SOURCE.DATA_SET">数据集</el-radio-button>
-            <el-radio-button :value="SOURCE.SAMPLE">样例 JSON</el-radio-button>
-          </el-radio-group>
+            <ElRadioButton :value="SOURCE.DATA_SET">数据集</ElRadioButton>
+            <ElRadioButton :value="SOURCE.SAMPLE">样例 JSON</ElRadioButton>
+          </ElRadioGroup>
           <template v-if="source === SOURCE.DATA_SET">
             <div class="side-label">数据集</div>
             <div class="side-value">
               {{ dataSet ? `${dataSet.name}（${dataSet.code}）` : template.setCode }}
             </div>
-            <el-alert
+            <ElAlert
               v-if="!dataSetLoading && !dataSet"
               type="warning"
               title="关联的数据集不存在（可能已删除），请在设计器里重新选择"
@@ -385,40 +385,40 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
             />
             <template v-if="dataSetParams.length">
               <div class="side-label">查询条件</div>
-              <el-form label-position="top" size="small" @submit.prevent>
-                <el-form-item
+              <ElForm label-position="top" size="small" @submit.prevent>
+                <ElFormItem
                   v-for="param in dataSetParams"
                   :key="param.name"
                   :label="param.description ? `${param.name}（${param.description}）` : param.name"
                   :required="param.required"
                   class="!mb-8px"
                 >
-                  <el-input
+                  <ElInput
                     v-model="param.value"
                     :disabled="previewLoading || pdfLoading"
                     @input="clearPreview"
                   />
-                </el-form-item>
-              </el-form>
+                </ElFormItem>
+              </ElForm>
             </template>
             <div class="side-label">打印方式</div>
-            <el-radio-group
+            <ElRadioGroup
               v-model="dataSetMode"
               class="flex flex-col !items-start"
               :disabled="previewLoading || pdfLoading"
               @change="clearPreview"
             >
-              <el-radio v-for="item in PRINT_DATA_SET_MODES" :key="item.value" :value="item.value">
+              <ElRadio v-for="item in PRINT_DATA_SET_MODES" :key="item.value" :value="item.value">
                 {{ item.label }}
-              </el-radio>
-            </el-radio-group>
+              </ElRadio>
+            </ElRadioGroup>
           </template>
           <template v-else>
             <div class="side-label">
               样例 JSON（对象为单份，对象数组为批量；只在本页使用，不保存、不发后端）
             </div>
             <!-- 预览渲染、PDF 生成期间暂时禁用编辑：进行中的任务不能被中途取消，避免改了样例后旧任务结束时误解锁 -->
-            <el-input
+            <ElInput
               v-model="sampleText"
               type="textarea"
               :rows="12"
@@ -443,7 +443,7 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
       <div v-loading="!!shareToken && previewLoading" class="aj-print-preview-page__canvas">
         <!-- 分享：没有侧栏，加载失败、没有数据的提示放在预览上方 -->
         <template v-if="shareToken">
-          <el-alert
+          <ElAlert
             v-if="loadError"
             class="mb-12px"
             type="error"
@@ -451,9 +451,9 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
             :closable="false"
             show-icon
           >
-            <el-button size="small" type="primary" plain @click="loadShare">重试</el-button>
-          </el-alert>
-          <el-alert
+            <ElButton size="small" type="primary" plain @click="loadShare">重试</ElButton>
+          </ElAlert>
+          <ElAlert
             v-else-if="emptyResult"
             class="mb-12px"
             type="info"
@@ -472,7 +472,7 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
           @rendered="handleRendered"
           @error="handleError"
         />
-        <el-empty
+        <ElEmpty
           v-else-if="!shareToken"
           :description="
             source === SOURCE.DATA_SET

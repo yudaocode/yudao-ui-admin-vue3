@@ -90,45 +90,45 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名字" />
-      </el-form-item>
-      <el-form-item label="性别" prop="sex">
-        <el-radio-group v-model="formData.sex">
-          <el-radio
+      <ElFormItem label="名字" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名字" />
+      </ElFormItem>
+      <ElFormItem label="性别" prop="sex">
+        <ElRadioGroup v-model="formData.sex">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="出生年" prop="birthday">
-        <el-date-picker
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="出生年" prop="birthday">
+        <ElDatePicker
           v-model="formData.birthday"
           type="date"
           value-format="x"
           placeholder="选择出生年"
         />
-      </el-form-item>
-      <el-form-item label="简介" prop="description">
+      </ElFormItem>
+      <ElFormItem label="简介" prop="description">
         <Editor v-model="formData.description" />
-      </el-form-item>
-      <el-form-item label="头像" prop="avatar">
+      </ElFormItem>
+      <ElFormItem label="头像" prop="avatar">
         <ImageUpload v-model="formData.avatar" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

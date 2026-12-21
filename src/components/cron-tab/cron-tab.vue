@@ -455,32 +455,32 @@ onMounted(() => {
 })
 </script>
 <template>
-  <el-input v-model="defaultValue" class="input-with-select" v-bind="$attrs" @input="inputChange">
+  <ElInput v-model="defaultValue" class="input-with-select" v-bind="$attrs" @input="inputChange">
     <template #append>
-      <el-select
+      <ElSelect
         :model-value="null"
         placeholder="生成器"
         style="width: 115px"
         @change="handleSelect"
       >
-        <el-option label="每分钟" value="0 * * * * ?" />
-        <el-option label="每小时" value="0 0 * * * ?" />
-        <el-option label="每天零点" value="0 0 0 * * ?" />
-        <el-option label="每月一号零点" value="0 0 0 1 * ?" />
-        <el-option label="每月最后一天零点" value="0 0 0 L * ?" />
-        <el-option label="每周星期日零点" value="0 0 0 ? * 1" />
-        <el-option
+        <ElOption label="每分钟" value="0 * * * * ?" />
+        <ElOption label="每小时" value="0 0 * * * ?" />
+        <ElOption label="每天零点" value="0 0 0 * * ?" />
+        <ElOption label="每月一号零点" value="0 0 0 1 * ?" />
+        <ElOption label="每月最后一天零点" value="0 0 0 L * ?" />
+        <ElOption label="每周星期日零点" value="0 0 0 ? * 1" />
+        <ElOption
           v-for="(item, index) in shortcuts"
           :key="index"
           :label="item.text"
           :value="item.value"
         />
-        <el-option label="自定义" value="custom" />
-      </el-select>
+        <ElOption label="自定义" value="custom" />
+      </ElSelect>
     </template>
-  </el-input>
+  </ElInput>
 
-  <el-dialog
+  <ElDialog
     v-model="dialogVisible"
     :width="580"
     append-to-body
@@ -488,451 +488,451 @@ onMounted(() => {
     title="cron规则生成器"
   >
     <div class="sc-cron">
-      <el-tabs>
-        <el-tab-pane>
+      <ElTabs>
+        <ElTabPane>
           <template #label>
             <div class="sc-cron-num">
               <h2>秒</h2>
               <h4>{{ value_second }}</h4>
             </div>
           </template>
-          <el-form>
-            <el-form-item label="类型">
-              <el-radio-group v-model="cronValue.second.type">
-                <el-radio-button value="0">任意值</el-radio-button>
-                <el-radio-button value="1">范围</el-radio-button>
-                <el-radio-button value="2">间隔</el-radio-button>
-                <el-radio-button value="3">指定</el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="cronValue.second.type == '1'" label="范围">
-              <el-input-number
+          <ElForm>
+            <ElFormItem label="类型">
+              <ElRadioGroup v-model="cronValue.second.type">
+                <ElRadioButton value="0">任意值</ElRadioButton>
+                <ElRadioButton value="1">范围</ElRadioButton>
+                <ElRadioButton value="2">间隔</ElRadioButton>
+                <ElRadioButton value="3">指定</ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.second.type == '1'" label="范围">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.second.range, 'start')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
               <span style="padding: 0 15px">-</span>
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.second.range, 'end')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
-            </el-form-item>
-            <el-form-item v-if="cronValue.second.type == '2'" label="间隔">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.second.type == '2'" label="间隔">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.second.loop, 'start')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
               秒开始，每
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.second.loop, 'end')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
               秒执行一次
-            </el-form-item>
-            <el-form-item v-if="cronValue.second.type == '3'" label="指定">
-              <el-select v-model="cronValue.second.appoint" multiple style="width: 100%">
-                <el-option
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.second.type == '3'" label="指定">
+              <ElSelect v-model="cronValue.second.appoint" multiple style="width: 100%">
+                <ElOption
                   v-for="(item, index) in appointOptions(data.second, cronValue.second.appoint)"
                   :key="index"
                   :label="item"
                   :value="item"
                 />
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-        <el-tab-pane>
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+        </ElTabPane>
+        <ElTabPane>
           <template #label>
             <div class="sc-cron-num">
               <h2>分钟</h2>
               <h4>{{ value_minute }}</h4>
             </div>
           </template>
-          <el-form>
-            <el-form-item label="类型">
-              <el-radio-group v-model="cronValue.minute.type">
-                <el-radio-button value="0">任意值</el-radio-button>
-                <el-radio-button value="1">范围</el-radio-button>
-                <el-radio-button value="2">间隔</el-radio-button>
-                <el-radio-button value="3">指定</el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="cronValue.minute.type == '1'" label="范围">
-              <el-input-number
+          <ElForm>
+            <ElFormItem label="类型">
+              <ElRadioGroup v-model="cronValue.minute.type">
+                <ElRadioButton value="0">任意值</ElRadioButton>
+                <ElRadioButton value="1">范围</ElRadioButton>
+                <ElRadioButton value="2">间隔</ElRadioButton>
+                <ElRadioButton value="3">指定</ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.minute.type == '1'" label="范围">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.minute.range, 'start')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
               <span style="padding: 0 15px">-</span>
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.minute.range, 'end')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
-            </el-form-item>
-            <el-form-item v-if="cronValue.minute.type == '2'" label="间隔">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.minute.type == '2'" label="间隔">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.minute.loop, 'start')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
               分钟开始，每
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.minute.loop, 'end')"
                 :max="59"
                 :min="0"
                 controls-position="right"
               />
               分钟执行一次
-            </el-form-item>
-            <el-form-item v-if="cronValue.minute.type == '3'" label="指定">
-              <el-select v-model="cronValue.minute.appoint" multiple style="width: 100%">
-                <el-option
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.minute.type == '3'" label="指定">
+              <ElSelect v-model="cronValue.minute.appoint" multiple style="width: 100%">
+                <ElOption
                   v-for="(item, index) in appointOptions(data.minute, cronValue.minute.appoint)"
                   :key="index"
                   :label="item"
                   :value="item"
                 />
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-        <el-tab-pane>
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+        </ElTabPane>
+        <ElTabPane>
           <template #label>
             <div class="sc-cron-num">
               <h2>小时</h2>
               <h4>{{ value_hour }}</h4>
             </div>
           </template>
-          <el-form>
-            <el-form-item label="类型">
-              <el-radio-group v-model="cronValue.hour.type">
-                <el-radio-button value="0">任意值</el-radio-button>
-                <el-radio-button value="1">范围</el-radio-button>
-                <el-radio-button value="2">间隔</el-radio-button>
-                <el-radio-button value="3">指定</el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="cronValue.hour.type == '1'" label="范围">
-              <el-input-number
+          <ElForm>
+            <ElFormItem label="类型">
+              <ElRadioGroup v-model="cronValue.hour.type">
+                <ElRadioButton value="0">任意值</ElRadioButton>
+                <ElRadioButton value="1">范围</ElRadioButton>
+                <ElRadioButton value="2">间隔</ElRadioButton>
+                <ElRadioButton value="3">指定</ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.hour.type == '1'" label="范围">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.hour.range, 'start')"
                 :max="23"
                 :min="0"
                 controls-position="right"
               />
               <span style="padding: 0 15px">-</span>
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.hour.range, 'end')"
                 :max="23"
                 :min="0"
                 controls-position="right"
               />
-            </el-form-item>
-            <el-form-item v-if="cronValue.hour.type == '2'" label="间隔">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.hour.type == '2'" label="间隔">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.hour.loop, 'start')"
                 :max="23"
                 :min="0"
                 controls-position="right"
               />
               小时开始，每
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.hour.loop, 'end')"
                 :max="23"
                 :min="0"
                 controls-position="right"
               />
               小时执行一次
-            </el-form-item>
-            <el-form-item v-if="cronValue.hour.type == '3'" label="指定">
-              <el-select v-model="cronValue.hour.appoint" multiple style="width: 100%">
-                <el-option
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.hour.type == '3'" label="指定">
+              <ElSelect v-model="cronValue.hour.appoint" multiple style="width: 100%">
+                <ElOption
                   v-for="(item, index) in appointOptions(data.hour, cronValue.hour.appoint)"
                   :key="index"
                   :label="item"
                   :value="item"
                 />
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-        <el-tab-pane>
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+        </ElTabPane>
+        <ElTabPane>
           <template #label>
             <div class="sc-cron-num">
               <h2>日</h2>
               <h4>{{ value_day }}</h4>
             </div>
           </template>
-          <el-form>
-            <el-form-item label="类型">
-              <el-radio-group v-model="cronValue.day.type">
-                <el-radio-button value="0">任意值</el-radio-button>
-                <el-radio-button value="1">范围</el-radio-button>
-                <el-radio-button value="2">间隔</el-radio-button>
-                <el-radio-button value="3">指定</el-radio-button>
-                <el-radio-button value="4">本月最后一天</el-radio-button>
-                <el-radio-button value="5">不指定</el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="cronValue.day.type == '1'" label="范围">
-              <el-input-number
+          <ElForm>
+            <ElFormItem label="类型">
+              <ElRadioGroup v-model="cronValue.day.type">
+                <ElRadioButton value="0">任意值</ElRadioButton>
+                <ElRadioButton value="1">范围</ElRadioButton>
+                <ElRadioButton value="2">间隔</ElRadioButton>
+                <ElRadioButton value="3">指定</ElRadioButton>
+                <ElRadioButton value="4">本月最后一天</ElRadioButton>
+                <ElRadioButton value="5">不指定</ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.day.type == '1'" label="范围">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.day.range, 'start')"
                 :max="31"
                 :min="1"
                 controls-position="right"
               />
               <span style="padding: 0 15px">-</span>
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.day.range, 'end')"
                 :max="31"
                 :min="1"
                 controls-position="right"
               />
-            </el-form-item>
-            <el-form-item v-if="cronValue.day.type == '2'" label="间隔">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.day.type == '2'" label="间隔">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.day.loop, 'start')"
                 :max="31"
                 :min="1"
                 controls-position="right"
               />
               号开始，每
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.day.loop, 'end')"
                 :max="31"
                 :min="0"
                 controls-position="right"
               />
               天执行一次
-            </el-form-item>
-            <el-form-item v-if="cronValue.day.type == '3'" label="指定">
-              <el-select v-model="cronValue.day.appoint" multiple style="width: 100%">
-                <el-option
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.day.type == '3'" label="指定">
+              <ElSelect v-model="cronValue.day.appoint" multiple style="width: 100%">
+                <ElOption
                   v-for="(item, index) in appointOptions(data.day, cronValue.day.appoint)"
                   :key="index"
                   :label="item"
                   :value="item"
                 />
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-        <el-tab-pane>
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+        </ElTabPane>
+        <ElTabPane>
           <template #label>
             <div class="sc-cron-num">
               <h2>月</h2>
               <h4>{{ value_month }}</h4>
             </div>
           </template>
-          <el-form>
-            <el-form-item label="类型">
-              <el-radio-group v-model="cronValue.month.type">
-                <el-radio-button value="0">任意值</el-radio-button>
-                <el-radio-button value="1">范围</el-radio-button>
-                <el-radio-button value="2">间隔</el-radio-button>
-                <el-radio-button value="3">指定</el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="cronValue.month.type == '1'" label="范围">
-              <el-input-number
+          <ElForm>
+            <ElFormItem label="类型">
+              <ElRadioGroup v-model="cronValue.month.type">
+                <ElRadioButton value="0">任意值</ElRadioButton>
+                <ElRadioButton value="1">范围</ElRadioButton>
+                <ElRadioButton value="2">间隔</ElRadioButton>
+                <ElRadioButton value="3">指定</ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.month.type == '1'" label="范围">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.month.range, 'start')"
                 :max="12"
                 :min="1"
                 controls-position="right"
               />
               <span style="padding: 0 15px">-</span>
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.month.range, 'end')"
                 :max="12"
                 :min="1"
                 controls-position="right"
               />
-            </el-form-item>
-            <el-form-item v-if="cronValue.month.type == '2'" label="间隔">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.month.type == '2'" label="间隔">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.month.loop, 'start')"
                 :max="12"
                 :min="1"
                 controls-position="right"
               />
               月开始，每
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.month.loop, 'end')"
                 :max="12"
                 :min="0"
                 controls-position="right"
               />
               月执行一次
-            </el-form-item>
-            <el-form-item v-if="cronValue.month.type == '3'" label="指定">
-              <el-select v-model="cronValue.month.appoint" multiple style="width: 100%">
-                <el-option
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.month.type == '3'" label="指定">
+              <ElSelect v-model="cronValue.month.appoint" multiple style="width: 100%">
+                <ElOption
                   v-for="(item, index) in appointOptions(data.month, cronValue.month.appoint)"
                   :key="index"
                   :label="item"
                   :value="item"
                 />
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-        <el-tab-pane>
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+        </ElTabPane>
+        <ElTabPane>
           <template #label>
             <div class="sc-cron-num">
               <h2>周</h2>
               <h4>{{ value_week }}</h4>
             </div>
           </template>
-          <el-form>
-            <el-form>
-              <el-form-item label="类型">
-                <el-radio-group v-model="cronValue.week.type">
-                  <el-radio-button value="0">任意值</el-radio-button>
-                  <el-radio-button value="1">范围</el-radio-button>
-                  <el-radio-button value="2">间隔</el-radio-button>
-                  <el-radio-button value="3">指定</el-radio-button>
-                  <el-radio-button value="4">本月最后一周</el-radio-button>
-                  <el-radio-button value="5">不指定</el-radio-button>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item v-if="cronValue.week.type == '1'" label="范围">
-                <el-select v-model="cronValue.week.range.start">
-                  <el-option
+          <ElForm>
+            <ElForm>
+              <ElFormItem label="类型">
+                <ElRadioGroup v-model="cronValue.week.type">
+                  <ElRadioButton value="0">任意值</ElRadioButton>
+                  <ElRadioButton value="1">范围</ElRadioButton>
+                  <ElRadioButton value="2">间隔</ElRadioButton>
+                  <ElRadioButton value="3">指定</ElRadioButton>
+                  <ElRadioButton value="4">本月最后一周</ElRadioButton>
+                  <ElRadioButton value="5">不指定</ElRadioButton>
+                </ElRadioGroup>
+              </ElFormItem>
+              <ElFormItem v-if="cronValue.week.type == '1'" label="范围">
+                <ElSelect v-model="cronValue.week.range.start">
+                  <ElOption
                     v-for="(item, index) in data.week"
                     :key="index"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
+                </ElSelect>
                 <span style="padding: 0 15px">-</span>
-                <el-select v-model="cronValue.week.range.end">
-                  <el-option
+                <ElSelect v-model="cronValue.week.range.end">
+                  <ElOption
                     v-for="(item, index) in data.week"
                     :key="index"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item v-if="cronValue.week.type == '2'" label="间隔">
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem v-if="cronValue.week.type == '2'" label="间隔">
                 第
-                <el-input-number
+                <ElInputNumber
                   v-bind="numberModel(cronValue.week.loop, 'start')"
                   :max="5"
                   :min="1"
                   controls-position="right"
                 />
                 周的星期
-                <el-select v-model="cronValue.week.loop.end">
-                  <el-option
+                <ElSelect v-model="cronValue.week.loop.end">
+                  <ElOption
                     v-for="(item, index) in data.week"
                     :key="index"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
+                </ElSelect>
                 执行一次
-              </el-form-item>
-              <el-form-item v-if="cronValue.week.type == '3'" label="指定">
-                <el-select v-model="cronValue.week.appoint" multiple style="width: 100%">
-                  <el-option
+              </ElFormItem>
+              <ElFormItem v-if="cronValue.week.type == '3'" label="指定">
+                <ElSelect v-model="cronValue.week.appoint" multiple style="width: 100%">
+                  <ElOption
                     v-for="(item, index) in weekAppointOptions"
                     :key="index"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item v-if="cronValue.week.type == '4'" label="最后一周">
-                <el-select v-model="cronValue.week.last">
-                  <el-option
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem v-if="cronValue.week.type == '4'" label="最后一周">
+                <ElSelect v-model="cronValue.week.last">
+                  <ElOption
                     v-for="(item, index) in data.week"
                     :key="index"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-form>
-          </el-form>
-        </el-tab-pane>
-        <el-tab-pane>
+                </ElSelect>
+              </ElFormItem>
+            </ElForm>
+          </ElForm>
+        </ElTabPane>
+        <ElTabPane>
           <template #label>
             <div class="sc-cron-num">
               <h2>年</h2>
               <h4>{{ value_year }}</h4>
             </div>
           </template>
-          <el-form>
-            <el-form-item label="类型">
-              <el-radio-group v-model="cronValue.year.type">
-                <el-radio-button value="-1">忽略</el-radio-button>
-                <el-radio-button value="0">任意值</el-radio-button>
-                <el-radio-button value="1">范围</el-radio-button>
-                <el-radio-button value="2">间隔</el-radio-button>
-                <el-radio-button value="3">指定</el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="cronValue.year.type == '1'" label="范围">
-              <el-input-number
+          <ElForm>
+            <ElFormItem label="类型">
+              <ElRadioGroup v-model="cronValue.year.type">
+                <ElRadioButton value="-1">忽略</ElRadioButton>
+                <ElRadioButton value="0">任意值</ElRadioButton>
+                <ElRadioButton value="1">范围</ElRadioButton>
+                <ElRadioButton value="2">间隔</ElRadioButton>
+                <ElRadioButton value="3">指定</ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.year.type == '1'" label="范围">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.year.range, 'start')"
                 :max="MAX_YEAR"
                 :min="1970"
                 controls-position="right"
               />
               <span style="padding: 0 15px">-</span>
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.year.range, 'end')"
                 :max="MAX_YEAR"
                 :min="1970"
                 controls-position="right"
               />
-            </el-form-item>
-            <el-form-item v-if="cronValue.year.type == '2'" label="间隔">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.year.type == '2'" label="间隔">
+              <ElInputNumber
                 v-bind="numberModel(cronValue.year.loop, 'start')"
                 :max="MAX_YEAR"
                 :min="1970"
                 controls-position="right"
               />
               年开始，每
-              <el-input-number
+              <ElInputNumber
                 v-bind="numberModel(cronValue.year.loop, 'end')"
                 :min="0"
                 controls-position="right"
               />
               年执行一次
-            </el-form-item>
-            <el-form-item v-if="cronValue.year.type == '3'" label="指定">
-              <el-select v-model="cronValue.year.appoint" multiple style="width: 100%">
-                <el-option
+            </ElFormItem>
+            <ElFormItem v-if="cronValue.year.type == '3'" label="指定">
+              <ElSelect v-model="cronValue.year.appoint" multiple style="width: 100%">
+                <ElOption
                   v-for="(item, index) in appointOptions(data.year, cronValue.year.appoint)"
                   :key="index"
                   :label="item"
                   :value="item"
                 />
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-      </el-tabs>
+              </ElSelect>
+            </ElFormItem>
+          </ElForm>
+        </ElTabPane>
+      </ElTabs>
     </div>
 
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" @click="submit()">确 认</el-button>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton type="primary" @click="submit()">确 认</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped>

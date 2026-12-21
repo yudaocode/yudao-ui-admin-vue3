@@ -180,47 +180,47 @@ function confirm() {
 </script>
 
 <template>
-  <el-dialog
+  <ElDialog
     :model-value="modelValue"
     title="查看设置"
     width="980px"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-form label-width="110px">
-      <el-form-item label="纸张方向">
-        <el-radio-group v-model="pageOrientation">
-          <el-radio value="">不设置</el-radio>
-          <el-radio :value="AJ_EXCEL_PAGE_ORIENTATION.PORTRAIT">A4 纵向</el-radio>
-          <el-radio :value="AJ_EXCEL_PAGE_ORIENTATION.LANDSCAPE">A4 横向</el-radio>
-        </el-radio-group>
+    <ElForm label-width="110px">
+      <ElFormItem label="纸张方向">
+        <ElRadioGroup v-model="pageOrientation">
+          <ElRadio value="">不设置</ElRadio>
+          <ElRadio :value="AJ_EXCEL_PAGE_ORIENTATION.PORTRAIT">A4 纵向</ElRadio>
+          <ElRadio :value="AJ_EXCEL_PAGE_ORIENTATION.LANDSCAPE">A4 横向</ElRadio>
+        </ElRadioGroup>
         <div class="w-full text-12px text-[#909399]">
           用于导出 Excel 的页面设置、导出 PDF 与打印；选择后宽度缩放为一页，超出的行分页
         </div>
-      </el-form-item>
-      <el-form-item label="查看器">
-        <el-checkbox v-model="hideHeaders">隐藏行号、列标</el-checkbox>
-        <el-checkbox v-model="hideBlank">隐藏内容以外的空白行列</el-checkbox>
-      </el-form-item>
+      </ElFormItem>
+      <ElFormItem label="查看器">
+        <ElCheckbox v-model="hideHeaders">隐藏行号、列标</ElCheckbox>
+        <ElCheckbox v-model="hideBlank">隐藏内容以外的空白行列</ElCheckbox>
+      </ElFormItem>
       <!-- 展示分页（上游跟进 AF.23）：查看器把一个工作表按行切页显示，表头行每页重复；导出、打印仍是完整工作簿 -->
-      <el-form-item label="展示分页">
-        <el-checkbox v-model="paginationEnabled">查看器分页显示</el-checkbox>
+      <ElFormItem label="展示分页">
+        <ElCheckbox v-model="paginationEnabled">查看器分页显示</ElCheckbox>
         <template v-if="paginationEnabled">
           <span class="ml-16px mr-8px">工作表</span>
-          <el-select
+          <ElSelect
             v-model="paginationSheetId"
             class="!w-160px"
             placeholder="第一个可见的工作表"
             clearable
           >
-            <el-option
+            <ElOption
               v-for="sheet in visibleSheets"
               :key="sheet.id"
               :label="sheet.name"
               :value="sheet.id"
             />
-          </el-select>
+          </ElSelect>
           <span class="ml-16px mr-8px">表头行数</span>
-          <el-input-number
+          <ElInputNumber
             v-model="paginationHeaderRows"
             class="!w-100px"
             :min="0"
@@ -228,59 +228,54 @@ function confirm() {
             controls-position="right"
           />
           <span class="ml-16px mr-8px">每页行数</span>
-          <el-select v-model="paginationPageSize" class="!w-100px">
-            <el-option
-              v-for="size in AJ_EXCEL_PAGE_SIZES"
-              :key="size"
-              :label="size"
-              :value="size"
-            />
-          </el-select>
+          <ElSelect v-model="paginationPageSize" class="!w-100px">
+            <ElOption v-for="size in AJ_EXCEL_PAGE_SIZES" :key="size" :label="size" :value="size" />
+          </ElSelect>
         </template>
         <div class="w-full text-12px text-[#909399]">
           只影响查看器：表头行（从第 1 行起）每页重复显示，其后的行按行数切页，最后一页含表尾；
           其他工作表不分页、仍可切换查看；导出、打印仍是完整工作簿
         </div>
-      </el-form-item>
-    </el-form>
-    <el-table :data="rows" max-height="50vh" empty-text="已加入的数据集没有查询参数">
-      <el-table-column label="数据集" prop="setCode" width="120" show-overflow-tooltip />
-      <el-table-column label="参数" prop="name" width="100" show-overflow-tooltip />
-      <el-table-column label="显示名称" width="130">
+      </ElFormItem>
+    </ElForm>
+    <ElTable :data="rows" max-height="50vh" empty-text="已加入的数据集没有查询参数">
+      <ElTableColumn label="数据集" prop="setCode" width="120" show-overflow-tooltip />
+      <ElTableColumn label="参数" prop="name" width="100" show-overflow-tooltip />
+      <ElTableColumn label="显示名称" width="130">
         <template #default="{ row }">
-          <el-input v-model="row.label" :placeholder="row.name" />
+          <ElInput v-model="row.label" :placeholder="row.name" />
         </template>
-      </el-table-column>
-      <el-table-column label="控件" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="控件" width="130">
         <template #default="{ row }">
-          <el-select v-model="row.type">
-            <el-option label="文本" :value="AJ_EXCEL_PARAM_TYPE.TEXT" />
-            <el-option label="数字" :value="AJ_EXCEL_PARAM_TYPE.NUMBER" />
-            <el-option label="日期" :value="AJ_EXCEL_PARAM_TYPE.DATE" />
-            <el-option label="日期时间" :value="AJ_EXCEL_PARAM_TYPE.DATETIME" />
-            <el-option label="下拉" :value="AJ_EXCEL_PARAM_TYPE.SELECT" />
-          </el-select>
+          <ElSelect v-model="row.type">
+            <ElOption label="文本" :value="AJ_EXCEL_PARAM_TYPE.TEXT" />
+            <ElOption label="数字" :value="AJ_EXCEL_PARAM_TYPE.NUMBER" />
+            <ElOption label="日期" :value="AJ_EXCEL_PARAM_TYPE.DATE" />
+            <ElOption label="日期时间" :value="AJ_EXCEL_PARAM_TYPE.DATETIME" />
+            <ElOption label="下拉" :value="AJ_EXCEL_PARAM_TYPE.SELECT" />
+          </ElSelect>
         </template>
-      </el-table-column>
-      <el-table-column label="下拉选项" min-width="240">
+      </ElTableColumn>
+      <ElTableColumn label="下拉选项" min-width="240">
         <template #default="{ row }">
           <template v-if="row.type === AJ_EXCEL_PARAM_TYPE.SELECT">
-            <el-checkbox v-model="row.multiple">多选</el-checkbox>
-            <el-select
+            <ElCheckbox v-model="row.multiple">多选</ElCheckbox>
+            <ElSelect
               v-model="row.dictType"
               class="!w-full"
               placeholder="字典类型（不选则用固定选项）"
               clearable
               filterable
             >
-              <el-option
+              <ElOption
                 v-for="dictType in dictTypes"
                 :key="dictType.type"
                 :label="dictType.name + '（' + dictType.type + '）'"
                 :value="dictType.type"
               />
-            </el-select>
-            <el-input
+            </ElSelect>
+            <ElInput
               v-if="!row.dictType"
               v-model="row.optionsText"
               class="mt-4px"
@@ -290,19 +285,19 @@ function confirm() {
             />
           </template>
         </template>
-      </el-table-column>
-      <el-table-column label="默认值" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="默认值" width="140">
         <template #default="{ row }">
-          <el-input v-model="row.defaultValue" :placeholder="row.sampleValue" />
+          <ElInput v-model="row.defaultValue" :placeholder="row.sampleValue" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div class="mt-8px text-12px text-[#909399]">
       默认值不填时用数据集参数的示例值；多选的默认值用英文逗号分隔。确定后点击工具栏的“保存”生效
     </div>
     <template #footer>
-      <el-button @click="emit('update:modelValue', false)">取 消</el-button>
-      <el-button type="primary" @click="confirm">确 定</el-button>
+      <ElButton @click="emit('update:modelValue', false)">取 消</ElButton>
+      <ElButton type="primary" @click="confirm">确 定</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

@@ -11,11 +11,11 @@ const { contact } = defineProps<{ contact: CrmContactRespVO }>()
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ contact.name }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
@@ -24,13 +24,13 @@ const { contact } = defineProps<{ contact: CrmContactRespVO }>()
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="客户名称">{{ contact.customerName }}</el-descriptions-item>
-      <el-descriptions-item label="职务">{{ contact.post }}</el-descriptions-item>
-      <el-descriptions-item label="手机">{{ contact.mobile }}</el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="客户名称">{{ contact.customerName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="职务">{{ contact.post }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="手机">{{ contact.mobile }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(contact.createTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

@@ -34,34 +34,34 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="任务详细" width="700px">
-    <el-descriptions v-loading="detailLoading" :column="1" border>
-      <el-descriptions-item label="日志编号" min-width="60">
+    <ElDescriptions v-loading="detailLoading" :column="1" border>
+      <ElDescriptionsItem label="日志编号" min-width="60">
         {{ detailData.id }}
-      </el-descriptions-item>
-      <el-descriptions-item label="任务编号">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="任务编号">
         {{ detailData.jobId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="处理器的名字">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="处理器的名字">
         {{ detailData.handlerName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="处理器的参数">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="处理器的参数">
         {{ detailData.handlerParam }}
-      </el-descriptions-item>
-      <el-descriptions-item label="第几次执行">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="第几次执行">
         {{ detailData.executeIndex }}
-      </el-descriptions-item>
-      <el-descriptions-item label="执行时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="执行时间">
         {{ formatDateRangeText(detailData.beginTime, detailData.endTime, 'YYYY-MM-DD HH:mm:ss') }}
-      </el-descriptions-item>
-      <el-descriptions-item label="执行时长">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="执行时长">
         {{ detailData.duration + ' 毫秒' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="任务状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="任务状态">
         <dict-tag :type="DICT_TYPE.INFRA_JOB_LOG_STATUS" :value="detailData.status" />
-      </el-descriptions-item>
-      <el-descriptions-item label="执行结果">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="执行结果">
         {{ detailData.result }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>

@@ -133,48 +133,48 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1100px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="方案编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入方案编码" :disabled="isDetail">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="方案编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入方案编码" :disabled="isDetail">
               <template #append>
-                <el-button @click="generateCode">生成</el-button>
+                <ElButton @click="generateCode">生成</ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="方案名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入方案名称" :disabled="isDetail" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="盘点类型" prop="type">
-            <el-select
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="方案名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入方案名称" :disabled="isDetail" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="盘点类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择盘点类型"
               class="!w-full"
               :disabled="isDetail"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12" v-if="formData.type === MesWmStockTakingTypeEnum.DYNAMIC">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12" v-if="formData.type === MesWmStockTakingTypeEnum.DYNAMIC">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               type="datetime"
               value-format="x"
@@ -182,11 +182,11 @@ defineExpose({ open })
               class="!w-full"
               :disabled="isDetail"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12" v-if="formData.type === MesWmStockTakingTypeEnum.DYNAMIC">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12" v-if="formData.type === MesWmStockTakingTypeEnum.DYNAMIC">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               type="datetime"
               value-format="x"
@@ -194,42 +194,42 @@ defineExpose({ open })
               class="!w-full"
               :disabled="isDetail"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="是否盲盘" prop="blindFlag">
-            <el-switch v-model="formData.blindFlag" :disabled="isDetail" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="冻结库存" prop="frozen">
-            <el-switch v-model="formData.frozen" :disabled="isDetail" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="是否盲盘" prop="blindFlag">
+            <ElSwitch v-model="formData.blindFlag" :disabled="isDetail" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="冻结库存" prop="frozen">
+            <ElSwitch v-model="formData.frozen" :disabled="isDetail" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isDetail"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
 
     <!-- 编辑或详情时展示盘点参数 -->
     <template v-if="(formType === 'update' || formType === 'detail') && formData.id">
-      <el-divider content-position="center">盘点参数</el-divider>
+      <ElDivider content-position="center">盘点参数</ElDivider>
       <StockTakingPlanParamList :plan-id="formData.id" :disabled="formType === 'detail'" />
     </template>
 
     <template #footer>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

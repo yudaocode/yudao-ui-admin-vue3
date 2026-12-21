@@ -35,9 +35,9 @@ function isLastAgent(agent: AiAgentRespVO, index: number) {
       >
         选择后开始新会话
       </span>
-      <el-link type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('new')">
+      <ElLink type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('new')">
         <Icon icon="ep:plus" :size="12" class="mr-2px" /> 新建会话
-      </el-link>
+      </ElLink>
     </div>
     <div v-loading="loading" class="min-h-80px">
       <div v-if="agents.length > 0" class="ai-home-agent-grid grid gap-12px">
@@ -48,14 +48,14 @@ function isLastAgent(agent: AiAgentRespVO, index: number) {
           :class="{ 'is-last': isLastAgent(agent, index) }"
           @click="emit('open-agent', agent.id!)"
         >
-          <el-avatar
+          <ElAvatar
             :size="36"
             :src="agent.avatar || undefined"
             :style="getAvatarStyle(agent.id, agent.avatar)"
             class="shrink-0 !text-15px font-600"
           >
             {{ formatAgentAvatarText(agent.name) }}
-          </el-avatar>
+          </ElAvatar>
           <div class="min-w-0 flex-1">
             <div class="truncate text-14px font-500 text-[var(--el-text-color-primary)]">
               {{ agent.name }}
@@ -70,7 +70,7 @@ function isLastAgent(agent: AiAgentRespVO, index: number) {
               {{ agent.description || '选择后开始新会话' }}
             </div>
           </div>
-          <el-button
+          <ElButton
             type="primary"
             size="small"
             plain
@@ -79,10 +79,10 @@ function isLastAgent(agent: AiAgentRespVO, index: number) {
             @click.stop="emit('open-agent', agent.id!)"
           >
             <Icon icon="ep:plus" class="mr-2px" :size="12" /> 新建
-          </el-button>
+          </ElButton>
         </div>
       </div>
-      <el-empty
+      <ElEmpty
         v-else-if="!loading"
         :image-size="48"
         description="暂无可用的 Agent，可以去 Agent 市场看看，或创建自己的 Agent"

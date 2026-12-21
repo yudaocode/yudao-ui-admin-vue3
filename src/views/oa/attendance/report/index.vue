@@ -15,13 +15,13 @@ const activeTab = ref('week') // 当前报表类型
   />
   <!-- 考勤报表 -->
   <ContentWrap>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="周报" name="week">
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="周报" name="week">
         <OaAttendanceWeekReport />
-      </el-tab-pane>
-      <el-tab-pane label="月报" name="month" lazy>
+      </ElTabPane>
+      <ElTabPane label="月报" name="month" lazy>
         <OaAttendanceMonthReport />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

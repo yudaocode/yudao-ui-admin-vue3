@@ -191,7 +191,7 @@ onMounted(getList)
 <template>
   <!-- 第一步，通过流程定义的列表，选择对应的流程 -->
   <template v-if="!selectProcessDefinition">
-    <el-input
+    <ElInput
       v-model="searchName"
       class="!w-50% mb-15px"
       placeholder="请输入流程名称"
@@ -202,14 +202,14 @@ onMounted(getList)
       <template #prefix>
         <Icon icon="ep:search" />
       </template>
-    </el-input>
+    </ElInput>
     <ContentWrap
       :class="{ 'process-definition-container': filteredProcessDefinitionList?.length }"
       class="position-relative pb-20px h-700px"
       v-loading="loading"
     >
-      <el-row v-if="filteredProcessDefinitionList?.length" :gutter="20" class="!flex-nowrap">
-        <el-col :span="5">
+      <ElRow v-if="filteredProcessDefinitionList?.length" :gutter="20" class="!flex-nowrap">
+        <ElCol :span="5">
           <div class="flex flex-col">
             <div
               v-for="category in availableCategories"
@@ -221,9 +221,9 @@ onMounted(getList)
               {{ category.name }}
             </div>
           </div>
-        </el-col>
-        <el-col :span="19">
-          <el-scrollbar ref="scrollWrapper" height="700" @scroll="handleScroll">
+        </ElCol>
+        <ElCol :span="19">
+          <ElScrollbar ref="scrollWrapper" height="700" @scroll="handleScroll">
             <div
               class="mb-20px pl-10px"
               v-for="(definitions, categoryCode) in processDefinitionGroup"
@@ -234,21 +234,21 @@ onMounted(getList)
                 {{ getCategoryName(categoryCode as any) }}
               </h3>
               <div class="grid grid-cols-3 gap3">
-                <el-tooltip
+                <ElTooltip
                   v-for="definition in definitions"
                   :key="definition.id"
                   :content="definition.description"
                   :disabled="!definition.description || definition.description.trim().length === 0"
                   placement="top"
                 >
-                  <el-card
+                  <ElCard
                     shadow="hover"
                     class="cursor-pointer definition-item-card"
                     @click="handleSelect(definition)"
                   >
                     <template #default>
                       <div class="flex">
-                        <el-image
+                        <ElImage
                           v-if="definition.icon"
                           :src="definition.icon"
                           class="w-32px h-32px"
@@ -258,17 +258,17 @@ onMounted(getList)
                             {{ truncate(definition.name, 0, 2) }}
                           </span>
                         </div>
-                        <el-text class="!ml-10px" size="large">{{ definition.name }}</el-text>
+                        <ElText class="!ml-10px" size="large">{{ definition.name }}</ElText>
                       </div>
                     </template>
-                  </el-card>
-                </el-tooltip>
+                  </ElCard>
+                </ElTooltip>
               </div>
             </div>
-          </el-scrollbar>
-        </el-col>
-      </el-row>
-      <el-empty class="!py-200px" :image-size="200" description="没有找到搜索结果" v-else />
+          </ElScrollbar>
+        </ElCol>
+      </ElRow>
+      <ElEmpty class="!py-200px" :image-size="200" description="没有找到搜索结果" v-else />
     </ContentWrap>
   </template>
 

@@ -70,40 +70,40 @@ function handleRemove(index) {
 
 <template>
   <div>
-    <el-button type="primary" size="small" plain @click="handleAddClick">
+    <ElButton type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
-    </el-button>
-    <el-table :data="formData" class="w-full">
-      <el-table-column prop="country" label="国家" align="center" />
-      <el-table-column prop="name" label="别名" align="center" />
-      <el-table-column label="操作" align="center" min-width="100">
+    </ElButton>
+    <ElTable :data="formData" class="w-full">
+      <ElTableColumn prop="country" label="国家" align="center" />
+      <ElTableColumn prop="name" label="别名" align="center" />
+      <ElTableColumn label="操作" align="center" min-width="100">
         <template #default="scope">
           <span class="editor" @click="handleEditorClick(scope.$index, scope.row)"> 编辑 </span>
-          <el-divider direction="vertical" />
+          <ElDivider direction="vertical" />
           <span class="editor" @click="handleRemove(scope.$index)"> 删除 </span>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
-    <el-dialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
-      <el-form @submit.prevent>
-        <el-form-item label="国家">
-          <el-select v-model="country" class="!w-200px" placeholder="请选择国家" size="small">
-            <el-option v-for="(item, index) in Object.values(nameMap)" :key="index" :value="item">
+    <ElDialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
+      <ElForm @submit.prevent>
+        <ElFormItem label="国家">
+          <ElSelect v-model="country" class="!w-200px" placeholder="请选择国家" size="small">
+            <ElOption v-for="(item, index) in Object.values(nameMap)" :key="index" :value="item">
               {{ item }}
-            </el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="别名">
-          <el-input v-model="name" class="!w-200px" placeholder="请输入别名" size="small" />
-        </el-form-item>
-      </el-form>
+            </ElOption>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="别名">
+          <ElInput v-model="name" class="!w-200px" placeholder="请输入别名" size="small" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="dialogVisible = false">取 消</el-button>
-          <el-button size="small" type="primary" @click="handleSaveClick">确 定</el-button>
+          <ElButton size="small" @click="dialogVisible = false">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="handleSaveClick">确 定</ElButton>
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

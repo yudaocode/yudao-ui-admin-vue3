@@ -143,40 +143,40 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="订单状态" prop="status">
-        <el-select v-model="queryParams.status" class="!w-280px" clearable placeholder="全部">
-          <el-option
+      <ElFormItem label="订单状态" prop="status">
+        <ElSelect v-model="queryParams.status" class="!w-280px" clearable placeholder="全部">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_ORDER_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="支付方式" prop="payChannelCode">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="支付方式" prop="payChannelCode">
+        <ElSelect
           v-model="queryParams.payChannelCode"
           class="!w-280px"
           clearable
           placeholder="全部"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-280px"
@@ -185,86 +185,86 @@ onMounted(async () => {
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="订单来源" prop="terminal">
-        <el-select v-model="queryParams.terminal" class="!w-280px" clearable placeholder="全部">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="订单来源" prop="terminal">
+        <ElSelect v-model="queryParams.terminal" class="!w-280px" clearable placeholder="全部">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.TERMINAL)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="订单类型" prop="type">
-        <el-select v-model="queryParams.type" class="!w-280px" clearable placeholder="全部">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="订单类型" prop="type">
+        <ElSelect v-model="queryParams.type" class="!w-280px" clearable placeholder="全部">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_ORDER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="配送方式" prop="deliveryType">
-        <el-select v-model="queryParams.deliveryType" class="!w-280px" clearable placeholder="全部">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="配送方式" prop="deliveryType">
+        <ElSelect v-model="queryParams.deliveryType" class="!w-280px" clearable placeholder="全部">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="queryParams.deliveryType === DeliveryTypeEnum.EXPRESS.type"
         label="快递公司"
         prop="logisticsId"
       >
-        <el-select v-model="queryParams.logisticsId" class="!w-280px" clearable placeholder="全部">
-          <el-option
+        <ElSelect v-model="queryParams.logisticsId" class="!w-280px" clearable placeholder="全部">
+          <ElOption
             v-for="item in deliveryExpressList"
             :key="item.id"
             :label="item.name"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="queryParams.deliveryType === DeliveryTypeEnum.PICK_UP.type"
         label="自提门店"
         prop="pickUpStoreId"
       >
-        <el-select
+        <ElSelect
           v-model="queryParams.pickUpStoreId"
           class="!w-280px"
           clearable
           multiple
           placeholder="全部"
         >
-          <el-option
+          <ElOption
             v-for="item in pickUpStoreList"
             :key="item.id"
             :label="item.name"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="queryParams.deliveryType === DeliveryTypeEnum.PICK_UP.type"
         label="核销码"
         prop="pickUpVerifyCode"
       >
-        <el-input
+        <ElInput
           v-model="queryParams.pickUpVerifyCode"
           class="!w-280px"
           clearable
           placeholder="请输入自提核销码"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="聚合搜索">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="聚合搜索">
+        <ElInput
           v-show="true"
           v-model="queryParams[queryType.queryParam]"
           :type="queryType.queryParam === 'userId' ? 'number' : 'text'"
@@ -273,44 +273,44 @@ onMounted(async () => {
           placeholder="请输入"
         >
           <template #prepend>
-            <el-select
+            <ElSelect
               v-model="queryType.queryParam"
               class="!w-110px"
               clearable
               placeholder="全部"
               @change="inputChangeSelect"
             >
-              <el-option
+              <ElOption
                 v-for="dict in dynamicSearchList"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
+            </ElSelect>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <!-- 添加 row-key="id" 解决列数据中的 table#header 数据不刷新的问题  -->
-    <el-table v-loading="loading" :data="list" row-key="id">
+    <ElTable v-loading="loading" :data="list" row-key="id">
       <OrderTableColumn :list="list" :pick-up-store-list="pickUpStoreList">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <el-button
+            <ElButton
               v-hasPermi="['trade:order:query']"
               link
               type="primary"
@@ -318,19 +318,19 @@ onMounted(async () => {
             >
               <Icon icon="ep:notification" />
               详情
-            </el-button>
-            <el-dropdown
+            </ElButton>
+            <ElDropdown
               v-hasPermi="['trade:order:update']"
               @command="(command) => handleCommand(command, row)"
             >
-              <el-button link type="primary">
+              <ElButton link type="primary">
                 <Icon icon="ep:d-arrow-right" />
                 更多
-              </el-button>
+              </ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
+                <ElDropdownMenu>
                   <!-- 如果是【快递】，并且【未发货】，则展示【发货】按钮 -->
-                  <el-dropdown-item
+                  <ElDropdownItem
                     v-if="
                       row.deliveryType === DeliveryTypeEnum.EXPRESS.type &&
                       row.status === TradeOrderStatusEnum.UNDELIVERED.status
@@ -339,18 +339,18 @@ onMounted(async () => {
                   >
                     <Icon icon="ep:takeaway-box" />
                     发货
-                  </el-dropdown-item>
-                  <el-dropdown-item command="remark">
+                  </ElDropdownItem>
+                  <ElDropdownItem command="remark">
                     <Icon icon="ep:chat-line-square" />
                     备注
-                  </el-dropdown-item>
-                </el-dropdown-menu>
+                  </ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
+            </ElDropdown>
           </div>
         </template>
       </OrderTableColumn>
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

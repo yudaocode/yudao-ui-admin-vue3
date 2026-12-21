@@ -127,7 +127,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" width="980px" title="批量调薪">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -135,9 +135,9 @@ defineExpose({ open })
       label-width="104px"
     >
       <!-- 调薪信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="部门范围">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="部门范围">
             <DeptSelect
               v-model="formData.deptIds"
               class="!w-1/1"
@@ -145,44 +145,44 @@ defineExpose({ open })
               placeholder="请选择调薪部门"
               @change="formRef?.validateField('employeeIds', () => undefined)"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="指定员工" prop="employeeIds">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="指定员工" prop="employeeIds">
             <HrmEmployeeSelect
               v-model="formData.employeeIds"
               class="!w-1/1"
               multiple
               placeholder="请选择调薪员工"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="调整原因" prop="changeReason">
-            <el-select v-model="formData.changeReason" class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="调整原因" prop="changeReason">
+            <ElSelect v-model="formData.changeReason" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="生效日期" prop="effectTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="生效日期" prop="effectTime">
+            <ElDatePicker
               v-model="formData.effectTime"
               :disabled-date="disabledEffectDate"
               class="!w-1/1"
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
-      <el-alert
+      <ElAlert
         v-if="isPendingChange()"
         :closable="false"
         class="mb-16px"
@@ -192,25 +192,25 @@ defineExpose({ open })
       />
 
       <!-- 调薪方式 -->
-      <el-form-item label="调薪方式" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio :value="HrmSalaryBatchAdjustType.PERCENT">按比例调薪</el-radio>
-          <el-radio :value="HrmSalaryBatchAdjustType.AMOUNT">按金额调薪</el-radio>
-        </el-radio-group>
-      </el-form-item>
+      <ElFormItem label="调薪方式" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadio :value="HrmSalaryBatchAdjustType.PERCENT">按比例调薪</ElRadio>
+          <ElRadio :value="HrmSalaryBatchAdjustType.AMOUNT">按金额调薪</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
 
       <!-- 调薪项 -->
-      <el-table :data="formData.salaryOptions" border max-height="260">
-        <el-table-column label="调薪项" min-width="180" prop="name" />
-        <el-table-column align="center" label="编码" prop="code" width="120" />
-        <el-table-column
+      <ElTable :data="formData.salaryOptions" border max-height="260">
+        <ElTableColumn label="调薪项" min-width="180" prop="name" />
+        <ElTableColumn align="center" label="编码" prop="code" width="120" />
+        <ElTableColumn
           align="center"
           :label="formData.type === HrmSalaryBatchAdjustType.PERCENT ? '调薪比例' : '调薪金额'"
           width="240"
         >
           <template #default="scope">
             <div class="flex items-center justify-center">
-              <el-input-number
+              <ElInputNumber
                 v-model="scope.row.value"
                 :controls="false"
                 :max="formData.type === HrmSalaryBatchAdjustType.PERCENT ? 9999.99 : 9999999.99"
@@ -222,23 +222,23 @@ defineExpose({ open })
               </span>
             </div>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
 
-      <el-form-item class="mt-16px" label="备注" prop="remark">
-        <el-input
+      <ElFormItem class="mt-16px" label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           :rows="3"
           maxlength="500"
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -79,10 +79,10 @@ const cards = computed(() => {
 </script>
 
 <template>
-  <el-row :gutter="16">
-    <el-col v-for="card in cards" :key="card.title" :xl="6" :lg="6" :md="12" :sm="24" :xs="24">
-      <el-card shadow="never" class="kpi-card !rounded-8px mb-16px">
-        <el-skeleton :loading="loading" :rows="2" animated>
+  <ElRow :gutter="16">
+    <ElCol v-for="card in cards" :key="card.title" :xl="6" :lg="6" :md="12" :sm="24" :xs="24">
+      <ElCard shadow="never" class="kpi-card !rounded-8px mb-16px">
+        <ElSkeleton :loading="loading" :rows="2" animated>
           <div class="flex items-center">
             <div class="kpi-card__icon mr-14px" :style="{ background: card.gradient }">
               <Icon :icon="card.icon" :size="24" color="#fff" />
@@ -108,10 +108,10 @@ const cards = computed(() => {
               </div>
             </div>
           </div>
-        </el-skeleton>
-      </el-card>
-    </el-col>
-  </el-row>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
+  </ElRow>
 </template>
 
 <style lang="scss" scoped>

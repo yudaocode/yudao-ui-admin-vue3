@@ -161,85 +161,85 @@ defineExpose({ open, close })
           </div>
 
           <div :class="`${prefixCls}-toolbar`">
-            <el-upload :beforeUpload="handleBeforeUpload" :fileList="[]" accept="image/*">
-              <el-tooltip :content="t('cropper.selectImage')" placement="bottom">
-                <el-button type="primary">
+            <ElUpload :beforeUpload="handleBeforeUpload" :fileList="[]" accept="image/*">
+              <ElTooltip :content="t('cropper.selectImage')" placement="bottom">
+                <ElButton type="primary">
                   <Icon icon="ant-design:upload-outlined" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-            </el-upload>
-            <el-space>
-              <el-tooltip :content="t('cropper.btn_reset')" placement="bottom">
-                <el-button
+                </ElButton>
+              </ElTooltip>
+            </ElUpload>
+            <ElSpace>
+              <ElTooltip :content="t('cropper.btn_reset')" placement="bottom">
+                <ElButton
                   :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('reset')"
                 >
                   <Icon icon="ant-design:reload-outlined" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-              <el-tooltip :content="t('cropper.btn_rotate_left')" placement="bottom">
-                <el-button
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip :content="t('cropper.btn_rotate_left')" placement="bottom">
+                <ElButton
                   :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('rotate', -45)"
                 >
                   <Icon icon="ant-design:rotate-left-outlined" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-              <el-tooltip :content="t('cropper.btn_rotate_right')" placement="bottom">
-                <el-button
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip :content="t('cropper.btn_rotate_right')" placement="bottom">
+                <ElButton
                   :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('rotate', 45)"
                 >
                   <Icon icon="ant-design:rotate-right-outlined" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-              <el-tooltip :content="t('cropper.btn_scale_x')" placement="bottom">
-                <el-button
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip :content="t('cropper.btn_scale_x')" placement="bottom">
+                <ElButton
                   :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('scaleX')"
                 >
                   <Icon icon="vaadin:arrows-long-h" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-              <el-tooltip :content="t('cropper.btn_scale_y')" placement="bottom">
-                <el-button
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip :content="t('cropper.btn_scale_y')" placement="bottom">
+                <ElButton
                   :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('scaleY')"
                 >
                   <Icon icon="vaadin:arrows-long-v" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-              <el-tooltip :content="t('cropper.btn_zoom_in')" placement="bottom">
-                <el-button
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip :content="t('cropper.btn_zoom_in')" placement="bottom">
+                <ElButton
                   :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('zoom', 0.1)"
                 >
                   <Icon icon="ant-design:zoom-in-outlined" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-              <el-tooltip :content="t('cropper.btn_zoom_out')" placement="bottom">
-                <el-button
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip :content="t('cropper.btn_zoom_out')" placement="bottom">
+                <ElButton
                   :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('zoom', -0.1)"
                 >
                   <Icon icon="ant-design:zoom-out-outlined" class="mr-1px" />
-                </el-button>
-              </el-tooltip>
-            </el-space>
+                </ElButton>
+              </ElTooltip>
+            </ElSpace>
           </div>
         </div>
         <div :class="`${prefixCls}-right`">
@@ -248,19 +248,19 @@ defineExpose({ open, close })
           </div>
           <template v-if="previewSource">
             <div :class="`${prefixCls}-group`">
-              <el-avatar :src="previewSource" size="large" />
-              <el-avatar :size="48" :src="previewSource" />
-              <el-avatar :size="64" :src="previewSource" />
-              <el-avatar :size="80" :src="previewSource" />
+              <ElAvatar :src="previewSource" size="large" />
+              <ElAvatar :size="48" :src="previewSource" />
+              <ElAvatar :size="64" :src="previewSource" />
+              <ElAvatar :size="80" :src="previewSource" />
             </div>
           </template>
         </div>
       </div>
       <template #footer>
-        <el-button @click="close">{{ t('common.cancel') }}</el-button>
-        <el-button :loading="uploading" type="primary" @click="handleOk">
+        <ElButton @click="close">{{ t('common.cancel') }}</ElButton>
+        <ElButton :loading="uploading" type="primary" @click="handleOk">
           {{ t('cropper.okText') }}
-        </el-button>
+        </ElButton>
       </template>
     </Dialog>
   </div>

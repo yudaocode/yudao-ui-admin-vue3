@@ -140,62 +140,62 @@ onMounted(loadProcessList)
 
 <template>
   <div>
-    <el-tabs v-model="activeProcessId" @tab-change="handleTabChange">
-      <el-tab-pane
+    <ElTabs v-model="activeProcessId" @tab-change="handleTabChange">
+      <ElTabPane
         v-for="item in processList"
         :key="item.processId"
         :label="item.processName"
         :name="String(item.processId)"
       />
-    </el-tabs>
+    </ElTabs>
     <!-- 操作栏 -->
-    <el-row class="mb-10px">
-      <el-button type="primary" plain @click="handleForm()" :disabled="!activeProcessId">
+    <ElRow class="mb-10px">
+      <ElButton type="primary" plain @click="handleForm()" :disabled="!activeProcessId">
         <Icon icon="ep:plus" class="mr-5px" /> 添加 BOM 物料
-      </el-button>
-    </el-row>
+      </ElButton>
+    </ElRow>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="bomList" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="BOM 物料编码" align="center" prop="itemCode" width="150" />
-      <el-table-column label="BOM 物料名称" align="center" prop="itemName" width="150" />
-      <el-table-column label="规格型号" align="center" prop="specification" width="150" />
-      <el-table-column label="单位" align="center" prop="unitName" width="80" />
-      <el-table-column label="用料比例" align="center" prop="quantity" width="100" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      <el-table-column label="操作" align="center" width="130" fixed="right">
+    <ElTable v-loading="loading" :data="bomList" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="BOM 物料编码" align="center" prop="itemCode" width="150" />
+      <ElTableColumn label="BOM 物料名称" align="center" prop="itemName" width="150" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" width="150" />
+      <ElTableColumn label="单位" align="center" prop="unitName" width="80" />
+      <ElTableColumn label="用料比例" align="center" prop="quantity" width="100" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      <ElTableColumn label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog :title="formTitle" v-model="formVisible" width="500px">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-        <el-form-item label="BOM 物料" prop="itemId">
+      <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+        <ElFormItem label="BOM 物料" prop="itemId">
           <MdProductBomSelect
             v-model="formData.itemId"
             :itemId="productId"
             placeholder="请选择 BOM 物料"
             @change="handleBomItemChange"
           />
-        </el-form-item>
-        <el-form-item label="用料比例" prop="quantity">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="用料比例" prop="quantity">
+          <ElInputNumber
             v-model="formData.quantity"
             :min="0"
             :precision="2"
             controls-position="right"
           />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button type="primary" @click="submitForm" :disabled="formLoading">确 定</el-button>
-        <el-button @click="formVisible = false">取 消</el-button>
+        <ElButton type="primary" @click="submitForm" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="formVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

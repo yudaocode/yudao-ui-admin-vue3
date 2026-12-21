@@ -104,75 +104,75 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="50%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="租户名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入租户名" />
-      </el-form-item>
-      <el-form-item label="租户套餐" prop="packageId">
+      <ElFormItem label="租户名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入租户名" />
+      </ElFormItem>
+      <ElFormItem label="租户套餐" prop="packageId">
         <TenantPackageSelect v-model="formData.packageId" clearable />
-      </el-form-item>
-      <el-form-item label="联系人" prop="contactName">
-        <el-input v-model="formData.contactName" placeholder="请输入联系人" />
-      </el-form-item>
-      <el-form-item label="联系手机" prop="contactMobile">
-        <el-input v-model="formData.contactMobile" placeholder="请输入联系手机" />
-      </el-form-item>
-      <el-form-item v-if="formData.id === undefined" label="用户名称" prop="username">
-        <el-input v-model="formData.username" placeholder="请输入用户名称" />
-      </el-form-item>
-      <el-form-item v-if="formData.id === undefined" label="用户密码" prop="password">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="联系人" prop="contactName">
+        <ElInput v-model="formData.contactName" placeholder="请输入联系人" />
+      </ElFormItem>
+      <ElFormItem label="联系手机" prop="contactMobile">
+        <ElInput v-model="formData.contactMobile" placeholder="请输入联系手机" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.id === undefined" label="用户名称" prop="username">
+        <ElInput v-model="formData.username" placeholder="请输入用户名称" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.id === undefined" label="用户密码" prop="password">
+        <ElInput
           v-model="formData.password"
           placeholder="请输入用户密码"
           show-password
           type="password"
         />
-      </el-form-item>
-      <el-form-item label="账号额度" prop="accountCount">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="账号额度" prop="accountCount">
+        <ElInputNumber
           v-model="formData.accountCount"
           :min="0"
           controls-position="right"
           placeholder="请输入账号额度"
         />
-      </el-form-item>
-      <el-form-item label="过期时间" prop="expireTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="过期时间" prop="expireTime">
+        <ElDatePicker
           v-model="formData.expireTime"
           clearable
           placeholder="请选择过期时间"
           type="date"
           value-format="x"
         />
-      </el-form-item>
-      <el-form-item label="绑定域名" prop="websites">
-        <el-input-tag
+      </ElFormItem>
+      <ElFormItem label="绑定域名" prop="websites">
+        <ElInputTag
           v-model="formData.websites"
           placeholder="请输入绑定域名，按回车添加"
           class="w-full"
         />
-      </el-form-item>
-      <el-form-item label="租户状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="租户状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

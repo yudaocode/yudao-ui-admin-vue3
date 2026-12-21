@@ -139,8 +139,8 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-row class="mb-10px">
-      <el-button
+    <ElRow class="mb-10px">
+      <ElButton
         type="primary"
         plain
         size="small"
@@ -148,91 +148,91 @@ watch(
         v-hasPermi="['mes:qc-template:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增产品关联
-      </el-button>
-    </el-row>
+      </ElButton>
+    </ElRow>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="物料编码" align="center" prop="itemCode" width="130" />
-      <el-table-column label="物料名称" align="center" prop="itemName" min-width="150" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="130" />
-      <el-table-column label="计量单位" align="center" prop="unitMeasureName" width="100" />
-      <el-table-column label="最低检测数" align="center" prop="quantityCheck" width="110" />
-      <el-table-column label="最大不合格数" align="center" prop="quantityUnqualified" width="120">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="物料编码" align="center" prop="itemCode" width="130" />
+      <ElTableColumn label="物料名称" align="center" prop="itemName" min-width="150" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="130" />
+      <ElTableColumn label="计量单位" align="center" prop="unitMeasureName" width="100" />
+      <ElTableColumn label="最低检测数" align="center" prop="quantityCheck" width="110" />
+      <ElTableColumn label="最大不合格数" align="center" prop="quantityUnqualified" width="120">
         <template #default="scope">
           {{ scope.row.quantityUnqualified === 0 ? '不启用' : scope.row.quantityUnqualified }}
         </template>
-      </el-table-column>
-      <el-table-column label="最大致命缺陷率(%)" align="center" prop="criticalRate" width="150" />
-      <el-table-column label="最大严重缺陷率(%)" align="center" prop="majorRate" width="150" />
-      <el-table-column label="最大轻微缺陷率(%)" align="center" prop="minorRate" width="150" />
-      <el-table-column label="操作" align="center" width="130" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="最大致命缺陷率(%)" align="center" prop="criticalRate" width="150" />
+      <ElTableColumn label="最大严重缺陷率(%)" align="center" prop="majorRate" width="150" />
+      <ElTableColumn label="最大轻微缺陷率(%)" align="center" prop="minorRate" width="150" />
+      <ElTableColumn label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:qc-template:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:qc-template:update']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog :title="title" v-model="dialogVisible" width="900px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="120px"
         v-loading="formLoading"
       >
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="产品物料" prop="itemId">
+        <ElRow>
+          <ElCol :span="24">
+            <ElFormItem label="产品物料" prop="itemId">
               <MdItemSelect v-model="formData.itemId" placeholder="请选择产品物料" class="!w-1/1" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="16">
-          <el-col :span="8">
-            <el-form-item label="最低检测数" prop="quantityCheck">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow :gutter="16">
+          <ElCol :span="8">
+            <ElFormItem label="最低检测数" prop="quantityCheck">
+              <ElInputNumber
                 v-model="formData.quantityCheck"
                 placeholder="请输入最低检测数"
                 :min="1"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="最大不合格数" prop="quantityUnqualified">
-              <el-tooltip content="超出最大不合格数后整批判定不合格，0表示不启用" placement="top">
-                <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="最大不合格数" prop="quantityUnqualified">
+              <ElTooltip content="超出最大不合格数后整批判定不合格，0表示不启用" placement="top">
+                <ElInputNumber
                   v-model="formData.quantityUnqualified"
                   placeholder="0表示不启用"
                   :min="0"
                   class="!w-1/1"
                 />
-              </el-tooltip>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="16">
-          <el-col :span="8">
-            <el-form-item label="致命缺陷率(%)" prop="criticalRate">
-              <el-tooltip content="缺陷比例超出后整批判定不合格，0表示不允许出现" placement="top">
-                <el-input-number
+              </ElTooltip>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow :gutter="16">
+          <ElCol :span="8">
+            <ElFormItem label="致命缺陷率(%)" prop="criticalRate">
+              <ElTooltip content="缺陷比例超出后整批判定不合格，0表示不允许出现" placement="top">
+                <ElInputNumber
                   v-model="formData.criticalRate"
                   placeholder="0表示不允许"
                   :min="0"
@@ -240,13 +240,13 @@ watch(
                   :precision="2"
                   class="!w-1/1"
                 />
-              </el-tooltip>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="严重缺陷率(%)" prop="majorRate">
-              <el-tooltip content="缺陷比例超出后整批判定不合格，0表示不允许出现" placement="top">
-                <el-input-number
+              </ElTooltip>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="严重缺陷率(%)" prop="majorRate">
+              <ElTooltip content="缺陷比例超出后整批判定不合格，0表示不允许出现" placement="top">
+                <ElInputNumber
                   v-model="formData.majorRate"
                   placeholder="0表示不允许"
                   :min="0"
@@ -254,34 +254,34 @@ watch(
                   :precision="2"
                   class="!w-1/1"
                 />
-              </el-tooltip>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="轻微缺陷率(%)" prop="minorRate">
-              <el-tooltip content="缺陷比例超出后整批判定不合格，0表示不允许出现" placement="top">
-                <el-input-number
+              </ElTooltip>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="轻微缺陷率(%)" prop="minorRate">
+              <ElTooltip content="缺陷比例超出后整批判定不合格，0表示不允许出现" placement="top">
+                <ElInputNumber
                   v-model="formData.minorRate"
                   :min="0"
                   :max="100"
                   :precision="2"
                   class="!w-1/1"
                 />
-              </el-tooltip>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
+              </ElTooltip>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="24">
+            <ElFormItem label="备注" prop="remark">
+              <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

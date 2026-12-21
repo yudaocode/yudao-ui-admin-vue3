@@ -123,18 +123,18 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog v-model="modeVisible" title="导入xlsx" width="460px">
-    <el-radio-group v-model="mode" class="flex flex-col !items-start">
-      <el-radio :value="XLSX_IO_MODE.SERVER">服务端处理（默认）：上传到后端，用 POI 解析</el-radio>
-      <el-radio :value="XLSX_IO_MODE.BROWSER">
+  <ElDialog v-model="modeVisible" title="导入xlsx" width="460px">
+    <ElRadioGroup v-model="mode" class="flex flex-col !items-start">
+      <ElRadio :value="XLSX_IO_MODE.SERVER">服务端处理（默认）：上传到后端，用 POI 解析</ElRadio>
+      <ElRadio :value="XLSX_IO_MODE.BROWSER">
         浏览器处理：用 yudao-univer 在本地解析，不上传文件
-      </el-radio>
-    </el-radio-group>
+      </ElRadio>
+    </ElRadioGroup>
     <div class="mt-10px text-12px text-[#909399]">导入会替换整个工作簿，保存才写库</div>
     <template #footer>
-      <el-button @click="modeVisible = false">取 消</el-button>
-      <el-button type="primary" @click="chooseFile">选择文件</el-button>
+      <ElButton @click="modeVisible = false">取 消</ElButton>
+      <ElButton type="primary" @click="chooseFile">选择文件</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
   <input ref="fileInputRef" class="hidden" type="file" accept=".xlsx" @change="handleFile" />
 </template>

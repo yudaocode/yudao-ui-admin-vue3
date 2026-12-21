@@ -114,119 +114,119 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="800px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="分段排序" prop="sort">
-            <el-input-number
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="分段排序" prop="sort">
+            <ElInputNumber
               v-model="formData.sort"
               placeholder="请输入分段排序"
               :min="1"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="分段长度" prop="length">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="分段长度" prop="length">
+            <ElInputNumber
               v-model="formData.length"
               placeholder="请输入分段长度"
               :min="1"
               :max="50"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="分段类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择分段类型" class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="分段类型" prop="type">
+            <ElSelect v-model="formData.type" placeholder="请选择分段类型" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_MD_AUTO_CODE_PART_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
         <!-- 当前日期类型 -->
         <template v-if="formData.type === MesAutoCodePartTypeEnum.DATE">
-          <el-col :span="24">
-            <el-form-item label="日期格式" prop="dateFormat">
-              <el-select v-model="formData.dateFormat" placeholder="请选择日期格式" class="!w-1/1">
-                <el-option label="yyyy" value="yyyy" />
-                <el-option label="yyyyMM" value="yyyyMM" />
-                <el-option label="yyyyMMdd" value="yyyyMMdd" />
-                <el-option label="yyyyMMddHH" value="yyyyMMddHH" />
-                <el-option label="yyyyMMddHHmm" value="yyyyMMddHHmm" />
-              </el-select>
-            </el-form-item>
-          </el-col>
+          <ElCol :span="24">
+            <ElFormItem label="日期格式" prop="dateFormat">
+              <ElSelect v-model="formData.dateFormat" placeholder="请选择日期格式" class="!w-1/1">
+                <ElOption label="yyyy" value="yyyy" />
+                <ElOption label="yyyyMM" value="yyyyMM" />
+                <ElOption label="yyyyMMdd" value="yyyyMMdd" />
+                <ElOption label="yyyyMMddHH" value="yyyyMMddHH" />
+                <ElOption label="yyyyMMddHHmm" value="yyyyMMddHHmm" />
+              </ElSelect>
+            </ElFormItem>
+          </ElCol>
         </template>
         <!-- 固定字符类型 -->
         <template v-if="formData.type === MesAutoCodePartTypeEnum.FIX">
-          <el-col :span="24">
-            <el-form-item label="固定字符" prop="fixCharacter">
-              <el-input v-model="formData.fixCharacter" placeholder="请输入固定字符" />
-            </el-form-item>
-          </el-col>
+          <ElCol :span="24">
+            <ElFormItem label="固定字符" prop="fixCharacter">
+              <ElInput v-model="formData.fixCharacter" placeholder="请输入固定字符" />
+            </ElFormItem>
+          </ElCol>
         </template>
         <!-- 流水号类型 -->
         <template v-if="formData.type === MesAutoCodePartTypeEnum.SERIAL">
-          <el-col :span="24">
-            <el-form-item label="流水号起始值" prop="serialStartNo">
-              <el-input-number
+          <ElCol :span="24">
+            <ElFormItem label="流水号起始值" prop="serialStartNo">
+              <ElInputNumber
                 v-model="formData.serialStartNo"
                 placeholder="请输入流水号起始值"
                 :min="1"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="流水号步长" prop="serialStep">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="24">
+            <ElFormItem label="流水号步长" prop="serialStep">
+              <ElInputNumber
                 v-model="formData.serialStep"
                 placeholder="请输入流水号步长"
                 :min="1"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="是否循环" prop="cycleFlag">
-              <el-switch v-model="formData.cycleFlag" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24" v-if="formData.cycleFlag">
-            <el-form-item label="循环方式" prop="cycleMethod">
-              <el-select v-model="formData.cycleMethod" placeholder="请选择循环方式" class="!w-1/1">
-                <el-option
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="24">
+            <ElFormItem label="是否循环" prop="cycleFlag">
+              <ElSwitch v-model="formData.cycleFlag" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="24" v-if="formData.cycleFlag">
+            <ElFormItem label="循环方式" prop="cycleMethod">
+              <ElSelect v-model="formData.cycleMethod" placeholder="请选择循环方式" class="!w-1/1">
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.MES_MD_AUTO_CODE_CYCLE_METHOD)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
+              </ElSelect>
+            </ElFormItem>
+          </ElCol>
         </template>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

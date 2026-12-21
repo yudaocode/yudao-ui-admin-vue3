@@ -62,57 +62,57 @@ onMounted(handleRefresh)
   />
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true">
-      <el-form-item>
-        <el-button
+    <ElForm class="-mb-15px" :inline="true">
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['fms:config:account-set:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="账套名称" min-width="220" prop="companyName" show-overflow-tooltip>
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="账套名称" min-width="220" prop="companyName" show-overflow-tooltip>
         <template #default="scope">
           <span>{{ scope.row.companyName }}</span>
-          <el-tag v-if="scope.row.defaultStatus" class="ml-8px" effect="plain" size="small">
+          <ElTag v-if="scope.row.defaultStatus" class="ml-8px" effect="plain" size="small">
             默认
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="公司编码" align="center" min-width="140" prop="companyCode" />
-      <el-table-column label="联系人" align="center" min-width="120" prop="contactName" />
-      <el-table-column label="手机号码" align="center" width="140" prop="mobile" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="公司编码" align="center" min-width="140" prop="companyCode" />
+      <ElTableColumn label="联系人" align="center" min-width="120" prop="contactName" />
+      <ElTableColumn label="手机号码" align="center" width="140" prop="mobile" />
+      <ElTableColumn
         label="启用期间"
         align="center"
         width="120"
         prop="startTime"
         :formatter="dateColumnFormatter"
       />
-      <el-table-column label="账套状态" align="center" width="100" prop="initialized">
+      <ElTableColumn label="账套状态" align="center" width="100" prop="initialized">
         <template #default="scope">
-          <el-tag v-if="scope.row.initialized" type="success">已启用</el-tag>
-          <el-tag v-else type="info">待初始化</el-tag>
+          <ElTag v-if="scope.row.initialized" type="success">已启用</ElTag>
+          <ElTag v-else type="info">待初始化</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" fixed="right" width="200">
+      <ElTableColumn label="操作" align="center" fixed="right" width="200">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.level === FmsAccountUserLevelEnum.OWNER"
             link
             type="primary"
@@ -120,8 +120,8 @@ onMounted(handleRefresh)
             v-hasPermi="['fms:config:account-set:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.level === FmsAccountUserLevelEnum.OWNER"
             link
             type="primary"
@@ -129,8 +129,8 @@ onMounted(handleRefresh)
             v-hasPermi="['fms:config:account-set:authorize']"
           >
             授权
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="!scope.row.initialized && scope.row.level !== FmsAccountUserLevelEnum.READ"
             link
             type="primary"
@@ -138,10 +138,10 @@ onMounted(handleRefresh)
             v-hasPermi="['fms:config:account-set:initialize']"
           >
             开始记账
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 添加或修改账套 -->

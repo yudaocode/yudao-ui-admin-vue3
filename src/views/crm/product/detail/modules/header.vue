@@ -21,29 +21,27 @@ function handleEdit() {
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ product.name }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
-        <el-button @click="handleEdit" v-hasPermi="['crm:product:update']"> 编辑 </el-button>
+        <ElButton @click="handleEdit" v-hasPermi="['crm:product:update']"> 编辑 </ElButton>
       </div>
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="产品类别">{{ product.categoryName }}</el-descriptions-item>
-      <el-descriptions-item label="产品单位">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="产品类别">{{ product.categoryName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="产品单位">
         <DictTag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="product.unit ?? ''" />
-      </el-descriptions-item>
-      <el-descriptions-item label="产品价格">
-        {{ formatYuan(product.price) }} 元
-      </el-descriptions-item>
-      <el-descriptions-item label="产品编码">{{ product.no }}</el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="产品价格"> {{ formatYuan(product.price) }} 元 </ElDescriptionsItem>
+      <ElDescriptionsItem label="产品编码">{{ product.no }}</ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
   <!-- 表单弹窗 -->
   <ProductForm ref="formRef" @success="emit('refresh')" />

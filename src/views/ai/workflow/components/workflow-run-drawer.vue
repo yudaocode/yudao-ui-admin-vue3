@@ -173,7 +173,7 @@ defineExpose({ open, setGraph })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     v-model="visible"
     :title="
       mode === 'debug' ? '调试工作流' : `运行工作流${workflowName ? '：' + workflowName : ''}`
@@ -183,14 +183,14 @@ defineExpose({ open, setGraph })
     :before-close="handleBeforeClose"
   >
     <div class="mb-8px text-14px font-600">运行参数</div>
-    <el-form
+    <ElForm
       v-if="parameters.length > 0"
       ref="formRef"
       :model="formData"
       label-position="top"
       :disabled="running"
     >
-      <el-form-item
+      <ElFormItem
         v-for="param in parameters"
         :key="param.name"
         :label="param.name"
@@ -201,18 +201,18 @@ defineExpose({ open, setGraph })
             : []
         "
       >
-        <el-input
+        <ElInput
           v-model="formData[param.name]"
           type="textarea"
           :autosize="{ minRows: 1, maxRows: 6 }"
           :placeholder="`请输入 ${param.name}`"
         />
-      </el-form-item>
-    </el-form>
-    <el-text v-else type="info">开始节点没有配置参数</el-text>
+      </ElFormItem>
+    </ElForm>
+    <ElText v-else type="info">开始节点没有配置参数</ElText>
 
     <div class="mt-12px flex gap-8px">
-      <el-button
+      <ElButton
         v-hasPermi="['ai:workflow:test']"
         class="flex-1"
         type="primary"
@@ -220,8 +220,8 @@ defineExpose({ open, setGraph })
         @click="handleRun"
       >
         {{ running ? (waiting ? '等待确认' : '运行中') : runId ? '重新运行' : '运行' }}
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="running"
         v-hasPermi="['ai:workflow:test']"
         type="danger"
@@ -229,12 +229,12 @@ defineExpose({ open, setGraph })
         @click="detailRef?.stop()"
       >
         停止
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 关闭抽屉时卸载运行详情，停止轮询；再次打开时重新加载 -->
     <template v-if="runId && visible">
-      <el-divider />
+      <ElDivider />
       <WorkflowRunDetail
         ref="detailRef"
         :run-id="runId"
@@ -244,5 +244,5 @@ defineExpose({ open, setGraph })
         @finished="running = false"
       />
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

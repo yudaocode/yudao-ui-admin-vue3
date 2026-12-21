@@ -315,7 +315,7 @@ onMounted(async () => {
       </div>
 
       <div class="relative mb-10px">
-        <el-input
+        <ElInput
           v-model="queryContent"
           type="textarea"
           :rows="5"
@@ -325,9 +325,9 @@ onMounted(async () => {
       </div>
 
       <div class="mb-6px text-13px font-bold">本次测试参数（留空表示沿用库配置）</div>
-      <el-form label-width="110px">
-        <el-form-item label="Top K">
-          <el-input-number
+      <ElForm label-width="110px">
+        <ElFormItem label="Top K">
+          <ElInputNumber
             v-model="overrides.topK"
             class="!w-full"
             :min="1"
@@ -335,9 +335,9 @@ onMounted(async () => {
             :value-on-clear="null"
             :placeholder="String(libConfig.topK ?? '')"
           />
-        </el-form-item>
-        <el-form-item label="相似度阈值">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="相似度阈值">
+          <ElInputNumber
             v-model="overrides.similarityThreshold"
             class="!w-full"
             :min="0"
@@ -347,9 +347,9 @@ onMounted(async () => {
             :value-on-clear="null"
             :placeholder="String(libConfig.similarityThreshold ?? '')"
           />
-        </el-form-item>
-        <el-form-item label="相邻上下文段数">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="相邻上下文段数">
+          <ElInputNumber
             v-model="overrides.neighborChunkCount"
             class="!w-full"
             :min="0"
@@ -357,8 +357,8 @@ onMounted(async () => {
             :value-on-clear="null"
             :placeholder="String(libConfig.neighborChunkCount ?? '')"
           />
-        </el-form-item>
-        <el-form-item label="重排模型">
+        </ElFormItem>
+        <ElFormItem label="重排模型">
           <ModelSelect
             v-model="rerankModelId"
             :type="AiModelTypeEnum.RERANK"
@@ -366,9 +366,9 @@ onMounted(async () => {
             placeholder="沿用库配置"
             class="!w-full"
           />
-        </el-form-item>
-        <el-form-item label="召回候选上限">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="召回候选上限">
+          <ElInputNumber
             v-model="overrides.recallCandidateCount"
             class="!w-full"
             :min="1"
@@ -376,24 +376,24 @@ onMounted(async () => {
             :value-on-clear="null"
             :placeholder="String(libConfig.recallCandidateCount ?? '')"
           />
-        </el-form-item>
-        <el-form-item label="融合策略">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="融合策略">
+          <ElSelect
             v-model="overrides.fusionStrategy"
             clearable
             placeholder="沿用库配置"
             class="!w-full"
           >
-            <el-option
+            <ElOption
               v-for="item in getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY)"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="RRF K">
-          <el-input-number
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="RRF K">
+          <ElInputNumber
             v-model="overrides.rrfK"
             class="!w-full"
             :min="1"
@@ -401,9 +401,9 @@ onMounted(async () => {
             :value-on-clear="null"
             :placeholder="String(libConfig.rrfK ?? '')"
           />
-        </el-form-item>
-        <el-form-item label="向量权重">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="向量权重">
+          <ElInputNumber
             v-model="overrides.denseWeight"
             class="!w-full"
             :min="0"
@@ -413,9 +413,9 @@ onMounted(async () => {
             :value-on-clear="null"
             :placeholder="String(libConfig.denseWeight ?? '')"
           />
-        </el-form-item>
-        <el-form-item label="重排候选数">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="重排候选数">
+          <ElInputNumber
             v-model="overrides.rerankCandidateCount"
             class="!w-full"
             :min="1"
@@ -423,20 +423,20 @@ onMounted(async () => {
             :value-on-clear="null"
             :placeholder="String(libConfig.rerankCandidateCount ?? '')"
           />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <div class="flex justify-between">
-        <el-button :disabled="!hasOverrides" :loading="saving" @click="handleSaveConfig">
+        <ElButton :disabled="!hasOverrides" :loading="saving" @click="handleSaveConfig">
           保存为库配置
-        </el-button>
-        <el-button type="primary" @click="getRetrievalResult" :loading="loading">
+        </ElButton>
+        <ElButton type="primary" @click="getRetrievalResult" :loading="loading">
           {{ searched ? '重新测试' : '开始测试' }}
-        </el-button>
+        </ElButton>
       </div>
-      <el-divider class="!my-12px" />
-      <el-button class="w-full" :loading="comparing" @click="handleCompare">
+      <ElDivider class="!my-12px" />
+      <ElButton class="w-full" :loading="comparing" @click="handleCompare">
         向量 vs 混合对比
-      </el-button>
+      </ElButton>
       <div class="mt-4px text-12px text-gray-400">
         同一问题、同一组参数分别按向量、混合检索；检索方式只作用于本次请求，不修改库配置
       </div>
@@ -449,9 +449,9 @@ onMounted(async () => {
         <div class="mb-8px flex items-center">
           <span class="font-bold">向量 vs 混合对比</span>
           <span class="ml-8px text-12px text-gray-400">「{{ compareQuery }}」</span>
-          <el-link class="!ml-auto" type="info" underline="never" @click="compareVisible = false">
+          <ElLink class="!ml-auto" type="info" underline="never" @click="compareVisible = false">
             关闭对比
-          </el-link>
+          </ElLink>
         </div>
         <div class="grid grid-cols-2 gap-12px">
           <div
@@ -461,7 +461,7 @@ onMounted(async () => {
           >
             <div class="mb-8px flex items-center gap-6px">
               <span class="font-bold">{{ column.label }}</span>
-              <el-tag size="small" :type="column.state.type">{{ column.state.text }}</el-tag>
+              <ElTag size="small" :type="column.state.type">{{ column.state.text }}</ElTag>
               <span
                 v-if="compare[column.mode].resp?.diagnostics?.costMs?.total != null"
                 class="ml-auto text-12px text-gray-400"
@@ -469,13 +469,13 @@ onMounted(async () => {
                 {{ formatMsDuration(compare[column.mode].resp!.diagnostics!.costMs!.total) }}
               </span>
             </div>
-            <el-alert
+            <ElAlert
               v-if="compare[column.mode].status === 'error'"
               type="error"
               :closable="false"
               :title="compare[column.mode].error"
             />
-            <el-alert
+            <ElAlert
               v-else-if="compare[column.mode].resp?.degraded"
               type="warning"
               :closable="false"
@@ -487,7 +487,7 @@ onMounted(async () => {
               >
                 {{ reason }}
               </div>
-            </el-alert>
+            </ElAlert>
             <div
               v-if="compare[column.mode].status === 'done' && !compareList(column.mode).length"
               class="py-12px text-center text-12px text-gray-400"
@@ -501,13 +501,13 @@ onMounted(async () => {
             >
               <div class="mb-4px flex flex-wrap items-center gap-4px text-gray-500">
                 <span class="font-bold text-gray-700">#{{ index + 1 }}</span>
-                <el-link type="primary" underline="never" class="!text-12px" @click="goChunk(item)">
+                <ElLink type="primary" underline="never" class="!text-12px" @click="goChunk(item)">
                   {{ item.documentName || '未知文档'
                   }}{{ item.sort != null ? ` · 分段 #${item.sort}` : '' }}
-                </el-link>
-                <el-tag v-if="inBothCompareLists(item.chunkId)" size="small" type="success">
+                </ElLink>
+                <ElTag v-if="inBothCompareLists(item.chunkId)" size="small" type="success">
                   两边都命中
-                </el-tag>
+                </ElTag>
                 <span class="ml-auto">{{ fmt(item.score) }}</span>
               </div>
               <div class="line-clamp-3 whitespace-pre-wrap">{{ item.content }}</div>
@@ -518,15 +518,15 @@ onMounted(async () => {
 
       <!-- 各阶段条数与耗时 -->
       <div v-if="resp?.diagnostics" class="mb-12px flex flex-wrap gap-8px">
-        <el-tag type="info">向量 {{ resp.diagnostics.vectorCount ?? 0 }} 条</el-tag>
-        <el-tag type="info">关键词 {{ resp.diagnostics.keywordCount ?? 0 }} 条</el-tag>
-        <el-tag type="info">融合 {{ resp.diagnostics.fusedCount ?? 0 }} 条</el-tag>
-        <el-tag type="info">重排 {{ resp.diagnostics.rerankCount ?? 0 }} 条</el-tag>
-        <el-tag v-for="(cost, name) in stageCosts" :key="name" type="success">
+        <ElTag type="info">向量 {{ resp.diagnostics.vectorCount ?? 0 }} 条</ElTag>
+        <ElTag type="info">关键词 {{ resp.diagnostics.keywordCount ?? 0 }} 条</ElTag>
+        <ElTag type="info">融合 {{ resp.diagnostics.fusedCount ?? 0 }} 条</ElTag>
+        <ElTag type="info">重排 {{ resp.diagnostics.rerankCount ?? 0 }} 条</ElTag>
+        <ElTag v-for="(cost, name) in stageCosts" :key="name" type="success">
           {{ name }} {{ formatMsDuration(cost) }}
-        </el-tag>
+        </ElTag>
       </div>
-      <el-alert
+      <ElAlert
         v-if="resp?.degraded"
         type="warning"
         show-icon
@@ -535,17 +535,17 @@ onMounted(async () => {
         title="已降级"
       >
         <div v-for="(reason, index) in resp.degradeReasons" :key="index">{{ reason }}</div>
-      </el-alert>
+      </ElAlert>
 
-      <el-empty v-if="loading" description="正在检索中..." />
+      <ElEmpty v-if="loading" description="正在检索中..." />
       <div v-else-if="results.length > 0" class="mb-15px font-bold"
         >{{ results.length }} 个召回段落</div
       >
-      <el-empty
+      <ElEmpty
         v-else-if="searched"
         description="没有命中：可在本次测试参数里调低相似度阈值，或加大 Top K"
       />
-      <el-empty v-else description="暂无召回结果" />
+      <ElEmpty v-else description="暂无召回结果" />
 
       <div
         v-for="item in results"
@@ -554,18 +554,18 @@ onMounted(async () => {
       >
         <div class="mb-8px flex flex-wrap items-center gap-6px text-12px">
           <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="item.source!" />
-          <el-tag v-if="item.vectorScore != null" size="small" type="info">
+          <ElTag v-if="item.vectorScore != null" size="small" type="info">
             向量 {{ fmt(item.vectorScore) }}
-          </el-tag>
-          <el-tag v-if="item.keywordScore != null" size="small" type="info">
+          </ElTag>
+          <ElTag v-if="item.keywordScore != null" size="small" type="info">
             关键词 {{ fmt(item.keywordScore) }}
-          </el-tag>
-          <el-tag v-if="item.fusedScore != null" size="small" type="success">
+          </ElTag>
+          <ElTag v-if="item.fusedScore != null" size="small" type="success">
             融合 {{ fmt(item.fusedScore) }}
-          </el-tag>
-          <el-tag v-if="item.rerankScore != null" size="small" type="danger">
+          </ElTag>
+          <ElTag v-if="item.rerankScore != null" size="small" type="danger">
             重排 {{ fmt(item.rerankScore) }}
-          </el-tag>
+          </ElTag>
           <span class="ml-auto text-gray-400">
             {{ item.contentLength }} 字符 · {{ item.tokens }} Token
           </span>
@@ -612,26 +612,26 @@ onMounted(async () => {
         <!-- 图片文字证据与原图 -->
         <div v-if="item.images?.length" class="my-10px flex flex-wrap gap-10px">
           <div v-for="(img, index) in item.images" :key="img.id" class="w-150px text-12px">
-            <el-image
+            <ElImage
               :src="img.url"
               :preview-src-list="item.images.map((i) => i.url)"
               :initial-index="index"
               fit="cover"
               class="h-90px w-150px rounded"
             />
-            <el-tag size="small" type="success" class="mt-4px">直接命中</el-tag>
+            <ElTag size="small" type="success" class="mt-4px">直接命中</ElTag>
             <div v-if="img.figureNo || img.figureTitle" class="truncate">
               {{ [img.figureNo, img.figureTitle].filter(Boolean).join(' ') }}
             </div>
             <div v-if="img.sectionTitle" class="truncate">
-              <el-link type="primary" underline="never" @click="goChunk(item)">
+              <ElLink type="primary" underline="never" @click="goChunk(item)">
                 {{ img.sectionTitle }}
-              </el-link>
+              </ElLink>
             </div>
             <div v-if="img.pageNo">
-              <el-link type="primary" underline="never" @click="goChunk(item)">
+              <ElLink type="primary" underline="never" @click="goChunk(item)">
                 第 {{ img.pageNo }} 页
-              </el-link>
+              </ElLink>
             </div>
             <div v-if="img.caption" class="line-clamp-2 text-gray-500">{{ img.caption }}</div>
             <div v-if="img.ocrText" class="line-clamp-2 text-gray-500">OCR：{{ img.ocrText }}</div>
@@ -641,20 +641,20 @@ onMounted(async () => {
         <div class="flex items-center justify-between">
           <div class="flex items-center text-13px text-gray-500">
             <Icon icon="ep:document" class="mr-5px" />
-            <el-link type="primary" underline="never" @click="goChunk(item)">
+            <ElLink type="primary" underline="never" @click="goChunk(item)">
               {{ item.documentName || '未知文档' }}
-            </el-link>
+            </ElLink>
             <span v-if="item.sort != null" class="ml-8px">
               ·
-              <el-link type="primary" underline="never" @click="goChunk(item)">
+              <ElLink type="primary" underline="never" @click="goChunk(item)">
                 分段 #{{ item.sort }}
-              </el-link>
+              </ElLink>
             </span>
           </div>
-          <el-button size="small" @click="expanded[item.chunkId] = !expanded[item.chunkId]">
+          <ElButton size="small" @click="expanded[item.chunkId] = !expanded[item.chunkId]">
             {{ expanded[item.chunkId] ? '收起' : '展开' }}
             <Icon :icon="expanded[item.chunkId] ? 'ep:arrow-up' : 'ep:arrow-down'" />
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </ContentWrap>

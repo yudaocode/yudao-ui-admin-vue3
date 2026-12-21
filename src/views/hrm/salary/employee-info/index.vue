@@ -149,106 +149,106 @@ onMounted(handleRefresh)
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="员工" prop="search">
-        <el-input
+      <ElFormItem label="员工" prop="search">
+        <ElInput
           v-model="queryParams.search"
           class="!w-220px"
           clearable
           placeholder="请输入姓名或工号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="部门" prop="deptId">
+      </ElFormItem>
+      <ElFormItem label="部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-220px" />
-      </el-form-item>
-      <el-form-item label="岗位" prop="postName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="岗位" prop="postName">
+        <ElInput
           v-model="queryParams.postName"
           class="!w-180px"
           clearable
           placeholder="请输入岗位名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="changeType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="状态" prop="changeType">
+        <ElSelect
           v-model="queryParams.changeType"
           class="!w-170px"
           clearable
           placeholder="请选择档案状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</ElButton>
+        <ElButton
           v-hasPermi="['hrm:salary:employee-info:update']"
           plain
           type="primary"
           @click="employeeInfoBatchFormRef?.open(selectedEmployeeIds)"
         >
           <Icon class="mr-5px" icon="ep:operation" />批量调薪
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['hrm:salary:employee-info:import']"
           plain
           type="warning"
           @click="importFormRef?.open('fix')"
         >
           <Icon class="mr-5px" icon="ep:upload" />导入定薪
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['hrm:salary:employee-info:import']"
           plain
           type="warning"
           @click="importFormRef?.open('change')"
         >
           <Icon class="mr-5px" icon="ep:upload" />导入调薪
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 薪资档案列表 -->
   <ContentWrap>
-    <el-tabs v-model="activeStatus" @tab-change="handleStatusTabChange">
-      <el-tab-pane v-for="item in statusItems" :key="item.status" :name="String(item.status)">
+    <ElTabs v-model="activeStatus" @tab-change="handleStatusTabChange">
+      <ElTabPane v-for="item in statusItems" :key="item.status" :name="String(item.status)">
         <template #label>{{ item.label }}（{{ statusCountMap[item.status] || 0 }}）</template>
-      </el-tab-pane>
-    </el-tabs>
-    <el-table
+      </ElTabPane>
+    </ElTabs>
+    <ElTable
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
       :stripe="true"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column type="selection" width="46" />
-      <el-table-column fixed="left" label="员工姓名" min-width="140">
+      <ElTableColumn type="selection" width="46" />
+      <ElTableColumn fixed="left" label="员工姓名" min-width="140">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.employeeId)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.employeeId)">
             {{ scope.row.employeeName }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="工号" prop="jobNumber" width="120" />
-      <el-table-column label="部门" min-width="140" prop="deptName" />
-      <el-table-column label="岗位" prop="postName" min-width="140" />
-      <el-table-column align="center" label="员工状态" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="工号" prop="jobNumber" width="120" />
+      <ElTableColumn label="部门" min-width="140" prop="deptName" />
+      <ElTableColumn label="岗位" prop="postName" min-width="140" />
+      <ElTableColumn align="center" label="员工状态" width="100">
         <template #default="scope">
           <dict-tag
             v-if="scope.row.status != null"
@@ -256,29 +256,29 @@ onMounted(handleRefresh)
             :value="scope.row.status"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="入职日期"
         prop="entryTime"
         width="120"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="转正日期"
         prop="regularTime"
         width="120"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="最近调整日期"
         prop="effectTime"
         width="120"
       />
-      <el-table-column align="center" label="调薪原因" prop="changeReason" width="120">
+      <ElTableColumn align="center" label="调薪原因" prop="changeReason" width="120">
         <template #default="scope">
           <dict-tag
             v-if="scope.row.changeReason != null"
@@ -286,23 +286,23 @@ onMounted(handleRefresh)
             :value="scope.row.changeReason"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="工资合计" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="工资合计" width="130">
         <template #default="scope">{{ formatHrmMoney(getSalaryTotal(scope.row)) }}</template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="140">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="140">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:salary:employee-info:update']"
             link
             type="primary"
             @click="employeeInfoFormRef?.open(scope.row.employeeId)"
           >
             {{ scope.row.id ? '调薪' : '定薪' }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

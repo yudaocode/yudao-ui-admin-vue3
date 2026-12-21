@@ -59,34 +59,34 @@ onMounted(handleRefresh)
   <DocAlert title="Agent 自定义工具" url="https://doc.iocoder.cn/ai/tool/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="82px"
     >
-      <el-form-item label="工具名称" prop="name">
-        <el-input
+      <ElFormItem label="工具名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入工具名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 卡片列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-row :gutter="16">
-        <el-col
+      <ElRow :gutter="16">
+        <ElCol
           v-for="item in list"
           :key="item.id"
           :xs="24"
@@ -102,14 +102,14 @@ onMounted(handleRefresh)
               <span v-if="item.version">v{{ item.version }}</span>
             </template>
             <template #actions>
-              <el-button type="primary" link @click="openPreview(item)">
+              <ElButton type="primary" link @click="openPreview(item)">
                 <Icon icon="ep:view" class="mr-4px" /> 查看详情
-              </el-button>
+              </ElButton>
             </template>
           </MarketCard>
-        </el-col>
-      </el-row>
-      <el-empty v-if="!loading && list.length === 0" description="暂无公开的工具" />
+        </ElCol>
+      </ElRow>
+      <ElEmpty v-if="!loading && list.length === 0" description="暂无公开的工具" />
     </div>
     <!-- 分页 -->
     <Pagination

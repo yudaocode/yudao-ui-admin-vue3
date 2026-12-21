@@ -127,53 +127,48 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" fixed="left" />
-      <el-table-column label="员工姓名" prop="ownerUserName" min-width="100" fixed="left" />
-      <el-table-column
-        label="新增客户数"
-        align="right"
-        prop="customerCreateCount"
-        min-width="200"
-      />
-      <el-table-column label="成交客户数" align="right" prop="customerDealCount" min-width="200" />
-      <el-table-column label="客户成交率(%)" align="right" min-width="200">
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="序号" align="center" type="index" width="80" fixed="left" />
+      <ElTableColumn label="员工姓名" prop="ownerUserName" min-width="100" fixed="left" />
+      <ElTableColumn label="新增客户数" align="right" prop="customerCreateCount" min-width="200" />
+      <ElTableColumn label="成交客户数" align="right" prop="customerDealCount" min-width="200" />
+      <ElTableColumn label="客户成交率(%)" align="right" min-width="200">
         <template #default="scope">
           {{ formatRatioAsPercent(scope.row.customerDealCount, scope.row.customerCreateCount) }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="合同总金额"
         align="right"
         prop="contractPrice"
         min-width="200"
         :formatter="yuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="回款金额"
         align="right"
         prop="receivablePrice"
         min-width="200"
         :formatter="yuanFormatter"
       />
-      <el-table-column label="未回款金额" align="right" min-width="200">
+      <ElTableColumn label="未回款金额" align="right" min-width="200">
         <template #default="scope">
           {{ formatYuan(scope.row.contractPrice - scope.row.receivablePrice) }}
         </template>
-      </el-table-column>
-      <el-table-column label="回款完成率(%)" align="right" min-width="200" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="回款完成率(%)" align="right" min-width="200" fixed="right">
         <template #default="scope">
           {{ formatRatioAsPercent(scope.row.receivablePrice, scope.row.contractPrice) }}
         </template>
-      </el-table-column>
-    </el-table>
-  </el-card>
+      </ElTableColumn>
+    </ElTable>
+  </ElCard>
 </template>

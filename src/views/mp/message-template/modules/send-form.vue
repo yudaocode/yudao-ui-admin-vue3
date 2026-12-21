@@ -129,15 +129,15 @@ defineExpose({ open })
 
 <template>
   <Dialog title="发送消息模板" v-model="dialogVisible" width="600px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="120px">
-      <el-form-item label="模板编号">
-        <el-input v-model="formData.id" disabled />
-      </el-form-item>
-      <el-form-item label="模板标题">
-        <el-input v-model="templateTitle" disabled />
-      </el-form-item>
-      <el-form-item label="用户" prop="userId">
-        <el-select
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="120px">
+      <ElFormItem label="模板编号">
+        <ElInput v-model="formData.id" disabled />
+      </ElFormItem>
+      <ElFormItem label="模板标题">
+        <ElInput v-model="templateTitle" disabled />
+      </ElFormItem>
+      <ElFormItem label="用户" prop="userId">
+        <ElSelect
           v-model="formData.userId"
           filterable
           remote
@@ -147,35 +147,35 @@ defineExpose({ open })
           :loading="userLoading"
           class="!w-full"
         >
-          <el-option
+          <ElOption
             v-for="user in userList"
             :key="user.id"
             :label="user.nickname || user.openid"
             :value="user.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模板数据" prop="data">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模板数据" prop="data">
+        <ElInput
           v-model="formData.data"
           type="textarea"
           :rows="4"
           :placeholder="templateDataPlaceholder"
         />
-      </el-form-item>
-      <el-form-item label="跳转链接" prop="url">
-        <el-input v-model="formData.url" placeholder="请输入跳转链接" />
-      </el-form-item>
-      <el-form-item label="小程序 appId" prop="miniProgramAppId">
-        <el-input v-model="formData.miniProgramAppId" placeholder="请输入小程序 appId" />
-      </el-form-item>
-      <el-form-item label="小程序页面路径" prop="miniProgramPagePath">
-        <el-input v-model="formData.miniProgramPagePath" placeholder="请输入小程序页面路径" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="跳转链接" prop="url">
+        <ElInput v-model="formData.url" placeholder="请输入跳转链接" />
+      </ElFormItem>
+      <ElFormItem label="小程序 appId" prop="miniProgramAppId">
+        <ElInput v-model="formData.miniProgramAppId" placeholder="请输入小程序 appId" />
+      </ElFormItem>
+      <ElFormItem label="小程序页面路径" prop="miniProgramPagePath">
+        <ElInput v-model="formData.miniProgramPagePath" placeholder="请输入小程序页面路径" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm" :loading="loading">发 送</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm" :loading="loading">发 送</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

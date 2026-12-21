@@ -213,7 +213,7 @@ onUnmounted(() => clearInterval(timer))
   <doc-alert title="WebSocket 实时通信" url="https://doc.iocoder.cn/websocket/" />
 
   <!-- 状态栏 -->
-  <el-card shadow="never" class="mb-12px">
+  <ElCard shadow="never" class="mb-12px">
     <div class="grid grid-cols-5 gap-16px">
       <div v-for="item in statusItems" :key="item.label">
         <div class="text-12px text-[var(--el-text-color-secondary)]">{{ item.label }}</div>
@@ -222,56 +222,56 @@ onUnmounted(() => clearInterval(timer))
         </div>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 
-  <el-row :gutter="12">
+  <ElRow :gutter="12">
     <!-- 左侧：连接管理、发送消息 -->
-    <el-col :span="10">
-      <el-card shadow="never" class="h-full">
+    <ElCol :span="10">
+      <ElCard shadow="never" class="h-full">
         <template #header>
           <div class="flex items-center justify-between">
             <span class="flex items-center gap-8px font-medium">
               <span class="h-8px w-8px rounded-full" :class="statusMeta.dot"></span>
               连接与发送（WebSocket 双向）
             </span>
-            <el-tag :type="statusMeta.tag" effect="plain">{{ statusMeta.text }}</el-tag>
+            <ElTag :type="statusMeta.tag" effect="plain">{{ statusMeta.text }}</ElTag>
           </div>
         </template>
-        <el-form label-width="84px" label-position="left">
-          <el-form-item label="服务地址">
-            <el-input :model-value="maskedServer" readonly />
-          </el-form-item>
-        </el-form>
+        <ElForm label-width="84px" label-position="left">
+          <ElFormItem label="服务地址">
+            <ElInput :model-value="maskedServer" readonly />
+          </ElFormItem>
+        </ElForm>
         <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
         <div
           class="flex items-center justify-between gap-12px rounded-4px bg-[var(--el-fill-color-light)] px-12px py-8px"
         >
           <span class="text-13px text-[var(--el-text-color-secondary)]">{{ statusMeta.hint }}</span>
           <div class="flex shrink-0">
-            <el-button
+            <ElButton
               type="primary"
               :disabled="status !== 'CLOSED'"
               :loading="status === 'CONNECTING'"
               @click="open"
             >
               <Icon v-if="status !== 'CONNECTING'" icon="ep:link" class="mr-5px" /> 开启连接
-            </el-button>
-            <el-button type="danger" plain :disabled="status === 'CLOSED'" @click="handleClose">
+            </ElButton>
+            <ElButton type="danger" plain :disabled="status === 'CLOSED'" @click="handleClose">
               <Icon icon="ep:close" class="mr-5px" /> 关闭连接
-            </el-button>
+            </ElButton>
           </div>
         </div>
 
-        <el-divider content-position="left">发送消息（WebSocket 上行）</el-divider>
-        <el-form label-width="84px" label-position="left">
-          <el-form-item label="接收人">
+        <ElDivider content-position="left">发送消息（WebSocket 上行）</ElDivider>
+        <ElForm label-width="84px" label-position="left">
+          <ElFormItem label="接收人">
             <UserSelect v-model="sendUserId" placeholder="所有人（群发）" />
-          </el-form-item>
-          <el-form-item label="消息类型">
-            <el-input :model-value="SEND_TYPE" readonly />
-          </el-form-item>
-          <el-form-item label="内容">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="消息类型">
+            <ElInput :model-value="SEND_TYPE" readonly />
+          </ElFormItem>
+          <ElFormItem label="内容">
+            <ElInput
               v-model="sendText"
               type="textarea"
               :rows="3"
@@ -279,72 +279,72 @@ onUnmounted(() => clearInterval(timer))
               show-word-limit
               placeholder="请输入你要发送的消息"
             />
-          </el-form-item>
-        </el-form>
+          </ElFormItem>
+        </ElForm>
         <div
           class="mb-12px rounded-4px bg-[var(--el-fill-color-light)] p-10px font-mono text-12px leading-18px text-[var(--el-text-color-regular)]"
         >
           <div class="mb-4px text-[var(--el-text-color-secondary)]">上行帧预览</div>
           <div class="break-all">{{ framePreview }}</div>
         </div>
-        <el-button
+        <ElButton
           type="primary"
           class="w-full"
           :disabled="!isOpen || !sendText"
           @click="handleSend"
         >
           <Icon icon="ep:promotion" class="mr-5px" /> 发送消息
-        </el-button>
+        </ElButton>
         <div class="mt-12px text-12px leading-20px text-[var(--el-text-color-secondary)]">
           客户端定时发送 ping，服务端回复 pong；连接异常断开时自动重连，主动关闭后不再重连。
         </div>
-      </el-card>
-    </el-col>
+      </ElCard>
+    </ElCol>
 
     <!-- 右侧：消息记录 -->
-    <el-col :span="14">
-      <el-card shadow="never" class="h-full">
+    <ElCol :span="14">
+      <ElCard shadow="never" class="h-full">
         <template #header>
           <div class="flex items-center justify-between">
             <span class="font-medium">消息记录</span>
             <div class="flex items-center gap-8px">
-              <el-radio-group v-model="filter" size="small">
-                <el-radio-button value="all">全部</el-radio-button>
-                <el-radio-button value="receive">接收</el-radio-button>
-                <el-radio-button value="send">发送</el-radio-button>
-                <el-radio-button value="system">系统</el-radio-button>
-              </el-radio-group>
-              <el-button size="small" @click="messageList = []">清空</el-button>
+              <ElRadioGroup v-model="filter" size="small">
+                <ElRadioButton value="all">全部</ElRadioButton>
+                <ElRadioButton value="receive">接收</ElRadioButton>
+                <ElRadioButton value="send">发送</ElRadioButton>
+                <ElRadioButton value="system">系统</ElRadioButton>
+              </ElRadioGroup>
+              <ElButton size="small" @click="messageList = []">清空</ElButton>
             </div>
           </div>
         </template>
         <div class="mb-8px text-12px text-[var(--el-text-color-secondary)]">
           接收 {{ countOf('receive') }} · 发送 {{ countOf('send') }} · 系统 {{ countOf('system') }}
         </div>
-        <el-empty
+        <ElEmpty
           v-if="filteredMessages.length === 0"
           :image-size="96"
           :description="isOpen ? '已连接，等待消息' : '尚未连接，请先点击「开启连接」'"
         />
-        <el-table v-else :data="filteredMessages" size="small" max-height="520">
-          <el-table-column label="时间" width="90">
+        <ElTable v-else :data="filteredMessages" size="small" max-height="520">
+          <ElTableColumn label="时间" width="90">
             <template #default="{ row }">{{ formatDate(row.time, 'HH:mm:ss') }}</template>
-          </el-table-column>
-          <el-table-column label="方向" width="80">
+          </ElTableColumn>
+          <ElTableColumn label="方向" width="80">
             <template #default="{ row }">
-              <el-tag size="small" :type="DIRECTION_META[row.direction].tag">
+              <ElTag size="small" :type="DIRECTION_META[row.direction].tag">
                 {{ DIRECTION_META[row.direction].text }}
-              </el-tag>
+              </ElTag>
             </template>
-          </el-table-column>
-          <el-table-column label="类型" prop="type" width="170" show-overflow-tooltip />
-          <el-table-column label="内容" min-width="200">
+          </ElTableColumn>
+          <ElTableColumn label="类型" prop="type" width="170" show-overflow-tooltip />
+          <ElTableColumn label="内容" min-width="200">
             <template #default="{ row }">
               <span class="whitespace-pre-wrap break-all">{{ row.text }}</span>
             </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
-    </el-col>
-  </el-row>
+          </ElTableColumn>
+        </ElTable>
+      </ElCard>
+    </ElCol>
+  </ElRow>
 </template>

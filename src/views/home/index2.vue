@@ -157,10 +157,10 @@ watch(isDark, updateTextColor, { immediate: true })
 </script>
 
 <template>
-  <el-row :class="prefixCls" :gutter="20" justify="space-between">
-    <el-col :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
-      <el-card class="mb-20px" shadow="hover">
-        <el-skeleton :loading="loading" :rows="2" animated>
+  <ElRow :class="prefixCls" :gutter="20" justify="space-between">
+    <ElCol :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
+      <ElCard class="mb-20px" shadow="hover">
+        <ElSkeleton :loading="loading" :rows="2" animated>
           <template #default>
             <div :class="`${prefixCls}__item flex justify-between`">
               <div>
@@ -183,13 +183,13 @@ watch(isDark, updateTextColor, { immediate: true })
               </div>
             </div>
           </template>
-        </el-skeleton>
-      </el-card>
-    </el-col>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
 
-    <el-col :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
-      <el-card class="mb-20px" shadow="hover">
-        <el-skeleton :loading="loading" :rows="2" animated>
+    <ElCol :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
+      <ElCard class="mb-20px" shadow="hover">
+        <ElSkeleton :loading="loading" :rows="2" animated>
           <template #default>
             <div :class="`${prefixCls}__item flex justify-between`">
               <div>
@@ -212,13 +212,13 @@ watch(isDark, updateTextColor, { immediate: true })
               </div>
             </div>
           </template>
-        </el-skeleton>
-      </el-card>
-    </el-col>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
 
-    <el-col :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
-      <el-card class="mb-20px" shadow="hover">
-        <el-skeleton :loading="loading" :rows="2" animated>
+    <ElCol :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
+      <ElCard class="mb-20px" shadow="hover">
+        <ElSkeleton :loading="loading" :rows="2" animated>
           <template #default>
             <div :class="`${prefixCls}__item flex justify-between`">
               <div>
@@ -241,13 +241,13 @@ watch(isDark, updateTextColor, { immediate: true })
               </div>
             </div>
           </template>
-        </el-skeleton>
-      </el-card>
-    </el-col>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
 
-    <el-col :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
-      <el-card class="mb-20px" shadow="hover">
-        <el-skeleton :loading="loading" :rows="2" animated>
+    <ElCol :lg="6" :md="12" :sm="12" :xl="6" :xs="24">
+      <ElCard class="mb-20px" shadow="hover">
+        <ElSkeleton :loading="loading" :rows="2" animated>
           <template #default>
             <div :class="`${prefixCls}__item flex justify-between`">
               <div>
@@ -270,33 +270,33 @@ watch(isDark, updateTextColor, { immediate: true })
               </div>
             </div>
           </template>
-        </el-skeleton>
-      </el-card>
-    </el-col>
-  </el-row>
-  <el-row :gutter="20" justify="space-between">
-    <el-col :lg="10" :md="24" :sm="24" :xl="10" :xs="24">
-      <el-card class="mb-20px" shadow="hover">
-        <el-skeleton :loading="loading" animated>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
+  </ElRow>
+  <ElRow :gutter="20" justify="space-between">
+    <ElCol :lg="10" :md="24" :sm="24" :xl="10" :xs="24">
+      <ElCard class="mb-20px" shadow="hover">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="300" :options="pieOptionsData" />
-        </el-skeleton>
-      </el-card>
-    </el-col>
-    <el-col :lg="14" :md="24" :sm="24" :xl="14" :xs="24">
-      <el-card class="mb-20px" shadow="hover">
-        <el-skeleton :loading="loading" animated>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
+    <ElCol :lg="14" :md="24" :sm="24" :xl="14" :xs="24">
+      <ElCard class="mb-20px" shadow="hover">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="300" :options="barOptionsData" />
-        </el-skeleton>
-      </el-card>
-    </el-col>
-    <el-col :span="24">
-      <el-card class="mb-20px" shadow="hover">
-        <el-skeleton :loading="loading" :rows="4" animated>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
+    <ElCol :span="24">
+      <ElCard class="mb-20px" shadow="hover">
+        <ElSkeleton :loading="loading" :rows="4" animated>
           <Echart :height="350" :options="lineOptionsData" />
-        </el-skeleton>
-      </el-card>
-    </el-col>
-  </el-row>
+        </ElSkeleton>
+      </ElCard>
+    </ElCol>
+  </ElRow>
 </template>
 
 <style lang="scss" scoped>

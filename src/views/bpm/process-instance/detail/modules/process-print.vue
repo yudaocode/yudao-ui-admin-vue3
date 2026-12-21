@@ -610,7 +610,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog v-loading="loading" v-model="visible" :show-close="false">
+  <ElDialog v-loading="loading" v-model="visible" :show-close="false">
     <div id="printDivTag" style="word-break: break-all">
       <div v-if="printData.printTemplateEnable" v-html="getPrintTemplateHTML()"></div>
       <div v-else>
@@ -689,11 +689,11 @@ defineExpose({ open })
     </div>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="visible = false">取 消</el-button>
-        <el-button type="primary" v-print="printObj"> 打 印</el-button>
+        <ElButton @click="visible = false">取 消</ElButton>
+        <ElButton type="primary" v-print="printObj"> 打 印</ElButton>
       </div>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style>

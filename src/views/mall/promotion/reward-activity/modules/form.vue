@@ -211,18 +211,18 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="65%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="活动名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入活动名称" />
-      </el-form-item>
-      <el-form-item label="活动时间" prop="startAndEndTime">
-        <el-date-picker
+      <ElFormItem label="活动名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入活动名称" />
+      </ElFormItem>
+      <ElFormItem label="活动时间" prop="startAndEndTime">
+        <ElDatePicker
           v-model="formData.startAndEndTime"
           :end-placeholder="t('common.endTimeText')"
           :start-placeholder="t('common.startTimeText')"
@@ -230,52 +230,52 @@ defineExpose({ open })
           type="datetimerange"
           value-format="x"
         />
-      </el-form-item>
-      <el-form-item label="条件类型" prop="conditionType">
-        <el-radio-group v-model="formData.conditionType">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="条件类型" prop="conditionType">
+        <ElRadioGroup v-model="formData.conditionType">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_CONDITION_TYPE)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="优惠设置" prop="rules">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="优惠设置" prop="rules">
         <RewardRule ref="rewardRuleRef" v-model="formData" />
-      </el-form-item>
-      <el-form-item label="活动范围" prop="productScope">
-        <el-radio-group v-model="formData.productScope">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="活动范围" prop="productScope">
+        <ElRadioGroup v-model="formData.productScope">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.productScope === PromotionProductScopeEnum.SPU.scope"
         prop="productSpuIds"
       >
         <SpuShowcase v-model="formData.productSpuIds" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.productScope === PromotionProductScopeEnum.CATEGORY.scope"
         label="分类"
         prop="productCategoryIds"
       >
         <ProductCategorySelect v-model="formData.productCategoryIds" :multiple="true" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

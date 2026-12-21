@@ -51,23 +51,23 @@ onMounted(() => {
     <div class="mb-16px text-24px text-[var(--el-text-color-primary)] leading-28px">
       团队工作台
     </div>
-    <el-row :gutter="16" align="top">
-      <el-col :lg="16" :md="24">
+    <ElRow :gutter="16" align="top">
+      <ElCol :lg="16" :md="24">
         <HrmTeamOverview
           :leader-employee-id="summary?.leaderEmployeeId"
           :overview="summary?.teamOverview"
         />
         <HrmTeamSurvey :survey="summary?.teamSurvey" />
-      </el-col>
+      </ElCol>
 
-      <el-col :lg="8" :md="24">
+      <ElCol :lg="8" :md="24">
         <HrmHomeCalendar
           ref="calendarRef"
           :get-calendar-items="getTeamHomeCalendar"
           :is-item-clickable="isCalendarItemClickable"
           @item-click="openCalendarItem"
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </div>
 </template>

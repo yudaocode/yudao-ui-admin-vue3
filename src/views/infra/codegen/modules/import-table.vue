@@ -89,53 +89,53 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="导入表" width="800px">
     <!-- 搜索 -->
-    <el-form ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
-      <el-form-item label="数据源" prop="dataSourceConfigId">
-        <el-select
+    <ElForm ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
+      <ElFormItem label="数据源" prop="dataSourceConfigId">
+        <ElSelect
           v-model="queryParams.dataSourceConfigId"
           class="!w-240px"
           placeholder="请选择数据源"
         >
-          <el-option
+          <ElOption
             v-for="config in dataSourceConfigList"
             :key="config.id"
             :label="config.name"
             :value="config.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="表名称" prop="name">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="表名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入表名称"
           @keyup.enter="handleRefresh"
         />
-      </el-form-item>
-      <el-form-item label="表描述" prop="comment">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="表描述" prop="comment">
+        <ElInput
           v-model="queryParams.comment"
           class="!w-240px"
           clearable
           placeholder="请输入表描述"
           @keyup.enter="handleRefresh"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleRefresh">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleRefresh">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
     <!-- 列表 -->
-    <el-row>
-      <el-table
+    <ElRow>
+      <ElTable
         ref="tableRef"
         v-loading="dbTableLoading"
         :data="dbTableList"
@@ -143,21 +143,21 @@ defineExpose({ open })
         @row-click="handleRowClick"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column :show-overflow-tooltip="true" label="表名称" prop="name" />
-        <el-table-column :show-overflow-tooltip="true" label="表描述" prop="comment" />
-      </el-table>
-    </el-row>
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn :show-overflow-tooltip="true" label="表名称" prop="name" />
+        <ElTableColumn :show-overflow-tooltip="true" label="表描述" prop="comment" />
+      </ElTable>
+    </ElRow>
     <!-- 操作 -->
     <template #footer>
-      <el-button
+      <ElButton
         :disabled="tableList.length === 0 || dbTableLoading"
         type="primary"
         @click="handleImport"
       >
         导入
-      </el-button>
-      <el-button @click="handleClose">关闭</el-button>
+      </ElButton>
+      <ElButton @click="handleClose">关闭</ElButton>
     </template>
   </Dialog>
 </template>

@@ -96,68 +96,68 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="缺陷编码" prop="code">
-        <el-input
+      <ElFormItem label="缺陷编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入缺陷编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="缺陷描述" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="缺陷描述" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入缺陷描述"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="检测项类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="检测项类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择检测项类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="缺陷等级" prop="level">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="缺陷等级" prop="level">
+        <ElSelect
           v-model="queryParams.level"
           placeholder="请选择缺陷等级"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['mes:qc-defect:create']">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['mes:qc-defect:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -165,55 +165,55 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:qc-defect:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="缺陷编码" align="center" prop="code" width="120" />
-      <el-table-column label="缺陷描述" align="center" prop="name" min-width="200" />
-      <el-table-column label="检测项类型" align="center" prop="type" width="120">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="缺陷编码" align="center" prop="code" width="120" />
+      <ElTableColumn label="缺陷描述" align="center" prop="name" min-width="200" />
+      <ElTableColumn label="检测项类型" align="center" prop="type" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="缺陷等级" align="center" prop="level" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="缺陷等级" align="center" prop="level" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DEFECT_LEVEL" :value="scope.row.level" />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" min-width="150" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="150" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="130">
+      <ElTableColumn label="操作" align="center" width="130">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:qc-defect:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:qc-defect:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

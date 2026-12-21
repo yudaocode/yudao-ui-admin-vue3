@@ -80,63 +80,63 @@ onMounted(handleRefresh)
   />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="计划标题" prop="title">
-        <el-input
+      <ElFormItem label="计划标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           clearable
           class="!w-240px"
           placeholder="请输入计划标题"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="计划标签" prop="label">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="计划标签" prop="label">
+        <ElInput
           v-model="queryParams.label"
           clearable
           class="!w-240px"
           placeholder="请输入计划标签"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="计划类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="计划类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择计划类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="计划状态" prop="status">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="计划状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择计划状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_STATUS)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发布时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="发布时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -144,83 +144,83 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button type="primary" plain v-hasPermi="['oa:plan:create']" @click="handleForm()">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton type="primary" plain v-hasPermi="['oa:plan:create']" @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 工作计划列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="计划标题" prop="title" min-width="180" show-overflow-tooltip />
-      <el-table-column label="标签" prop="label" width="120" show-overflow-tooltip />
-      <el-table-column label="类型" prop="type" width="90">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="计划标题" prop="title" min-width="180" show-overflow-tooltip />
+      <ElTableColumn label="标签" prop="label" width="120" show-overflow-tooltip />
+      <ElTableColumn label="类型" prop="type" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_PLAN_TYPE" :value="scope.row.type ?? ''" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" prop="status" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.OA_PLAN_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="开始时间"
         prop="startTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束时间"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="发布时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="发布人" prop="userName" width="110" />
-      <el-table-column label="部门" prop="deptName" width="120" />
-      <el-table-column label="点评" min-width="180">
+      <ElTableColumn label="发布人" prop="userName" width="110" />
+      <ElTableColumn label="部门" prop="deptName" width="120" />
+      <ElTableColumn label="点评" min-width="180">
         <template #default="scope">
           <div class="whitespace-pre-line">{{ scope.row.comment }}</div>
         </template>
-      </el-table-column>
-      <el-table-column label="附件" width="80" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="附件" width="80" align="center">
         <template #default="scope">
           <span v-if="scope.row.fileUrls?.length">{{ scope.row.fileUrls.length }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="140" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="140" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             type="primary"
             link
             v-hasPermi="['oa:plan:update']"
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="danger"
             link
             v-hasPermi="['oa:plan:delete']"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

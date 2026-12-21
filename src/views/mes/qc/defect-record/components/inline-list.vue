@@ -151,17 +151,17 @@ defineExpose({ open })
   <Dialog title="缺陷记录" v-model="dialogVisible" width="900px">
     <div class="overflow-hidden">
       <!-- 新增按钮 -->
-      <el-row v-if="!isDetail" class="mb-10px">
-        <el-button type="primary" plain @click="handleAdd" v-hasPermi="['mes:qc-defect:create']">
+      <ElRow v-if="!isDetail" class="mb-10px">
+        <ElButton type="primary" plain @click="handleAdd" v-hasPermi="['mes:qc-defect:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增缺陷
-        </el-button>
-      </el-row>
+        </ElButton>
+      </ElRow>
 
       <!-- 内联编辑表格 -->
-      <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-        <el-table-column label="缺陷描述" align="center" min-width="200">
+      <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+        <ElTableColumn label="缺陷描述" align="center" min-width="200">
           <template #default="scope">
-            <el-input
+            <ElInput
               v-if="scope.row.editing"
               v-model="scope.row.name"
               type="textarea"
@@ -170,23 +170,23 @@ defineExpose({ open })
             />
             <span v-else>{{ scope.row.name }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="缺陷等级" align="center" width="140">
+        </ElTableColumn>
+        <ElTableColumn label="缺陷等级" align="center" width="140">
           <template #default="scope">
-            <el-select v-if="scope.row.editing" v-model="scope.row.level" placeholder="请选择">
-              <el-option
+            <ElSelect v-if="scope.row.editing" v-model="scope.row.level" placeholder="请选择">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
+            </ElSelect>
             <DictTag v-else :type="DICT_TYPE.MES_DEFECT_LEVEL" :value="scope.row.level" />
           </template>
-        </el-table-column>
-        <el-table-column label="缺陷数量" align="center" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="缺陷数量" align="center" width="120">
           <template #default="scope">
-            <el-input-number
+            <ElInputNumber
               v-if="scope.row.editing"
               v-model="scope.row.quantity"
               :min="1"
@@ -195,46 +195,42 @@ defineExpose({ open })
             />
             <span v-else>{{ scope.row.quantity }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="备注" align="center" min-width="150">
+        </ElTableColumn>
+        <ElTableColumn label="备注" align="center" min-width="150">
           <template #default="scope">
-            <el-input
-              v-if="scope.row.editing"
-              v-model="scope.row.remark"
-              placeholder="请输入备注"
-            />
+            <ElInput v-if="scope.row.editing" v-model="scope.row.remark" placeholder="请输入备注" />
             <span v-else>{{ scope.row.remark }}</span>
           </template>
-        </el-table-column>
-        <el-table-column v-if="!isDetail" label="操作" align="center" width="130" fixed="right">
+        </ElTableColumn>
+        <ElTableColumn v-if="!isDetail" label="操作" align="center" width="130" fixed="right">
           <template #default="scope">
             <template v-if="scope.row.editing">
-              <el-button link type="success" @click="handleSave(scope.row)">保存</el-button>
-              <el-button link type="info" @click="handleCancel(scope.row, scope.$index)">
+              <ElButton link type="success" @click="handleSave(scope.row)">保存</ElButton>
+              <ElButton link type="info" @click="handleCancel(scope.row, scope.$index)">
                 取消
-              </el-button>
+              </ElButton>
             </template>
             <template v-else>
-              <el-button
+              <ElButton
                 link
                 type="primary"
                 @click="handleEdit(scope.row)"
                 v-hasPermi="['mes:qc-defect:update']"
               >
                 编辑
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 type="danger"
                 @click="handleDelete(scope.row.id)"
                 v-hasPermi="['mes:qc-defect:delete']"
               >
                 删除
-              </el-button>
+              </ElButton>
             </template>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         :total="total"

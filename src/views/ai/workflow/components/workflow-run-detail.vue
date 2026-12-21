@@ -305,11 +305,11 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
 <template>
   <div v-loading="loading && !run">
     <template v-if="run">
-      <el-descriptions :column="column" border size="small">
-        <el-descriptions-item label="运行编号">{{ run.id }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
+      <ElDescriptions :column="column" border size="small">
+        <ElDescriptionsItem label="运行编号">{{ run.id }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="状态">
           <DictTag :type="DICT_TYPE.AI_WORKFLOW_RUN_STATUS" :value="run.status" />
-          <el-button
+          <ElButton
             v-if="(running || waiting) && stoppable"
             v-hasPermi="['ai:workflow:test']"
             class="ml-8px"
@@ -319,27 +319,27 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
             @click="handleStop"
           >
             停止
-          </el-button>
-        </el-descriptions-item>
-        <el-descriptions-item label="工作流">
+          </ElButton>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="工作流">
           {{ run.workflowName }}
           <span class="text-[var(--el-text-color-secondary)]">#{{ run.workflowId }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="耗时">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="耗时">
           {{ formatMsDuration(run.duration) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="开始时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="开始时间">
           {{ formatDateTime(run.startTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="结束时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="结束时间">
           {{ formatDateTime(run.endTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="run.errorMessage" label="错误信息" :span="column">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="run.errorMessage" label="错误信息" :span="column">
           <span class="whitespace-pre-wrap break-all text-[var(--el-color-danger)]">
             {{ run.errorMessage }}
           </span>
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
 
       <div class="mt-12px grid gap-12px" :class="column > 1 ? 'grid-cols-2' : 'grid-cols-1'">
         <div>
@@ -379,12 +379,12 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
 
       <div class="mb-6px mt-12px flex items-center justify-between">
         <span class="text-13px font-600">节点执行</span>
-        <el-text v-if="running" type="primary" size="small">
+        <ElText v-if="running" type="primary" size="small">
           <Icon icon="ep:loading" class="is-loading mr-3px" />运行中，自动刷新
-        </el-text>
-        <el-text v-else-if="waiting" type="warning" size="small">等待确认，自动刷新</el-text>
+        </ElText>
+        <ElText v-else-if="waiting" type="warning" size="small">等待确认，自动刷新</ElText>
       </div>
-      <el-table
+      <ElTable
         ref="tableRef"
         :data="nodeRows"
         row-key="rowKey"
@@ -394,10 +394,10 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
         :row-class-name="({ row }) => (row.nodeKey === selectedKey ? 'current-row' : '')"
         @expand-change="handleExpand"
       >
-        <el-table-column type="expand">
+        <ElTableColumn type="expand">
           <template #default="{ row }">
             <div v-if="row.status === undefined" class="px-12px py-4px text-12px">
-              <el-text type="info">节点未执行，没有输入输出</el-text>
+              <ElText type="info">节点未执行，没有输入输出</ElText>
             </div>
             <div v-else v-loading="nodeLoadingKeys.has(row.rowKey)" class="px-12px py-4px">
               <div
@@ -414,7 +414,7 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
                 节点输出
               </div>
               <!-- 生图：预览图片；语音合成、生成音乐：播放音频；生成视频：播放视频 -->
-              <el-image
+              <ElImage
                 v-if="
                   row.nodeType === AiWorkflowNodeTypeEnum.IMAGE &&
                   getImageUrl(nodeDetails[row.rowKey]?.outputs)
@@ -446,48 +446,48 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
               }}</pre>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="节点" min-width="130">
+        </ElTableColumn>
+        <ElTableColumn label="节点" min-width="130">
           <template #default="{ row }">
             <div class="truncate">
               {{ row.label }}
-              <el-tag
+              <ElTag
                 v-if="row.iterationIndex !== undefined && row.iterationIndex >= 0"
                 class="ml-4px"
                 size="small"
                 type="info"
               >
                 第 {{ row.iterationIndex + 1 }} 轮
-              </el-tag>
+              </ElTag>
             </div>
             <div class="truncate text-12px text-[var(--el-text-color-secondary)]">
               {{ row.nodeKey }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="状态" width="90" align="center">
+        </ElTableColumn>
+        <ElTableColumn label="状态" width="90" align="center">
           <template #default="{ row }">
-            <el-tag
+            <ElTag
               v-if="row.status !== undefined"
               size="small"
               :type="getNodeStatusDict(row.status)?.colorType || undefined"
             >
               {{ getNodeStatusDict(row.status)?.label ?? row.status }}
-            </el-tag>
+            </ElTag>
             <!-- 没有运行记录：运行中为未开始，结束后为未执行 -->
-            <el-tag v-else size="small" type="info">{{ active ? '未开始' : '未执行' }}</el-tag>
+            <ElTag v-else size="small" type="info">{{ active ? '未开始' : '未执行' }}</ElTag>
           </template>
-        </el-table-column>
-        <el-table-column label="耗时" width="90" align="right">
+        </ElTableColumn>
+        <ElTableColumn label="耗时" width="90" align="right">
           <template #default="{ row }">
             {{ formatMsDuration(row.duration) }}
             <div v-if="row.retryCount" class="text-12px text-[var(--el-color-warning)]">
               重试 {{ row.retryCount }} 次
             </div>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </template>
-    <el-empty v-else-if="!loading" description="暂无运行记录" />
+    <ElEmpty v-else-if="!loading" description="暂无运行记录" />
   </div>
 </template>

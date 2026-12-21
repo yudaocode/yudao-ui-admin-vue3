@@ -113,42 +113,42 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="添加虚拟评论">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="商品" prop="spuId">
+      <ElFormItem label="商品" prop="spuId">
         <SpuShowcase v-model="formData.spuId" :limit="1" />
-      </el-form-item>
-      <el-form-item v-if="formData.spuId" label="商品规格" prop="skuId">
+      </ElFormItem>
+      <ElFormItem v-if="formData.spuId" label="商品规格" prop="skuId">
         <div class="h-60px w-60px" @click="handleSelectSku">
           <div v-if="skuData && skuData.picUrl">
-            <el-image :src="skuData.picUrl" />
+            <ElImage :src="skuData.picUrl" />
           </div>
           <div v-else class="select-box">
             <Icon icon="ep:plus" />
           </div>
         </div>
-      </el-form-item>
-      <el-form-item label="用户头像" prop="userAvatar">
+      </ElFormItem>
+      <ElFormItem label="用户头像" prop="userAvatar">
         <ImageUpload v-model="formData.userAvatar" height="60px" width="60px" />
-      </el-form-item>
-      <el-form-item label="用户名称" prop="userNickname">
-        <el-input v-model="formData.userNickname" placeholder="请输入用户名称" />
-      </el-form-item>
-      <el-form-item label="评论内容" prop="content">
-        <el-input v-model="formData.content" type="textarea" />
-      </el-form-item>
-      <el-form-item label="描述星级" prop="descriptionScores">
-        <el-rate v-model="formData.descriptionScores" />
-      </el-form-item>
-      <el-form-item label="服务星级" prop="benefitScores">
-        <el-rate v-model="formData.benefitScores" />
-      </el-form-item>
-      <el-form-item label="评论图片" prop="picUrls">
+      </ElFormItem>
+      <ElFormItem label="用户名称" prop="userNickname">
+        <ElInput v-model="formData.userNickname" placeholder="请输入用户名称" />
+      </ElFormItem>
+      <ElFormItem label="评论内容" prop="content">
+        <ElInput v-model="formData.content" type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="描述星级" prop="descriptionScores">
+        <ElRate v-model="formData.descriptionScores" />
+      </ElFormItem>
+      <ElFormItem label="服务星级" prop="benefitScores">
+        <ElRate v-model="formData.benefitScores" />
+      </ElFormItem>
+      <ElFormItem label="评论图片" prop="picUrls">
         <ImageUpload
           multiple
           v-model="formData.picUrls"
@@ -156,11 +156,11 @@ defineExpose({ open })
           height="60px"
           width="60px"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <SkuTableSelect ref="skuTableSelectRef" :spu-id="formData.spuId" @change="handleSkuChange" />

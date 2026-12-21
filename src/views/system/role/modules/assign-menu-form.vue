@@ -121,18 +121,18 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="菜单权限">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="角色名称">
-        <el-tag>{{ formData.name }}</el-tag>
-      </el-form-item>
-      <el-form-item label="角色标识">
-        <el-tag>{{ formData.code }}</el-tag>
-      </el-form-item>
-      <el-form-item label="菜单权限">
-        <el-card class="w-full h-400px !overflow-y-scroll" shadow="never">
+    <ElForm ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
+      <ElFormItem label="角色名称">
+        <ElTag>{{ formData.name }}</ElTag>
+      </ElFormItem>
+      <ElFormItem label="角色标识">
+        <ElTag>{{ formData.code }}</ElTag>
+      </ElFormItem>
+      <ElFormItem label="菜单权限">
+        <ElCard class="w-full h-400px !overflow-y-scroll" shadow="never">
           <template #header>
             全选/全不选:
-            <el-switch
+            <ElSwitch
               v-model="treeNodeAll"
               active-text="是"
               inactive-text="否"
@@ -140,7 +140,7 @@ defineExpose({ open })
               @change="handleCheckedTreeNodeAll"
             />
             全部展开/折叠:
-            <el-switch
+            <ElSwitch
               v-model="menuExpand"
               active-text="展开"
               inactive-text="折叠"
@@ -148,7 +148,7 @@ defineExpose({ open })
               @change="handleCheckedTreeExpand"
             />
           </template>
-          <el-tree
+          <ElTree
             ref="treeRef"
             :data="menuOptions"
             :props="defaultProps"
@@ -156,12 +156,12 @@ defineExpose({ open })
             node-key="id"
             show-checkbox
           />
-        </el-card>
-      </el-form-item>
-    </el-form>
+        </ElCard>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

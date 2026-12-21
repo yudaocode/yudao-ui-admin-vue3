@@ -99,147 +99,147 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form ref="formRef" :model="formData" label-width="120px" v-loading="formLoading">
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="工单编码" prop="code">
-            <el-input v-model="formData.code" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="工单名称" prop="name">
-            <el-input v-model="formData.name" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="工单来源" prop="orderSourceType">
-            <el-select v-model="formData.orderSourceType" class="!w-1/1" disabled>
-              <el-option
+    <ElForm ref="formRef" :model="formData" label-width="120px" v-loading="formLoading">
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="工单编码" prop="code">
+            <ElInput v-model="formData.code" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="工单名称" prop="name">
+            <ElInput v-model="formData.name" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="工单来源" prop="orderSourceType">
+            <ElSelect v-model="formData.orderSourceType" class="!w-1/1" disabled>
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER">
-          <el-form-item label="来源单据编号" prop="orderSourceCode">
-            <el-input v-model="formData.orderSourceCode" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工单类型" prop="type">
-            <el-select v-model="formData.type" class="!w-1/1" disabled>
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER">
+          <ElFormItem label="来源单据编号" prop="orderSourceCode">
+            <ElInput v-model="formData.orderSourceCode" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工单类型" prop="type">
+            <ElSelect v-model="formData.type" class="!w-1/1" disabled>
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="产品" prop="productId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="产品" prop="productId">
             <MdItemSelect v-model="formData.productId" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="规格型号" prop="productSpecification">
-            <el-input v-model="formData.productSpecification" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="单位" prop="unitMeasureName">
-            <el-input v-model="formData.unitMeasureName" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="工单数量" prop="quantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="规格型号" prop="productSpecification">
+            <ElInput v-model="formData.productSpecification" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="单位" prop="unitMeasureName">
+            <ElInput v-model="formData.unitMeasureName" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="工单数量" prop="quantity">
+            <ElInputNumber
               v-model="formData.quantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
               disabled
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="客户" prop="clientId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="客户" prop="clientId">
             <MdClientSelect v-model="formData.clientId" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol
           :span="8"
           v-if="
             formData.type === MesProWorkOrderTypeEnum.OUTSOURCE ||
             formData.type === MesProWorkOrderTypeEnum.PURCHASE
           "
         >
-          <el-form-item label="供应商" prop="vendorId">
+          <ElFormItem label="供应商" prop="vendorId">
             <MdVendorSelect v-model="formData.vendorId" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="批次号" prop="batchCode">
-            <el-input v-model="formData.batchCode" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="需求日期" prop="requestDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="批次号" prop="batchCode">
+            <ElInput v-model="formData.batchCode" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="需求日期" prop="requestDate">
+            <ElDatePicker
               v-model="formData.requestDate"
               type="date"
               value-format="x"
               class="!w-1/1"
               disabled
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工单状态" prop="status">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工单状态" prop="status">
             <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="formData.status" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
 
     <!-- 工序步骤导航 -->
-    <el-steps
+    <ElSteps
       v-if="routeProcessList.length && formData.id"
       :active="activeProcessStep"
       align-center
       simple
       class="my-10px"
     >
-      <el-step
+      <ElStep
         v-for="(rp, index) in routeProcessList"
         :key="rp.processId"
         :title="rp.processName"
         class="cursor-pointer"
         @click="activeProcessStep = index"
       />
-    </el-steps>
+    </ElSteps>
 
     <!-- 当前工序的任务列表 -->
-    <el-card
+    <ElCard
       v-for="(rp, index) in routeProcessList"
       v-show="activeProcessStep === index && formData.id"
       :key="rp.processId"
@@ -253,9 +253,9 @@ defineExpose({ open })
         :color-code="rp.colorCode"
         :disabled="isReadonly"
       />
-    </el-card>
+    </ElCard>
     <template #footer>
-      <el-button
+      <ElButton
         v-if="formType === 'schedule'"
         @click="handleFinish"
         type="success"
@@ -263,8 +263,8 @@ defineExpose({ open })
         v-hasPermi="['mes:pro-work-order:update']"
       >
         完 成
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

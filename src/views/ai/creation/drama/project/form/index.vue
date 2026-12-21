@@ -218,12 +218,12 @@ onBeforeUnmount(stopPolling)
   <ContentWrap>
     <div class="flex items-center justify-between gap-12px">
       <div class="min-w-0 flex items-center gap-8px">
-        <el-button link @click="close"><Icon icon="ep:arrow-left" class="mr-4px" /> 返回</el-button>
+        <ElButton link @click="close"><Icon icon="ep:arrow-left" class="mr-4px" /> 返回</ElButton>
         <span class="truncate text-16px font-600">
           {{ isCreate ? '新建短剧' : detail?.project.name || '加载中' }}
         </span>
         <template v-if="detail">
-          <el-tag size="small" type="info">{{ detail.project.composeAspectRatio }}</el-tag>
+          <ElTag size="small" type="info">{{ detail.project.composeAspectRatio }}</ElTag>
           <DictTag :type="DICT_TYPE.AI_DRAMA_PROJECT_STATUS" :value="detail.project.status" />
         </template>
         <span v-if="running" class="text-12px text-[var(--el-text-color-secondary)]">
@@ -231,32 +231,32 @@ onBeforeUnmount(stopPolling)
         </span>
       </div>
       <div v-if="!isCreate" class="flex items-center gap-8px">
-        <el-button :type="canvasVisible ? 'primary' : 'default'" plain @click="handleCanvasToggle">
+        <ElButton :type="canvasVisible ? 'primary' : 'default'" plain @click="handleCanvasToggle">
           <Icon icon="ep:share" class="mr-5px" /> {{ canvasVisible ? '返回分步' : '画布' }}
-        </el-button>
-        <el-button :loading="loading" @click="loadDetail">
+        </ElButton>
+        <ElButton :loading="loading" @click="loadDetail">
           <Icon icon="ep:refresh" class="mr-5px" /> 刷新
-        </el-button>
+        </ElButton>
       </div>
-      <el-button v-else plain @click="handleCreateCanvas">
+      <ElButton v-else plain @click="handleCreateCanvas">
         <Icon icon="ep:share" class="mr-5px" /> 从空白画布开始
-      </el-button>
+      </ElButton>
     </div>
-    <el-steps
+    <ElSteps
       v-if="!canvasVisible"
       :active="stepIndex"
       finish-status="success"
       simple
       class="mt-12px"
     >
-      <el-step
+      <ElStep
         v-for="(item, index) in STEPS"
         :key="item.value"
         :title="item.label"
         class="cursor-pointer"
         @click="handleStepChange(index)"
       />
-    </el-steps>
+    </ElSteps>
   </ContentWrap>
 
   <div v-loading="loading && !detail">

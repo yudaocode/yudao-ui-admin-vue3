@@ -239,15 +239,15 @@ onMounted(async () => {
       <div
         class="flex flex-shrink-0 items-center h-14 px-4 border-b border-b-solid border-[var(--el-border-color-lighter)]"
       >
-        <el-input v-model="keyword" placeholder="搜索" clearable class="flex-1">
+        <ElInput v-model="keyword" placeholder="搜索" clearable class="flex-1">
           <template #prefix>
             <Icon icon="ant-design:search-outlined" />
           </template>
-        </el-input>
+        </ElInput>
       </div>
 
       <!-- 列表主体：拆 FriendRequestList / GroupList / FriendList 三个子组件，各自管理折叠 + 过滤；本页只透传选中态 -->
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <FriendRequestList
           :requests="friendRequests"
           :active-id="selection?.type === 'request' ? selection.request.id : undefined"
@@ -267,7 +267,7 @@ onMounted(async () => {
           @chat="handleChatFriend"
           @delete="handleDeleteFriend"
         />
-      </el-scrollbar>
+      </ElScrollbar>
     </ResizableAside>
 
     <!-- 右侧详情区 -->

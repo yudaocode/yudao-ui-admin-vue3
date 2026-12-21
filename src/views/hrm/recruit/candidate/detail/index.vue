@@ -90,31 +90,31 @@ onMounted(async () => {
 
 <template>
   <RecruitCandidateDetailsHeader :candidate="candidate" :loading="loading">
-    <el-button
+    <ElButton
       v-hasPermi="['hrm:recruit:candidate:update']"
       :disabled="!candidate.id"
       type="primary"
       @click="openForm"
     >
       <Icon class="mr-5px" icon="ep:edit" />编辑
-    </el-button>
+    </ElButton>
   </RecruitCandidateDetailsHeader>
-  <el-col>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="详细资料" name="detail">
+  <ElCol>
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="详细资料" name="detail">
         <RecruitCandidateDetailsInfo :candidate="candidate" />
-      </el-tab-pane>
-      <el-tab-pane label="材料附件" name="file" lazy>
+      </ElTabPane>
+      <ElTabPane label="材料附件" name="file" lazy>
         <RecruitCandidateMaterialFiles :candidate="candidate" />
-      </el-tab-pane>
-      <el-tab-pane label="面试记录" name="interview" lazy>
+      </ElTabPane>
+      <ElTabPane label="面试记录" name="interview" lazy>
         <RecruitCandidateInterviewList :interview-list="interviewList" />
-      </el-tab-pane>
-      <el-tab-pane label="操作记录" name="operateLog">
+      </ElTabPane>
+      <ElTabPane label="操作记录" name="operateLog">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗：添加/修改 -->
   <RecruitCandidateForm ref="formRef" @success="getCandidate" />

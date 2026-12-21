@@ -30,9 +30,9 @@ withDefaults(defineProps<SummaryCardProps>(), {
     <div class="flex flex-col gap-1">
       <div class="flex items-center gap-1 text-gray-500">
         <span class="text-3.5">{{ title }}</span>
-        <el-tooltip :content="tooltip" placement="top-start" v-if="tooltip">
+        <ElTooltip :content="tooltip" placement="top-start" v-if="tooltip">
           <Icon icon="ep:warning" class="item-center flex !text-3" />
-        </el-tooltip>
+        </ElTooltip>
       </div>
       <div class="flex flex-row items-baseline gap-2">
         <div class="text-7">

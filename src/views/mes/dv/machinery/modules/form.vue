@@ -144,7 +144,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -152,111 +152,109 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="设备编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入设备编码">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="设备编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入设备编码">
               <template #append>
-                <el-button @click="generateCode" :disabled="formType !== 'create'">
-                  生成
-                </el-button>
+                <ElButton @click="generateCode" :disabled="formType !== 'create'"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="设备名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入设备名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="品牌" prop="brand">
-            <el-input v-model="formData.brand" placeholder="请输入品牌" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="设备类型" prop="machineryTypeId">
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="设备名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入设备名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="品牌" prop="brand">
+            <ElInput v-model="formData.brand" placeholder="请输入品牌" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="设备类型" prop="machineryTypeId">
             <DvMachineryTypeSelect v-model="formData.machineryTypeId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="所属车间" prop="workshopId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="所属车间" prop="workshopId">
             <MdWorkshopSelect v-model="formData.workshopId" placeholder="请选择所属车间" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="设备状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择状态" class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="设备状态" prop="status">
+            <ElSelect v-model="formData.status" placeholder="请选择状态" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="规格型号" prop="specification">
-            <el-input v-model="formData.specification" placeholder="请输入规格型号" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isDetail" :span="8">
-          <el-form-item label="最近点检时间" prop="lastCheckTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="规格型号" prop="specification">
+            <ElInput v-model="formData.specification" placeholder="请输入规格型号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isDetail" :span="8">
+          <ElFormItem label="最近点检时间" prop="lastCheckTime">
+            <ElDatePicker
               v-model="formData.lastCheckTime"
               type="datetime"
               value-format="x"
               class="!w-1/1"
               disabled
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="isDetail" :span="8">
-          <el-form-item label="最近保养时间" prop="lastMaintenTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="isDetail" :span="8">
+          <ElFormItem label="最近保养时间" prop="lastMaintenTime">
+            <ElDatePicker
               v-model="formData.lastMaintenTime"
               type="datetime"
               value-format="x"
               class="!w-1/1"
               disabled
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
 
     <!-- 编辑/详情时显示子资源 Tab -->
-    <el-tabs v-if="formType !== 'create' && formData.id" v-model="activeTab" class="mt-10px">
-      <el-tab-pane label="点检记录" name="check" lazy>
+    <ElTabs v-if="formType !== 'create' && formData.id" v-model="activeTab" class="mt-10px">
+      <ElTabPane label="点检记录" name="check" lazy>
         <MachineryCheckRecordList :machinery-id="formData.id" />
-      </el-tab-pane>
-      <el-tab-pane label="保养记录" name="mainten" lazy>
+      </ElTabPane>
+      <ElTabPane label="保养记录" name="mainten" lazy>
         <MachineryMaintenRecordList :machinery-id="formData.id" />
-      </el-tab-pane>
-      <el-tab-pane label="维修记录" name="repair" lazy>
+      </ElTabPane>
+      <ElTabPane label="维修记录" name="repair" lazy>
         <MachineryRepairList :machinery-id="formData.id" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
+      <ElButton v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
         查看条码
-      </el-button>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

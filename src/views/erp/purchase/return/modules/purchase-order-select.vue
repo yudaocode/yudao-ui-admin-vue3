@@ -92,40 +92,40 @@ defineExpose({ open })
   >
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form
+      <ElForm
         class="-mb-15px"
         :model="queryParams"
         ref="queryFormRef"
         :inline="true"
         label-width="68px"
       >
-        <el-form-item label="订单单号" prop="no">
-          <el-input
+        <ElFormItem label="订单单号" prop="no">
+          <ElInput
             v-model="queryParams.no"
             placeholder="请输入订单单号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-160px"
           />
-        </el-form-item>
-        <el-form-item label="产品" prop="productId">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="产品" prop="productId">
+          <ElSelect
             v-model="queryParams.productId"
             clearable
             filterable
             placeholder="请选择产品"
             class="!w-160px"
           >
-            <el-option
+            <ElOption
               v-for="item in productList"
               :key="item.id"
               :label="item.name"
               :value="item.id"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="订单时间" prop="orderTime">
-          <el-date-picker
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="订单时间" prop="orderTime">
+          <ElDatePicker
             v-model="queryParams.orderTime"
             value-format="YYYY-MM-DD HH:mm:ss"
             type="daterange"
@@ -134,70 +134,65 @@ defineExpose({ open })
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-160px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+          <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <!-- 列表 -->
     <ContentWrap>
-      <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-        <el-table-column align="center" width="65">
+      <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+        <ElTableColumn align="center" width="65">
           <template #default="scope">
-            <el-radio
+            <ElRadio
               :value="scope.row.id"
               v-model="currentRowValue"
               @change="handleCurrentChange(scope.row)"
             >
               &nbsp;
-            </el-radio>
+            </ElRadio>
           </template>
-        </el-table-column>
-        <el-table-column min-width="180" label="订单单号" align="center" prop="no" />
-        <el-table-column label="供应商" align="center" prop="supplierName" />
-        <el-table-column label="产品信息" align="center" prop="productNames" min-width="200" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn min-width="180" label="订单单号" align="center" prop="no" />
+        <ElTableColumn label="供应商" align="center" prop="supplierName" />
+        <ElTableColumn label="产品信息" align="center" prop="productNames" min-width="200" />
+        <ElTableColumn
           label="订单时间"
           align="center"
           prop="orderTime"
           :formatter="dateColumnFormatter"
           width="120px"
         />
-        <el-table-column label="创建人" align="center" prop="creatorName" />
-        <el-table-column
+        <ElTableColumn label="创建人" align="center" prop="creatorName" />
+        <ElTableColumn
           label="总数量"
           align="center"
           prop="totalCount"
           :formatter="countFormatter"
         />
-        <el-table-column
-          label="入库数量"
-          align="center"
-          prop="inCount"
-          :formatter="countFormatter"
-        />
-        <el-table-column
+        <ElTableColumn label="入库数量" align="center" prop="inCount" :formatter="countFormatter" />
+        <ElTableColumn
           label="退货数量"
           align="center"
           prop="returnCount"
           :formatter="countFormatter"
         />
-        <el-table-column
+        <ElTableColumn
           label="金额合计"
           align="center"
           prop="totalProductPrice"
           :formatter="yuanFormatter"
         />
-        <el-table-column
+        <ElTableColumn
           label="含税金额"
           align="center"
           prop="totalPrice"
           :formatter="yuanFormatter"
         />
-      </el-table>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
@@ -207,8 +202,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button :disabled="!currentRow" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="!currentRow" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

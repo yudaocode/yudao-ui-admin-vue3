@@ -80,7 +80,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -88,38 +88,38 @@ defineExpose({ open })
       label-width="96px"
     >
       <!-- 工资项信息 -->
-      <el-form-item label="工资项分类" prop="parentCode">
-        <el-select
+      <ElFormItem label="工资项分类" prop="parentCode">
+        <ElSelect
           v-model="formData.parentCode"
           disabled
           class="!w-1/1"
           placeholder="请选择工资项分类"
         >
-          <el-option
+          <ElOption
             v-for="option in categoryList"
             :key="option.code"
             :label="option.name"
             :value="option.code"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="工资项名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入工资项名称" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="工资项名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="64" placeholder="请输入工资项名称" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           maxlength="255"
           placeholder="请输入备注"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

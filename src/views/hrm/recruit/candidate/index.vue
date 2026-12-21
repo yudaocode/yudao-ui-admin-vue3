@@ -653,30 +653,30 @@ onMounted(() => {
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="88px"
     >
-      <el-form-item label="候选人" prop="search">
-        <el-input
+      <ElFormItem label="候选人" prop="search">
+        <ElInput
           v-model="queryParams.search"
           class="!w-240px"
           clearable
           placeholder="请输入姓名、手机号或邮箱"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="应聘职位" prop="postId">
+      </ElFormItem>
+      <ElFormItem label="应聘职位" prop="postId">
         <RecruitPostSelect
           v-model="queryParams.postId"
           class="!w-240px"
           placeholder="请选择应聘职位"
         />
-      </el-form-item>
-      <el-form-item label="招聘负责人" prop="ownerEmployeeId">
+      </ElFormItem>
+      <ElFormItem label="招聘负责人" prop="ownerEmployeeId">
         <HrmEmployeeSelect
           v-model="queryParams.ownerEmployeeId"
           class="!w-240px"
@@ -684,27 +684,27 @@ onMounted(() => {
           placeholder="请选择招聘负责人"
           title="选择招聘负责人"
         />
-      </el-form-item>
-      <el-form-item label="招聘渠道" prop="channelId">
+      </ElFormItem>
+      <ElFormItem label="招聘渠道" prop="channelId">
         <RecruitChannelSelect
           v-model="queryParams.channelId"
           class="!w-240px"
           placeholder="请选择招聘渠道"
         />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="性别" prop="sex">
-        <el-select v-model="queryParams.sex" class="!w-240px" clearable placeholder="请选择性别">
-          <el-option
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="性别" prop="sex">
+        <ElSelect v-model="queryParams.sex" class="!w-240px" clearable placeholder="请选择性别">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="年龄" prop="minAge">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="年龄" prop="minAge">
         <div class="flex w-240px items-center gap-8px">
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.minAge"
             :controls="false"
             :max="99"
@@ -713,7 +713,7 @@ onMounted(() => {
             placeholder="最小年龄"
           />
           <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.maxAge"
             :controls="false"
             :max="99"
@@ -722,10 +722,10 @@ onMounted(() => {
             placeholder="最大年龄"
           />
         </div>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="工作年限" prop="minWorkTime">
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="工作年限" prop="minWorkTime">
         <div class="flex w-240px items-center gap-8px">
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.minWorkTime"
             :controls="false"
             :min="0"
@@ -733,7 +733,7 @@ onMounted(() => {
             placeholder="最小年限"
           />
           <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.maxWorkTime"
             :controls="false"
             :min="0"
@@ -741,41 +741,41 @@ onMounted(() => {
             placeholder="最大年限"
           />
         </div>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="学历" prop="education">
-        <el-select
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="学历" prop="education">
+        <ElSelect
           v-model="queryParams.education"
           class="!w-240px"
           clearable
           placeholder="请选择学历"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="毕业院校" prop="graduateSchool">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="毕业院校" prop="graduateSchool">
+        <ElInput
           v-model="queryParams.graduateSchool"
           class="!w-240px"
           clearable
           placeholder="请输入毕业院校"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="最近单位" prop="latestWorkPlace">
-        <el-input
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="最近单位" prop="latestWorkPlace">
+        <ElInput
           v-model="queryParams.latestWorkPlace"
           class="!w-240px"
           clearable
           placeholder="请输入最近工作单位"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="面试官" prop="interviewEmployeeId">
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="面试官" prop="interviewEmployeeId">
         <HrmEmployeeSelect
           v-model="queryParams.interviewEmployeeId"
           class="!w-240px"
@@ -783,9 +783,9 @@ onMounted(() => {
           placeholder="请选择面试官"
           title="选择面试官"
         />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="面试时间" prop="interviewTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="面试时间" prop="interviewTime">
+        <ElDatePicker
           v-model="queryParams.interviewTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-360px"
@@ -795,12 +795,12 @@ onMounted(() => {
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="创建人" prop="creator">
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="创建人" prop="creator">
         <UserSelect v-model="queryParams.creator" class="!w-240px" placeholder="请选择创建人" />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem v-show="showMoreQuery" label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-360px"
@@ -810,75 +810,75 @@ onMounted(() => {
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-        <el-button link type="primary" @click="showMoreQuery = !showMoreQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</ElButton>
+        <ElButton link type="primary" @click="showMoreQuery = !showMoreQuery">
           <Icon class="mr-5px" :icon="showMoreQuery ? 'ep:arrow-up' : 'ep:arrow-down'" />
           {{ showMoreQuery ? '收起' : '展开' }}
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['hrm:recruit:candidate:create']"
           plain
           type="primary"
           @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />新增
-        </el-button>
-        <el-dropdown
+        </ElButton>
+        <ElDropdown
           v-if="hasBatchPermission"
           :disabled="!hasBatchOperations || !selectedIds.length"
           class="ml-12px"
           @command="handleBatchCommand"
         >
-          <el-button :disabled="!hasBatchOperations || !selectedIds.length" plain type="primary">
+          <ElButton :disabled="!hasBatchOperations || !selectedIds.length" plain type="primary">
             <Icon class="mr-5px" icon="ep:operation" />批量操作
             <Icon class="ml-5px" icon="ep:arrow-down" />
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
+            <ElDropdownMenu>
+              <ElDropdownItem
                 v-if="canBatchUpdateStatus && checkPermi(['hrm:recruit:candidate:update'])"
                 command="status"
               >
                 批量流转
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="canBatchInterview && checkPermi(['hrm:recruit:interview:create'])"
                 command="interview"
               >
                 批量面试
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="canBatchUpdatePostOrChannel && checkPermi(['hrm:recruit:candidate:update'])"
                 command="post"
               >
                 修改职位
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="canBatchUpdatePostOrChannel && checkPermi(['hrm:recruit:candidate:update'])"
                 command="channel"
               >
                 修改渠道
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="canBatchEliminate && checkPermi(['hrm:recruit:candidate:update'])"
                 command="eliminate"
               >
                 批量淘汰
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="canBatchDelete && checkPermi(['hrm:recruit:candidate:delete'])"
                 command="delete"
                 :divided="hasBatchNonDeleteOperations"
               >
                 批量删除
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-        <el-button
+        </ElDropdown>
+        <ElButton
           v-hasPermi="['hrm:recruit:candidate:delete']"
           class="ml-12px"
           plain
@@ -886,53 +886,53 @@ onMounted(() => {
           @click="openCleanForm"
         >
           <Icon class="mr-5px" icon="ep:brush" />一键清理
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs v-model="activeStatus" @tab-click="handleStatusTabClick">
-      <el-tab-pane name="all">
+    <ElTabs v-model="activeStatus" @tab-click="handleStatusTabClick">
+      <ElTabPane name="all">
         <template #label>
           全部<span class="text-[var(--el-text-color-secondary)]">（{{ allStatusCount }}）</span>
         </template>
-      </el-tab-pane>
-      <el-tab-pane v-for="item in statusTabOptions" :key="item.value" :name="item.value">
+      </ElTabPane>
+      <ElTabPane v-for="item in statusTabOptions" :key="item.value" :name="item.value">
         <template #label>
           <span class="inline-flex">
             <span>{{ item.label }}</span>
             <span class="text-[var(--el-text-color-secondary)]">（{{ item.count }}）</span>
           </span>
         </template>
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
 
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
       stripe
       @selection-change="handleSelectionChange"
     >
-      <el-table-column
+      <ElTableColumn
         :selectable="isCandidateSelectable"
         align="center"
         fixed="left"
         type="selection"
         width="50"
       />
-      <el-table-column align="center" fixed="left" label="姓名" min-width="110" prop="name">
+      <ElTableColumn align="center" fixed="left" label="姓名" min-width="110" prop="name">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="应聘职位" min-width="160" prop="postName" />
-      <el-table-column align="center" label="用人部门" min-width="130" prop="deptName" />
-      <el-table-column align="center" label="候选人状态" prop="status" width="190">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="应聘职位" min-width="160" prop="postName" />
+      <ElTableColumn align="center" label="用人部门" min-width="130" prop="deptName" />
+      <ElTableColumn align="center" label="候选人状态" prop="status" width="190">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS" :value="scope.row.status" />
           <span
@@ -947,47 +947,42 @@ onMounted(() => {
             }}）
           </span>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="手机号码" prop="mobile" width="130" />
-      <el-table-column align="center" label="性别" prop="sex" width="80">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="手机号码" prop="mobile" width="130" />
+      <ElTableColumn align="center" label="性别" prop="sex" width="80">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="年龄" prop="age" width="80" />
-      <el-table-column align="center" label="邮箱" min-width="180" prop="email" />
-      <el-table-column align="center" label="招聘负责人" min-width="130" prop="ownerEmployeeName" />
-      <el-table-column align="center" label="工作年限" prop="workTime" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="年龄" prop="age" width="80" />
+      <ElTableColumn align="center" label="邮箱" min-width="180" prop="email" />
+      <ElTableColumn align="center" label="招聘负责人" min-width="130" prop="ownerEmployeeName" />
+      <ElTableColumn align="center" label="工作年限" prop="workTime" width="100">
         <template #default="scope">
           {{ scope.row.workTime != null ? `${scope.row.workTime} 年` : '' }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="学历" prop="education" width="90">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="学历" prop="education" width="90">
         <template #default="scope">
           <dict-tag
             :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
             :value="scope.row.education"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="毕业院校" min-width="140" prop="graduateSchool" />
-      <el-table-column align="center" label="最近工作单位" min-width="150" prop="latestWorkPlace" />
-      <el-table-column align="center" label="招聘渠道" min-width="120" prop="channelName" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="毕业院校" min-width="140" prop="graduateSchool" />
+      <ElTableColumn align="center" label="最近工作单位" min-width="150" prop="latestWorkPlace" />
+      <ElTableColumn align="center" label="招聘渠道" min-width="120" prop="channelName" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="面试时间"
         prop="interviewTime"
         width="180"
       />
-      <el-table-column align="center" label="面试轮次" prop="stageNumber" width="100" />
-      <el-table-column
-        align="center"
-        label="主面试官"
-        min-width="120"
-        prop="interviewEmployeeName"
-      />
-      <el-table-column align="center" label="面试方式" prop="interviewType" width="110">
+      <ElTableColumn align="center" label="面试轮次" prop="stageNumber" width="100" />
+      <ElTableColumn align="center" label="主面试官" min-width="120" prop="interviewEmployeeName" />
+      <ElTableColumn align="center" label="面试方式" prop="interviewType" width="110">
         <template #default="scope">
           <dict-tag
             v-if="scope.row.interviewType != null"
@@ -995,64 +990,64 @@ onMounted(() => {
             :value="scope.row.interviewType"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="其他面试官" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="其他面试官" min-width="150">
         <template #default="scope">
           {{ scope.row.otherInterviewEmployeeNames?.join('、') }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="180">
+      <ElTableColumn align="center" fixed="right" label="操作" width="180">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:recruit:candidate:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
+          </ElButton>
           <template
             v-for="actions in [getCandidateActions(scope.row)]"
             :key="actions.primary?.command || actions.more.length"
           >
-            <el-button
+            <ElButton
               v-if="actions.primary"
               link
               type="primary"
               @click="handlePrimaryAction(actions.primary.command, scope.row)"
             >
               {{ actions.primary.label }}
-            </el-button>
-            <el-dropdown
+            </ElButton>
+            <ElDropdown
               v-if="actions.more.length"
               class="!align-middle ml-12px"
               @command="(command) => handleMoreCommand(command, scope.row)"
             >
-              <el-button link type="primary">更多</el-button>
+              <ElButton link type="primary">更多</ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
+                <ElDropdownMenu>
+                  <ElDropdownItem
                     v-for="(action, index) in actions.more"
                     :key="action.command"
                     :command="action.command"
                     :divided="index > 0 && action.command === 'delete'"
                   >
                     {{ action.label }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
+                  </ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
+            </ElDropdown>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

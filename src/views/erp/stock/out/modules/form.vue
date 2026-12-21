@@ -152,7 +152,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="1080">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -160,76 +160,71 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="disabled"
     >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="出库单号" prop="no">
-            <el-input disabled v-model="formData.no" placeholder="保存时自动生成" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="出库时间" prop="outTime">
-            <el-date-picker
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="出库单号" prop="no">
+            <ElInput disabled v-model="formData.no" placeholder="保存时自动生成" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="出库时间" prop="outTime">
+            <ElDatePicker
               v-model="formData.outTime"
               type="date"
               value-format="x"
               placeholder="选择出库时间"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="客户" prop="customerId">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="客户" prop="customerId">
+            <ElSelect
               v-model="formData.customerId"
               clearable
               filterable
               placeholder="请选择客户"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in customerList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="16">
-          <el-form-item label="备注" prop="remark">
-            <el-input
-              type="textarea"
-              v-model="formData.remark"
-              :rows="1"
-              placeholder="请输入备注"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="附件" prop="fileUrl">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="16">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" :rows="1" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="附件" prop="fileUrl">
             <FileUpload :show-description="false" v-model="formData.fileUrl" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 子表的表单 -->
     <ContentWrap>
-      <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
-        <el-tab-pane label="出库产品清单" name="item">
+      <ElTabs v-model="subTabsName" class="-mt-15px -mb-10px">
+        <ElTabPane label="出库产品清单" name="item">
           <StockOutItemForm
             ref="itemFormRef"
             :items="formData.items"
             :disabled="disabled"
             @import="handleImport"
           />
-        </el-tab-pane>
-      </el-tabs>
+        </ElTabPane>
+      </ElTabs>
     </ContentWrap>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <ExcelImportForm

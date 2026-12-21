@@ -373,13 +373,13 @@ watchEffect(() => {
   <div class="flex items-center h-50px" v-memo="[categoryInfo.name, isCategorySorting]">
     <!-- 头部：分类名 -->
     <div class="flex items-center">
-      <el-tooltip content="拖动排序" v-if="isCategorySorting">
+      <ElTooltip content="拖动排序" v-if="isCategorySorting">
         <Icon
           :size="22"
           icon="ic:round-drag-indicator"
           class="ml-10px category-drag-icon cursor-move text-#8a909c"
         />
-      </el-tooltip>
+      </ElTooltip>
       <h3 class="ml-20px mr-8px text-18px">{{ categoryInfo.name }}</h3>
       <div class="color-gray-600 text-16px"> ({{ categoryInfo.modelList?.length || 0 }}) </div>
     </div>
@@ -398,7 +398,7 @@ watchEffect(() => {
       </div>
       <div class="ml-auto flex items-center" :class="isModelSorting ? 'mr-15px' : 'mr-45px'">
         <template v-if="!isModelSorting">
-          <el-button
+          <ElButton
             v-if="categoryInfo.modelList.length > 0"
             link
             type="info"
@@ -407,8 +407,8 @@ watchEffect(() => {
           >
             <Icon icon="fa:sort-amount-desc" class="mr-5px" />
             排序
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="hasPermiCreate"
             link
             type="info"
@@ -417,35 +417,35 @@ watchEffect(() => {
           >
             <Icon icon="fa:plus" class="mr-5px" />
             新建
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             @command="(command) => handleCategoryCommand(command, categoryInfo)"
             placement="bottom"
           >
-            <el-button link type="info">
+            <ElButton link type="info">
               <Icon icon="ep:setting" class="mr-5px" />
               分类
-            </el-button>
+            </ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="handleRename"> 重命名 </el-dropdown-item>
-                <el-dropdown-item command="handleDeleteCategory"> 删除该类 </el-dropdown-item>
-              </el-dropdown-menu>
+              <ElDropdownMenu>
+                <ElDropdownItem command="handleRename"> 重命名 </ElDropdownItem>
+                <ElDropdownItem command="handleDeleteCategory"> 删除该类 </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
         <template v-else>
-          <el-button @click.stop="handleModelSortCancel"> 取 消 </el-button>
-          <el-button type="primary" @click.stop="handleModelSortSubmit"> 保存排序 </el-button>
+          <ElButton @click.stop="handleModelSortCancel"> 取 消 </ElButton>
+          <ElButton type="primary" @click.stop="handleModelSortSubmit"> 保存排序 </ElButton>
         </template>
       </div>
     </div>
   </div>
 
   <!-- 模型列表 -->
-  <el-collapse-transition>
+  <ElCollapseTransition>
     <div v-show="isExpand">
-      <el-table
+      <ElTable
         v-if="modelList && modelList.length > 0"
         :class="categoryInfo.name"
         ref="tableRef"
@@ -455,111 +455,111 @@ watchEffect(() => {
         :cell-style="tableCellStyle"
         :row-style="{ height: '68px' }"
       >
-        <el-table-column label="流程名" prop="name" min-width="150">
+        <ElTableColumn label="流程名" prop="name" min-width="150">
           <template #default="{ row }">
             <div class="flex items-center">
-              <el-tooltip content="拖动排序" v-if="isModelSorting">
+              <ElTooltip content="拖动排序" v-if="isModelSorting">
                 <Icon
                   icon="ic:round-drag-indicator"
                   class="drag-icon cursor-move text-#8a909c mr-10px"
                 />
-              </el-tooltip>
-              <el-image v-if="row.icon" :src="row.icon" class="h-38px w-38px mr-10px rounded" />
+              </ElTooltip>
+              <ElImage v-if="row.icon" :src="row.icon" class="h-38px w-38px mr-10px rounded" />
               <div v-else class="flow-icon">
                 <span style="font-size: 12px; color: #fff">{{ truncate(row.name, 0, 2) }}</span>
               </div>
               {{ row.name }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="可见范围" prop="startUserIds" min-width="150">
+        </ElTableColumn>
+        <ElTableColumn label="可见范围" prop="startUserIds" min-width="150">
           <template #default="{ row }">
-            <el-text v-if="!row.startUsers?.length && !row.startDepts?.length"> 全部可见 </el-text>
-            <el-text v-else-if="row.startUsers.length === 1">
+            <ElText v-if="!row.startUsers?.length && !row.startDepts?.length"> 全部可见 </ElText>
+            <ElText v-else-if="row.startUsers.length === 1">
               {{ row.startUsers[0].nickname }}
-            </el-text>
-            <el-text v-else-if="row.startDepts?.length === 1">
+            </ElText>
+            <ElText v-else-if="row.startDepts?.length === 1">
               {{ row.startDepts[0].name }}
-            </el-text>
-            <el-text v-else-if="row.startDepts?.length > 1">
-              <el-tooltip
+            </ElText>
+            <ElText v-else-if="row.startDepts?.length > 1">
+              <ElTooltip
                 class="box-item"
                 effect="dark"
                 placement="top"
                 :content="row.startDepts.map((dept: any) => dept.name).join('、')"
               >
                 {{ row.startDepts[0].name }}等 {{ row.startDepts.length }} 个部门可见
-              </el-tooltip>
-            </el-text>
-            <el-text v-else>
-              <el-tooltip
+              </ElTooltip>
+            </ElText>
+            <ElText v-else>
+              <ElTooltip
                 class="box-item"
                 effect="dark"
                 placement="top"
                 :content="row.startUsers.map((user: any) => user.nickname).join('、')"
               >
                 {{ row.startUsers[0].nickname }}等 {{ row.startUsers.length }} 人可见
-              </el-tooltip>
-            </el-text>
+              </ElTooltip>
+            </ElText>
           </template>
-        </el-table-column>
-        <el-table-column label="流程类型" prop="type" min-width="120">
+        </ElTableColumn>
+        <ElTableColumn label="流程类型" prop="type" min-width="120">
           <template #default="{ row }">
             <DictTag :value="row.type" :type="DICT_TYPE.BPM_MODEL_TYPE" />
           </template>
-        </el-table-column>
-        <el-table-column label="表单信息" prop="formType" min-width="150">
+        </ElTableColumn>
+        <ElTableColumn label="表单信息" prop="formType" min-width="150">
           <template #default="scope">
-            <el-button
+            <ElButton
               v-if="scope.row.formType === BpmModelFormType.NORMAL"
               type="primary"
               link
               @click="handleFormDetail(scope.row)"
             >
               <span>{{ scope.row.formName }}</span>
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-else-if="scope.row.formType === BpmModelFormType.CUSTOM"
               type="primary"
               link
               @click="handleFormDetail(scope.row)"
             >
               <span>{{ scope.row.formCustomCreatePath }}</span>
-            </el-button>
+            </ElButton>
             <label v-else>暂无表单</label>
           </template>
-        </el-table-column>
-        <el-table-column label="最后发布" prop="deploymentTime" min-width="250">
+        </ElTableColumn>
+        <ElTableColumn label="最后发布" prop="deploymentTime" min-width="250">
           <template #default="scope">
             <div class="flex items-center">
               <span v-if="scope.row.processDefinition" class="w-150px">
                 {{ formatDateTime(scope.row.processDefinition.deploymentTime) }}
               </span>
-              <el-tag v-if="scope.row.processDefinition">
+              <ElTag v-if="scope.row.processDefinition">
                 v{{ scope.row.processDefinition.version }}
-              </el-tag>
-              <el-tag v-else type="warning">未部署</el-tag>
-              <el-tag
+              </ElTag>
+              <ElTag v-else type="warning">未部署</ElTag>
+              <ElTag
                 v-if="scope.row.processDefinition?.suspensionState === 2"
                 type="warning"
                 class="ml-10px"
               >
                 已停用
-              </el-tag>
+              </ElTag>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="200" fixed="right">
           <template #default="scope">
-            <el-button
+            <ElButton
               link
               type="primary"
               @click="handleForm('update', scope.row.id)"
               :disabled="!isManagerUser(scope.row) && !hasPermiUpdate"
             >
               修改
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-if="hasPermiCreate"
               link
               type="primary"
@@ -567,8 +567,8 @@ watchEffect(() => {
               :disabled="!isManagerUser(scope.row) && !hasPermiUpdate"
             >
               复制
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               class="!ml-5px"
               type="primary"
@@ -576,22 +576,22 @@ watchEffect(() => {
               :disabled="!isManagerUser(scope.row) && !hasPermiDeploy"
             >
               发布
-            </el-button>
-            <el-dropdown
+            </ElButton>
+            <ElDropdown
               class="!align-middle ml-5px"
               @command="(command) => handleModelCommand(command, scope.row)"
               v-if="hasPermiMore"
             >
-              <el-button type="primary" link>更多</el-button>
+              <ElButton type="primary" link>更多</ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="handleDefinitionList" v-if="hasPermiPdQuery">
+                <ElDropdownMenu>
+                  <ElDropdownItem command="handleDefinitionList" v-if="hasPermiPdQuery">
                     历史
-                  </el-dropdown-item>
-                  <el-dropdown-item command="handleExport" v-if="hasPermiExport">
+                  </ElDropdownItem>
+                  <ElDropdownItem command="handleExport" v-if="hasPermiExport">
                     导出
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     command="handleReport"
                     v-if="
                       checkPermi(['bpm:process-instance:manager-query']) &&
@@ -600,38 +600,38 @@ watchEffect(() => {
                     :disabled="!isManagerUser(scope.row)"
                   >
                     报表
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     command="handleChangeState"
                     v-if="hasPermiUpdate && scope.row.processDefinition"
                     :disabled="!isManagerUser(scope.row)"
                   >
                     {{ scope.row.processDefinition.suspensionState === 1 ? '停用' : '启用' }}
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     type="danger"
                     command="handleClean"
                     v-if="checkPermi(['bpm:model:clean'])"
                     :disabled="!isManagerUser(scope.row)"
                   >
                     清理
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     type="danger"
                     command="handleDelete"
                     v-if="hasPermiDelete"
                     :disabled="!isManagerUser(scope.row)"
                   >
                     删除
-                  </el-dropdown-item>
-                </el-dropdown-menu>
+                  </ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
+            </ElDropdown>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </div>
-  </el-collapse-transition>
+  </ElCollapseTransition>
 
   <!-- 重命名分类弹窗 -->
   <Dialog :fullscreen="false" class="rename-dialog" v-model="renameCategoryVisible" width="400">
@@ -639,12 +639,12 @@ watchEffect(() => {
       <div class="pl-10px font-bold text-18px"> 重命名分类 </div>
     </template>
     <div class="px-30px">
-      <el-input v-model="renameCategoryForm.name" />
+      <ElInput v-model="renameCategoryForm.name" />
     </div>
     <template #footer>
       <div class="pr-25px pb-25px">
-        <el-button @click="renameCategoryVisible = false">取 消</el-button>
-        <el-button type="primary" @click="handleRenameConfirm">确 定</el-button>
+        <ElButton @click="renameCategoryVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="handleRenameConfirm">确 定</ElButton>
       </div>
     </template>
   </Dialog>

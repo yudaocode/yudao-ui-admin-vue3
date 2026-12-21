@@ -52,17 +52,17 @@ defineExpose({ handleRefresh })
 
 <template>
   <div class="pl-60px pr-20px py-10px">
-    <el-table v-loading="loading" :data="list" border size="small">
-      <el-table-column label="移入仓库" align="center" prop="toWarehouseName" min-width="100" />
-      <el-table-column label="移入库区" align="center" prop="toLocationName" min-width="100" />
-      <el-table-column label="移入库位" align="center" prop="toAreaName" min-width="100" />
-      <el-table-column label="数量" align="center" prop="quantity" width="100" />
-      <el-table-column v-if="isStock" label="操作" align="center" width="120" fixed="right">
+    <ElTable v-loading="loading" :data="list" border size="small">
+      <ElTableColumn label="移入仓库" align="center" prop="toWarehouseName" min-width="100" />
+      <ElTableColumn label="移入库区" align="center" prop="toLocationName" min-width="100" />
+      <ElTableColumn label="移入库位" align="center" prop="toAreaName" min-width="100" />
+      <ElTableColumn label="数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn v-if="isStock" label="操作" align="center" width="120" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="emit('edit-detail', scope.row.id)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="emit('edit-detail', scope.row.id)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
 </template>

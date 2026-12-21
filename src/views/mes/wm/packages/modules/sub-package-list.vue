@@ -77,45 +77,45 @@ onMounted(handleRefresh)
 
 <template>
   <div class="overflow-hidden">
-    <el-button v-if="isEditable" type="primary" plain @click="handleAddChild" class="mb-10px">
+    <ElButton v-if="isEditable" type="primary" plain @click="handleAddChild" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加子箱
-    </el-button>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="装箱单编号" align="center" prop="code" min-width="160" fixed="left">
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="装箱单编号" align="center" prop="code" min-width="160" fixed="left">
         <template #default="scope">
           <span>{{ scope.row.code }}</span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="装箱日期"
         align="center"
         prop="packageDate"
         :formatter="dateColumnFormatter"
         width="120"
       />
-      <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" min-width="140" />
-      <el-table-column label="发票编号" align="center" prop="invoiceCode" min-width="120" />
-      <el-table-column label="客户编码" align="center" prop="clientCode" min-width="100" />
-      <el-table-column label="客户名称" align="center" prop="clientName" min-width="120" />
-      <el-table-column label="箱长度" align="center" prop="length" width="80" />
-      <el-table-column label="箱宽度" align="center" prop="width" width="80" />
-      <el-table-column label="箱高度" align="center" prop="height" width="80" />
-      <el-table-column label="尺寸单位" align="center" prop="sizeUnitName" width="90" />
-      <el-table-column label="净重" align="center" prop="netWeight" width="80" />
-      <el-table-column label="毛重" align="center" prop="grossWeight" width="80" />
-      <el-table-column label="重量单位" align="center" prop="weightUnitName" width="90" />
-      <el-table-column label="检查员" align="center" prop="inspectorName" min-width="100" />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="100">
+      <ElTableColumn label="销售订单编号" align="center" prop="salesOrderCode" min-width="140" />
+      <ElTableColumn label="发票编号" align="center" prop="invoiceCode" min-width="120" />
+      <ElTableColumn label="客户编码" align="center" prop="clientCode" min-width="100" />
+      <ElTableColumn label="客户名称" align="center" prop="clientName" min-width="120" />
+      <ElTableColumn label="箱长度" align="center" prop="length" width="80" />
+      <ElTableColumn label="箱宽度" align="center" prop="width" width="80" />
+      <ElTableColumn label="箱高度" align="center" prop="height" width="80" />
+      <ElTableColumn label="尺寸单位" align="center" prop="sizeUnitName" width="90" />
+      <ElTableColumn label="净重" align="center" prop="netWeight" width="80" />
+      <ElTableColumn label="毛重" align="center" prop="grossWeight" width="80" />
+      <ElTableColumn label="重量单位" align="center" prop="weightUnitName" width="90" />
+      <ElTableColumn label="检查员" align="center" prop="inspectorName" min-width="100" />
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column v-if="isEditable" label="操作" align="center" width="120">
+      </ElTableColumn>
+      <ElTableColumn v-if="isEditable" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="danger" @click="handleRemoveChild(scope.row.id)"> 移除 </el-button>
+          <ElButton link type="danger" @click="handleRemoveChild(scope.row.id)"> 移除 </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

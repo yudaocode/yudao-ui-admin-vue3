@@ -55,12 +55,12 @@ defineExpose({ handleRefresh })
 <!-- DONE @芋艿：未 review（AI 未修复原因：标注为后续人工 review，需人工介入） -->
 <template>
   <div class="pl-60px pr-20px py-10px">
-    <el-table v-loading="loading" :data="list" border size="small">
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" min-width="100" />
-      <el-table-column label="库区名称" align="center" prop="locationName" min-width="100" />
-      <el-table-column label="库位名称" align="center" prop="areaName" min-width="100" />
-      <el-table-column label="数量" align="center" prop="quantity" width="100" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" border size="small">
+      <ElTableColumn label="仓库名称" align="center" prop="warehouseName" min-width="100" />
+      <ElTableColumn label="库区名称" align="center" prop="locationName" min-width="100" />
+      <ElTableColumn label="库位名称" align="center" prop="areaName" min-width="100" />
+      <ElTableColumn label="数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn
         v-if="props.formType === 'stock'"
         label="操作"
         align="center"
@@ -68,12 +68,10 @@ defineExpose({ handleRefresh })
         fixed="right"
       >
         <template #default="scope">
-          <el-button link type="primary" @click="emit('edit-detail', scope.row.id)">
-            编辑
-          </el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="emit('edit-detail', scope.row.id)"> 编辑 </ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
 </template>

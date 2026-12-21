@@ -115,7 +115,7 @@ defineExpose({ open })
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="900px">
     <!-- 基本信息表单 -->
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -123,81 +123,81 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row :gutter="16">
-        <el-col :span="24">
-          <el-form-item label="方案编号" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入方案编号">
+      <ElRow :gutter="16">
+        <ElCol :span="24">
+          <ElFormItem label="方案编号" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入方案编号">
               <template #append>
-                <el-button @click="handleGenerateCode"> 生成 </el-button>
+                <ElButton @click="handleGenerateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="方案名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入方案名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择" class="!w-1/1">
-              <el-option
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="方案名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入方案名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="状态" prop="status">
+            <ElSelect v-model="formData.status" placeholder="请选择" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="检测种类" prop="types">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="检测种类" prop="types">
+            <ElSelect
               v-model="formData.types"
               multiple
               filterable
               placeholder="请选择检测种类"
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_QC_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
 
     <!-- 子表标签页（编辑模式下显示） -->
     <template v-if="formData.id">
-      <el-divider />
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="检测指标项" name="indicator">
+      <ElDivider />
+      <ElTabs v-model="activeTab">
+        <ElTabPane label="检测指标项" name="indicator">
           <TemplateIndicatorList :template-id="formData.id" />
-        </el-tab-pane>
-        <el-tab-pane label="产品关联" name="item">
+        </ElTabPane>
+        <ElTabPane label="产品关联" name="item">
           <TemplateItemList :template-id="formData.id" />
-        </el-tab-pane>
-      </el-tabs>
+        </ElTabPane>
+      </ElTabs>
     </template>
 
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

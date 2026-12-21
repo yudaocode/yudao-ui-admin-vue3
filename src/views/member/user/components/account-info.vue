@@ -11,50 +11,50 @@ withDefaults(defineProps<{ user: MemberUserRespVO; wallet: PayWalletRespVO; colu
 </script>
 
 <template>
-  <el-descriptions :class="{ 'kefu-descriptions': column === 1 }" :column="column">
-    <el-descriptions-item>
+  <ElDescriptions :class="{ 'kefu-descriptions': column === 1 }" :column="column">
+    <ElDescriptionsItem>
       <template #label>
         <DescriptionsItemLabel icon="svg-icon:member_level" label=" 等级 " />
       </template>
       {{ user.levelName || '无' }}
-    </el-descriptions-item>
-    <el-descriptions-item>
+    </ElDescriptionsItem>
+    <ElDescriptionsItem>
       <template #label>
         <DescriptionsItemLabel icon="ep:suitcase" label=" 成长值 " />
       </template>
       {{ user.experience || 0 }}
-    </el-descriptions-item>
-    <el-descriptions-item>
+    </ElDescriptionsItem>
+    <ElDescriptionsItem>
       <template #label>
         <DescriptionsItemLabel icon="ep:coin" label=" 当前积分 " />
       </template>
       {{ user.point || 0 }}
-    </el-descriptions-item>
-    <el-descriptions-item>
+    </ElDescriptionsItem>
+    <ElDescriptionsItem>
       <template #label>
         <DescriptionsItemLabel icon="ep:coin" label=" 总积分 " />
       </template>
       {{ user.totalPoint || 0 }}
-    </el-descriptions-item>
-    <el-descriptions-item>
+    </ElDescriptionsItem>
+    <ElDescriptionsItem>
       <template #label>
         <DescriptionsItemLabel icon="svg-icon:member_balance" label=" 当前余额 " />
       </template>
       {{ formatFenToYuan(wallet.balance || 0) }}
-    </el-descriptions-item>
-    <el-descriptions-item>
+    </ElDescriptionsItem>
+    <ElDescriptionsItem>
       <template #label>
         <DescriptionsItemLabel icon="svg-icon:member_expenditure_balance" label=" 支出金额 " />
       </template>
       {{ formatFenToYuan(wallet.totalExpense || 0) }}
-    </el-descriptions-item>
-    <el-descriptions-item>
+    </ElDescriptionsItem>
+    <ElDescriptionsItem>
       <template #label>
         <DescriptionsItemLabel icon="svg-icon:member_recharge_balance" label=" 充值金额 " />
       </template>
       {{ formatFenToYuan(wallet.totalRecharge || 0) }}
-    </el-descriptions-item>
-  </el-descriptions>
+    </ElDescriptionsItem>
+  </ElDescriptions>
 </template>
 
 <style lang="scss" scoped>

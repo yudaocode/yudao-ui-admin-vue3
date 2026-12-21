@@ -97,10 +97,10 @@ defineExpose({ open })
 <template>
   <Dialog title="选择要导入的模型" v-model="dialogVisible" width="900px">
     <!-- 按模型标识过滤 -->
-    <el-input v-model="keyword" placeholder="请输入模型标识" clearable class="!w-240px mb-10px">
+    <ElInput v-model="keyword" placeholder="请输入模型标识" clearable class="!w-240px mb-10px">
       <template #prefix><Icon icon="ep:search" /></template>
-    </el-input>
-    <el-table
+    </ElInput>
+    <ElTable
       ref="tableRef"
       row-key="model"
       v-loading="loading"
@@ -110,14 +110,14 @@ defineExpose({ open })
       @selection-change="handleSelectionChange"
     >
       <!-- 已导入的模型不可勾选 -->
-      <el-table-column
+      <ElTableColumn
         type="selection"
         width="55"
         :selectable="(row: RemoteModel) => !row.imported"
         reserve-selection
       />
-      <el-table-column label="序号" type="index" align="center" width="60" />
-      <el-table-column
+      <ElTableColumn label="序号" type="index" align="center" width="60" />
+      <ElTableColumn
         label="模型标识"
         align="left"
         header-align="left"
@@ -127,9 +127,9 @@ defineExpose({ open })
         min-width="200"
       />
       <!-- 上下文窗口、输出上限按供应商返回的元数据预填，可以更正；勾选的模型两项都必须填写 -->
-      <el-table-column label="上下文窗口" align="center" width="150" :show-overflow-tooltip="false">
+      <ElTableColumn label="上下文窗口" align="center" width="150" :show-overflow-tooltip="false">
         <template #default="scope">
-          <el-input-number
+          <ElInputNumber
             v-if="!scope.row.imported"
             v-model="scope.row.contextTokens"
             :min="1"
@@ -139,15 +139,15 @@ defineExpose({ open })
             class="!w-full"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="输出 Token 上限"
         align="center"
         width="150"
         :show-overflow-tooltip="false"
       >
         <template #default="scope">
-          <el-input-number
+          <ElInputNumber
             v-if="!scope.row.imported"
             v-model="scope.row.maxOutputTokens"
             :min="1"
@@ -157,25 +157,25 @@ defineExpose({ open })
             class="!w-full"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" width="110">
         <template #default="scope">
-          <el-tag v-if="scope.row.imported" type="info">已导入</el-tag>
+          <ElTag v-if="scope.row.imported" type="info">已导入</ElTag>
         </template>
-      </el-table-column>
+      </ElTableColumn>
       <template #empty>
-        <el-empty :description="loading ? '远程模型拉取中' : '远程暂未返回可用模型'" />
+        <ElEmpty :description="loading ? '远程模型拉取中' : '远程暂未返回可用模型'" />
       </template>
-    </el-table>
+    </ElTable>
     <template #footer>
-      <el-button
+      <ElButton
         @click="submitImport"
         type="primary"
         :disabled="isEmpty(checkedModels) || submitLoading"
       >
         导 入（{{ checkedModels.length }}）
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

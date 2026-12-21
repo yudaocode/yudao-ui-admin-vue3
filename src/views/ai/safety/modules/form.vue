@@ -155,33 +155,33 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="720px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="配置名称" prop="name">
-        <el-input
+      <ElFormItem label="配置名称" prop="name">
+        <ElInput
           v-model="formData.name"
           placeholder="请输入配置名称"
           maxlength="100"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="分类" prop="category">
-        <el-select v-model="formData.category" placeholder="请选择分类" class="!w-1/1">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="分类" prop="category">
+        <ElSelect v-model="formData.category" placeholder="请选择分类" class="!w-1/1">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SENSITIVE_WORD_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="描述" prop="description">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="2"
@@ -189,10 +189,10 @@ defineExpose({ open })
           maxlength="512"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="敏感词" prop="words">
+      </ElFormItem>
+      <ElFormItem label="敏感词" prop="words">
         <div class="w-1/1" @paste.capture="handleWordsPaste">
-          <el-select
+          <ElSelect
             v-model="formData.words"
             multiple
             filterable
@@ -213,43 +213,43 @@ defineExpose({ open })
         <div class="text-12px text-[var(--el-text-color-secondary)]">
           共 {{ formData.words?.length ?? 0 }} 个；匹配时忽略大小写、全半角和繁简体
         </div>
-      </el-form-item>
-      <el-form-item label="命中动作" prop="action">
-        <el-radio-group v-model="formData.action">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="命中动作" prop="action">
+        <ElRadioGroup v-model="formData.action">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SENSITIVE_WORD_ACTION)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
+          </ElRadio>
+        </ElRadioGroup>
         <div class="w-1/1 text-12px leading-20px text-[var(--el-text-color-secondary)]">
           {{ actionTip }}
         </div>
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.action === AiSensitiveWordActionEnum.REPLACE"
         label="替换文本"
         prop="replacement"
       >
-        <el-input v-model="formData.replacement" placeholder="请输入替换文本" maxlength="64" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+        <ElInput v-model="formData.replacement" placeholder="请输入替换文本" maxlength="64" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

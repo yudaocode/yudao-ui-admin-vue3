@@ -100,26 +100,26 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="520px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="96px"
     >
-      <el-form-item label="投入工时" prop="actualHours">
-        <el-input-number
+      <ElFormItem label="投入工时" prop="actualHours">
+        <ElInputNumber
           v-model="formData.actualHours"
           class="!w-100%"
           :min="1"
           @change="handleActualHoursChange"
         />
-      </el-form-item>
-      <el-form-item label="剩余工时" prop="remainingHours">
-        <el-input-number v-model="formData.remainingHours" class="!w-100%" :min="0" />
-      </el-form-item>
-      <el-form-item label="工时说明" prop="description">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="剩余工时" prop="remainingHours">
+        <ElInputNumber v-model="formData.remainingHours" class="!w-100%" :min="0" />
+      </ElFormItem>
+      <ElFormItem label="工时说明" prop="description">
+        <ElInput
           v-model="formData.description"
           :rows="4"
           maxlength="500"
@@ -127,11 +127,11 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

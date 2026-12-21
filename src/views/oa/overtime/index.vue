@@ -96,31 +96,31 @@ onMounted(handleRefresh)
   />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="68px"
       class="-mb-15px"
     >
-      <el-form-item label="标题" prop="title">
-        <el-input
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           placeholder="请输入标题"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="审批状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="审批状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择审批状态"
           clearable
           class="!w-240px"
         >
-          <el-option label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
-          <el-option
+          <ElOption label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
               (item) => item.value !== BpmProcessInstanceStatus.NOT_START
             )"
@@ -128,53 +128,53 @@ onMounted(handleRefresh)
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:overtime-apply:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 本人申请列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="标题" min-width="240">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="标题" min-width="240">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.title }}</el-button>
+          <ElButton link type="primary" @click="handleDetail(row.id)">{{ row.title }}</ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="紧急程度" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="紧急程度" width="110">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_APPLY_URGENCY" :value="row.urgency" />
         </template>
-      </el-table-column>
-      <el-table-column label="申请人" prop="creatorName" width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="申请人" prop="creatorName" width="120" />
+      <ElTableColumn
         label="申请时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="审批状态" width="110">
+      <ElTableColumn label="审批状态" width="110">
         <template #default="{ row }">
-          <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
+          <ElTag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
             未提交
-          </el-tag>
+          </ElTag>
           <DictTag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="200" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="200" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-if="row.status === BpmProcessInstanceStatus.NOT_START"
             v-hasPermi="['oa:overtime-apply:create']"
             link
@@ -182,8 +182,8 @@ onMounted(handleRefresh)
             @click="handleSubmit(row.id)"
           >
             提交
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="row.status === BpmProcessInstanceStatus.NOT_START"
             v-hasPermi="['oa:overtime-apply:create']"
             link
@@ -191,18 +191,18 @@ onMounted(handleRefresh)
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="row.processInstanceId"
             link
             type="primary"
             @click="handleProcessDetail(row.processInstanceId)"
           >
             审批进度
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

@@ -78,30 +78,30 @@ defineExpose({ open })
 
 <template>
   <Dialog title="立即推送频道消息" v-model="dialogVisible" width="640">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-form-item label="所属频道" prop="channelId">
+      <ElFormItem label="所属频道" prop="channelId">
         <ChannelSelect v-model="formData.channelId" placeholder="请选择频道（用于加载素材）" />
-      </el-form-item>
-      <el-form-item label="素材" prop="materialId">
+      </ElFormItem>
+      <ElFormItem label="素材" prop="materialId">
         <MaterialSelect
           v-model="formData.materialId"
           :channel-id="formData.channelId"
           placeholder="请选择素材"
         />
-      </el-form-item>
-      <el-form-item label="受众">
-        <el-radio-group v-model="formData.receiverUserType">
-          <el-radio value="all">全员</el-radio>
-          <el-radio value="users">指定用户</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem label="受众">
+        <ElRadioGroup v-model="formData.receiverUserType">
+          <ElRadio value="all">全员</ElRadio>
+          <ElRadio value="users">指定用户</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.receiverUserType === 'users'"
         label="接收用户"
         prop="receiverUserIds"
@@ -112,11 +112,11 @@ defineExpose({ open })
           placeholder="请选择接收用户"
           @change="handleReceiverUserChange"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确认推送</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确认推送</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

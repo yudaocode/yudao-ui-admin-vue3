@@ -74,83 +74,83 @@ onMounted(handleRefresh)
   <DocAlert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
 
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="定义编号" align="center" prop="id" min-width="250" />
-      <el-table-column label="流程名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="流程图标" align="center" min-width="50">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="定义编号" align="center" prop="id" min-width="250" />
+      <ElTableColumn label="流程名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="流程图标" align="center" min-width="50">
         <template #default="{ row }">
-          <el-image v-if="row.icon" :src="row.icon" class="h-24px w-24pxrounded" />
+          <ElImage v-if="row.icon" :src="row.icon" class="h-24px w-24pxrounded" />
         </template>
-      </el-table-column>
-      <el-table-column label="可见范围" prop="startUserIds" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="可见范围" prop="startUserIds" min-width="100">
         <template #default="{ row }">
-          <el-text v-if="!row.startUsers?.length"> 全部可见 </el-text>
-          <el-text v-else-if="row.startUsers.length === 1">
+          <ElText v-if="!row.startUsers?.length"> 全部可见 </ElText>
+          <ElText v-else-if="row.startUsers.length === 1">
             {{ row.startUsers[0].nickname }}
-          </el-text>
-          <el-text v-else>
-            <el-tooltip
+          </ElText>
+          <ElText v-else>
+            <ElTooltip
               class="box-item"
               effect="dark"
               placement="top"
               :content="row.startUsers.map((user: any) => user.nickname).join('、')"
             >
               {{ row.startUsers[0].nickname }}等 {{ row.startUsers.length }} 人可见
-            </el-tooltip>
-          </el-text>
+            </ElTooltip>
+          </ElText>
         </template>
-      </el-table-column>
-      <el-table-column label="流程类型" prop="modelType" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="流程类型" prop="modelType" min-width="120">
         <template #default="{ row }">
           <DictTag :value="row.modelType" :type="DICT_TYPE.BPM_MODEL_TYPE" />
         </template>
-      </el-table-column>
-      <el-table-column label="表单信息" prop="formType" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="表单信息" prop="formType" min-width="150">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.formType === BpmModelFormType.NORMAL"
             type="primary"
             link
             @click="handleFormDetail(scope.row)"
           >
             <span>{{ scope.row.formName }}</span>
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="scope.row.formType === BpmModelFormType.CUSTOM"
             type="primary"
             link
             @click="handleFormDetail(scope.row)"
           >
             <span>{{ scope.row.formCustomCreatePath }}</span>
-          </el-button>
+          </ElButton>
           <label v-else>暂无表单</label>
         </template>
-      </el-table-column>
-      <el-table-column label="流程版本" align="center" min-width="80">
+      </ElTableColumn>
+      <ElTableColumn label="流程版本" align="center" min-width="80">
         <template #default="scope">
-          <el-tag>v{{ scope.row.version }}</el-tag>
+          <ElTag>v{{ scope.row.version }}</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="部署时间"
         align="center"
         prop="deploymentTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="openModelForm(scope.row.id)"
             v-hasPermi="['bpm:model:update']"
           >
             恢复
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

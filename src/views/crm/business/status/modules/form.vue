@@ -143,21 +143,21 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="状态组名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入状态组名" />
-      </el-form-item>
-      <el-form-item label="应用部门" prop="deptIds">
+      <ElFormItem label="状态组名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入状态组名" />
+      </ElFormItem>
+      <ElFormItem label="应用部门" prop="deptIds">
         <template #label>
           <Tooltip message="不选择部门时，默认全公司生效" title="应用部门" />
         </template>
-        <el-tree
+        <ElTree
           ref="treeRef"
           :data="deptList"
           :props="defaultProps"
@@ -166,37 +166,37 @@ defineExpose({ open })
           placeholder="请选择归属部门"
           show-checkbox
         />
-      </el-form-item>
-      <el-form-item label="阶段设置" prop="statuses">
-        <el-table border style="width: 100%" :data="formData.statuses.concat(DEFAULT_STATUSES)">
-          <el-table-column align="center" label="阶段" width="70">
+      </ElFormItem>
+      <ElFormItem label="阶段设置" prop="statuses">
+        <ElTable border style="width: 100%" :data="formData.statuses.concat(DEFAULT_STATUSES)">
+          <ElTableColumn align="center" label="阶段" width="70">
             <template #default="scope">
-              <el-text v-if="!scope.row.endStatus">阶段 {{ scope.$index + 1 }}</el-text>
-              <el-text v-else>结束</el-text>
+              <ElText v-if="!scope.row.endStatus">阶段 {{ scope.$index + 1 }}</ElText>
+              <ElText v-else>结束</ElText>
             </template>
-          </el-table-column>
-          <el-table-column align="center" label="阶段名称" width="160" prop="name">
+          </ElTableColumn>
+          <ElTableColumn align="center" label="阶段名称" width="160" prop="name">
             <template #default="{ row, $index }">
-              <el-form-item
+              <ElFormItem
                 v-if="!row.endStatus"
                 :prop="`statuses.${$index}.name`"
                 :rules="formRules.statusName"
                 class="mb-0px!"
               >
-                <el-input v-model="row.name" placeholder="请输入状态名称" />
-              </el-form-item>
-              <el-text v-else>{{ row.name }}</el-text>
+                <ElInput v-model="row.name" placeholder="请输入状态名称" />
+              </ElFormItem>
+              <ElText v-else>{{ row.name }}</ElText>
             </template>
-          </el-table-column>
-          <el-table-column width="140" align="center" label="赢单率（%）" prop="percent">
+          </ElTableColumn>
+          <ElTableColumn width="140" align="center" label="赢单率（%）" prop="percent">
             <template #default="{ row, $index }">
-              <el-form-item
+              <ElFormItem
                 v-if="!row.endStatus"
                 :prop="`statuses.${$index}.percent`"
                 :rules="formRules.statusPercent"
                 class="mb-0px!"
               >
-                <el-input-number
+                <ElInputNumber
                   v-model="row.percent"
                   placeholder="请输入赢单率"
                   controls-position="right"
@@ -205,21 +205,21 @@ defineExpose({ open })
                   :precision="2"
                   class="!w-1/1"
                 />
-              </el-form-item>
-              <el-text v-else>{{ row.percent }}</el-text>
+              </ElFormItem>
+              <ElText v-else>{{ row.percent }}</ElText>
             </template>
-          </el-table-column>
-          <el-table-column label="操作" width="110" align="center">
+          </ElTableColumn>
+          <ElTableColumn label="操作" width="110" align="center">
             <template #default="scope">
-              <el-button
+              <ElButton
                 v-if="!scope.row.endStatus"
                 link
                 type="primary"
                 @click="() => handleStatusAdd()"
               >
                 添加
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="!scope.row.endStatus"
                 link
                 type="danger"
@@ -227,15 +227,15 @@ defineExpose({ open })
                 :disabled="formData.statuses.length <= 1"
               >
                 删除
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
-      </el-form-item>
-    </el-form>
+          </ElTableColumn>
+        </ElTable>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

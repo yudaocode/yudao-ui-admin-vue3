@@ -327,57 +327,53 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <el-form-item label="执行类型" key="executeType">
-      <el-select v-model="serviceTaskForm.executeType" @change="handleExecuteTypeChange">
-        <el-option label="Java类" value="class" />
-        <el-option label="表达式" value="expression" />
-        <el-option label="代理表达式" value="delegateExpression" />
-        <el-option label="HTTP 调用" value="http" />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+    <ElFormItem label="执行类型" key="executeType">
+      <ElSelect v-model="serviceTaskForm.executeType" @change="handleExecuteTypeChange">
+        <ElOption label="Java类" value="class" />
+        <ElOption label="表达式" value="expression" />
+        <ElOption label="代理表达式" value="delegateExpression" />
+        <ElOption label="HTTP 调用" value="http" />
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="serviceTaskForm.executeType === 'class'"
       label="Java类"
       prop="class"
       key="execute-class"
     >
-      <el-input v-model="serviceTaskForm.class" clearable @change="updateElementTask" />
-    </el-form-item>
-    <el-form-item
+      <ElInput v-model="serviceTaskForm.class" clearable @change="updateElementTask" />
+    </ElFormItem>
+    <ElFormItem
       v-if="serviceTaskForm.executeType === 'expression'"
       label="表达式"
       prop="expression"
       key="execute-expression"
     >
-      <el-input v-model="serviceTaskForm.expression" clearable @change="updateElementTask" />
-    </el-form-item>
-    <el-form-item
+      <ElInput v-model="serviceTaskForm.expression" clearable @change="updateElementTask" />
+    </ElFormItem>
+    <ElFormItem
       v-if="serviceTaskForm.executeType === 'delegateExpression'"
       label="代理表达式"
       prop="delegateExpression"
       key="execute-delegate"
     >
-      <el-input
-        v-model="serviceTaskForm.delegateExpression"
-        clearable
-        @change="updateElementTask"
-      />
-    </el-form-item>
+      <ElInput v-model="serviceTaskForm.delegateExpression" clearable @change="updateElementTask" />
+    </ElFormItem>
     <template v-if="serviceTaskForm.executeType === 'http'">
-      <el-form-item label="请求方法" key="http-method">
-        <el-radio-group v-model="httpTaskForm.requestMethod">
-          <el-radio-button label="GET" value="GET" />
-          <el-radio-button label="POST" value="POST" />
-          <el-radio-button label="PUT" value="PUT" />
-          <el-radio-button label="DELETE" value="DELETE" />
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="请求地址" key="http-url" prop="requestUrl">
-        <el-input v-model="httpTaskForm.requestUrl" clearable />
-      </el-form-item>
-      <el-form-item label="请求头" key="http-headers">
+      <ElFormItem label="请求方法" key="http-method">
+        <ElRadioGroup v-model="httpTaskForm.requestMethod">
+          <ElRadioButton label="GET" value="GET" />
+          <ElRadioButton label="POST" value="POST" />
+          <ElRadioButton label="PUT" value="PUT" />
+          <ElRadioButton label="DELETE" value="DELETE" />
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="请求地址" key="http-url" prop="requestUrl">
+        <ElInput v-model="httpTaskForm.requestUrl" clearable />
+      </ElFormItem>
+      <ElFormItem label="请求头" key="http-headers">
         <div style="display: flex; gap: 8px; align-items: flex-start; width: 100%">
-          <el-input
+          <ElInput
             v-model="httpTaskForm.requestHeaders"
             type="textarea"
             resize="vertical"
@@ -386,34 +382,34 @@ onBeforeUnmount(() => {
             placeholder="点击右侧编辑按钮添加请求头"
             style="flex: 1; min-width: 0"
           />
-          <el-button
+          <ElButton
             type="primary"
             :icon="Edit"
             @click="showHeaderEditor = true"
             style="flex-shrink: 0"
           >
             编辑
-          </el-button>
+          </ElButton>
         </div>
-      </el-form-item>
-      <el-form-item label="禁止重定向" key="http-disallow-redirects">
-        <el-switch v-model="httpTaskForm.disallowRedirects" />
-      </el-form-item>
-      <el-form-item label="忽略异常" key="http-ignore-exception">
-        <el-switch v-model="httpTaskForm.ignoreException" />
-      </el-form-item>
-      <el-form-item label="保存返回变量" key="http-save-response">
-        <el-switch v-model="httpTaskForm.saveResponseParameters" />
-      </el-form-item>
-      <el-form-item label="是否瞬间变量" key="http-save-transient">
-        <el-switch v-model="httpTaskForm.saveResponseParametersTransient" />
-      </el-form-item>
-      <el-form-item label="返回变量前缀" key="http-result-variable-prefix">
-        <el-input v-model="httpTaskForm.resultVariablePrefix" />
-      </el-form-item>
-      <el-form-item label="格式化返回为JSON" key="http-save-json">
-        <el-switch v-model="httpTaskForm.saveResponseVariableAsJson" />
-      </el-form-item>
+      </ElFormItem>
+      <ElFormItem label="禁止重定向" key="http-disallow-redirects">
+        <ElSwitch v-model="httpTaskForm.disallowRedirects" />
+      </ElFormItem>
+      <ElFormItem label="忽略异常" key="http-ignore-exception">
+        <ElSwitch v-model="httpTaskForm.ignoreException" />
+      </ElFormItem>
+      <ElFormItem label="保存返回变量" key="http-save-response">
+        <ElSwitch v-model="httpTaskForm.saveResponseParameters" />
+      </ElFormItem>
+      <ElFormItem label="是否瞬间变量" key="http-save-transient">
+        <ElSwitch v-model="httpTaskForm.saveResponseParametersTransient" />
+      </ElFormItem>
+      <ElFormItem label="返回变量前缀" key="http-result-variable-prefix">
+        <ElInput v-model="httpTaskForm.resultVariablePrefix" />
+      </ElFormItem>
+      <ElFormItem label="格式化返回为JSON" key="http-save-json">
+        <ElSwitch v-model="httpTaskForm.saveResponseVariableAsJson" />
+      </ElFormItem>
     </template>
 
     <!-- 请求头编辑器 -->

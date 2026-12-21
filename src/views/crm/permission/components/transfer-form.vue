@@ -125,52 +125,52 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="30%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="150px"
     >
-      <el-form-item label="选择新负责人" prop="newOwnerUserId">
-        <el-select v-model="formData.newOwnerUserId">
-          <el-option
+      <ElFormItem label="选择新负责人" prop="newOwnerUserId">
+        <ElSelect v-model="formData.newOwnerUserId">
+          <ElOption
             v-for="item in userOptions"
             :key="item.id"
             :label="item.nickname"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="老负责人">
-        <el-radio-group v-model="oldOwnerHandler" @change="handleOwnerChange">
-          <el-radio :value="false" size="large">移除</el-radio>
-          <el-radio :value="true" size="large">加入团队</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="oldOwnerHandler" label="老负责人权限级别" prop="oldOwnerPermissionLevel">
-        <el-radio-group v-model="formData.oldOwnerPermissionLevel">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="老负责人">
+        <ElRadioGroup v-model="oldOwnerHandler" @change="handleOwnerChange">
+          <ElRadio :value="false" size="large">移除</ElRadio>
+          <ElRadio :value="true" size="large">加入团队</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="oldOwnerHandler" label="老负责人权限级别" prop="oldOwnerPermissionLevel">
+        <ElRadioGroup v-model="formData.oldOwnerPermissionLevel">
           <template
             v-for="dict in getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL)"
             :key="dict.value"
           >
-            <el-radio v-if="dict.value != PermissionLevelEnum.OWNER" :value="dict.value">
+            <ElRadio v-if="dict.value != PermissionLevelEnum.OWNER" :value="dict.value">
               {{ dict.label }}
-            </el-radio>
+            </ElRadio>
           </template>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="bizType === BizTypeEnum.CRM_CUSTOMER" label="同时转移">
-        <el-checkbox-group v-model="formData.toBizTypes">
-          <el-checkbox :value="BizTypeEnum.CRM_CONTACT">联系人</el-checkbox>
-          <el-checkbox :value="BizTypeEnum.CRM_BUSINESS">商机</el-checkbox>
-          <el-checkbox :value="BizTypeEnum.CRM_CONTRACT">合同</el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-    </el-form>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="bizType === BizTypeEnum.CRM_CUSTOMER" label="同时转移">
+        <ElCheckboxGroup v-model="formData.toBizTypes">
+          <ElCheckbox :value="BizTypeEnum.CRM_CONTACT">联系人</ElCheckbox>
+          <ElCheckbox :value="BizTypeEnum.CRM_BUSINESS">商机</ElCheckbox>
+          <ElCheckbox :value="BizTypeEnum.CRM_CONTRACT">合同</ElCheckbox>
+        </ElCheckboxGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

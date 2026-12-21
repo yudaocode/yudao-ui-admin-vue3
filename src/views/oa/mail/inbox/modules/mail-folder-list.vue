@@ -33,14 +33,14 @@ const emit = defineEmits<{
       :disabled="syncing || composing"
       @change="emit('account-change')"
     />
-    <el-button
+    <ElButton
       type="primary"
       class="mt-8px !ml-0"
       :disabled="!accountId || composing"
       @click="emit('compose')"
     >
       写信
-    </el-button>
+    </ElButton>
     <nav class="mt-12px min-h-0 flex-1 overflow-auto">
       <button
         v-for="folder in folders"
@@ -67,10 +67,10 @@ const emit = defineEmits<{
       </button>
     </nav>
     <div class="mt-auto pt-16px">
-      <el-button :loading="syncing" :disabled="!accountId || composing" @click="emit('sync')">
+      <ElButton :loading="syncing" :disabled="!accountId || composing" @click="emit('sync')">
         同步
-      </el-button>
-      <el-button @click="emit('settings')">账号设置</el-button>
+      </ElButton>
+      <ElButton @click="emit('settings')">账号设置</ElButton>
     </div>
   </aside>
 </template>

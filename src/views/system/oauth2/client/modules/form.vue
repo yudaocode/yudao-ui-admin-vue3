@@ -114,111 +114,111 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" max-height="500px" scroll>
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="160px"
     >
-      <el-form-item label="客户端编号" prop="secret">
-        <el-input v-model="formData.clientId" placeholder="请输入客户端编号" />
-      </el-form-item>
-      <el-form-item label="客户端密钥" prop="secret">
-        <el-input v-model="formData.secret" placeholder="请输入客户端密钥" />
-      </el-form-item>
-      <el-form-item label="应用名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入应用名" />
-      </el-form-item>
-      <el-form-item label="应用图标">
+      <ElFormItem label="客户端编号" prop="secret">
+        <ElInput v-model="formData.clientId" placeholder="请输入客户端编号" />
+      </ElFormItem>
+      <ElFormItem label="客户端密钥" prop="secret">
+        <ElInput v-model="formData.secret" placeholder="请输入客户端密钥" />
+      </ElFormItem>
+      <ElFormItem label="应用名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入应用名" />
+      </ElFormItem>
+      <ElFormItem label="应用图标">
         <ImageUpload v-model="formData.logo" />
-      </el-form-item>
-      <el-form-item label="应用描述">
-        <el-input v-model="formData.description" placeholder="请输入应用名" type="textarea" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="应用描述">
+        <ElInput v-model="formData.description" placeholder="请输入应用名" type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="访问令牌的有效期" prop="accessTokenValiditySeconds">
-        <el-input-number v-model="formData.accessTokenValiditySeconds" placeholder="单位：秒" />
-      </el-form-item>
-      <el-form-item label="刷新令牌的有效期" prop="refreshTokenValiditySeconds">
-        <el-input-number v-model="formData.refreshTokenValiditySeconds" placeholder="单位：秒" />
-      </el-form-item>
-      <el-form-item label="授权类型" prop="authorizedGrantTypes">
-        <el-select
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="访问令牌的有效期" prop="accessTokenValiditySeconds">
+        <ElInputNumber v-model="formData.accessTokenValiditySeconds" placeholder="单位：秒" />
+      </ElFormItem>
+      <ElFormItem label="刷新令牌的有效期" prop="refreshTokenValiditySeconds">
+        <ElInputNumber v-model="formData.refreshTokenValiditySeconds" placeholder="单位：秒" />
+      </ElFormItem>
+      <ElFormItem label="授权类型" prop="authorizedGrantTypes">
+        <ElSelect
           v-model="formData.authorizedGrantTypes"
           filterable
           multiple
           placeholder="请输入授权类型"
           class="w-full"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.SYSTEM_OAUTH2_GRANT_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="授权范围" prop="scopes">
-        <el-input-tag
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="授权范围" prop="scopes">
+        <ElInputTag
           v-model="formData.scopes"
           placeholder="输入授权范围后按回车确认"
           class="w-full"
         />
-      </el-form-item>
-      <el-form-item label="自动授权范围" prop="autoApproveScopes">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="自动授权范围" prop="autoApproveScopes">
+        <ElSelect
           v-model="formData.autoApproveScopes"
           filterable
           multiple
           placeholder="请选择自动授权范围"
           class="w-full"
         >
-          <el-option v-for="scope in formData.scopes" :key="scope" :label="scope" :value="scope" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="可重定向的 URI 地址" prop="redirectUris">
-        <el-input-tag
+          <ElOption v-for="scope in formData.scopes" :key="scope" :label="scope" :value="scope" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="可重定向的 URI 地址" prop="redirectUris">
+        <ElInputTag
           v-model="formData.redirectUris"
           placeholder="输入可重定向的 URI 地址后按回车确认"
           class="w-full"
         />
-      </el-form-item>
-      <el-form-item label="权限" prop="authorities">
-        <el-input-tag
+      </ElFormItem>
+      <ElFormItem label="权限" prop="authorities">
+        <ElInputTag
           v-model="formData.authorities"
           placeholder="输入权限后按回车确认"
           class="w-full"
         />
-      </el-form-item>
-      <el-form-item label="资源" prop="resourceIds">
-        <el-input-tag
+      </ElFormItem>
+      <ElFormItem label="资源" prop="resourceIds">
+        <ElInputTag
           v-model="formData.resourceIds"
           placeholder="输入资源后按回车确认"
           class="w-full"
         />
-      </el-form-item>
-      <el-form-item label="附加信息" prop="additionalInformation">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="附加信息" prop="additionalInformation">
+        <ElInput
           v-model="formData.additionalInformation"
           placeholder="请输入附加信息，JSON 格式数据"
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

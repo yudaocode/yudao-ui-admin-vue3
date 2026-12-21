@@ -280,38 +280,38 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <el-form label-width="120px">
-    <el-form-item label="规则类型" prop="candidateStrategy">
-      <el-select
+  <ElForm label-width="120px">
+    <ElFormItem label="规则类型" prop="candidateStrategy">
+      <ElSelect
         v-model="userTaskForm.candidateStrategy"
         clearable
         style="width: 100%"
         @change="changeCandidateStrategy"
       >
-        <el-option
+        <ElOption
           v-for="(dict, index) in CANDIDATE_STRATEGY"
           :key="index"
           :label="dict.label"
           :value="dict.value"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.ROLE"
       label="指定角色"
       prop="candidateParam"
     >
-      <el-select
+      <ElSelect
         v-model="userTaskForm.candidateParam"
         clearable
         multiple
         style="width: 100%"
         @change="updateElementTask"
       >
-        <el-option v-for="item in roleOptions" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+        <ElOption v-for="item in roleOptions" :key="item.id" :label="item.name" :value="item.id" />
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="
         userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_MEMBER ||
         userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_LEADER ||
@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
       prop="candidateParam"
       span="24"
     >
-      <el-tree-select
+      <ElTreeSelect
         ref="treeRef"
         v-model="userTaskForm.candidateParam"
         :data="deptTreeOptions"
@@ -332,110 +332,105 @@ onBeforeUnmount(() => {
         show-checkbox
         @change="updateElementTask"
       />
-    </el-form-item>
-    <el-form-item
+    </ElFormItem>
+    <ElFormItem
       v-if="userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.POST"
       label="指定岗位"
       prop="candidateParam"
       span="24"
     >
-      <el-select
+      <ElSelect
         v-model="userTaskForm.candidateParam"
         clearable
         multiple
         style="width: 100%"
         @change="updateElementTask"
       >
-        <el-option
-          v-for="item in postOptions"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id!"
-        />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+        <ElOption v-for="item in postOptions" :key="item.id" :label="item.name" :value="item.id!" />
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.USER"
       label="指定用户"
       prop="candidateParam"
       span="24"
     >
-      <el-select
+      <ElSelect
         v-model="userTaskForm.candidateParam"
         clearable
         multiple
         style="width: 100%"
         @change="updateElementTask"
       >
-        <el-option
+        <ElOption
           v-for="item in userOptions"
           :key="item.id"
           :label="item.nickname"
           :value="item.id"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.USER_GROUP"
       label="指定用户组"
       prop="candidateParam"
     >
-      <el-select
+      <ElSelect
         v-model="userTaskForm.candidateParam"
         clearable
         multiple
         style="width: 100%"
         @change="updateElementTask"
       >
-        <el-option
+        <ElOption
           v-for="item in userGroupOptions"
           :key="item.id"
           :label="item.name"
           :value="item.id"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER"
       label="表单内用户字段"
       prop="formUser"
     >
-      <el-select
+      <ElSelect
         v-model="userTaskForm.candidateParam"
         clearable
         style="width: 100%"
         @change="handleFormUserChange"
       >
-        <el-option
+        <ElOption
           v-for="(item, idx) in userFieldOnFormOptions"
           :key="idx"
           :label="item.title"
           :value="item.field"
           :disabled="!item.required"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_DEPT_LEADER"
       label="表单内部门字段"
       prop="formDept"
     >
-      <el-select
+      <ElSelect
         v-model="userTaskForm.candidateParam"
         clearable
         style="width: 100%"
         @change="updateElementTask"
       >
-        <el-option
+        <ElOption
           v-for="(item, idx) in deptFieldOnFormOptions"
           :key="idx"
           :label="item.title"
           :value="item.field"
           :disabled="!item.required"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="
         userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
         userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
@@ -447,47 +442,47 @@ onBeforeUnmount(() => {
       prop="deptLevel"
       span="24"
     >
-      <el-select v-model="deptLevel" clearable @change="updateElementTask">
-        <el-option
+      <ElSelect v-model="deptLevel" clearable @change="updateElementTask">
+        <ElOption
           v-for="(item, index) in MULTI_LEVEL_DEPT"
           :key="index"
           :label="item.label"
           :value="item.value"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem
       v-if="userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION"
       label="流程表达式"
       prop="candidateParam"
     >
-      <el-input
+      <ElInput
         type="textarea"
         v-model="userTaskForm.candidateParam[0]"
         clearable
         style="width: 100%"
         @change="updateElementTask"
       />
-      <el-button
+      <ElButton
         class="!w-1/1 mt-5px"
         type="success"
         size="small"
         @click="openProcessExpressionDialog"
       >
         <Icon icon="ep:select" class="mr-1px" /> 选择表达式
-      </el-button>
+      </ElButton>
       <!-- 选择弹窗 -->
       <ProcessExpressionDialog ref="processExpressionDialogRef" @select="selectProcessExpression" />
-    </el-form-item>
+    </ElFormItem>
 
-    <el-form-item label="跳过表达式" prop="skipExpression">
-      <el-input
+    <ElFormItem label="跳过表达式" prop="skipExpression">
+      <ElInput
         type="textarea"
         v-model="userTaskForm.skipExpression"
         clearable
         style="width: 100%"
         @change="updateSkipExpression"
       />
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>

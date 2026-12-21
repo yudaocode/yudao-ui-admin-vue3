@@ -96,25 +96,25 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="印章" prop="sealId">
+      <ElFormItem label="印章" prop="sealId">
         <OaSealSelect
           v-if="dialogVisible"
           v-model="formData.sealId"
           :selected-seal="{ id: formData.sealId, no: formData.sealNo, name: formData.sealName }"
           class="!w-full"
         />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="用印事由" prop="reason">
-            <el-input
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="用印事由" prop="reason">
+            <ElInput
               v-model="formData.reason"
               placeholder="请输入用印事由"
               type="textarea"
@@ -122,118 +122,118 @@ defineExpose({ open })
               maxlength="500"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="用印类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择用印类型" class="!w-full">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="用印类型" prop="type">
+            <ElSelect v-model="formData.type" placeholder="请选择用印类型" class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="用印方式" prop="mode">
-            <el-select v-model="formData.mode" placeholder="请选择用印方式" class="!w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="用印方式" prop="mode">
+            <ElSelect v-model="formData.mode" placeholder="请选择用印方式" class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_SEAL_USE_MODE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="文件标题" prop="documentTitle">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="文件标题" prop="documentTitle">
+            <ElInput
               v-model="formData.documentTitle"
               placeholder="请输入文件标题"
               maxlength="255"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="文件类型" prop="documentType">
-            <el-input v-model="formData.documentType" placeholder="请输入文件类型" maxlength="64" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="文件份数" prop="documentCount">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="文件类型" prop="documentType">
+            <ElInput v-model="formData.documentType" placeholder="请输入文件类型" maxlength="64" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="文件份数" prop="documentCount">
+            <ElInputNumber
               v-model="formData.documentCount"
               :min="1"
               :precision="0"
               controls-position="right"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12" v-if="formData.type === OaSealApplyType.CONTRACT">
-          <el-form-item label="合同金额" prop="contractPrice">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12" v-if="formData.type === OaSealApplyType.CONTRACT">
+          <ElFormItem label="合同金额" prop="contractPrice">
+            <ElInputNumber
               v-model="formData.contractPrice"
               :min="0"
               :precision="2"
               controls-position="right"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12" v-if="formData.type === OaSealApplyType.CONTRACT">
-          <el-form-item label="合同对方" prop="contractParty">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12" v-if="formData.type === OaSealApplyType.CONTRACT">
+          <ElFormItem label="合同对方" prop="contractParty">
+            <ElInput
               v-model="formData.contractParty"
               placeholder="请输入合同对方"
               maxlength="255"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="预计用印时间" prop="expectedUseTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="预计用印时间" prop="expectedUseTime">
+            <ElDatePicker
               v-model="formData.expectedUseTime"
               type="datetime"
               value-format="x"
               placeholder="请选择预计用印时间"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12" v-if="formData.mode === OaSealUseMode.BORROW">
-          <el-form-item label="预计归还时间" prop="expectedReturnTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12" v-if="formData.mode === OaSealUseMode.BORROW">
+          <ElFormItem label="预计归还时间" prop="expectedReturnTime">
+            <ElDatePicker
               v-model="formData.expectedReturnTime"
               type="datetime"
               value-format="x"
               placeholder="请选择预计归还时间"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="实际归还时间" prop="actualReturnTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="实际归还时间" prop="actualReturnTime">
+            <ElDatePicker
               v-model="formData.actualReturnTime"
               type="datetime"
               value-format="x"
               placeholder="请选择实际归还时间"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="是否紧急" prop="urgent">
-            <el-switch v-model="formData.urgent" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="是否紧急" prop="urgent">
+            <ElSwitch v-model="formData.urgent" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               placeholder="请输入备注"
               type="textarea"
@@ -241,16 +241,16 @@ defineExpose({ open })
               maxlength="500"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="附件" prop="fileUrls">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls!" :max-number="5" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -389,7 +389,7 @@ defineExpose({ refresh: getPlanningData })
   <div v-loading="loading">
     <!-- 搜索与布局 -->
     <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
-      <el-input
+      <ElInput
         v-model="searchKeyword"
         class="!w-240px"
         clearable
@@ -397,10 +397,10 @@ defineExpose({ refresh: getPlanningData })
         @clear="getPlanningData"
         @keyup.enter="getPlanningData"
       />
-      <el-select v-model="layoutMode" class="!w-130px">
-        <el-option label="双栏展示" value="double" />
-        <el-option label="单栏展示" value="single" />
-      </el-select>
+      <ElSelect v-model="layoutMode" class="!w-130px">
+        <ElOption label="双栏展示" value="double" />
+        <ElOption label="单栏展示" value="single" />
+      </ElSelect>
     </div>
 
     <!-- Backlog 与迭代规划面板 -->
@@ -409,7 +409,7 @@ defineExpose({ refresh: getPlanningData })
       :class="{ '!grid-cols-1': layoutMode === 'single' }"
     >
       <!-- Backlog 区域：展示尚未规划到迭代的工作项 -->
-      <el-card shadow="never">
+      <ElCard shadow="never">
         <template #header>
           <div class="flex items-center justify-between">
             <span class="font-600">Backlog 共 {{ unplannedWorkItems.length }} 个事项</span>
@@ -431,9 +431,9 @@ defineExpose({ refresh: getPlanningData })
               class="mb-8px flex cursor-move items-center gap-12px rounded-6px border border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-blank)] p-12px hover:border-[var(--el-color-primary-light-5)]"
             >
               <div class="flex min-w-0 flex-1 items-center justify-between gap-12px">
-                <el-button link type="primary" @click.stop="handleDetail(element)">
+                <ElButton link type="primary" @click.stop="handleDetail(element)">
                   #{{ element.serialNumber }} {{ element.name }}
-                </el-button>
+                </ElButton>
                 <div class="flex shrink-0 items-center gap-10px">
                   <span
                     class="flex items-center gap-4px text-12px"
@@ -442,27 +442,27 @@ defineExpose({ refresh: getPlanningData })
                     <span class="h-8px w-8px rounded-full bg-current"></span>
                     {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, element.priority) }}
                   </span>
-                  <el-tag :type="getWorkItemStatusTagType(element.status)" size="small">
+                  <ElTag :type="getWorkItemStatusTagType(element.status)" size="small">
                     {{ element.statusName }}
-                  </el-tag>
-                  <el-avatar :size="24">
+                  </ElTag>
+                  <ElAvatar :size="24">
                     {{ element.assigneeUserName?.slice(0, 1) || '未' }}
-                  </el-avatar>
-                  <el-dropdown v-if="editable" @command="handleWorkItemCommand($event, element)">
-                    <el-button link @click.stop><Icon icon="ep:more-filled" /></el-button>
+                  </ElAvatar>
+                  <ElDropdown v-if="editable" @command="handleWorkItemCommand($event, element)">
+                    <ElButton link @click.stop><Icon icon="ep:more-filled" /></ElButton>
                     <template #dropdown>
-                      <el-dropdown-menu>
-                        <el-dropdown-item command="edit">编辑事项</el-dropdown-item>
-                        <el-dropdown-item command="recycle" divided>移入回收站</el-dropdown-item>
-                      </el-dropdown-menu>
+                      <ElDropdownMenu>
+                        <ElDropdownItem command="edit">编辑事项</ElDropdownItem>
+                        <ElDropdownItem command="recycle" divided>移入回收站</ElDropdownItem>
+                      </ElDropdownMenu>
                     </template>
-                  </el-dropdown>
+                  </ElDropdown>
                 </div>
               </div>
             </article>
           </template>
         </draggable>
-        <el-button
+        <ElButton
           v-if="editable && !backlogCreating"
           class="mt-8px"
           link
@@ -470,42 +470,42 @@ defineExpose({ refresh: getPlanningData })
           @click="backlogCreating = true"
         >
           <Icon icon="ep:plus" />新建事项
-        </el-button>
+        </ElButton>
         <div
           v-if="editable && backlogCreating"
           class="flex items-center gap-8px border-t border-solid border-[var(--el-border-color-lighter)] pt-12px"
           @click.stop
         >
-          <el-select v-model="backlogDraft.type" class="!w-92px">
-            <el-option
+          <ElSelect v-model="backlogDraft.type" class="!w-92px">
+            <ElOption
               v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)"
               :key="option.value"
               :label="option.label"
               :value="option.value"
             />
-          </el-select>
-          <el-input
+          </ElSelect>
+          <ElInput
             v-model="backlogDraft.name"
             maxlength="100"
             placeholder="快速创建待规划事项"
             @keyup.enter="handleCreateWorkItem(backlogDraft)"
           />
-          <el-button
+          <ElButton
             v-hasPermi="['pms:pm:work-item:create']"
             :loading="creatingKey === 'backlog'"
             type="primary"
             @click="handleCreateWorkItem(backlogDraft)"
           >
             创建
-          </el-button>
-          <el-button @click="backlogCreating = false">取消</el-button>
+          </ElButton>
+          <ElButton @click="backlogCreating = false">取消</ElButton>
         </div>
-      </el-card>
+      </ElCard>
 
       <!-- 迭代规划区域：按迭代组织工作项，并支持跨区域拖拽规划 -->
       <div class="flex flex-col gap-12px">
-        <el-empty v-if="iterationList.length === 0" description="暂无可规划迭代" />
-        <el-card v-for="iteration in iterationList" :key="iteration.id" shadow="never">
+        <ElEmpty v-if="iterationList.length === 0" description="暂无可规划迭代" />
+        <ElCard v-for="iteration in iterationList" :key="iteration.id" shadow="never">
           <template #header>
             <div
               class="flex cursor-pointer items-center justify-between gap-16px"
@@ -519,50 +519,50 @@ defineExpose({ refresh: getPlanningData })
                 <span class="shrink-0 text-13px text-[var(--el-text-color-secondary)]">
                   共 {{ iteration.list.length }} 个事项
                 </span>
-                <el-dropdown
+                <ElDropdown
                   v-if="editable"
                   trigger="click"
                   @command="handleIterationCommand($event, iteration)"
                 >
-                  <el-button link @click.stop><Icon icon="ep:more-filled" /></el-button>
+                  <ElButton link @click.stop><Icon icon="ep:more-filled" /></ElButton>
                   <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item
+                    <ElDropdownMenu>
+                      <ElDropdownItem
                         v-if="iteration.status === PmsIterationStatus.PLANNED"
                         v-hasPermi="['pms:pm:iteration:update']"
                         command="start"
                       >
                         开始迭代
-                      </el-dropdown-item>
-                      <el-dropdown-item
+                      </ElDropdownItem>
+                      <ElDropdownItem
                         v-if="iteration.status === PmsIterationStatus.ACTIVE"
                         v-hasPermi="['pms:pm:iteration:update']"
                         command="complete"
                       >
                         完成迭代
-                      </el-dropdown-item>
-                      <el-dropdown-item v-hasPermi="['pms:pm:iteration:update']" command="edit">
+                      </ElDropdownItem>
+                      <ElDropdownItem v-hasPermi="['pms:pm:iteration:update']" command="edit">
                         编辑迭代
-                      </el-dropdown-item>
-                      <el-dropdown-item
+                      </ElDropdownItem>
+                      <ElDropdownItem
                         v-hasPermi="['pms:pm:iteration:delete']"
                         command="delete"
                         divided
                       >
                         删除迭代
-                      </el-dropdown-item>
-                    </el-dropdown-menu>
+                      </ElDropdownItem>
+                    </ElDropdownMenu>
                   </template>
-                </el-dropdown>
+                </ElDropdown>
               </div>
               <div class="flex shrink-0 items-center gap-12px">
                 <span class="text-12px text-[var(--el-text-color-secondary)]">
                   {{ formatDate(iteration.startTime, 'YYYY-MM-DD') }} 至
                   {{ formatDate(iteration.endTime, 'YYYY-MM-DD') }}
                 </span>
-                <el-tag :type="getIterationStatusTagType(iteration.status)">
+                <ElTag :type="getIterationStatusTagType(iteration.status)">
                   {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
-                </el-tag>
+                </ElTag>
               </div>
             </div>
           </template>
@@ -583,9 +583,9 @@ defineExpose({ refresh: getPlanningData })
                 class="mb-8px flex cursor-move items-center gap-12px rounded-6px border border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-blank)] p-12px hover:border-[var(--el-color-primary-light-5)]"
               >
                 <div class="flex min-w-0 flex-1 items-center justify-between gap-12px">
-                  <el-button link type="primary" @click.stop="handleDetail(element)">
+                  <ElButton link type="primary" @click.stop="handleDetail(element)">
                     #{{ element.serialNumber }} {{ element.name }}
-                  </el-button>
+                  </ElButton>
                   <div class="flex shrink-0 items-center gap-10px">
                     <span
                       class="flex items-center gap-4px text-12px"
@@ -594,27 +594,27 @@ defineExpose({ refresh: getPlanningData })
                       <span class="h-8px w-8px rounded-full bg-current"></span>
                       {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, element.priority) }}
                     </span>
-                    <el-tag :type="getWorkItemStatusTagType(element.status)" size="small">
+                    <ElTag :type="getWorkItemStatusTagType(element.status)" size="small">
                       {{ element.statusName }}
-                    </el-tag>
-                    <el-avatar :size="24">
+                    </ElTag>
+                    <ElAvatar :size="24">
                       {{ element.assigneeUserName?.slice(0, 1) || '未' }}
-                    </el-avatar>
-                    <el-dropdown v-if="editable" @command="handleWorkItemCommand($event, element)">
-                      <el-button link @click.stop><Icon icon="ep:more-filled" /></el-button>
+                    </ElAvatar>
+                    <ElDropdown v-if="editable" @command="handleWorkItemCommand($event, element)">
+                      <ElButton link @click.stop><Icon icon="ep:more-filled" /></ElButton>
                       <template #dropdown>
-                        <el-dropdown-menu>
-                          <el-dropdown-item command="edit">编辑事项</el-dropdown-item>
-                          <el-dropdown-item command="recycle" divided>移入回收站</el-dropdown-item>
-                        </el-dropdown-menu>
+                        <ElDropdownMenu>
+                          <ElDropdownItem command="edit">编辑事项</ElDropdownItem>
+                          <ElDropdownItem command="recycle" divided>移入回收站</ElDropdownItem>
+                        </ElDropdownMenu>
                       </template>
-                    </el-dropdown>
+                    </ElDropdown>
                   </div>
                 </div>
               </article>
             </template>
           </draggable>
-          <el-button
+          <ElButton
             v-if="editable && iteration.expanded && creatingIterationId !== iteration.id"
             class="mt-8px"
             link
@@ -622,38 +622,38 @@ defineExpose({ refresh: getPlanningData })
             @click="creatingIterationId = iteration.id"
           >
             <Icon icon="ep:plus" />新建事项
-          </el-button>
+          </ElButton>
           <div
             v-if="editable && iteration.expanded && creatingIterationId === iteration.id"
             class="flex items-center gap-8px border-t border-solid border-[var(--el-border-color-lighter)] pt-12px"
             @click.stop
           >
-            <el-select v-model="iterationDrafts[iteration.id].type" class="!w-92px">
-              <el-option
+            <ElSelect v-model="iterationDrafts[iteration.id].type" class="!w-92px">
+              <ElOption
                 v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
               />
-            </el-select>
-            <el-input
+            </ElSelect>
+            <ElInput
               v-model="iterationDrafts[iteration.id].name"
               maxlength="100"
               :placeholder="`在“${iteration.name}”中快速创建事项`"
               @keyup.enter="handleCreateWorkItem(iterationDrafts[iteration.id], iteration.id)"
             />
-            <el-button
+            <ElButton
               v-hasPermi="['pms:pm:work-item:create']"
               :loading="creatingKey === `iteration-${iteration.id}`"
               type="primary"
               @click="handleCreateWorkItem(iterationDrafts[iteration.id], iteration.id)"
             >
               创建
-            </el-button>
-            <el-button @click="creatingIterationId = undefined">取消</el-button>
+            </ElButton>
+            <ElButton @click="creatingIterationId = undefined">取消</ElButton>
           </div>
-        </el-card>
-        <el-button
+        </ElCard>
+        <ElButton
           v-if="editable && !iterationCreating"
           class="self-start"
           link
@@ -661,26 +661,26 @@ defineExpose({ refresh: getPlanningData })
           @click="iterationCreating = true"
         >
           <Icon icon="ep:plus" />新建迭代
-        </el-button>
-        <el-card v-if="editable && iterationCreating" shadow="never">
+        </ElButton>
+        <ElCard v-if="editable && iterationCreating" shadow="never">
           <div class="quick-create !border-0 !pt-0">
-            <el-input
+            <ElInput
               v-model="quickIterationName"
               maxlength="100"
               placeholder="快速创建迭代"
               @keyup.enter="handleCreateIteration"
             />
-            <el-button
+            <ElButton
               v-hasPermi="['pms:pm:iteration:create']"
               :loading="creatingKey === 'iteration'"
               type="primary"
               @click="handleCreateIteration"
             >
               创建迭代
-            </el-button>
-            <el-button @click="iterationCreating = false">取消</el-button>
+            </ElButton>
+            <ElButton @click="iterationCreating = false">取消</ElButton>
           </div>
-        </el-card>
+        </ElCard>
       </div>
     </div>
   </div>

@@ -200,68 +200,68 @@ defineExpose({ open, openByBusiness })
             :height="150"
           />
         </div>
-        <el-empty v-else description="暂无条码数据" />
+        <ElEmpty v-else description="暂无条码数据" />
       </div>
 
-      <el-descriptions :column="1" border>
-        <el-descriptions-item label="条码格式" label-align="left" align="left">
+      <ElDescriptions :column="1" border>
+        <ElDescriptionsItem label="条码格式" label-align="left" align="left">
           <DictTag
             v-if="barcodeData.format"
             :type="DICT_TYPE.MES_WM_BARCODE_FORMAT"
             :value="barcodeData.format"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="业务类型" label-align="left" align="left">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="业务类型" label-align="left" align="left">
           <DictTag
             v-if="barcodeData.bizType"
             :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE"
             :value="barcodeData.bizType"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="条码内容" label-align="left" align="left">
-          <el-tooltip :content="barcodeData.content" placement="top">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="条码内容" label-align="left" align="left">
+          <ElTooltip :content="barcodeData.content" placement="top">
             <span
               class="inline-block max-w-300px overflow-hidden text-ellipsis whitespace-nowrap break-all"
             >
               {{ barcodeData.content }}
             </span>
-          </el-tooltip>
-        </el-descriptions-item>
-        <el-descriptions-item label="业务编码" label-align="left" align="left">
+          </ElTooltip>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="业务编码" label-align="left" align="left">
           {{ barcodeData.bizCode }}
-        </el-descriptions-item>
-        <el-descriptions-item label="业务名称" label-align="left" align="left">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="业务名称" label-align="left" align="left">
           {{ barcodeData.bizName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="状态" label-align="left" align="left">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="状态" label-align="left" align="left">
           <DictTag
             v-if="barcodeData.status !== undefined"
             :type="DICT_TYPE.COMMON_STATUS"
             :value="barcodeData.status"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间" label-align="left" align="left">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建时间" label-align="left" align="left">
           {{ formatDateTime(barcodeData.createTime) }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </div>
 
     <template #footer>
-      <el-button
+      <ElButton
         v-if="!barcodeData.content"
         type="warning"
         :disabled="loading"
         @click="handleGenerate"
       >
         <Icon icon="ep:magic-stick" class="mr-5px" /> 生成
-      </el-button>
-      <el-button type="primary" :disabled="loading" @click="handlePrint">
+      </ElButton>
+      <ElButton type="primary" :disabled="loading" @click="handlePrint">
         <Icon icon="ep:printer" class="mr-5px" /> 打印
-      </el-button>
-      <el-button :disabled="loading" @click="handleDownload">
+      </ElButton>
+      <ElButton :disabled="loading" @click="handleDownload">
         <Icon icon="ep:download" class="mr-5px" /> 下载
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 

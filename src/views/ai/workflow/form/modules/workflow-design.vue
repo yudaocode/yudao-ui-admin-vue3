@@ -153,10 +153,10 @@ defineExpose({ validateGraph, openDebug, openRecords, getData: getEditorData })
       data-testid="workflow-graph-errors"
     >
       <div class="mb-8px flex items-center justify-between">
-        <el-text type="danger">校验未通过，共 {{ graphErrors.length }} 处问题</el-text>
-        <el-button link @click="clearErrors"><Icon icon="ep:close" /></el-button>
+        <ElText type="danger">校验未通过，共 {{ graphErrors.length }} 处问题</ElText>
+        <ElButton link @click="clearErrors"><Icon icon="ep:close" /></ElButton>
       </div>
-      <el-alert
+      <ElAlert
         v-for="(item, index) in graphErrors"
         :key="index"
         class="mb-6px"

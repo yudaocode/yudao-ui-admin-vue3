@@ -252,81 +252,77 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="130px"
       v-loading="formLoading"
     >
-      <el-form-item label="所属平台" prop="platform">
-        <el-select v-model="formData.platform" placeholder="请输入平台" clearable>
-          <el-option
+      <ElFormItem label="所属平台" prop="platform">
+        <ElSelect v-model="formData.platform" placeholder="请输入平台" clearable>
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模型类型" prop="type">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模型类型" prop="type">
+        <ElSelect
           v-model="formData.type"
           placeholder="请输入模型类型"
           clearable
           :disabled="!!formData.id"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_MODEL_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模型供应商" prop="providerId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模型供应商" prop="providerId">
         <ModelProviderSelect v-model="formData.providerId" clearable />
-      </el-form-item>
-      <el-form-item label="模型名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入模型名字" maxlength="64" />
-      </el-form-item>
-      <el-form-item label="模型标识" prop="model">
-        <el-input v-model="formData.model" placeholder="请输入模型标识" maxlength="100" />
-      </el-form-item>
-      <el-form-item label="模型图标" prop="iconUrl">
+      </ElFormItem>
+      <ElFormItem label="模型名字" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入模型名字" maxlength="64" />
+      </ElFormItem>
+      <ElFormItem label="模型标识" prop="model">
+        <ElInput v-model="formData.model" placeholder="请输入模型标识" maxlength="100" />
+      </ElFormItem>
+      <ElFormItem label="模型图标" prop="iconUrl">
         <ImageUpload v-model="formData.iconUrl" height="60px" width="60px" />
-      </el-form-item>
-      <el-form-item label="模型简介" prop="description">
+      </ElFormItem>
+      <ElFormItem label="模型简介" prop="description">
         <template #label>
           <Tooltip message="选填，展示在模型选择框中，例如：通用推荐" title="模型简介" />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.description"
           placeholder="请输入模型简介"
           maxlength="255"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="模型排序" prop="sort">
-        <el-input-number v-model="formData.sort" placeholder="请输入模型排序" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="模型排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" placeholder="请输入模型排序" class="!w-1/1" />
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
-        label="温度参数"
-        prop="temperature"
-        v-if="formData.type === AiModelTypeEnum.CHAT"
-      >
-        <el-input-number
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="温度参数" prop="temperature" v-if="formData.type === AiModelTypeEnum.CHAT">
+        <ElInputNumber
           v-model="formData.temperature"
           placeholder="请输入温度参数"
           :min="0"
@@ -334,12 +330,12 @@ defineExpose({ open })
           :precision="2"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="Top-P" prop="topP" v-if="formData.type === AiModelTypeEnum.CHAT">
+      </ElFormItem>
+      <ElFormItem label="Top-P" prop="topP" v-if="formData.type === AiModelTypeEnum.CHAT">
         <template #label>
           <Tooltip message="核采样参数，取值 0 ~ 1；选填，为空时使用厂商默认值" title="Top-P" />
         </template>
-        <el-input-number
+        <ElInputNumber
           v-model="formData.topP"
           placeholder="为空时使用厂商默认值"
           :min="0"
@@ -348,23 +344,23 @@ defineExpose({ open })
           :precision="2"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="Top-K" prop="topK" v-if="formData.type === AiModelTypeEnum.CHAT">
+      </ElFormItem>
+      <ElFormItem label="Top-K" prop="topK" v-if="formData.type === AiModelTypeEnum.CHAT">
         <template #label>
           <Tooltip
             message="候选词采样个数；选填，为空时使用厂商默认值。OpenAI 协议的平台没有该参数，不发送"
             title="Top-K"
           />
         </template>
-        <el-input-number
+        <ElInputNumber
           v-model="formData.topK"
           placeholder="为空时使用厂商默认值"
           :min="1"
           :precision="0"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         label="上下文窗口"
         prop="contextTokens"
         v-if="formData.type === AiModelTypeEnum.CHAT"
@@ -375,15 +371,15 @@ defineExpose({ open })
             title="上下文窗口"
           />
         </template>
-        <el-input-number
+        <ElInputNumber
           v-model="formData.contextTokens"
           placeholder="请输入上下文窗口"
           :min="1"
           :precision="0"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         label="输出 Token 上限"
         prop="maxOutputTokens"
         v-if="formData.type === AiModelTypeEnum.CHAT"
@@ -394,38 +390,38 @@ defineExpose({ open })
             title="输出 Token 上限"
           />
         </template>
-        <el-input-number
+        <ElInputNumber
           v-model="formData.maxOutputTokens"
           placeholder="请输入输出 Token 上限"
           :min="1"
           :precision="0"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         label="输入能力"
         prop="inputModalities"
         v-if="formData.type === AiModelTypeEnum.CHAT"
       >
-        <el-checkbox-group v-model="formData.inputModalities">
-          <el-checkbox
+        <ElCheckboxGroup v-model="formData.inputModalities">
+          <ElCheckbox
             v-for="item in AiModelInputModalityOptions"
             :key="item.value"
             :value="item.value"
             :disabled="item.disabled"
           >
             {{ item.label }}
-          </el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-      <el-form-item label="思考配置" v-if="formData.type === AiModelTypeEnum.CHAT">
+          </ElCheckbox>
+        </ElCheckboxGroup>
+      </ElFormItem>
+      <ElFormItem label="思考配置" v-if="formData.type === AiModelTypeEnum.CHAT">
         <template #label>
           <Tooltip :message="reasoningTooltip" title="思考配置" />
         </template>
         <div class="w-full">
           <div class="flex items-center">
-            <el-switch v-model="reasoningEnabled" @change="handleReasoningEnabledChange" />
-            <el-select
+            <ElSwitch v-model="reasoningEnabled" @change="handleReasoningEnabledChange" />
+            <ElSelect
               v-if="reasoningEnabled"
               v-model="reasoningPresetKey"
               placeholder="从预设填入"
@@ -433,13 +429,13 @@ defineExpose({ open })
               class="ml-10px !w-360px"
               @change="handleReasoningPresetChange"
             >
-              <el-option
+              <ElOption
                 v-for="preset in AiReasoningPresets"
                 :key="preset.key"
                 :label="preset.name"
                 :value="preset.key"
               />
-            </el-select>
+            </ElSelect>
           </div>
           <template v-if="reasoningEnabled">
             <div
@@ -447,50 +443,50 @@ defineExpose({ open })
               :key="row.key"
               class="mt-8px flex items-start gap-8px"
             >
-              <el-input v-model="row.level" placeholder="档位值，如 high" class="!w-140px" />
-              <el-input
+              <ElInput v-model="row.level" placeholder="档位值，如 high" class="!w-140px" />
+              <ElInput
                 v-model="row.options"
                 type="textarea"
                 :rows="2"
                 placeholder="思考参数 JSON 对象"
                 class="flex-1"
               />
-              <el-button link :disabled="index === 0" @click="handleReasoningRowMove(index, -1)">
+              <ElButton link :disabled="index === 0" @click="handleReasoningRowMove(index, -1)">
                 <Icon icon="ep:top" />
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 class="!ml-0"
                 :disabled="index === reasoningRows.length - 1"
                 @click="handleReasoningRowMove(index, 1)"
               >
                 <Icon icon="ep:bottom" />
-              </el-button>
-              <el-button link type="danger" class="!ml-0" @click="handleReasoningRowDelete(index)">
+              </ElButton>
+              <ElButton link type="danger" class="!ml-0" @click="handleReasoningRowDelete(index)">
                 <Icon icon="ep:delete" />
-              </el-button>
+              </ElButton>
             </div>
-            <el-button link type="primary" class="mt-8px" @click="handleReasoningRowAdd">
+            <ElButton link type="primary" class="mt-8px" @click="handleReasoningRowAdd">
               <Icon icon="ep:plus" class="mr-5px" /> 添加档位
-            </el-button>
+            </ElButton>
             <div class="mt-8px flex items-center">
               <span class="mr-10px text-14px">默认档位</span>
-              <el-select v-model="reasoningDefault" placeholder="请选择默认档位" class="!w-200px">
-                <el-option
+              <ElSelect v-model="reasoningDefault" placeholder="请选择默认档位" class="!w-200px">
+                <ElOption
                   v-for="level in reasoningLevelOptions"
                   :key="level"
                   :label="level"
                   :value="level"
                 />
-              </el-select>
+              </ElSelect>
             </div>
           </template>
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

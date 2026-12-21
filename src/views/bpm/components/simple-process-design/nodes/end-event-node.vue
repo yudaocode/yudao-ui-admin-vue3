@@ -51,60 +51,49 @@ function nodeClick() {
       <span class="node-fixed-name" title="结束">结束</span>
     </div>
   </div>
-  <el-dialog title="审批信息" v-model="dialogVisible" width="1000px" append-to-body>
-    <el-row>
-      <el-table
+  <ElDialog title="审批信息" v-model="dialogVisible" width="1000px" append-to-body>
+    <ElRow>
+      <ElTable
         :data="processInstanceInfos"
         size="small"
         border
         header-cell-class-name="table-header-gray"
       >
-        <el-table-column
-          label="序号"
-          header-align="center"
-          align="center"
-          type="index"
-          width="50"
-        />
-        <el-table-column
-          label="发起人"
-          prop="assigneeUser.nickname"
-          min-width="100"
-          align="center"
-        />
-        <el-table-column label="部门" min-width="100" align="center">
+        <ElTableColumn label="序号" header-align="center" align="center" type="index" width="50" />
+        <ElTableColumn label="发起人" prop="assigneeUser.nickname" min-width="100" align="center" />
+        <ElTableColumn label="部门" min-width="100" align="center">
           <template #default="scope">
             {{ scope.row.assigneeUser?.deptName || scope.row.ownerUser?.deptName }}
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           align="center"
           label="开始时间"
           prop="createTime"
           min-width="140"
         />
-        <el-table-column
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           align="center"
           label="结束时间"
           prop="endTime"
           min-width="140"
         />
-        <el-table-column align="center" label="审批状态" prop="status" min-width="90">
+        <ElTableColumn align="center" label="审批状态" prop="status" min-width="90">
           <template #default="scope">
             <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
+        </ElTableColumn>
 
-        <el-table-column
+        <ElTableColumn
           align="center"
           label="耗时"
           prop="durationInMillis"
           width="100"
           :formatter="durationColumnFormatter"
         />
-      </el-table>
-    </el-row>
-  </el-dialog>
+      </ElTable>
+    </ElRow>
+  </ElDialog>
 </template>

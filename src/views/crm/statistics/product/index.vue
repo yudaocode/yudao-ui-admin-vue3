@@ -79,15 +79,15 @@ onMounted(async () => {
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="时间范围" prop="times">
-        <el-date-picker
+      <ElFormItem label="时间范围" prop="times">
+        <ElDatePicker
           v-model="queryParams.times"
           :clearable="false"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
@@ -99,9 +99,9 @@ onMounted(async () => {
           value-format="YYYY-MM-DD HH:mm:ss"
           @change="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="归属部门" prop="deptId">
-        <el-tree-select
+      </ElFormItem>
+      <ElFormItem label="归属部门" prop="deptId">
+        <ElTreeSelect
           v-model="queryParams.deptId"
           :data="deptList"
           :props="defaultProps"
@@ -111,25 +111,25 @@ onMounted(async () => {
           placeholder="请选择归属部门"
           @change="((queryParams.userId = undefined), handleQuery())"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="userId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="员工" prop="userId">
+        <ElSelect
           v-model="queryParams.userId"
           class="!w-240px"
           clearable
           placeholder="员工"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="user in userListByDeptId"
             :key="user.id"
             :label="user.nickname"
             :value="user.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="产品分类" prop="categoryId">
-        <el-tree-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="产品分类" prop="categoryId">
+        <ElTreeSelect
           v-model="queryParams.categoryId"
           :data="productCategoryList"
           :props="defaultProps"
@@ -140,9 +140,9 @@ onMounted(async () => {
           placeholder="请选择产品分类"
           @change="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="产品" prop="productId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="产品" prop="productId">
+        <ElSelect
           v-model="queryParams.productId"
           class="!w-240px"
           clearable
@@ -150,36 +150,36 @@ onMounted(async () => {
           placeholder="请选择产品"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="product in productList"
             :key="product.id"
             :label="product.name"
             :value="product.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           查询
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 产品分析 -->
-  <el-col>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="产品销售情况统计" lazy name="productSalesList">
+  <ElCol>
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="产品销售情况统计" lazy name="productSalesList">
         <ProductSalesList ref="productSalesListRef" :query-params="queryParams" />
-      </el-tab-pane>
-      <el-tab-pane label="产品分类销售分析" lazy name="productCategorySummary">
+      </ElTabPane>
+      <ElTabPane label="产品分类销售分析" lazy name="productCategorySummary">
         <ProductCategorySummary ref="productCategorySummaryRef" :query-params="queryParams" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

@@ -62,10 +62,10 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="音乐详情" width="800px" @closed="stopPlay">
-    <el-descriptions v-loading="loading" :column="2" :label-width="120" border>
-      <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{ detailData.userNickname }}</el-descriptions-item>
-      <el-descriptions-item label="音乐状态">
+    <ElDescriptions v-loading="loading" :column="2" :label-width="120" border>
+      <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="用户">{{ detailData.userNickname }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="音乐状态">
         <DictTag
           v-if="detailData.status !== undefined"
           :type="DICT_TYPE.AI_MUSIC_STATUS"
@@ -77,48 +77,48 @@ defineExpose({ open })
         >
           {{ detailData.progress || 0 }}%
         </span>
-      </el-descriptions-item>
-      <el-descriptions-item label="生成模式">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="生成模式">
         <DictTag
           v-if="detailData.generateMode !== undefined"
           :type="DICT_TYPE.AI_GENERATE_MODE"
           :value="detailData.generateMode"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="模型">{{ detailData.model }}</el-descriptions-item>
-      <el-descriptions-item label="模型供应商">{{ detailData.providerName }}</el-descriptions-item>
-      <el-descriptions-item label="任务编号">{{ detailData.taskId }}</el-descriptions-item>
-      <el-descriptions-item label="歌曲编号(clip)">{{ detailData.clipId }}</el-descriptions-item>
-      <el-descriptions-item label="时长">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模型">{{ detailData.model }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="模型供应商">{{ detailData.providerName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="任务编号">{{ detailData.taskId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="歌曲编号(clip)">{{ detailData.clipId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="时长">
         {{ formatSeconds(detailData.duration) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="播放次数">{{ detailData.playCount ?? 0 }}</el-descriptions-item>
-      <el-descriptions-item label="是否公开">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="播放次数">{{ detailData.playCount ?? 0 }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="是否公开">
         {{ detailData.publicStatus ? '是' : '否' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="来源作品">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="来源作品">
         <template v-if="detailData.refMusicId">
           {{ detailData.refMusicId }}
           <span v-if="detailData.extendSeconds !== undefined && detailData.extendSeconds !== null">
             （从 {{ formatSeconds(detailData.extendSeconds) }} 续写）
           </span>
         </template>
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="完成时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="完成时间">
         {{ formatDateTime(detailData.finishTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item
+      </ElDescriptionsItem>
+      <ElDescriptionsItem
         v-if="detailData.status === AiMusicStatusEnum.FAIL"
         label="失败原因"
         :span="2"
       >
         <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="封面" :span="2">
-        <el-image
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="封面" :span="2">
+        <ElImage
           v-if="detailData.coverUrl"
           :src="detailData.coverUrl"
           :preview-src-list="[detailData.coverUrl]"
@@ -126,40 +126,38 @@ defineExpose({ open })
           fit="cover"
           class="h-80px w-80px rounded-4px"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="描述 / 风格" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="描述 / 风格" :span="2">
         <div v-if="detailData.prompt">{{ detailData.prompt }}</div>
         <div v-if="detailData.tags">{{ detailData.tags }}</div>
-      </el-descriptions-item>
-      <el-descriptions-item label="歌词" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="歌词" :span="2">
         <div
           v-if="detailData.lyric"
           class="max-h-200px overflow-y-auto whitespace-pre-wrap leading-20px"
         >
           {{ detailData.lyric }}
         </div>
-      </el-descriptions-item>
-      <el-descriptions-item label="音频" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="音频" :span="2">
         <div
           v-if="detailData.audioUrl && detailData.status === AiMusicStatusEnum.SUCCESS"
           class="flex items-center gap-12px"
         >
-          <el-button type="primary" size="small" @click="togglePlay">
+          <ElButton type="primary" size="small" @click="togglePlay">
             <Icon :icon="playing ? 'ep:video-pause' : 'ep:video-play'" class="mr-4px" />
             {{ playing ? '暂停' : '播放' }}
-          </el-button>
-          <el-link type="primary" :href="detailData.audioUrl" download target="_blank"
-            >下载</el-link
-          >
+          </ElButton>
+          <ElLink type="primary" :href="detailData.audioUrl" download target="_blank">下载</ElLink>
           <span class="text-[var(--el-text-color-secondary)]">
             {{ formatSeconds(detailData.duration) }}
           </span>
         </div>
-      </el-descriptions-item>
-      <el-descriptions-item label="视频" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="视频" :span="2">
         <template v-if="detailData.videoUrl">
-          <el-link type="primary" :href="detailData.videoUrl" target="_blank">在线查看</el-link>
-          <el-link
+          <ElLink type="primary" :href="detailData.videoUrl" target="_blank">在线查看</ElLink>
+          <ElLink
             type="primary"
             :href="detailData.videoUrl"
             download
@@ -167,12 +165,12 @@ defineExpose({ open })
             class="ml-12px"
           >
             下载视频
-          </el-link>
+          </ElLink>
         </template>
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
     <template #footer>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
     <audio ref="audioRef" class="hidden" @play="playing = true" @pause="playing = false"></audio>
   </Dialog>

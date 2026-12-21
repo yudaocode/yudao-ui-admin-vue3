@@ -63,18 +63,18 @@ defineExpose({ open })
   <!-- 联系人分类列表 -->
   <Dialog v-model="dialogVisible" title="管理联系人分类" width="640px">
     <div class="mb-12px flex justify-end">
-      <el-button type="primary" @click="handleForm()"> <Icon icon="ep:plus" /> 新增分类 </el-button>
+      <ElButton type="primary" @click="handleForm()"> <Icon icon="ep:plus" /> 新增分类 </ElButton>
     </div>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="分类名称" prop="name" min-width="180" />
-      <el-table-column label="排序" prop="sort" width="100" />
-      <el-table-column label="操作" align="center" width="140">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="分类名称" prop="name" min-width="180" />
+      <ElTableColumn label="排序" prop="sort" width="100" />
+      <ElTableColumn label="操作" align="center" width="140">
         <template #default="scope">
-          <el-button type="primary" link @click="handleForm(scope.row.id)"> 修改 </el-button>
-          <el-button type="danger" link @click="handleDelete(scope.row.id)"> 删除 </el-button>
+          <ElButton type="primary" link @click="handleForm(scope.row.id)"> 修改 </ElButton>
+          <ElButton type="danger" link @click="handleDelete(scope.row.id)"> 删除 </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 
   <!-- 独立分类表单 -->

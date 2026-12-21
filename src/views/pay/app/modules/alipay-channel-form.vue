@@ -133,54 +133,54 @@ defineExpose({ open })
 <template>
   <div>
     <Dialog v-model="dialogVisible" :title="title" width="830px">
-      <el-form
+      <ElForm
         ref="formRef"
         v-loading="formLoading"
         :model="formData"
         :rules="formRules"
         label-width="100px"
       >
-        <el-form-item label="渠道费率" label-width="180px" prop="feeRate">
-          <el-input v-model="formData.feeRate" clearable placeholder="请输入渠道费率">
+        <ElFormItem label="渠道费率" label-width="180px" prop="feeRate">
+          <ElInput v-model="formData.feeRate" clearable placeholder="请输入渠道费率">
             <template #append>%</template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="开放平台 APPID" label-width="180px" prop="config.appId">
-          <el-input v-model="formData.config.appId" clearable placeholder="请输入开放平台 APPID" />
-        </el-form-item>
-        <el-form-item label="渠道状态" label-width="180px" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio
+          </ElInput>
+        </ElFormItem>
+        <ElFormItem label="开放平台 APPID" label-width="180px" prop="config.appId">
+          <ElInput v-model="formData.config.appId" clearable placeholder="请输入开放平台 APPID" />
+        </ElFormItem>
+        <ElFormItem label="渠道状态" label-width="180px" prop="status">
+          <ElRadioGroup v-model="formData.status">
+            <ElRadio
               v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
               :key="dict.value"
               :value="dict.value"
             >
               {{ dict.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="网关地址" label-width="180px" prop="config.serverUrl">
-          <el-radio-group v-model="formData.config.serverUrl">
-            <el-radio value="https://openapi.alipay.com/gateway.do">线上环境</el-radio>
-            <el-radio value="https://openapi-sandbox.dl.alipaydev.com/gateway.do">
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="网关地址" label-width="180px" prop="config.serverUrl">
+          <ElRadioGroup v-model="formData.config.serverUrl">
+            <ElRadio value="https://openapi.alipay.com/gateway.do">线上环境</ElRadio>
+            <ElRadio value="https://openapi-sandbox.dl.alipaydev.com/gateway.do">
               沙箱环境
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="算法类型" label-width="180px" prop="config.signType">
-          <el-radio-group v-model="formData.config.signType">
-            <el-radio key="RSA2" value="RSA2">RSA2</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="公钥类型" label-width="180px" prop="config.mode">
-          <el-radio-group v-model="formData.config.mode">
-            <el-radio key="公钥模式" :value="1">公钥模式</el-radio>
-            <el-radio key="证书模式" :value="2">证书模式</el-radio>
-          </el-radio-group>
-        </el-form-item>
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="算法类型" label-width="180px" prop="config.signType">
+          <ElRadioGroup v-model="formData.config.signType">
+            <ElRadio key="RSA2" value="RSA2">RSA2</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="公钥类型" label-width="180px" prop="config.mode">
+          <ElRadioGroup v-model="formData.config.mode">
+            <ElRadio key="公钥模式" :value="1">公钥模式</ElRadio>
+            <ElRadio key="证书模式" :value="2">证书模式</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
         <div v-if="formData.config.mode === 1">
-          <el-form-item label="应用私钥" label-width="180px" prop="config.privateKey">
-            <el-input
+          <ElFormItem label="应用私钥" label-width="180px" prop="config.privateKey">
+            <ElInput
               v-model="formData.config.privateKey"
               :autosize="{ minRows: 8, maxRows: 8 }"
               :style="{ width: '100%' }"
@@ -188,9 +188,9 @@ defineExpose({ open })
               placeholder="请输入应用私钥"
               type="textarea"
             />
-          </el-form-item>
-          <el-form-item label="支付宝公钥" label-width="180px" prop="config.alipayPublicKey">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="支付宝公钥" label-width="180px" prop="config.alipayPublicKey">
+            <ElInput
               v-model="formData.config.alipayPublicKey"
               :autosize="{ minRows: 8, maxRows: 8 }"
               :style="{ width: '100%' }"
@@ -198,11 +198,11 @@ defineExpose({ open })
               placeholder="请输入支付宝公钥"
               type="textarea"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
         <div v-if="formData.config.mode === 2">
-          <el-form-item label="应用私钥" label-width="180px" prop="config.privateKey">
-            <el-input
+          <ElFormItem label="应用私钥" label-width="180px" prop="config.privateKey">
+            <ElInput
               v-model="formData.config.privateKey"
               :autosize="{ minRows: 8, maxRows: 8 }"
               :style="{ width: '100%' }"
@@ -210,8 +210,8 @@ defineExpose({ open })
               placeholder="请输入应用私钥"
               type="textarea"
             />
-          </el-form-item>
-          <el-form-item label="商户公钥应用证书" label-width="180px" prop="config.appCertContent">
+          </ElFormItem>
+          <ElFormItem label="商户公钥应用证书" label-width="180px" prop="config.appCertContent">
             <InputUpload
               v-model="formData.config.appCertContent"
               :file-upload-props="{ accept: ['crt'] }"
@@ -220,8 +220,8 @@ defineExpose({ open })
                 placeholder: '请上传商户公钥应用证书'
               }"
             />
-          </el-form-item>
-          <el-form-item
+          </ElFormItem>
+          <ElFormItem
             label="支付宝公钥证书"
             label-width="180px"
             prop="config.alipayPublicCertContent"
@@ -234,8 +234,8 @@ defineExpose({ open })
                 placeholder: '请上传支付宝公钥证书'
               }"
             />
-          </el-form-item>
-          <el-form-item label="根证书" label-width="180px" prop="config.rootCertContent">
+          </ElFormItem>
+          <ElFormItem label="根证书" label-width="180px" prop="config.rootCertContent">
             <InputUpload
               v-model="formData.config.rootCertContent"
               :file-upload-props="{ accept: ['crt'] }"
@@ -244,32 +244,32 @@ defineExpose({ open })
                 placeholder: '请上传根证书'
               }"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
 
-        <el-form-item label="接口内容加密方式" label-width="180px" prop="config.encryptType">
-          <el-radio-group v-model="formData.config.encryptType">
-            <el-radio key="NONE" label="">无加密</el-radio>
-            <el-radio key="AES" label="AES">AES</el-radio>
-          </el-radio-group>
-        </el-form-item>
+        <ElFormItem label="接口内容加密方式" label-width="180px" prop="config.encryptType">
+          <ElRadioGroup v-model="formData.config.encryptType">
+            <ElRadio key="NONE" label="">无加密</ElRadio>
+            <ElRadio key="AES" label="AES">AES</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
         <div v-if="formData.config.encryptType === 'AES'">
-          <el-form-item label="接口内容加密密钥" label-width="180px" prop="config.encryptKey">
-            <el-input
+          <ElFormItem label="接口内容加密密钥" label-width="180px" prop="config.encryptKey">
+            <ElInput
               v-model="formData.config.encryptKey"
               clearable
               placeholder="请输入接口内容加密密钥"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
 
-        <el-form-item label="备注" label-width="180px" prop="remark">
-          <el-input v-model="formData.remark" :style="{ width: '100%' }" />
-        </el-form-item>
-      </el-form>
+        <ElFormItem label="备注" label-width="180px" prop="remark">
+          <ElInput v-model="formData.remark" :style="{ width: '100%' }" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

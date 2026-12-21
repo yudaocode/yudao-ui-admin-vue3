@@ -36,18 +36,18 @@ watch(() => [props.projectId, props.workItemType], loadStatusList, { immediate: 
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     :loading="loading"
     :placeholder="placeholder"
     @change="emit('change', $event)"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option
+    <ElOption
       v-for="status in statusList"
       :key="status.id"
       :label="status.name"
       :value="status.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

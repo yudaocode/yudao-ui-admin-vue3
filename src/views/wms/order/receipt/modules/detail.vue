@@ -68,82 +68,82 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="入库单详情" width="1200px">
     <div v-loading="loading">
       <div class="mb-16px text-18px font-bold">单据信息</div>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="入库单号">{{ detailData.no }}</el-descriptions-item>
-        <el-descriptions-item label="入库类型">
+      <ElDescriptions :column="2" border>
+        <ElDescriptionsItem label="入库单号">{{ detailData.no }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="入库类型">
           <DictTag
             v-if="detailData.type !== undefined"
             :type="DICT_TYPE.WMS_RECEIPT_ORDER_TYPE"
             :value="detailData.type"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="仓库">{{ detailData.warehouseName }}</el-descriptions-item>
-        <el-descriptions-item label="单据状态">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="仓库">{{ detailData.warehouseName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="单据状态">
           <DictTag
             v-if="detailData.status !== undefined"
             :type="DICT_TYPE.WMS_ORDER_STATUS"
             :value="detailData.status"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="单据日期">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="单据日期">
           {{ formatDate(detailData.orderTime, 'YYYY-MM-DD', '-') }}
-        </el-descriptions-item>
-        <el-descriptions-item label="供应商">{{ detailData.merchantName }}</el-descriptions-item>
-        <el-descriptions-item label="业务单号">{{ detailData.bizOrderNo }}</el-descriptions-item>
-        <el-descriptions-item label="总数量">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="供应商">{{ detailData.merchantName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="业务单号">{{ detailData.bizOrderNo }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="总数量">
           {{ formatQuantity(detailData.totalQuantity) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="总金额">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="总金额">
           {{ formatYuan(detailData.totalPrice) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建时间">
           {{ formatDateTime(detailData.createTime, '-') }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建人">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建人">
           {{ detailData.creatorName || detailData.creator }}
-        </el-descriptions-item>
-        <el-descriptions-item label="更新时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="更新时间">
           {{ formatDateTime(detailData.updateTime, '-') }}
-        </el-descriptions-item>
-        <el-descriptions-item label="更新人">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="更新人">
           {{ detailData.updaterName || detailData.updater }}
-        </el-descriptions-item>
-        <el-descriptions-item :span="2" label="备注">{{ detailData.remark }}</el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem :span="2" label="备注">{{ detailData.remark }}</ElDescriptionsItem>
+      </ElDescriptions>
 
       <div class="mb-16px mt-24px text-18px font-bold">商品明细</div>
-      <el-table :data="detailRows" :summary-method="getSummaries" border show-summary>
-        <el-table-column label="商品名称" min-width="180" prop="itemName">
+      <ElTable :data="detailRows" :summary-method="getSummaries" border show-summary>
+        <ElTableColumn label="商品名称" min-width="180" prop="itemName">
           <template #default="scope">
             <div>{{ scope.row.itemName }}</div>
             <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ scope.row.itemCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格名称" min-width="180" prop="skuName">
+        </ElTableColumn>
+        <ElTableColumn label="规格名称" min-width="180" prop="skuName">
           <template #default="scope">
             <div>{{ scope.row.skuName }}</div>
             <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ scope.row.skuCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="数量" prop="quantity" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="数量" prop="quantity" width="120">
           <template #default="scope">{{ formatQuantity(scope.row.quantity) }}</template>
-        </el-table-column>
-        <el-table-column align="center" label="单位" prop="unit" width="100" />
-        <el-table-column align="right" label="单价" prop="price" width="140">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="单位" prop="unit" width="100" />
+        <ElTableColumn align="right" label="单价" prop="price" width="140">
           <template #default="scope">
             {{ formatYuan(scope.row.price) }}
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="总价" prop="totalPrice" width="140">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="总价" prop="totalPrice" width="140">
           <template #default="scope">
             {{ formatYuan(scope.row.totalPrice) }}
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </div>
   </Dialog>
 </template>

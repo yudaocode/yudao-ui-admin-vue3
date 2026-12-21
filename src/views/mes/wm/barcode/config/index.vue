@@ -100,91 +100,91 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="条码格式" prop="format">
-        <el-select
+      <ElFormItem label="条码格式" prop="format">
+        <ElSelect
           v-model="queryParams.format"
           placeholder="请选择条码格式"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_FORMAT)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="业务类型" prop="bizType">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="业务类型" prop="bizType">
+        <ElSelect
           v-model="queryParams.bizType"
           placeholder="请选择业务类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['mes:wm-barcode-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" key="id" prop="id" width="100" />
-      <el-table-column label="条码格式" align="center" key="format" prop="format" width="100">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" key="id" prop="id" width="100" />
+      <ElTableColumn label="条码格式" align="center" key="format" prop="format" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="scope.row.format" />
         </template>
-      </el-table-column>
-      <el-table-column label="业务类型" align="center" key="bizType" prop="bizType" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="业务类型" align="center" key="bizType" prop="bizType" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="内容格式"
         align="center"
         prop="contentFormat"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="内容样例"
         align="center"
         prop="contentExample"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="默认打印模板"
         align="center"
         prop="defaultTemplate"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="自动生成"
         align="center"
         key="autoGenerateFlag"
@@ -192,45 +192,45 @@ onMounted(handleRefresh)
         width="100"
       >
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.autoGenerateFlag"
             @change="handleAutoGenerateChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" key="status" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" key="status" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+      <ElTableColumn label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:wm-barcode-config:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:wm-barcode-config:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

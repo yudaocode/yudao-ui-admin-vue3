@@ -34,7 +34,7 @@ function emitValue(raw: any) {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-if="meta.control === 'select'"
     :model-value="selectValue"
     filterable
@@ -43,19 +43,19 @@ function emitValue(raw: any) {
     class="!w-full"
     @change="(value) => emitValue(value)"
   >
-    <el-option
+    <ElOption
       v-for="item in meta.options"
       :key="item.value"
       :label="item.label"
       :value="item.value"
     />
-  </el-select>
-  <el-switch
+  </ElSelect>
+  <ElSwitch
     v-else-if="meta.control === 'switch'"
     :model-value="switchContract.isOn(value)"
     @change="(checked) => emit('change', checked ? switchContract.on : switchContract.off)"
   />
-  <el-input-number
+  <ElInputNumber
     v-else-if="meta.control === 'number'"
     :model-value="typeof value === 'number' ? value : value ? Number(value) : undefined"
     controls-position="right"
@@ -63,7 +63,7 @@ function emitValue(raw: any) {
     @change="(number) => emit('change', number ?? undefined)"
   />
   <div v-else-if="meta.control === 'color'" class="flex items-center gap-6px w-full">
-    <el-color-picker
+    <ElColorPicker
       :model-value="value || ''"
       show-alpha
       @change="(color) => emit('change', color || undefined)"

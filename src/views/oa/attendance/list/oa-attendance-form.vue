@@ -97,37 +97,37 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="修改考勤记录">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="员工">
-        <el-input :model-value="formData.userName" disabled />
-      </el-form-item>
-      <el-form-item label="考勤类型">
-        <el-input
+      <ElFormItem label="员工">
+        <ElInput :model-value="formData.userName" disabled />
+      </ElFormItem>
+      <ElFormItem label="考勤类型">
+        <ElInput
           :model-value="getDictLabel(DICT_TYPE.OA_ATTENDANCE_TYPE, formData.type)"
           disabled
         />
-      </el-form-item>
-      <el-form-item label="考勤时间">
-        <el-input :model-value="formatDateTime(formData.attendanceTime)" disabled />
-      </el-form-item>
-      <el-form-item label="考勤状态" prop="status">
-        <el-select v-model="formData.status" placeholder="请选择考勤状态" class="!w-1/1">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="考勤时间">
+        <ElInput :model-value="formatDateTime(formData.attendanceTime)" disabled />
+      </ElFormItem>
+      <ElFormItem label="考勤状态" prop="status">
+        <ElSelect v-model="formData.status" placeholder="请选择考勤状态" class="!w-1/1">
+          <ElOption
             v-for="item in statusOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           :rows="3"
@@ -135,11 +135,11 @@ defineExpose({ open })
           show-word-limit
           placeholder="请输入备注"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

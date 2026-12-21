@@ -13,21 +13,21 @@ const formData = useVModel(props, 'modelValue', emit)
 </script>
 
 <template>
-  <el-form label-width="80px" :model="formData">
-    <el-form-item label="页面描述" prop="description">
-      <el-input
+  <ElForm label-width="80px" :model="formData">
+    <ElFormItem label="页面描述" prop="description">
+      <ElInput
         type="textarea"
         v-model="formData!.description"
         placeholder="用户通过微信分享给朋友时，会自动显示页面描述"
       />
-    </el-form-item>
-    <el-form-item label="背景颜色" prop="backgroundColor">
+    </ElFormItem>
+    <ElFormItem label="背景颜色" prop="backgroundColor">
       <ColorInput v-model="formData!.backgroundColor" />
-    </el-form-item>
-    <el-form-item label="背景图片" prop="backgroundImage">
+    </ElFormItem>
+    <ElFormItem label="背景图片" prop="backgroundImage">
       <ImageUpload v-model="formData!.backgroundImage">
         <template #tip>建议宽度 750px</template>
       </ImageUpload>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>

@@ -98,9 +98,9 @@ function handleOpened() {
       </span>
     </div>
     <!-- 阻止原生 submit 默认动作，避免单输入框回车整页刷新 -->
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px" @submit.prevent>
-      <el-form-item :label="t('lock.lockPassword')" prop="password">
-        <el-input
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px" @submit.prevent>
+      <ElFormItem :label="t('lock.lockPassword')" prop="password">
+        <ElInput
           ref="passwordRef"
           type="password"
           v-model="formData.password"
@@ -109,10 +109,10 @@ function handleOpened() {
           show-password
           @keydown.enter="handleEnter"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="handleLock">{{ t('lock.lock') }}</el-button>
+      <ElButton type="primary" @click="handleLock">{{ t('lock.lock') }}</ElButton>
     </template>
   </Dialog>
 </template>

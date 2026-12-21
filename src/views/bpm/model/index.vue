@@ -121,7 +121,7 @@ onActivated(handleRefresh)
     <div class="flex justify-between pl-20px items-center">
       <h3 class="font-extrabold">流程模型</h3>
       <!-- 搜索 -->
-      <el-form
+      <ElForm
         v-if="!isCategorySorting"
         class="-mb-15px flex mr-10px"
         :model="queryParams"
@@ -130,8 +130,8 @@ onActivated(handleRefresh)
         label-width="68px"
         @submit.prevent
       >
-        <el-form-item prop="name" class="ml-auto">
-          <el-input
+        <ElFormItem prop="name" class="ml-auto">
+          <ElInput
             v-model="queryParams.name"
             placeholder="搜索流程"
             clearable
@@ -141,46 +141,46 @@ onActivated(handleRefresh)
             <template #prefix>
               <Icon icon="ep:search" class="mx-10px" />
             </template>
-          </el-input>
-        </el-form-item>
+          </ElInput>
+        </ElFormItem>
         <!-- 右上角：新建模型、更多操作 -->
-        <el-form-item>
-          <el-button type="primary" @click="handleForm()" v-hasPermi="['bpm:model:create']">
+        <ElFormItem>
+          <ElButton type="primary" @click="handleForm()" v-hasPermi="['bpm:model:create']">
             <Icon icon="ep:plus" class="mr-5px" /> 新建模型
-          </el-button>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="modelImportFormRef?.open()" v-hasPermi="['bpm:model:import']">
+          </ElButton>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="modelImportFormRef?.open()" v-hasPermi="['bpm:model:import']">
             <Icon icon="ep:upload" class="mr-5px" /> 导入模型
-          </el-button>
-        </el-form-item>
-        <el-form-item>
-          <el-dropdown @command="handleCommand" placement="bottom-end">
-            <el-button class="w-30px" plain>
+          </ElButton>
+        </ElFormItem>
+        <ElFormItem>
+          <ElDropdown @command="handleCommand" placement="bottom-end">
+            <ElButton class="w-30px" plain>
               <Icon icon="ep:setting" />
-            </el-button>
+            </ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="handleCategoryAdd">
+              <ElDropdownMenu>
+                <ElDropdownItem command="handleCategoryAdd">
                   <Icon icon="ep:circle-plus" :size="13" class="mr-5px" />
                   新建分类
-                </el-dropdown-item>
-                <el-dropdown-item command="handleCategorySort">
+                </ElDropdownItem>
+                <ElDropdownItem command="handleCategorySort">
                   <Icon icon="fa:sort-amount-desc" :size="13" class="mr-5px" />
                   分类排序
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
-        </el-form-item>
-      </el-form>
+          </ElDropdown>
+        </ElFormItem>
+      </ElForm>
       <div class="mr-20px" v-else>
-        <el-button @click="handleCategorySortCancel"> 取 消 </el-button>
-        <el-button type="primary" @click="handleCategorySortSubmit"> 保存排序 </el-button>
+        <ElButton @click="handleCategorySortCancel"> 取 消 </ElButton>
+        <ElButton type="primary" @click="handleCategorySortSubmit"> 保存排序 </ElButton>
       </div>
     </div>
 
-    <el-divider />
+    <ElDivider />
 
     <!-- 按照分类，展示其所属的模型列表 -->
     <div class="px-15px">

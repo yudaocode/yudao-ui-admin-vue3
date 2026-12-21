@@ -34,12 +34,12 @@ onMounted(loadLevelOptions)
 </script>
 
 <template>
-  <el-select v-model="levelId" placeholder="请选择用户等级" clearable class="!w-240px">
-    <el-option v-for="level in levelOptions" :key="level.id" :label="level.name" :value="level.id">
+  <ElSelect v-model="levelId" placeholder="请选择用户等级" clearable class="!w-240px">
+    <ElOption v-for="level in levelOptions" :key="level.id" :label="level.name" :value="level.id">
       <span class="flex items-center gap-x-8px">
-        <el-avatar :src="level.icon" size="small" />
+        <ElAvatar :src="level.icon" size="small" />
         {{ level.name }}
       </span>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

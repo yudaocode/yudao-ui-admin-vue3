@@ -87,96 +87,96 @@ onMounted(() => {
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="请求编号" prop="requestId">
-        <el-input
+      <ElFormItem label="请求编号" prop="requestId">
+        <ElInput
           v-model="queryParams.requestId"
           placeholder="请选择请求编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="用户" prop="userId">
+      </ElFormItem>
+      <ElFormItem label="用户" prop="userId">
         <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="业务类型" prop="bizType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="业务类型" prop="bizType">
+        <ElSelect
           v-model="queryParams.bizType"
           placeholder="请选择业务类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="Agent" prop="agentId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="Agent" prop="agentId">
         <AgentSelect v-model="queryParams.agentId" clearable class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="会话编号" prop="sessionId">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="会话编号" prop="sessionId">
+        <ElInput
           v-model="queryParams.sessionId"
           placeholder="请选择会话编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="模型平台" prop="platform">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="模型平台" prop="platform">
+        <ElSelect
           v-model="queryParams.platform"
           placeholder="请选择模型平台"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模型" prop="modelId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模型" prop="modelId">
         <ModelSelect
           v-model="queryParams.modelId"
           :type="AiModelTypeEnum.CHAT"
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="模型标识" prop="model">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="模型标识" prop="model">
+        <ElInput
           v-model="queryParams.model"
           placeholder="请选择模型标识"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_REQUEST_LOG_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="请求时间" prop="beginTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="请求时间" prop="beginTime">
+        <ElDatePicker
           v-model="queryParams.beginTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -185,12 +185,12 @@ onMounted(() => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 统计：全部匹配筛选条件的记录 -->
@@ -198,65 +198,65 @@ onMounted(() => {
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="日志编号" align="center" prop="id" width="100" />
-      <el-table-column label="请求编号" align="center" prop="requestId" min-width="180" />
-      <el-table-column label="用户" align="center" prop="userId" width="140">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="日志编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="请求编号" align="center" prop="requestId" min-width="180" />
+      <ElTableColumn label="用户" align="center" prop="userId" width="140">
         <template #default="scope">
           {{ scope.row.userNickname ?? scope.row.userId }}
         </template>
-      </el-table-column>
-      <el-table-column label="业务类型" align="center" prop="bizType" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="业务类型" align="center" prop="bizType" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
-      </el-table-column>
-      <el-table-column label="业务编号" align="center" prop="bizId" width="100" />
-      <el-table-column label="Agent 编号" align="center" prop="agentId" width="100" />
-      <el-table-column label="会话编号" align="center" prop="sessionId" width="100" />
-      <el-table-column label="平台" align="center" prop="platform" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="业务编号" align="center" prop="bizId" width="100" />
+      <ElTableColumn label="Agent 编号" align="center" prop="agentId" width="100" />
+      <ElTableColumn label="会话编号" align="center" prop="sessionId" width="100" />
+      <ElTableColumn label="平台" align="center" prop="platform" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
         </template>
-      </el-table-column>
-      <el-table-column label="模型标识" align="center" prop="model" min-width="150" />
-      <el-table-column label="状态" align="center" prop="status" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="模型标识" align="center" prop="model" min-width="150" />
+      <ElTableColumn label="状态" align="center" prop="status" width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_REQUEST_LOG_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="输入 Token" align="center" prop="inputTokens" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="输入 Token" align="center" prop="inputTokens" width="100">
         <template #default="scope">{{ formatTokenCount(scope.row.inputTokens) }}</template>
-      </el-table-column>
-      <el-table-column label="输出 Token" align="center" prop="outputTokens" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="输出 Token" align="center" prop="outputTokens" width="100">
         <template #default="scope">{{ formatTokenCount(scope.row.outputTokens) }}</template>
-      </el-table-column>
-      <el-table-column label="合计 Token" align="center" prop="totalTokens" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="合计 Token" align="center" prop="totalTokens" width="100">
         <template #default="scope">{{ formatTokenCount(scope.row.totalTokens) }}</template>
-      </el-table-column>
-      <el-table-column label="耗时" align="center" prop="duration" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="耗时" align="center" prop="duration" width="100">
         <template #default="scope">{{ formatMsDuration(scope.row.duration) }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="请求时间"
         align="center"
         prop="beginTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="right" fixed="right" width="70">
+      <ElTableColumn label="操作" align="right" fixed="right" width="70">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row.id)"
             v-hasPermi="['ai:request-log:query']"
           >
             详情
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

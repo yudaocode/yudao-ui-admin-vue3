@@ -126,39 +126,39 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="数据权限" width="800">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="角色名称">
-        <el-tag>{{ formData.name }}</el-tag>
-      </el-form-item>
-      <el-form-item label="角色标识">
-        <el-tag>{{ formData.code }}</el-tag>
-      </el-form-item>
-      <el-form-item label="权限范围" prop="dataScope">
-        <el-select v-model="formData.dataScope">
-          <el-option
+      <ElFormItem label="角色名称">
+        <ElTag>{{ formData.name }}</ElTag>
+      </ElFormItem>
+      <ElFormItem label="角色标识">
+        <ElTag>{{ formData.code }}</ElTag>
+      </ElFormItem>
+      <ElFormItem label="权限范围" prop="dataScope">
+        <ElSelect v-model="formData.dataScope">
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <el-form-item
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
+    <ElFormItem
       v-if="formData.dataScope === SystemDataScopeEnum.DEPT_CUSTOM"
       label="部门范围"
       label-width="80px"
     >
-      <el-card class="w-full h-400px !overflow-y-scroll" shadow="never">
+      <ElCard class="w-full h-400px !overflow-y-scroll" shadow="never">
         <template #header>
           全选/全不选:
-          <el-switch
+          <ElSwitch
             v-model="treeNodeAll"
             active-text="是"
             inactive-text="否"
@@ -166,7 +166,7 @@ defineExpose({ open })
             @change="handleCheckedTreeNodeAll()"
           />
           全部展开/折叠:
-          <el-switch
+          <ElSwitch
             v-model="deptExpand"
             active-text="展开"
             inactive-text="折叠"
@@ -174,9 +174,9 @@ defineExpose({ open })
             @change="handleCheckedTreeExpand"
           />
           父子联动(选中父节点，自动选择子节点):
-          <el-switch v-model="checkStrictly" active-text="是" inactive-text="否" inline-prompt />
+          <ElSwitch v-model="checkStrictly" active-text="是" inactive-text="否" inline-prompt />
         </template>
-        <el-tree
+        <ElTree
           ref="treeRef"
           :check-strictly="!checkStrictly"
           :data="deptOptions"
@@ -186,11 +186,11 @@ defineExpose({ open })
           node-key="id"
           show-checkbox
         />
-      </el-card>
-    </el-form-item>
+      </ElCard>
+    </ElFormItem>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

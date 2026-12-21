@@ -30,27 +30,27 @@ defineExpose({ open })
 <template>
   <!-- 笔记详情 -->
   <Dialog v-model="dialogVisible" title="笔记详情" width="800px" :loading="loading">
-    <el-descriptions v-if="note" :column="1" border class="note-detail">
-      <el-descriptions-item label="笔记标题">{{ note.title }}</el-descriptions-item>
-      <el-descriptions-item label="创建人">{{ note.creatorUserName }}</el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+    <ElDescriptions v-if="note" :column="1" border class="note-detail">
+      <ElDescriptionsItem label="笔记标题">{{ note.title }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="创建人">{{ note.creatorUserName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(note.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="笔记目录">{{ note.categoryName }}</el-descriptions-item>
-      <el-descriptions-item label="笔记类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="笔记目录">{{ note.categoryName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="笔记类型">
         <dict-tag :type="DICT_TYPE.OA_NOTE_TYPE" :value="note.type" />
-      </el-descriptions-item>
-      <el-descriptions-item label="优先级">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="优先级">
         <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="note.priority" />
-      </el-descriptions-item>
-      <el-descriptions-item label="共享给">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="共享给">
         {{ note.receiverUserNames?.join('、') }}
-      </el-descriptions-item>
-      <el-descriptions-item label="笔记内容">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="笔记内容">
         <div v-dompurify-html="note.content || ''" class="min-h-120px"></div>
-      </el-descriptions-item>
-      <el-descriptions-item label="附件">
-        <el-link
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="附件">
+        <ElLink
           v-for="(url, index) in note.fileUrls"
           :key="url"
           :href="url"
@@ -60,9 +60,9 @@ defineExpose({ open })
           class="mr-10px"
         >
           附件 {{ index + 1 }}
-        </el-link>
-      </el-descriptions-item>
-    </el-descriptions>
+        </ElLink>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>
 

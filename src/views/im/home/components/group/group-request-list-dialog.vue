@@ -155,7 +155,7 @@ defineExpose({
     - 顶部最新一条卡片化突出（带申请理由），其余按 id 倒序紧凑列表
     - 同意 / 拒绝走 groupRequestStore 的 action，处理后本地更新 handleResult 让按钮转灰态
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     title="进群申请"
     width="560px"
@@ -164,7 +164,7 @@ defineExpose({
   >
     <div v-loading="loading" class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-1">
       <!-- 空态 -->
-      <el-empty v-if="!loading && list.length === 0" description="暂无进群申请" />
+      <ElEmpty v-if="!loading && list.length === 0" description="暂无进群申请" />
 
       <!-- 顶部卡片：最新一条 -->
       <div
@@ -313,7 +313,7 @@ defineExpose({
         </div>
       </div>
     </div>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped>

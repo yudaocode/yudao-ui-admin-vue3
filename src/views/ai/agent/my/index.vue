@@ -110,52 +110,52 @@ onMounted(handleRefresh)
   <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="Agent 名称" prop="name">
-        <el-input
+      <ElFormItem label="Agent 名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入 Agent 名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="分类" prop="category">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="分类" prop="category">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择分类"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
         <!-- 新增：主按钮新建本地 ReAct 并进入编排台；悬停箭头可选「智能创建」（本地 ReAct，生成草稿后带着草稿进入编排台）或「远端 A2A」 -->
-        <el-dropdown
+        <ElDropdown
           split-button
           type="primary"
           :button-props="{ plain: true }"
@@ -165,79 +165,77 @@ onMounted(handleRefresh)
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="draft">
+            <ElDropdownMenu>
+              <ElDropdownItem command="draft">
                 <Icon icon="ep:magic-stick" class="mr-5px" /> 智能创建
-              </el-dropdown-item>
-              <el-dropdown-item command="a2a">
+              </ElDropdownItem>
+              <ElDropdownItem command="a2a">
                 <Icon icon="ep:connection" class="mr-5px" /> 远端 A2A
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-        <el-button @click="openMarket">
-          <Icon icon="ep:shop" class="mr-5px" /> Agent 市场
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElDropdown>
+        <ElButton @click="openMarket"> <Icon icon="ep:shop" class="mr-5px" /> Agent 市场 </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="头像" align="center" width="80">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="头像" align="center" width="80">
         <template #default="scope">
-          <el-avatar :size="36" :src="scope.row.avatar || undefined">
+          <ElAvatar :size="36" :src="scope.row.avatar || undefined">
             <Icon icon="ep:cpu" />
-          </el-avatar>
+          </ElAvatar>
         </template>
-      </el-table-column>
-      <el-table-column label="Agent 名称" align="center" prop="name" min-width="140" />
-      <el-table-column label="简介" align="center" prop="description" min-width="220" />
-      <el-table-column label="分类" align="center" prop="category" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="Agent 名称" align="center" prop="name" min-width="140" />
+      <ElTableColumn label="简介" align="center" prop="description" min-width="220" />
+      <ElTableColumn label="分类" align="center" prop="category" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="scope.row.category" />
         </template>
-      </el-table-column>
-      <el-table-column label="模型" align="center" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="模型" align="center" min-width="180">
         <template #default="scope">
           {{ [scope.row.providerName, scope.row.modelName].filter(Boolean).join(' / ') }}
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="180" fixed="right">
+      <ElTableColumn label="操作" align="right" width="180" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             :disabled="scope.row.status !== CommonStatusEnum.ENABLE"
             @click="startChat(scope.row)"
           >
             开始对话
-          </el-button>
-          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
+          </ElButton>
+          <ElButton link type="primary" @click="handleForm(scope.row.id)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

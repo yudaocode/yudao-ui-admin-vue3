@@ -151,14 +151,10 @@ defineExpose({ load })
           入库、出库、移库、盘库单据数量
         </div>
       </div>
-      <el-segmented
-        v-model="trendDays"
-        :options="trendDayOptions"
-        @change="handleTrendDaysChange"
-      />
+      <ElSegmented v-model="trendDays" :options="trendDayOptions" @change="handleTrendDaysChange" />
     </div>
-    <el-skeleton :loading="loading" animated>
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="330" :options="chartOptions" />
-    </el-skeleton>
+    </ElSkeleton>
   </div>
 </template>

@@ -87,13 +87,13 @@ onBeforeUnmount(() => {
     </div>
     <!-- 未导入的文件（跳过、不导入） -->
     <div v-for="item in skippedItems" :key="item.name" class="mt-8px text-13px text-gray-500">
-      <el-tag
+      <ElTag
         size="small"
         :type="KnowledgeImportResultOptions[item.result]?.type as any"
         class="mr-8px"
       >
         {{ KnowledgeImportResultOptions[item.result]?.label }}
-      </el-tag>
+      </ElTag>
       {{ item.name }}：{{ item.message }}
     </div>
     <!-- 文件处理结果 -->
@@ -126,13 +126,13 @@ onBeforeUnmount(() => {
 
     <!-- 底部完成按钮 -->
     <div class="mt-20px flex justify-end">
-      <el-button
+      <ElButton
         :type="allProcessComplete ? 'success' : 'primary'"
         :disabled="documents.length > 0 && !allProcessComplete"
         @click="handleComplete"
       >
         完成
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

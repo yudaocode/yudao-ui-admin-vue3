@@ -90,50 +90,45 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="品牌编号" prop="code">
-        <el-input
+      <ElFormItem label="品牌编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入品牌编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="品牌名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="品牌名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入品牌名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
-          v-hasPermi="['wms:item-brand:create']"
-          plain
-          type="primary"
-          @click="handleForm()"
-        >
+        </ElButton>
+        <ElButton v-hasPermi="['wms:item-brand:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['wms:item-brand:export']"
           :loading="exportLoading"
           plain
@@ -142,44 +137,44 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="品牌编号" prop="code" width="160" />
-      <el-table-column align="center" label="品牌名称" prop="name" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="品牌编号" prop="code" width="160" />
+      <ElTableColumn align="center" label="品牌名称" prop="name" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作" width="160">
+      <ElTableColumn align="center" label="操作" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['wms:item-brand:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['wms:item-brand:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

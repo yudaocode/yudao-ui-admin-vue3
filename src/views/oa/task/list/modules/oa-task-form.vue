@@ -112,7 +112,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -120,90 +120,90 @@ defineExpose({ open })
       label-width="80px"
     >
       <!-- 基础信息 -->
-      <el-form-item label="任务标题" prop="title">
-        <el-input
+      <ElFormItem label="任务标题" prop="title">
+        <ElInput
           v-model="formData.title"
           placeholder="请输入任务标题"
           maxlength="255"
           show-word-limit
         />
-      </el-form-item>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="任务类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择任务类型" class="w-full">
-              <el-option
+      </ElFormItem>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="任务类型" prop="type">
+            <ElSelect v-model="formData.type" placeholder="请选择任务类型" class="w-full">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_TASK_TYPE)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="接收人" prop="receiverUserIds">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="接收人" prop="receiverUserIds">
             <UserSelectV2
               v-model="formData.receiverUserIds"
               multiple
               placeholder="请选择任务接收人"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 任务状态与设置 -->
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="任务状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择任务状态" class="w-full">
-              <el-option
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="任务状态" prop="status">
+            <ElSelect v-model="formData.status" placeholder="请选择任务状态" class="w-full">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_TASK_STATUS)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="置顶" prop="top">
-            <el-switch v-model="formData.top" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="取消" prop="canceled">
-            <el-switch v-model="formData.canceled" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="置顶" prop="top">
+            <ElSwitch v-model="formData.top" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="取消" prop="canceled">
+            <ElSwitch v-model="formData.canceled" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 任务周期 -->
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               placeholder="请选择开始时间"
               class="!w-full"
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               placeholder="请选择结束时间"
               class="!w-full"
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 任务内容 -->
-      <el-form-item label="任务描述" prop="description">
-        <el-input
+      <ElFormItem label="任务描述" prop="description">
+        <ElInput
           v-model="formData.description"
           placeholder="请输入任务描述"
           :rows="5"
@@ -211,9 +211,9 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="任务评价" prop="comment">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="任务评价" prop="comment">
+        <ElInput
           v-model="formData.comment"
           placeholder="请输入任务评价"
           :rows="3"
@@ -221,12 +221,12 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

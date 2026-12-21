@@ -1094,50 +1094,50 @@ onBeforeUnmount(() => {
             - 笑脸 / 图片 / 文件夹 / 麦克风 同源，避免一个走 ep 一个走 antd 视觉割裂
             - 外层 span 复用 .message-input__tool 的 padding / hover 样式，scoped CSS 的 :deep(svg) 仍能命中
           -->
-          <el-tooltip content="表情" placement="top">
+          <ElTooltip content="表情" placement="top">
             <span
               class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
               @click.stop="toggleEmoji"
             >
               <Icon icon="ant-design:smile-outlined" :size="18" />
             </span>
-          </el-tooltip>
-          <el-tooltip content="发送图片" placement="top">
+          </ElTooltip>
+          <ElTooltip content="发送图片" placement="top">
             <span
               class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
               @click="imageInputRef?.click()"
             >
               <Icon icon="ant-design:picture-outlined" :size="18" />
             </span>
-          </el-tooltip>
-          <el-tooltip content="发送文件" placement="top">
+          </ElTooltip>
+          <ElTooltip content="发送文件" placement="top">
             <span
               class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
               @click="fileInputRef?.click()"
             >
               <Icon icon="ant-design:folder-outlined" :size="18" />
             </span>
-          </el-tooltip>
-          <el-tooltip content="语音消息" placement="top">
+          </ElTooltip>
+          <ElTooltip content="语音消息" placement="top">
             <span
               class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
               @click.stop="openVoice"
             >
               <Icon icon="ant-design:audio-outlined" :size="18" />
             </span>
-          </el-tooltip>
-          <el-tooltip content="发送视频" placement="top">
+          </ElTooltip>
+          <ElTooltip content="发送视频" placement="top">
             <span
               class="message-input__tool inline-flex items-center justify-center box-content p-1.5 cursor-pointer rounded transition-colors hover:bg-[var(--el-fill-color)]"
               @click="videoInputRef?.click()"
             >
               <Icon icon="ant-design:video-camera-outlined" :size="18" />
             </span>
-          </el-tooltip>
+          </ElTooltip>
         </div>
 
         <!-- 群聊 + 群已读开启：发送按钮 + ▼ 下拉菜单（点主按钮普通发送 / 点 ▼ 选「发送回执消息」），对齐微信 PC -->
-        <el-dropdown
+        <ElDropdown
           v-if="isGroup && MESSAGE_GROUP_READ_ENABLED"
           split-button
           type="primary"
@@ -1147,15 +1147,15 @@ onBeforeUnmount(() => {
         >
           发 送
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="receipt">发送回执消息</el-dropdown-item>
-            </el-dropdown-menu>
+            <ElDropdownMenu>
+              <ElDropdownItem command="receipt">发送回执消息</ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
         <!-- 私聊或群已读关闭：普通发送按钮（无群回执入口） -->
-        <el-button v-else type="primary" :disabled="!canSend" @click="handleSend()">
+        <ElButton v-else type="primary" :disabled="!canSend" @click="handleSend()">
           发 送
-        </el-button>
+        </ElButton>
 
         <!-- 表情面板：bottom-full 让 picker 下沿贴工具栏顶部，向上弹出（对齐工具栏左侧首图标） -->
         <FacePicker

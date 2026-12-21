@@ -983,7 +983,7 @@ onBeforeUnmount(() => {
         >重试</span
       >
       <!-- 颜色变量定义在 .el-pagination 自身上，覆盖值要写在同一元素上 -->
-      <el-pagination
+      <ElPagination
         :style="pagerStyle"
         size="small"
         layout="total, prev, pager, next"
@@ -1011,7 +1011,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 导出对话框 -->
-    <el-dialog
+    <ElDialog
       title="导出表格数据"
       v-model="exportDialogVisible"
       :width="dialogWidth"
@@ -1022,17 +1022,17 @@ onBeforeUnmount(() => {
       :z-index="9999"
       class="aj-dashboard-table-export-dialog"
     >
-      <el-form :model="exportForm" label-width="100px" size="small">
-        <el-form-item label="文件名称">
-          <el-input v-model="exportForm.fileName" placeholder="请输入文件名称" clearable />
-        </el-form-item>
-        <el-form-item label="导出格式">
-          <el-radio-group v-model="exportForm.format">
-            <el-radio value="excel">Excel格式(.xlsx)</el-radio>
-            <el-radio value="csv">CSV格式(.csv)</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item>
+      <ElForm :model="exportForm" label-width="100px" size="small">
+        <ElFormItem label="文件名称">
+          <ElInput v-model="exportForm.fileName" placeholder="请输入文件名称" clearable />
+        </ElFormItem>
+        <ElFormItem label="导出格式">
+          <ElRadioGroup v-model="exportForm.format">
+            <ElRadio value="excel">Excel格式(.xlsx)</ElRadio>
+            <ElRadio value="csv">CSV格式(.csv)</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem>
           <div class="mt-5px rounded-4px bg-[#f5f7fa] px-15px py-10px">
             <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
               <Icon icon="ep:info-filled" class="mr-5px text-[#409eff]" /> 表格名称：数据表
@@ -1048,17 +1048,17 @@ onBeforeUnmount(() => {
               }}行 {{ header.length }}列
             </p>
           </div>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="exportDialogVisible = false">取 消</el-button>
-          <el-button size="small" type="primary" @click="confirmExport" :loading="exporting"
-            >确定导出</el-button
+          <ElButton size="small" @click="exportDialogVisible = false">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="confirmExport" :loading="exporting"
+            >确定导出</ElButton
           >
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>
 

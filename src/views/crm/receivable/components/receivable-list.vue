@@ -101,42 +101,37 @@ defineExpose({ createReceivable })
 
 <template>
   <!-- 操作栏 -->
-  <el-row justify="end">
-    <el-button v-hasPermi="['crm:receivable:create']" @click="handleForm()">
+  <ElRow justify="end">
+    <ElButton v-hasPermi="['crm:receivable:create']" @click="handleForm()">
       <Icon class="mr-5px" icon="icon-park:income-one" />
       创建回款
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
 
   <!-- 列表 -->
   <ContentWrap class="mt-10px">
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="回款编号" prop="no" />
-      <el-table-column align="center" label="客户" prop="customerName" />
-      <el-table-column align="center" label="合同" prop="contract.no" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="回款编号" prop="no" />
+      <ElTableColumn align="center" label="客户" prop="customerName" />
+      <ElTableColumn align="center" label="合同" prop="contract.no" />
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="回款日期"
         prop="returnTime"
         width="150px"
       />
-      <el-table-column align="center" label="回款方式" prop="returnType" width="130px">
+      <ElTableColumn align="center" label="回款方式" prop="returnType" width="130px">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="scope.row.returnType" />
         </template>
-      </el-table-column>
-      <el-table-column
-        align="center"
-        label="回款金额(元)"
-        prop="price"
-        :formatter="yuanFormatter"
-      />
-      <el-table-column align="center" label="负责人" prop="ownerUserName" />
-      <el-table-column align="center" label="备注" prop="remark" />
-      <el-table-column align="center" fixed="right" label="操作" width="130px">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="回款金额(元)" prop="price" :formatter="yuanFormatter" />
+      <ElTableColumn align="center" label="负责人" prop="ownerUserName" />
+      <ElTableColumn align="center" label="备注" prop="remark" />
+      <ElTableColumn align="center" fixed="right" label="操作" width="130px">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
@@ -144,18 +139,18 @@ defineExpose({ createReceivable })
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['crm:receivable:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

@@ -102,8 +102,8 @@ onMounted(getCount)
 <template>
   <DocAlert title="【通用】跟进记录、待办事项" url="https://doc.iocoder.cn/crm/follow-up/" />
 
-  <el-row :gutter="20">
-    <el-col :span="4" class="min-w-[200px]">
+  <ElRow :gutter="20">
+    <ElCol :span="4" class="min-w-[200px]">
       <div class="side-item-list">
         <div
           v-for="(item, index) in leftSides"
@@ -113,11 +113,11 @@ onMounted(getCount)
           @click="handleSideClick(item)"
         >
           {{ item.name }}
-          <el-badge v-if="item.count > 0" :max="99" :value="item.count" />
+          <ElBadge v-if="item.count > 0" :max="99" :value="item.count" />
         </div>
       </div>
-    </el-col>
-    <el-col :span="20" :xs="24">
+    </ElCol>
+    <ElCol :span="20" :xs="24">
       <CustomerTodayContactList v-if="leftMenu === 'customerTodayContact'" />
       <ClueFollowList v-if="leftMenu === 'clueFollow'" />
       <ContractAuditList v-if="leftMenu === 'contractAudit'" />
@@ -126,8 +126,8 @@ onMounted(getCount)
       <CustomerFollowList v-if="leftMenu === 'customerFollow'" />
       <CustomerPutPoolRemindList v-if="leftMenu === 'customerPutPoolRemind'" />
       <ReceivablePlanRemindList v-if="leftMenu === 'receivablePlanRemind'" />
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 </template>
 
 <style lang="scss" scoped>

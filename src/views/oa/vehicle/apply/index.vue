@@ -142,31 +142,31 @@ onMounted(handleRefresh)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="单据编号" prop="no">
-        <el-input
+      <ElFormItem label="单据编号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入单据编号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="单据状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="单据状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择单据状态"
           clearable
           class="!w-240px"
         >
-          <el-option label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
-          <el-option
+          <ElOption label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
               (item) => item.value !== BpmProcessInstanceStatus.NOT_START
             )"
@@ -174,22 +174,22 @@ onMounted(handleRefresh)
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="车辆" prop="vehicleNo">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="车辆" prop="vehicleNo">
+        <ElInput
           v-model="queryParams.vehicleNo"
           placeholder="请输入车牌号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="申请部门" prop="deptId">
+      </ElFormItem>
+      <ElFormItem label="申请部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="datetimerange"
@@ -197,97 +197,92 @@ onMounted(handleRefresh)
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="还车状态" prop="returnStatus">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="还车状态" prop="returnStatus">
+        <ElSelect
           v-model="queryParams.returnStatus"
           placeholder="请选择还车状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="status in OA_VEHICLE_RETURN_STATUS"
             :key="status"
             :label="getDictLabel(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, status)"
             :value="status"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:vehicle-apply:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="单据编号" min-width="220">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="单据编号" min-width="220">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
+          <ElButton link type="primary" @click="handleDetail(row.id)">{{ row.no }}</ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="单据状态" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="单据状态" width="110">
         <template #default="{ row }">
-          <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
+          <ElTag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
             未提交
-          </el-tag>
+          </ElTag>
           <DictTag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="车辆" prop="vehicleNo" width="130" />
-      <el-table-column label="用车事由" prop="reason" min-width="180" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="车辆" prop="vehicleNo" width="130" />
+      <ElTableColumn label="用车事由" prop="reason" min-width="180" show-overflow-tooltip />
+      <ElTableColumn
         label="出车时间"
         prop="startTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="回车时间"
         prop="endTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
-        label="出车地点"
-        prop="startLocation"
-        min-width="160"
-        show-overflow-tooltip
-      />
-      <el-table-column label="回车地点" prop="endLocation" min-width="160" show-overflow-tooltip />
-      <el-table-column label="随行人" min-width="160" show-overflow-tooltip>
+      <ElTableColumn label="出车地点" prop="startLocation" min-width="160" show-overflow-tooltip />
+      <ElTableColumn label="回车地点" prop="endLocation" min-width="160" show-overflow-tooltip />
+      <ElTableColumn label="随行人" min-width="160" show-overflow-tooltip>
         <template #default="{ row }">{{ row.passenger }}</template>
-      </el-table-column>
-      <el-table-column label="还车状态" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="还车状态" width="110">
         <template #default="{ row }">
-          <el-tag
+          <ElTag
             :type="row.returnStatus === OA_VEHICLE_RETURN_STATUS.RETURNED ? 'success' : 'info'"
           >
             {{ getDictLabel(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, row.returnStatus) }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="申请人" prop="userName" width="120" />
-      <el-table-column label="申请部门" prop="deptName" width="160" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="申请人" prop="userName" width="120" />
+      <ElTableColumn label="申请部门" prop="deptName" width="160" show-overflow-tooltip />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" width="160" fixed="right">
+      <ElTableColumn label="操作" width="160" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-if="row.processInstanceId"
             v-hasPermi="['oa:vehicle-apply:query']"
             link
@@ -295,8 +290,8 @@ onMounted(handleRefresh)
             @click="handleProcessDetail(row)"
           >
             进度
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.status === BpmProcessInstanceStatus.APPROVE &&
               row.returnStatus === OA_VEHICLE_RETURN_STATUS.PENDING_RETURN
@@ -307,34 +302,34 @@ onMounted(handleRefresh)
             @click="openReturnForm(row.id)"
           >
             还车
-          </el-button>
+          </ElButton>
           <template v-if="row.status === BpmProcessInstanceStatus.NOT_START">
-            <el-button
+            <ElButton
               v-hasPermi="['oa:vehicle-apply:update']"
               link
               type="primary"
               @click="handleForm(row.id)"
             >
               修改
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:vehicle-apply:create']"
               link
               type="primary"
               @click="handleSubmit(row.id)"
             >
               提交
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['oa:vehicle-apply:delete']"
               link
               type="danger"
               @click="handleDelete(row.id)"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
-          <el-button
+          <ElButton
             v-if="row.status === BpmProcessInstanceStatus.RUNNING"
             v-hasPermi="['oa:vehicle-apply:update']"
             link
@@ -342,10 +337,10 @@ onMounted(handleRefresh)
             @click="handleCancel(row.id)"
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

@@ -53,10 +53,10 @@ defineExpose({
 </script>
 
 <template>
-  <el-select v-model="tagIds" placeholder="请选择用户标签" clearable multiple class="!w-240px">
-    <el-option v-for="tag in tags" :key="tag.id" :label="tag.name" :value="tag.id" />
-  </el-select>
-  <el-button
+  <ElSelect v-model="tagIds" placeholder="请选择用户标签" clearable multiple class="!w-240px">
+    <ElOption v-for="tag in tags" :key="tag.id" :label="tag.name" :value="tag.id" />
+  </ElSelect>
+  <ElButton
     v-if="showAdd"
     v-hasPermi="['member:tag:create']"
     type="primary"
@@ -65,7 +65,7 @@ defineExpose({
     @click="handleForm()"
   >
     新增标签
-  </el-button>
+  </ElButton>
 
   <!-- 表单弹窗 -->
   <TagForm ref="formRef" @success="loadTagOptions" />

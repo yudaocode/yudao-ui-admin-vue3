@@ -78,37 +78,37 @@ async function handleSend(userId: number) {
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
+      <ElFormItem label="公众号" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-      <el-form-item label="消息类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="请选择消息类型" class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="消息类型" prop="type">
+        <ElSelect v-model="queryParams.type" placeholder="请选择消息类型" class="!w-240px">
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="用户标识" prop="openid">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="用户标识" prop="openid">
+        <ElInput
           v-model="queryParams.openid"
           placeholder="请输入用户标识"
           clearable
           :v-on="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           style="width: 240px"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -119,18 +119,18 @@ async function handleSend(userId: number) {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
@@ -146,7 +146,7 @@ async function handleSend(userId: number) {
   </ContentWrap>
 
   <!-- 发送消息的弹窗 -->
-  <el-dialog
+  <ElDialog
     title="粉丝消息列表"
     v-model="messageBox.show"
     @click="messageBox.show = true"
@@ -154,5 +154,5 @@ async function handleSend(userId: number) {
     destroy-on-close
   >
     <WxMsg :user-id="messageBox.userId" />
-  </el-dialog>
+  </ElDialog>
 </template>

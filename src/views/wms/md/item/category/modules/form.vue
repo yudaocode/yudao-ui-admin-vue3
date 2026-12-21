@@ -116,15 +116,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="上级分类" prop="parentId">
-        <el-tree-select
+      <ElFormItem label="上级分类" prop="parentId">
+        <ElTreeSelect
           v-model="formData.parentId"
           :data="categoryTree"
           :props="defaultProps"
@@ -132,39 +132,34 @@ defineExpose({ open })
           default-expand-all
           placeholder="请选择上级分类"
         />
-      </el-form-item>
-      <el-form-item label="分类编号" prop="code">
-        <el-input v-model="formData.code" maxlength="20" placeholder="请输入分类编号">
+      </ElFormItem>
+      <ElFormItem label="分类编号" prop="code">
+        <ElInput v-model="formData.code" maxlength="20" placeholder="请输入分类编号">
           <template #append>
-            <el-button @click="formData.code = generateWmsCode('C')">生成</el-button>
+            <ElButton @click="formData.code = generateWmsCode('C')">生成</ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="分类名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入分类名称" />
-      </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
-        <el-input-number
-          v-model="formData.sort"
-          :min="0"
-          class="!w-1/1"
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="formData.status" clearable placeholder="请选择状态">
-          <el-option
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="分类名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入分类名称" />
+      </ElFormItem>
+      <ElFormItem label="显示排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" class="!w-1/1" controls-position="right" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="formData.status" clearable placeholder="请选择状态">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

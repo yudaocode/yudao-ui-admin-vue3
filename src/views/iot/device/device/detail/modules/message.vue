@@ -128,40 +128,35 @@ defineExpose({ refresh })
 <template>
   <ContentWrap>
     <!-- 搜索区域 -->
-    <el-form :model="queryParams" inline>
-      <el-form-item>
-        <el-select v-model="queryParams.method" placeholder="所有方法" class="!w-160px" clearable>
-          <el-option
+    <ElForm :model="queryParams" inline>
+      <ElFormItem>
+        <ElSelect v-model="queryParams.method" placeholder="所有方法" class="!w-160px" clearable>
+          <ElOption
             v-for="item in methodOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-select
-          v-model="queryParams.upstream"
-          placeholder="上行/下行"
-          class="!w-160px"
-          clearable
-        >
-          <el-option label="上行" value="true" />
-          <el-option label="下行" value="false" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-radio-group v-model="rawFilter" @change="handleQuery">
-          <el-radio-button value="all">全部</el-radio-button>
-          <el-radio-button value="withRaw">有原始帧</el-radio-button>
-          <el-radio-button value="withoutRaw">无原始帧</el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElSelect v-model="queryParams.upstream" placeholder="上行/下行" class="!w-160px" clearable>
+          <ElOption label="上行" value="true" />
+          <ElOption label="下行" value="false" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElRadioGroup v-model="rawFilter" @change="handleQuery">
+          <ElRadioButton value="all">全部</ElRadioButton>
+          <ElRadioButton value="withRaw">有原始帧</ElRadioButton>
+          <ElRadioButton value="withoutRaw">无原始帧</ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton type="primary" @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" /> 搜索
-        </el-button>
-        <el-switch
+        </ElButton>
+        <ElSwitch
           size="large"
           width="80"
           v-model="autoRefresh"
@@ -171,35 +166,35 @@ defineExpose({ refresh })
           inactive-text="定时刷新"
           :style="{ '--el-switch-on-color': '#13ce66' }"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 消息列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" class="whitespace-nowrap">
-      <el-table-column label="时间" align="center" prop="ts" width="180">
+    <ElTable v-loading="loading" :data="list" :stripe="true" class="whitespace-nowrap">
+      <ElTableColumn label="时间" align="center" prop="ts" width="180">
         <template #default="scope">
           {{ formatDateTime(scope.row.ts) }}
         </template>
-      </el-table-column>
-      <el-table-column label="上行/下行" align="center" prop="upstream" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="上行/下行" align="center" prop="upstream" width="140">
         <template #default="scope">
-          <el-tag :type="scope.row.upstream ? 'primary' : 'success'">
+          <ElTag :type="scope.row.upstream ? 'primary' : 'success'">
             {{ scope.row.upstream ? '上行' : '下行' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="是否回复" align="center" prop="reply" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="是否回复" align="center" prop="reply" width="140">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.reply" />
         </template>
-      </el-table-column>
-      <el-table-column label="请求编号" align="center" prop="requestId" width="300" />
-      <el-table-column label="请求方法" align="center" prop="method" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="请求编号" align="center" prop="requestId" width="300" />
+      <ElTableColumn label="请求方法" align="center" prop="method" width="140">
         <template #default="scope">
           {{ methodOptions.find((item) => item.value === scope.row.method)?.label }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="请求/响应数据"
         align="center"
         prop="params"
@@ -211,21 +206,21 @@ defineExpose({ refresh })
           </span>
           <span v-else>{{ scope.row.params }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="原始帧（HEX）" align="center" prop="raw" width="260">
+      </ElTableColumn>
+      <ElTableColumn label="原始帧（HEX）" align="center" prop="raw" width="260">
         <template #default="scope">
           <!-- 与设备实际收发的原始字节；没有原始帧时不展示 -->
           <div v-if="scope.row.raw" class="flex items-center justify-center">
             <span class="font-mono truncate" :title="formatRaw(scope.row.raw)">
               {{ formatRaw(scope.row.raw) }}
             </span>
-            <el-button link type="primary" class="ml-1" @click="copyRaw(scope.row.raw)">
+            <ElButton link type="primary" class="ml-1" @click="copyRaw(scope.row.raw)">
               <Icon icon="ep:document-copy" />
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 分页 -->
     <div class="mt-10px flex justify-end">

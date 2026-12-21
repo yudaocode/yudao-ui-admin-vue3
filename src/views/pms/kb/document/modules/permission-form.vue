@@ -173,48 +173,48 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="内容协作权限" width="820px">
     <div v-loading="formLoading">
-      <el-alert :closable="false" class="!mb-16px" type="info">
+      <ElAlert :closable="false" class="!mb-16px" type="info">
         子文件夹和子文档默认继承同一套权限；知识库创建人和管理员始终拥有管理权限。
-      </el-alert>
+      </ElAlert>
 
-      <el-form label-width="100px">
-        <el-form-item label="访问范围">
-          <el-radio-group v-model="formData.openStatus">
-            <el-radio-button :value="true">知识库内公开</el-radio-button>
-            <el-radio-button :value="false">仅协作者可见</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-if="formData.openStatus" label="公开权限">
-          <el-select v-model="formData.openLevel" class="!w-280px">
-            <el-option
+      <ElForm label-width="100px">
+        <ElFormItem label="访问范围">
+          <ElRadioGroup v-model="formData.openStatus">
+            <ElRadioButton :value="true">知识库内公开</ElRadioButton>
+            <ElRadioButton :value="false">仅协作者可见</ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem v-if="formData.openStatus" label="公开权限">
+          <ElSelect v-model="formData.openLevel" class="!w-280px">
+            <ElOption
               v-for="option in getIntDictOptions(DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL)"
               :key="option.value"
               :label="option.label"
               :value="option.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+      </ElForm>
 
       <div class="mb-8px flex items-center justify-between">
         <span class="font-600">协作者</span>
-        <el-button @click="handleMemberAdd">添加协作者</el-button>
+        <ElButton @click="handleMemberAdd">添加协作者</ElButton>
       </div>
-      <el-table :data="memberList">
-        <el-table-column label="类型" width="100">
+      <ElTable :data="memberList">
+        <ElTableColumn label="类型" width="100">
           <template #default="scope">
-            <el-tag v-if="scope.row.ownerStatus" type="success">拥有者</el-tag>
-            <el-select
+            <ElTag v-if="scope.row.ownerStatus" type="success">拥有者</ElTag>
+            <ElSelect
               v-else
               v-model="scope.row.identityType"
               @change="handleIdentityTypeChange(scope.row)"
             >
-              <el-option label="成员" :value="PmsKnowledgeContentIdentityType.USER" />
-              <el-option label="部门" :value="PmsKnowledgeContentIdentityType.DEPT" />
-            </el-select>
+              <ElOption label="成员" :value="PmsKnowledgeContentIdentityType.USER" />
+              <ElOption label="部门" :value="PmsKnowledgeContentIdentityType.DEPT" />
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column label="协作者" min-width="250">
+        </ElTableColumn>
+        <ElTableColumn label="协作者" min-width="250">
           <template #default="scope">
             <span v-if="scope.row.ownerStatus">{{ scope.row.userName }}</span>
             <UserSelectV2
@@ -225,72 +225,72 @@ defineExpose({ open })
               :multiple="false"
               placeholder="请选择成员"
             />
-            <el-select
+            <ElSelect
               v-else-if="scope.row.identityType === PmsKnowledgeContentIdentityType.USER"
               v-model="scope.row.userId"
               class="!w-1/1"
               filterable
               placeholder="请选择知识库成员"
             >
-              <el-option
+              <ElOption
                 v-for="member in availableUserMembers"
                 :key="member.userId"
                 :label="member.nickname || `用户 ${member.userId}`"
                 :value="member.userId"
               />
-            </el-select>
+            </ElSelect>
             <DeptSelect
               v-else-if="libraryOpenStatus"
               v-model="scope.row.deptId"
               class="!w-1/1"
               placeholder="请选择部门"
             />
-            <el-select
+            <ElSelect
               v-else
               v-model="scope.row.deptId"
               class="!w-1/1"
               filterable
               placeholder="请选择知识库部门"
             >
-              <el-option
+              <ElOption
                 v-for="member in availableDeptMembers"
                 :key="member.deptId"
                 :label="member.deptName || `部门 ${member.deptId}`"
                 :value="member.deptId"
               />
-            </el-select>
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column label="权限" width="170">
+        </ElTableColumn>
+        <ElTableColumn label="权限" width="170">
           <template #default="scope">
-            <el-tag v-if="scope.row.ownerStatus" type="success">管理员</el-tag>
-            <el-select v-else v-model="scope.row.level">
-              <el-option
+            <ElTag v-if="scope.row.ownerStatus" type="success">管理员</ElTag>
+            <ElSelect v-else v-model="scope.row.level">
+              <ElOption
                 v-for="option in getIntDictOptions(DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL)"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
               />
-            </el-select>
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="操作" width="80">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="操作" width="80">
           <template #default="scope">
-            <el-button
+            <ElButton
               v-if="!scope.row.ownerStatus"
               link
               type="danger"
               @click="memberList.splice(scope.$index, 1)"
             >
               移除
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </div>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

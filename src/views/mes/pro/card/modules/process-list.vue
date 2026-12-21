@@ -191,45 +191,45 @@ onMounted(getProcessList)
   <div class="overflow-hidden">
     <!-- 操作按钮 -->
     <div class="mb-10px" v-if="!disabled">
-      <el-button type="primary" plain @click="openProcessForm('create')">
+      <ElButton type="primary" plain @click="openProcessForm('create')">
         <Icon icon="ep:plus" class="mr-5px" /> 新增
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 工序记录列表 -->
-    <el-table v-loading="loading" :data="processList" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="序号" align="center" prop="sort" width="60" />
-      <el-table-column label="工序名称" align="center" prop="processName" min-width="120" />
-      <el-table-column label="工序编码" align="center" prop="processCode" width="120" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="processList" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="序号" align="center" prop="sort" width="60" />
+      <ElTableColumn label="工序名称" align="center" prop="processName" min-width="120" />
+      <ElTableColumn label="工序编码" align="center" prop="processCode" width="120" />
+      <ElTableColumn
         label="进入工序时间"
         align="center"
         prop="inputTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="出工序时间"
         align="center"
         prop="outputTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="投入数量" align="center" prop="inputQuantity" width="100" />
-      <el-table-column label="产出数量" align="center" prop="outputQuantity" width="100" />
-      <el-table-column label="不良品数量" align="center" prop="unqualifiedQuantity" width="100" />
-      <el-table-column label="工位编码" align="center" prop="workstationCode" width="120" />
-      <el-table-column label="工位名称" align="center" prop="workstationName" min-width="120" />
-      <el-table-column label="操作人" align="center" prop="nickname" width="100" />
-      <el-table-column label="操作" align="center" width="160" v-if="!disabled">
+      <ElTableColumn label="投入数量" align="center" prop="inputQuantity" width="100" />
+      <ElTableColumn label="产出数量" align="center" prop="outputQuantity" width="100" />
+      <ElTableColumn label="不良品数量" align="center" prop="unqualifiedQuantity" width="100" />
+      <ElTableColumn label="工位编码" align="center" prop="workstationCode" width="120" />
+      <ElTableColumn label="工位名称" align="center" prop="workstationName" min-width="120" />
+      <ElTableColumn label="操作人" align="center" prop="nickname" width="100" />
+      <ElTableColumn label="操作" align="center" width="160" v-if="!disabled">
         <template #default="scope">
-          <el-button link type="primary" @click="openProcessForm('update', scope.row)">
+          <ElButton link type="primary" @click="openProcessForm('update', scope.row)">
             编辑
-          </el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          </ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="processTotal"
@@ -240,106 +240,106 @@ onMounted(getProcessList)
 
     <!-- 工序记录编辑弹窗（内联） -->
     <Dialog :title="processDialogTitle" v-model="processDialogVisible" width="960px">
-      <el-form
+      <ElForm
         ref="processFormRef"
         :model="processFormData"
         :rules="processFormRules"
         label-width="120px"
         v-loading="processFormLoading"
       >
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="序号" prop="sort">
-              <el-input-number v-model="processFormData.sort" :min="0" class="!w-1/1" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="工序" prop="processId">
+        <ElRow>
+          <ElCol :span="12">
+            <ElFormItem label="序号" prop="sort">
+              <ElInputNumber v-model="processFormData.sort" :min="0" class="!w-1/1" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="工序" prop="processId">
               <ProProcessSelect v-model="processFormData.processId" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="进入工序时间" prop="inputTime">
-              <el-date-picker
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="12">
+            <ElFormItem label="进入工序时间" prop="inputTime">
+              <ElDatePicker
                 v-model="processFormData.inputTime"
                 type="datetime"
                 placeholder="请选择时间"
                 value-format="x"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="出工序时间" prop="outputTime">
-              <el-date-picker
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="出工序时间" prop="outputTime">
+              <ElDatePicker
                 v-model="processFormData.outputTime"
                 type="datetime"
                 placeholder="请选择时间"
                 value-format="x"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="8">
-            <el-form-item label="投入数量" prop="inputQuantity">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="8">
+            <ElFormItem label="投入数量" prop="inputQuantity">
+              <ElInputNumber
                 v-model="processFormData.inputQuantity"
                 :min="0"
                 :precision="2"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="产出数量" prop="outputQuantity">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="产出数量" prop="outputQuantity">
+              <ElInputNumber
                 v-model="processFormData.outputQuantity"
                 :min="0"
                 :precision="2"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="不合格数量" prop="unqualifiedQuantity">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="不合格数量" prop="unqualifiedQuantity">
+              <ElInputNumber
                 v-model="processFormData.unqualifiedQuantity"
                 :min="0"
                 :precision="2"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="工位" prop="workstationId">
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="12">
+            <ElFormItem label="工位" prop="workstationId">
               <MdWorkstationSelect v-model="processFormData.workstationId" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="操作人" prop="userId">
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="操作人" prop="userId">
               <UserSelectV2 v-model="processFormData.userId" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <el-input type="textarea" v-model="processFormData.remark" placeholder="请输入备注" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="24">
+            <ElFormItem label="备注" prop="remark">
+              <ElInput type="textarea" v-model="processFormData.remark" placeholder="请输入备注" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitProcessForm" type="primary" :disabled="processFormLoading">
+        <ElButton @click="submitProcessForm" type="primary" :disabled="processFormLoading">
           确 定
-        </el-button>
-        <el-button @click="processDialogVisible = false">取 消</el-button>
+        </ElButton>
+        <ElButton @click="processDialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

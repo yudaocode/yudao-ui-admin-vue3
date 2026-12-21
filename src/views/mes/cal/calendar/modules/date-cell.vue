@@ -66,8 +66,8 @@ const hasFestivalDay = computed(() => {
       <span class="text-16px font-500" :class="{ 'text-#f56c6c': isWeekend }">
         {{ dayNumber }}
       </span>
-      <el-tag v-if="isHoliday" size="small" effect="dark" type="success">休</el-tag>
-      <el-tag v-else size="small" effect="dark"> 班 </el-tag>
+      <ElTag v-if="isHoliday" size="small" effect="dark" type="success">休</ElTag>
+      <ElTag v-else size="small" effect="dark"> 班 </ElTag>
     </div>
     <!-- 农历 / 节气 / 节日显示 -->
     <div

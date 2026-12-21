@@ -102,36 +102,36 @@ onMounted(handleRefresh)
         </span>
       </div>
       <!-- 类型筛选 -->
-      <el-tabs v-model="activeType" class="mt-12px">
-        <el-tab-pane
+      <ElTabs v-model="activeType" class="mt-12px">
+        <ElTabPane
           :label="`文档 (${countByType(PmsKnowledgeObjectType.DOCUMENT)})`"
           :name="PmsKnowledgeObjectType.DOCUMENT"
         />
-        <el-tab-pane
+        <ElTabPane
           :label="`文件夹 (${countByType(PmsKnowledgeObjectType.FOLDER)})`"
           :name="PmsKnowledgeObjectType.FOLDER"
         />
-        <el-tab-pane
+        <ElTabPane
           :label="`文件 (${countByType(PmsKnowledgeObjectType.FILE)})`"
           :name="PmsKnowledgeObjectType.FILE"
         />
-      </el-tabs>
+      </ElTabs>
       <!-- 列表 -->
-      <el-table v-loading="loading" :data="filteredList" :show-overflow-tooltip="true">
-        <el-table-column label="名称" min-width="240">
+      <ElTable v-loading="loading" :data="filteredList" :show-overflow-tooltip="true">
+        <ElTableColumn label="名称" min-width="240">
           <template #default="scope">
-            <el-button link type="primary" @click="handleDetail(scope.row)">
+            <ElButton link type="primary" @click="handleDetail(scope.row)">
               {{ scope.row.name }}
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="类型" width="100">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="类型" width="100">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE" :value="scope.row.type" />
           </template>
-        </el-table-column>
-        <el-table-column label="删除人" prop="deleteUserName" width="130" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn label="删除人" prop="deleteUserName" width="130" />
+        <ElTableColumn
           v-if="activeType === PmsKnowledgeObjectType.FILE"
           label="大小"
           prop="fileSize"
@@ -140,22 +140,22 @@ onMounted(handleRefresh)
           <template #default="scope">
             {{ formatFileSize(scope.row.fileSize) }}
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           label="删除时间"
           prop="deleteTime"
           width="180"
         />
-        <el-table-column align="center" fixed="right" label="操作" width="150">
+        <ElTableColumn align="center" fixed="right" label="操作" width="150">
           <template #default="scope">
-            <el-button link type="primary" @click="handleRestore(scope.row)">恢复</el-button>
-            <el-button link type="danger" @click="handlePermanentDelete(scope.row)">
+            <ElButton link type="primary" @click="handleRestore(scope.row)">恢复</ElButton>
+            <ElButton link type="danger" @click="handlePermanentDelete(scope.row)">
               彻底删除
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </template>
   </div>
 </template>

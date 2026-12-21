@@ -226,10 +226,10 @@ setDefaultValue()
 
 <template>
   <div class="collapse-input-style">
-    <el-form label-width="100px" label-position="left" @submit.prevent>
+    <ElForm label-width="100px" label-position="left" @submit.prevent>
       <template v-for="(item, index) in options" :key="index">
         <div v-if="isShowForm(item, '[object Object]')">
-          <el-form-item
+          <ElFormItem
             v-if="
               inputShow[item.name] &&
               item.type != 'dycustComponents' &&
@@ -239,7 +239,7 @@ setDefaultValue()
             :prop="item.name"
             :required="item.required"
           >
-            <el-input-number
+            <ElInputNumber
               v-if="item.type == 'el-input-number'"
               size="small"
               class="!w-full"
@@ -253,7 +253,7 @@ setDefaultValue()
               @change="changed($event, item.name)"
             />
 
-            <el-input
+            <ElInput
               v-if="item.type == 'el-input-text'"
               v-model="formData[item.name]"
               :disabled="item.disabled"
@@ -264,7 +264,7 @@ setDefaultValue()
               @change="changed(normalizeText($event, item.name), item.name)"
             />
 
-            <el-input
+            <ElInput
               v-if="item.type == 'el-input-textarea'"
               v-model="formData[item.name]"
               type="textarea"
@@ -275,7 +275,7 @@ setDefaultValue()
               @change="changed(normalizeText($event, item.name), item.name)"
             />
 
-            <el-switch
+            <ElSwitch
               v-if="item.type == 'el-switch'"
               v-model="formData[item.name]"
               placeholder="请输入内容"
@@ -300,21 +300,21 @@ setDefaultValue()
               @change="changed($event, item.name)"
               @select-multiple="(urls) => fillImageSlots(item.name, urls)"
             />
-            <el-radio-group
+            <ElRadioGroup
               v-if="item.type == 'el-radio-group'"
               v-model="formData[item.name]"
               @change="(val) => changed(val, item.name)"
             >
-              <el-radio
+              <ElRadio
                 v-for="itemChild in item.selectOptions"
                 :key="itemChild.code"
                 :value="itemChild.code"
               >
                 {{ itemChild.name }}
-              </el-radio>
-            </el-radio-group>
+              </ElRadio>
+            </ElRadioGroup>
 
-            <el-select
+            <ElSelect
               v-if="item.type == 'el-select'"
               size="small"
               :disabled="item.disabled"
@@ -324,15 +324,15 @@ setDefaultValue()
               placeholder="请选择"
               @change="(val) => changed(val, item.name)"
             >
-              <el-option
+              <ElOption
                 v-for="itemChild in item.selectOptions"
                 :key="itemChild.code"
                 :label="itemChild.name"
                 :value="itemChild.code"
               />
-            </el-select>
+            </ElSelect>
 
-            <el-slider
+            <ElSlider
               v-if="item.type == 'el-slider'"
               v-model="formData[item.name]"
               @change="(val) => changed(val, item.name)"
@@ -342,7 +342,7 @@ setDefaultValue()
               :show-stops="item.options == null ? false : item.options.showStops"
             />
 
-            <el-button
+            <ElButton
               v-if="item.type == 'el-button'"
               type="primary"
               size="small"
@@ -350,19 +350,19 @@ setDefaultValue()
               @click="addStaticData"
             >
               编辑
-            </el-button>
+            </ElButton>
 
-            <el-button
+            <ElButton
               v-if="item.type == 'methods'"
               type="primary"
               size="small"
               @click="methodsVisible = true"
             >
               添加事件
-            </el-button>
+            </ElButton>
 
             <!-- 弹窗 -->
-            <el-dialog
+            <ElDialog
               v-if="item.type == 'el-button'"
               title="代码编辑"
               v-model="dialogVisibleStaticData"
@@ -377,20 +377,20 @@ setDefaultValue()
               />
               <template #footer>
                 <span class="dialog-footer">
-                  <el-button @click="dialogVisibleStaticData = false">取 消</el-button>
-                  <el-button type="primary" @click="saveStaticData">确 定</el-button>
+                  <ElButton @click="dialogVisibleStaticData = false">取 消</ElButton>
+                  <ElButton type="primary" @click="saveStaticData">确 定</ElButton>
                 </span>
               </template>
-            </el-dialog>
+            </ElDialog>
 
-            <el-dialog
+            <ElDialog
               v-if="item.type == 'methods'"
               title="代码编辑"
               v-model="methodsVisible"
               width="50%"
               :before-close="handleClose"
             >
-              <el-input
+              <ElInput
                 v-model="formData[item.name]"
                 type="textarea"
                 :rows="20"
@@ -398,12 +398,12 @@ setDefaultValue()
               />
               <template #footer>
                 <span class="dialog-footer">
-                  <el-button @click="methodsVisible = false">取 消</el-button>
-                  <el-button type="primary" @click="saveData">确 定</el-button>
+                  <ElButton @click="methodsVisible = false">取 消</ElButton>
+                  <ElButton type="primary" @click="saveData">确 定</ElButton>
                 </span>
               </template>
-            </el-dialog>
-          </el-form-item>
+            </ElDialog>
+          </ElFormItem>
           <dynamicComponents
             v-if="item.type == 'dycustComponents' && inputShow[item.name]"
             v-model:form-data="formData[item.name]"
@@ -430,20 +430,20 @@ setDefaultValue()
           />
         </div>
         <div v-else-if="isShowForm(item, '[object Array]')">
-          <el-collapse accordion>
-            <el-collapse-item
+          <ElCollapse accordion>
+            <ElCollapseItem
               v-for="(itemChild, indexChild) in item"
               :key="indexChild"
               :title="itemChild.name"
               :name="indexChild"
             >
               <template v-for="(itemChildList, idx) in itemChild.list" :key="idx">
-                <el-form-item
+                <ElFormItem
                   :label="itemChildList.label"
                   :prop="itemChildList.name"
                   :required="itemChildList.required"
                 >
-                  <el-input-number
+                  <ElInputNumber
                     v-if="itemChildList.type == 'el-input-number'"
                     size="small"
                     class="!w-full"
@@ -458,7 +458,7 @@ setDefaultValue()
                     @change="changed($event, itemChildList.name)"
                   />
 
-                  <el-input
+                  <ElInput
                     v-if="itemChildList.type == 'el-input-text'"
                     v-model="formData[itemChildList.name]"
                     :disabled="item.disabled"
@@ -469,7 +469,7 @@ setDefaultValue()
                     @change="changed(normalizeText($event, itemChildList.name), itemChildList.name)"
                   />
 
-                  <el-input
+                  <ElInput
                     v-if="itemChildList.type == 'el-input-textarea'"
                     v-model="formData[itemChildList.name]"
                     :disabled="item.disabled"
@@ -480,7 +480,7 @@ setDefaultValue()
                     @change="changed(normalizeText($event, itemChildList.name), itemChildList.name)"
                   />
 
-                  <el-switch
+                  <ElSwitch
                     v-if="itemChildList.type == 'el-switch'"
                     v-model="formData[itemChildList.name]"
                     :disabled="item.disabled"
@@ -494,21 +494,21 @@ setDefaultValue()
                     @change="(val) => changed(val, itemChildList.name)"
                   />
 
-                  <el-radio-group
+                  <ElRadioGroup
                     v-if="itemChildList.type == 'el-radio-group'"
                     v-model="formData[itemChildList.name]"
                     @change="(val) => changed(val, itemChildList.name)"
                   >
-                    <el-radio
+                    <ElRadio
                       v-for="it in itemChildList.selectOptions"
                       :key="it.code"
                       :value="it.code"
                     >
                       {{ it.name }}
-                    </el-radio>
-                  </el-radio-group>
+                    </ElRadio>
+                  </ElRadioGroup>
 
-                  <el-select
+                  <ElSelect
                     v-if="itemChildList.type == 'el-select'"
                     size="small"
                     v-model="formData[itemChildList.name]"
@@ -516,20 +516,20 @@ setDefaultValue()
                     placeholder="请选择"
                     @change="(val) => changed(val, itemChildList.name)"
                   >
-                    <el-option
+                    <ElOption
                       v-for="it in itemChildList.selectOptions"
                       :key="it.code"
                       :label="it.name"
                       :value="it.code"
                     />
-                  </el-select>
+                  </ElSelect>
 
-                  <el-slider
+                  <ElSlider
                     v-if="itemChildList.type == 'el-slider'"
                     v-model="formData[itemChildList.name]"
                     @change="(val) => changed(val, itemChildList.name)"
                   />
-                </el-form-item>
+                </ElFormItem>
                 <customColorComponents
                   v-if="itemChildList.type == 'customColor'"
                   v-model:form-data="formData[itemChildList.name]"
@@ -549,11 +549,11 @@ setDefaultValue()
                   @change="changed($event, itemChildList.name)"
                 />
               </template>
-            </el-collapse-item>
-          </el-collapse>
+            </ElCollapseItem>
+          </ElCollapse>
         </div>
       </template>
-    </el-form>
+    </ElForm>
   </div>
 </template>
 

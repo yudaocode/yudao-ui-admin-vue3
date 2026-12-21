@@ -152,7 +152,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -160,138 +160,133 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="工具编码" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="工具编码" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入工具编码"
               :disabled="formType !== 'create'"
             >
               <template v-if="formType === 'create'" #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="工具名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入工具名称" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="工具类型" prop="toolTypeId">
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="工具名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入工具名称" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="工具类型" prop="toolTypeId">
             <TmToolTypeSelect
               v-model="formData.toolTypeId"
               placeholder="请选择工具类型"
               @change="handleToolTypeChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="品牌" prop="brand">
-            <el-input v-model="formData.brand" placeholder="请输入品牌" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="型号规格" prop="specification">
-            <el-input v-model="formData.specification" placeholder="请输入型号规格" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="库存数量" prop="quantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="品牌" prop="brand">
+            <ElInput v-model="formData.brand" placeholder="请输入品牌" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="型号规格" prop="specification">
+            <ElInput v-model="formData.specification" placeholder="请输入型号规格" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="库存数量" prop="quantity">
+            <ElInputNumber
               v-model="formData.quantity"
               :min="1"
               :disabled="selectedToolType?.codeFlag === true"
               class="!w-1/1"
               @change="handleQuantityChange"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="可用数量" prop="availableQuantity">
-            <el-input-number
-              v-model="formData.availableQuantity"
-              :min="0"
-              disabled
-              class="!w-1/1"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择状态" disabled class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="可用数量" prop="availableQuantity">
+            <ElInputNumber v-model="formData.availableQuantity" :min="0" disabled class="!w-1/1" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="状态" prop="status">
+            <ElSelect v-model="formData.status" placeholder="请选择状态" disabled class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="保养维护类型" prop="maintenType">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="保养维护类型" prop="maintenType">
+            <ElSelect
               v-model="formData.maintenType"
               placeholder="请选择保养维护类型"
               clearable
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.maintenType === MesMaintenTypeEnum.REGULAR">
-          <el-form-item label="下次保养日期" prop="nextMaintenDate">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.maintenType === MesMaintenTypeEnum.REGULAR">
+          <ElFormItem label="下次保养日期" prop="nextMaintenDate">
+            <ElDatePicker
               v-model="formData.nextMaintenDate"
               type="datetime"
               placeholder="请选择下次保养日期"
               value-format="x"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.maintenType === MesMaintenTypeEnum.USAGE">
-          <el-form-item label="下次保养周期" prop="nextMaintenPeriod">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.maintenType === MesMaintenTypeEnum.USAGE">
+          <ElFormItem label="下次保养周期" prop="nextMaintenPeriod">
+            <ElInputNumber
               v-model="formData.nextMaintenPeriod"
               :min="1"
               placeholder="次数"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
+      <ElButton v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
         查看条码
-      </el-button>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

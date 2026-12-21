@@ -180,164 +180,164 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="1280">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="合同编号" prop="no">
-            <el-input disabled v-model="formData.no" placeholder="保存时自动生成" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="合同名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入合同名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="负责人" prop="ownerUserId">
-            <el-select v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <el-option
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="合同编号" prop="no">
+            <ElInput disabled v-model="formData.no" placeholder="保存时自动生成" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="合同名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入合同名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="负责人" prop="ownerUserId">
+            <ElSelect v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
+              <ElOption
                 v-for="item in userOptions"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="客户名称" prop="customerId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="客户名称" prop="customerId">
+            <ElSelect
               v-model="formData.customerId"
               placeholder="请选择客户"
               class="w-1/1"
               @change="handleCustomerChange"
             >
-              <el-option
+              <ElOption
                 v-for="item in customerList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="商机名称" prop="businessId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="商机名称" prop="businessId">
+            <ElSelect
               @change="handleBusinessChange"
               :disabled="!formData.customerId"
               v-model="formData.businessId"
               class="w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in getBusinessOptions"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id!"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="下单日期" prop="orderDate">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="下单日期" prop="orderDate">
+            <ElDatePicker
               v-model="formData.orderDate"
               placeholder="选择下单日期"
               type="date"
               value-format="x"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               placeholder="选择开始时间"
               type="date"
               value-format="x"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               placeholder="选择结束时间"
               type="date"
               value-format="x"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="公司签约人" prop="signUserId">
-            <el-select v-model="formData.signUserId" class="w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="公司签约人" prop="signUserId">
+            <ElSelect v-model="formData.signUserId" class="w-1/1">
+              <ElOption
                 v-for="item in userOptions"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id!"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="客户签约人" prop="signContactId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="客户签约人" prop="signContactId">
+            <ElSelect
               v-model="formData.signContactId"
               :disabled="!formData.customerId"
               class="w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in getContactOptions"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" placeholder="请输入备注" type="textarea" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 产品清单 -->
       <ContentWrap>
-        <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
-          <el-tab-pane label="产品清单" name="product">
+        <ElTabs v-model="subTabsName" class="-mt-15px -mb-10px">
+          <ElTabPane label="产品清单" name="product">
             <ContractProductForm
               ref="productFormRef"
               :products="formData.products"
               :disabled="false"
             />
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
       </ContentWrap>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="产品总金额" prop="totalProductPrice">
-            <el-input disabled v-model="formData.totalProductPrice" :formatter="formatYuan" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="整单折扣（%）" prop="discountPercent">
-            <el-input-number
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="产品总金额" prop="totalProductPrice">
+            <ElInput disabled v-model="formData.totalProductPrice" :formatter="formatYuan" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="整单折扣（%）" prop="discountPercent">
+            <ElInputNumber
               v-model="formData.discountPercent"
               placeholder="请输入整单折扣"
               controls-position="right"
@@ -345,23 +345,23 @@ defineExpose({ open })
               :precision="2"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="折扣后金额" prop="totalPrice">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="折扣后金额" prop="totalPrice">
+            <ElInput
               disabled
               v-model="formData.totalPrice"
               placeholder="请输入商机金额"
               :formatter="formatYuan"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -48,43 +48,43 @@ onMounted(async () => {
 
   <div class="flex flex-col">
     <!-- 销售/采购的全局统计 -->
-    <el-row :gutter="16" class="row">
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+    <ElRow :gutter="16" class="row">
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="今日销售" :value="saleSummary?.todayPrice" />
-      </el-col>
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+      </ElCol>
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="昨日销售" :value="saleSummary?.yesterdayPrice" />
-      </el-col>
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+      </ElCol>
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="今日采购" :value="purchaseSummary?.todayPrice" />
-      </el-col>
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+      </ElCol>
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="昨日采购" :value="purchaseSummary?.yesterdayPrice" />
-      </el-col>
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+      </ElCol>
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="本月销售" :value="saleSummary?.monthPrice" />
-      </el-col>
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+      </ElCol>
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="今年销售" :value="saleSummary?.yearPrice" />
-      </el-col>
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+      </ElCol>
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="本月采购" :value="purchaseSummary?.monthPrice" />
-      </el-col>
-      <el-col :md="6" :sm="12" :xs="24" :loading="loading">
+      </ElCol>
+      <ElCol :md="6" :sm="12" :xs="24" :loading="loading">
         <SummaryCard title="今年采购" :value="purchaseSummary?.yearPrice" />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <!-- 销售/采购的时段统计 -->
-    <el-row :gutter="16" class="row">
+    <ElRow :gutter="16" class="row">
       <!-- 销售统计 -->
-      <el-col :md="12" :sm="12" :xs="24" :loading="loading">
+      <ElCol :md="12" :sm="12" :xs="24" :loading="loading">
         <TimeSummaryChart title="销售统计" :value="saleTimeSummaryList" />
-      </el-col>
+      </ElCol>
       <!-- 采购统计 -->
-      <el-col :md="12" :sm="12" :xs="24" :loading="loading">
+      <ElCol :md="12" :sm="12" :xs="24" :loading="loading">
         <TimeSummaryChart title="采购统计" :value="purchaseTimeSummaryList" />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </div>
 </template>
 

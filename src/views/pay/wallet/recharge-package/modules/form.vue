@@ -101,37 +101,37 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="150px"
       v-loading="formLoading"
     >
-      <el-form-item label="套餐名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入套餐名" />
-      </el-form-item>
-      <el-form-item label="支付金额(元)" prop="payPrice">
-        <el-input-number v-model="formData.payPrice" :min="0" :precision="2" :step="0.01" />
-      </el-form-item>
-      <el-form-item label="赠送金额(元)" prop="bonusPrice">
-        <el-input-number v-model="formData.bonusPrice" :min="0" :precision="2" :step="0.01" />
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="套餐名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入套餐名" />
+      </ElFormItem>
+      <ElFormItem label="支付金额(元)" prop="payPrice">
+        <ElInputNumber v-model="formData.payPrice" :min="0" :precision="2" :step="0.01" />
+      </ElFormItem>
+      <ElFormItem label="赠送金额(元)" prop="bonusPrice">
+        <ElInputNumber v-model="formData.bonusPrice" :min="0" :precision="2" :step="0.01" />
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

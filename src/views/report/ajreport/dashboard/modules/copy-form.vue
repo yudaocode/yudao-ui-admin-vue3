@@ -59,20 +59,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="大屏--复制" width="480" :fullscreen="false">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="报表名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入报表名称" />
-      </el-form-item>
-      <el-form-item label="报表编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入报表编码" />
-      </el-form-item>
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <ElFormItem label="报表名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入报表名称" />
+      </ElFormItem>
+      <ElFormItem label="报表编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入报表编码" />
+      </ElFormItem>
       <div class="pl-100px text-12px text-[var(--el-text-color-secondary)]">
         复制基本信息、可见范围和设计内容，不复制分享
       </div>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

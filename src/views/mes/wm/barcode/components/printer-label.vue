@@ -37,9 +37,9 @@ async function handlePrint() {
 </script>
 
 <template>
-  <el-button type="primary" link @click="handlePrint">
+  <ElButton type="primary" link @click="handlePrint">
     {{ labelText }}
-  </el-button>
+  </ElButton>
   <!-- 首次点击才挂载条码详情：列表每行一个按钮，不预先创建弹窗 -->
   <BarcodeDetail v-if="detailMounted" ref="detailRef" />
 </template>

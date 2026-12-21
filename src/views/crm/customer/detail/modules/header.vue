@@ -17,11 +17,11 @@ defineProps<{
     <div class="flex items-start justify-between">
       <div>
         <!-- 左上：客户基本信息 -->
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ customer.name }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
@@ -30,17 +30,17 @@ defineProps<{
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="客户级别">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="客户级别">
         <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="customer.level" />
-      </el-descriptions-item>
-      <el-descriptions-item label="成交状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="成交状态">
         {{ customer.dealStatus ? '已成交' : '未成交' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="负责人">{{ customer.ownerUserName }}</el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="负责人">{{ customer.ownerUserName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(customer.createTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

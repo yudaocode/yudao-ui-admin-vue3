@@ -61,7 +61,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-bind="$attrs"
     v-model="selectValue"
     :clearable="clearable"
@@ -72,11 +72,11 @@ onMounted(async () => {
     filterable
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="warehouse in filteredList"
       :key="warehouse.id!"
       :label="warehouse.name"
       :value="warehouse.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

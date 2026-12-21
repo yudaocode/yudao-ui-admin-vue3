@@ -222,24 +222,24 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="商品名称" prop="name">
-        <el-input
+      <ElFormItem label="商品名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入商品名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="商品分类" prop="categoryId">
-        <el-cascader
+      </ElFormItem>
+      <ElFormItem label="商品分类" prop="categoryId">
+        <ElCascader
           v-model="queryParams.categoryId"
           :options="categoryList"
           :props="defaultProps"
@@ -248,9 +248,9 @@ onMounted(async () => {
           filterable
           placeholder="请选择商品分类"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -259,21 +259,21 @@ onMounted(async () => {
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['product:spu:create']" plain type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['product:spu:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['product:spu:export']"
           :loading="exportLoading"
           plain
@@ -282,95 +282,95 @@ onMounted(async () => {
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs v-model="queryParams.tabType" @tab-click="handleTabClick">
-      <el-tab-pane
+    <ElTabs v-model="queryParams.tabType" @tab-click="handleTabClick">
+      <ElTabPane
         v-for="item in tabsData"
         :key="item.type"
         :label="item.name + '(' + item.count + ')'"
         :name="item.type"
       />
-    </el-tabs>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column type="expand">
+    </ElTabs>
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn type="expand">
         <template #default="{ row }">
-          <el-form class="spu-table-expand" label-position="left">
-            <el-row>
-              <el-col :span="24">
-                <el-row>
-                  <el-col :span="8">
-                    <el-form-item label="商品分类:">
+          <ElForm class="spu-table-expand" label-position="left">
+            <ElRow>
+              <ElCol :span="24">
+                <ElRow>
+                  <ElCol :span="8">
+                    <ElFormItem label="商品分类:">
                       <span>{{ formatCategoryName(row.categoryId) }}</span>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item label="市场价:">
+                    </ElFormItem>
+                  </ElCol>
+                  <ElCol :span="8">
+                    <ElFormItem label="市场价:">
                       <span>{{ formatFenToYuan(row.marketPrice) }}</span>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item label="成本价:">
+                    </ElFormItem>
+                  </ElCol>
+                  <ElCol :span="8">
+                    <ElFormItem label="成本价:">
                       <span>{{ formatFenToYuan(row.costPrice) }}</span>
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-              </el-col>
-            </el-row>
-            <el-row>
-              <el-col :span="24">
-                <el-row>
-                  <el-col :span="8">
-                    <el-form-item label="浏览量:">
+                    </ElFormItem>
+                  </ElCol>
+                </ElRow>
+              </ElCol>
+            </ElRow>
+            <ElRow>
+              <ElCol :span="24">
+                <ElRow>
+                  <ElCol :span="8">
+                    <ElFormItem label="浏览量:">
                       <span>{{ row.browseCount }}</span>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item label="虚拟销量:">
+                    </ElFormItem>
+                  </ElCol>
+                  <ElCol :span="8">
+                    <ElFormItem label="虚拟销量:">
                       <span>{{ row.virtualSalesCount }}</span>
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-              </el-col>
-            </el-row>
-          </el-form>
+                    </ElFormItem>
+                  </ElCol>
+                </ElRow>
+              </ElCol>
+            </ElRow>
+          </ElForm>
         </template>
-      </el-table-column>
-      <el-table-column label="商品编号" min-width="140" prop="id" />
-      <el-table-column label="商品信息" min-width="300">
+      </ElTableColumn>
+      <ElTableColumn label="商品编号" min-width="140" prop="id" />
+      <ElTableColumn label="商品信息" min-width="300">
         <template #default="{ row }">
           <div class="flex">
-            <el-image
+            <ElImage
               fit="cover"
               :src="row.picUrl"
               class="flex-none w-50px h-50px"
               @click="imagePreview(row.picUrl)"
             />
             <div class="ml-4 overflow-hidden">
-              <el-tooltip effect="dark" :content="row.name" placement="top">
+              <ElTooltip effect="dark" :content="row.name" placement="top">
                 <div>
                   {{ row.name }}
                 </div>
-              </el-tooltip>
+              </ElTooltip>
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="价格" min-width="160" prop="price">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="价格" min-width="160" prop="price">
         <template #default="{ row }"> ¥ {{ formatFenToYuan(row.price) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />
-      <el-table-column align="center" label="库存" min-width="90" prop="stock" />
-      <el-table-column align="center" label="排序" min-width="70" prop="sort" />
-      <el-table-column align="center" label="销售状态" min-width="80">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="销量" min-width="90" prop="salesCount" />
+      <ElTableColumn align="center" label="库存" min-width="90" prop="stock" />
+      <ElTableColumn align="center" label="排序" min-width="70" prop="sort" />
+      <ElTableColumn align="center" label="销售状态" min-width="80">
         <template #default="{ row }">
           <template v-if="row.status >= 0">
-            <el-switch
+            <ElSwitch
               v-model="row.status"
               :active-value="1"
               :inactive-value="0"
@@ -381,59 +381,59 @@ onMounted(async () => {
             />
           </template>
           <template v-else>
-            <el-tag type="info">回收站</el-tag>
+            <ElTag type="info">回收站</ElTag>
           </template>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" fixed="right" label="操作" min-width="200">
+      <ElTableColumn align="center" fixed="right" label="操作" min-width="200">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)"> 详情 </el-button>
-          <el-button
+          <ElButton link type="primary" @click="handleDetail(row.id)"> 详情 </ElButton>
+          <ElButton
             v-hasPermi="['product:spu:update']"
             link
             type="primary"
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
+          </ElButton>
           <template v-if="queryParams.tabType === 4">
-            <el-button
+            <ElButton
               v-hasPermi="['product:spu:delete']"
               link
               type="danger"
               @click="handleDelete(row.id)"
             >
               删除
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['product:spu:update']"
               link
               type="primary"
               @click="handleStatus02Change(row, ProductSpuStatusEnum.DISABLE.status)"
             >
               恢复
-            </el-button>
+            </ElButton>
           </template>
           <template v-else>
-            <el-button
+            <ElButton
               v-hasPermi="['product:spu:update']"
               link
               type="danger"
               @click="handleStatus02Change(row, ProductSpuStatusEnum.RECYCLE.status)"
             >
               回收
-            </el-button>
+            </ElButton>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

@@ -45,7 +45,7 @@ onMounted(getCategoryList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     :disabled="disabled"
     :clearable="clearable"
@@ -54,11 +54,11 @@ onMounted(getCategoryList)
     :loading="loading"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="category in categories ?? categoryList"
       :key="category.id"
       :label="category.name"
       :value="category.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

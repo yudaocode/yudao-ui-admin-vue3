@@ -629,7 +629,7 @@ onBeforeUnmount(() => {
   <div
     class="box-border h-100vh w-full flex flex-col overflow-hidden border border-[#d7dde4] border-solid bg-white"
   >
-    <el-result
+    <ElResult
       v-if="!hasDesignPermission"
       class="w-full"
       icon="warning"
@@ -641,59 +641,59 @@ onBeforeUnmount(() => {
       <div
         class="aj-word-workbench__toolbar box-border h-40px flex flex-[0_0_40px] items-center border-b border-b-[#e8eaec] border-b-solid px-6px"
       >
-        <el-tooltip effect="dark" content="返回" placement="bottom-start">
-          <el-button link @click="goBack">
+        <ElTooltip effect="dark" content="返回" placement="bottom-start">
+          <ElButton link @click="goBack">
             <Icon icon="ep:back" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip effect="dark" content="预览" placement="bottom-start">
-          <el-button link @click="preview">
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip effect="dark" content="预览" placement="bottom-start">
+          <ElButton link @click="preview">
             <Icon icon="ep:view" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip effect="dark" :content="saveTip" placement="bottom-start">
-          <el-button link :loading="saving" :disabled="!canSave" @click="save">
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip effect="dark" :content="saveTip" placement="bottom-start">
+          <ElButton link :loading="saving" :disabled="!canSave" @click="save">
             <Icon icon="ep:document-checked" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip effect="dark" content="导入docx" placement="bottom-start">
-          <el-button link :loading="importing" :disabled="!loaded" @click="openImport">
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip effect="dark" content="导入docx" placement="bottom-start">
+          <ElButton link :loading="importing" :disabled="!loaded" @click="openImport">
             <Icon icon="ep:upload" />
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
         <input ref="fileInputRef" class="hidden" type="file" accept=".docx" @change="uploadWord" />
-        <el-tooltip
+        <ElTooltip
           effect="dark"
           content="数据集管理：字段在左栏「数据集」页签，点击或拖到正文插入绑定字段"
           placement="bottom-start"
         >
-          <el-button link @click="dataSetVisible = true">
+          <ElButton link @click="dataSetVisible = true">
             <Icon icon="ep:coin" />
             <span class="ml-2px text-13px">数据集（{{ dataSet.length }}）</span>
-          </el-button>
-        </el-tooltip>
-        <el-dropdown
+          </ElButton>
+        </ElTooltip>
+        <ElDropdown
           trigger="click"
           :disabled="!availableFields.length || !loaded"
           @command="insertToken"
         >
-          <el-button link :disabled="!availableFields.length || !loaded">
+          <ElButton link :disabled="!availableFields.length || !loaded">
             <Icon icon="ep:edit-pen" />
             <span class="ml-2px text-13px">插入 #{} 文本</span>
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
+            <ElDropdownMenu>
+              <ElDropdownItem
                 v-for="item in availableFields"
                 :key="item.token"
                 :command="item.token"
               >
                 {{ item.token }}
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-        <el-popover
+        </ElDropdown>
+        <ElPopover
           v-model:visible="rowVisible"
           placement="bottom-start"
           :width="300"
@@ -701,60 +701,60 @@ onBeforeUnmount(() => {
           :disabled="!activeRow"
         >
           <template #reference>
-            <el-button link :disabled="!activeRow">
+            <ElButton link :disabled="!activeRow">
               <Icon icon="ep:list" />
               <span class="ml-2px text-13px">明细行{{ activeRow?.loop ? '（已设）' : '' }}</span>
-            </el-button>
+            </ElButton>
           </template>
-          <el-form v-if="activeRow" :model="rowForm" label-width="70px" size="small">
-            <el-form-item label="位置">
+          <ElForm v-if="activeRow" :model="rowForm" label-width="70px" size="small">
+            <ElFormItem label="位置">
               <span class="text-12px text-[#606266]">
                 表格 {{ activeRow.tableId }} · 第 {{ activeRow.rowIndex + 1 }} 行
               </span>
-            </el-form-item>
-            <el-form-item label="明细行">
-              <el-switch v-model="rowForm.enabled" @change="applyRowLoop" />
-            </el-form-item>
+            </ElFormItem>
+            <ElFormItem label="明细行">
+              <ElSwitch v-model="rowForm.enabled" @change="applyRowLoop" />
+            </ElFormItem>
             <template v-if="rowForm.enabled">
-              <el-form-item label="数据集">
-                <el-select v-model="rowForm.listKey" class="!w-full" @change="applyRowLoop">
-                  <el-option
+              <ElFormItem label="数据集">
+                <ElSelect v-model="rowForm.listKey" class="!w-full" @change="applyRowLoop">
+                  <ElOption
                     v-for="code in rowDataSetOptions"
                     :key="code"
                     :label="code"
                     :value="code"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="无数据时">
-                <el-select v-model="rowForm.emptyStrategy" class="!w-full" @change="applyRowLoop">
-                  <el-option label="保留空行" value="keep-blank" />
-                  <el-option label="删除该行" value="remove" />
-                  <el-option label="显示提示" value="placeholder" />
-                </el-select>
-              </el-form-item>
-              <el-form-item v-if="rowForm.emptyStrategy === 'placeholder'" label="提示文字">
-                <el-input
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem label="无数据时">
+                <ElSelect v-model="rowForm.emptyStrategy" class="!w-full" @change="applyRowLoop">
+                  <ElOption label="保留空行" value="keep-blank" />
+                  <ElOption label="删除该行" value="remove" />
+                  <ElOption label="显示提示" value="placeholder" />
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem v-if="rowForm.emptyStrategy === 'placeholder'" label="提示文字">
+                <ElInput
                   v-model="rowForm.emptyPlaceholderText"
                   placeholder="暂无明细数据"
                   @change="applyRowLoop"
                 />
-              </el-form-item>
-              <el-form-item label="表头">
-                <el-checkbox
+              </ElFormItem>
+              <ElFormItem label="表头">
+                <ElCheckbox
                   v-model="rowForm.repeatHeaderRow"
                   :disabled="activeRow.rowIndex === 0"
                   @change="applyRowLoop"
                 >
                   跨页重复第一行
-                </el-checkbox>
-              </el-form-item>
+                </ElCheckbox>
+              </ElFormItem>
             </template>
             <div class="text-12px leading-18px text-[#909399]">
               明细行按数据集的每行数据复制一行，只支持单层；行里不能有跨行合并的单元格
             </div>
-          </el-form>
-        </el-popover>
+          </ElForm>
+        </ElPopover>
         <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
         <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{ reportName }}</span>
         <span class="ml-6px text-12px text-[#909399]">{{ positionText }}</span>
@@ -762,13 +762,13 @@ onBeforeUnmount(() => {
         <span v-if="runtimeVersion" class="mr-8px text-12px text-[#909399]">
           工作台 {{ runtimeVersion }}
         </span>
-        <el-button link class="!text-13px" @click="openClassic">经典设计器</el-button>
+        <ElButton link class="!text-13px" @click="openClassic">经典设计器</ElButton>
       </div>
 
       <!-- yudao-univer docs 工作台：左栏、功能区、画布、右侧属性面板；左栏字段可拖到正文（落点由工作台处理） -->
       <div v-loading="mounting" class="relative min-h-0 flex-auto">
         <div ref="containerRef" class="wh-full"></div>
-        <el-alert
+        <ElAlert
           v-if="errorMessage"
           class="absolute left-16px right-16px top-16px z-10 !w-auto"
           type="error"
@@ -776,17 +776,17 @@ onBeforeUnmount(() => {
           :closable="false"
           :title="errorMessage"
         >
-          <el-button link type="primary" @click="openClassic">改用经典设计器</el-button>
-        </el-alert>
+          <ElButton link type="primary" @click="openClassic">改用经典设计器</ElButton>
+        </ElAlert>
       </div>
 
       <!-- 数据集管理：已加入的数据集（字段在工作台左栏「数据集」页签），以及可加入的数据集 -->
-      <el-dialog v-model="dataSetVisible" title="数据集管理" width="640px">
+      <ElDialog v-model="dataSetVisible" title="数据集管理" width="640px">
         <div class="mb-8px text-13px text-[#606266]">
           已加入（字段在工作台左栏「数据集」页签，点击或拖到正文插入）：
         </div>
         <div class="mb-12px flex flex-wrap gap-6px">
-          <el-tag
+          <ElTag
             v-for="item in dataSet"
             :key="item.code"
             :type="item.unavailable ? 'info' : 'primary'"
@@ -798,42 +798,42 @@ onBeforeUnmount(() => {
                 ? item.code + '（已停用或不可选，保存时保留绑定）'
                 : item.name + '（' + item.code + '）'
             }}
-          </el-tag>
+          </ElTag>
           <span v-if="!dataSet.length" class="text-12px text-[#909399]">暂无</span>
         </div>
-        <el-table
+        <ElTable
           :data="dataSetOptions"
           class="w-full"
           max-height="50vh"
           @selection-change="(rows: AjDataSetRespVO[]) => (dataSetSelection = rows)"
         >
-          <el-table-column type="selection" width="55" />
-          <el-table-column label="数据集名称" width="140" prop="name" />
-          <el-table-column prop="description" label="数据集描述" width="180" />
-          <el-table-column prop="code" label="数据集编码" show-overflow-tooltip />
-        </el-table>
+          <ElTableColumn type="selection" width="55" />
+          <ElTableColumn label="数据集名称" width="140" prop="name" />
+          <ElTableColumn prop="description" label="数据集描述" width="180" />
+          <ElTableColumn prop="code" label="数据集编码" show-overflow-tooltip />
+        </ElTable>
         <template #footer>
-          <el-button @click="dataSetVisible = false">取 消</el-button>
-          <el-button type="primary" @click="addSelectedDataSets">确定</el-button>
+          <ElButton @click="dataSetVisible = false">取 消</ElButton>
+          <ElButton type="primary" @click="addSelectedDataSets">确定</ElButton>
         </template>
-      </el-dialog>
+      </ElDialog>
 
       <!-- 导入 docx：同经典设计器，按次选择处理方式，默认服务端；只生成可预览的文档，点保存才写库 -->
-      <el-dialog v-model="importVisible" title="导入docx" width="440px">
-        <el-radio-group v-model="importMode" class="flex flex-col !items-start">
-          <el-radio :value="IO_MODE.SERVER">服务端处理（默认）：上传到后端，用 POI 解析</el-radio>
-          <el-radio v-if="ioCapabilities.docxImport" :value="IO_MODE.BROWSER">
+      <ElDialog v-model="importVisible" title="导入docx" width="440px">
+        <ElRadioGroup v-model="importMode" class="flex flex-col !items-start">
+          <ElRadio :value="IO_MODE.SERVER">服务端处理（默认）：上传到后端，用 POI 解析</ElRadio>
+          <ElRadio v-if="ioCapabilities.docxImport" :value="IO_MODE.BROWSER">
             浏览器处理：用 yudao-univer 在本地解析，不上传文件
-          </el-radio>
-        </el-radio-group>
+          </ElRadio>
+        </ElRadioGroup>
         <div class="mt-10px text-12px leading-18px text-[#909399]">
           导入后替换当前文档内容并列出不保留的元素，点「保存」才写库；处理失败时提示错误，不会自动换另一种方式；已加入的数据集保持不变
         </div>
         <template #footer>
-          <el-button @click="importVisible = false">取 消</el-button>
-          <el-button type="primary" @click="chooseImportFile">选择文件</el-button>
+          <ElButton @click="importVisible = false">取 消</ElButton>
+          <ElButton type="primary" @click="chooseImportFile">选择文件</ElButton>
         </template>
-      </el-dialog>
+      </ElDialog>
     </template>
   </div>
 </template>

@@ -138,7 +138,7 @@ function handleSelected(rows: MesWmSalesNoticeLineRespVO[]) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+    <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
           <div>物料编码：{{ selectedItem.itemCode }}</div>
@@ -147,7 +147,7 @@ function handleSelected(rows: MesWmSalesNoticeLineRespVO[]) {
           <div>发货数量：{{ selectedItem.quantity }}</div>
         </div>
       </template>
-      <el-input
+      <ElInput
         :model-value="displayLabel"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -155,7 +155,7 @@ function handleSelected(rows: MesWmSalesNoticeLineRespVO[]) {
         :suffix-icon="suffixIcon"
         :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
       />
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 弹窗必须放在 div 外部，否则弹窗内的点击事件会冒泡到 div 触发 handleClick -->
   <WmSalesNoticeLineSelectDialog

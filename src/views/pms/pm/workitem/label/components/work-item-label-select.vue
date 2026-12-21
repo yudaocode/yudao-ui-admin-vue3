@@ -37,7 +37,7 @@ defineExpose({ getWorkItemLabelList: loadLabelList })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     clearable
     collapse-tags
@@ -47,6 +47,6 @@ defineExpose({ getWorkItemLabelList: loadLabelList })
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option v-for="label in labelList" :key="label.id" :label="label.name" :value="label.id!" />
-  </el-select>
+    <ElOption v-for="label in labelList" :key="label.id" :label="label.name" :value="label.id!" />
+  </ElSelect>
 </template>

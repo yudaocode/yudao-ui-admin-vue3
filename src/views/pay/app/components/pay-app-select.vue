@@ -30,7 +30,7 @@ defineExpose({ loadAppList })
 </script>
 
 <template>
-  <el-select v-model="appId" placeholder="请选择支付应用" clearable class="!w-240px">
-    <el-option v-for="item in appOptions" :key="item.id" :label="item.name" :value="item.id" />
-  </el-select>
+  <ElSelect v-model="appId" placeholder="请选择支付应用" clearable class="!w-240px">
+    <ElOption v-for="item in appOptions" :key="item.id" :label="item.name" :value="item.id" />
+  </ElSelect>
 </template>

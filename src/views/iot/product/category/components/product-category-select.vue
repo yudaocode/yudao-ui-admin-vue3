@@ -31,12 +31,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
-    <el-option
+  <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
+    <ElOption
       v-for="category in categoryList"
       :key="category.id"
       :label="category.name"
       :value="category.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

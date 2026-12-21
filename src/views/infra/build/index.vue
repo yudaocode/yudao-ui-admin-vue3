@@ -164,9 +164,9 @@ onMounted(() => {
     >
       <fc-designer class="my-designer" ref="designer" :config="designerConfig">
         <template #handle>
-          <el-button size="small" type="primary" plain @click="showJson">生成JSON</el-button>
-          <el-button size="small" type="success" plain @click="showOption">生成Options</el-button>
-          <el-button size="small" type="danger" plain @click="showTemplate">生成组件</el-button>
+          <ElButton size="small" type="primary" plain @click="showJson">生成JSON</ElButton>
+          <ElButton size="small" type="success" plain @click="showOption">生成Options</ElButton>
+          <ElButton size="small" type="danger" plain @click="showTemplate">生成组件</ElButton>
         </template>
       </fc-designer>
     </div>
@@ -175,14 +175,14 @@ onMounted(() => {
   <!-- 弹窗：表单预览 -->
   <Dialog v-model="dialogVisible" :title="dialogTitle" max-height="600">
     <div v-if="dialogVisible" ref="editor">
-      <el-button style="float: right" @click="handleCopy(formData)">
+      <ElButton style="float: right" @click="handleCopy(formData)">
         {{ t('common.copy') }}
-      </el-button>
-      <el-scrollbar height="580">
+      </ElButton>
+      <ElScrollbar height="580">
         <div>
           <pre><code v-dompurify-html="highlightedCode(formData)" class="hljs"></code></pre>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
   </Dialog>
 </template>

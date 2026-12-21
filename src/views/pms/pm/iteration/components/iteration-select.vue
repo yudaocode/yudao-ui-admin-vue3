@@ -39,7 +39,7 @@ watch(() => props.projectId, loadIterationList, { immediate: true })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     clearable
     :collapse-tags="multiple"
@@ -50,11 +50,11 @@ watch(() => props.projectId, loadIterationList, { immediate: true })
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option
+    <ElOption
       v-for="iteration in iterationList"
       :key="iteration.id"
       :label="iteration.name"
       :value="iteration.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

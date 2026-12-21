@@ -30,8 +30,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <el-table v-loading="loading" :data="list" border class="w-full">
-    <el-table-column type="index" label="序号" width="70" align="center" />
+  <ElTable v-loading="loading" :data="list" border class="w-full">
+    <ElTableColumn type="index" label="序号" width="70" align="center" />
 
     <template
       v-if="
@@ -39,13 +39,13 @@ const emit = defineEmits<{
         activeTab === HrmPerformanceStageType.RESULT_CONFIRM
       "
     >
-      <el-table-column label="考核名称" prop="name" min-width="220" show-overflow-tooltip />
-      <el-table-column label="考核周期" min-width="210">
+      <ElTableColumn label="考核名称" prop="name" min-width="220" show-overflow-tooltip />
+      <ElTableColumn label="考核周期" min-width="210">
         <template #default="scope">
           {{ formatHrmDateRange(scope.row.startTime, scope.row.endTime) }}
         </template>
-      </el-table-column>
-      <el-table-column label="当前阶段" width="130" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="当前阶段" width="130" align="center">
         <template #default="scope">
           <span
             v-if="
@@ -61,24 +61,24 @@ const emit = defineEmits<{
             :value="scope.row.stageType ?? 0"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="绩效得分" width="110" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="绩效得分" width="110" align="center">
         <template #default="scope">{{ formatHrmScore(scope.row.score) }}</template>
-      </el-table-column>
-      <el-table-column label="绩效等级" width="110" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="绩效等级" width="110" align="center">
         <template #default="scope">
-          <el-tag v-if="scope.row.resultLevel" type="success" effect="plain">
+          <ElTag v-if="scope.row.resultLevel" type="success" effect="plain">
             {{ scope.row.resultLevel }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="绩效系数" width="100" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="绩效系数" width="100" align="center">
         <template #default="scope">{{ scope.row.coefficient }}</template>
-      </el-table-column>
-      <el-table-column label="操作" fixed="right" width="260" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" fixed="right" width="260" align="center">
         <template #default="scope">
-          <el-button link type="primary" @click="emit('detail', scope.row)">详情</el-button>
-          <el-button
+          <ElButton link type="primary" @click="emit('detail', scope.row)">详情</ElButton>
+          <ElButton
             v-if="
               activeTab === HrmPerformanceStageType.FILL_QUOTA &&
               activeStatus === HrmPerformanceAssessmentStageStatus.PENDING &&
@@ -90,8 +90,8 @@ const emit = defineEmits<{
             @click="emit('quota', scope.row.id)"
           >
             制定指标
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               activeTab === HrmPerformanceStageType.RESULT_CONFIRM &&
               activeStatus === HrmPerformanceAssessmentStageStatus.PENDING
@@ -102,8 +102,8 @@ const emit = defineEmits<{
             @click="emit('result-confirm', scope.row.id)"
           >
             确认结果
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               activeTab === HrmPerformanceStageType.RESULT_CONFIRM &&
               activeStatus === HrmPerformanceAssessmentStageStatus.PENDING &&
@@ -115,22 +115,22 @@ const emit = defineEmits<{
             @click="emit('appeal', scope.row.id)"
           >
             提交申诉
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
+      </ElTableColumn>
     </template>
 
     <template v-else>
-      <el-table-column label="考核名称" prop="name" min-width="220" show-overflow-tooltip />
-      <el-table-column label="被考核人" min-width="160">
+      <ElTableColumn label="考核名称" prop="name" min-width="220" show-overflow-tooltip />
+      <ElTableColumn label="被考核人" min-width="160">
         <template #default="scope">
           {{ scope.row.employeeName }}
           <span class="ml-6px text-12px text-[var(--el-text-color-secondary)]">
             {{ scope.row.jobNumber || '' }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="当前阶段" width="140" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="当前阶段" width="140" align="center">
         <template #default="scope">
           <span v-if="activeTab === HrmPerformanceStageType.OTHER_SCORE">
             {{ scope.row.currentReviewStage?.name || '待评分' }}
@@ -149,29 +149,29 @@ const emit = defineEmits<{
             :value="scope.row.stageType ?? 0"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="activeTab === HrmPerformanceStageType.TARGET_CONFIRM"
         label="指标数"
         width="100"
         align="center"
       >
         <template #default="scope">{{ scope.row.quotas?.length || 0 }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-else-if="activeTab === HrmPerformanceStageType.OTHER_SCORE"
         label="评分权重"
         width="100"
         align="center"
       >
         <template #default="scope">{{ scope.row.currentReviewStage?.weight || 0 }}%</template>
-      </el-table-column>
-      <el-table-column v-else label="绩效得分" width="100" align="center">
+      </ElTableColumn>
+      <ElTableColumn v-else label="绩效得分" width="100" align="center">
         <template #default="scope">{{ formatHrmScore(scope.row.score) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" fixed="right" width="110" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" fixed="right" width="110" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="
               activeTab === HrmPerformanceStageType.TARGET_CONFIRM &&
               activeStatus === HrmPerformanceAssessmentStageStatus.PENDING
@@ -182,8 +182,8 @@ const emit = defineEmits<{
             @click="emit('target-confirm', scope.row.id, scope.row.currentStage?.id)"
           >
             去确认
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="
               activeTab === HrmPerformanceStageType.OTHER_SCORE &&
               activeStatus === HrmPerformanceAssessmentStageStatus.PENDING
@@ -194,8 +194,8 @@ const emit = defineEmits<{
             @click="emit('review', scope.row.id, scope.row.currentReviewStage?.id)"
           >
             去评分
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="
               activeTab === HrmPerformanceStageType.RESULT_AUDIT &&
               activeStatus === HrmPerformanceAssessmentStageStatus.PENDING
@@ -206,8 +206,8 @@ const emit = defineEmits<{
             @click="emit('result-audit', scope.row.id, scope.row.currentStage?.id)"
           >
             去审核
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="
               activeTab === HrmPerformanceStageType.APPEAL_CONFIRM &&
               activeStatus === HrmPerformanceAssessmentStageStatus.PENDING
@@ -218,10 +218,10 @@ const emit = defineEmits<{
             @click="emit('appeal-handle', scope.row.id, scope.row.currentStage?.id)"
           >
             去确认
-          </el-button>
-          <el-button v-else link type="primary" @click="emit('detail', scope.row)">查看</el-button>
+          </ElButton>
+          <ElButton v-else link type="primary" @click="emit('detail', scope.row)">查看</ElButton>
         </template>
-      </el-table-column>
+      </ElTableColumn>
     </template>
-  </el-table>
+  </ElTable>
 </template>

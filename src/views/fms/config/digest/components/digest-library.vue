@@ -127,9 +127,9 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="凭证摘要库" width="620px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top">
-      <el-form-item label="摘要内容" prop="content">
-        <el-input
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">
+      <ElFormItem label="摘要内容" prop="content">
+        <ElInput
           v-model="formData.content"
           type="textarea"
           :rows="3"
@@ -137,10 +137,10 @@ defineExpose({ open })
           show-word-limit
           placeholder="请输入摘要内容"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <div class="mb-16px flex justify-end">
-      <el-button
+      <ElButton
         v-if="!formData.id && fmsStore.isAccountSetWritable"
         v-hasPermi="['fms:config:digest:create']"
         type="primary"
@@ -148,8 +148,8 @@ defineExpose({ open })
         @click="submitForm"
       >
         新增
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-else-if="fmsStore.isAccountSetWritable"
         v-hasPermi="['fms:config:digest:update']"
         type="primary"
@@ -157,10 +157,10 @@ defineExpose({ open })
         @click="submitForm"
       >
         保存
-      </el-button>
-      <el-button @click="resetForm">取消</el-button>
+      </ElButton>
+      <ElButton @click="resetForm">取消</ElButton>
     </div>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       border
@@ -168,10 +168,10 @@ defineExpose({ open })
       highlight-current-row
       @row-dblclick="selectDigest"
     >
-      <el-table-column label="摘要内容" prop="content" min-width="360" show-overflow-tooltip />
-      <el-table-column label="操作" align="center" width="160">
+      <ElTableColumn label="摘要内容" prop="content" min-width="360" show-overflow-tooltip />
+      <ElTableColumn label="操作" align="center" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['fms:config:digest:update']"
             link
             type="primary"
@@ -179,8 +179,8 @@ defineExpose({ open })
             v-if="fmsStore.isAccountSetWritable"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['fms:config:digest:delete']"
             link
             type="danger"
@@ -188,11 +188,11 @@ defineExpose({ open })
             v-if="fmsStore.isAccountSetWritable"
           >
             删除
-          </el-button>
-          <el-button link type="primary" @click="selectDigest(scope.row)">套用</el-button>
+          </ElButton>
+          <ElButton link type="primary" @click="selectDigest(scope.row)">套用</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div class="mt-10px text-12px text-[var(--el-text-color-secondary)]">
       双击摘要可直接套用到当前分录
     </div>

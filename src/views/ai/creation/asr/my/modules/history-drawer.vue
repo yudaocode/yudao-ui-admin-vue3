@@ -65,10 +65,10 @@ defineExpose({ open, close, getList })
 </script>
 
 <template>
-  <el-drawer v-model="visible" title="识别记录" size="460px" @open="getList">
+  <ElDrawer v-model="visible" title="识别记录" size="460px" @open="getList">
     <div class="h-full flex flex-col">
       <div v-loading="loading" class="min-h-0 flex-1 overflow-y-auto pr-4px">
-        <el-empty v-if="list.length === 0" description="暂无识别记录" />
+        <ElEmpty v-if="list.length === 0" description="暂无识别记录" />
         <div v-else class="flex flex-col gap-10px">
           <div
             v-for="item in list"
@@ -82,13 +82,13 @@ defineExpose({ open, close, getList })
           >
             <div class="flex items-center justify-between gap-8px">
               <span class="truncate text-14px font-medium">{{ item.fileName }}</span>
-              <el-tag
+              <ElTag
                 :type="item.status === AiAsrStatusEnum.SUCCESS ? 'success' : 'danger'"
                 size="small"
                 class="flex-shrink-0"
               >
                 {{ item.status === AiAsrStatusEnum.SUCCESS ? '识别成功' : '识别失败' }}
-              </el-tag>
+              </ElTag>
             </div>
             <div class="truncate text-12px text-[var(--el-text-color-secondary)]">
               {{ formatDate(item.createTime, 'YYYY-MM-DD HH:mm') }} · {{ item.modelName }}
@@ -106,12 +106,12 @@ defineExpose({ open, close, getList })
               {{ item.originalText || '（无文字）' }}
             </div>
             <div class="flex justify-end gap-8px">
-              <el-button link type="primary" size="small" @click="emit('open', item)">
+              <ElButton link type="primary" size="small" @click="emit('open', item)">
                 打开
-              </el-button>
-              <el-button link type="danger" size="small" @click="handleDelete(item)">
+              </ElButton>
+              <ElButton link type="danger" size="small" @click="handleDelete(item)">
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </div>
@@ -125,5 +125,5 @@ defineExpose({ open, close, getList })
         @pagination="getList()"
       />
     </div>
-  </el-drawer>
+  </ElDrawer>
 </template>

@@ -186,68 +186,64 @@ defineExpose({ open })
   <Dialog title="点检保养项目选择" v-model="dialogVisible" width="70%">
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form :inline="true" :model="queryParams" label-width="85px">
-        <el-form-item label="项目编码">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="85px">
+        <ElFormItem label="项目编码">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入项目编码"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="项目名称">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="项目名称">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入项目名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="项目类型">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="项目类型">
+          <ElSelect
             v-model="queryParams.type"
             placeholder="请选择项目类型"
             clearable
             class="!w-220px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="状态">
+          <ElSelect
             v-model="queryParams.status"
             placeholder="请选择状态"
             clearable
             class="!w-220px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 列表：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -260,7 +256,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -268,32 +264,32 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="项目编码" align="center" prop="code" width="200" />
-        <el-table-column label="项目名称" align="left" prop="name" min-width="150" />
-        <el-table-column label="项目类型" align="center" prop="type" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="项目编码" align="center" prop="code" width="200" />
+        <ElTableColumn label="项目名称" align="left" prop="name" min-width="150" />
+        <ElTableColumn label="项目类型" align="center" prop="type" width="120">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="scope.row.type" />
           </template>
-        </el-table-column>
-        <el-table-column label="项目内容" align="center" prop="content" min-width="150" />
-        <el-table-column label="标准" align="center" prop="standard" min-width="120" />
-        <el-table-column label="状态" align="center" prop="status" width="80">
+        </ElTableColumn>
+        <ElTableColumn label="项目内容" align="center" prop="content" min-width="150" />
+        <ElTableColumn label="标准" align="center" prop="standard" min-width="120" />
+        <ElTableColumn label="状态" align="center" prop="status" width="80">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         :total="total"
@@ -303,8 +299,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

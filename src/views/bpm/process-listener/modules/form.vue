@@ -109,71 +109,71 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-form-item label="名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名字" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="名字" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名字" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="类型" prop="type">
-        <el-select
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="类型" prop="type">
+        <ElSelect
           v-model="formData.type"
           placeholder="请选择类型"
           @change="formData.event = undefined"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="事件" prop="event">
-        <el-select v-model="formData.event" placeholder="请选择事件">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="事件" prop="event">
+        <ElSelect v-model="formData.event" placeholder="请选择事件">
+          <ElOption
             v-for="event in eventOptions"
             :label="event.label"
             :value="event.value"
             :key="event.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="值类型" prop="valueType">
-        <el-select v-model="formData.valueType" placeholder="请选择值类型">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="值类型" prop="valueType">
+        <ElSelect v-model="formData.valueType" placeholder="请选择值类型">
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="类路径" prop="value" v-if="formData.type == 'class'">
-        <el-input v-model="formData.value" placeholder="请输入类路径" />
-      </el-form-item>
-      <el-form-item label="表达式" prop="value" v-else>
-        <el-input v-model="formData.value" placeholder="请输入表达式" />
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="类路径" prop="value" v-if="formData.type == 'class'">
+        <ElInput v-model="formData.value" placeholder="请输入类路径" />
+      </ElFormItem>
+      <ElFormItem label="表达式" prop="value" v-else>
+        <ElInput v-model="formData.value" placeholder="请输入表达式" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

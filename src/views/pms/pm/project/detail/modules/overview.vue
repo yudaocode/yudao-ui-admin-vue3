@@ -146,22 +146,22 @@ onMounted(loadOverview)
   <!-- 项目一览：统一布局和信息层级 -->
   <div v-loading="loading" class="grid grid-cols-2 gap-16px max-[1200px]:grid-cols-1">
     <!-- 项目公告 -->
-    <el-card class="min-h-300px" shadow="never">
+    <ElCard class="min-h-300px" shadow="never">
       <template #header>
         <div class="flex items-center justify-between">
           <span class="font-600">项目公告</span>
-          <el-button v-if="editable" link type="primary" @click="handleAnnouncementConfig">
+          <ElButton v-if="editable" link type="primary" @click="handleAnnouncementConfig">
             <Icon icon="ep:plus" />新建公告
-          </el-button>
+          </ElButton>
         </div>
       </template>
-      <el-empty v-if="!latestAnnouncement" :image-size="64" description="暂无公告" />
+      <ElEmpty v-if="!latestAnnouncement" :image-size="64" description="暂无公告" />
       <template v-else>
         <div class="min-h-178px rounded-4px bg-[var(--el-fill-color-light)] p-18px">
           <div class="flex items-center gap-12px">
-            <el-avatar :size="40">
+            <ElAvatar :size="40">
               {{ latestAnnouncement.creatorUserName?.slice(0, 1) }}
-            </el-avatar>
+            </ElAvatar>
             <div>
               <div class="font-600">{{ latestAnnouncement.creatorUserName }}</div>
               <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
@@ -173,14 +173,14 @@ onMounted(loadOverview)
             {{ latestAnnouncement.content }}
           </div>
         </div>
-        <el-button class="mt-12px" link type="primary" @click="handleAnnouncementConfig">
+        <ElButton class="mt-12px" link type="primary" @click="handleAnnouncementConfig">
           查看全部公告
-        </el-button>
+        </ElButton>
       </template>
-    </el-card>
+    </ElCard>
 
     <!-- 敏捷项目迭代；通用项目展示工作项趋势 -->
-    <el-card v-if="isAgileProject" class="min-h-300px" shadow="never">
+    <ElCard v-if="isAgileProject" class="min-h-300px" shadow="never">
       <template #header>
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-8px">
@@ -189,10 +189,10 @@ onMounted(loadOverview)
               共 {{ iterations.length }} 个未完成迭代
             </span>
           </div>
-          <el-button link type="primary" @click="handleIterationList">查看更多</el-button>
+          <ElButton link type="primary" @click="handleIterationList">查看更多</ElButton>
         </div>
       </template>
-      <el-empty v-if="iterations.length === 0" :image-size="64" description="暂无未完成迭代" />
+      <ElEmpty v-if="iterations.length === 0" :image-size="64" description="暂无未完成迭代" />
       <div v-else class="max-h-220px overflow-y-auto">
         <div
           v-for="iteration in iterations"
@@ -202,9 +202,9 @@ onMounted(loadOverview)
         >
           <div class="flex items-center justify-between gap-8px">
             <span class="truncate font-500">{{ iteration.name }}</span>
-            <el-tag :type="getIterationStatusTagType(iteration.status)" size="small">
+            <ElTag :type="getIterationStatusTagType(iteration.status)" size="small">
               {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
-            </el-tag>
+            </ElTag>
           </div>
           <div
             class="mt-6px flex items-center gap-10px text-12px text-[var(--el-text-color-secondary)]"
@@ -215,7 +215,7 @@ onMounted(loadOverview)
             </span>
             <span v-if="iteration.progress !== undefined">完成 {{ iteration.progress }}%</span>
           </div>
-          <el-progress
+          <ElProgress
             class="mt-6px"
             :percentage="iteration.progress || 0"
             :stroke-width="6"
@@ -223,8 +223,8 @@ onMounted(loadOverview)
           />
         </div>
       </div>
-    </el-card>
-    <el-card v-else class="min-h-300px" shadow="never">
+    </ElCard>
+    <ElCard v-else class="min-h-300px" shadow="never">
       <template #header>
         <div class="flex items-center gap-8px">
           <span class="font-600">工作项趋势</span>
@@ -232,43 +232,43 @@ onMounted(loadOverview)
         </div>
       </template>
       <Echart :height="220" :options="trendChartOptions" />
-    </el-card>
+    </ElCard>
 
     <!-- 项目基本信息 -->
-    <el-card class="min-h-300px" shadow="never">
+    <ElCard class="min-h-300px" shadow="never">
       <template #header>
         <span class="font-600">项目基本信息</span>
       </template>
-      <el-descriptions :column="2">
-        <el-descriptions-item label="项目名称" :span="2">
+      <ElDescriptions :column="2">
+        <ElDescriptionsItem label="项目名称" :span="2">
           {{ project.name }}
-        </el-descriptions-item>
-        <el-descriptions-item label="项目周期" :span="2">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="项目周期" :span="2">
           {{ formatDate(project.startTime, 'YYYY-MM-DD') || '未设置' }} 至
           {{ formatDate(project.endTime, 'YYYY-MM-DD') || '未设置' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="项目管理员">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="项目管理员">
           {{ project.adminNames.join('、') || '未设置' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="项目成员"> {{ project.memberCount }} 人 </el-descriptions-item>
-        <el-descriptions-item label="项目进度" :span="2">
-          <el-progress :percentage="formatProjectCompletionRate(project)" :stroke-width="8" />
-        </el-descriptions-item>
-        <el-descriptions-item label="项目描述" :span="2">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="项目成员"> {{ project.memberCount }} 人 </ElDescriptionsItem>
+        <ElDescriptionsItem label="项目进度" :span="2">
+          <ElProgress :percentage="formatProjectCompletionRate(project)" :stroke-width="8" />
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="项目描述" :span="2">
           {{ project.description || '暂无项目描述' }}
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-card>
+        </ElDescriptionsItem>
+      </ElDescriptions>
+    </ElCard>
 
     <!-- 分配给我的 -->
-    <el-card class="min-h-300px" shadow="never">
+    <ElCard class="min-h-300px" shadow="never">
       <template #header>
         <div class="flex items-center justify-between">
           <span class="font-600">分配给我的</span>
-          <el-button link type="primary" @click="handleAssignedWorkItems">查看更多</el-button>
+          <ElButton link type="primary" @click="handleAssignedWorkItems">查看更多</ElButton>
         </div>
       </template>
-      <el-empty
+      <ElEmpty
         v-if="overview.assignedWorkItems.length === 0"
         description="暂无工作项"
         :image-size="64"
@@ -285,9 +285,9 @@ onMounted(loadOverview)
             #{{ item.serialNumber }} · {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}
           </div>
         </div>
-        <el-progress :percentage="item.progress" :show-text="false" :stroke-width="6" />
+        <ElProgress :percentage="item.progress" :show-text="false" :stroke-width="6" />
       </div>
-    </el-card>
+    </ElCard>
   </div>
   <!-- 工作项详情 -->
   <WorkItemDetail ref="workItemDetailRef" @success="loadOverview" />

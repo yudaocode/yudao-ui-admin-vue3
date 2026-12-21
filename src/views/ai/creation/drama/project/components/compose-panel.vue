@@ -125,10 +125,10 @@ defineExpose({ reset })
 </script>
 
 <template>
-  <el-form :model="formData" label-width="70px">
-    <el-form-item label="镜头">
+  <ElForm :model="formData" label-width="70px">
+    <ElFormItem label="镜头">
       <div class="w-full">
-        <el-checkbox
+        <ElCheckbox
           :model-value="formData.storyboardIds.length === orderedStoryboards.length"
           :indeterminate="
             formData.storyboardIds.length > 0 &&
@@ -137,27 +137,27 @@ defineExpose({ reset })
           @change="handleCheckAll"
         >
           全选（{{ playOrder ? '按画布中的镜头顺序拼接' : '按镜头顺序拼接' }}）
-        </el-checkbox>
-        <el-checkbox-group v-model="formData.storyboardIds" class="flex flex-wrap gap-x-12px">
-          <el-checkbox v-for="item in orderedStoryboards" :key="item.id" :value="item.id">
+        </ElCheckbox>
+        <ElCheckboxGroup v-model="formData.storyboardIds" class="flex flex-wrap gap-x-12px">
+          <ElCheckbox v-for="item in orderedStoryboards" :key="item.id" :value="item.id">
             镜 {{ item.sceneNo }} {{ item.title || '未命名镜头' }}
             <span
               v-if="item.duration != null"
               class="text-12px text-[var(--el-text-color-secondary)]"
               >（{{ item.duration }} 秒）</span
             >
-          </el-checkbox>
-        </el-checkbox-group>
+          </ElCheckbox>
+        </ElCheckboxGroup>
       </div>
-    </el-form-item>
-    <el-form-item label="转场">
-      <el-radio-group v-model="formData.transitionType">
-        <el-radio-button v-for="item in DRAMA_TRANSITIONS" :key="item.value" :value="item.value">
+    </ElFormItem>
+    <ElFormItem label="转场">
+      <ElRadioGroup v-model="formData.transitionType">
+        <ElRadioButton v-for="item in DRAMA_TRANSITIONS" :key="item.value" :value="item.value">
           {{ item.label }}
-        </el-radio-button>
-      </el-radio-group>
+        </ElRadioButton>
+      </ElRadioGroup>
       <template v-if="formData.transitionType !== DRAMA_TRANSITION_NONE">
-        <el-input-number
+        <ElInputNumber
           v-model="formData.transitionDuration"
           :min="0.1"
           :max="2"
@@ -168,54 +168,49 @@ defineExpose({ reset })
         />
         <span class="ml-6px text-12px">秒，需短于每个镜头</span>
       </template>
-    </el-form-item>
-    <el-row :gutter="12">
-      <el-col :span="12">
-        <el-form-item label="画幅">
-          <el-select v-model="formData.aspectRatio" class="!w-full">
-            <el-option
-              v-for="item in DRAMA_ASPECT_RATIOS"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="水印">
-          <el-input
+    </ElFormItem>
+    <ElRow :gutter="12">
+      <ElCol :span="12">
+        <ElFormItem label="画幅">
+          <ElSelect v-model="formData.aspectRatio" class="!w-full">
+            <ElOption v-for="item in DRAMA_ASPECT_RATIOS" :key="item" :label="item" :value="item" />
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem label="水印">
+          <ElInput
             v-model="formData.watermarkText"
             placeholder="可选，显示在右下角"
             maxlength="32"
             clearable
           />
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-form-item label="旁白">
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+    <ElFormItem label="旁白">
       <div class="w-full">
-        <el-select
+        <ElSelect
           v-model="formData.narrationAudioId"
           placeholder="不使用旁白"
           clearable
           class="!w-full"
         >
-          <el-option
+          <ElOption
             v-for="(item, index) in narrations"
             :key="item.id"
             :label="`旁白 ${index + 1}`"
             :value="item.id"
           />
-        </el-select>
+        </ElSelect>
         <audio
           v-if="narrationUrl"
           :src="narrationUrl"
           controls
           class="mt-6px h-32px w-full"
         ></audio>
-        <el-collapse class="mt-6px">
-          <el-collapse-item title="上传或生成旁白" name="narration">
+        <ElCollapse class="mt-6px">
+          <ElCollapseItem title="上传或生成旁白" name="narration">
             <div class="mb-8px flex items-start gap-8px">
               <FileUpload
                 v-model="uploadAudioUrl"
@@ -223,19 +218,19 @@ defineExpose({ reset })
                 :max-size="20"
                 :show-description="false"
               />
-              <el-button :disabled="!uploadAudioUrl" @click="handleUploadNarration">
+              <ElButton :disabled="!uploadAudioUrl" @click="handleUploadNarration">
                 保存上传的旁白
-              </el-button>
+              </ElButton>
             </div>
             <AudioGenerateForm
               :project-id="detail.project.id"
               :default-text="narrationText"
               @success="emit('refresh')"
             />
-          </el-collapse-item>
-        </el-collapse>
+          </ElCollapseItem>
+        </ElCollapse>
       </div>
-    </el-form-item>
+    </ElFormItem>
     <div class="flex items-center justify-end gap-8px">
       <span v-if="hint" class="text-12px text-[var(--el-color-warning)]">{{ hint }}</span>
       <span
@@ -244,7 +239,7 @@ defineExpose({ reset })
       >
         至少选择 2 个视频已完成的镜头
       </span>
-      <el-button
+      <ElButton
         type="primary"
         :disabled="
           formData.storyboardIds.length < 2 || isAiDramaRunning(detail.project.composeStatus)
@@ -253,7 +248,7 @@ defineExpose({ reset })
         @click="submitForm"
       >
         合成所选 {{ formData.storyboardIds.length }} 段
-      </el-button>
+      </ElButton>
     </div>
-  </el-form>
+  </ElForm>
 </template>

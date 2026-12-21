@@ -69,7 +69,7 @@ function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {
   <div>
     <p>封面:</p>
     <div class="thumb-div">
-      <el-image
+      <ElImage
         v-if="newsItem.thumbUrl"
         style="width: 300px; max-height: 300px"
         :src="newsItem.thumbUrl"
@@ -82,7 +82,7 @@ function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {
         :class="isFirst ? 'avatar' : 'avatar1'"
       />
       <div class="thumb-but">
-        <el-upload
+        <ElUpload
           :http-request="uploadRequest"
           multiple
           :limit="1"
@@ -91,22 +91,22 @@ function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {
           :on-success="onUploadSuccess"
         >
           <template #trigger>
-            <el-button size="small" type="primary">本地上传</el-button>
+            <ElButton size="small" type="primary">本地上传</ElButton>
           </template>
-          <el-button
+          <ElButton
             size="small"
             type="primary"
             @click="showImageDialog = true"
             style="margin-left: 5px"
           >
             素材库选择
-          </el-button>
+          </ElButton>
           <template #tip>
             <div class="el-upload__tip">支持 bmp/png/jpeg/jpg/gif 格式，大小不超过 2M</div>
           </template>
-        </el-upload>
+        </ElUpload>
       </div>
-      <el-dialog
+      <ElDialog
         title="选择图片"
         v-model="showImageDialog"
         width="80%"
@@ -118,7 +118,7 @@ function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {
           :account-id="accountId!"
           @select-material="onMaterialSelected"
         />
-      </el-dialog>
+      </ElDialog>
     </div>
   </div>
 </template>

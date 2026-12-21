@@ -102,48 +102,48 @@ onMounted(handleQuery)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户编号" prop="userId">
-        <el-input
+      <ElFormItem label="用户编号" prop="userId">
+        <ElInput
           v-model="queryParams.userId"
           placeholder="请输入用户编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="用户类型" prop="userType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="用户类型" prop="userType">
+        <ElSelect
           v-model="queryParams.userType"
           placeholder="请选择用户类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="应用名" prop="applicationName">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="应用名" prop="applicationName">
+        <ElInput
           v-model="queryParams.applicationName"
           placeholder="请输入应用名"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="异常时间" prop="exceptionTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="异常时间" prop="exceptionTime">
+        <ElDatePicker
           v-model="queryParams.exceptionTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -152,26 +152,26 @@ onMounted(handleQuery)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="处理状态" prop="processStatus">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="处理状态" prop="processStatus">
+        <ElSelect
           v-model="queryParams.processStatus"
           placeholder="请选择处理状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -179,51 +179,51 @@ onMounted(handleQuery)
           v-hasPermi="['infra:api-error-log:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="日志编号" align="center" prop="id" />
-      <el-table-column label="用户编号" align="center" prop="userId" />
-      <el-table-column label="用户类型" align="center" prop="userType">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="日志编号" align="center" prop="id" />
+      <ElTableColumn label="用户编号" align="center" prop="userId" />
+      <ElTableColumn label="用户类型" align="center" prop="userType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
         </template>
-      </el-table-column>
-      <el-table-column label="应用名" align="center" prop="applicationName" width="200" />
-      <el-table-column label="请求方法" align="center" prop="requestMethod" width="80" />
-      <el-table-column label="请求地址" align="center" prop="requestUrl" width="180" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="应用名" align="center" prop="applicationName" width="200" />
+      <ElTableColumn label="请求方法" align="center" prop="requestMethod" width="80" />
+      <ElTableColumn label="请求地址" align="center" prop="requestUrl" width="180" />
+      <ElTableColumn
         label="异常发生时间"
         align="center"
         prop="exceptionTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="异常名" align="center" prop="exceptionName" width="180" />
-      <el-table-column label="处理状态" align="center" prop="processStatus">
+      <ElTableColumn label="异常名" align="center" prop="exceptionName" width="180" />
+      <ElTableColumn label="处理状态" align="center" prop="processStatus">
         <template #default="scope">
           <dict-tag
             :type="DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS"
             :value="scope.row.processStatus"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="200">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="200">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row)"
             v-hasPermi="['infra:api-error-log:query']"
           >
             详细
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             v-if="scope.row.processStatus === InfraApiErrorLogProcessStatusEnum.INIT"
@@ -231,8 +231,8 @@ onMounted(handleQuery)
             v-hasPermi="['infra:api-error-log:update-status']"
           >
             已处理
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             v-if="scope.row.processStatus === InfraApiErrorLogProcessStatusEnum.INIT"
@@ -240,10 +240,10 @@ onMounted(handleQuery)
             v-hasPermi="['infra:api-error-log:update-status']"
           >
             已忽略
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

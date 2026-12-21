@@ -104,21 +104,21 @@ onMounted(async () => {
   <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
   <!-- 头部 -->
   <ContentWrap>
-    <el-page-header @back="handleBack">
+    <ElPageHeader @back="handleBack">
       <template #content>
         <span class="text-16px font-600">文件管理</span>
         <span class="ml-12px text-14px text-[var(--el-text-color-secondary)]">
           技能：{{ skill?.name }}
         </span>
-        <el-tag v-if="readonly" type="warning" class="ml-12px">只读</el-tag>
-        <el-tag v-else type="info" class="ml-12px">
+        <ElTag v-if="readonly" type="warning" class="ml-12px">只读</ElTag>
+        <ElTag v-else type="info" class="ml-12px">
           仅 SKILL.md 与 scripts/、reference/ 固定，其余可自由扩展
-        </el-tag>
-        <el-tag v-if="dirtyIds.length" type="danger" class="ml-12px">
+        </ElTag>
+        <ElTag v-if="dirtyIds.length" type="danger" class="ml-12px">
           {{ dirtyIds.length }} 个文件未保存
-        </el-tag>
+        </ElTag>
       </template>
-    </el-page-header>
+    </ElPageHeader>
   </ContentWrap>
 
   <!-- 文件树 + 编辑器 -->

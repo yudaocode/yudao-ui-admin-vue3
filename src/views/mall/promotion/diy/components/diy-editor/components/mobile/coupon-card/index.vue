@@ -56,7 +56,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-scrollbar class="z-1 min-h-30px" wrap-class="w-full" ref="containerRef">
+  <ElScrollbar class="z-1 min-h-30px" wrap-class="w-full" ref="containerRef">
     <div
       class="flex flex-row text-12px"
       :style="{
@@ -144,5 +144,5 @@ onMounted(() => {
         </div>
       </div>
     </div>
-  </el-scrollbar>
+  </ElScrollbar>
 </template>

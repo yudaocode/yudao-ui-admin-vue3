@@ -32,16 +32,16 @@ watch(
 </script>
 
 <template>
-  <el-table :data="formData" :show-overflow-tooltip="true" :stripe="true" height="120">
-    <el-table-column label="商机名称" fixed="left" align="center" prop="name" />
-    <el-table-column label="商机金额" align="center" prop="totalPrice" :formatter="yuanFormatter" />
-    <el-table-column label="客户名称" align="center" prop="customerName" />
-    <el-table-column label="商机组" align="center" prop="statusTypeName" />
-    <el-table-column label="商机阶段" align="center" prop="statusName" />
-    <el-table-column align="center" fixed="right" label="操作" width="80">
+  <ElTable :data="formData" :show-overflow-tooltip="true" :stripe="true" height="120">
+    <ElTableColumn label="商机名称" fixed="left" align="center" prop="name" />
+    <ElTableColumn label="商机金额" align="center" prop="totalPrice" :formatter="yuanFormatter" />
+    <ElTableColumn label="客户名称" align="center" prop="customerName" />
+    <ElTableColumn label="商机组" align="center" prop="statusTypeName" />
+    <ElTableColumn label="商机阶段" align="center" prop="statusName" />
+    <ElTableColumn align="center" fixed="right" label="操作" width="80">
       <template #default="{ $index }">
-        <el-button link type="danger" @click="handleRemove($index)"> 移除</el-button>
+        <ElButton link type="danger" @click="handleRemove($index)"> 移除</ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

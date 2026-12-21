@@ -84,10 +84,10 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="部门选择" width="600">
-    <el-row v-loading="formLoading">
-      <el-col :span="24">
+    <ElRow v-loading="formLoading">
+      <ElCol :span="24">
         <ContentWrap class="h-1/1">
-          <el-tree
+          <ElTree
             ref="treeRef"
             :data="deptTree"
             :props="defaultProps"
@@ -100,17 +100,17 @@ defineExpose({ open })
             @check="handleCheck"
           />
         </ContentWrap>
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <template #footer>
-      <el-button
+      <ElButton
         :disabled="formLoading || !selectedDeptIds.length"
         type="primary"
         @click="handleConfirm"
       >
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

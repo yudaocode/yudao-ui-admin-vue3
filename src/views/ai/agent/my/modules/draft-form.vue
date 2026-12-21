@@ -92,9 +92,9 @@ defineExpose({ open })
 
 <template>
   <Dialog title="智能创建" v-model="dialogVisible" width="600px" @close="abort">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
-      <el-form-item label="描述" prop="description">
-        <el-input
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="90px">
+      <ElFormItem label="描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="5"
@@ -103,8 +103,8 @@ defineExpose({ open })
           :disabled="formLoading"
           placeholder="描述这个 Agent 的用途、风格和擅长的领域（1–500 字）"
         />
-      </el-form-item>
-      <el-form-item label="生成模型" prop="modelId">
+      </ElFormItem>
+      <ElFormItem label="生成模型" prop="modelId">
         <ModelSelect
           v-model="formData.modelId"
           :type="AiModelTypeEnum.CHAT"
@@ -113,14 +113,14 @@ defineExpose({ open })
           class="!w-1/1"
           @loaded="handleModelsLoaded"
         />
-      </el-form-item>
+      </ElFormItem>
       <div class="pl-90px text-12px text-[var(--el-text-color-secondary)]">
         只生成名称、描述、欢迎语、预设问题和系统指令；生成后在编排台中检查，点击「保存」才会保存。
       </div>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">生成草稿</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">生成草稿</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

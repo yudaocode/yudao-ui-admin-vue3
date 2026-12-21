@@ -66,7 +66,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="drawerVisible" title="确认绩效指标" size="920px" destroy-on-close>
+  <ElDrawer v-model="drawerVisible" title="确认绩效指标" size="920px" destroy-on-close>
     <div v-loading="loading">
       <div class="mb-16px flex items-start justify-between gap-16px">
         <div>
@@ -75,45 +75,40 @@ defineExpose({ open })
             {{ detail.name }}
           </div>
         </div>
-        <el-tag type="warning" effect="plain">待指标确认</el-tag>
+        <ElTag type="warning" effect="plain">待指标确认</ElTag>
       </div>
 
-      <el-descriptions :column="3" border class="mb-16px">
-        <el-descriptions-item label="工号">{{ detail.jobNumber }}</el-descriptions-item>
-        <el-descriptions-item label="确认人">
+      <ElDescriptions :column="3" border class="mb-16px">
+        <ElDescriptionsItem label="工号">{{ detail.jobNumber }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="确认人">
           {{ detail.targetConfirmationEmployeeName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="指标数">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="指标数">
           {{ detail.quotas?.length || 0 }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
 
-      <el-table :data="detail.quotas || []" border>
-        <el-table-column label="维度" prop="dimensionName" min-width="120" show-overflow-tooltip />
-        <el-table-column label="指标" prop="name" min-width="160" show-overflow-tooltip />
-        <el-table-column
-          label="指标说明"
-          prop="description"
-          min-width="180"
-          show-overflow-tooltip
-        />
-        <el-table-column label="考核标准" prop="standard" min-width="210" show-overflow-tooltip />
-        <el-table-column label="权重" width="130" align="center">
+      <ElTable :data="detail.quotas || []" border>
+        <ElTableColumn label="维度" prop="dimensionName" min-width="120" show-overflow-tooltip />
+        <ElTableColumn label="指标" prop="name" min-width="160" show-overflow-tooltip />
+        <ElTableColumn label="指标说明" prop="description" min-width="180" show-overflow-tooltip />
+        <ElTableColumn label="考核标准" prop="standard" min-width="210" show-overflow-tooltip />
+        <ElTableColumn label="权重" width="130" align="center">
           <template #default="scope">
             {{ scope.row.dimensionWeight || 0 }}% / {{ scope.row.weight || 0 }}%
           </template>
-        </el-table-column>
-        <el-table-column label="评分方式" width="100" align="center">
+        </ElTableColumn>
+        <ElTableColumn label="评分方式" width="100" align="center">
           <template #default="scope">
             {{ isCompletionRateQuota(scope.row.scoreType) ? '完成率' : '直接输入' }}
           </template>
-        </el-table-column>
-        <el-table-column label="目标值" min-width="110" show-overflow-tooltip>
+        </ElTableColumn>
+        <ElTableColumn label="目标值" min-width="110" show-overflow-tooltip>
           <template #default="scope">{{ scope.row.targetValue }}</template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
 
-      <el-input
+      <ElInput
         v-model="comment"
         class="mt-16px"
         type="textarea"
@@ -125,13 +120,11 @@ defineExpose({ open })
     </div>
 
     <template #footer>
-      <el-button @click="drawerVisible = false">取 消</el-button>
-      <el-button :loading="submitting" plain type="danger" @click="submitConfirm(0)">
+      <ElButton @click="drawerVisible = false">取 消</ElButton>
+      <ElButton :loading="submitting" plain type="danger" @click="submitConfirm(0)">
         退回指标
-      </el-button>
-      <el-button :loading="submitting" type="primary" @click="submitConfirm(1)">
-        确认通过
-      </el-button>
+      </ElButton>
+      <ElButton :loading="submitting" type="primary" @click="submitConfirm(1)"> 确认通过 </ElButton>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

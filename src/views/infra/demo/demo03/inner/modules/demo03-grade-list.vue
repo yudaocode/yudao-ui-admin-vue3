@@ -28,23 +28,23 @@ onMounted(handleRefresh)
 <template>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="名字" align="center" prop="name" />
-      <el-table-column label="班主任" align="center" prop="teacher" />
-      <el-table-column
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="名字" align="center" prop="name" />
+      <ElTableColumn label="班主任" align="center" prop="teacher" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-    </el-table>
+    </ElTable>
   </ContentWrap>
 </template>

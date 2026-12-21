@@ -87,7 +87,7 @@ defineExpose({
     - maxSize=1 限定单选
     - 对外接口：ref + open({ groupId, members, hideIds }) + emit reload()
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     title="选择新群主"
     width="700px"
@@ -104,17 +104,17 @@ defineExpose({
     </div>
 
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton
         type="primary"
         :loading="submitting"
         :disabled="selectedIds.length === 0"
         @click="handleOk"
       >
         确定
-      </el-button>
+      </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

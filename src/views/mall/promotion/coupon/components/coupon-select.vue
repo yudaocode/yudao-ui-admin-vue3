@@ -96,97 +96,97 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="65%">
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form
+      <ElForm
         ref="queryFormRef"
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
         label-width="82px"
       >
-        <el-form-item label="优惠券名称" prop="name">
-          <el-input
+        <ElFormItem label="优惠券名称" prop="name">
+          <ElInput
             v-model="queryParams.name"
             class="!w-240px"
             clearable
             placeholder="请输入优惠劵名"
             @keyup="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="优惠类型" prop="discountType">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="优惠类型" prop="discountType">
+          <ElSelect
             v-model="queryParams.discountType"
             class="!w-240px"
             clearable
             placeholder="请选择优惠券类型"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <!-- 列表 -->
     <ContentWrap>
-      <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" />
-        <el-table-column label="优惠券名称" min-width="140" prop="name" />
-        <el-table-column label="类型" min-width="80" prop="productScope">
+      <ElTable v-loading="loading" :data="list" @selection-change="handleSelectionChange">
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn label="优惠券名称" min-width="140" prop="name" />
+        <ElTableColumn label="类型" min-width="80" prop="productScope">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.PROMOTION_PRODUCT_SCOPE" :value="scope.row.productScope" />
           </template>
-        </el-table-column>
-        <el-table-column label="优惠" min-width="100" prop="discount">
+        </ElTableColumn>
+        <ElTableColumn label="优惠" min-width="100" prop="discount">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" :value="scope.row.discountType" />
             {{ discountFormat(scope.row) }}
           </template>
-        </el-table-column>
-        <el-table-column label="领取方式" min-width="100" prop="takeType">
+        </ElTableColumn>
+        <ElTableColumn label="领取方式" min-width="100" prop="takeType">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE" :value="scope.row.takeType" />
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           :formatter="validityTypeFormat"
           align="center"
           label="使用时间"
           prop="validityType"
           width="185"
         />
-        <el-table-column align="center" label="发放数量" prop="totalCount" />
-        <el-table-column
+        <ElTableColumn align="center" label="发放数量" prop="totalCount" />
+        <ElTableColumn
           :formatter="remainedCountFormat"
           align="center"
           label="剩余数量"
           prop="totalCount"
         />
-        <el-table-column
+        <ElTableColumn
           :formatter="takeLimitCountFormat"
           align="center"
           label="领取上限"
           prop="takeLimitCount"
         />
-        <el-table-column align="center" label="状态" prop="status">
+        <ElTableColumn align="center" label="状态" prop="status">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
@@ -196,8 +196,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -94,46 +94,46 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="160px"
     >
-      <el-form-item label="应用名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入应用名" />
-      </el-form-item>
-      <el-form-item label="应用标识" prop="appKey">
-        <el-input v-model="formData.appKey" placeholder="请输入应用标识" />
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="应用名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入应用名" />
+      </ElFormItem>
+      <ElFormItem label="应用标识" prop="appKey">
+        <ElInput v-model="formData.appKey" placeholder="请输入应用标识" />
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="支付结果的回调地址" prop="orderNotifyUrl">
-        <el-input v-model="formData.orderNotifyUrl" placeholder="请输入支付结果的回调地址" />
-      </el-form-item>
-      <el-form-item label="退款结果的回调地址" prop="refundNotifyUrl">
-        <el-input v-model="formData.refundNotifyUrl" placeholder="请输入退款结果的回调地址" />
-      </el-form-item>
-      <el-form-item label="转账结果的回调地址" prop="transferNotifyUrl">
-        <el-input v-model="formData.transferNotifyUrl" placeholder="请输入转账结果的回调地址" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="支付结果的回调地址" prop="orderNotifyUrl">
+        <ElInput v-model="formData.orderNotifyUrl" placeholder="请输入支付结果的回调地址" />
+      </ElFormItem>
+      <ElFormItem label="退款结果的回调地址" prop="refundNotifyUrl">
+        <ElInput v-model="formData.refundNotifyUrl" placeholder="请输入退款结果的回调地址" />
+      </ElFormItem>
+      <ElFormItem label="转账结果的回调地址" prop="transferNotifyUrl">
+        <ElInput v-model="formData.transferNotifyUrl" placeholder="请输入转账结果的回调地址" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

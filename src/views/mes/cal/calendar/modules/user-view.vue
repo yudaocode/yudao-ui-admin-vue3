@@ -47,25 +47,25 @@ onMounted(async () => {
 <template>
   <div>
     <!-- 顶部：人员选择 -->
-    <el-form :inline="true" label-width="80px" class="mb-10px">
-      <el-form-item label="人员">
+    <ElForm :inline="true" label-width="80px" class="mb-10px">
+      <ElFormItem label="人员">
         <UserSelectV2
           v-model="userId"
           placeholder="请输入人员姓名搜索"
           class="!w-200px"
           @change="onUserQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="onUserQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton type="primary" @click="onUserQuery">
           <Icon icon="ep:search" class="mr-5px" /> 查询
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 日历 -->
     <CalendarLegend />
-    <el-calendar v-model="currentDate" v-loading="loading">
+    <ElCalendar v-model="currentDate" v-loading="loading">
       <template #date-cell="{ data }">
         <CalendarDateCell
           :day="data.day"
@@ -73,6 +73,6 @@ onMounted(async () => {
           :calendar-day-map="calendarDayMap"
         />
       </template>
-    </el-calendar>
+    </ElCalendar>
   </div>
 </template>

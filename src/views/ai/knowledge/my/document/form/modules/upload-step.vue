@@ -170,17 +170,17 @@ function handleNextStep() {
 
 <template>
   <div class="mt-20px">
-    <el-radio-group v-model="sourceType" class="mb-16px">
-      <el-radio-button :value="KnowledgeDocumentSourceEnum.UPLOAD">本地文件</el-radio-button>
-      <el-radio-button :value="KnowledgeDocumentSourceEnum.URL">远程链接</el-radio-button>
-    </el-radio-group>
+    <ElRadioGroup v-model="sourceType" class="mb-16px">
+      <ElRadioButton :value="KnowledgeDocumentSourceEnum.UPLOAD">本地文件</ElRadioButton>
+      <ElRadioButton :value="KnowledgeDocumentSourceEnum.URL">远程链接</ElRadioButton>
+    </ElRadioGroup>
 
     <!-- 本地文件 -->
     <div v-show="sourceType === KnowledgeDocumentSourceEnum.UPLOAD">
       <div
         class="w-full rounded-md border-2 border-dashed border-[#dcdfe6] p-20px text-center hover:border-[#409eff]"
       >
-        <el-upload
+        <ElUpload
           ref="uploadRef"
           class="upload-demo"
           drag
@@ -204,31 +204,31 @@ function handleNextStep() {
               已支持 {{ supportedFileTypes.join('、') }}，每个文件不超过 {{ maxFileSize }} MB。
             </div>
           </div>
-        </el-upload>
+        </ElUpload>
       </div>
     </div>
 
     <!-- 远程链接 -->
-    <el-form
+    <ElForm
       v-show="sourceType === KnowledgeDocumentSourceEnum.URL"
       ref="urlFormRef"
       :model="urlForm"
       :rules="urlRules"
       label-width="90px"
     >
-      <el-form-item label="文档链接" prop="url">
+      <ElFormItem label="文档链接" prop="url">
         <template #label>
           <Tooltip message="http(s) 文档链接，后端下载后解析" title="文档链接" />
         </template>
-        <el-input v-model="urlForm.url" maxlength="1024" placeholder="请输入文档链接" />
-      </el-form-item>
-      <el-form-item label="显示名称" prop="name">
-        <el-input v-model="urlForm.name" maxlength="255" placeholder="请输入文档名称（含扩展名）" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="addUrl">添加到导入列表</el-button>
-      </el-form-item>
-    </el-form>
+        <ElInput v-model="urlForm.url" maxlength="1024" placeholder="请输入文档链接" />
+      </ElFormItem>
+      <ElFormItem label="显示名称" prop="name">
+        <ElInput v-model="urlForm.name" maxlength="255" placeholder="请输入文档名称（含扩展名）" />
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="addUrl">添加到导入列表</ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <div v-if="modelData.list && modelData.list.length > 0" class="mt-15px grid grid-cols-1 gap-2">
       <div
@@ -239,20 +239,20 @@ function handleNextStep() {
         <div class="flex items-center">
           <Icon icon="ep:document" class="mr-8px text-[#409eff]" />
           <span class="break-all text-[13px] text-[#303133]">{{ file.name }}</span>
-          <el-tag size="small" type="info" class="ml-8px">
+          <ElTag size="small" type="info" class="ml-8px">
             {{ file.source === KnowledgeDocumentSourceEnum.URL ? '远程链接' : '本地文件' }}
-          </el-tag>
+          </ElTag>
         </div>
-        <el-button type="danger" link @click="removeFile(Number(index))" class="ml-2">
+        <ElButton type="danger" link @click="removeFile(Number(index))" class="ml-2">
           <Icon icon="ep:delete" />
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
     <div class="mt-20px flex justify-end">
-      <el-button type="primary" @click="handleNextStep" :disabled="!isAllUploaded">
+      <ElButton type="primary" @click="handleNextStep" :disabled="!isAllUploaded">
         下一步
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

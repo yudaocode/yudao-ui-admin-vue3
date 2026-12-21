@@ -56,82 +56,82 @@ onMounted(handleRefresh)
 
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-button
+    <ElButton
       v-hasPermi="['hrm:salary:tax-rule:create']"
       plain
       type="primary"
       @click="handleForm()"
     >
       <Icon class="mr-5px" icon="ep:plus" />新增计税规则
-    </el-button>
+    </ElButton>
   </ContentWrap>
 
   <!-- 计税规则列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn
         label="方案名称"
         align="center"
         prop="name"
         min-width="180"
         show-overflow-tooltip
       />
-      <el-table-column label="个税类型" align="center" prop="type" width="140">
+      <ElTableColumn label="个税类型" align="center" prop="type" width="140">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_SALARY_TAX_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="计税周期" align="center" prop="cycleType" min-width="360">
+      </ElTableColumn>
+      <ElTableColumn label="计税周期" align="center" prop="cycleType" min-width="360">
         <template #default="scope">
           {{
             HrmSalaryTaxCycleTypeOptions.find((item) => item.value === scope.row.cycleType)?.label
           }}
         </template>
-      </el-table-column>
-      <el-table-column label="是否计税" align="center" prop="taxEnabled" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="是否计税" align="center" prop="taxEnabled" width="100">
         <template #default="scope">
-          <el-tag
+          <ElTag
             v-if="scope.row.taxEnabled != null"
             :type="scope.row.taxEnabled ? 'success' : 'info'"
           >
             {{ scope.row.taxEnabled ? '是' : '否' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="起征点" align="center" prop="threshold" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="起征点" align="center" prop="threshold" width="120">
         <template #default="scope">
           {{ scope.row.threshold == null ? '' : `${scope.row.threshold}元/月` }}
         </template>
-      </el-table-column>
-      <el-table-column label="个税结果保留小数位" align="center" prop="decimalScale" width="170">
+      </ElTableColumn>
+      <ElTableColumn label="个税结果保留小数位" align="center" prop="decimalScale" width="170">
         <template #default="scope">
           {{ scope.row.decimalScale == null ? '' : `保留${scope.row.decimalScale}位小数` }}
         </template>
-      </el-table-column>
-      <el-table-column label="适用薪资组" align="center" min-width="170">
+      </ElTableColumn>
+      <ElTableColumn label="适用薪资组" align="center" min-width="170">
         <template #default="scope"> {{ scope.row.usedGroupCount ?? 0 }}个薪资组正在使用 </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="140" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:salary:tax-rule:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['hrm:salary:tax-rule:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 计税规则表单 -->

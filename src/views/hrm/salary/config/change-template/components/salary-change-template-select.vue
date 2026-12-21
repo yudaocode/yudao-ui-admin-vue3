@@ -49,7 +49,7 @@ defineExpose({ init })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     :clearable="clearable"
     :disabled="disabled"
@@ -59,16 +59,14 @@ defineExpose({ init })
     filterable
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="template in templateList"
       :key="template.id"
       :label="template.name"
       :value="template.id as number"
     >
       <span>{{ template.name }}</span>
-      <el-tag v-if="template.defaultStatus" type="success" size="small" class="ml-8px">
-        默认
-      </el-tag>
-    </el-option>
-  </el-select>
+      <ElTag v-if="template.defaultStatus" type="success" size="small" class="ml-8px"> 默认 </ElTag>
+    </ElOption>
+  </ElSelect>
 </template>

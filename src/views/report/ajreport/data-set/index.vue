@@ -153,73 +153,73 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="84px"
     >
-      <el-form-item label="数据集编码" prop="code">
-        <el-input
+      <ElFormItem label="数据集编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入数据集编码"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="数据集名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="数据集名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入数据集名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="数据源" prop="sourceCode">
+      </ElFormItem>
+      <ElFormItem label="数据源" prop="sourceCode">
         <DataSourceSelect v-model="queryParams.sourceCode" clearable class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="数据集类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="数据集类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择数据集类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-dropdown
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElDropdown
           class="mr-12px"
           @command="(dataSetType) => handleForm(undefined, dataSetType)"
           v-hasPermi="['report:aj:data-set:create']"
         >
-          <el-button type="primary" plain>
+          <ElButton type="primary" plain>
             <Icon icon="ep:plus" class="mr-5px" /> 新增 <Icon icon="ep:arrow-down" class="ml-5px" />
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
+            <ElDropdownMenu>
+              <ElDropdownItem
                 v-for="dict in getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE)"
                 :key="dict.value"
                 :command="dict.value"
               >
                 {{ dict.label }}
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-        <el-button
+        </ElDropdown>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -227,20 +227,20 @@ onMounted(handleRefresh)
           v-hasPermi="['report:aj:data-set:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
+        </ElButton>
         <!-- 导入、导出数据集定义：JSON 格式同大屏 ZIP 里的 dataset.json，可在租户、环境之间迁移 -->
-        <el-upload
+        <ElUpload
           v-hasPermi="['report:aj:data-set:create']"
           class="mx-12px inline-block"
           accept=".json"
           :show-file-list="false"
           :http-request="handleImport"
         >
-          <el-button type="warning" plain :loading="importLoading">
+          <ElButton type="warning" plain :loading="importLoading">
             <Icon icon="ep:upload" class="mr-5px" /> 导入
-          </el-button>
-        </el-upload>
-        <el-button
+          </ElButton>
+        </ElUpload>
+        <ElButton
           type="success"
           plain
           :disabled="checkedIds.length === 0"
@@ -249,41 +249,41 @@ onMounted(handleRefresh)
           v-hasPermi="['report:aj:data-set:query']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="ID" align="center" prop="id" width="80" />
-      <el-table-column label="数据集编码" align="center" prop="code" min-width="140" />
-      <el-table-column label="数据集名称" align="center" prop="name" min-width="140" />
-      <el-table-column label="描述" align="center" prop="description" min-width="160" />
-      <el-table-column label="数据源编码" align="center" prop="sourceCode" min-width="140" />
-      <el-table-column label="数据集类型" align="center" prop="type" width="110">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="ID" align="center" prop="id" width="80" />
+      <ElTableColumn label="数据集编码" align="center" prop="code" min-width="140" />
+      <ElTableColumn label="数据集名称" align="center" prop="name" min-width="140" />
+      <ElTableColumn label="描述" align="center" prop="description" min-width="160" />
+      <ElTableColumn label="数据源编码" align="center" prop="sourceCode" min-width="140" />
+      <ElTableColumn label="数据集类型" align="center" prop="type" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.REPORT_AJ_DATA_SET_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="90">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['report:aj:data-set:update']"
           >
             编辑
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             @command="(command) => handleCommand(command, scope.row)"
             v-hasPermi="[
               'report:aj:data-set:query',
@@ -291,24 +291,24 @@ onMounted(handleRefresh)
               'report:aj:data-set:delete'
             ]"
           >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="preview" v-if="checkPermi(['report:aj:data-set:query'])">
+              <ElDropdownMenu>
+                <ElDropdownItem command="preview" v-if="checkPermi(['report:aj:data-set:query'])">
                   数据预览
-                </el-dropdown-item>
-                <el-dropdown-item command="copy" v-if="checkPermi(['report:aj:data-set:copy'])">
+                </ElDropdownItem>
+                <ElDropdownItem command="copy" v-if="checkPermi(['report:aj:data-set:copy'])">
                   复制
-                </el-dropdown-item>
-                <el-dropdown-item command="delete" v-if="checkPermi(['report:aj:data-set:delete'])">
+                </ElDropdownItem>
+                <ElDropdownItem command="delete" v-if="checkPermi(['report:aj:data-set:delete'])">
                   删除
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

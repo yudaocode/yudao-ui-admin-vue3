@@ -139,7 +139,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <el-table-column class-name="order-table-col">
+  <ElTableColumn class-name="order-table-col">
     <template #header>
       <div class="flex items-center" style="width: 100%">
         <div :style="{ width: orderTableHeadWidthList[0] + 'px' }" class="flex justify-center">
@@ -169,7 +169,7 @@ onUnmounted(() => {
       </div>
     </template>
     <template #default="scope">
-      <el-table
+      <ElTable
         :ref="setOrderTableRef"
         :border="true"
         :data="scope.row.items"
@@ -177,7 +177,7 @@ onUnmounted(() => {
         :span-method="spanMethod"
         style="width: 100%"
       >
-        <el-table-column min-width="300" prop="spuName">
+        <ElTableColumn min-width="300" prop="spuName">
           <template #header>
             <div
               class="h-[35px] flex items-center -mx-[10px] px-[20px]"
@@ -206,7 +206,7 @@ onUnmounted(() => {
             <div class="flex flex-wrap">
               <div class="mb-[10px] mr-[10px] flex items-start">
                 <div class="mr-[10px]">
-                  <el-image
+                  <ElImage
                     :src="row.picUrl"
                     class="!h-[45px] !w-[45px]"
                     fit="contain"
@@ -217,7 +217,7 @@ onUnmounted(() => {
                         <icon icon="ep:picture" />
                       </div>
                     </template>
-                  </el-image>
+                  </ElImage>
                 </div>
                 <ElTooltip :content="row.spuName" placement="top">
                   <span class="overflow-ellipsis max-h-[45px] overflow-hidden">
@@ -225,35 +225,35 @@ onUnmounted(() => {
                   </span>
                 </ElTooltip>
               </div>
-              <el-tag
+              <ElTag
                 v-for="property in row.properties"
                 :key="property.propertyId"
                 class="mb-[10px] mr-[10px]"
               >
                 {{ property.propertyName }}: {{ property.valueName }}
-              </el-tag>
+              </ElTag>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="商品原价*数量" prop="price" width="150">
+        </ElTableColumn>
+        <ElTableColumn label="商品原价*数量" prop="price" width="150">
           <template #default="{ row }">
             {{ formatFenToYuan(row.price) }} 元 / {{ row.count }}
           </template>
-        </el-table-column>
-        <el-table-column label="售后状态" prop="afterSaleStatus" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="售后状态" prop="afterSaleStatus" width="120">
           <template #default="{ row }">
             <DictTag
               :type="DICT_TYPE.TRADE_ORDER_ITEM_AFTER_SALE_STATUS"
               :value="row.afterSaleStatus"
             />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="实际支付" min-width="120" prop="payPrice">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="实际支付" min-width="120" prop="payPrice">
           <template #default>
             {{ formatFenToYuan(scope.row.payPrice) + '元' }}
           </template>
-        </el-table-column>
-        <el-table-column label="买家/收货人" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="买家/收货人" min-width="160">
           <template #default>
             <!-- 快递发货  -->
             <div
@@ -285,25 +285,25 @@ onUnmounted(() => {
               </span>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="配送方式" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="配送方式" width="120">
           <template #default>
             <DictTag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="scope.row.deliveryType" />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="订单状态" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="订单状态" width="120">
           <template #default>
             <DictTag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-        <el-table-column align="center" fixed="right" label="操作" width="160">
+        </ElTableColumn>
+        <ElTableColumn align="center" fixed="right" label="操作" width="160">
           <template #default>
             <slot :row="scope.row"></slot>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </template>
-  </el-table-column>
+  </ElTableColumn>
 </template>
 
 <style lang="scss" scoped>

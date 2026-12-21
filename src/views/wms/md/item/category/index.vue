@@ -90,56 +90,56 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="分类编号" prop="code">
-        <el-input
+      <ElFormItem label="分类编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入分类编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="分类名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="分类名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入分类名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="分类状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="分类状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择分类状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['wms:item-category:create']"
           plain
           type="primary"
@@ -147,18 +147,18 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button plain type="danger" @click="handleToggleExpandAll">
+        </ElButton>
+        <ElButton plain type="danger" @click="handleToggleExpandAll">
           <Icon class="mr-5px" icon="ep:sort" />
           展开/折叠
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       ref="tableRef"
       v-loading="loading"
       :data="list"
@@ -167,50 +167,50 @@ onMounted(handleRefresh)
       :stripe="true"
       row-key="id"
     >
-      <el-table-column label="分类名称" prop="name" />
-      <el-table-column align="center" label="分类编号" prop="code" width="160" />
-      <el-table-column align="center" label="排序" prop="sort" width="120" />
-      <el-table-column align="center" label="状态" prop="status" width="120">
+      <ElTableColumn label="分类名称" prop="name" />
+      <ElTableColumn align="center" label="分类编号" prop="code" width="160" />
+      <ElTableColumn align="center" label="排序" prop="sort" width="120" />
+      <ElTableColumn align="center" label="状态" prop="status" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作" width="240">
+      <ElTableColumn align="center" label="操作" width="240">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['wms:item-category:create']"
             link
             type="primary"
             @click="handleForm(undefined, scope.row.id)"
           >
             新增下级
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['wms:item-category:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['wms:item-category:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗 -->

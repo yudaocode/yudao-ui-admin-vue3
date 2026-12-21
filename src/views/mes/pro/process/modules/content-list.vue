@@ -132,69 +132,69 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-row class="mb-10px">
-      <el-button type="primary" plain @click="handleForm()">
+    <ElRow class="mb-10px">
+      <ElButton type="primary" plain @click="handleForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 添加步骤
-      </el-button>
-    </el-row>
+      </ElButton>
+    </ElRow>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="序号" align="center" prop="sort" width="80" />
-      <el-table-column label="步骤说明" align="center" prop="content" min-width="200" />
-      <el-table-column label="辅助设备" align="center" prop="device" width="150" />
-      <el-table-column label="辅助材料" align="center" prop="material" width="150" />
-      <el-table-column label="材料文档" align="center" prop="docUrl" width="150" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      <el-table-column label="操作" align="center" width="130" fixed="right">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="序号" align="center" prop="sort" width="80" />
+      <ElTableColumn label="步骤说明" align="center" prop="content" min-width="200" />
+      <ElTableColumn label="辅助设备" align="center" prop="device" width="150" />
+      <ElTableColumn label="辅助材料" align="center" prop="material" width="150" />
+      <ElTableColumn label="材料文档" align="center" prop="docUrl" width="150" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      <ElTableColumn label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="120px"
         v-loading="formLoading"
       >
-        <el-form-item label="序号" prop="sort">
-          <el-input-number
+        <ElFormItem label="序号" prop="sort">
+          <ElInputNumber
             v-model="formData.sort"
             :min="1"
             :max="999"
             controls-position="right"
             class="!w-1/1"
           />
-        </el-form-item>
-        <el-form-item label="步骤说明" prop="content">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="步骤说明" prop="content">
+          <ElInput
             v-model="formData.content"
             type="textarea"
             :rows="3"
             placeholder="请输入步骤说明"
           />
-        </el-form-item>
-        <el-form-item label="辅助设备" prop="device">
-          <el-input v-model="formData.device" placeholder="请输入辅助设备" />
-        </el-form-item>
-        <el-form-item label="辅助材料" prop="material">
-          <el-input v-model="formData.material" placeholder="请输入辅助材料" />
-        </el-form-item>
-        <el-form-item label="材料文档 URL" prop="docUrl">
-          <el-input v-model="formData.docUrl" placeholder="请输入材料文档 URL" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="辅助设备" prop="device">
+          <ElInput v-model="formData.device" placeholder="请输入辅助设备" />
+        </ElFormItem>
+        <ElFormItem label="辅助材料" prop="material">
+          <ElInput v-model="formData.material" placeholder="请输入辅助材料" />
+        </ElFormItem>
+        <ElFormItem label="材料文档 URL" prop="docUrl">
+          <ElInput v-model="formData.docUrl" placeholder="请输入材料文档 URL" />
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="submitForm" :loading="formLoading">确 定</el-button>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="submitForm" :loading="formLoading">确 定</ElButton>
       </template>
     </Dialog>
   </div>

@@ -43,28 +43,28 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form ref="listenerFormRef" :model="configForm" label-position="top">
+  <ElForm ref="listenerFormRef" :model="configForm" label-position="top">
     <div v-for="(listener, listenerIdx) in taskListener" :key="listenerIdx">
-      <el-divider content-position="left">
-        <el-text tag="b" size="large">{{ listener.name }}</el-text>
-      </el-divider>
-      <el-form-item>
-        <el-switch
+      <ElDivider content-position="left">
+        <ElText tag="b" size="large">{{ listener.name }}</ElText>
+      </ElDivider>
+      <ElFormItem>
+        <ElSwitch
           v-model="configForm[`task${listener.type}ListenerEnable`]"
           active-text="开启"
           inactive-text="关闭"
         />
-      </el-form-item>
+      </ElFormItem>
       <div v-if="configForm[`task${listener.type}ListenerEnable`]">
-        <el-form-item>
-          <el-alert
+        <ElFormItem>
+          <ElAlert
             title="仅支持 POST 请求，以请求体方式接收参数"
             type="warning"
             show-icon
             :closable="false"
           />
-        </el-form-item>
-        <el-form-item
+        </ElFormItem>
+        <ElFormItem
           label="请求地址"
           :prop="`task${listener.type}ListenerPath`"
           :rules="{
@@ -73,8 +73,8 @@ defineExpose({ validate })
             trigger: 'blur'
           }"
         >
-          <el-input v-model="configForm[`task${listener.type}ListenerPath`]" />
-        </el-form-item>
+          <ElInput v-model="configForm[`task${listener.type}ListenerPath`]" />
+        </ElFormItem>
         <HttpRequestParamSetting
           :header="configForm[`task${listener.type}Listener`].header"
           :body="configForm[`task${listener.type}Listener`].body"
@@ -82,5 +82,5 @@ defineExpose({ validate })
         />
       </div>
     </div>
-  </el-form>
+  </ElForm>
 </template>

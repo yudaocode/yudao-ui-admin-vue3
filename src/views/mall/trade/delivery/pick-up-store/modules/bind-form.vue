@@ -99,60 +99,60 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="20%">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="门店名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入门店名称" readonly />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="门店店员" prop="verifyUsers">
-            <el-button type="primary" @click="storeStaffTableSelect?.open()">选择店员</el-button>
-          </el-form-item>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="门店名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入门店名称" readonly />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="门店店员" prop="verifyUsers">
+            <ElButton type="primary" @click="storeStaffTableSelect?.open()">选择店员</ElButton>
+          </ElFormItem>
           <!-- 店员列表 -->
           <ContentWrap v-if="formData.verifyUsers?.length > 0">
-            <el-table :data="formData.verifyUsers">
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column
+            <ElTable :data="formData.verifyUsers">
+              <ElTableColumn label="编号" align="center" prop="id" />
+              <ElTableColumn
                 label="用户昵称"
                 align="center"
                 prop="nickname"
                 :show-overflow-tooltip="true"
               />
-              <el-table-column label="状态" align="center" key="status">
+              <ElTableColumn label="状态" align="center" key="status">
                 <template #default="scope">
                   <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
                 </template>
-              </el-table-column>
-              <el-table-column align="center" label="操作">
+              </ElTableColumn>
+              <ElTableColumn align="center" label="操作">
                 <template #default="scope">
-                  <el-button
+                  <ElButton
                     v-hasPermi="['trade:delivery:pick-up-store:delete']"
                     link
                     type="danger"
                     @click="handleDelete(scope.row.id)"
                   >
                     删除
-                  </el-button>
+                  </ElButton>
                 </template>
-              </el-table-column>
-            </el-table>
+              </ElTableColumn>
+            </ElTable>
           </ContentWrap>
-        </el-col>
-      </el-row>
-    </el-form>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

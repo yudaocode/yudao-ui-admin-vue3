@@ -94,7 +94,7 @@ defineExpose({
     - 滚到底部自动 page++，直到全部渲染完
     - 通过 slot 暴露每一项，让调用方自己决定渲染
   -->
-  <el-scrollbar ref="scrollbarRef" class="w-full h-full">
+  <ElScrollbar ref="scrollbarRef" class="w-full h-full">
     <slot
       v-for="(item, idx) in displayItems"
       :item="item"
@@ -104,5 +104,5 @@ defineExpose({
     <div v-if="showFooter" class="py-3 text-xs text-center text-[var(--el-text-color-secondary)]">
       已到底部
     </div>
-  </el-scrollbar>
+  </ElScrollbar>
 </template>

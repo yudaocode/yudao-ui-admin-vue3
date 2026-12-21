@@ -68,67 +68,67 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="`${currentUser?.userName || ''}的汇报明细`" width="760px">
-    <el-descriptions :column="3" class="mb-16px">
-      <el-descriptions-item label="姓名">{{ currentUser?.userName }}</el-descriptions-item>
-      <el-descriptions-item label="部门">{{ currentUser?.deptName }}</el-descriptions-item>
-      <el-descriptions-item label="统计周期">
+    <ElDescriptions :column="3" class="mb-16px">
+      <ElDescriptionsItem label="姓名">{{ currentUser?.userName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="部门">{{ currentUser?.deptName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="统计周期">
         {{ formatDate(queryParams.startTime, 'YYYY-MM-DD') }} 至
         {{ formatDate(queryParams.endTime, 'YYYY-MM-DD') }}
-      </el-descriptions-item>
-    </el-descriptions>
-    <el-tabs v-model="detailTab">
-      <el-tab-pane :label="`已填 ${currentUser?.submittedReports.length || 0}`" name="submitted">
-        <el-table :data="currentUser?.submittedReports || []" max-height="360">
-          <el-table-column
+      </ElDescriptionsItem>
+    </ElDescriptions>
+    <ElTabs v-model="detailTab">
+      <ElTabPane :label="`已填 ${currentUser?.submittedReports.length || 0}`" name="submitted">
+        <ElTable :data="currentUser?.submittedReports || []" max-height="360">
+          <ElTableColumn
             label="日期"
             prop="startTime"
             :formatter="dateColumnFormatter"
             width="120"
           />
-          <el-table-column label="汇报标题" prop="title" min-width="260" show-overflow-tooltip>
+          <ElTableColumn label="汇报标题" prop="title" min-width="260" show-overflow-tooltip>
             <template #default="scope">
-              <el-link type="primary" :underline="false" @click="openReportDetail(scope.row.id)">
+              <ElLink type="primary" :underline="false" @click="openReportDetail(scope.row.id)">
                 {{ scope.row.title }}
-              </el-link>
+              </ElLink>
             </template>
-          </el-table-column>
-          <el-table-column label="状态" width="100">
+          </ElTableColumn>
+          <ElTableColumn label="状态" width="100">
             <template #default="scope">
               <dict-tag :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="scope.row.status" />
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             label="提交时间"
             prop="createTime"
             :formatter="dateTimeColumnFormatter"
             width="170"
           />
-        </el-table>
-      </el-tab-pane>
-      <el-tab-pane :label="`未填 ${currentUser?.missingCount || 0}`" name="missing">
-        <el-table :data="missingRows" max-height="360">
-          <el-table-column type="index" label="序号" width="60" />
-          <el-table-column
+        </ElTable>
+      </ElTabPane>
+      <ElTabPane :label="`未填 ${currentUser?.missingCount || 0}`" name="missing">
+        <ElTable :data="missingRows" max-height="360">
+          <ElTableColumn type="index" label="序号" width="60" />
+          <ElTableColumn
             v-if="queryParams.type !== OA_WORK_REPORT_TYPE.DAILY"
             :label="queryParams.type === OA_WORK_REPORT_TYPE.WEEKLY ? '周次' : '月份'"
             prop="periodKey"
             width="130"
           />
-          <el-table-column
+          <ElTableColumn
             :label="queryParams.type === OA_WORK_REPORT_TYPE.DAILY ? '应填日期' : '起始日期'"
             prop="startDate"
             width="130"
           />
-          <el-table-column
+          <ElTableColumn
             v-if="queryParams.type === OA_WORK_REPORT_TYPE.DAILY"
             label="星期"
             prop="weekDay"
             width="100"
           />
-          <el-table-column label="逾期天数" prop="overdueDays" width="110" />
-        </el-table>
-      </el-tab-pane>
-    </el-tabs>
+          <ElTableColumn label="逾期天数" prop="overdueDays" width="110" />
+        </ElTable>
+      </ElTabPane>
+    </ElTabs>
   </Dialog>
 
   <!-- 工作汇报详情 -->

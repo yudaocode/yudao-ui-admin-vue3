@@ -54,27 +54,27 @@ onMounted(handleRefresh)
 
 <template>
   <ContentWrap>
-    <el-button type="primary" plain @click="handleForm()" class="mb-10px">
+    <ElButton type="primary" plain @click="handleForm()" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 新增分段
-    </el-button>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="分段排序" align="center" prop="sort" width="80" />
-      <el-table-column label="分段类型" align="center" prop="type" width="120">
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="分段排序" align="center" prop="sort" width="80" />
+      <ElTableColumn label="分段类型" align="center" prop="type" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_MD_AUTO_CODE_PART_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="分段长度" align="center" prop="length" width="80" />
-      <el-table-column label="日期格式" align="center" prop="dateFormat" width="150" />
-      <el-table-column label="固定字符" align="center" prop="fixCharacter" width="120" />
-      <el-table-column label="流水号起始" align="center" prop="serialStartNo" width="100" />
-      <el-table-column label="流水号步长" align="center" prop="serialStep" width="100" />
-      <el-table-column label="是否循环" align="center" prop="cycleFlag" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="分段长度" align="center" prop="length" width="80" />
+      <ElTableColumn label="日期格式" align="center" prop="dateFormat" width="150" />
+      <ElTableColumn label="固定字符" align="center" prop="fixCharacter" width="120" />
+      <ElTableColumn label="流水号起始" align="center" prop="serialStartNo" width="100" />
+      <ElTableColumn label="流水号步长" align="center" prop="serialStep" width="100" />
+      <ElTableColumn label="是否循环" align="center" prop="cycleFlag" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.cycleFlag" />
         </template>
-      </el-table-column>
-      <el-table-column label="循环方式" align="center" prop="cycleMethod" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="循环方式" align="center" prop="cycleMethod" width="120">
         <template #default="scope">
           <DictTag
             v-if="scope.row.cycleFlag"
@@ -82,15 +82,15 @@ onMounted(handleRefresh)
             :value="scope.row.cycleMethod"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" show-overflow-tooltip />
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" prop="remark" show-overflow-tooltip />
+      <ElTableColumn label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row.id)"> 编辑 </el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row.id)"> 编辑 </ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)"> 删除 </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗 -->

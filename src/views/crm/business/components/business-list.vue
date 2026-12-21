@@ -127,49 +127,49 @@ watch(
 
 <template>
   <!-- 操作栏 -->
-  <el-row justify="end">
-    <el-button @click="handleForm">
+  <ElRow justify="end">
+    <ElButton @click="handleForm">
       <Icon class="mr-5px" icon="ep:opportunity" />
       创建商机
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       @click="handleBusinessModal"
       v-hasPermi="['crm:contact:create-business']"
       v-if="queryParams.contactId"
     >
       <Icon class="mr-5px" icon="ep:circle-plus" />关联
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       @click="handleUnrelateBusiness"
       v-hasPermi="['crm:contact:delete-business']"
       v-if="queryParams.contactId"
     >
       <Icon class="mr-5px" icon="ep:remove" />解除关联
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
 
   <!-- 列表 -->
   <ContentWrap class="mt-10px">
-    <el-table
+    <ElTable
       ref="businessRef"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column type="selection" width="55" v-if="queryParams.contactId" />
-      <el-table-column label="商机名称" fixed="left" align="center" prop="name">
+      <ElTableColumn type="selection" width="55" v-if="queryParams.contactId" />
+      <ElTableColumn label="商机名称" fixed="left" align="center" prop="name">
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+          <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="商机金额" align="center" prop="price" :formatter="yuanFormatter" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="商机组" align="center" prop="statusTypeName" />
-      <el-table-column label="商机阶段" align="center" prop="statusName" />
-    </el-table>
+      </ElTableColumn>
+      <ElTableColumn label="商机金额" align="center" prop="price" :formatter="yuanFormatter" />
+      <ElTableColumn label="客户名称" align="center" prop="customerName" />
+      <ElTableColumn label="商机组" align="center" prop="statusTypeName" />
+      <ElTableColumn label="商机阶段" align="center" prop="statusName" />
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

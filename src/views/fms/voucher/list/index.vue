@@ -341,15 +341,15 @@ onMounted(init)
   <doc-alert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="会计期间">
-        <el-date-picker
+      <ElFormItem label="会计期间">
+        <ElDatePicker
           v-model="monthRange"
           type="monthrange"
           value-format="YYYY-MM"
@@ -357,44 +357,44 @@ onMounted(init)
           end-placeholder="结束月份"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="凭证字" prop="voucherWordId">
+      </ElFormItem>
+      <ElFormItem label="凭证字" prop="voucherWordId">
         <FmsVoucherWordSelect
           v-model="queryParams.voucherWordId"
           :options="voucherWords"
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="凭证号" prop="voucherNumber">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="凭证号" prop="voucherNumber">
+        <ElInputNumber
           v-model="queryParams.voucherNumber"
           :controls="false"
           :min="1"
           class="!w-240px"
           placeholder="请输入凭证号"
         />
-      </el-form-item>
-      <el-form-item label="摘要" prop="digest">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="摘要" prop="digest">
+        <ElInput
           v-model="queryParams.digest"
           clearable
           class="!w-240px"
           placeholder="请输入摘要"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="科目" prop="subjectId">
+      </ElFormItem>
+      <ElFormItem label="科目" prop="subjectId">
         <FmsSubjectSelect
           v-model="queryParams.subjectId"
           :options="subjects"
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="金额">
+      </ElFormItem>
+      <ElFormItem label="金额">
         <div class="flex !w-240px items-center gap-6px [&_.el-input-number]:!w-106px">
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.minAmount"
             :controls="false"
             :min="0"
@@ -402,7 +402,7 @@ onMounted(init)
             placeholder="最小金额"
           />
           <span>至</span>
-          <el-input-number
+          <ElInputNumber
             v-model="queryParams.maxAmount"
             :controls="false"
             :min="0"
@@ -410,24 +410,24 @@ onMounted(init)
             placeholder="最大金额"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="制单人" prop="creatorUserId">
+      </ElFormItem>
+      <ElFormItem label="制单人" prop="creatorUserId">
         <UserSelect v-model="queryParams.creatorUserId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择状态">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" clearable class="!w-240px" placeholder="请选择状态">
+          <ElOption
             v-for="item in voucherStatusOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="router.push({ name: 'FmsVoucherCreate' })"
@@ -435,8 +435,8 @@ onMounted(init)
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon class="mr-5px" icon="ep:plus" /> 新增
-        </el-button>
-        <el-dropdown
+        </ElButton>
+        <ElDropdown
           v-if="
             checkPermi([
               'fms:voucher:print',
@@ -450,42 +450,42 @@ onMounted(init)
           trigger="click"
           @command="handleMoreCommand"
         >
-          <el-button>更多<Icon icon="ep:arrow-down" class="ml-5px" /></el-button>
+          <ElButton>更多<Icon icon="ep:arrow-down" class="ml-5px" /></ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item v-if="checkPermi(['fms:voucher:print'])" command="print">
+            <ElDropdownMenu>
+              <ElDropdownItem v-if="checkPermi(['fms:voucher:print'])" command="print">
                 打印凭证
-              </el-dropdown-item>
-              <el-dropdown-item v-if="checkPermi(['fms:voucher:print'])" command="printList">
+              </ElDropdownItem>
+              <ElDropdownItem v-if="checkPermi(['fms:voucher:print'])" command="printList">
                 打印列表
-              </el-dropdown-item>
-              <el-dropdown-item v-if="checkPermi(['fms:voucher:export'])" command="export">
+              </ElDropdownItem>
+              <ElDropdownItem v-if="checkPermi(['fms:voucher:export'])" command="export">
                 导出
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="fmsStore.isAccountSetWritable && checkPermi(['fms:voucher:import'])"
                 command="import"
               >
                 导入凭证
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="fmsStore.isAccountSetWritable && checkPermi(['fms:voucher:move'])"
                 command="move"
                 divided
               >
                 移动凭证
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="fmsStore.isAccountSetWritable && checkPermi(['fms:voucher:tidy'])"
                 command="tidy"
               >
                 整理凭证
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-      </el-form-item>
-    </el-form>
+        </ElDropdown>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
@@ -495,66 +495,66 @@ onMounted(init)
       class="mb-12px flex min-h-44px items-center gap-10px border border-[var(--el-color-primary-light-7)] border-solid bg-[var(--el-color-primary-light-9)] px-14px text-[var(--el-color-primary)]"
     >
       <span>已选择 {{ selectedRows.length }} 张凭证</span>
-      <el-button
+      <ElButton
         @click="handleBatchReview(FMS_VOUCHER_STATUS.APPROVED)"
         v-hasPermi="['fms:voucher:review']"
       >
         批量审核
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         @click="handleBatchReview(FMS_VOUCHER_STATUS.PENDING_REVIEW)"
         v-hasPermi="['fms:voucher:review']"
       >
         批量反审核
-      </el-button>
-      <el-button type="danger" @click="handleDeleteBatch" v-hasPermi="['fms:voucher:delete']">
+      </ElButton>
+      <ElButton type="danger" @click="handleDeleteBatch" v-hasPermi="['fms:voucher:delete']">
         批量删除
-      </el-button>
+      </ElButton>
     </div>
 
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       stripe
       :show-overflow-tooltip="true"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column
+      <ElTableColumn
         v-if="fmsStore.isAccountSetWritable"
         :selectable="(row) => !row.closingGenerated"
         type="selection"
         width="46"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateColumnFormatter"
         align="center"
         label="日期"
         prop="voucherTime"
         width="110"
       />
-      <el-table-column align="center" label="凭证字号" width="110">
+      <ElTableColumn align="center" label="凭证字号" width="110">
         <template #default="scope">
-          <el-button link type="primary" @click="openVoucher(scope.row)">
+          <ElButton link type="primary" @click="openVoucher(scope.row)">
             {{ scope.row.voucherWordName }}-{{ scope.row.voucherNumber }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="附件" width="72">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="附件" width="72">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.attachmentUrls?.length || canEditVoucherAttachments(scope.row)"
             link
             type="primary"
             @click="openAttachmentDialog(scope.row)"
           >
             <Icon icon="ep:paperclip" /> {{ scope.row.attachmentUrls?.length || 0 }}
-          </el-button>
+          </ElButton>
           <span v-else
             ><Icon icon="ep:paperclip" /> {{ scope.row.attachmentUrls?.length || 0 }}</span
           >
         </template>
-      </el-table-column>
-      <el-table-column label="摘要" min-width="190">
+      </ElTableColumn>
+      <ElTableColumn label="摘要" min-width="190">
         <template #default="scope">
           <div
             class="[&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
@@ -564,8 +564,8 @@ onMounted(init)
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="会计科目" min-width="230">
+      </ElTableColumn>
+      <ElTableColumn label="会计科目" min-width="230">
         <template #default="scope">
           <div
             class="[&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
@@ -578,8 +578,8 @@ onMounted(init)
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="借方金额" width="135">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="借方金额" width="135">
         <template #default="scope">
           <div
             class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
@@ -589,8 +589,8 @@ onMounted(init)
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="贷方金额" width="135">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="贷方金额" width="135">
         <template #default="scope">
           <div
             class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
@@ -600,26 +600,26 @@ onMounted(init)
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="制单人" prop="creatorUserName" width="100" />
-      <el-table-column align="center" label="审核人" prop="reviewerUserName" width="100" />
-      <el-table-column align="center" label="状态" width="90">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="制单人" prop="creatorUserName" width="100" />
+      <ElTableColumn align="center" label="审核人" prop="reviewerUserName" width="100" />
+      <ElTableColumn align="center" label="状态" width="90">
         <template #default="scope">
-          <el-tag v-if="scope.row.closingGenerated" type="info">结账生成</el-tag>
-          <el-tag
+          <ElTag v-if="scope.row.closingGenerated" type="info">结账生成</ElTag>
+          <ElTag
             v-else
             :type="scope.row.status === FMS_VOUCHER_STATUS.APPROVED ? 'success' : 'warning'"
           >
             {{ scope.row.status === FMS_VOUCHER_STATUS.APPROVED ? '已审核' : '待审核' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="250">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="250">
         <template #default="scope">
-          <el-button link type="primary" @click="openVoucher(scope.row)">
+          <ElButton link type="primary" @click="openVoucher(scope.row)">
             {{ scope.row.closingGenerated || !fmsStore.isAccountSetWritable ? '查看' : '编辑' }}
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               fmsStore.isAccountSetWritable &&
               !scope.row.closingGenerated &&
@@ -631,8 +631,8 @@ onMounted(init)
             v-hasPermi="['fms:voucher:review']"
           >
             审核
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="fmsStore.isAccountSetWritable && !scope.row.closingGenerated"
             link
             type="primary"
@@ -640,16 +640,16 @@ onMounted(init)
             v-hasPermi="['fms:voucher:review']"
           >
             反审核
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handlePrintVoucher(scope.row)"
             v-hasPermi="['fms:voucher:print']"
           >
             打印
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               fmsStore.isAccountSetWritable &&
               !scope.row.closingGenerated &&
@@ -661,10 +661,10 @@ onMounted(init)
             v-hasPermi="['fms:voucher:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

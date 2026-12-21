@@ -107,7 +107,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -115,84 +115,84 @@ defineExpose({ open })
       label-width="90px"
     >
       <!-- 基础信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="日程类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择日程类型" class="w-full">
-              <el-option
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="日程类型" prop="type">
+            <ElSelect v-model="formData.type" placeholder="请选择日程类型" class="w-full">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="优先级" prop="priority">
-            <el-select v-model="formData.priority" placeholder="请选择优先级" class="w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="优先级" prop="priority">
+            <ElSelect v-model="formData.priority" placeholder="请选择优先级" class="w-full">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="日程标题" prop="title">
-        <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="日程标题" prop="title">
+        <ElInput
           v-model="formData.title"
           placeholder="请输入日程标题"
           maxlength="255"
           show-word-limit
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 日程时间 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               type="datetime"
               value-format="x"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               type="datetime"
               value-format="x"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 参与和提醒 -->
-      <el-form-item label="参与人">
+      <ElFormItem label="参与人">
         <UserSelectV2 v-model="formData.participantUserIds" multiple placeholder="请选择参与人" />
-      </el-form-item>
-      <el-form-item label="日程提醒" prop="remind">
-        <el-switch v-model="formData.remind" />
-      </el-form-item>
-      <el-form-item label="日程描述">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="日程提醒" prop="remind">
+        <ElSwitch v-model="formData.remind" />
+      </ElFormItem>
+      <ElFormItem label="日程描述">
+        <ElInput
           v-model="formData.description"
           placeholder="请输入日程描述"
           type="textarea"
           :rows="4"
           maxlength="1000"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

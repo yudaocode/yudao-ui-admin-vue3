@@ -93,111 +93,111 @@ onMounted(handleRefresh)
   <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="技能名称" prop="name">
-        <el-input
+      <ElFormItem label="技能名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入技能名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['ai:skill:create']">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['ai:skill:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button @click="openMarket">
+        </ElButton>
+        <ElButton @click="openMarket">
           <Icon icon="ep:shop" class="mr-5px" /> Skills 市场
-        </el-button>
-        <el-button type="success" plain @click="openImport" v-hasPermi="['ai:skill:create']">
+        </ElButton>
+        <ElButton type="success" plain @click="openImport" v-hasPermi="['ai:skill:create']">
           <Icon icon="ep:upload" class="mr-5px" /> 导入
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="技能名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="技能简介" align="center" prop="description" min-width="240" />
-      <el-table-column label="版本" align="center" prop="version" width="90" />
-      <el-table-column label="文件数" align="center" prop="fileCount" width="80" />
-      <el-table-column label="引用 Agent" align="center" min-width="180">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="技能名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="技能简介" align="center" prop="description" min-width="240" />
+      <ElTableColumn label="版本" align="center" prop="version" width="90" />
+      <ElTableColumn label="文件数" align="center" prop="fileCount" width="80" />
+      <ElTableColumn label="引用 Agent" align="center" min-width="180">
         <template #default="scope">
           <template v-if="scope.row.agentNames?.length">
-            <el-tag
+            <ElTag
               v-for="name in scope.row.agentNames.slice(0, 2)"
               :key="name"
               type="info"
               class="mr-4px"
             >
               {{ name }}
-            </el-tag>
-            <el-tooltip
+            </ElTag>
+            <ElTooltip
               v-if="scope.row.agentNames.length > 2"
               :content="scope.row.agentNames.join('、')"
               placement="top"
             >
-              <el-tag type="info">+{{ scope.row.agentNames.length - 2 }}</el-tag>
-            </el-tooltip>
+              <ElTag type="info">+{{ scope.row.agentNames.length - 2 }}</ElTag>
+            </ElTooltip>
           </template>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="90">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="220px" fixed="right">
+      <ElTableColumn label="操作" align="right" width="220px" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openFile(scope.row)">文件管理</el-button>
-          <el-button
+          <ElButton link type="primary" @click="openFile(scope.row)">文件管理</ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['ai:skill:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row)"
             v-hasPermi="['ai:skill:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

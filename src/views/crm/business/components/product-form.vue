@@ -103,7 +103,7 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="formRef"
     :model="formData"
     :rules="formRules"
@@ -112,92 +112,92 @@ defineExpose({ validate })
     :inline-message="true"
     :disabled="disabled"
   >
-    <el-table :data="formData" class="-mt-10px">
-      <el-table-column label="序号" type="index" align="center" width="60" />
-      <el-table-column label="产品名称" min-width="180">
+    <ElTable :data="formData" class="-mt-10px">
+      <ElTableColumn label="序号" type="index" align="center" width="60" />
+      <ElTableColumn label="产品名称" min-width="180">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
-            <el-select
+          <ElFormItem :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
+            <ElSelect
               v-model="row.productId"
               clearable
               filterable
               @change="handleProductChange($event, row)"
               placeholder="请选择产品"
             >
-              <el-option
+              <ElOption
                 v-for="item in productList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="条码" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="条码" min-width="150">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.productNo" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.productNo" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="单位" min-width="80">
+      </ElTableColumn>
+      <ElTableColumn label="单位" min-width="80">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="row.productUnit" />
         </template>
-      </el-table-column>
-      <el-table-column label="价格（元）" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="价格（元）" min-width="120">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.productPrice" :formatter="formatYuan" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.productPrice" :formatter="formatYuan" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="售价（元）" fixed="right" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="售价（元）" fixed="right" min-width="140">
         <template #default="{ row, $index }">
-          <el-form-item
+          <ElFormItem
             :prop="`${$index}.businessPrice`"
             :rules="formRules.businessPrice"
             class="mb-0px!"
           >
-            <el-input-number
+            <ElInputNumber
               v-model="row.businessPrice"
               controls-position="right"
               :min="0.001"
               :precision="2"
               class="!w-100%"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="数量" prop="count" fixed="right" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="数量" prop="count" fixed="right" min-width="120">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.count`" :rules="formRules.count" class="mb-0px!">
-            <el-input-number
+          <ElFormItem :prop="`${$index}.count`" :rules="formRules.count" class="mb-0px!">
+            <ElInputNumber
               v-model="row.count"
               controls-position="right"
               :min="0.001"
               :precision="3"
               class="!w-100%"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="合计" prop="totalPrice" fixed="right" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="合计" prop="totalPrice" fixed="right" min-width="140">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.totalPrice`" class="mb-0px!">
-            <el-input disabled v-model="row.totalPrice" :formatter="formatYuan" />
-          </el-form-item>
+          <ElFormItem :prop="`${$index}.totalPrice`" class="mb-0px!">
+            <ElInput disabled v-model="row.totalPrice" :formatter="formatYuan" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="60">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleRemove($index)" link>—</el-button>
+          <ElButton @click="handleRemove($index)" link>—</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
-  </el-form>
-  <el-row justify="center" class="mt-3" v-if="!disabled">
-    <el-button @click="handleAdd" round>+ 添加产品</el-button>
-  </el-row>
+      </ElTableColumn>
+    </ElTable>
+  </ElForm>
+  <ElRow justify="center" class="mt-3" v-if="!disabled">
+    <ElButton @click="handleAdd" round>+ 添加产品</ElButton>
+  </ElRow>
 </template>

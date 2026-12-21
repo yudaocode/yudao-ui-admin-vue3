@@ -181,55 +181,55 @@ onMounted(getDetail)
 
 <template>
   <ContentWrap v-loading="formLoading">
-    <el-tabs v-model="activeName">
-      <el-tab-pane label="基础设置" name="info">
+    <ElTabs v-model="activeName">
+      <ElTabPane label="基础设置" name="info">
         <InfoForm
           ref="infoRef"
           :is-detail="isDetail"
           :propFormData="formData"
           @update:active-name="(name) => (activeName = name)"
         />
-      </el-tab-pane>
-      <el-tab-pane label="价格库存" name="sku">
+      </ElTabPane>
+      <ElTabPane label="价格库存" name="sku">
         <SkuForm
           ref="skuRef"
           :is-detail="isDetail"
           :propFormData="formData"
           @update:active-name="(name) => (activeName = name)"
         />
-      </el-tab-pane>
-      <el-tab-pane label="物流设置" name="delivery">
+      </ElTabPane>
+      <ElTabPane label="物流设置" name="delivery">
         <DeliveryForm
           ref="deliveryRef"
           :is-detail="isDetail"
           :propFormData="formData"
           @update:active-name="(name) => (activeName = name)"
         />
-      </el-tab-pane>
-      <el-tab-pane label="商品详情" name="description">
+      </ElTabPane>
+      <ElTabPane label="商品详情" name="description">
         <DescriptionForm
           ref="descriptionRef"
           :is-detail="isDetail"
           :propFormData="formData"
           @update:active-name="(name) => (activeName = name)"
         />
-      </el-tab-pane>
-      <el-tab-pane label="其它设置" name="other">
+      </ElTabPane>
+      <ElTabPane label="其它设置" name="other">
         <OtherForm
           ref="otherRef"
           :is-detail="isDetail"
           :propFormData="formData"
           @update:active-name="(name) => (activeName = name)"
         />
-      </el-tab-pane>
-    </el-tabs>
-    <el-form>
-      <el-form-item style="float: right">
-        <el-button v-if="!isDetail" :loading="formLoading" type="primary" @click="submitForm">
+      </ElTabPane>
+    </ElTabs>
+    <ElForm>
+      <ElFormItem style="float: right">
+        <ElButton v-if="!isDetail" :loading="formLoading" type="primary" @click="submitForm">
           保存
-        </el-button>
-        <el-button @click="close">返回</el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+        <ElButton @click="close">返回</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 </template>

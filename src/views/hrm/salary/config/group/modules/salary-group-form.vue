@@ -109,7 +109,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="860">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -117,44 +117,44 @@ defineExpose({ open })
       label-width="104px"
     >
       <!-- 基本信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="薪资组" prop="name">
-            <el-input v-model="formData.name" maxlength="64" placeholder="请输入薪资组名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计税规则" prop="taxRuleId">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="薪资组" prop="name">
+            <ElInput v-model="formData.name" maxlength="64" placeholder="请输入薪资组名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="计税规则" prop="taxRuleId">
             <SalaryTaxRuleSelect v-model="formData.taxRuleId" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 适用范围 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="计薪标准">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="计薪标准">
             <span>21.75 天 / 月</span>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="调薪规则">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="调薪规则">
             <span>按转正、调薪生效日前后的工资混合计算</span>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="部门范围" prop="deptIds">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="部门范围" prop="deptIds">
             <DeptSelect
               v-model="formData.deptIds"
               multiple
               placeholder="请选择部门"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="员工范围" prop="employeeIds">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="员工范围" prop="employeeIds">
             <HrmEmployeeSelect
               v-model="formData.employeeIds"
               class="!w-1/1"
@@ -162,14 +162,14 @@ defineExpose({ open })
               placeholder="请选择员工"
               title="选择薪资组员工"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

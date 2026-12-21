@@ -141,8 +141,8 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-row class="mb-10px">
-      <el-button
+    <ElRow class="mb-10px">
+      <ElButton
         type="primary"
         plain
         size="small"
@@ -150,138 +150,138 @@ watch(
         v-hasPermi="['mes:qc-template:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增指标项
-      </el-button>
-    </el-row>
+      </ElButton>
+    </ElRow>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="检测项编码" align="center" prop="indicatorCode" width="140" />
-      <el-table-column label="检测项名称" align="center" prop="indicatorName" min-width="150" />
-      <el-table-column label="检测项类型" align="center" prop="indicatorType" width="120">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="检测项编码" align="center" prop="indicatorCode" width="140" />
+      <ElTableColumn label="检测项名称" align="center" prop="indicatorName" min-width="150" />
+      <ElTableColumn label="检测项类型" align="center" prop="indicatorType" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="scope.row.indicatorType" />
         </template>
-      </el-table-column>
-      <el-table-column label="检测工具" align="center" prop="indicatorTool" width="120" />
-      <el-table-column label="检测方法" align="center" prop="checkMethod" min-width="180" />
-      <el-table-column label="标准值" align="center" prop="standardValue" width="100" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="误差上限" align="center" prop="thresholdMax" width="100" />
-      <el-table-column label="误差下限" align="center" prop="thresholdMin" width="100" />
-      <el-table-column label="操作" align="center" width="130" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="检测工具" align="center" prop="indicatorTool" width="120" />
+      <ElTableColumn label="检测方法" align="center" prop="checkMethod" min-width="180" />
+      <ElTableColumn label="标准值" align="center" prop="standardValue" width="100" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="误差上限" align="center" prop="thresholdMax" width="100" />
+      <ElTableColumn label="误差下限" align="center" prop="thresholdMin" width="100" />
+      <ElTableColumn label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:qc-template:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:qc-template:update']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog :title="title" v-model="dialogVisible" width="900px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="100px"
         v-loading="formLoading"
       >
-        <el-row :gutter="16">
-          <el-col :span="12">
-            <el-form-item label="质检指标" prop="indicatorId">
+        <ElRow :gutter="16">
+          <ElCol :span="12">
+            <ElFormItem label="质检指标" prop="indicatorId">
               <QcIndicatorSelect
                 v-model="formData.indicatorId"
                 placeholder="请选择质检指标"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="标准值" prop="standardValue">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="标准值" prop="standardValue">
+              <ElInputNumber
                 v-model="formData.standardValue"
                 placeholder="请输入标准值"
                 :precision="4"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="16">
-          <el-col :span="8">
-            <el-form-item label="计量单位" prop="unitMeasureId">
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow :gutter="16">
+          <ElCol :span="8">
+            <ElFormItem label="计量单位" prop="unitMeasureId">
               <MdUnitMeasureSelect
                 v-model="formData.unitMeasureId"
                 placeholder="请选择计量单位"
                 clearable
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="误差上限" prop="thresholdMax">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="误差上限" prop="thresholdMax">
+              <ElInputNumber
                 v-model="formData.thresholdMax"
                 placeholder="请输入"
                 :precision="4"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="误差下限" prop="thresholdMin">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="误差下限" prop="thresholdMin">
+              <ElInputNumber
                 v-model="formData.thresholdMin"
                 placeholder="请输入"
                 :precision="4"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="检测方法" prop="checkMethod">
-              <el-input
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="24">
+            <ElFormItem label="检测方法" prop="checkMethod">
+              <ElInput
                 type="textarea"
                 v-model="formData.checkMethod"
                 placeholder="请输入检测方法"
                 :rows="3"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="说明图URL" prop="docUrl">
-              <el-input v-model="formData.docUrl" placeholder="请输入说明图URL" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="24">
+            <ElFormItem label="说明图URL" prop="docUrl">
+              <ElInput v-model="formData.docUrl" placeholder="请输入说明图URL" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow>
+          <ElCol :span="24">
+            <ElFormItem label="备注" prop="remark">
+              <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

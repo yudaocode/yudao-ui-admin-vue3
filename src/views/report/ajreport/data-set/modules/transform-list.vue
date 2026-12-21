@@ -266,62 +266,58 @@ function confirmDict() {
         class="flex flex-col items-center gap-4px px-12px py-8px rounded-4px bg-[var(--el-color-primary-light-9)] border border-solid border-[var(--el-color-primary-light-7)]"
       >
         <span class="text-12px text-[var(--el-text-color-secondary)]">{{ index + 1 }}</span>
-        <el-select
+        <ElSelect
           :model-value="item.stage || AJ_TRANSFORM_STAGE.AFTER"
           class="!w-130px"
           :disabled="!canEditTransform(item)"
           @update:model-value="(stage: string) => handleStageChange(item, stage)"
         >
-          <el-option
+          <ElOption
             label="前置处理"
             :value="AJ_TRANSFORM_STAGE.BEFORE"
             :disabled="!hasScript || item.type === AJ_TRANSFORM_TYPE.DICT"
           />
-          <el-option label="后置转换" :value="AJ_TRANSFORM_STAGE.AFTER" />
-        </el-select>
-        <el-select
+          <ElOption label="后置转换" :value="AJ_TRANSFORM_STAGE.AFTER" />
+        </ElSelect>
+        <ElSelect
           v-model="item.type"
           class="!w-130px"
           placeholder="转换类型"
           :disabled="!canEditTransform(item)"
           @change="handleTransformTypeChange(item)"
         >
-          <el-option
+          <ElOption
             v-for="option in getTransformTypeOptions(item)"
             :key="option.value"
             :label="option.label"
             :value="option.value"
           />
-        </el-select>
+        </ElSelect>
         <div class="flex items-center">
-          <el-button link type="primary" :disabled="!item.type" @click="openTransformEditor(item)">
+          <ElButton link type="primary" :disabled="!item.type" @click="openTransformEditor(item)">
             {{ canEditTransform(item) ? '编辑' : '查看' }}
-          </el-button>
-          <el-button
-            link
-            :disabled="!canMoveTransform(index, -1)"
-            @click="moveTransform(index, -1)"
-          >
+          </ElButton>
+          <ElButton link :disabled="!canMoveTransform(index, -1)" @click="moveTransform(index, -1)">
             <Icon icon="ep:arrow-left" />
-          </el-button>
-          <el-button link :disabled="!canMoveTransform(index, 1)" @click="moveTransform(index, 1)">
+          </ElButton>
+          <ElButton link :disabled="!canMoveTransform(index, 1)" @click="moveTransform(index, 1)">
             <Icon icon="ep:arrow-right" />
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             :disabled="!canRemoveTransform(item)"
             @click="transforms.splice(index, 1)"
           >
             <Icon icon="ep:delete" />
-          </el-button>
+          </ElButton>
         </div>
       </div>
       <Icon icon="ep:right" class="mx-8px text-[var(--el-text-color-secondary)]" />
     </template>
-    <el-button type="success" plain :disabled="chainLocked" @click="addTransform">
+    <ElButton type="success" plain :disabled="chainLocked" @click="addTransform">
       <Icon icon="ep:plus" class="mr-5px" /> 新增转换
-    </el-button>
+    </ElButton>
   </div>
   <div v-if="!hasScript" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
     没有脚本权限（report:aj:data-set:script）：JS、Java
@@ -329,7 +325,7 @@ function confirmDict() {
   </div>
 
   <!-- 数据转换：JS / Java 脚本 -->
-  <el-dialog
+  <ElDialog
     v-model="scriptDialogVisible"
     :title="scriptDialogTitle"
     width="60%"
@@ -337,7 +333,7 @@ function confirmDict() {
     destroy-on-close
     :close-on-click-modal="false"
   >
-    <el-alert :closable="false" type="info" class="mb-8px" :title="scriptStageTip" />
+    <ElAlert :closable="false" type="info" class="mb-8px" :title="scriptStageTip" />
     <ScriptEditor
       v-model="scriptEditorValue"
       :mode="scriptEditor.mode"
@@ -345,15 +341,15 @@ function confirmDict() {
       :readonly="!hasScript"
     />
     <template #footer>
-      <el-button v-if="hasScript" type="primary" @click="confirmScript">保 存</el-button>
-      <el-button @click="scriptDialogVisible = false">
+      <ElButton v-if="hasScript" type="primary" @click="confirmScript">保 存</ElButton>
+      <ElButton @click="scriptDialogVisible = false">
         {{ hasScript ? '取 消' : '关 闭' }}
-      </el-button>
+      </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 
   <!-- 数据转换：字典翻译，{字段: {键: 显示值}} -->
-  <el-dialog
+  <ElDialog
     v-model="dictDialogVisible"
     title="字典翻译"
     width="60%"
@@ -364,49 +360,49 @@ function confirmDict() {
     <div v-for="(field, fieldIndex) in dictRows" :key="fieldIndex" class="mb-16px">
       <div class="flex items-center mb-8px">
         <label>字段名：</label>
-        <el-input v-model="field.name" class="!w-260px" placeholder="结果集中的字段名" />
-        <el-button type="danger" plain class="ml-10px" @click="dictRows.splice(fieldIndex, 1)">
+        <ElInput v-model="field.name" class="!w-260px" placeholder="结果集中的字段名" />
+        <ElButton type="danger" plain class="ml-10px" @click="dictRows.splice(fieldIndex, 1)">
           <Icon icon="ep:delete" />
-        </el-button>
+        </ElButton>
       </div>
-      <el-table :data="field.children" border>
-        <el-table-column label="键" min-width="160">
+      <ElTable :data="field.children" border>
+        <ElTableColumn label="键" min-width="160">
           <template #default="{ row }">
-            <el-input v-model="row.name" />
+            <ElInput v-model="row.name" />
           </template>
-        </el-table-column>
-        <el-table-column label="显示值" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="显示值" min-width="160">
           <template #default="{ row }">
-            <el-input v-model="row.value" />
+            <ElInput v-model="row.value" />
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="110" align="center">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="110" align="center">
           <template #default="{ $index }">
-            <el-button
+            <ElButton
               link
               type="success"
               @click="field.children.splice($index + 1, 0, newDictItem())"
             >
               <Icon icon="ep:plus" />
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               type="danger"
               :disabled="field.children.length <= 1"
               @click="field.children.splice($index, 1)"
             >
               <Icon icon="ep:delete" />
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </div>
-    <el-button type="success" plain @click="dictRows.push(newDictField())">
+    <ElButton type="success" plain @click="dictRows.push(newDictField())">
       <Icon icon="ep:plus" class="mr-5px" /> 新增字段
-    </el-button>
+    </ElButton>
     <template #footer>
-      <el-button type="primary" @click="confirmDict">保 存</el-button>
-      <el-button @click="dictDialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmDict">保 存</ElButton>
+      <ElButton @click="dictDialogVisible = false">取 消</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

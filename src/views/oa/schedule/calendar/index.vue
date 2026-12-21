@@ -156,82 +156,82 @@ onMounted(getCalendarList)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="日程范围">
-        <el-checkbox v-model="queryParams.includeMine" label="我的日程" @change="handleQuery" />
-        <el-checkbox v-model="queryParams.includeReceived" label="共享给我" @change="handleQuery" />
-      </el-form-item>
-      <el-form-item label="标题" prop="title">
-        <el-input
+      <ElFormItem label="日程范围">
+        <ElCheckbox v-model="queryParams.includeMine" label="我的日程" @change="handleQuery" />
+        <ElCheckbox v-model="queryParams.includeReceived" label="共享给我" @change="handleQuery" />
+      </ElFormItem>
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           clearable
           placeholder="请输入日程标题"
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="日程类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="日程类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择日程类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="优先级" prop="priority">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="优先级" prop="priority">
+        <ElSelect
           v-model="queryParams.priority"
           placeholder="请选择优先级"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button type="primary" plain v-hasPermi="['oa:schedule:create']" @click="handleForm()">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton type="primary" plain v-hasPermi="['oa:schedule:create']" @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 日程日历 -->
   <ContentWrap>
     <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
       <div class="flex items-center gap-8px">
-        <el-button @click="changePeriod(-1)">上一{{ viewLabel }}</el-button>
-        <el-button @click="calendarDate = new Date()">今天</el-button>
-        <el-button @click="changePeriod(1)">下一{{ viewLabel }}</el-button>
+        <ElButton @click="changePeriod(-1)">上一{{ viewLabel }}</ElButton>
+        <ElButton @click="calendarDate = new Date()">今天</ElButton>
+        <ElButton @click="changePeriod(1)">下一{{ viewLabel }}</ElButton>
         <span>{{ calendarTitle }}</span>
       </div>
-      <el-radio-group v-model="calendarView">
-        <el-radio-button value="month">月</el-radio-button>
-        <el-radio-button value="week">周</el-radio-button>
-        <el-radio-button value="day">日</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="calendarView">
+        <ElRadioButton value="month">月</ElRadioButton>
+        <ElRadioButton value="week">周</ElRadioButton>
+        <ElRadioButton value="day">日</ElRadioButton>
+      </ElRadioGroup>
     </div>
-    <el-calendar
+    <ElCalendar
       v-if="calendarView === 'month'"
       v-model="calendarDate"
       v-loading="calendarLoading"
@@ -256,17 +256,17 @@ onMounted(getCalendarList)
             }}
             {{ schedule.title }}
           </button>
-          <el-button
+          <ElButton
             v-if="getCalendarDaySchedules(data.day).length > 3"
             link
             type="primary"
             @click.stop="openDay(data.day)"
           >
             还有 {{ getCalendarDaySchedules(data.day).length - 3 }} 项
-          </el-button>
+          </ElButton>
         </div>
       </template>
-    </el-calendar>
+    </ElCalendar>
     <div v-else v-loading="calendarLoading" class="overflow-x-auto">
       <div
         class="grid"
@@ -277,15 +277,15 @@ onMounted(getCalendarList)
           :key="date"
           class="min-h-240px border border-solid border-[var(--el-border-color)] p-12px"
         >
-          <el-button link class="mb-12px" @click="openDay(date)">
+          <ElButton link class="mb-12px" @click="openDay(date)">
             {{ formatDate(date, 'MM-DD') }} {{ OA_WEEKDAY_NAMES[dayjs(date).day()] }}
-          </el-button>
-          <el-empty
+          </ElButton>
+          <ElEmpty
             v-if="!getCalendarDaySchedules(date).length"
             description="暂无日程"
             :image-size="40"
           />
-          <el-button
+          <ElButton
             v-for="schedule in getCalendarDaySchedules(date)"
             :key="schedule.id"
             link
@@ -300,7 +300,7 @@ onMounted(getCalendarList)
                 : '持续'
             }}
             {{ schedule.title }}
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </div>

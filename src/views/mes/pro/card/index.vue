@@ -112,53 +112,53 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="流转卡编码" prop="code">
-        <el-input
+      <ElFormItem label="流转卡编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入流转卡编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="生产工单" prop="workOrderId">
+      </ElFormItem>
+      <ElFormItem label="生产工单" prop="workOrderId">
         <ProWorkOrderSelect
           v-model="queryParams.workOrderId"
           placeholder="请选择工单"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="产品" prop="itemId">
+      </ElFormItem>
+      <ElFormItem label="产品" prop="itemId">
         <MdItemSelect v-model="queryParams.itemId" placeholder="请选择产品" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="批次号" prop="batchCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="批次号" prop="batchCode">
+        <ElInput
           v-model="queryParams.batchCode"
           placeholder="请输入批次号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:pro-card:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -166,38 +166,38 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:pro-card:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="流转卡编码" align="center" prop="code" width="140">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="流转卡编码" align="center" prop="code" width="140">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="生产工单编号" align="center" prop="workOrderCode" width="140" />
-      <el-table-column label="工单名称" align="center" prop="workOrderName" min-width="150" />
-      <el-table-column label="批次号" align="center" prop="batchCode" width="120" />
-      <el-table-column label="产品物料编码" align="center" prop="itemCode" width="120" />
-      <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="120" />
-      <el-table-column label="规格型号" align="center" prop="specification" width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="流转数量" align="center" prop="transferedQuantity" width="100" />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="生产工单编号" align="center" prop="workOrderCode" width="140" />
+      <ElTableColumn label="工单名称" align="center" prop="workOrderName" min-width="150" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" width="120" />
+      <ElTableColumn label="产品物料编码" align="center" prop="itemCode" width="120" />
+      <ElTableColumn label="产品物料名称" align="center" prop="itemName" min-width="120" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="流转数量" align="center" prop="transferedQuantity" width="100" />
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="240" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="240" fixed="right">
         <template #default="scope">
           <!-- 草稿：编辑、提交、删除 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -205,8 +205,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProCardStatusEnum.PREPARE"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -214,9 +214,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProCardStatusEnum.PREPARE"
           >
             删除
-          </el-button>
+          </ElButton>
           <!-- 已确认：执行、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('finish', scope.row.id)"
@@ -224,8 +224,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProCardStatusEnum.CONFIRMED"
           >
             完成
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleCancel(scope.row.id)"
@@ -233,15 +233,15 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProCardStatusEnum.CONFIRMED"
           >
             取消
-          </el-button>
+          </ElButton>
           <PrinterLabel
             :bizId="scope.row.id"
             :bizCode="scope.row.code"
             :bizType="BarcodeBizTypeEnum.PROCARD"
           />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

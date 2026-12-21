@@ -156,8 +156,8 @@ onMounted(init)
 <template>
   <ContentWrap>
     <div class="flex items-center justify-between gap-16px">
-      <el-page-header :content="monthRecord.title || '月度社保详情'" @back="close" />
-      <el-button
+      <ElPageHeader :content="monthRecord.title || '月度社保详情'" @back="close" />
+      <ElButton
         v-if="editable"
         v-hasPermi="['hrm:insurance:month-record:update']"
         plain
@@ -165,44 +165,44 @@ onMounted(init)
         @click="addEmployeeFormRef?.open(monthRecord.id!)"
       >
         <Icon icon="ep:plus" class="mr-5px" />添加参保人员
-      </el-button>
+      </ElButton>
     </div>
   </ContentWrap>
 
   <ContentWrap v-loading="recordLoading">
-    <el-descriptions :column="3" border>
-      <el-descriptions-item label="参保人数">
-        <el-link
+    <ElDescriptions :column="3" border>
+      <ElDescriptionsItem label="参保人数">
+        <ElLink
           :underline="false"
           type="primary"
           @click="handleStatusChange(HrmInsuranceEmployeeStatus.NORMAL)"
         >
           {{ monthRecord.insuredEmployeeCount ?? 0 }}
-        </el-link>
-      </el-descriptions-item>
-      <el-descriptions-item label="停保人数">
-        <el-link
+        </ElLink>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="停保人数">
+        <ElLink
           :underline="false"
           type="primary"
           @click="handleStatusChange(HrmInsuranceEmployeeStatus.STOPPED)"
         >
           {{ monthRecord.stoppedEmployeeCount ?? 0 }}
-        </el-link>
-      </el-descriptions-item>
-      <el-descriptions-item label="个人社保">
+        </ElLink>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="个人社保">
         {{ formatHrmMoney(monthRecord.personalInsuranceAmount) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="公司社保">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="公司社保">
         {{ formatHrmMoney(monthRecord.corporateInsuranceAmount) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="个人公积金">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="个人公积金">
         {{ formatHrmMoney(monthRecord.personalProvidentFundAmount) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="公司公积金">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="公司公积金">
         {{ formatHrmMoney(monthRecord.corporateProvidentFundAmount) }}
-      </el-descriptions-item>
-    </el-descriptions>
-    <el-alert
+      </ElDescriptionsItem>
+    </ElDescriptions>
+    <ElAlert
       v-if="monthRecord.id && !editable"
       :closable="false"
       class="mt-16px"
@@ -213,26 +213,26 @@ onMounted(init)
   </ContentWrap>
 
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="76px"
     >
-      <el-form-item label="员工姓名" prop="employeeName">
-        <el-input
+      <ElFormItem label="员工姓名" prop="employeeName">
+        <ElInput
           v-model="queryParams.employeeName"
           clearable
           class="!w-200px"
           placeholder="请输入员工姓名"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="参保方案" prop="schemeId">
+      </ElFormItem>
+      <ElFormItem label="参保方案" prop="schemeId">
         <InsuranceSchemeSelect v-model="queryParams.schemeId" class="!w-220px" />
-      </el-form-item>
-      <el-form-item label="参保城市" prop="areaId">
+      </ElFormItem>
+      <ElFormItem label="参保城市" prop="areaId">
         <AreaCascader
           v-model="queryParams.areaId"
           check-strictly
@@ -240,11 +240,11 @@ onMounted(init)
           class="!w-180px"
           placeholder="请选择参保城市"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</ElButton>
+        <ElButton
           v-if="editable"
           v-hasPermi="['hrm:insurance:month-record:update']"
           :disabled="selectedIds.length === 0"
@@ -253,8 +253,8 @@ onMounted(init)
           @click="batchFormRef?.open(selectedIds)"
         >
           调整参保方案
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="editable"
           v-hasPermi="['hrm:insurance:month-record:update']"
           :disabled="stoppableSelectedIds.length === 0"
@@ -263,56 +263,56 @@ onMounted(init)
           @click="handleStop(stoppableSelectedIds)"
         >
           停止参保
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
       :stripe="true"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column v-if="editable" type="selection" width="45" />
-      <el-table-column fixed="left" label="姓名" min-width="130" prop="employeeName">
+      <ElTableColumn v-if="editable" type="selection" width="45" />
+      <ElTableColumn fixed="left" label="姓名" min-width="130" prop="employeeName">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="detailRef?.open(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="detailRef?.open(scope.row.id)">
             {{ scope.row.employeeName }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="工号" prop="jobNumber" width="110" />
-      <el-table-column label="部门" min-width="120" prop="deptName" />
-      <el-table-column align="center" label="入职日期" prop="entryTime" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="工号" prop="jobNumber" width="110" />
+      <ElTableColumn label="部门" min-width="120" prop="deptName" />
+      <ElTableColumn align="center" label="入职日期" prop="entryTime" width="110">
         <template #default="scope">{{ formatHrmDate(scope.row.entryTime) }}</template>
-      </el-table-column>
-      <el-table-column label="手机号码" prop="mobile" width="130" />
-      <el-table-column label="参保城市" min-width="160" prop="areaName" />
-      <el-table-column label="参保方案" min-width="160" prop="schemeName" />
-      <el-table-column align="right" label="个人社保费" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="手机号码" prop="mobile" width="130" />
+      <ElTableColumn label="参保城市" min-width="160" prop="areaName" />
+      <ElTableColumn label="参保方案" min-width="160" prop="schemeName" />
+      <ElTableColumn align="right" label="个人社保费" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.personalInsuranceAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司社保费" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="公司社保费" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.corporateInsuranceAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="个人公积金费" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="个人公积金费" width="130">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.personalProvidentFundAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司公积金费" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="公司公积金费" width="130">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.corporateProvidentFundAmount) }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

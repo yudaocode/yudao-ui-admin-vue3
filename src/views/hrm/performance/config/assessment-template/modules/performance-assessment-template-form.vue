@@ -118,27 +118,27 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="考核模板名称" prop="name">
-            <el-input
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="考核模板名称" prop="name">
+            <ElInput
               v-model="formData.name"
               maxlength="50"
               placeholder="请输入考核模板名称"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="考核指标说明" prop="illustrate">
-        <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="考核指标说明" prop="illustrate">
+        <ElInput
           v-model="formData.illustrate"
           :rows="3"
           maxlength="200"
@@ -146,12 +146,12 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
+      </ElFormItem>
       <PerformanceAssessmentConfigEditor ref="configEditorRef" v-model="formData" />
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

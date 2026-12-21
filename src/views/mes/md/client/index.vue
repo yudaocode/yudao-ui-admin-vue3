@@ -108,89 +108,89 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="客户编码" prop="code">
-        <el-input
+      <ElFormItem label="客户编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入客户编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="客户名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="客户名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入客户名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="客户简称" prop="nickname">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="客户简称" prop="nickname">
+        <ElInput
           v-model="queryParams.nickname"
           placeholder="请输入客户简称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="英文名称" prop="englishName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="英文名称" prop="englishName">
+        <ElInput
           v-model="queryParams.englishName"
           placeholder="请输入客户英文名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="客户类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="客户类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择客户类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_CLIENT_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:md-client:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button type="warning" plain @click="handleImport" v-hasPermi="['mes:md-client:import']">
+        </ElButton>
+        <ElButton type="warning" plain @click="handleImport" v-hasPermi="['mes:md-client:import']">
           <Icon icon="ep:upload" class="mr-5px" /> 导入
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -198,64 +198,64 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:md-client:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="客户编码" align="center" prop="code">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="客户编码" align="center" prop="code">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="客户名称" align="center" prop="name" width="150" />
-      <el-table-column label="客户简称" align="center" prop="nickname" />
-      <el-table-column label="客户类型" align="center" prop="type">
+      </ElTableColumn>
+      <ElTableColumn label="客户名称" align="center" prop="name" width="150" />
+      <ElTableColumn label="客户简称" align="center" prop="nickname" />
+      <ElTableColumn label="客户类型" align="center" prop="type">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_CLIENT_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="客户电话" align="center" prop="telephone" />
-      <el-table-column label="联系人1" align="center" prop="contact1Name" />
-      <el-table-column label="联系人1-电话" align="center" prop="contact1Telephone" />
-      <el-table-column label="状态" align="center" prop="status">
+      </ElTableColumn>
+      <ElTableColumn label="客户电话" align="center" prop="telephone" />
+      <ElTableColumn label="联系人1" align="center" prop="contact1Name" />
+      <ElTableColumn label="联系人1-电话" align="center" prop="contact1Telephone" />
+      <ElTableColumn label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="150">
+      <ElTableColumn label="操作" align="center" width="150">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:md-client:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:md-client:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

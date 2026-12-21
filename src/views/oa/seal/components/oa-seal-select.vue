@@ -76,7 +76,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     :disabled="disabled"
     :clearable="clearable"
@@ -87,11 +87,11 @@ onMounted(() => {
     :remote-method="getList"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="seal in options"
       :key="seal.id"
       :value="seal.id!"
       :label="seal.no + ' / ' + seal.name"
     />
-  </el-select>
+  </ElSelect>
 </template>

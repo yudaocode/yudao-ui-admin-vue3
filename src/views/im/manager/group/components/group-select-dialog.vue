@@ -191,44 +191,40 @@ defineExpose({ open })
 <template>
   <Dialog title="群选择" v-model="dialogVisible" width="70%">
     <ContentWrap>
-      <el-form :inline="true" :model="queryParams" label-width="68px">
-        <el-form-item label="群名称">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="68px">
+        <ElFormItem label="群名称">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入群名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="群状态">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="群状态">
+          <ElSelect
             v-model="queryParams.status"
             placeholder="请选择群状态"
             clearable
             class="!w-220px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.IM_GROUP_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -241,7 +237,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -249,38 +245,38 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="编号" align="center" prop="id" width="100" />
-        <el-table-column label="头像" align="center" width="80">
+        </ElTableColumn>
+        <ElTableColumn label="编号" align="center" prop="id" width="100" />
+        <ElTableColumn label="头像" align="center" width="80">
           <template #default="{ row }">
-            <el-avatar :src="row.avatar" :size="32">
+            <ElAvatar :src="row.avatar" :size="32">
               {{ row.name?.charAt(0) ?? '?' }}
-            </el-avatar>
+            </ElAvatar>
           </template>
-        </el-table-column>
-        <el-table-column label="群名称" align="left" prop="name" min-width="160" />
-        <el-table-column label="群主" align="center" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="群名称" align="left" prop="name" min-width="160" />
+        <ElTableColumn label="群主" align="center" min-width="160">
           <template #default="{ row }">
             <span>{{ row.ownerNickname }}</span>
             <span class="text-gray-400 ml-5px">({{ row.ownerUserId }})</span>
           </template>
-        </el-table-column>
-        <el-table-column label="成员数" align="center" prop="memberCount" width="90" />
-        <el-table-column label="群状态" align="center" prop="status" width="100">
+        </ElTableColumn>
+        <ElTableColumn label="成员数" align="center" prop="memberCount" width="90" />
+        <ElTableColumn label="群状态" align="center" prop="status" width="100">
           <template #default="{ row }">
             <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="row.status" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -289,8 +285,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

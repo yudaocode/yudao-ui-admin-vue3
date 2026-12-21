@@ -216,32 +216,32 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="1300px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="80px"
       v-loading="formLoading"
     >
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-form-item label="计费方式" prop="chargeMode">
-        <el-radio-group v-model="formData.chargeMode" @change="changeChargeMode">
-          <el-radio
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入模板名称" />
+      </ElFormItem>
+      <ElFormItem label="计费方式" prop="chargeMode">
+        <ElRadioGroup v-model="formData.chargeMode" @change="changeChargeMode">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.EXPRESS_CHARGE_MODE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="运费" prop="charges">
-        <el-table border style="width: 100%" :data="formData.charges">
-          <el-table-column align="center" label="区域" width="360">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="运费" prop="charges">
+        <ElTable border style="width: 100%" :data="formData.charges">
+          <ElTableColumn align="center" label="区域" width="360">
             <template #default="{ row }">
-              <el-cascader
+              <ElCascader
                 v-model="row.areaIds"
                 :options="areaTree"
                 :props="defaultProps2"
@@ -252,56 +252,54 @@ defineExpose({ open })
                 collapse-tags
               />
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             align="center"
             :label="columnTitle.startCountTitle"
             width="180"
             prop="startCount"
           >
             <template #default="{ row }">
-              <el-input-number v-model="row.startCount" :min="1" />
+              <ElInputNumber v-model="row.startCount" :min="1" />
             </template>
-          </el-table-column>
-          <el-table-column width="180" align="center" label="运费(元)" prop="startPrice">
+          </ElTableColumn>
+          <ElTableColumn width="180" align="center" label="运费(元)" prop="startPrice">
             <template #default="{ row }">
-              <el-input-number v-model="row.startPrice" :min="1" />
+              <ElInputNumber v-model="row.startPrice" :min="1" />
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             width="180"
             align="center"
             :label="columnTitle.extraCountTitle"
             prop="extraCount"
           >
             <template #default="{ row }">
-              <el-input-number v-model="row.extraCount" :min="1" />
+              <ElInputNumber v-model="row.extraCount" :min="1" />
             </template>
-          </el-table-column>
-          <el-table-column width="180" align="center" label="续费(元)" prop="extraPrice">
+          </ElTableColumn>
+          <ElTableColumn width="180" align="center" label="续费(元)" prop="extraPrice">
             <template #default="{ row }">
-              <el-input-number v-model="row.extraPrice" :min="1" />
+              <ElInputNumber v-model="row.extraPrice" :min="1" />
             </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center">
+          </ElTableColumn>
+          <ElTableColumn label="操作" align="center">
             <template #default="scope">
-              <el-button link type="danger" @click="deleteChargeArea(scope.$index)">
-                删除
-              </el-button>
+              <ElButton link type="danger" @click="deleteChargeArea(scope.$index)"> 删除 </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" plain @click="addChargeArea()">
+          </ElTableColumn>
+        </ElTable>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton type="primary" plain @click="addChargeArea()">
           <Icon icon="ep:plus" class="mr-5px" /> 添加区域
-        </el-button>
-      </el-form-item>
-      <el-form-item label="包邮区域" prop="frees">
-        <el-table border style="width: 100%" :data="formData.frees">
-          <el-table-column align="center" label="区域" width="360">
+        </ElButton>
+      </ElFormItem>
+      <ElFormItem label="包邮区域" prop="frees">
+        <ElTable border style="width: 100%" :data="formData.frees">
+          <ElTableColumn align="center" label="区域" width="360">
             <template #default="{ row }">
-              <el-cascader
+              <ElCascader
                 v-model="row.areaIds"
                 :options="areaTree"
                 :props="defaultProps2"
@@ -312,36 +310,36 @@ defineExpose({ open })
                 collapse-tags
               />
             </template>
-          </el-table-column>
-          <el-table-column align="center" :label="columnTitle.freeCountTitle" prop="freeCount">
+          </ElTableColumn>
+          <ElTableColumn align="center" :label="columnTitle.freeCountTitle" prop="freeCount">
             <template #default="{ row }">
-              <el-input-number v-model="row.freeCount" :min="1" />
+              <ElInputNumber v-model="row.freeCount" :min="1" />
             </template>
-          </el-table-column>
-          <el-table-column align="center" label="包邮金额（元）" prop="freePrice">
+          </ElTableColumn>
+          <ElTableColumn align="center" label="包邮金额（元）" prop="freePrice">
             <template #default="{ row }">
-              <el-input-number v-model="row.freePrice" :min="1" />
+              <ElInputNumber v-model="row.freePrice" :min="1" />
             </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center">
+          </ElTableColumn>
+          <ElTableColumn label="操作" align="center">
             <template #default="scope">
-              <el-button link type="danger" @click="deleteFreeArea(scope.$index)"> 删除 </el-button>
+              <ElButton link type="danger" @click="deleteFreeArea(scope.$index)"> 删除 </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" plain @click="addFreeArea()">
+          </ElTableColumn>
+        </ElTable>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton type="primary" plain @click="addFreeArea()">
           <Icon icon="ep:plus" class="mr-5px" /> 添加区域
-        </el-button>
-      </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input-number v-model="formData.sort" controls-position="right" :min="0" />
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" controls-position="right" :min="0" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

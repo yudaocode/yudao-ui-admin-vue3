@@ -84,23 +84,23 @@ onMounted(async () => {
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="选择年份" prop="orderDate">
-        <el-date-picker
+      <ElFormItem label="选择年份" prop="orderDate">
+        <ElDatePicker
           v-model="queryParams.times[0]"
           class="!w-240px"
           type="year"
           value-format="YYYY"
         />
-      </el-form-item>
-      <el-form-item label="归属部门" prop="deptId">
-        <el-tree-select
+      </ElFormItem>
+      <ElFormItem label="归属部门" prop="deptId">
+        <ElTreeSelect
           v-model="queryParams.deptId"
           class="!w-240px"
           :data="deptList"
@@ -110,46 +110,46 @@ onMounted(async () => {
           placeholder="请选择归属部门"
           @change="queryParams.userId = undefined"
         />
-      </el-form-item>
-      <el-form-item label="员工" prop="userId">
-        <el-select v-model="queryParams.userId" class="!w-240px" placeholder="员工" clearable>
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="员工" prop="userId">
+        <ElSelect v-model="queryParams.userId" class="!w-240px" placeholder="员工" clearable>
+          <ElOption
             v-for="(user, index) in userListByDeptId"
             :label="user.nickname"
             :value="user.id"
             :key="index"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </el-button>
-        <el-button @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </el-button>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+        <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 员工业绩统计 -->
-  <el-col>
-    <el-tabs v-model="activeTab">
+  <ElCol>
+    <ElTabs v-model="activeTab">
       <!-- 员工合同统计 -->
-      <el-tab-pane label="员工合同数量统计" name="ContractCountPerformance" lazy>
+      <ElTabPane label="员工合同数量统计" name="ContractCountPerformance" lazy>
         <ContractCountPerformance :query-params="queryParams" ref="ContractCountPerformanceRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 员工合同金额统计 -->
-      <el-tab-pane label="员工合同金额统计" name="ContractPricePerformance" lazy>
+      <ElTabPane label="员工合同金额统计" name="ContractPricePerformance" lazy>
         <ContractPricePerformance :query-params="queryParams" ref="ContractPricePerformanceRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 员工回款金额统计 -->
-      <el-tab-pane label="员工回款金额统计" name="ReceivablePricePerformance" lazy>
+      <ElTabPane label="员工回款金额统计" name="ReceivablePricePerformance" lazy>
         <ReceivablePricePerformance
           :query-params="queryParams"
           ref="ReceivablePricePerformanceRef"
         />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 合同汇总表 -->
-      <el-tab-pane label="合同汇总表" name="ContractSummary" lazy>
+      <ElTabPane label="合同汇总表" name="ContractSummary" lazy>
         <ContractSummary :query-params="queryParams" ref="ContractSummaryRef" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

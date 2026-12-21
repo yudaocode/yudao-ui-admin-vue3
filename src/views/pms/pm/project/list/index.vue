@@ -359,7 +359,7 @@ onMounted(async () => {
               `${getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type)} · 暂无项目描述`
             }}
           </div>
-          <el-progress
+          <ElProgress
             class="mt-10px"
             :percentage="formatProjectCompletionRate(project)"
             :stroke-width="5"
@@ -372,142 +372,142 @@ onMounted(async () => {
             :options="getFavoriteTrendChartOptions(project)"
           />
         </div>
-        <el-tooltip content="取消星标" placement="top">
-          <el-button
+        <ElTooltip content="取消星标" placement="top">
+          <ElButton
             aria-label="取消星标"
             class="absolute right-12px top-12px !text-[var(--el-color-warning)]"
             link
             @click.stop="handleCollect(project)"
           >
             <Icon :size="20" icon="ep:star-filled" />
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
         <div class="absolute bottom-8px right-12px" @click.stop>
-          <el-dropdown @command="(command) => handleProjectCommand(command, project)">
-            <el-button aria-label="更多操作" link>
+          <ElDropdown @command="(command) => handleProjectCommand(command, project)">
+            <ElButton aria-label="更多操作" link>
               <Icon :size="18" icon="ep:more-filled" />
-            </el-button>
+            </ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
+              <ElDropdownMenu>
+                <ElDropdownItem
                   v-if="project.adminStatus && checkPermi(['pms:pm:project:update'])"
                   command="config"
                 >
                   项目设置
-                </el-dropdown-item>
+                </ElDropdownItem>
                 <template
                   v-if="project.memberStatus && checkPermi(['pms:pm:project-group:update'])"
                 >
-                  <el-dropdown-item disabled divided>移动到分组</el-dropdown-item>
-                  <el-dropdown-item
+                  <ElDropdownItem disabled divided>移动到分组</ElDropdownItem>
+                  <ElDropdownItem
                     v-for="group in movableGroupList"
                     :key="group.id"
                     :command="`group:${group.id}`"
                   >
                     {{ group.name }}
-                  </el-dropdown-item>
+                  </ElDropdownItem>
                 </template>
-                <el-dropdown-item
+                <ElDropdownItem
                   v-if="project.exitStatus && checkPermi(['pms:pm:project-member:query'])"
                   command="exit"
                   divided
                 >
                   退出项目
-                </el-dropdown-item>
+                </ElDropdownItem>
                 <template v-if="checkPermi(['pms:pm:project:update'])">
-                  <el-dropdown-item
+                  <ElDropdownItem
                     v-if="project.adminStatus"
                     command="archive"
                     :divided="!project.exitStatus"
                   >
                     归档项目
-                  </el-dropdown-item>
-                  <el-dropdown-item v-if="project.adminStatus" command="recycle">
+                  </ElDropdownItem>
+                  <ElDropdownItem v-if="project.adminStatus" command="recycle">
                     移入回收站
-                  </el-dropdown-item>
+                  </ElDropdownItem>
                 </template>
-              </el-dropdown-menu>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </div>
       </div>
     </div>
-    <el-empty v-else :image-size="72" description="暂无星标项目" />
+    <ElEmpty v-else :image-size="72" description="暂无星标项目" />
   </ContentWrap>
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="项目名称" prop="name">
-        <el-input
+      <ElFormItem label="项目名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入项目名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="排序方式" prop="sortType">
-        <el-select v-model="queryParams.sortType" class="!w-240px" @change="handleQuery">
-          <el-option label="按访问时间" :value="PmsProjectSortType.ACCESS_TIME" />
-          <el-option label="按创建时间" :value="PmsProjectSortType.CREATE_TIME" />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem label="排序方式" prop="sortType">
+        <ElSelect v-model="queryParams.sortType" class="!w-240px" @change="handleQuery">
+          <ElOption label="按访问时间" :value="PmsProjectSortType.ACCESS_TIME" />
+          <ElOption label="按创建时间" :value="PmsProjectSortType.CREATE_TIME" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="queryParams.sceneType === PmsProjectSceneType.PARTICIPATED"
         label="个人分组"
         prop="groupId"
       >
-        <el-select
+        <ElSelect
           v-model="queryParams.groupId"
           class="!w-240px"
           placeholder="请选择个人分组"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="group in groupList"
             :key="group.id"
             :label="`${group.name}（${group.projectCount}）`"
             :value="group.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['pms:pm:project:create']" type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['pms:pm:project:create']" type="primary" @click="handleForm()">
           新建项目
-        </el-button>
-        <el-button v-hasPermi="['pms:pm:project-group:query']" @click="handleGroupManage">
+        </ElButton>
+        <ElButton v-hasPermi="['pms:pm:project-group:query']" @click="handleGroupManage">
           管理分组
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
     <!-- 项目范围 -->
-    <el-tabs v-model="queryParams.sceneType" class="-mt-8px" @tab-change="handleSceneChange">
-      <el-tab-pane label="全部项目" :name="PmsProjectSceneType.ALL" />
-      <el-tab-pane label="我负责的" :name="PmsProjectSceneType.MANAGED" />
-      <el-tab-pane label="我参与的" :name="PmsProjectSceneType.PARTICIPATED" />
-    </el-tabs>
+    <ElTabs v-model="queryParams.sceneType" class="-mt-8px" @tab-change="handleSceneChange">
+      <ElTabPane label="全部项目" :name="PmsProjectSceneType.ALL" />
+      <ElTabPane label="我负责的" :name="PmsProjectSceneType.MANAGED" />
+      <ElTabPane label="我参与的" :name="PmsProjectSceneType.PARTICIPATED" />
+    </ElTabs>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="projectList" :show-overflow-tooltip="true">
-      <el-table-column fixed="left" label="项目名称" min-width="220">
+    <ElTable v-loading="loading" :data="projectList" :show-overflow-tooltip="true">
+      <ElTableColumn fixed="left" label="项目名称" min-width="220">
         <template #default="scope">
           <div class="flex items-center">
             <span
@@ -522,72 +522,72 @@ onMounted(async () => {
               >
                 {{ scope.row.name }}
               </div>
-              <el-tag effect="plain" size="small" type="info">
+              <ElTag effect="plain" size="small" type="info">
                 {{ formatProjectTypeShort(scope.row.type) }}
-              </el-tag>
+              </ElTag>
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="完成度" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="完成度" min-width="200">
         <template #default="scope">
           <div class="flex items-center gap-12px">
-            <el-progress
+            <ElProgress
               class="flex-1"
               :percentage="formatProjectCompletionRate(scope.row)"
               :show-text="false"
             />
-            <el-tooltip content="已完成 / 未开始 / 进行中" placement="top">
+            <ElTooltip content="已完成 / 未开始 / 进行中" placement="top">
               <span class="whitespace-nowrap text-12px text-[var(--el-text-color-secondary)]">
                 {{ formatProjectWorkItemCounts(scope.row) }}
               </span>
-            </el-tooltip>
+            </ElTooltip>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="截止时间" prop="endTime" width="140">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="截止时间" prop="endTime" width="140">
         <template #default="scope">
-          <el-tag v-if="scope.row.endTime" effect="plain" type="info">
+          <ElTag v-if="scope.row.endTime" effect="plain" type="info">
             {{ formatDate(scope.row.endTime, 'M月D日截止') }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="170"
       />
-      <el-table-column label="管理员" min-width="140">
+      <ElTableColumn label="管理员" min-width="140">
         <template #default="scope">{{ scope.row.adminNames.join('、') }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="queryParams.sceneType !== PmsProjectSceneType.ALL"
         align="center"
         width="72"
       >
         <template #header>
-          <el-tooltip content="是否星标" placement="top">
+          <ElTooltip content="是否星标" placement="top">
             <Icon :size="17" icon="ep:star" />
-          </el-tooltip>
+          </ElTooltip>
         </template>
         <template #default="scope">
-          <el-switch :model-value="scope.row.favoriteStatus" @change="handleCollect(scope.row)" />
+          <ElSwitch :model-value="scope.row.favoriteStatus" @change="handleCollect(scope.row)" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="76">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="76">
         <template #default="scope">
-          <el-dropdown @command="(command) => handleProjectCommand(command, scope.row)">
-            <el-button link type="primary">更多</el-button>
+          <ElDropdown @command="(command) => handleProjectCommand(command, scope.row)">
+            <ElButton link type="primary">更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
+              <ElDropdownMenu>
+                <ElDropdownItem
                   v-if="scope.row.adminStatus && checkPermi(['pms:pm:project:update'])"
                   command="config"
                 >
                   项目设置
-                </el-dropdown-item>
+                </ElDropdownItem>
                 <template
                   v-if="
                     isParticipatedProjectScene &&
@@ -595,40 +595,40 @@ onMounted(async () => {
                     checkPermi(['pms:pm:project-group:update'])
                   "
                 >
-                  <el-dropdown-item disabled divided>移动到分组</el-dropdown-item>
-                  <el-dropdown-item
+                  <ElDropdownItem disabled divided>移动到分组</ElDropdownItem>
+                  <ElDropdownItem
                     v-for="group in movableGroupList"
                     :key="group.id"
                     :command="`group:${group.id}`"
                   >
                     {{ group.name }}
-                  </el-dropdown-item>
+                  </ElDropdownItem>
                 </template>
-                <el-dropdown-item
+                <ElDropdownItem
                   v-if="scope.row.exitStatus && checkPermi(['pms:pm:project-member:query'])"
                   command="exit"
                   divided
                 >
                   退出项目
-                </el-dropdown-item>
+                </ElDropdownItem>
                 <template v-if="checkPermi(['pms:pm:project:update'])">
-                  <el-dropdown-item
+                  <ElDropdownItem
                     v-if="scope.row.adminStatus"
                     command="archive"
                     :divided="!scope.row.exitStatus"
                   >
                     归档项目
-                  </el-dropdown-item>
-                  <el-dropdown-item v-if="scope.row.adminStatus" command="recycle">
+                  </ElDropdownItem>
+                  <ElDropdownItem v-if="scope.row.adminStatus" command="recycle">
                     移入回收站
-                  </el-dropdown-item>
+                  </ElDropdownItem>
                 </template>
-              </el-dropdown-menu>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

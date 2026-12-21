@@ -150,65 +150,65 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="620px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="124px"
       v-loading="formLoading"
     >
-      <el-form-item label="渠道名称" prop="name">
-        <el-input
+      <ElFormItem label="渠道名称" prop="name">
+        <ElInput
           v-model="formData.name"
           placeholder="请输入渠道名称"
           maxlength="100"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="渠道类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="渠道类型" prop="type">
+        <ElSelect
           v-model="formData.type"
           placeholder="请选择渠道类型"
           class="!w-full"
           :disabled="!!formData.id"
           @change="handleTypeChange"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_CHANNEL_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
 
       <!-- 凭证配置：飞书、钉钉、企业微信 -->
       <template v-if="formData.type && !isMail">
-        <el-form-item label="Webhook 地址" prop="config.webhookUrl">
-          <el-input
+        <ElFormItem label="Webhook 地址" prop="config.webhookUrl">
+          <ElInput
             v-model="formData.config.webhookUrl"
             type="textarea"
             :rows="2"
             :placeholder="webhookPlaceholder"
             maxlength="1024"
           />
-        </el-form-item>
-        <el-form-item v-if="isSecretSupported" label="加签密钥" prop="config.secret">
-          <el-input
+        </ElFormItem>
+        <ElFormItem v-if="isSecretSupported" label="加签密钥" prop="config.secret">
+          <ElInput
             v-model="formData.config.secret"
             placeholder="机器人的安全设置选择「加签」时填写，没有开启可以不填"
             maxlength="255"
             clearable
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
       <!-- 凭证配置：邮件 -->
       <template v-if="isMail">
-        <el-form-item label="SMTP 主机" prop="config.host">
-          <el-input v-model="formData.config.host" placeholder="例如 smtp.qq.com" maxlength="255" />
-        </el-form-item>
-        <el-form-item label="SMTP 端口" prop="config.port">
-          <el-input-number
+        <ElFormItem label="SMTP 主机" prop="config.host">
+          <ElInput v-model="formData.config.host" placeholder="例如 smtp.qq.com" maxlength="255" />
+        </ElFormItem>
+        <ElFormItem label="SMTP 端口" prop="config.port">
+          <ElInputNumber
             v-model="formData.config.port"
             :min="1"
             :max="65535"
@@ -216,33 +216,33 @@ defineExpose({ open })
             controls-position="right"
             class="!w-160px"
           />
-          <el-checkbox v-model="formData.config.sslEnable" class="ml-16px">开启 SSL</el-checkbox>
-        </el-form-item>
-        <el-form-item label="SMTP 账号" prop="config.username">
-          <el-input
+          <ElCheckbox v-model="formData.config.sslEnable" class="ml-16px">开启 SSL</ElCheckbox>
+        </ElFormItem>
+        <ElFormItem label="SMTP 账号" prop="config.username">
+          <ElInput
             v-model="formData.config.username"
             placeholder="例如 notice@example.com"
             maxlength="255"
           />
-        </el-form-item>
-        <el-form-item label="SMTP 密码" prop="config.password">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="SMTP 密码" prop="config.password">
+          <ElInput
             v-model="formData.config.password"
             placeholder="请输入 SMTP 密码或授权码"
             maxlength="255"
             show-password
           />
-        </el-form-item>
-        <el-form-item label="发件人邮箱" prop="config.from">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="发件人邮箱" prop="config.from">
+          <ElInput
             v-model="formData.config.from"
             placeholder="不填时使用 SMTP 账号"
             maxlength="255"
             clearable
           />
-        </el-form-item>
-        <el-form-item label="收件人邮箱" prop="config.receivers">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="收件人邮箱" prop="config.receivers">
+          <ElSelect
             v-model="formData.config.receivers"
             multiple
             filterable
@@ -254,22 +254,22 @@ defineExpose({ open })
             placeholder="输入邮箱后按回车添加，可以添加多个"
             class="!w-full"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
 
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           :rows="2"
@@ -277,11 +277,11 @@ defineExpose({ open })
           maxlength="255"
           show-word-limit
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

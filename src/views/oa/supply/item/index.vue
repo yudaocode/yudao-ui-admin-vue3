@@ -83,99 +83,94 @@ onMounted(handleRefresh)
   />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="80px"
       class="-mb-15px"
     >
-      <el-form-item label="物品名称" prop="name">
-        <el-input
+      <ElFormItem label="物品名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入物品名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="物品编码" prop="no">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="物品编码" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入物品编码"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="类别" prop="category">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="类别" prop="category">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择类别"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="管理类型" prop="manageType">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="管理类型" prop="manageType">
+        <ElSelect
           v-model="queryParams.manageType"
           placeholder="请选择管理类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option label="正常" :value="0" />
-          <el-option label="停用" :value="1" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
-          v-hasPermi="['oa:supply-item:create']"
-          type="primary"
-          plain
-          @click="handleForm()"
-        >
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption label="正常" :value="0" />
+          <ElOption label="停用" :value="1" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton v-hasPermi="['oa:supply-item:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="物品名称" prop="name" min-width="140" />
-      <el-table-column label="物品编码" prop="no" min-width="120" />
-      <el-table-column label="类别" min-width="100">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="物品名称" prop="name" min-width="140" />
+      <ElTableColumn label="物品编码" prop="no" min-width="120" />
+      <ElTableColumn label="类别" min-width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SUPPLY_CATEGORY" :value="row.category" />
         </template>
-      </el-table-column>
-      <el-table-column label="管理类型" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="管理类型" min-width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="row.manageType" />
         </template>
-      </el-table-column>
-      <el-table-column label="规格型号" prop="model" min-width="100" />
-      <el-table-column label="计量单位" prop="unit" width="80" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="规格型号" prop="model" min-width="100" />
+      <ElTableColumn label="计量单位" prop="unit" width="80" />
+      <ElTableColumn
         label="参考单价"
         prop="referencePrice"
         width="100"
@@ -183,7 +178,7 @@ onMounted(handleRefresh)
         align="right"
         :formatter="yuanFormatter"
       />
-      <el-table-column label="库存数量" width="100" align="center">
+      <ElTableColumn label="库存数量" width="100" align="center">
         <template #default="{ row }">
           <span
             :class="
@@ -195,11 +190,11 @@ onMounted(handleRefresh)
             {{ row.stockQuantity }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="最低库存" prop="minStockQuantity" width="80" align="center" />
-      <el-table-column label="图片" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="最低库存" prop="minStockQuantity" width="80" align="center" />
+      <ElTableColumn label="图片" width="80">
         <template #default="{ row }">
-          <el-image
+          <ElImage
             v-if="row.picUrl"
             :src="row.picUrl"
             :preview-src-list="[row.picUrl]"
@@ -208,50 +203,50 @@ onMounted(handleRefresh)
             class="h-40px w-40px"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="状态" width="80">
         <template #default="{ row }">
-          <el-tag :type="row.status === 0 ? 'success' : 'danger'">
+          <ElTag :type="row.status === 0 ? 'success' : 'danger'">
             {{ row.status === 0 ? '正常' : '停用' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="所属部门" prop="deptName" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="所属部门" prop="deptName" min-width="120" />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" fixed="right" width="165">
+      <ElTableColumn label="操作" fixed="right" width="165">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-hasPermi="['oa:supply-item:update']"
             link
             type="primary"
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:supply-item:stock-in']"
             link
             type="primary"
             @click="stockFormRef?.open(row)"
           >
             入库
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:supply-item:delete']"
             link
             type="danger"
             @click="handleDelete(row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

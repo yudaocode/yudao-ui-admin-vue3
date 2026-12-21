@@ -60,34 +60,34 @@ onMounted(handleRefresh)
   <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="95px"
     >
-      <el-form-item label="知识库名称" prop="name">
-        <el-input
+      <ElFormItem label="知识库名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入知识库名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 卡片列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-row :gutter="16">
-        <el-col
+      <ElRow :gutter="16">
+        <ElCol
           v-for="item in list"
           :key="item.id"
           :xs="24"
@@ -114,21 +114,21 @@ onMounted(handleRefresh)
               </span>
               <!-- TODO DONE @AI：是不是没必要搞这个？需要的地方，自己去选择，是不是可以噢？（已去掉市场“绑定到 Agent”，在 Agent 表单中选择知识库） -->
               <!-- TODO DONE @AI：这个是我们加的，还是有这样的功能噢？（是新增的快捷入口，已一并去掉） -->
-              <el-button type="primary" link @click="formRef?.open('detail', item.id)">
+              <ElButton type="primary" link @click="formRef?.open('detail', item.id)">
                 <Icon icon="ep:view" class="mr-4px" /> 查看
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="item.userId === currentUserId"
                 type="primary"
                 link
                 @click="router.push('/ai/knowledge')"
               >
                 去个人管理
-              </el-button>
+              </ElButton>
             </template>
           </MarketCard>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </div>
     <!-- 分页 -->
     <Pagination

@@ -13,7 +13,7 @@ withDefaults(
 </script>
 
 <template>
-  <el-image
+  <ElImage
     v-if="url"
     :src="url"
     :preview-src-list="[url]"
@@ -31,13 +31,13 @@ withDefaults(
       <Icon icon="ep:loading" class="is-loading" :size="18" />
       <span>生成中</span>
     </template>
-    <el-tooltip
+    <ElTooltip
       v-else-if="status === AiDramaStatusEnum.FAIL"
       :content="errorMessage || '生成失败'"
       placement="top"
     >
       <span class="text-[var(--el-color-danger)]">生成失败</span>
-    </el-tooltip>
+    </ElTooltip>
     <template v-else>
       <Icon icon="ep:picture" :size="18" />
       <span>未出图</span>

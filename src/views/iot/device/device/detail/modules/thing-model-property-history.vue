@@ -151,15 +151,15 @@ defineExpose({ open })
   <Dialog title="查看数据" v-model="dialogVisible" width="1024px" :appendToBody="true">
     <ContentWrap>
       <!-- 搜索工作栏 -->
-      <el-form
+      <ElForm
         class="-mb-15px"
         :model="queryParams"
         ref="queryFormRef"
         :inline="true"
         label-width="68px"
       >
-        <el-form-item label="" prop="createTime">
-          <el-date-picker
+        <ElFormItem label="" prop="createTime">
+          <ElDatePicker
             v-model="queryParams.times"
             value-format="YYYY-MM-DD HH:mm:ss"
             type="datetimerange"
@@ -169,25 +169,25 @@ defineExpose({ open })
             @change="handleTimeChange"
             :shortcuts="defaultShortcuts"
           />
-        </el-form-item>
-        <el-form-item class="float-right !mr-0 !mb-0">
-          <el-button-group>
-            <el-button
+        </ElFormItem>
+        <ElFormItem class="float-right !mr-0 !mb-0">
+          <ElButtonGroup>
+            <ElButton
               :type="viewMode === 'chart' ? 'primary' : 'default'"
               @click="viewMode = 'chart'"
               :disabled="isComplexDataType"
             >
               <Icon icon="ep:histogram" />
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               :type="viewMode === 'list' ? 'primary' : 'default'"
               @click="viewMode = 'list'"
             >
               <Icon icon="ep:list" />
-            </el-button>
-          </el-button-group>
-        </el-form-item>
-      </el-form>
+            </ElButton>
+          </ElButtonGroup>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <!-- 数据展示区域 -->
@@ -200,18 +200,18 @@ defineExpose({ open })
 
       <!-- 表格模式 -->
       <div v-else>
-        <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-          <el-table-column label="时间" align="center" prop="time" width="180px">
+        <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+          <ElTableColumn label="时间" align="center" prop="time" width="180px">
             <template #default="scope">
               {{ formatDateTime(new Date(scope.row.updateTime)) }}
             </template>
-          </el-table-column>
-          <el-table-column label="属性值" align="center" prop="value">
+          </ElTableColumn>
+          <ElTableColumn label="属性值" align="center" prop="value">
             <template #default="scope">
               {{ scope.row.value }}
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
       </div>
     </ContentWrap>
   </Dialog>

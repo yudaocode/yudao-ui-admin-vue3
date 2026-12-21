@@ -106,7 +106,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -114,57 +114,57 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="工序编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入工序编码">
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="工序编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入工序编码">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工序名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入工序名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工序名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入工序名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="工序说明" prop="attention">
-        <el-input
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="工序说明" prop="attention">
+        <ElInput
           v-model="formData.attention"
           type="textarea"
           :rows="3"
           placeholder="请输入工序说明"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-      </el-form-item>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+      </ElFormItem>
       <!-- 编辑时展示操作步骤 -->
       <template v-if="formData.id">
-        <el-divider content-position="left">操作步骤</el-divider>
+        <ElDivider content-position="left">操作步骤</ElDivider>
         <ProProcessContentList :processId="formData.id" />
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button v-if="!isDetail" type="primary" @click="submitForm" :loading="formLoading">
+      <ElButton v-if="!isDetail" type="primary" @click="submitForm" :loading="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">{{ isDetail ? '关 闭' : '取 消' }}</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">{{ isDetail ? '关 闭' : '取 消' }}</ElButton>
     </template>
   </Dialog>
 </template>

@@ -83,40 +83,40 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="formData.id ? '编辑音频' : '新增音频'" width="600px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="类型" prop="type">
-        <el-radio-group v-model="formData.type" :disabled="!!formData.id">
-          <el-radio :value="AiDramaAudioTypeEnum.BGM">配乐</el-radio>
-          <el-radio :value="AiDramaAudioTypeEnum.REFERENCE">参考音频</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" maxlength="64" />
-      </el-form-item>
-      <el-form-item v-if="!formData.id" label="音频文件" prop="fileUrl">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <ElFormItem label="类型" prop="type">
+        <ElRadioGroup v-model="formData.type" :disabled="!!formData.id">
+          <ElRadio :value="AiDramaAudioTypeEnum.BGM">配乐</ElRadio>
+          <ElRadio :value="AiDramaAudioTypeEnum.REFERENCE">参考音频</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名称" maxlength="64" />
+      </ElFormItem>
+      <ElFormItem v-if="!formData.id" label="音频文件" prop="fileUrl">
         <FileUpload v-model="formData.fileUrl" :accept="['mp3', 'wav', 'm4a']" :max-size="20" />
-      </el-form-item>
-      <el-form-item label="使用的镜头">
+      </ElFormItem>
+      <ElFormItem label="使用的镜头">
         <template #label>
           <Tooltip message="为空表示候选，暂不使用" title="使用的镜头" />
         </template>
-        <el-select
+        <ElSelect
           v-model="formData.storyboardIds"
           multiple
           placeholder="请选择使用的镜头"
           class="!w-full"
         >
-          <el-option
+          <ElOption
             v-for="item in detail.storyboards"
             :key="item.id"
             :label="`#${item.sceneNo} ${item.title || '未命名镜头'}`"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
       <template v-if="formData.id">
-        <el-form-item label="音量">
-          <el-input-number
+        <ElFormItem label="音量">
+          <ElInputNumber
             v-model="formData.volume"
             :min="0"
             :max="2"
@@ -124,21 +124,21 @@ defineExpose({ open })
             :precision="2"
             controls-position="right"
           />
-        </el-form-item>
-        <el-form-item label="起始偏移（秒）">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="起始偏移（秒）">
+          <ElInputNumber
             v-model="formData.startOffset"
             :min="0"
             :step="0.5"
             :precision="1"
             controls-position="right"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :loading="saving" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :loading="saving" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

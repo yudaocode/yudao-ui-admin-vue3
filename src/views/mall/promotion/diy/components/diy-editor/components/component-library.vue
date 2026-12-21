@@ -60,10 +60,10 @@ function handleCloneComponent(component: DiyComponent<any>) {
 </script>
 
 <template>
-  <el-aside class="editor-left" width="261px">
-    <el-scrollbar>
-      <el-collapse v-model="extendGroups">
-        <el-collapse-item
+  <ElAside class="editor-left" width="261px">
+    <ElScrollbar>
+      <ElCollapse v-model="extendGroups">
+        <ElCollapseItem
           v-for="group in groups"
           :key="group.name"
           :name="group.name"
@@ -90,10 +90,10 @@ function handleCloneComponent(component: DiyComponent<any>) {
               </div>
             </template>
           </draggable>
-        </el-collapse-item>
-      </el-collapse>
-    </el-scrollbar>
-  </el-aside>
+        </ElCollapseItem>
+      </ElCollapse>
+    </ElScrollbar>
+  </ElAside>
 </template>
 
 <style scoped lang="scss">

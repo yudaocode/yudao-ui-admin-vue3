@@ -240,48 +240,48 @@ onMounted(handleRefresh)
         </p>
       </div>
       <div>
-        <el-button type="primary" @click="handleForm()" v-hasPermi="['iot:scene-rule:create']">
+        <ElButton type="primary" @click="handleForm()" v-hasPermi="['iot:scene-rule:create']">
           <Icon icon="ep:plus" />
           新增规则
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
     <!-- 搜索和筛选 -->
-    <el-card class="mb-16px" shadow="never">
-      <el-form
+    <ElCard class="mb-16px" shadow="never">
+      <ElForm
         ref="queryFormRef"
         :model="queryParams"
         :inline="true"
         label-width="80px"
         @submit.prevent
       >
-        <el-form-item label="规则名称">
-          <el-input
+        <ElFormItem label="规则名称">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入规则名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item label="规则状态">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="规则状态">
+          <ElSelect
             v-model="queryParams.status"
             placeholder="请选择状态"
             clearable
             class="!w-240px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="创建时间">
-          <el-date-picker
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="创建时间">
+          <ElDatePicker
             v-model="queryParams.createTime"
             value-format="YYYY-MM-DD HH:mm:ss"
             type="daterange"
@@ -290,24 +290,24 @@ onMounted(handleRefresh)
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleQuery">
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton type="primary" @click="handleQuery">
             <Icon icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon icon="ep:refresh" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
+    </ElCard>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="16" class="mb-16px">
-      <el-col :span="6">
-        <el-card
+    <ElRow :gutter="16" class="mb-16px">
+      <ElCol :span="6">
+        <ElCard
           class="cursor-pointer transition-all duration-300 hover:transform hover:-translate-y-2px"
           shadow="hover"
         >
@@ -324,10 +324,10 @@ onMounted(handleRefresh)
               <div class="text-14px text-[#909399] mt-4px">总规则数</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card
+        </ElCard>
+      </ElCol>
+      <ElCol :span="6">
+        <ElCard
           class="cursor-pointer transition-all duration-300 hover:transform hover:-translate-y-2px"
           shadow="hover"
         >
@@ -344,10 +344,10 @@ onMounted(handleRefresh)
               <div class="text-14px text-[#909399] mt-4px">启用规则</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card
+        </ElCard>
+      </ElCol>
+      <ElCol :span="6">
+        <ElCard
           class="cursor-pointer transition-all duration-300 hover:transform hover:-translate-y-2px"
           shadow="hover"
         >
@@ -364,10 +364,10 @@ onMounted(handleRefresh)
               <div class="text-14px text-[#909399] mt-4px">禁用规则</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card
+        </ElCard>
+      </ElCol>
+      <ElCol :span="6">
+        <ElCard
           class="cursor-pointer transition-all duration-300 hover:transform hover:-translate-y-2px"
           shadow="hover"
         >
@@ -384,15 +384,15 @@ onMounted(handleRefresh)
               <div class="text-14px text-[#909399] mt-4px">定时规则</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </ElCard>
+      </ElCol>
+    </ElRow>
 
     <!-- 数据表格 -->
-    <el-card class="mb-20px" shadow="never">
-      <el-table v-loading="loading" :data="list" stripe @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" />
-        <el-table-column label="规则名称" prop="name" min-width="200">
+    <ElCard class="mb-20px" shadow="never">
+      <ElTable v-loading="loading" :data="list" stripe @selection-change="handleSelectionChange">
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn label="规则名称" prop="name" min-width="200">
           <template #default="{ row }">
             <div class="flex items-center gap-8px">
               <span class="font-500 text-[#303133]">{{ row.name }}</span>
@@ -402,24 +402,24 @@ onMounted(handleRefresh)
               {{ row.description }}
             </div>
           </template>
-        </el-table-column>
+        </ElTableColumn>
         <!-- 触发条件列 -->
-        <el-table-column label="触发条件" min-width="280">
+        <ElTableColumn label="触发条件" min-width="280">
           <template #default="{ row }">
             <div class="space-y-4px">
               <div class="flex flex-wrap gap-4px">
-                <el-tag type="primary" size="small" class="m-0">
+                <ElTag type="primary" size="small" class="m-0">
                   {{ getTriggerSummary(row) }}
-                </el-tag>
+                </ElTag>
               </div>
               <!-- 显示定时触发器的额外信息 -->
               <div v-if="hasTimerTrigger(row)" class="mt-4px">
-                <el-tooltip :content="getCronExpression(row)" placement="top">
-                  <el-tag size="small" type="info" class="mr-4px">
+                <ElTooltip :content="getCronExpression(row)" placement="top">
+                  <ElTag size="small" type="info" class="mr-4px">
                     <Icon icon="ep:timer" class="mr-2px" />
                     {{ getCronFrequency(row) }}
-                  </el-tag>
-                </el-tooltip>
+                  </ElTag>
+                </ElTooltip>
                 <div v-if="getNextExecutionTime(row)" class="text-12px text-[#909399] mt-2px">
                   <Icon icon="ep:clock" class="mr-2px" />
                   下次执行: {{ formatDateTime(getNextExecutionTime(row)!) }}
@@ -427,34 +427,34 @@ onMounted(handleRefresh)
               </div>
             </div>
           </template>
-        </el-table-column>
+        </ElTableColumn>
         <!-- 执行动作列 -->
-        <el-table-column label="执行动作" min-width="250">
+        <ElTableColumn label="执行动作" min-width="250">
           <template #default="{ row }">
             <div class="flex flex-wrap gap-4px">
-              <el-tag type="success" size="small" class="m-0">
+              <ElTag type="success" size="small" class="m-0">
                 {{ getActionSummary(row) }}
-              </el-tag>
+              </ElTag>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="最近触发" prop="lastTriggerTime" width="180">
+        </ElTableColumn>
+        <ElTableColumn label="最近触发" prop="lastTriggerTime" width="180">
           <template #default="{ row }">
             <span v-if="row.lastTriggerTime">
               {{ formatDateTime(row.lastTriggerTime) }}
             </span>
             <span v-else class="text-gray-400">未触发</span>
           </template>
-        </el-table-column>
-        <el-table-column label="创建时间" prop="createTime" width="180">
+        </ElTableColumn>
+        <ElTableColumn label="创建时间" prop="createTime" width="180">
           <template #default="{ row }">
             {{ formatDateTime(row.createTime) }}
           </template>
-        </el-table-column>
-        <el-table-column label="操作" width="210" fixed="right">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="210" fixed="right">
           <template #default="{ row }">
             <div>
-              <el-button
+              <ElButton
                 type="primary"
                 link
                 @click="handleForm(row)"
@@ -462,8 +462,8 @@ onMounted(handleRefresh)
               >
                 <Icon icon="ep:edit" />
                 编辑
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 :type="row.status === 0 ? 'warning' : 'success'"
                 link
                 @click="handleToggleStatus(row)"
@@ -471,8 +471,8 @@ onMounted(handleRefresh)
               >
                 <Icon :icon="row.status === 0 ? 'ep:video-pause' : 'ep:video-play'" />
                 {{ getDictLabel(DICT_TYPE.COMMON_STATUS, row.status) }}
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 type="danger"
                 class="!mr-10px"
                 link
@@ -481,11 +481,11 @@ onMounted(handleRefresh)
               >
                 <Icon icon="ep:delete" />
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
 
       <!-- 分页 -->
       <Pagination
@@ -494,7 +494,7 @@ onMounted(handleRefresh)
         v-model:limit="queryParams.pageSize"
         @pagination="handleRefresh"
       />
-    </el-card>
+    </ElCard>
 
     <!-- 表单对话框 -->
     <RuleSceneForm v-model="formVisible" :rule-scene="currentRule" @success="handleRefresh" />

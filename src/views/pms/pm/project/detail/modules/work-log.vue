@@ -94,18 +94,18 @@ defineExpose({ refresh: getWorkLogReport })
 <template>
   <div v-loading="loading">
     <!-- 搜索 -->
-    <el-form :inline="true" class="-mb-15px">
-      <el-form-item label="迭代名称">
-        <el-input
+    <ElForm :inline="true" class="-mb-15px">
+      <ElFormItem label="迭代名称">
+        <ElInput
           v-model="queryParams.iterationName"
           class="!w-240px"
           clearable
           placeholder="搜索迭代名称"
           @keyup.enter="getWorkLogReport"
         />
-      </el-form-item>
-      <el-form-item label="日期范围">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="日期范围">
+        <ElDatePicker
           v-model="queryParams.createTime"
           class="!w-240px"
           :clearable="false"
@@ -117,26 +117,26 @@ defineExpose({ refresh: getWorkLogReport })
           value-format="YYYY-MM-DD HH:mm:ss"
           @change="getWorkLogReport"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="getWorkLogReport">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton type="primary" @click="getWorkLogReport">
           <Icon icon="ep:search" />查询
-        </el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 工时汇总 -->
-    <el-alert
+    <ElAlert
       class="!mb-12px !mt-16px"
       :closable="false"
       :title="`当前范围累计登记 ${report.totalHours} 小时`"
       type="info"
     />
-    <el-empty v-if="report.groups.length === 0" description="当前范围暂无工时记录" />
+    <ElEmpty v-if="report.groups.length === 0" description="当前范围暂无工时记录" />
 
     <!-- 列表 -->
-    <el-table
+    <ElTable
       v-else
       :data="tableRows"
       default-expand-all
@@ -144,18 +144,18 @@ defineExpose({ refresh: getWorkLogReport })
       :tree-props="{ children: 'children' }"
       :show-overflow-tooltip="true"
     >
-      <el-table-column fixed="left" label="迭代 / 工作项" min-width="260">
+      <ElTableColumn fixed="left" label="迭代 / 工作项" min-width="260">
         <template #default="scope">
           <span v-if="scope.row.group" class="font-600">{{ scope.row.name }}</span>
-          <el-button v-else link type="primary" @click="handleDetail(scope.row)">
+          <ElButton v-else link type="primary" @click="handleDetail(scope.row)">
             #{{ scope.row.serialNumber }} {{ scope.row.name }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="left" label="总计" width="90">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="left" label="总计" width="90">
         <template #default="scope">{{ scope.row.totalHours }}</template>
-      </el-table-column>
-      <el-table-column v-for="date in report.dates" :key="date" align="center" min-width="110">
+      </ElTableColumn>
+      <ElTableColumn v-for="date in report.dates" :key="date" align="center" min-width="110">
         <template #header>
           <span class="whitespace-nowrap">{{ formatDateWithWeekday(date) }}</span>
         </template>
@@ -166,8 +166,8 @@ defineExpose({ refresh: getWorkLogReport })
               : scope.row.dailyHours[date]
           }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
   <!-- 工作项详情 -->
   <WorkItemDetail ref="workItemDetailRef" @success="getWorkLogReport" />

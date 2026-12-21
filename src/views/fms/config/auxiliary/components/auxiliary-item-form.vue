@@ -104,40 +104,40 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="520px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="88px"
     >
-      <el-form-item label="编码" prop="code">
-        <el-input v-model="formData.code" maxlength="64" placeholder="请输入编码" />
-      </el-form-item>
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入名称" />
-      </el-form-item>
+      <ElFormItem label="编码" prop="code">
+        <ElInput v-model="formData.code" maxlength="64" placeholder="请输入编码" />
+      </ElFormItem>
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="255" placeholder="请输入名称" />
+      </ElFormItem>
       <template v-if="isInventory">
-        <el-form-item label="规格" prop="specification">
-          <el-input v-model="formData.specification" maxlength="255" placeholder="请输入规格" />
-        </el-form-item>
-        <el-form-item label="单位" prop="unit">
-          <el-input v-model="formData.unit" maxlength="255" placeholder="请输入单位" />
-        </el-form-item>
+        <ElFormItem label="规格" prop="specification">
+          <ElInput v-model="formData.specification" maxlength="255" placeholder="请输入规格" />
+        </ElFormItem>
+        <ElFormItem label="单位" prop="unit">
+          <ElInput v-model="formData.unit" maxlength="255" placeholder="请输入单位" />
+        </ElFormItem>
       </template>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           maxlength="500"
           placeholder="请输入备注"
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

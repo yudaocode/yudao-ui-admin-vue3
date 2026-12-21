@@ -23,25 +23,25 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="对话模型" required>
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="对话模型" required>
       <ModelSelect
         v-model="config.modelId"
         class="w-full"
         :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
       />
-    </el-form-item>
-    <el-form-item label="主题" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="主题" required>
+      <ElInput
         v-model="config.prompt"
         type="textarea"
         :rows="6"
         placeholder="例如：把 {{llm_1.text}} 整理成思维导图"
       />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -51,7 +51,7 @@ function handleInsert(reference: string) {
         controls-position="right"
         :placeholder="`默认 ${timeout.default}`"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       复用思维导图：记录在「我的思维导图」，用量记入请求日志；失败不重试，停止、超时会取消生成
     </div>
@@ -61,5 +61,5 @@ function handleInsert(reference: string) {
       >、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

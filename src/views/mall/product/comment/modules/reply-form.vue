@@ -66,20 +66,20 @@ defineExpose({ open })
 
 <template>
   <Dialog title="回复" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="回复内容" prop="replyContent">
-        <el-input type="textarea" v-model="formData.replyContent" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="回复内容" prop="replyContent">
+        <ElInput type="textarea" v-model="formData.replyContent" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitReplyForm" type="primary" :disabled="formLoading">确 定 </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitReplyForm" type="primary" :disabled="formLoading">确 定 </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

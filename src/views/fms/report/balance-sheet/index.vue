@@ -103,7 +103,7 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
         target="fms-balance-sheet-table"
         title="资产负债表"
       />
-      <el-button
+      <ElButton
         v-hasPermi="['fms:report:balance-sheet:export']"
         :disabled="!queryParams.endMonth"
         :loading="exportLoading"
@@ -113,21 +113,21 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
       >
         <Icon icon="ep:download" class="mr-5px" />
         导出
-      </el-button>
+      </ElButton>
     </FmsReportPeriodBar>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <FmsReportCheckAlert :result="checkResult" :report-type="FMS_REPORT_TYPE.BALANCE_SHEET" />
-    <el-table
+    <ElTable
       id="fms-balance-sheet-table"
       v-loading="loading"
       :data="list"
       border
       height="calc(100vh - 250px)"
     >
-      <el-table-column label="资产" min-width="210">
+      <ElTableColumn label="资产" min-width="210">
         <template #default="scope">
           <div class="flex items-center gap-4px">
             <span
@@ -137,7 +137,7 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
             >
               {{ scope.row.assetName }}
             </span>
-            <el-button
+            <ElButton
               v-if="scope.row.assetEditable && fmsStore.isAccountSetWritable"
               v-hasPermi="['fms:report:balance-sheet:update']"
               link
@@ -146,20 +146,20 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
               @click="openFormula(scope.row, true)"
             >
               <Icon icon="ep:edit-pen" />
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="行次" width="64" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="行次" width="64" align="center">
         <template #default="scope">{{ scope.row.assetRowNo || '' }}</template>
-      </el-table-column>
-      <el-table-column label="期末余额" width="140" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="期末余额" width="140" align="right">
         <template #default="scope">{{ formatFmsAmount(scope.row.assetClosingAmount) }}</template>
-      </el-table-column>
-      <el-table-column label="年初余额" width="140" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="年初余额" width="140" align="right">
         <template #default="scope">{{ formatFmsAmount(scope.row.assetOpeningAmount) }}</template>
-      </el-table-column>
-      <el-table-column label="负债和所有者权益" min-width="250">
+      </ElTableColumn>
+      <ElTableColumn label="负债和所有者权益" min-width="250">
         <template #default="scope">
           <div class="flex items-center gap-4px">
             <span
@@ -173,7 +173,7 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
             >
               {{ scope.row.liabilityName }}
             </span>
-            <el-button
+            <ElButton
               v-if="scope.row.liabilityEditable && fmsStore.isAccountSetWritable"
               v-hasPermi="['fms:report:balance-sheet:update']"
               link
@@ -182,24 +182,24 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
               @click="openFormula(scope.row, false)"
             >
               <Icon icon="ep:edit-pen" />
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="行次" width="64" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="行次" width="64" align="center">
         <template #default="scope">{{ scope.row.liabilityRowNo || '' }}</template>
-      </el-table-column>
-      <el-table-column label="期末余额" width="140" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="期末余额" width="140" align="right">
         <template #default="scope">
           {{ formatFmsAmount(scope.row.liabilityClosingAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column label="年初余额" width="140" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="年初余额" width="140" align="right">
         <template #default="scope">
           {{ formatFmsAmount(scope.row.liabilityOpeningAmount) }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 公式编辑弹窗 -->

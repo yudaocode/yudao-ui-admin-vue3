@@ -129,30 +129,30 @@ watch(
 <template>
   <div class="overflow-hidden">
     <!-- 操作栏 -->
-    <el-row class="mb-10px" v-if="!disabled">
-      <el-button type="primary" plain @click="handleForm()">
+    <ElRow class="mb-10px" v-if="!disabled">
+      <ElButton type="primary" plain @click="handleForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 添加明细
-      </el-button>
-    </el-row>
+      </ElButton>
+    </ElRow>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="项目编码" align="center" prop="subjectCode" />
-      <el-table-column label="项目名称" align="center" prop="subjectName" />
-      <el-table-column label="检查内容" align="center" prop="subjectContent" />
-      <el-table-column label="检查标准" align="center" prop="subjectStandard" />
-      <el-table-column label="点检结果" align="center" prop="checkStatus">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="项目编码" align="center" prop="subjectCode" />
+      <ElTableColumn label="项目名称" align="center" prop="subjectName" />
+      <ElTableColumn label="检查内容" align="center" prop="subjectContent" />
+      <ElTableColumn label="检查标准" align="center" prop="subjectStandard" />
+      <ElTableColumn label="点检结果" align="center" prop="checkStatus">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_CHECK_RESULT" :value="scope.row.checkStatus" />
         </template>
-      </el-table-column>
-      <el-table-column label="异常描述" align="center" prop="checkResult" />
-      <el-table-column label="操作" align="center" width="130" v-if="!disabled">
+      </ElTableColumn>
+      <ElTableColumn label="异常描述" align="center" prop="checkResult" />
+      <ElTableColumn label="操作" align="center" width="130" v-if="!disabled">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -163,38 +163,38 @@ watch(
 
     <!-- 表单弹窗 -->
     <Dialog :title="formTitle" v-model="formVisible" width="500px">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-        <el-form-item label="点检项目" prop="subjectId">
+      <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+        <ElFormItem label="点检项目" prop="subjectId">
           <DvSubjectSelect
             v-model="formData.subjectId"
             :subject-type="MesDvSubjectTypeEnum.CHECK"
           />
-        </el-form-item>
-        <el-form-item label="点检结果" prop="checkStatus">
-          <el-radio-group v-model="formData.checkStatus">
-            <el-radio
+        </ElFormItem>
+        <ElFormItem label="点检结果" prop="checkStatus">
+          <ElRadioGroup v-model="formData.checkStatus">
+            <ElRadio
               v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_CHECK_RESULT)"
               :key="dict.value"
               :value="dict.value"
             >
               {{ dict.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem
           label="异常描述"
           prop="checkResult"
           v-if="formData.checkStatus === MesDvCheckResultEnum.ABNORMAL"
         >
-          <el-input v-model="formData.checkResult" type="textarea" placeholder="请输入异常描述" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+          <ElInput v-model="formData.checkResult" type="textarea" placeholder="请输入异常描述" />
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="formVisible = false">取 消</el-button>
-        <el-button type="primary" @click="submitForm" :loading="formLoading">确 定</el-button>
+        <ElButton @click="formVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="submitForm" :loading="formLoading">确 定</ElButton>
       </template>
     </Dialog>
   </div>

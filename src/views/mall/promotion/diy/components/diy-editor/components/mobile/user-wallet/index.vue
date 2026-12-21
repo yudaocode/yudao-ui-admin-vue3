@@ -8,7 +8,5 @@ defineProps<{ property: UserWalletProperty }>()
 </script>
 
 <template>
-  <el-image
-    src="https://shopro.sheepjs.com/admin/static/images/shop/decorate/walletCardStyle.png"
-  />
+  <ElImage src="https://shopro.sheepjs.com/admin/static/images/shop/decorate/walletCardStyle.png" />
 </template>

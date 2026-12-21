@@ -122,7 +122,7 @@ onMounted(async () => {
 
 <template>
   <!-- struct 数据展示 -->
-  <el-form-item
+  <ElFormItem
     :rules="[{ required: true, validator: validateList, trigger: 'change' }]"
     label="JSON 对象"
   >
@@ -133,35 +133,35 @@ onMounted(async () => {
     >
       <span>参数名称：{{ item.name }}</span>
       <div class="btn">
-        <el-button link type="primary" @click="handleForm(item)">编辑</el-button>
-        <el-divider direction="vertical" />
-        <el-button link type="danger" @click="handleRemove(index)">删除</el-button>
+        <ElButton link type="primary" @click="handleForm(item)">编辑</ElButton>
+        <ElDivider direction="vertical" />
+        <ElButton link type="danger" @click="handleRemove(index)">删除</ElButton>
       </div>
     </div>
-    <el-button link type="primary" @click="handleForm(null)">+新增参数</el-button>
-  </el-form-item>
+    <ElButton link type="primary" @click="handleForm(null)">+新增参数</ElButton>
+  </ElFormItem>
 
   <!-- struct 表单 -->
   <Dialog v-model="dialogVisible" :title="dialogTitle" append-to-body>
-    <el-form
+    <ElForm
       ref="structFormRef"
       v-loading="formLoading"
       :model="formData"
       :rules="ThingModelFormRules"
       label-width="100px"
     >
-      <el-form-item label="参数名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入功能名称" />
-      </el-form-item>
-      <el-form-item label="标识符" prop="identifier">
-        <el-input v-model="formData.identifier" placeholder="请输入标识符" />
-      </el-form-item>
+      <ElFormItem label="参数名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入功能名称" />
+      </ElFormItem>
+      <ElFormItem label="标识符" prop="identifier">
+        <ElInput v-model="formData.identifier" placeholder="请输入标识符" />
+      </ElFormItem>
       <!-- 属性配置 -->
       <ThingModelProperty v-model="formData.property" is-struct-data-specs />
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

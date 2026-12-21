@@ -253,7 +253,7 @@ onMounted(() => {
             class="m-auto h-[calc(100%-60px)] w-[100%] flex items-center at-2xl:max-w-500px at-lg:max-w-500px at-md:max-w-500px at-xl:max-w-500px"
           >
             <!-- 账号登录 -->
-            <el-form
+            <ElForm
               v-show="getShow"
               ref="formLogin"
               :model="loginData.loginForm"
@@ -263,15 +263,15 @@ onMounted(() => {
               label-width="120px"
               size="large"
             >
-              <el-row style="margin-right: -10px; margin-left: -10px">
-                <el-col :span="24" style="padding-right: 10px; padding-left: 10px">
-                  <el-form-item>
+              <ElRow style="margin-right: -10px; margin-left: -10px">
+                <ElCol :span="24" style="padding-right: 10px; padding-left: 10px">
+                  <ElFormItem>
                     <LoginFormTitle style="width: 100%" />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24" style="padding-right: 10px; padding-left: 10px">
-                  <el-form-item v-if="tenantEnable" prop="tenantId">
-                    <el-select
+                  </ElFormItem>
+                </ElCol>
+                <ElCol :span="24" style="padding-right: 10px; padding-left: 10px">
+                  <ElFormItem v-if="tenantEnable" prop="tenantId">
+                    <ElSelect
                       v-model="loginData.loginForm.tenantId"
                       :placeholder="t('login.tenantNamePlaceholder')"
                       class="w-full"
@@ -280,27 +280,27 @@ onMounted(() => {
                       <template #prefix>
                         <Icon icon="ep:house" />
                       </template>
-                      <el-option
+                      <ElOption
                         v-for="item in tenantList"
                         :key="item.id"
                         :label="item.name"
                         :value="item.id"
                       />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24" style="padding-right: 10px; padding-left: 10px">
-                  <el-form-item prop="username">
-                    <el-input
+                    </ElSelect>
+                  </ElFormItem>
+                </ElCol>
+                <ElCol :span="24" style="padding-right: 10px; padding-left: 10px">
+                  <ElFormItem prop="username">
+                    <ElInput
                       v-model="loginData.loginForm.username"
                       :placeholder="t('login.usernamePlaceholder')"
                       :prefix-icon="iconAvatar"
                     />
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24" style="padding-right: 10px; padding-left: 10px">
-                  <el-form-item prop="password">
-                    <el-input
+                  </ElFormItem>
+                </ElCol>
+                <ElCol :span="24" style="padding-right: 10px; padding-left: 10px">
+                  <ElFormItem prop="password">
+                    <ElInput
                       v-model="loginData.loginForm.password"
                       :placeholder="t('login.passwordPlaceholder')"
                       :prefix-icon="iconLock"
@@ -308,9 +308,9 @@ onMounted(() => {
                       type="password"
                       @keyup.enter.stop="getCode()"
                     />
-                  </el-form-item>
-                </el-col>
-                <el-col
+                  </ElFormItem>
+                </ElCol>
+                <ElCol
                   :span="24"
                   style="
                     padding-right: 10px;
@@ -319,33 +319,33 @@ onMounted(() => {
                     margin-bottom: -20px;
                   "
                 >
-                  <el-form-item>
-                    <el-row justify="space-between" style="width: 100%">
-                      <el-col :span="6">
-                        <el-checkbox v-model="loginData.loginForm.rememberMe">
+                  <ElFormItem>
+                    <ElRow justify="space-between" style="width: 100%">
+                      <ElCol :span="6">
+                        <ElCheckbox v-model="loginData.loginForm.rememberMe">
                           {{ t('login.remember') }}
-                        </el-checkbox>
-                      </el-col>
-                      <el-col :offset="6" :span="12">
-                        <el-link style="float: right" type="primary">
+                        </ElCheckbox>
+                      </ElCol>
+                      <ElCol :offset="6" :span="12">
+                        <ElLink style="float: right" type="primary">
                           {{ t('login.forgetPassword') }}
-                        </el-link>
-                      </el-col>
-                    </el-row>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24" style="padding-right: 10px; padding-left: 10px">
-                  <el-form-item>
-                    <el-button
+                        </ElLink>
+                      </ElCol>
+                    </ElRow>
+                  </ElFormItem>
+                </ElCol>
+                <ElCol :span="24" style="padding-right: 10px; padding-left: 10px">
+                  <ElFormItem>
+                    <ElButton
                       :loading="loginLoading"
                       class="w-[100%]"
                       type="primary"
                       @click="getCode()"
                     >
                       {{ t('login.login') }}
-                    </el-button>
-                  </el-form-item>
-                </el-col>
+                    </ElButton>
+                  </ElFormItem>
+                </ElCol>
                 <Verify
                   v-if="loginData.captchaEnable"
                   ref="verify"
@@ -354,8 +354,8 @@ onMounted(() => {
                   mode="pop"
                   @success="handleLogin"
                 />
-              </el-row>
-            </el-form>
+              </ElRow>
+            </ElForm>
           </div>
         </Transition>
       </div>

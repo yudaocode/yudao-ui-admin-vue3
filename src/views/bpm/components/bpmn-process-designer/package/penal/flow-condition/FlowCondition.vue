@@ -139,64 +139,60 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="panel-tab__content">
-    <el-form :model="flowConditionForm" label-width="90px" size="small">
-      <el-form-item label="流转类型">
-        <el-select v-model="flowConditionForm.type" @change="updateFlowType">
-          <el-option label="普通流转路径" value="normal" />
-          <el-option label="默认流转路径" value="default" />
-          <el-option label="条件流转路径" value="condition" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="条件格式" v-if="flowConditionForm.type === 'condition'" key="condition">
-        <el-select v-model="flowConditionForm.conditionType">
-          <el-option label="表达式" value="expression" />
-          <el-option label="脚本" value="script" />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+    <ElForm :model="flowConditionForm" label-width="90px" size="small">
+      <ElFormItem label="流转类型">
+        <ElSelect v-model="flowConditionForm.type" @change="updateFlowType">
+          <ElOption label="普通流转路径" value="normal" />
+          <ElOption label="默认流转路径" value="default" />
+          <ElOption label="条件流转路径" value="condition" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="条件格式" v-if="flowConditionForm.type === 'condition'" key="condition">
+        <ElSelect v-model="flowConditionForm.conditionType">
+          <ElOption label="表达式" value="expression" />
+          <ElOption label="脚本" value="script" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         label="表达式"
         v-if="flowConditionForm.conditionType && flowConditionForm.conditionType === 'expression'"
         key="express"
       >
-        <el-input
+        <ElInput
           v-model="flowConditionForm.body"
           style="width: 192px"
           clearable
           @change="updateFlowCondition"
         />
-      </el-form-item>
+      </ElFormItem>
       <template
         v-if="flowConditionForm.conditionType && flowConditionForm.conditionType === 'script'"
       >
-        <el-form-item label="脚本语言" key="language">
-          <el-input v-model="flowConditionForm.language" clearable @change="updateFlowCondition" />
-        </el-form-item>
-        <el-form-item label="脚本类型" key="scriptType">
-          <el-select v-model="flowConditionForm.scriptType">
-            <el-option label="内联脚本" value="inlineScript" />
-            <el-option label="外部脚本" value="externalScript" />
-          </el-select>
-        </el-form-item>
-        <el-form-item
-          label="脚本"
-          v-if="flowConditionForm.scriptType === 'inlineScript'"
-          key="body"
-        >
-          <el-input
+        <ElFormItem label="脚本语言" key="language">
+          <ElInput v-model="flowConditionForm.language" clearable @change="updateFlowCondition" />
+        </ElFormItem>
+        <ElFormItem label="脚本类型" key="scriptType">
+          <ElSelect v-model="flowConditionForm.scriptType">
+            <ElOption label="内联脚本" value="inlineScript" />
+            <ElOption label="外部脚本" value="externalScript" />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="脚本" v-if="flowConditionForm.scriptType === 'inlineScript'" key="body">
+          <ElInput
             v-model="flowConditionForm.body"
             type="textarea"
             clearable
             @change="updateFlowCondition"
           />
-        </el-form-item>
-        <el-form-item
+        </ElFormItem>
+        <ElFormItem
           label="资源地址"
           v-if="flowConditionForm.scriptType === 'externalScript'"
           key="resource"
         >
-          <el-input v-model="flowConditionForm.resource" clearable @change="updateFlowCondition" />
-        </el-form-item>
+          <ElInput v-model="flowConditionForm.resource" clearable @change="updateFlowCondition" />
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
   </div>
 </template>

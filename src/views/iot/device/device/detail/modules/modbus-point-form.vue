@@ -189,41 +189,41 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="600px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="物模型属性" prop="thingModelId">
-        <el-select
+      <ElFormItem label="物模型属性" prop="thingModelId">
+        <ElSelect
           v-model="formData.thingModelId"
           placeholder="请选择物模型属性"
           filterable
           class="!w-full"
           @change="handleThingModelChange"
         >
-          <el-option
+          <ElOption
             v-for="item in propertyList"
             :key="item.id!"
             :label="`${item.name} (${item.identifier})`"
             :value="item.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="功能码" prop="functionCode">
-        <el-select v-model="formData.functionCode" placeholder="请选择功能码" class="!w-full">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="功能码" prop="functionCode">
+        <ElSelect v-model="formData.functionCode" placeholder="请选择功能码" class="!w-full">
+          <ElOption
             v-for="item in ModbusFunctionCodeOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="寄存器地址" prop="registerAddress">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="寄存器地址" prop="registerAddress">
+        <ElInput
           v-model.number="formData.registerAddress"
           type="number"
           :min="0"
@@ -234,10 +234,10 @@ defineExpose({ open })
           <template #suffix>
             <span class="text-gray-400">{{ registerAddressHex }}</span>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="寄存器数量" prop="registerCount">
-        <el-input-number
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="寄存器数量" prop="registerCount">
+        <ElInputNumber
           v-model="formData.registerCount"
           :min="1"
           :max="125"
@@ -245,9 +245,9 @@ defineExpose({ open })
           placeholder="请输入寄存器数量"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item v-if="showBitIndex" label="位索引" prop="bitIndex">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem v-if="showBitIndex" label="位索引" prop="bitIndex">
+        <ElInputNumber
           v-model="formData.bitIndex"
           :min="0"
           :max="15"
@@ -257,34 +257,34 @@ defineExpose({ open })
           class="!w-full"
         />
         <div class="text-xs text-gray-400">0 为最低位；位点位忽略缩放因子和字节序</div>
-      </el-form-item>
-      <el-form-item label="原始数据类型" prop="rawDataType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="原始数据类型" prop="rawDataType">
+        <ElSelect
           v-model="formData.rawDataType"
           placeholder="请选择数据类型"
           class="!w-full"
           @change="handleRawDataTypeChange"
         >
-          <el-option
+          <ElOption
             v-for="item in ModbusRawDataTypeOptions"
             :key="item.value"
             :label="`${item.label} - ${item.description}`"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="字节序" prop="byteOrder">
-        <el-select v-model="formData.byteOrder" placeholder="请选择字节序" class="!w-full">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="字节序" prop="byteOrder">
+        <ElSelect v-model="formData.byteOrder" placeholder="请选择字节序" class="!w-full">
+          <ElOption
             v-for="item in currentByteOrderOptions"
             :key="item.value"
             :label="`${item.label} - ${item.description}`"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="缩放因子" prop="scale">
-        <el-input-number
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="缩放因子" prop="scale">
+        <ElInputNumber
           v-model="formData.scale"
           :precision="6"
           :step="0.1"
@@ -292,9 +292,9 @@ defineExpose({ open })
           placeholder="请输入缩放因子"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="轮询间隔(ms)" prop="pollInterval">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="轮询间隔(ms)" prop="pollInterval">
+        <ElInputNumber
           v-model="formData.pollInterval"
           :min="100"
           :step="1000"
@@ -302,22 +302,22 @@ defineExpose({ open })
           placeholder="请输入轮询间隔"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" @click="submitForm" :loading="formLoading">确定</el-button>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
+      <ElButton type="primary" @click="submitForm" :loading="formLoading">确定</ElButton>
     </template>
   </Dialog>
 </template>

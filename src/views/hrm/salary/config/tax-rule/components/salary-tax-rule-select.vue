@@ -59,7 +59,7 @@ onMounted(getTaxRuleList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :clearable="clearable"
     :disabled="disabled"
@@ -69,11 +69,11 @@ onMounted(getTaxRuleList)
     class="w-full"
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="taxRule in taxRuleOptions"
       :key="taxRule.id"
       :label="taxRule.name"
       :value="taxRule.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

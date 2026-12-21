@@ -78,34 +78,34 @@ defineExpose({ open })
 
 <template>
   <Dialog title="假期设置" v-model="dialogVisible" width="400px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="80px"
       v-loading="formLoading"
     >
-      <el-form-item label="日期" prop="day">
-        <el-input :model-value="dayDisplay" readonly />
-      </el-form-item>
-      <el-form-item label="类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio
+      <ElFormItem label="日期" prop="day">
+        <ElInput :model-value="dayDisplay" readonly />
+      </ElFormItem>
+      <ElFormItem label="类型" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_CAL_HOLIDAY_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" type="textarea" :rows="3" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" type="textarea" :rows="3" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

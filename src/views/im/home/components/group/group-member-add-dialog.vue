@@ -129,7 +129,7 @@ defineExpose({
     - 已在群成员通过 disabledIds 传入，不再走 checked+disabled 的"已勾选灰态"
     - 对外接口：ref + open({ groupId }) + emit reload(friendIds)
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     title="添加群成员"
     width="720px"
@@ -145,12 +145,12 @@ defineExpose({
     </div>
 
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" :disabled="!canSubmit" @click="handleOk">
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton type="primary" :loading="submitting" :disabled="!canSubmit" @click="handleOk">
         添加
-      </el-button>
+      </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

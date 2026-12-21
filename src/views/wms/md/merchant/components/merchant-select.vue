@@ -77,7 +77,7 @@ onMounted(loadSelectableList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-bind="$attrs"
     v-model="selectValue"
     :clearable="clearable"
@@ -88,11 +88,11 @@ onMounted(loadSelectableList)
     filterable
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="merchant in filteredList"
       :key="merchant.id!"
       :label="merchant.name"
       :value="merchant.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

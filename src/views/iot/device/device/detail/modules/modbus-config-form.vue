@@ -111,7 +111,7 @@ defineExpose({ open })
 
 <template>
   <Dialog title="编辑 Modbus 连接配置" v-model="dialogVisible" width="600px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -120,11 +120,11 @@ defineExpose({ open })
     >
       <!-- Client 模式专有字段：IP、端口、超时、重试 -->
       <template v-if="isClient">
-        <el-form-item label="IP 地址" prop="ip">
-          <el-input v-model="formData.ip" placeholder="请输入 Modbus 服务器 IP 地址" />
-        </el-form-item>
-        <el-form-item label="端口" prop="port">
-          <el-input-number
+        <ElFormItem label="IP 地址" prop="ip">
+          <ElInput v-model="formData.ip" placeholder="请输入 Modbus 服务器 IP 地址" />
+        </ElFormItem>
+        <ElFormItem label="端口" prop="port">
+          <ElInputNumber
             v-model="formData.port"
             placeholder="请输入端口"
             :min="1"
@@ -132,11 +132,11 @@ defineExpose({ open })
             controls-position="right"
             class="!w-full"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
       <!-- 公共字段：从站地址 -->
-      <el-form-item label="从站地址" prop="slaveId">
-        <el-input-number
+      <ElFormItem label="从站地址" prop="slaveId">
+        <ElInputNumber
           v-model="formData.slaveId"
           :min="1"
           :max="247"
@@ -144,11 +144,11 @@ defineExpose({ open })
           placeholder="请输入从站地址，范围 1-247"
           class="!w-full"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- Client 模式专有字段：超时、重试 -->
       <template v-if="isClient">
-        <el-form-item label="连接超时(ms)" prop="timeout">
-          <el-input-number
+        <ElFormItem label="连接超时(ms)" prop="timeout">
+          <ElInputNumber
             v-model="formData.timeout"
             :min="1000"
             :step="1000"
@@ -156,9 +156,9 @@ defineExpose({ open })
             placeholder="请输入连接超时时间"
             class="!w-full"
           />
-        </el-form-item>
-        <el-form-item label="重试间隔(ms)" prop="retryInterval">
-          <el-input-number
+        </ElFormItem>
+        <ElFormItem label="重试间隔(ms)" prop="retryInterval">
+          <ElInputNumber
             v-model="formData.retryInterval"
             :min="1000"
             :step="1000"
@@ -166,49 +166,49 @@ defineExpose({ open })
             placeholder="请输入重试间隔"
             class="!w-full"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
       <!-- Server 模式专有字段：模式、帧格式 -->
       <template v-if="isServer">
-        <el-form-item label="工作模式" prop="mode">
-          <el-radio-group v-model="formData.mode">
-            <el-radio
+        <ElFormItem label="工作模式" prop="mode">
+          <ElRadioGroup v-model="formData.mode">
+            <ElRadio
               v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_MODE)"
               :key="dict.value"
               :label="dict.value"
             >
               {{ dict.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="帧格式" prop="frameFormat">
-          <el-radio-group v-model="formData.frameFormat">
-            <el-radio
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="帧格式" prop="frameFormat">
+          <ElRadioGroup v-model="formData.frameFormat">
+            <ElRadio
               v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT)"
               :key="dict.value"
               :label="dict.value"
             >
               {{ dict.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
       </template>
       <!-- 公共字段：状态 -->
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" @click="submitForm" :loading="formLoading">确定</el-button>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
+      <ElButton type="primary" @click="submitForm" :loading="formLoading">确定</ElButton>
     </template>
   </Dialog>
 </template>

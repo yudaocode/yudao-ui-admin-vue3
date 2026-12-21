@@ -66,25 +66,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="商家备注" width="45%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          :rows="3"
-          placeholder="请输入订单备注"
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" :rows="3" placeholder="请输入订单备注" type="textarea" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

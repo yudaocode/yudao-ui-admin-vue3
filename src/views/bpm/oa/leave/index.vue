@@ -122,30 +122,30 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="请假类型" prop="type">
-        <el-select
+      <ElFormItem label="请假类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           class="!w-240px"
           clearable
           placeholder="请选择请假类型"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="申请时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -154,103 +154,103 @@ onMounted(handleRefresh)
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="审批结果" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="审批结果" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择审批结果"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="原因" prop="reason">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="原因" prop="reason">
+        <ElInput
           v-model="queryParams.reason"
           class="!w-240px"
           clearable
           placeholder="请输入原因"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button plain type="primary" @click="handleCreate()">
+        </ElButton>
+        <ElButton plain type="primary" @click="handleCreate()">
           <Icon class="mr-5px" icon="ep:plus" />
           发起请假
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="申请编号" prop="id" />
-      <el-table-column align="center" label="状态" prop="status">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" label="申请编号" prop="id" />
+      <ElTableColumn align="center" label="状态" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="开始时间"
         prop="startTime"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="结束时间"
         prop="endTime"
         width="180"
       />
-      <el-table-column align="center" label="请假类型" prop="type">
+      <ElTableColumn align="center" label="请假类型" prop="type">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.BPM_OA_LEAVE_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="原因" prop="reason" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="原因" prop="reason" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="申请时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作" width="200">
+      <ElTableColumn align="center" label="操作" width="200">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['bpm:oa-leave:query']"
             link
             type="primary"
             @click="handleDetail(scope.row)"
           >
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['bpm:oa-leave:query']"
             link
             type="primary"
             @click="handleProcessDetail(scope.row)"
           >
             进度
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === BpmProcessInstanceStatus.RUNNING"
             v-hasPermi="['bpm:process-instance:cancel']"
             link
@@ -258,8 +258,8 @@ onMounted(handleRefresh)
             @click="handleCancel(scope.row)"
           >
             取消
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status !== 1"
             v-hasPermi="['bpm:oa-leave:create']"
             link
@@ -267,10 +267,10 @@ onMounted(handleRefresh)
             @click="handleReCreate(scope.row)"
           >
             重新发起
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

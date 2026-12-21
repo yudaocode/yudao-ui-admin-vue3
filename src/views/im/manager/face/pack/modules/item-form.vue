@@ -144,28 +144,28 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="500">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="表情图" prop="url">
+      <ElFormItem label="表情图" prop="url">
         <ImageUpload v-model="formData.url" @update:model-value="onUrlChange" />
-      </el-form-item>
-      <el-form-item label="表情名" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="表情名" prop="name">
+        <ElInput
           v-model="formData.name"
           placeholder="可选；如「狗头」「捂脸」"
           maxlength="64"
           show-word-limit
           class="w-1/1"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 尺寸：拆两个 form-item 让 prop / rules 各自绑定，避免单 form-item 时 rules 不生效 -->
-      <el-form-item label="宽度" prop="width">
-        <el-input-number
+      <ElFormItem label="宽度" prop="width">
+        <ElInputNumber
           v-model="formData.width"
           :min="1"
           :max="2048"
@@ -175,40 +175,40 @@ defineExpose({ open })
         <span class="ml-2 text-12px text-[var(--el-text-color-placeholder)]">
           上传后自动探测；可手动调整（1 ~ 2048 像素）
         </span>
-      </el-form-item>
-      <el-form-item label="高度" prop="height">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="高度" prop="height">
+        <ElInputNumber
           v-model="formData.height"
           :min="1"
           :max="2048"
           controls-position="right"
           class="!w-1/3"
         />
-      </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sort">
+        <ElInputNumber
           v-model="formData.sort"
           :min="0"
           :max="9999"
           controls-position="right"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status" class="w-1/1">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status" class="w-1/1">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

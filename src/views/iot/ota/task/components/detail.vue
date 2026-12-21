@@ -141,120 +141,120 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="升级任务详情" width="1200px" append-to-body>
     <!-- 任务信息 -->
     <ContentWrap title="任务信息" class="mb-20px">
-      <el-descriptions :column="3" v-loading="taskLoading" border>
-        <el-descriptions-item label="任务编号">{{ detailData.id }}</el-descriptions-item>
-        <el-descriptions-item label="任务名称">{{ detailData.name }}</el-descriptions-item>
-        <el-descriptions-item label="升级范围">
+      <ElDescriptions :column="3" v-loading="taskLoading" border>
+        <ElDescriptionsItem label="任务编号">{{ detailData.id }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="任务名称">{{ detailData.name }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="升级范围">
           <DictTag :type="DICT_TYPE.IOT_OTA_TASK_DEVICE_SCOPE" :value="detailData.deviceScope!" />
-        </el-descriptions-item>
-        <el-descriptions-item label="任务状态">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="任务状态">
           <DictTag :type="DICT_TYPE.IOT_OTA_TASK_STATUS" :value="detailData.status!" />
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建时间">
           {{ formatDateTime(detailData.createTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="任务描述" :span="3">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="任务描述" :span="3">
           {{ detailData.description }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
 
     <!-- 任务升级设备统计 -->
     <ContentWrap title="升级设备统计" class="mb-20px">
-      <el-row :gutter="20" class="py-20px" v-loading="taskStatisticsLoading">
-        <el-col :span="6">
+      <ElRow :gutter="20" class="py-20px" v-loading="taskStatisticsLoading">
+        <ElCol :span="6">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-blue-500">
               {{ Object.values(taskStatistics).reduce((sum, count) => sum + (count || 0), 0) || 0 }}
             </div>
             <div class="text-14px text-gray-600">升级设备总数</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-gray-400">
               {{ taskStatistics[IoTOtaTaskRecordStatusEnum.PENDING.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">待推送</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-blue-400">
               {{ taskStatistics[IoTOtaTaskRecordStatusEnum.PUSHED.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">已推送</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-yellow-500">
               {{ taskStatistics[IoTOtaTaskRecordStatusEnum.UPGRADING.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">正在升级</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-green-500">
               {{ taskStatistics[IoTOtaTaskRecordStatusEnum.SUCCESS.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">升级成功</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-red-500">
               {{ taskStatistics[IoTOtaTaskRecordStatusEnum.FAILURE.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">升级失败</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-gray-400">
               {{ taskStatistics[IoTOtaTaskRecordStatusEnum.CANCELED.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">升级取消</div>
           </div>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </ContentWrap>
 
     <!-- 设备管理 -->
     <ContentWrap title="升级设备记录">
       <!-- Tab 切换 -->
-      <el-tabs v-model="activeTab" @tab-click="handleTabClick" class="mb-15px">
-        <el-tab-pane v-for="tab in statusTabs" :key="tab.key" :label="tab.label" :name="tab.key" />
-      </el-tabs>
+      <ElTabs v-model="activeTab" @tab-click="handleTabClick" class="mb-15px">
+        <ElTabPane v-for="tab in statusTabs" :key="tab.key" :label="tab.label" :name="tab.key" />
+      </ElTabs>
       <!-- Tab 内容 -->
       <div v-for="tab in statusTabs" :key="tab.key" v-show="activeTab === tab.key">
         <!-- 设备列表 -->
-        <el-table
+        <ElTable
           v-loading="recordLoading"
           :data="recordList"
           :stripe="true"
           :show-overflow-tooltip="true"
         >
-          <el-table-column label="设备名称" align="center" prop="deviceName" />
-          <el-table-column label="当前版本" align="center" prop="fromFirmwareVersion" />
-          <el-table-column label="升级状态" align="center" prop="status" width="120">
+          <ElTableColumn label="设备名称" align="center" prop="deviceName" />
+          <ElTableColumn label="当前版本" align="center" prop="fromFirmwareVersion" />
+          <ElTableColumn label="升级状态" align="center" prop="status" width="120">
             <template #default="scope">
               <DictTag :type="DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS" :value="scope.row.status" />
             </template>
-          </el-table-column>
-          <el-table-column label="升级进度" align="center" prop="progress" width="120">
+          </ElTableColumn>
+          <ElTableColumn label="升级进度" align="center" prop="progress" width="120">
             <template #default="scope"> {{ scope.row.progress }}% </template>
-          </el-table-column>
-          <el-table-column label="状态描述" align="center" prop="description" />
-          <el-table-column label="更新时间" align="center" prop="updateTime" width="180">
+          </ElTableColumn>
+          <ElTableColumn label="状态描述" align="center" prop="description" />
+          <ElTableColumn label="更新时间" align="center" prop="updateTime" width="180">
             <template #default="scope">
               {{ formatDateTime(scope.row.updateTime) }}
             </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center" width="80">
+          </ElTableColumn>
+          <ElTableColumn label="操作" align="center" width="80">
             <template #default="scope">
-              <el-button
+              <ElButton
                 v-if="
                   [
                     IoTOtaTaskRecordStatusEnum.PENDING.value,
@@ -268,10 +268,10 @@ defineExpose({ open })
                 v-hasPermi="['iot:ota-task-record:cancel']"
               >
                 取消
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <!-- 分页 -->
         <Pagination
           :total="recordTotal"

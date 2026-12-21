@@ -22,43 +22,43 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="站内信详情">
-    <el-descriptions :column="1" border>
-      <el-descriptions-item label="编号" min-width="120">
+    <ElDescriptions :column="1" border>
+      <ElDescriptionsItem label="编号" min-width="120">
         {{ detailData.id }}
-      </el-descriptions-item>
-      <el-descriptions-item label="用户类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用户类型">
         <DictTag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
-      </el-descriptions-item>
-      <el-descriptions-item label="用户编号">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用户编号">
         {{ detailData.userId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="模版编号">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模版编号">
         {{ detailData.templateId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="模板编码">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模板编码">
         {{ detailData.templateCode }}
-      </el-descriptions-item>
-      <el-descriptions-item label="发送人名称">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="发送人名称">
         {{ detailData.templateNickname }}
-      </el-descriptions-item>
-      <el-descriptions-item label="模版内容">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模版内容">
         {{ detailData.templateContent }}
-      </el-descriptions-item>
-      <el-descriptions-item label="模版参数">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模版参数">
         {{ detailData.templateParams }}
-      </el-descriptions-item>
-      <el-descriptions-item label="模版类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="模版类型">
         <DictTag :type="DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE" :value="detailData.templateType" />
-      </el-descriptions-item>
-      <el-descriptions-item label="是否已读">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="是否已读">
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.readStatus" />
-      </el-descriptions-item>
-      <el-descriptions-item label="阅读时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="阅读时间">
         {{ formatDateTime(detailData.readTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>

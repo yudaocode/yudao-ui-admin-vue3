@@ -33,7 +33,7 @@ function handleDelete(index: number) {
 </script>
 
 <template>
-  <el-text type="info" size="small"> 拖动左上角的小圆点可对其排序 </el-text>
+  <ElText type="info" size="small"> 拖动左上角的小圆点可对其排序 </ElText>
   <VueDraggable
     :list="formData"
     :force-fallback="false"
@@ -51,29 +51,29 @@ function handleDelete(index: number) {
           class="m--8px m-b-4px flex flex-row items-center justify-between p-8px"
           style="background-color: var(--app-content-bg-color)"
         >
-          <el-tooltip content="拖动排序">
+          <ElTooltip content="拖动排序">
             <Icon
               icon="ic:round-drag-indicator"
               class="drag-icon cursor-move"
               style="color: #8a909c"
             />
-          </el-tooltip>
-          <el-tooltip content="删除">
+          </ElTooltip>
+          <ElTooltip content="删除">
             <Icon
               icon="ep:delete"
               class="cursor-pointer text-red-5"
               v-if="formData.length > min"
               @click="handleDelete(index)"
             />
-          </el-tooltip>
+          </ElTooltip>
         </div>
         <!-- 内容区 -->
         <slot :element="element" :index="index"></slot>
       </div>
     </template>
   </VueDraggable>
-  <el-tooltip :disabled="limit < 1" :content="`最多添加${limit}个`">
-    <el-button
+  <ElTooltip :disabled="limit < 1" :content="`最多添加${limit}个`">
+    <ElButton
       type="primary"
       plain
       class="m-t-4px w-full"
@@ -81,6 +81,6 @@ function handleDelete(index: number) {
       @click="handleAdd"
     >
       <Icon icon="ep:plus" /><span>添加</span>
-    </el-button>
-  </el-tooltip>
+    </ElButton>
+  </ElTooltip>
 </template>

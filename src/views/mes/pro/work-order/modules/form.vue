@@ -269,7 +269,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -277,122 +277,122 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="工单编码" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="工单编码" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入工单编码"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode" :disabled="isHeaderReadonly"> 生成 </el-button>
+                <ElButton @click="generateCode" :disabled="isHeaderReadonly"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="工单名称" prop="name">
-            <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="工单名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入工单名称"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="工单来源" prop="orderSourceType">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="工单来源" prop="orderSourceType">
+            <ElSelect
               v-model="formData.orderSourceType"
               placeholder="请选择工单来源"
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER">
-          <el-form-item label="来源单据编号" prop="orderSourceCode">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER">
+          <ElFormItem label="来源单据编号" prop="orderSourceCode">
+            <ElInput
               v-model="formData.orderSourceCode"
               placeholder="请输入来源单据编号"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工单类型" prop="type">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工单类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择工单类型"
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="产品" prop="productId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="产品" prop="productId">
             <MdItemSelect v-model="formData.productId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工单数量" prop="quantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工单数量" prop="quantity">
+            <ElInputNumber
               v-model="formData.quantity"
               :min="1"
               :precision="2"
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER">
-          <el-form-item label="客户" prop="clientId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER">
+          <ElFormItem label="客户" prop="clientId">
             <MdClientSelect v-model="formData.clientId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol
           :span="8"
           v-if="
             formData.type === MesProWorkOrderTypeEnum.OUTSOURCE ||
             formData.type === MesProWorkOrderTypeEnum.PURCHASE
           "
         >
-          <el-form-item label="供应商" prop="vendorId">
+          <ElFormItem label="供应商" prop="vendorId">
             <MdVendorSelect v-model="formData.vendorId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="批次号" prop="batchCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="批次号" prop="batchCode">
+            <ElInput
               v-model="formData.batchCode"
               placeholder="请输入批次号"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="需求日期" prop="requestDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="需求日期" prop="requestDate">
+            <ElDatePicker
               v-model="formData.requestDate"
               type="date"
               placeholder="请选择需求日期"
@@ -400,70 +400,70 @@ defineExpose({ open })
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formType !== 'create'">
-          <el-form-item label="工单状态" prop="status">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formType !== 'create'">
+          <ElFormItem label="工单状态" prop="status">
             <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="formData.status ?? ''" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               type="textarea"
               v-model="formData.remark"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- BOM / 物料需求 Tab：非新建模式时显示 -->
     <template v-if="formData.id">
-      <el-tabs v-model="activeTab" class="mt-15px">
-        <el-tab-pane label="工单 BOM" name="bom">
+      <ElTabs v-model="activeTab" class="mt-15px">
+        <ElTabPane label="工单 BOM" name="bom">
           <WorkOrderBomList
             :work-order-id="formData.id"
             :work-order="formData"
             :form-type="formType"
             @generate-work-order="handleGenerateWorkOrder"
           />
-        </el-tab-pane>
-        <el-tab-pane label="物料需求" name="item">
+        </ElTabPane>
+        <ElTabPane label="物料需求" name="item">
           <WorkOrderItemList :work-order-id="formData.id" />
-        </el-tab-pane>
-      </el-tabs>
+        </ElTabPane>
+      </ElTabs>
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesProWorkOrderStatusEnum.PREPARE"
         @click="handleConfirm"
         type="warning"
         :disabled="formLoading"
       >
         确 认
-      </el-button>
-      <el-button v-if="isConfirm" @click="handleConfirm" type="warning" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isConfirm" @click="handleConfirm" type="warning" :disabled="formLoading">
         确 认
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
         完 成
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="formType === 'detail' && formData.id"
         type="primary"
         plain
         @click="handleBarcode"
       >
         查看条码
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

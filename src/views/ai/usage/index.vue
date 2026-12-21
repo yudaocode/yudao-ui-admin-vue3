@@ -74,15 +74,15 @@ onMounted(() => {
   <DocAlert title="AI 用量分析" url="https://doc.iocoder.cn/ai/model-config/#_5-2-用量分析" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="时间范围" prop="beginTime">
-        <el-date-picker
+      <ElFormItem label="时间范围" prop="beginTime">
+        <ElDatePicker
           v-model="queryParams.beginTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -92,26 +92,26 @@ onMounted(() => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="Agent" prop="agentId">
+      </ElFormItem>
+      <ElFormItem label="Agent" prop="agentId">
         <AgentSelect v-model="queryParams.agentId" clearable class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="模型" prop="modelId">
+      </ElFormItem>
+      <ElFormItem label="模型" prop="modelId">
         <ModelSelect
           v-model="queryParams.modelId"
           :type="AiModelTypeEnum.CHAT"
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="用户" prop="userId">
+      </ElFormItem>
+      <ElFormItem label="用户" prop="userId">
         <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 汇总 -->

@@ -38,7 +38,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
 </script>
 
 <template>
-  <el-date-picker
+  <ElDatePicker
     v-if="
       config?.type === AJ_EXCEL_PARAM_TYPE.DATE || config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME
     "
@@ -50,7 +50,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   />
-  <el-select
+  <ElSelect
     v-else-if="config?.type === AJ_EXCEL_PARAM_TYPE.SELECT && config.options"
     :model-value="modelValue"
     :class="widthClass"
@@ -62,14 +62,14 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
     filterable
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option
+    <ElOption
       v-for="option in config.options"
       :key="option.value"
       :label="option.label"
       :value="option.value"
     />
-  </el-select>
-  <el-input
+  </ElSelect>
+  <ElInput
     v-else
     :model-value="modelValue"
     :class="widthClass"

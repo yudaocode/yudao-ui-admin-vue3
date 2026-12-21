@@ -35,9 +35,9 @@ const emit = defineEmits<{
             : `共 ${total} 个`
         }}
       </span>
-      <el-link type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('more')">
+      <ElLink type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('more')">
         全部会话 <Icon icon="ep:arrow-right" :size="12" />
-      </el-link>
+      </ElLink>
     </div>
     <div v-loading="loading" class="min-h-280px">
       <template v-if="sessions.length > 0">
@@ -50,14 +50,14 @@ const emit = defineEmits<{
         >
           <!-- 第一组：头像与标题，优先可见 -->
           <div class="ai-home-session__main flex min-w-0 flex-1 items-center gap-12px">
-            <el-avatar
+            <ElAvatar
               :size="34"
               :src="session.agentAvatar || undefined"
               :style="getAvatarStyle(session.agentId, session.agentAvatar)"
               class="shrink-0 !text-14px font-600"
             >
               {{ formatAgentAvatarText(session.agentName) }}
-            </el-avatar>
+            </ElAvatar>
             <div class="min-w-0 flex-1">
               <div class="flex min-w-0 items-center gap-8px">
                 <span
@@ -65,9 +65,9 @@ const emit = defineEmits<{
                 >
                   {{ session.title }}
                 </span>
-                <el-tag v-if="session.pinned" type="warning" size="small" class="shrink-0">
+                <ElTag v-if="session.pinned" type="warning" size="small" class="shrink-0">
                   置顶
-                </el-tag>
+                </ElTag>
               </div>
               <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
                 {{ session.agentName || '该 Agent 已不存在' }}
@@ -79,9 +79,9 @@ const emit = defineEmits<{
             <span class="text-13px text-[var(--el-text-color-secondary)]">
               {{ formatHomeRecentTime(session.updateTime) }}
             </span>
-            <el-tag v-if="index === 0" size="small" effect="plain">上次</el-tag>
+            <ElTag v-if="index === 0" size="small" effect="plain">上次</ElTag>
             <!-- 最新一条用实心按钮，其余用描边按钮 -->
-            <el-button
+            <ElButton
               type="primary"
               size="small"
               :plain="index !== 0"
@@ -90,13 +90,13 @@ const emit = defineEmits<{
               @click.stop="emit('open-session', session)"
             >
               继续
-            </el-button>
+            </ElButton>
           </div>
         </div>
       </template>
-      <el-empty v-else-if="!loading" :image-size="72" description="还没有会话记录">
-        <el-button type="primary" @click="emit('new')">新建会话</el-button>
-      </el-empty>
+      <ElEmpty v-else-if="!loading" :image-size="72" description="还没有会话记录">
+        <ElButton type="primary" @click="emit('new')">新建会话</ElButton>
+      </ElEmpty>
     </div>
   </div>
 </template>

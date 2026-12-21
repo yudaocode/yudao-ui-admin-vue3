@@ -54,29 +54,29 @@ onMounted(() => {
   <div class="app-container">
     <!-- 固件信息 -->
     <ContentWrap title="固件信息" class="mb-20px">
-      <el-descriptions :column="3" v-loading="firmwareLoading" border>
-        <el-descriptions-item label="固件名称">
+      <ElDescriptions :column="3" v-loading="firmwareLoading" border>
+        <ElDescriptionsItem label="固件名称">
           {{ detailData?.name }}
-        </el-descriptions-item>
-        <el-descriptions-item label="所属产品">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="所属产品">
           {{ detailData?.productName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="固件版本">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="固件版本">
           {{ detailData?.version }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建时间">
           {{ formatDateTime(detailData?.createTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="固件描述" :span="2">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="固件描述" :span="2">
           {{ detailData?.description }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
 
     <!-- 升级设备统计 -->
     <ContentWrap title="升级设备统计" class="mb-20px">
-      <el-row :gutter="20" class="py-20px" v-loading="firmwareStatisticsLoading">
-        <el-col :span="6">
+      <ElRow :gutter="20" class="py-20px" v-loading="firmwareStatisticsLoading">
+        <ElCol :span="6">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-blue-500">
               {{
@@ -85,56 +85,56 @@ onMounted(() => {
             </div>
             <div class="text-14px text-gray-600">升级设备总数</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-gray-400">
               {{ firmwareStatistics[IoTOtaTaskRecordStatusEnum.PENDING.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">待推送</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-blue-400">
               {{ firmwareStatistics[IoTOtaTaskRecordStatusEnum.PUSHED.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">已推送</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-yellow-500">
               {{ firmwareStatistics[IoTOtaTaskRecordStatusEnum.UPGRADING.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">正在升级</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-green-500">
               {{ firmwareStatistics[IoTOtaTaskRecordStatusEnum.SUCCESS.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">升级成功</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-red-500">
               {{ firmwareStatistics[IoTOtaTaskRecordStatusEnum.FAILURE.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">升级失败</div>
           </div>
-        </el-col>
-        <el-col :span="3">
+        </ElCol>
+        <ElCol :span="3">
           <div class="text-center p-20px border border-solid border-gray-200 rounded bg-gray-50">
             <div class="text-32px font-bold mb-8px text-gray-400">
               {{ firmwareStatistics[IoTOtaTaskRecordStatusEnum.CANCELED.value] || 0 }}
             </div>
             <div class="text-14px text-gray-600">升级取消</div>
           </div>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </ContentWrap>
 
     <!-- 任务管理 -->

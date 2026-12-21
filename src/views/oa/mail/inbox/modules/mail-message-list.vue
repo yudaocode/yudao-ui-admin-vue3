@@ -30,7 +30,7 @@ const emit = defineEmits<{
     class="flex w-340px shrink-0 flex-col border-r border-r-solid border-[var(--el-border-color-light)]"
   >
     <div class="border-b border-b-solid border-[var(--el-border-color-light)] p-16px">
-      <el-input
+      <ElInput
         v-model="keyword"
         placeholder="搜索主题/发件人"
         clearable
@@ -38,18 +38,18 @@ const emit = defineEmits<{
         @clear="emit('query')"
       >
         <template #append>
-          <el-button @click="emit('query')"><Icon icon="ep:search" /> 搜索</el-button>
+          <ElButton @click="emit('query')"><Icon icon="ep:search" /> 搜索</ElButton>
         </template>
-      </el-input>
-      <el-radio-group v-model="filter" class="mt-12px" size="small" @change="emit('query')">
-        <el-radio-button value="all">全部</el-radio-button>
-        <el-radio-button value="unread">未读</el-radio-button>
-        <el-radio-button value="attach">有附件</el-radio-button>
-      </el-radio-group>
+      </ElInput>
+      <ElRadioGroup v-model="filter" class="mt-12px" size="small" @change="emit('query')">
+        <ElRadioButton value="all">全部</ElRadioButton>
+        <ElRadioButton value="unread">未读</ElRadioButton>
+        <ElRadioButton value="attach">有附件</ElRadioButton>
+      </ElRadioGroup>
     </div>
     <div v-loading="loading" class="min-h-0 flex-1 overflow-auto">
-      <el-alert v-if="listError" :title="listError" type="error" :closable="false" />
-      <el-empty v-if="!list.length && !loading" :description="emptyText" />
+      <ElAlert v-if="listError" :title="listError" type="error" :closable="false" />
+      <ElEmpty v-if="!list.length && !loading" :description="emptyText" />
       <button
         v-for="mail in list"
         :key="mail.id"

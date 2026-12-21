@@ -52,9 +52,9 @@ const visibleGroups = computed(() =>
 
 <template>
   <div class="flex flex-col gap-8px">
-    <el-select v-model="sceneFilter" placeholder="全部场次" clearable size="small">
-      <el-option v-for="group in groups" :key="group.key" :label="group.label" :value="group.key" />
-    </el-select>
+    <ElSelect v-model="sceneFilter" placeholder="全部场次" clearable size="small">
+      <ElOption v-for="group in groups" :key="group.key" :label="group.label" :value="group.key" />
+    </ElSelect>
     <div class="text-12px text-[var(--el-text-color-secondary)]">
       视频已完成 {{ successCount }} / {{ storyboards.length }}
     </div>

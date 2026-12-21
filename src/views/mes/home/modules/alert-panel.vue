@@ -48,7 +48,7 @@ const alertItems = computed(() =>
 </script>
 
 <template>
-  <el-card shadow="hover" class="h-full alert-card">
+  <ElCard shadow="hover" class="h-full alert-card">
     <template #header>
       <div class="flex justify-between items-center">
         <span class="text-16px font-600">待办与异常</span>
@@ -71,10 +71,10 @@ const alertItems = computed(() =>
           <span class="text-14px font-500">{{ item.label }}</span>
           <span class="text-12px color-[var(--el-text-color-placeholder)]">{{ item.desc }}</span>
         </div>
-        <el-badge :value="item.count" :hidden="!item.count" class="flex-shrink-0" />
+        <ElBadge :value="item.count" :hidden="!item.count" class="flex-shrink-0" />
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped>

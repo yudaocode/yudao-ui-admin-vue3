@@ -81,14 +81,14 @@ onMounted(() => {
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="沙箱配置" prop="sandboxConfigId">
+      <ElFormItem label="沙箱配置" prop="sandboxConfigId">
         <SandboxConfigSelect
           ref="sandboxConfigSelectRef"
           v-model="queryParams.sandboxConfigId"
@@ -97,56 +97,56 @@ onMounted(() => {
           placeholder="全部配置"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="全部状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="全部状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SANDBOX_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="实例编号" align="center" prop="id" width="90" />
-      <el-table-column label="沙箱配置" align="center" prop="sandboxConfigId" min-width="140">
+      <ElTableColumn label="实例编号" align="center" prop="id" width="90" />
+      <ElTableColumn label="沙箱配置" align="center" prop="sandboxConfigId" min-width="140">
         <template #default="scope">
           {{ getSandboxConfigName(scope.row.sandboxConfigId) }}
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="90">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_SANDBOX_INSTANCE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="容器" align="center" prop="containerId" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="容器" align="center" prop="containerId" width="130">
         <template #default="scope">
           <span v-if="scope.row.containerId">{{ scope.row.containerId.slice(0, 12) }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="模式" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="模式" align="center" width="80">
         <template #default="scope">
-          <el-tag v-if="scope.row.shared" type="warning" size="small">共享</el-tag>
-          <el-tag v-else type="info" size="small">独立</el-tag>
+          <ElTag v-if="scope.row.shared" type="warning" size="small">共享</ElTag>
+          <ElTag v-else type="info" size="small">独立</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="会话" align="left" min-width="200" :show-overflow-tooltip="false">
+      </ElTableColumn>
+      <ElTableColumn label="会话" align="left" min-width="200" :show-overflow-tooltip="false">
         <template #default="scope">
           <template v-if="scope.row.sessions?.length">
             <div v-for="session in scope.row.sessions" :key="session.id" class="truncate">
@@ -154,38 +154,38 @@ onMounted(() => {
             </div>
           </template>
         </template>
-      </el-table-column>
-      <el-table-column label="用户" align="center" min-width="110">
+      </ElTableColumn>
+      <ElTableColumn label="用户" align="center" min-width="110">
         <template #default="scope">
           {{ scope.row.userNickname || (scope.row.userId ? `用户#${scope.row.userId}` : '-') }}
         </template>
-      </el-table-column>
-      <el-table-column label="Agent" align="center" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="Agent" align="center" min-width="120">
         <template #default="scope">{{ scope.row.agentName || scope.row.agentId }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="最后活跃"
         align="center"
         prop="lastActiveTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="宿主目录" align="left" prop="workspacePath" min-width="200">
+      <ElTableColumn label="宿主目录" align="left" prop="workspacePath" min-width="200">
         <template #default="scope">
           <span v-if="scope.row.workspacePath">{{ scope.row.workspacePath }}</span>
           <span v-else class="text-[var(--el-text-color-secondary)]">已清理</span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="90" fixed="right">
+      <ElTableColumn label="操作" align="center" width="90" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             :disabled="!scope.row.sessions?.length"
@@ -193,10 +193,10 @@ onMounted(() => {
             v-hasPermi="['ai:session:query']"
           >
             查看会话
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -88,44 +88,44 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="640px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="90px"
       v-loading="formLoading"
     >
-      <el-form-item label="所属文档">
+      <ElFormItem label="所属文档">
         <span>{{ formData.documentName || `文档#${formData.documentId}` }}</span>
-      </el-form-item>
+      </ElFormItem>
       <template v-if="formType !== 'create'">
-        <el-form-item label="来源">
+        <ElFormItem label="来源">
           <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source!" />
-        </el-form-item>
-        <el-form-item label="Token 数">{{ formData.tokens }}</el-form-item>
-        <el-form-item v-if="isView" label="召回次数">
+        </ElFormItem>
+        <ElFormItem label="Token 数">{{ formData.tokens }}</ElFormItem>
+        <ElFormItem v-if="isView" label="召回次数">
           <span>{{ formData.retrievalCount ?? 0 }}</span>
-        </el-form-item>
-        <el-form-item v-if="isView" label="状态">
+        </ElFormItem>
+        <ElFormItem v-if="isView" label="状态">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status!" />
-        </el-form-item>
+        </ElFormItem>
       </template>
-      <el-form-item label="分段内容" prop="content">
+      <ElFormItem label="分段内容" prop="content">
         <div v-if="isView" class="w-full whitespace-pre-wrap break-all">{{ formData.content }}</div>
-        <el-input
+        <ElInput
           v-else
           v-model="formData.content"
           type="textarea"
           :rows="8"
           placeholder="请输入分段内容"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button v-if="!isView" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="!isView" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">{{ isView ? '关 闭' : '取 消' }}</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">{{ isView ? '关 闭' : '取 消' }}</ElButton>
     </template>
   </Dialog>
 </template>

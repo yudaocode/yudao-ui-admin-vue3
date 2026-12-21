@@ -154,215 +154,215 @@ onMounted(async () => {
 <template>
   <ContentWrap>
     <!-- 订单信息 -->
-    <el-descriptions title="订单信息">
-      <el-descriptions-item label="订单号: ">{{ detailData.no }}</el-descriptions-item>
-      <el-descriptions-item label="买家: ">{{ detailData?.user?.nickname }}</el-descriptions-item>
-      <el-descriptions-item label="订单类型: ">
+    <ElDescriptions title="订单信息">
+      <ElDescriptionsItem label="订单号: ">{{ detailData.no }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="买家: ">{{ detailData?.user?.nickname }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="订单类型: ">
         <DictTag :type="DICT_TYPE.TRADE_ORDER_TYPE" :value="detailData.type!" />
-      </el-descriptions-item>
-      <el-descriptions-item label="订单来源: ">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="订单来源: ">
         <DictTag :type="DICT_TYPE.TERMINAL" :value="detailData.terminal!" />
-      </el-descriptions-item>
-      <el-descriptions-item label="买家留言: ">{{ detailData.userRemark }}</el-descriptions-item>
-      <el-descriptions-item label="商家备注: ">{{ detailData.remark }}</el-descriptions-item>
-      <el-descriptions-item label="支付单号: ">{{ detailData.payOrderId }}</el-descriptions-item>
-      <el-descriptions-item label="付款方式: ">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="买家留言: ">{{ detailData.userRemark }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="商家备注: ">{{ detailData.remark }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="支付单号: ">{{ detailData.payOrderId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="付款方式: ">
         <DictTag :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="detailData.payChannelCode!" />
-      </el-descriptions-item>
-      <el-descriptions-item v-if="detailData.brokerageUser" label="推广用户: ">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem v-if="detailData.brokerageUser" label="推广用户: ">
         {{ detailData.brokerageUser?.nickname }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
 
     <!-- 订单状态 -->
-    <el-descriptions :column="1" title="订单状态">
-      <el-descriptions-item label="订单状态: ">
+    <ElDescriptions :column="1" title="订单状态">
+      <ElDescriptionsItem label="订单状态: ">
         <DictTag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="detailData.status!" />
-      </el-descriptions-item>
-      <el-descriptions-item
+      </ElDescriptionsItem>
+      <ElDescriptionsItem
         v-if="checkPermi(['trade:order:update', 'trade:order:pick-up'])"
         label-class-name="no-colon"
       >
-        <el-button
+        <ElButton
           v-if="detailData.status! === TradeOrderStatusEnum.UNPAID.status"
           v-hasPermi="['trade:order:update']"
           type="primary"
           @click="updatePrice"
         >
           调整价格
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['trade:order:update']"
           type="primary"
           :disabled="!isDetailLoaded(detailData)"
           @click="remark"
         >
           备注
-        </el-button>
+        </ElButton>
         <!-- 待发货 -->
         <template v-if="detailData.status! === TradeOrderStatusEnum.UNDELIVERED.status">
           <!-- 快递发货 -->
-          <el-button
+          <ElButton
             v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
             v-hasPermi="['trade:order:update']"
             type="primary"
             @click="delivery"
           >
             发货
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
             v-hasPermi="['trade:order:update']"
             type="primary"
             @click="updateAddress"
           >
             修改地址
-          </el-button>
+          </ElButton>
           <!-- 到店自提 -->
-          <el-button
+          <ElButton
             v-if="detailData.deliveryType === DeliveryTypeEnum.PICK_UP.type && showPickUp"
             v-hasPermi="['trade:order:pick-up']"
             type="primary"
             @click="handlePickUp"
           >
             核销
-          </el-button>
+          </ElButton>
         </template>
-      </el-descriptions-item>
-      <el-descriptions-item>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem>
         <template #label><span style="color: red">提醒: </span></template>
         买家付款成功后，货款将直接进入您的商户号（微信、支付宝）<br />
         请及时关注你发出的包裹状态，确保可以配送至买家手中 <br />
         如果买家表示没收到货或货物有问题，请及时联系买家处理，友好协商
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
 
     <!-- 商品信息 -->
-    <el-descriptions title="商品信息">
-      <el-descriptions-item labelClassName="no-colon">
-        <el-row :gutter="20">
-          <el-col :span="15">
-            <el-table :data="detailData.items" border>
-              <el-table-column label="商品" prop="spuName" width="auto">
+    <ElDescriptions title="商品信息">
+      <ElDescriptionsItem labelClassName="no-colon">
+        <ElRow :gutter="20">
+          <ElCol :span="15">
+            <ElTable :data="detailData.items" border>
+              <ElTableColumn label="商品" prop="spuName" width="auto">
                 <template #default="{ row }">
                   {{ row.spuName }}
-                  <el-tag v-for="property in row.properties" :key="property.propertyId">
+                  <ElTag v-for="property in row.properties" :key="property.propertyId">
                     {{ property.propertyName }}: {{ property.valueName }}
-                  </el-tag>
+                  </ElTag>
                 </template>
-              </el-table-column>
-              <el-table-column label="商品原价" prop="price" width="150">
+              </ElTableColumn>
+              <ElTableColumn label="商品原价" prop="price" width="150">
                 <template #default="{ row }">{{ formatFenToYuan(row.price) }}元</template>
-              </el-table-column>
-              <el-table-column label="数量" prop="count" width="100" />
-              <el-table-column label="合计" prop="payPrice" width="150">
+              </ElTableColumn>
+              <ElTableColumn label="数量" prop="count" width="100" />
+              <ElTableColumn label="合计" prop="payPrice" width="150">
                 <template #default="{ row }">{{ formatFenToYuan(row.payPrice) }}元</template>
-              </el-table-column>
-              <el-table-column label="售后状态" prop="afterSaleStatus" width="120">
+              </ElTableColumn>
+              <ElTableColumn label="售后状态" prop="afterSaleStatus" width="120">
                 <template #default="{ row }">
                   <DictTag
                     :type="DICT_TYPE.TRADE_ORDER_ITEM_AFTER_SALE_STATUS"
                     :value="row.afterSaleStatus"
                   />
                 </template>
-              </el-table-column>
-            </el-table>
-          </el-col>
-          <el-col :span="10" />
-        </el-row>
-      </el-descriptions-item>
-    </el-descriptions>
-    <el-descriptions :column="4">
+              </ElTableColumn>
+            </ElTable>
+          </ElCol>
+          <ElCol :span="10" />
+        </ElRow>
+      </ElDescriptionsItem>
+    </ElDescriptions>
+    <ElDescriptions :column="4">
       <!-- 第一层 -->
-      <el-descriptions-item label="商品总额: ">
+      <ElDescriptionsItem label="商品总额: ">
         {{ formatFenToYuan(detailData.totalPrice!) }} 元
-      </el-descriptions-item>
-      <el-descriptions-item label="运费金额: ">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="运费金额: ">
         {{ formatFenToYuan(detailData.deliveryPrice!) }} 元
-      </el-descriptions-item>
-      <el-descriptions-item label="订单调价: ">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="订单调价: ">
         {{ formatFenToYuan(detailData.adjustPrice!) }} 元
-      </el-descriptions-item>
-      <el-descriptions-item v-for="item in 1" :key="item" label-class-name="no-colon" />
+      </ElDescriptionsItem>
+      <ElDescriptionsItem v-for="item in 1" :key="item" label-class-name="no-colon" />
       <!-- 第二层 -->
-      <el-descriptions-item>
+      <ElDescriptionsItem>
         <template #label><span style="color: red">优惠劵优惠: </span></template>
         {{ formatFenToYuan(detailData.couponPrice!) }} 元
-      </el-descriptions-item>
-      <el-descriptions-item>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem>
         <template #label><span style="color: red">VIP 优惠: </span></template>
         {{ formatFenToYuan(detailData.vipPrice!) }} 元
-      </el-descriptions-item>
-      <el-descriptions-item>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem>
         <template #label><span style="color: red">活动优惠: </span></template>
         {{ formatFenToYuan(detailData.discountPrice!) }} 元
-      </el-descriptions-item>
-      <el-descriptions-item>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem>
         <template #label><span style="color: red">积分抵扣: </span></template>
         {{ formatFenToYuan(detailData.pointPrice!) }} 元
-      </el-descriptions-item>
+      </ElDescriptionsItem>
       <!-- 第三层 -->
-      <el-descriptions-item v-for="item in 3" :key="item" label-class-name="no-colon" />
-      <el-descriptions-item label="应付金额: ">
+      <ElDescriptionsItem v-for="item in 3" :key="item" label-class-name="no-colon" />
+      <ElDescriptionsItem label="应付金额: ">
         {{ formatFenToYuan(detailData.payPrice!) }} 元
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
 
     <!-- 物流信息 -->
-    <el-descriptions :column="4" title="收货信息">
-      <el-descriptions-item label="配送方式: ">
+    <ElDescriptions :column="4" title="收货信息">
+      <ElDescriptionsItem label="配送方式: ">
         <DictTag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="detailData.deliveryType!" />
-      </el-descriptions-item>
-      <el-descriptions-item label="收货人: ">{{ detailData.receiverName }}</el-descriptions-item>
-      <el-descriptions-item label="联系电话: ">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="收货人: ">{{ detailData.receiverName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="联系电话: ">
         {{ detailData.receiverMobile }}
-      </el-descriptions-item>
+      </ElDescriptionsItem>
       <!-- 快递配送 -->
       <div v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type">
-        <el-descriptions-item v-if="detailData.receiverDetailAddress" label="收货地址: ">
+        <ElDescriptionsItem v-if="detailData.receiverDetailAddress" label="收货地址: ">
           {{ detailData.receiverAreaName }} {{ detailData.receiverDetailAddress }}
-          <el-link
+          <ElLink
             v-clipboard:copy="detailData.receiverAreaName + ' ' + detailData.receiverDetailAddress"
             v-clipboard:success="clipboardSuccess"
             icon="ep:document-copy"
             type="primary"
           />
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailData.logisticsId" label="物流公司: ">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="detailData.logisticsId" label="物流公司: ">
           {{ deliveryExpressList.find((item) => item.id === detailData.logisticsId)?.name }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailData.logisticsId" label="运单号: ">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="detailData.logisticsId" label="运单号: ">
           {{ detailData.logisticsNo }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailData.deliveryTime" label="发货时间: ">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="detailData.deliveryTime" label="发货时间: ">
           {{ formatDateTime(detailData.deliveryTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item v-for="item in 2" :key="item" label-class-name="no-colon" />
-        <el-descriptions-item v-if="expressTrackList.length > 0" label="物流详情: ">
-          <el-timeline>
-            <el-timeline-item
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-for="item in 2" :key="item" label-class-name="no-colon" />
+        <ElDescriptionsItem v-if="expressTrackList.length > 0" label="物流详情: ">
+          <ElTimeline>
+            <ElTimelineItem
               v-for="(express, index) in expressTrackList"
               :key="index"
               :timestamp="formatDateTime(express.time)"
             >
               {{ express.content }}
-            </el-timeline-item>
-          </el-timeline>
-        </el-descriptions-item>
+            </ElTimelineItem>
+          </ElTimeline>
+        </ElDescriptionsItem>
       </div>
       <!-- 自提门店 -->
       <div v-if="detailData.deliveryType === DeliveryTypeEnum.PICK_UP.type">
-        <el-descriptions-item v-if="detailData.pickUpStoreId" label="自提门店: ">
+        <ElDescriptionsItem v-if="detailData.pickUpStoreId" label="自提门店: ">
           {{ pickUpStore?.name }}
-        </el-descriptions-item>
+        </ElDescriptionsItem>
       </div>
-    </el-descriptions>
+    </ElDescriptions>
 
     <!-- 订单日志 -->
-    <el-descriptions title="订单操作日志">
-      <el-descriptions-item labelClassName="no-colon">
-        <el-timeline>
-          <el-timeline-item
+    <ElDescriptions title="订单操作日志">
+      <ElDescriptionsItem labelClassName="no-colon">
+        <ElTimeline>
+          <ElTimelineItem
             v-for="(log, index) in detailData.logs"
             :key="index"
             :timestamp="formatDateTime(log.createTime!)"
@@ -379,10 +379,10 @@ onMounted(async () => {
                 {{ getDictLabel(DICT_TYPE.USER_TYPE, log.userType)[0] }}
               </span>
             </template>
-          </el-timeline-item>
-        </el-timeline>
-      </el-descriptions-item>
-    </el-descriptions>
+          </ElTimelineItem>
+        </ElTimeline>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 
   <!-- 各种操作的弹窗 -->

@@ -239,7 +239,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="drawerVisible" title="绩效评分" size="880px" destroy-on-close>
+  <ElDrawer v-model="drawerVisible" title="绩效评分" size="880px" destroy-on-close>
     <div v-loading="loading" class="min-w-0">
       <div class="mb-16px flex items-start justify-between gap-16px">
         <div>
@@ -251,7 +251,7 @@ defineExpose({ open })
           </div>
         </div>
         <div class="flex items-center gap-8px whitespace-nowrap">
-          <el-tag type="warning" effect="plain">{{ currentStage?.name || '待评分' }}</el-tag>
+          <ElTag type="warning" effect="plain">{{ currentStage?.name || '待评分' }}</ElTag>
           <span>权重 {{ currentStage?.weight || 0 }}%</span>
         </div>
       </div>
@@ -272,26 +272,26 @@ defineExpose({ open })
             </span>
           </div>
           <span>{{ stage.weight || 0 }}%</span>
-          <el-tag
+          <ElTag
             v-if="stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED"
             type="success"
             effect="plain"
           >
             已完成
-          </el-tag>
-          <el-tag
+          </ElTag>
+          <ElTag
             v-else-if="stage.status === HrmPerformanceAssessmentStageStatus.PENDING"
             type="warning"
             effect="plain"
           >
             待评分
-          </el-tag>
-          <el-tag v-else type="info" effect="plain">未开始</el-tag>
+          </ElTag>
+          <ElTag v-else type="info" effect="plain">未开始</ElTag>
           <span class="text-right">{{ stage.score }}</span>
         </div>
       </div>
 
-      <el-alert
+      <ElAlert
         v-if="currentStage?.rejectReason"
         class="mb-16px"
         :closable="false"
@@ -308,34 +308,34 @@ defineExpose({ open })
         <div class="flex items-center gap-8px">
           <span class="text-13px text-[var(--el-text-color-secondary)]">本阶段试算</span>
           <strong v-if="scorePreview.stageScore != null">{{ scorePreview.stageScore }} 分</strong>
-          <el-tag v-if="scorePreview.stageResultLevel" size="small" effect="plain">
+          <ElTag v-if="scorePreview.stageResultLevel" size="small" effect="plain">
             {{ scorePreview.stageResultLevel }}
-          </el-tag>
+          </ElTag>
         </div>
         <div class="flex items-center gap-8px">
           <span class="text-13px text-[var(--el-text-color-secondary)]">当前累计分</span>
           <strong v-if="scorePreview.cumulativeScore != null">
             {{ scorePreview.cumulativeScore }} 分
           </strong>
-          <el-tag
+          <ElTag
             v-if="scorePreview.cumulativeResultLevel"
             size="small"
             type="success"
             effect="plain"
           >
             {{ scorePreview.cumulativeResultLevel }}
-          </el-tag>
+          </ElTag>
         </div>
       </div>
 
-      <el-alert
+      <ElAlert
         class="mb-12px"
         :closable="false"
         type="info"
         show-icon
         :title="`${detail.upperLimitScore != null ? `单项评分范围为 0～${detail.upperLimitScore} 分，` : '单项评分'}最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
       />
-      <el-alert
+      <ElAlert
         v-if="hasCompletionRateQuota"
         class="mb-12px"
         :closable="false"
@@ -348,37 +348,37 @@ defineExpose({ open })
         "
       />
 
-      <el-table :data="detail.quotas || []" border>
-        <el-table-column label="维度" prop="dimensionName" width="110" show-overflow-tooltip />
-        <el-table-column label="指标" prop="name" min-width="145" show-overflow-tooltip />
-        <el-table-column label="目标值" prop="targetValue" min-width="125" show-overflow-tooltip />
-        <el-table-column label="实际值" min-width="125">
+      <ElTable :data="detail.quotas || []" border>
+        <ElTableColumn label="维度" prop="dimensionName" width="110" show-overflow-tooltip />
+        <ElTableColumn label="指标" prop="name" min-width="145" show-overflow-tooltip />
+        <ElTableColumn label="目标值" prop="targetValue" min-width="125" show-overflow-tooltip />
+        <ElTableColumn label="实际值" min-width="125">
           <template #default="scope">
             <span v-if="isCompletionRateQuota(scope.row.scoreType) && !actualValueEditable">
               {{ scope.row.actualValue }}
             </span>
-            <el-input
+            <ElInput
               v-else-if="isCompletionRateQuota(scope.row.scoreType)"
               v-model="scope.row.actualValue"
               maxlength="1000"
               placeholder="不小于 0 的数字"
               @input="schedulePreview"
             />
-            <el-input
+            <ElInput
               v-else
               v-model="scope.row.actualValue"
               maxlength="1000"
               placeholder="实际完成情况"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="评分" width="110">
+        </ElTableColumn>
+        <ElTableColumn label="评分" width="110">
           <template #default="scope">
             <div v-if="isCompletionRateQuota(scope.row.scoreType)" class="flex flex-col">
               <span>{{ quotaPreviewScoreMap.get(scope.row.id) }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">完成率计算</span>
             </div>
-            <el-input-number
+            <ElInputNumber
               v-else
               v-model="scope.row.finalScore"
               :min="0"
@@ -390,15 +390,15 @@ defineExpose({ open })
               @change="schedulePreview"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="评语" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="评语" min-width="160">
           <template #default="scope">
-            <el-input v-model="scope.row.comment" maxlength="1000" placeholder="指标评语" />
+            <ElInput v-model="scope.row.comment" maxlength="1000" placeholder="指标评语" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
 
-      <el-input
+      <ElInput
         v-model="stageComment"
         class="mt-16px"
         type="textarea"
@@ -410,7 +410,7 @@ defineExpose({ open })
     </div>
 
     <template #footer>
-      <el-button
+      <ElButton
         v-if="canReject"
         :loading="submitting"
         plain
@@ -418,11 +418,11 @@ defineExpose({ open })
         @click="rejectPreviousStage"
       >
         驳回上一阶段
-      </el-button>
-      <el-button @click="drawerVisible = false">取 消</el-button>
-      <el-button :loading="submitting" type="primary" @click="submitReview">提交评分</el-button>
+      </ElButton>
+      <ElButton @click="drawerVisible = false">取 消</ElButton>
+      <ElButton :loading="submitting" type="primary" @click="submitReview">提交评分</ElButton>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>
 
 <style scoped>

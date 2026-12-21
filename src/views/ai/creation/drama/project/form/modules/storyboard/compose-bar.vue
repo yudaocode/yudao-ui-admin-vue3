@@ -67,33 +67,33 @@ function handleDownload() {
   <ContentWrap>
     <div class="flex flex-wrap items-center gap-8px">
       <span class="text-16px font-500">{{ previous ? '上次成片' : '成片' }}</span>
-      <el-tooltip
+      <ElTooltip
         v-if="stale"
         :content="project.composeStaleReason || '合成使用的镜头已变化'"
         placement="top"
       >
-        <el-tag type="warning">待重新合成</el-tag>
-      </el-tooltip>
+        <ElTag type="warning">待重新合成</ElTag>
+      </ElTooltip>
       <DictTag
         v-else-if="project.composeStatus"
         :type="DICT_TYPE.AI_DRAMA_STATUS"
         :value="project.composeStatus"
       />
-      <el-progress
+      <ElProgress
         v-if="isAiDramaRunning(project.composeStatus)"
         :percentage="project.composeProgress || 0"
         class="!w-160px"
       />
       <span class="text-12px text-[var(--el-text-color-secondary)]">{{ summary }}</span>
       <div class="flex-1"></div>
-      <el-button v-if="hasFile" link type="primary" @click="handleDownload">下载</el-button>
-      <el-button v-if="!expanded" type="primary" :disabled="successCount < 2" @click="toggle">
+      <ElButton v-if="hasFile" link type="primary" @click="handleDownload">下载</ElButton>
+      <ElButton v-if="!expanded" type="primary" :disabled="successCount < 2" @click="toggle">
         {{ project.composeStatus ? '重新合成' : '合成成片' }}
-      </el-button>
-      <el-button link type="primary" @click="toggle">
+      </ElButton>
+      <ElButton link type="primary" @click="toggle">
         {{ expanded ? '收起' : '展开' }}
         <Icon :icon="expanded ? 'ep:arrow-up' : 'ep:arrow-down'" class="ml-2px" />
-      </el-button>
+      </ElButton>
     </div>
     <div
       v-if="project.composeStatus === AiDramaStatusEnum.FAIL"
@@ -107,8 +107,8 @@ function handleDownload() {
     >
       至少需要 2 个视频已完成的镜头才能合成
     </div>
-    <el-row v-if="expanded" :gutter="16" class="mt-12px">
-      <el-col :span="10">
+    <ElRow v-if="expanded" :gutter="16" class="mt-12px">
+      <ElCol :span="10">
         <video
           v-if="hasFile"
           :key="project.composeFileUrl"
@@ -117,9 +117,9 @@ function handleDownload() {
           preload="metadata"
           class="max-h-360px w-full rounded-6px bg-black"
         ></video>
-        <el-empty v-else description="还没有成片" :image-size="60" />
-      </el-col>
-      <el-col :span="14">
+        <ElEmpty v-else description="还没有成片" :image-size="60" />
+      </ElCol>
+      <ElCol :span="14">
         <DramaComposePanel
           ref="panelRef"
           :detail="detail"
@@ -127,7 +127,7 @@ function handleDownload() {
           @success="emit('refresh')"
           @refresh="emit('refresh')"
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </ContentWrap>
 </template>

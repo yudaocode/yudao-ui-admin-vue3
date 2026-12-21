@@ -157,7 +157,7 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="formRef"
     :model="formData"
     :rules="formRules"
@@ -166,134 +166,134 @@ defineExpose({ validate })
     :inline-message="true"
     :disabled="disabled"
   >
-    <el-table :data="formData" show-summary :summary-method="getSummaries" class="-mt-10px">
-      <el-table-column label="序号" type="index" align="center" width="60" />
-      <el-table-column label="仓库名字" min-width="125">
+    <ElTable :data="formData" show-summary :summary-method="getSummaries" class="-mt-10px">
+      <ElTableColumn label="序号" type="index" align="center" width="60" />
+      <ElTableColumn label="仓库名字" min-width="125">
         <template #default="{ row, $index }">
-          <el-form-item
+          <ElFormItem
             :prop="`${$index}.warehouseId`"
             :rules="formRules.warehouseId"
             class="mb-0px!"
           >
-            <el-select
+            <ElSelect
               v-model="row.warehouseId"
               clearable
               filterable
               placeholder="请选择仓库名字"
               @change="onChangeWarehouse($event, row)"
             >
-              <el-option
+              <ElOption
                 v-for="item in warehouseList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="产品名称" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="产品名称" min-width="180">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
-            <el-select
+          <ElFormItem :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
+            <ElSelect
               v-model="row.productId"
               clearable
               filterable
               @change="onChangeProduct($event, row)"
               placeholder="请选择产品"
             >
-              <el-option
+              <ElOption
                 v-for="item in productList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="账面库存" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="账面库存" min-width="100">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.stockCount" :formatter="formatCount" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.stockCount" :formatter="formatCount" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="条码" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="条码" min-width="150">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.productBarCode" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.productBarCode" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="单位" min-width="80">
+      </ElTableColumn>
+      <ElTableColumn label="单位" min-width="80">
         <template #default="{ row }">
-          <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.productUnitName" />
-          </el-form-item>
+          <ElFormItem class="mb-0px!">
+            <ElInput disabled v-model="row.productUnitName" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="实际库存" fixed="right" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="实际库存" fixed="right" min-width="140">
         <template #default="{ row, $index }">
-          <el-form-item
+          <ElFormItem
             :prop="`${$index}.actualCount`"
             :rules="formRules.actualCount"
             class="mb-0px!"
           >
-            <el-input-number
+            <ElInputNumber
               v-model="row.actualCount"
               controls-position="right"
               :precision="3"
               class="!w-100%"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="盈亏数量" prop="count" fixed="right" min-width="110">
+      </ElTableColumn>
+      <ElTableColumn label="盈亏数量" prop="count" fixed="right" min-width="110">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.count`" :rules="formRules.count" class="mb-0px!">
-            <el-input disabled v-model="row.count" :formatter="formatCount" class="!w-100%" />
-          </el-form-item>
+          <ElFormItem :prop="`${$index}.count`" :rules="formRules.count" class="mb-0px!">
+            <ElInput disabled v-model="row.count" :formatter="formatCount" class="!w-100%" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="产品单价" fixed="right" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="产品单价" fixed="right" min-width="120">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.productPrice`" class="mb-0px!">
-            <el-input-number
+          <ElFormItem :prop="`${$index}.productPrice`" class="mb-0px!">
+            <ElInputNumber
               v-model="row.productPrice"
               controls-position="right"
               :min="0.01"
               :precision="2"
               class="!w-100%"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="合计金额" prop="totalPrice" fixed="right" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="合计金额" prop="totalPrice" fixed="right" min-width="100">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.totalPrice`" class="mb-0px!">
-            <el-input disabled v-model="row.totalPrice" :formatter="formatYuan" />
-          </el-form-item>
+          <ElFormItem :prop="`${$index}.totalPrice`" class="mb-0px!">
+            <ElInput disabled v-model="row.totalPrice" :formatter="formatYuan" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="备注" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="备注" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.remark`" class="mb-0px!">
-            <el-input v-model="row.remark" placeholder="请输入备注" />
-          </el-form-item>
+          <ElFormItem :prop="`${$index}.remark`" class="mb-0px!">
+            <ElInput v-model="row.remark" placeholder="请输入备注" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="60">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleRemove($index)" link>—</el-button>
+          <ElButton @click="handleRemove($index)" link>—</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
-  </el-form>
-  <el-row justify="center" class="mt-3" v-if="!disabled">
-    <el-button @click="handleAdd" round>+ 添加盘点产品</el-button>
-    <el-button @click="emit('import')" round v-hasPermi="['erp:stock-check:create']">
+      </ElTableColumn>
+    </ElTable>
+  </ElForm>
+  <ElRow justify="center" class="mt-3" v-if="!disabled">
+    <ElButton @click="handleAdd" round>+ 添加盘点产品</ElButton>
+    <ElButton @click="emit('import')" round v-hasPermi="['erp:stock-check:create']">
       <Icon icon="ep:upload" class="mr-5px" /> 导入明细
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
 </template>

@@ -445,7 +445,7 @@ defineExpose({
     - 文件 / 图片 / 链接：直接落筛选；日期 / 群成员：弹 popover 二次选择再落
     - "加载更早消息"：列表底部按钮，点击调 /im/message/{private,group}/list 拿一页 + prepend
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     :title="title"
     width="640px"
@@ -458,7 +458,7 @@ defineExpose({
       <div
         class="im-message-history__searchbar flex items-center gap-2 px-3 py-1.5 rounded-md bg-[var(--el-fill-color-light)]"
       >
-        <el-tag
+        <ElTag
           v-if="activeFilter"
           closable
           size="small"
@@ -467,7 +467,7 @@ defineExpose({
           @close="clearFilter"
         >
           {{ filterChipLabel }}
-        </el-tag>
+        </ElTag>
         <Icon
           v-else
           icon="ant-design:search-outlined"
@@ -507,7 +507,7 @@ defineExpose({
           语音
         </span>
         <!-- 日期：el-popover 包 el-calendar，确认后才落筛选 -->
-        <el-popover
+        <ElPopover
           v-model:visible="datePopoverVisible"
           trigger="click"
           placement="bottom"
@@ -525,15 +525,15 @@ defineExpose({
             <div class="px-2 pt-1 pb-2 text-13px font-medium text-[var(--el-text-color-primary)]">
               选择发送日期
             </div>
-            <el-calendar v-model="datePickerValue" class="im-message-history__calendar" />
+            <ElCalendar v-model="datePickerValue" class="im-message-history__calendar" />
             <div class="flex gap-2 justify-end px-2 pt-2">
-              <el-button size="small" @click="datePopoverVisible = false">取消</el-button>
-              <el-button size="small" type="primary" @click="onDateConfirm">确定</el-button>
+              <ElButton size="small" @click="datePopoverVisible = false">取消</ElButton>
+              <ElButton size="small" type="primary" @click="onDateConfirm">确定</ElButton>
             </div>
           </div>
-        </el-popover>
+        </ElPopover>
         <!-- 群成员：仅群聊；popover 内自带搜索 + GroupMember 列表 -->
-        <el-popover
+        <ElPopover
           v-if="isGroup"
           v-model:visible="memberPopoverVisible"
           trigger="click"
@@ -549,11 +549,11 @@ defineExpose({
             </span>
           </template>
           <div>
-            <el-input v-model="memberSearchKeyword" placeholder="搜索群成员" size="small">
+            <ElInput v-model="memberSearchKeyword" placeholder="搜索群成员" size="small">
               <template #prefix>
                 <Icon icon="ant-design:search-outlined" />
               </template>
-            </el-input>
+            </ElInput>
             <div class="max-h-[360px] overflow-y-auto mt-2">
               <GroupMember
                 v-for="member in filteredMembersForPicker"
@@ -572,7 +572,7 @@ defineExpose({
               </div>
             </div>
           </div>
-        </el-popover>
+        </ElPopover>
       </div>
 
       <!-- 消息列表 -->
@@ -662,9 +662,9 @@ defineExpose({
           v-if="hasMore && allMessages.length > 0"
           class="py-3 text-center border-t border-t-solid border-[var(--el-border-color-lighter)]"
         >
-          <el-button :loading="loadingMore" link type="primary" @click="loadEarlier">
+          <ElButton :loading="loadingMore" link type="primary" @click="loadEarlier">
             加载更早消息
-          </el-button>
+          </ElButton>
         </div>
         <!-- 已有消息但没有更多历史时显示到底提示，避免与上方的无匹配空态重复 -->
         <div
@@ -675,7 +675,7 @@ defineExpose({
         </div>
       </div>
     </div>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped>

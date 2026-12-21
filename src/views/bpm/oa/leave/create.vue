@@ -257,58 +257,56 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-row :gutter="20">
-    <el-col :span="isUpdate ? 24 : 16">
+  <ElRow :gutter="20">
+    <ElCol :span="isUpdate ? 24 : 16">
       <ContentWrap title="申请信息">
-        <el-form
+        <ElForm
           ref="formRef"
           v-loading="formLoading"
           :model="formData"
           :rules="formRules"
           label-width="80px"
         >
-          <el-form-item label="请假类型" prop="type">
-            <el-select v-model="formData.type" clearable placeholder="请选择请假类型">
-              <el-option
+          <ElFormItem label="请假类型" prop="type">
+            <ElSelect v-model="formData.type" clearable placeholder="请选择请假类型">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               clearable
               placeholder="请选择开始时间"
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               clearable
               placeholder="请选择结束时间"
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-          <el-form-item label="原因" prop="reason">
-            <el-input v-model="formData.reason" placeholder="请输入请假原因" type="textarea" />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="submitForm">
-              确 定
-            </el-button>
-          </el-form-item>
-        </el-form>
+          </ElFormItem>
+          <ElFormItem label="原因" prop="reason">
+            <ElInput v-model="formData.reason" placeholder="请输入请假原因" type="textarea" />
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="submitForm"> 确 定 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
-    </el-col>
+    </ElCol>
 
     <!-- 审批相关：流程信息。编辑时，不发起流程，所以不展示 -->
-    <el-col v-if="!isUpdate" :span="8">
+    <ElCol v-if="!isUpdate" :span="8">
       <ContentWrap title="审批流程" :bodyStyle="{ padding: '0 20px 0' }">
         <ProcessInstanceTimeline
           ref="timelineRef"
@@ -317,6 +315,6 @@ onMounted(async () => {
           @select-user-confirm="selectUserConfirm"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 </template>

@@ -106,7 +106,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -114,56 +114,56 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入编码" :disabled="isDetail">
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入编码" :disabled="isDetail">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入名称" :disabled="isDetail" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="说明" prop="description">
-        <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入名称" :disabled="isDetail" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="说明" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="3"
           placeholder="请输入工艺路线说明"
           :disabled="isDetail"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           placeholder="请输入备注"
           :disabled="isDetail"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 编辑/详情时展示 Tab -->
       <template v-if="formData.id">
-        <el-tabs v-model="activeTab">
-          <el-tab-pane label="组成工序" name="process">
+        <ElTabs v-model="activeTab">
+          <ElTabPane label="组成工序" name="process">
             <RouteProcessList :routeId="formData.id" :form-type="formType" />
-          </el-tab-pane>
-          <el-tab-pane label="关联产品" name="product">
+          </ElTabPane>
+          <ElTabPane label="关联产品" name="product">
             <RouteProductList :routeId="formData.id" :form-type="formType" />
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button v-if="isEditable" type="primary" @click="submitForm" :disabled="formLoading">
+      <ElButton v-if="isEditable" type="primary" @click="submitForm" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

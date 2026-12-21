@@ -54,30 +54,30 @@ watch(
 
 <template>
   <div class="panel-tab__content">
-    <el-form size="small" label-width="90px">
+    <ElForm size="small" label-width="90px">
       <!-- add by 芋艿：由于「异步延续」暂时用不到，所以这里 display 为 none -->
-      <el-form-item label="异步延续" style="display: none">
-        <el-checkbox
+      <ElFormItem label="异步延续" style="display: none">
+        <ElCheckbox
           v-model="taskConfigForm.asyncBefore"
           label="异步前"
           value="异步前"
           @change="changeTaskAsync"
         />
-        <el-checkbox
+        <ElCheckbox
           v-model="taskConfigForm.asyncAfter"
           label="异步后"
           value="异步后"
           @change="changeTaskAsync"
         />
-        <el-checkbox
+        <ElCheckbox
           v-model="taskConfigForm.exclusive"
           v-if="taskConfigForm.asyncAfter || taskConfigForm.asyncBefore"
           label="排除"
           value="排除"
           @change="changeTaskAsync"
         />
-      </el-form-item>
+      </ElFormItem>
       <component :is="witchTaskComponent" v-bind="$props" />
-    </el-form>
+    </ElForm>
   </div>
 </template>

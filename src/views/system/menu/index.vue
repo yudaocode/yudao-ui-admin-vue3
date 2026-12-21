@@ -236,67 +236,67 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="菜单名称" prop="name">
-        <el-input
+      <ElFormItem label="菜单名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入菜单名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           class="!w-240px"
           clearable
           placeholder="请选择菜单状态"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['system:menu:create']" plain type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['system:menu:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button plain type="danger" @click="handleToggleExpandAll">
+        </ElButton>
+        <ElButton plain type="danger" @click="handleToggleExpandAll">
           <Icon class="mr-5px" icon="ep:sort" />
           展开/折叠
-        </el-button>
-        <el-button plain @click="handleRefreshMenuCache">
+        </ElButton>
+        <ElButton plain @click="handleRefreshMenuCache">
           <Icon class="mr-5px" icon="ep:refresh" />
           刷新菜单缓存
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-auto-resizer>
+    <ElAutoResizer>
       <template #default="{ width }">
-        <el-table-v2
+        <ElTableV2
           v-model:expanded-row-keys="expandedRowKeys"
           :columns="columns"
           :data="list"
@@ -307,7 +307,7 @@ onMounted(handleRefresh)
           row-key="id"
         />
       </template>
-    </el-auto-resizer>
+    </ElAutoResizer>
   </ContentWrap>
 
   <!-- 表单弹窗 -->

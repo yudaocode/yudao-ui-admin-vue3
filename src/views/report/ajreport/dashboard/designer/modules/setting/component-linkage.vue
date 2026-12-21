@@ -156,7 +156,7 @@ watch(
 
 <template>
   <div class="component-linkage">
-    <el-button
+    <ElButton
       type="primary"
       size="small"
       :disabled="formData.length === layerWidget.length - 1"
@@ -165,17 +165,17 @@ watch(
     >
       <Icon icon="ep:plus" />
       新增
-    </el-button>
-    <el-table :data="formData" class="w-full">
-      <el-table-column label="被联动组件名" align="left">
+    </ElButton>
+    <ElTable :data="formData" class="w-full">
+      <ElTableColumn label="被联动组件名" align="left">
         <template #default="scope">
           <div
             class="h-30px w-80px border border-[#23466f] rounded-4px border-solid text-center leading-30px text-[#a9b2bc] [box-shadow:inset_0_0_3px_#23466f]"
             v-text="scope.row.widgetValue.split('-$-')[1]"
           ></div>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
           <span class="editor" @click="handleEditorClick(scope.$index)">
             <Icon icon="ep:edit" /> 编辑
@@ -184,34 +184,34 @@ watch(
             <Icon icon="ep:delete" /> 删除
           </span>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
-    <el-dialog
+    <ElDialog
       :title="isAddFlag ? '新增' : '修改'"
       v-model="dialogVisible"
       width="30%"
       :before-close="handleClose"
     >
-      <el-form :model="linkageForm" label-width="100px" @submit.prevent>
-        <el-form-item label="被联动的组件">
-          <el-select
+      <ElForm :model="linkageForm" label-width="100px" @submit.prevent>
+        <ElFormItem label="被联动的组件">
+          <ElSelect
             v-model="linkageForm.widgetValue"
             size="small"
             clearable
             placeholder="请选择"
             @change="handleChange"
           >
-            <el-option
+            <ElOption
               v-for="(item, index) in layerWidget"
               :key="item.widgetId"
               :disabled="widgetIndex === index || widgetIdList.includes(index)"
               :label="item.label"
               :value="`${item.widgetId}-$-${item.label}-$-${index}`"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item v-show="linkageForm.widgetValue" class="mt-20px" label="参数配置">
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem v-show="linkageForm.widgetValue" class="mt-20px" label="参数配置">
           <div class="w-full">
             <!-- 按钮没有数据集参数时没有可发送的参数 -->
             <div v-if="!linkageForm.paramsConfig.length" class="text-[#a9b2bc]">
@@ -224,7 +224,7 @@ watch(
             >
               <div class="mr-20px min-w-56px">{{ item.originKey }}</div>
               <div class="flex-1">
-                <el-select
+                <ElSelect
                   v-model="item.targetKey"
                   class="!w-full"
                   size="small"
@@ -232,25 +232,25 @@ watch(
                   placeholder="请选择"
                   no-data-text="被联动组件没有数据集参数"
                 >
-                  <el-option
+                  <ElOption
                     v-for="paramKey in currentTargetParams"
                     :key="paramKey"
                     :label="paramKey"
                     :value="paramKey"
                   />
-                </el-select>
+                </ElSelect>
               </div>
             </div>
           </div>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="handleClose">取 消</el-button>
-          <el-button size="small" type="primary" @click="handleSaveClick">确 定</el-button>
+          <ElButton size="small" @click="handleClose">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="handleSaveClick">确 定</ElButton>
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>
 

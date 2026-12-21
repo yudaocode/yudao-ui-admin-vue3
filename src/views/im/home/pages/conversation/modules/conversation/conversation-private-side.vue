@@ -138,7 +138,7 @@ function handleGroupCreated(groupId: number) {
     - 顶部好友宫格 + "+" tile：点 + 调起 GroupCreateDialog 并锁定对方，对齐微信"基于私聊发起群聊"
     - "清空聊天记录"按钮在 WeChat 里有，但目前后端没建消息清空能力，先不加避免做半吊子
   -->
-  <el-drawer
+  <ElDrawer
     v-model="visible"
     :with-header="false"
     direction="rtl"
@@ -194,7 +194,7 @@ function handleGroupCreated(groupId: number) {
 
         <!-- 备注（仅自己可见）：点击弹 popover 编辑，保存后立即刷新本抽屉 + 会话列表展示名 -->
         <div class="bg-[var(--el-bg-color)]">
-          <el-popover
+          <ElPopover
             v-model:visible="displayNamePopoverVisible"
             trigger="click"
             placement="left-start"
@@ -222,20 +222,20 @@ function handleGroupCreated(groupId: number) {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input
+              <ElInput
                 v-model="editDisplayName"
                 maxlength="16"
                 show-word-limit
                 placeholder="请输入备注名"
               />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="displayNamePopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="handleSaveDisplayName">
+                <ElButton size="small" @click="displayNamePopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="handleSaveDisplayName">
                   保存
-                </el-button>
+                </ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
         </div>
 
         <div class="flex-shrink-0 h-[10px]"></div>
@@ -267,7 +267,7 @@ function handleGroupCreated(groupId: number) {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >消息免打扰</span
             >
-            <el-switch :model-value="!!conversation?.silent" @change="handleMutedChange" />
+            <ElSwitch :model-value="!!conversation?.silent" @change="handleMutedChange" />
           </div>
           <div
             class="im-conversation-private-side__row flex items-center justify-between gap-3 px-4 py-[13px] text-14px min-h-6 transition-colors duration-150"
@@ -275,7 +275,7 @@ function handleGroupCreated(groupId: number) {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >置顶聊天</span
             >
-            <el-switch :model-value="!!conversation?.top" @change="handleTopChange" />
+            <ElSwitch :model-value="!!conversation?.top" @change="handleTopChange" />
           </div>
         </div>
       </div>
@@ -283,7 +283,7 @@ function handleGroupCreated(groupId: number) {
 
     <!-- 子对话框：发起群聊（锁定对方为已选） -->
     <GroupCreateDialog ref="createGroupDialogRef" @created="handleGroupCreated" />
-  </el-drawer>
+  </ElDrawer>
 </template>
 
 <style scoped>

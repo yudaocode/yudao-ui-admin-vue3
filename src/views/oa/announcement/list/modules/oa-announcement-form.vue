@@ -100,7 +100,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="820px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -108,57 +108,57 @@ defineExpose({ open })
       label-width="90px"
     >
       <!-- 公告基本信息 -->
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="公告类型" prop="type">
-            <el-select v-model="formData.type" class="w-full" placeholder="请选择公告类型">
-              <el-option
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="公告类型" prop="type">
+            <ElSelect v-model="formData.type" class="w-full" placeholder="请选择公告类型">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="优先级" prop="priority">
-            <el-select v-model="formData.priority" class="w-full" placeholder="请选择优先级">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="优先级" prop="priority">
+            <ElSelect v-model="formData.priority" class="w-full" placeholder="请选择优先级">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="置顶" prop="top">
-            <el-switch v-model="formData.top" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="置顶" prop="top">
+            <ElSwitch v-model="formData.top" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 公告内容 -->
-      <el-form-item label="公告标题" prop="title">
-        <el-input
+      <ElFormItem label="公告标题" prop="title">
+        <ElInput
           v-model="formData.title"
           maxlength="255"
           show-word-limit
           placeholder="请输入公告标题"
         />
-      </el-form-item>
-      <el-form-item label="相关链接" prop="url">
-        <el-input v-model="formData.url" maxlength="512" placeholder="请输入相关链接（可选）" />
-      </el-form-item>
-      <el-form-item label="公告内容" prop="content">
+      </ElFormItem>
+      <ElFormItem label="相关链接" prop="url">
+        <ElInput v-model="formData.url" maxlength="512" placeholder="请输入相关链接（可选）" />
+      </ElFormItem>
+      <ElFormItem label="公告内容" prop="content">
         <Editor v-model="formData.content" height="300px" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

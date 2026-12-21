@@ -77,13 +77,13 @@ defineExpose({ reset, setCurrent })
 
 <template>
   <div class="h-full">
-    <el-input v-model="filterText" class="p-[15px]" clearable :placeholder="filterPlaceholder">
+    <ElInput v-model="filterText" class="p-[15px]" clearable :placeholder="filterPlaceholder">
       <template #prefix>
         <Icon icon="ep:search" />
       </template>
-    </el-input>
-    <el-scrollbar class="!h-[calc(100%-32px-30px)]">
-      <el-tree
+    </ElInput>
+    <ElScrollbar class="!h-[calc(100%-32px-30px)]">
+      <ElTree
         ref="treeRef"
         :data="categoryList"
         :expand-on-click-node="false"
@@ -94,6 +94,6 @@ defineExpose({ reset, setCurrent })
         node-key="id"
         @node-click="handleNodeClick"
       />
-    </el-scrollbar>
+    </ElScrollbar>
   </div>
 </template>

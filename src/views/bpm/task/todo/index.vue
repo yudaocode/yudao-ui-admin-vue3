@@ -120,55 +120,55 @@ onMounted(async () => {
   <DocAlert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
 
   <ContentWrap>
-    <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-      <el-tab-pane label="待我审批" name="approval" />
-      <el-tab-pane label="待我修改" name="revision" />
-    </el-tabs>
+    <ElTabs v-model="activeTab" @tab-change="handleTabChange">
+      <ElTabPane label="待我审批" name="approval" />
+      <ElTabPane label="待我修改" name="revision" />
+    </ElTabs>
   </ContentWrap>
 
   <!-- 搜索 -->
   <ContentWrap v-if="activeTab === 'approval'">
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="" prop="name">
-        <el-input
+      <ElFormItem label="" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入任务名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-      </el-form-item>
-      <el-form-item label="" prop="category" class="absolute right-130px">
-        <el-select
+        </ElButton>
+      </ElFormItem>
+      <ElFormItem label="" prop="category" class="absolute right-130px">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择流程分类"
           clearable
           class="!w-155px"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="category in categoryList"
             :key="category.code"
             :label="category.name"
             :value="category.code"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
       <!-- 高级筛选 -->
-      <el-form-item class="absolute right-0">
-        <el-popover
+      <ElFormItem class="absolute right-0">
+        <ElPopover
           :visible="showPopover"
           persistent
           :width="400"
@@ -176,33 +176,33 @@ onMounted(async () => {
           placement="bottom-end"
         >
           <template #reference>
-            <el-button @click="showPopover = !showPopover">
+            <ElButton @click="showPopover = !showPopover">
               <Icon icon="ep:plus" class="mr-5px" />高级筛选
-            </el-button>
+            </ElButton>
           </template>
-          <el-form-item
+          <ElFormItem
             label="所属流程"
             class="font-bold"
             label-position="top"
             prop="processDefinitionKey"
           >
-            <el-select
+            <ElSelect
               v-model="queryParams.processDefinitionKey"
               placeholder="请选择流程定义"
               clearable
               @change="handleQuery"
               class="!w-390px"
             >
-              <el-option
+              <ElOption
                 v-for="item in processDefinitionList"
                 :key="item.key"
                 :label="item.name"
                 :value="item.key"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="发起时间" class="font-bold" label-position="top" prop="createTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="发起时间" class="font-bold" label-position="top" prop="createTime">
+            <ElDatePicker
               v-model="queryParams.createTime"
               value-format="YYYY-MM-DD HH:mm:ss"
               type="daterange"
@@ -211,69 +211,69 @@ onMounted(async () => {
               :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
               class="w-240px!"
             />
-          </el-form-item>
-          <el-form-item class="font-bold" label-position="top">
+          </ElFormItem>
+          <ElFormItem class="font-bold" label-position="top">
             <div class="flex justify-end w-full">
-              <el-button @click="handleReset">清空</el-button>
-              <el-button @click="showPopover = false">取消</el-button>
-              <el-button type="primary" @click="handleQuery">确认</el-button>
+              <ElButton @click="handleReset">清空</ElButton>
+              <ElButton @click="showPopover = false">取消</ElButton>
+              <ElButton type="primary" @click="handleQuery">确认</ElButton>
             </div>
-          </el-form-item>
-        </el-popover>
-      </el-form-item>
-    </el-form>
+          </ElFormItem>
+        </ElPopover>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap v-if="activeTab === 'approval'">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="流程" prop="processInstance.name" width="180" />
-      <el-table-column label="摘要" prop="processInstance.summary" width="180">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" label="流程" prop="processInstance.name" width="180" />
+      <ElTableColumn label="摘要" prop="processInstance.summary" width="180">
         <template #default="scope">
           <div
             class="flex flex-col"
             v-if="scope.row.processInstance.summary && scope.row.processInstance.summary.length > 0"
           >
             <div v-for="(item, index) in scope.row.processInstance.summary" :key="index">
-              <el-text type="info"> {{ item.key }} : {{ item.value }} </el-text>
+              <ElText type="info"> {{ item.key }} : {{ item.value }} </ElText>
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         align="center"
         label="发起人"
         prop="processInstance.startUser.nickname"
         width="100"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="发起时间"
         prop="processInstance.createTime"
         width="180"
       />
-      <el-table-column align="center" label="当前任务" prop="name" width="180" />
-      <el-table-column
+      <ElTableColumn align="center" label="当前任务" prop="name" width="180" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="任务时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="流程编号"
         prop="processInstanceId"
         :show-overflow-tooltip="true"
       />
-      <el-table-column align="center" label="任务编号" prop="id" :show-overflow-tooltip="true" />
-      <el-table-column align="center" label="操作" fixed="right" width="80">
+      <ElTableColumn align="center" label="任务编号" prop="id" :show-overflow-tooltip="true" />
+      <ElTableColumn align="center" label="操作" fixed="right" width="80">
         <template #default="scope">
-          <el-button link type="primary" @click="handleAudit(scope.row)">办理</el-button>
+          <ElButton link type="primary" @click="handleAudit(scope.row)">办理</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
@@ -284,49 +284,49 @@ onMounted(async () => {
 
   <!-- 待我修改列表 -->
   <ContentWrap v-else>
-    <el-table v-loading="revisionLoading" :data="revisionList" empty-text="暂无待修改任务">
-      <el-table-column align="center" label="流程" prop="processInstance.name" min-width="180" />
-      <el-table-column
+    <ElTable v-loading="revisionLoading" :data="revisionList" empty-text="暂无待修改任务">
+      <ElTableColumn align="center" label="流程" prop="processInstance.name" min-width="180" />
+      <ElTableColumn
         align="center"
         label="发起人"
         prop="processInstance.startUser.nickname"
         width="120"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="发起时间"
         prop="processInstance.createTime"
         width="180"
       />
-      <el-table-column align="center" label="当前审批节点" prop="name" min-width="180" />
-      <el-table-column
+      <ElTableColumn align="center" label="当前审批节点" prop="name" min-width="180" />
+      <ElTableColumn
         align="center"
         label="退回原因"
         prop="reason"
         min-width="240"
         show-overflow-tooltip
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="流程编号"
         prop="processInstanceId"
         min-width="240"
         show-overflow-tooltip
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="任务编号"
         prop="id"
         min-width="240"
         show-overflow-tooltip
       />
-      <el-table-column align="center" label="操作" fixed="right" width="100">
+      <ElTableColumn align="center" label="操作" fixed="right" width="100">
         <template #default="scope">
-          <el-button link type="primary" @click="handleRevision(scope.row)">修改</el-button>
+          <ElButton link type="primary" @click="handleRevision(scope.row)">修改</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="revisionQueryParams.pageSize"
       v-model:page="revisionQueryParams.pageNo"

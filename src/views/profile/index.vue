@@ -19,29 +19,29 @@ async function handleBasicInfoSuccess() {
 <template>
   <!-- TODO @芋艿：可优化，对标 vben 版本 -->
   <div class="flex">
-    <el-card class="user w-1/3" shadow="hover">
+    <ElCard class="user w-1/3" shadow="hover">
       <template #header>
         <div class="card-header">
           <span>{{ t('profile.user.title') }}</span>
         </div>
       </template>
       <ProfileUser ref="profileUserRef" />
-    </el-card>
-    <el-card class="user ml-3 w-2/3" shadow="hover">
+    </ElCard>
+    <ElCard class="user ml-3 w-2/3" shadow="hover">
       <div>
-        <el-tabs v-model="activeName" class="profile-tabs" style="height: 400px" tab-position="top">
-          <el-tab-pane :label="t('profile.info.basicInfo')" name="basicInfo">
+        <ElTabs v-model="activeName" class="profile-tabs" style="height: 400px" tab-position="top">
+          <ElTabPane :label="t('profile.info.basicInfo')" name="basicInfo">
             <BasicInfo @success="handleBasicInfoSuccess" />
-          </el-tab-pane>
-          <el-tab-pane :label="t('profile.info.resetPwd')" name="resetPwd">
+          </ElTabPane>
+          <ElTabPane :label="t('profile.info.resetPwd')" name="resetPwd">
             <ResetPwd />
-          </el-tab-pane>
-          <el-tab-pane :label="t('profile.info.userSocial')" name="userSocial">
+          </ElTabPane>
+          <ElTabPane :label="t('profile.info.userSocial')" name="userSocial">
             <UserSocial v-model:activeName="activeName" />
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
       </div>
-    </el-card>
+    </ElCard>
   </div>
 </template>
 <style scoped>

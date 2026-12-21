@@ -53,8 +53,8 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="对话模型" required>
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="对话模型" required>
       <ModelSelect
         v-model="config.modelId"
         :type="AiModelTypeEnum.CHAT"
@@ -62,17 +62,17 @@ function handleInsert(reference: string) {
         class="w-full"
         data-testid="workflow-intent-model-select"
       />
-    </el-form-item>
-    <el-form-item label="识别内容" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="识别内容" required>
+      <ElInput
         v-model="config.query"
         type="textarea"
         :rows="3"
         placeholder="例如：{{start.question}}"
         @focus="focusedField = 'query'"
       />
-    </el-form-item>
-    <el-form-item label="意图" required>
+    </ElFormItem>
+    <ElFormItem label="意图" required>
       <div class="w-full">
         <div
           v-for="(item, index) in intents"
@@ -81,20 +81,20 @@ function handleInsert(reference: string) {
           data-testid="workflow-intent-item"
         >
           <div class="mb-8px flex items-center gap-8px">
-            <el-input v-model="item.name" placeholder="意图名称，例如：退款" maxlength="64" />
+            <ElInput v-model="item.name" placeholder="意图名称，例如：退款" maxlength="64" />
             <span class="shrink-0 text-12px text-[var(--el-text-color-secondary)]">
               {{ item.id }}
             </span>
-            <el-button
+            <ElButton
               link
               type="danger"
               :disabled="intents.length <= 1"
               @click="handleRemoveIntent(index)"
             >
               <Icon icon="ep:delete" />
-            </el-button>
+            </ElButton>
           </div>
-          <el-input
+          <ElInput
             v-model="item.description"
             type="textarea"
             :rows="2"
@@ -102,28 +102,28 @@ function handleInsert(reference: string) {
             maxlength="500"
           />
         </div>
-        <el-button
+        <ElButton
           plain
           :disabled="intents.length >= WORKFLOW_INTENT_MAX_COUNT"
           data-testid="workflow-intent-add"
           @click="handleAddIntent"
         >
           添加意图
-        </el-button>
+        </ElButton>
       </div>
-    </el-form-item>
-    <el-form-item label="补充说明">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="补充说明">
+      <ElInput
         v-model="config.instruction"
         type="textarea"
         :rows="2"
         placeholder="可选，补充分类的规则"
         @focus="focusedField = 'instruction'"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="flex gap-8px">
-      <el-form-item label="超时（秒）" class="flex-1">
-        <el-input-number
+      <ElFormItem label="超时（秒）" class="flex-1">
+        <ElInputNumber
           v-model="config.timeoutSeconds"
           class="!w-full"
           :min="1"
@@ -133,9 +133,9 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="默认 120"
         />
-      </el-form-item>
-      <el-form-item label="失败重试次数" class="flex-1">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="失败重试次数" class="flex-1">
+        <ElInputNumber
           v-model="config.maxRetries"
           class="!w-full"
           :min="0"
@@ -145,7 +145,7 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="默认 0"
         />
-      </el-form-item>
+      </ElFormItem>
     </div>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       每个意图和「其它意图」各连一条出边；模型回复无法识别出意图时节点失败，不会静默走「其它意图」
@@ -157,5 +157,5 @@ function handleInsert(reference: string) {
       >（理由）
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

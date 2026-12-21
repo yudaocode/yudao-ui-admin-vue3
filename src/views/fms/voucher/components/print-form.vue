@@ -107,62 +107,62 @@ defineExpose({ open, printHtml, previewHtml })
 <template>
   <!-- 凭证打印设置 -->
   <Dialog v-model="dialogVisible" title="凭证打印" width="500px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-position="top"
       class="[&_.el-form-item]:!mb-12px [&_.el-form-item__label]:!pb-2px"
     >
-      <el-form-item label="打印类型" prop="paperType">
-        <el-radio-group v-model="formData.paperType">
-          <el-radio value="A4">A4</el-radio>
-          <el-radio value="B5">B5</el-radio>
-          <el-radio value="CUSTOM">自定义纸张</el-radio>
-        </el-radio-group>
+      <ElFormItem label="打印类型" prop="paperType">
+        <ElRadioGroup v-model="formData.paperType">
+          <ElRadio value="A4">A4</ElRadio>
+          <ElRadio value="B5">B5</ElRadio>
+          <ElRadio value="CUSTOM">自定义纸张</ElRadio>
+        </ElRadioGroup>
         <div v-if="formData.paperType === 'CUSTOM'" class="mt-10px flex items-center gap-20px">
           <div class="flex items-center gap-8px [&_.el-input-number]:!w-72px">
             <span>宽度</span>
-            <el-input-number v-model="formData.width" :controls="false" :min="1" />
+            <ElInputNumber v-model="formData.width" :controls="false" :min="1" />
             <span>毫米</span>
           </div>
           <div class="flex items-center gap-8px [&_.el-input-number]:!w-72px">
             <span>长度</span>
-            <el-input-number v-model="formData.height" :controls="false" :min="1" />
+            <ElInputNumber v-model="formData.height" :controls="false" :min="1" />
             <span>毫米</span>
           </div>
         </div>
-      </el-form-item>
-      <el-form-item label="图像方向">
-        <el-radio-group v-model="formData.orientation">
-          <el-radio value="portrait">纵向</el-radio>
-          <el-radio value="landscape">横向</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="边框调整">
+      </ElFormItem>
+      <ElFormItem label="图像方向">
+        <ElRadioGroup v-model="formData.orientation">
+          <ElRadio value="portrait">纵向</ElRadio>
+          <ElRadio value="landscape">横向</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="边框调整">
         <div class="flex items-center gap-20px">
           <div class="flex items-center gap-8px [&_.el-input-number]:!w-72px">
             <span>左</span>
-            <el-input-number v-model="formData.marginLeft" :controls="false" :min="0" />
+            <ElInputNumber v-model="formData.marginLeft" :controls="false" :min="0" />
             <span>毫米</span>
           </div>
           <div class="flex items-center gap-8px [&_.el-input-number]:!w-72px">
             <span>上</span>
-            <el-input-number v-model="formData.marginTop" :controls="false" :min="0" />
+            <ElInputNumber v-model="formData.marginTop" :controls="false" :min="0" />
             <span>毫米</span>
           </div>
         </div>
-      </el-form-item>
-      <el-form-item label="字体大小">
+      </ElFormItem>
+      <ElFormItem label="字体大小">
         <div class="flex items-center gap-8px [&_.el-input-number]:!w-72px">
-          <el-input-number v-model="formData.fontSize" :controls="false" :min="12" :max="24" />
+          <ElInputNumber v-model="formData.fontSize" :controls="false" :min="12" :max="24" />
           <span>像素</span>
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">保存并打印</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">保存并打印</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 系统打印使用的隐藏 iframe -->

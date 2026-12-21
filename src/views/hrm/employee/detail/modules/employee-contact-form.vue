@@ -70,38 +70,38 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-form-item label="联系人" prop="name">
-        <el-input v-model="formData.name" :maxlength="64" placeholder="请输入联系人" />
-      </el-form-item>
-      <el-form-item label="关系">
-        <el-input v-model="formData.relation" :maxlength="64" placeholder="请输入关系" />
-      </el-form-item>
-      <el-form-item label="电话">
-        <el-input v-model="formData.phone" :maxlength="40" placeholder="请输入电话" />
-      </el-form-item>
-      <el-form-item label="工作单位">
-        <el-input v-model="formData.workUnit" :maxlength="128" placeholder="请输入工作单位" />
-      </el-form-item>
-      <el-form-item label="职务">
-        <el-input v-model="formData.postName" :maxlength="128" placeholder="请输入职务" />
-      </el-form-item>
-      <el-form-item label="地址">
-        <el-input v-model="formData.address" :maxlength="255" placeholder="请输入地址" />
-      </el-form-item>
-      <el-form-item label="排序">
-        <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="联系人" prop="name">
+        <ElInput v-model="formData.name" :maxlength="64" placeholder="请输入联系人" />
+      </ElFormItem>
+      <ElFormItem label="关系">
+        <ElInput v-model="formData.relation" :maxlength="64" placeholder="请输入关系" />
+      </ElFormItem>
+      <ElFormItem label="电话">
+        <ElInput v-model="formData.phone" :maxlength="40" placeholder="请输入电话" />
+      </ElFormItem>
+      <ElFormItem label="工作单位">
+        <ElInput v-model="formData.workUnit" :maxlength="128" placeholder="请输入工作单位" />
+      </ElFormItem>
+      <ElFormItem label="职务">
+        <ElInput v-model="formData.postName" :maxlength="128" placeholder="请输入职务" />
+      </ElFormItem>
+      <ElFormItem label="地址">
+        <ElInput v-model="formData.address" :maxlength="255" placeholder="请输入地址" />
+      </ElFormItem>
+      <ElFormItem label="排序">
+        <ElInputNumber v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -81,22 +81,22 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="`文档预览 · ${doc?.name || ''}`" v-model="dialogVisible" width="900px">
-    <el-tabs v-model="activeTab" v-loading="loading" @tab-change="loadTab">
-      <el-tab-pane label="原文" :name="AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL">
+    <ElTabs v-model="activeTab" v-loading="loading" @tab-change="loadTab">
+      <ElTabPane label="原文" :name="AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL">
         <div class="min-h-300px">
           <iframe
             v-if="originType === 'pdf'"
             :src="doc?.url"
             class="h-560px w-full border-0"
           ></iframe>
-          <el-image
+          <ElImage
             v-else-if="originType === 'image'"
             :src="doc?.url"
             fit="contain"
             class="max-h-560px w-full"
           />
           <template v-else-if="original?.content">
-            <el-alert
+            <ElAlert
               type="info"
               :closable="false"
               show-icon
@@ -105,15 +105,15 @@ defineExpose({ open })
             />
             <pre class="max-h-560px overflow-auto whitespace-pre-wrap">{{ original.content }}</pre>
           </template>
-          <el-empty v-else description="暂无可展示的原文，请下载原文件" />
+          <ElEmpty v-else description="暂无可展示的原文，请下载原文件" />
         </div>
         <div class="mt-8px text-right">
-          <el-button link type="primary" @click="download">下载原文</el-button>
+          <ElButton link type="primary" @click="download">下载原文</ElButton>
         </div>
-      </el-tab-pane>
-      <el-tab-pane label="Markdown" :name="AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN">
+      </ElTabPane>
+      <ElTabPane label="Markdown" :name="AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN">
         <template v-if="markdown?.mdContent">
-          <el-alert
+          <ElAlert
             v-if="markdown.mdSource === 'ORIGINAL'"
             type="info"
             :closable="false"
@@ -123,49 +123,49 @@ defineExpose({ open })
           />
           <MarkdownView :content="markdown.mdContent" />
         </template>
-        <el-empty v-else :description="markdown?.mdEmptyReason || '解析器未产出 Markdown'" />
-      </el-tab-pane>
-      <el-tab-pane label="解析摘要" :name="AiKnowledgeDocumentPreviewTypeEnum.SUMMARY">
-        <el-descriptions v-if="summary" :column="2" border>
-          <el-descriptions-item label="页数">{{ summary.pageCount }}</el-descriptions-item>
-          <el-descriptions-item label="结构元素">{{ summary.elementCount }}</el-descriptions-item>
-          <el-descriptions-item label="表格">{{ summary.tableCount }}</el-descriptions-item>
-          <el-descriptions-item label="图片">{{ summary.imageCount ?? 0 }}</el-descriptions-item>
-          <el-descriptions-item label="分段数">{{ summary.chunkCount }}</el-descriptions-item>
-          <el-descriptions-item label="字符数">{{ summary.contentLength }}</el-descriptions-item>
-          <el-descriptions-item label="Token 数">{{ summary.tokens }}</el-descriptions-item>
-          <el-descriptions-item>
+        <ElEmpty v-else :description="markdown?.mdEmptyReason || '解析器未产出 Markdown'" />
+      </ElTabPane>
+      <ElTabPane label="解析摘要" :name="AiKnowledgeDocumentPreviewTypeEnum.SUMMARY">
+        <ElDescriptions v-if="summary" :column="2" border>
+          <ElDescriptionsItem label="页数">{{ summary.pageCount }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="结构元素">{{ summary.elementCount }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="表格">{{ summary.tableCount }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="图片">{{ summary.imageCount ?? 0 }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="分段数">{{ summary.chunkCount }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="字符数">{{ summary.contentLength }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="Token 数">{{ summary.tokens }}</ElDescriptionsItem>
+          <ElDescriptionsItem>
             <template #label>
               <Tooltip
                 title="解析引擎"
                 message="Tika 直接读取文档正文，无需独立服务，PDF 内图片可由 PDFBox 提取；Docling 为独立解析服务，可配置扫描页 OCR 与表格结构识别"
               />
             </template>
-            <el-tag v-if="summary.parseSnapshot?.engine === KnowledgeParseEngineEnum.BUILTIN">
+            <ElTag v-if="summary.parseSnapshot?.engine === KnowledgeParseEngineEnum.BUILTIN">
               Tika
-            </el-tag>
+            </ElTag>
             <DictTag
               v-else
               :type="DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE"
               :value="summary.parseSnapshot?.engine"
             />
-          </el-descriptions-item>
-          <el-descriptions-item label="解析快照" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="解析快照" :span="2">
             <pre class="m-0 whitespace-pre-wrap break-all text-12px">{{
               JSON.stringify(summary.parseSnapshot || {}, null, 2)
             }}</pre>
-          </el-descriptions-item>
-          <el-descriptions-item label="引擎信息" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="引擎信息" :span="2">
             <pre class="m-0 whitespace-pre-wrap break-all text-12px">{{
               JSON.stringify(summary.engineMetadata || {}, null, 2)
             }}</pre>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="summary.splitter" label="实际切分器" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="summary.splitter" label="实际切分器" :span="2">
             {{ summary.splitter }}
-          </el-descriptions-item>
-        </el-descriptions>
-        <el-empty v-else description="暂无解析摘要" />
-      </el-tab-pane>
-    </el-tabs>
+          </ElDescriptionsItem>
+        </ElDescriptions>
+        <ElEmpty v-else description="暂无解析摘要" />
+      </ElTabPane>
+    </ElTabs>
   </Dialog>
 </template>

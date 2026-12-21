@@ -86,64 +86,64 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="项目名称" prop="name">
-        <el-input
+      <ElFormItem label="项目名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入项目名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="projectList" :show-overflow-tooltip="true">
-      <el-table-column label="项目名称" min-width="320" prop="name" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="projectList" :show-overflow-tooltip="true">
+      <ElTableColumn label="项目名称" min-width="320" prop="name" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         label="删除时间"
         prop="recycleTime"
         width="220"
       />
-      <el-table-column fixed="right" label="操作" width="180">
+      <ElTableColumn fixed="right" label="操作" width="180">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.adminStatus && checkPermi(['pms:pm:project:update'])"
             link
             type="primary"
             @click="handleRestore(scope.row)"
           >
             恢复项目
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.ownerStatus && checkPermi(['pms:pm:project:delete'])"
             link
             type="danger"
             @click="handleDelete(scope.row)"
           >
             彻底删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

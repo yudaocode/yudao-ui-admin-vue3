@@ -48,50 +48,42 @@ defineExpose({
 
 <template>
   <div>
-    <el-form ref="formRef" :model="replyForm" :rules="rules" label-width="80px">
-      <el-form-item
+    <ElForm ref="formRef" :model="replyForm" :rules="rules" label-width="80px">
+      <ElFormItem
         label="消息类型"
         prop="requestMessageType"
         v-if="msgType === AutoReplyMsgType.Message"
       >
-        <el-select v-model="replyForm.requestMessageType" placeholder="请选择">
+        <ElSelect v-model="replyForm.requestMessageType" placeholder="请选择">
           <template
             v-for="dict in getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
             :key="dict.value"
           >
-            <el-option
+            <ElOption
               v-if="RequestMessageTypes.includes(dict.value)"
               :label="dict.label"
               :value="dict.value"
             />
           </template>
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="匹配类型"
-        prop="requestMatch"
-        v-if="msgType === AutoReplyMsgType.Keyword"
-      >
-        <el-select v-model="replyForm.requestMatch" placeholder="请选择匹配类型" clearable>
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="匹配类型" prop="requestMatch" v-if="msgType === AutoReplyMsgType.Keyword">
+        <ElSelect v-model="replyForm.requestMatch" placeholder="请选择匹配类型" clearable>
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="关键词"
-        prop="requestKeyword"
-        v-if="msgType === AutoReplyMsgType.Keyword"
-      >
-        <el-input v-model="replyForm.requestKeyword" placeholder="请输入内容" clearable />
-      </el-form-item>
-      <el-form-item label="回复消息">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="关键词" prop="requestKeyword" v-if="msgType === AutoReplyMsgType.Keyword">
+        <ElInput v-model="replyForm.requestKeyword" placeholder="请输入内容" clearable />
+      </ElFormItem>
+      <ElFormItem label="回复消息">
         <WxReplySelect v-model="reply" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </div>
 </template>
 

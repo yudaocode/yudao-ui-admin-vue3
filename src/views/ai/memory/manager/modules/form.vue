@@ -67,25 +67,25 @@ defineExpose({ open })
 
 <template>
   <Dialog title="修改长期记忆" v-model="dialogVisible" width="1000px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="80px"
       v-loading="formLoading"
     >
-      <el-form-item label="记忆内容" prop="content">
-        <el-input
+      <ElFormItem label="记忆内容" prop="content">
+        <ElInput
           v-model="formData.content"
           type="textarea"
           :rows="20"
           placeholder="请输入记忆内容"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

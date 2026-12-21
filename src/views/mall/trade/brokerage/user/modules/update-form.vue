@@ -96,42 +96,42 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="修改上级推广人" width="500">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="推广人" prop="bindUserId">
-        <el-input
+      <ElFormItem label="推广人" prop="bindUserId">
+        <ElInput
           v-model="formData.bindUserId"
           placeholder="请输入推广员编号"
           v-loading="formLoading"
         >
           <template #append>
-            <el-button @click="handleGetUser"><Icon icon="ep:search" class="mr-5px" /></el-button>
+            <ElButton @click="handleGetUser"><Icon icon="ep:search" class="mr-5px" /></ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-    </el-form>
+        </ElInput>
+      </ElFormItem>
+    </ElForm>
     <!-- 展示上级推广人的信息 -->
-    <el-descriptions v-if="bindUser" :column="1" border>
-      <el-descriptions-item label="头像">
-        <el-avatar :src="bindUser.avatar" />
-      </el-descriptions-item>
-      <el-descriptions-item label="昵称">{{ bindUser.nickname }}</el-descriptions-item>
-      <el-descriptions-item label="推广资格">
-        <el-tag v-if="bindUser.brokerageEnabled">有</el-tag>
-        <el-tag v-else type="info">无</el-tag>
-      </el-descriptions-item>
-      <el-descriptions-item label="成为推广员的时间">
+    <ElDescriptions v-if="bindUser" :column="1" border>
+      <ElDescriptionsItem label="头像">
+        <ElAvatar :src="bindUser.avatar" />
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="昵称">{{ bindUser.nickname }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="推广资格">
+        <ElTag v-if="bindUser.brokerageEnabled">有</ElTag>
+        <ElTag v-else type="info">无</ElTag>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="成为推广员的时间">
         {{ formatDateTime(bindUser.brokerageTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

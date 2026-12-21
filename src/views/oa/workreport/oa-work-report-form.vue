@@ -201,7 +201,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1080px" top="8vh" max-height="70vh">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :disabled="readonly"
@@ -211,22 +211,22 @@ defineExpose({ open })
     >
       <!-- 基本信息 -->
       <div class="mb-16px text-16px font-600">基本信息</div>
-      <el-row :gutter="20">
-        <el-col v-if="formData.type === OA_WORK_REPORT_TYPE.WEEKLY" :span="16">
-          <el-form-item label="汇报周次">
-            <el-select v-model="reportWeek" class="w-full" @change="handleWeekChange">
-              <el-option
+      <ElRow :gutter="20">
+        <ElCol v-if="formData.type === OA_WORK_REPORT_TYPE.WEEKLY" :span="16">
+          <ElFormItem label="汇报周次">
+            <ElSelect v-model="reportWeek" class="w-full" @change="handleWeekChange">
+              <ElOption
                 v-for="item in weekOptions"
                 :key="item.value"
                 :value="item.value"
                 :label="item.label"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col v-if="formData.type === OA_WORK_REPORT_TYPE.MONTHLY" :span="8">
-          <el-form-item label="汇报月份">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="formData.type === OA_WORK_REPORT_TYPE.MONTHLY" :span="8">
+          <ElFormItem label="汇报月份">
+            <ElDatePicker
               v-model="periodValue"
               type="month"
               value-format="x"
@@ -234,42 +234,37 @@ defineExpose({ open })
               :clearable="false"
               @change="handlePeriodChange"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="开始日期" prop="startTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="开始日期" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               type="date"
               value-format="x"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束日期" prop="endTime">
-            <el-date-picker
-              v-model="formData.endTime"
-              type="date"
-              value-format="x"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="汇报标题" prop="title">
-        <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="结束日期" prop="endTime">
+            <ElDatePicker v-model="formData.endTime" type="date" value-format="x" class="!w-full" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="汇报标题" prop="title">
+        <ElInput
           v-model="formData.title"
           maxlength="255"
           placeholder="留空时将根据汇报周期自动生成"
           show-word-limit
         />
-      </el-form-item>
+      </ElFormItem>
 
-      <el-form-item label="工作总结" prop="summary">
-        <el-input
+      <ElFormItem label="工作总结" prop="summary">
+        <ElInput
           v-model="formData.summary"
           :rows="3"
           maxlength="5000"
@@ -277,9 +272,9 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="工作计划" prop="plan">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="工作计划" prop="plan">
+        <ElInput
           v-model="formData.plan"
           :rows="3"
           maxlength="5000"
@@ -287,9 +282,9 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="问题与协调" prop="problem">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="问题与协调" prop="problem">
+        <ElInput
           v-model="formData.problem"
           :rows="3"
           maxlength="5000"
@@ -297,9 +292,9 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           :rows="2"
           maxlength="1000"
@@ -307,44 +302,44 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload
           v-model="formData.fileUrls"
           :max-number="10"
           :max-size="20"
           :disabled="readonly"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 已完成工作 -->
-      <el-divider content-position="left">已完成工作</el-divider>
-      <el-table :data="formData.workItems" border>
-        <el-table-column type="index" label="序号" width="60" align="center" />
-        <el-table-column label="工作内容" min-width="460">
+      <ElDivider content-position="left">已完成工作</ElDivider>
+      <ElTable :data="formData.workItems" border>
+        <ElTableColumn type="index" label="序号" width="60" align="center" />
+        <ElTableColumn label="工作内容" min-width="460">
           <template #default="scope">
-            <el-input
+            <ElInput
               v-model="scope.row.content"
               maxlength="1000"
               placeholder="请输入已完成的工作内容"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="完成进度" width="260">
+        </ElTableColumn>
+        <ElTableColumn label="完成进度" width="260">
           <template #default="scope">
             <div class="flex items-center gap-12px">
-              <el-slider v-if="!readonly" v-model="scope.row.progress" :step="10" class="flex-1" />
+              <ElSlider v-if="!readonly" v-model="scope.row.progress" :step="10" class="flex-1" />
               <span class="w-42px text-right">{{ scope.row.progress }}%</span>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column v-if="!readonly" label="操作" width="80" align="center">
+        </ElTableColumn>
+        <ElTableColumn v-if="!readonly" label="操作" width="80" align="center">
           <template #default="scope">
-            <el-button type="danger" link @click="removeWorkItem(scope.$index)">删除</el-button>
+            <ElButton type="danger" link @click="removeWorkItem(scope.$index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
-      <el-button
+        </ElTableColumn>
+      </ElTable>
+      <ElButton
         v-if="!readonly"
         :disabled="formData.workItems.length >= 100"
         class="mt-12px"
@@ -353,28 +348,28 @@ defineExpose({ open })
         @click="addWorkItem"
       >
         <Icon icon="ep:plus" /> 新增工作项
-      </el-button>
+      </ElButton>
 
       <!-- 工作计划 -->
-      <el-divider content-position="left">工作计划</el-divider>
-      <el-table :data="formData.planItems" border>
-        <el-table-column type="index" label="序号" width="60" align="center" />
-        <el-table-column label="计划内容" min-width="720">
+      <ElDivider content-position="left">工作计划</ElDivider>
+      <ElTable :data="formData.planItems" border>
+        <ElTableColumn type="index" label="序号" width="60" align="center" />
+        <ElTableColumn label="计划内容" min-width="720">
           <template #default="scope">
-            <el-input
+            <ElInput
               v-model="scope.row.content"
               maxlength="1000"
               placeholder="请输入下一阶段工作计划"
             />
           </template>
-        </el-table-column>
-        <el-table-column v-if="!readonly" label="操作" width="80" align="center">
+        </ElTableColumn>
+        <ElTableColumn v-if="!readonly" label="操作" width="80" align="center">
           <template #default="scope">
-            <el-button type="danger" link @click="removePlanItem(scope.$index)">删除</el-button>
+            <ElButton type="danger" link @click="removePlanItem(scope.$index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
-      <el-button
+        </ElTableColumn>
+      </ElTable>
+      <ElButton
         v-if="!readonly"
         :disabled="formData.planItems.length >= 100"
         class="mt-12px"
@@ -383,14 +378,14 @@ defineExpose({ open })
         @click="addPlanItem"
       >
         <Icon icon="ep:plus" /> 新增计划项
-      </el-button>
-    </el-form>
+      </ElButton>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button v-if="!readonly" :disabled="formLoading" type="primary" @click="submitForm">
+      <ElButton v-if="!readonly" :disabled="formLoading" type="primary" @click="submitForm">
         保 存
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

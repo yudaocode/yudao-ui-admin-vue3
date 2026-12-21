@@ -1030,7 +1030,7 @@ async function handleDelete() {
               />
             </template>
             <!-- 群 @ 我提示 -->
-            <el-tag
+            <ElTag
               v-if="!message.selfSend && isAtMe"
               type="danger"
               size="small"
@@ -1038,7 +1038,7 @@ async function handleDelete() {
               class="ml-1"
             >
               @我
-            </el-tag>
+            </ElTag>
           </div>
         </div>
         <!-- 引用块：气泡下方，selfSend 时竖线在右侧 -->

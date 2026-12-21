@@ -356,90 +356,90 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="860px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="150px"
       v-loading="formLoading"
     >
-      <el-form-item label="MCP 名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入MCP 名称" maxlength="100" />
-      </el-form-item>
-      <el-form-item label="传输方式" prop="transport">
-        <el-radio-group v-model="formData.transport">
-          <el-radio v-for="dict in transportOptions" :key="dict.value" :value="dict.value">
+      <ElFormItem label="MCP 名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入MCP 名称" maxlength="100" />
+      </ElFormItem>
+      <ElFormItem label="传输方式" prop="transport">
+        <ElRadioGroup v-model="formData.transport">
+          <ElRadio v-for="dict in transportOptions" :key="dict.value" :value="dict.value">
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
+          </ElRadio>
+        </ElRadioGroup>
         <div class="w-full text-12px text-[var(--el-text-color-secondary)]">
           本地进程（stdio）默认关闭，仅开启后由拥有 ai:mcp:stdio
           权限的平台管理员登记；服务端会再次校验
         </div>
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 远程配置 -->
       <template v-if="formData.transport === AiMcpTransportEnum.HTTP">
-        <el-form-item label="服务地址" prop="url">
-          <el-input v-model="formData.url" placeholder="如 https://xxx/mcp" maxlength="200" />
-        </el-form-item>
-        <el-form-item label="请求头(JSON)" :error="headersError">
-          <el-input
+        <ElFormItem label="服务地址" prop="url">
+          <ElInput v-model="formData.url" placeholder="如 https://xxx/mcp" maxlength="200" />
+        </ElFormItem>
+        <ElFormItem label="请求头(JSON)" :error="headersError">
+          <ElInput
             v-model="configForm.headers"
             type="textarea"
             :rows="3"
             :placeholder="'如 ' + JSON.stringify({ Authorization: 'Bearer xxx' })"
             maxlength="500"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
 
       <!-- 本地进程配置 -->
       <template v-else>
-        <el-form-item label="启动命令" prop="command">
-          <el-input v-model="configForm.command" placeholder="如 npx" maxlength="100" />
-        </el-form-item>
-        <el-form-item label="参数">
-          <el-input
+        <ElFormItem label="启动命令" prop="command">
+          <ElInput v-model="configForm.command" placeholder="如 npx" maxlength="100" />
+        </ElFormItem>
+        <ElFormItem label="参数">
+          <ElInput
             v-model="configForm.argsText"
             type="textarea"
             :rows="3"
             :placeholder="'每行一个参数，如 -y\n@modelcontextprotocol/server-everything'"
           />
-        </el-form-item>
-        <el-form-item label="环境变量(JSON)" :error="envError">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="环境变量(JSON)" :error="envError">
+          <ElInput
             v-model="configForm.env"
             type="textarea"
             :rows="3"
             :placeholder="'如 ' + JSON.stringify({ API_KEY: 'xxx' })"
             maxlength="500"
           />
-        </el-form-item>
-        <el-form-item label="工作目录">
+        </ElFormItem>
+        <ElFormItem label="工作目录">
           <template #label>
             <Tooltip message="选填，如 /opt/server" title="工作目录" />
           </template>
-          <el-input v-model="configForm.cwd" placeholder="请输入工作目录" maxlength="200" />
-        </el-form-item>
+          <ElInput v-model="configForm.cwd" placeholder="请输入工作目录" maxlength="200" />
+        </ElFormItem>
       </template>
 
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="请求超时（毫秒）" prop="requestTimeoutMs">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="请求超时（毫秒）" prop="requestTimeoutMs">
         <template #label>
           <Tooltip message="1000 ~ 600000，为空默认 60000" title="请求超时（毫秒）" />
         </template>
-        <el-input-number
+        <ElInputNumber
           v-model="formData.requestTimeoutMs"
           :min="1000"
           :max="600000"
@@ -447,25 +447,25 @@ defineExpose({ open })
           placeholder="默认 60000"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="描述" prop="description">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="2"
           placeholder="请输入描述"
           maxlength="500"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- MCP 配置预览 -->
-      <el-form-item label="MCP 配置(生成)">
+      <ElFormItem label="MCP 配置(生成)">
         <template #label>
           <Tooltip
             message="填写上方配置项后自动生成 MCP 配置 JSON（只读）"
             title="MCP 配置(生成)"
           />
         </template>
-        <el-input
+        <ElInput
           :model-value="previewConfig"
           :input-style="{ resize: 'none', backgroundColor: 'var(--el-fill-color-light)' }"
           type="textarea"
@@ -473,46 +473,46 @@ defineExpose({ open })
           readonly
           placeholder="MCP 配置预览"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 连接测试与工具授权：按当前表单试连，不保存配置 -->
-      <el-divider content-position="left">连接测试与工具授权</el-divider>
-      <el-form-item label="连接测试">
-        <el-button v-if="checkPermi(['ai:mcp:update'])" :loading="testing" @click="handleTest">
+      <ElDivider content-position="left">连接测试与工具授权</ElDivider>
+      <ElFormItem label="连接测试">
+        <ElButton v-if="checkPermi(['ai:mcp:update'])" :loading="testing" @click="handleTest">
           <Icon icon="ep:connection" class="mr-5px" /> 测试连接
-        </el-button>
+        </ElButton>
         <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
           按当前表单（含未保存的修改）试连，不保存配置
         </span>
         <template v-if="testResult">
-          <el-alert
+          <ElAlert
             :type="testResult.connectable ? 'success' : 'error'"
             :title="testResult.connectable ? '连接成功' : '连接失败'"
             :closable="false"
             show-icon
             class="mt-12px"
           />
-          <el-descriptions :column="2" :label-width="100" border class="mt-12px w-full">
-            <el-descriptions-item label="服务名称">
+          <ElDescriptions :column="2" :label-width="100" border class="mt-12px w-full">
+            <ElDescriptionsItem label="服务名称">
               {{ testResult.serverName }}
-            </el-descriptions-item>
-            <el-descriptions-item label="服务版本">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="服务版本">
               {{ testResult.serverVersion }}
-            </el-descriptions-item>
-            <el-descriptions-item label="耗时">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="耗时">
               {{ formatMsDuration(testResult.elapsedMs) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="发现工具">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="发现工具">
               {{ testResult.toolCount }} 个
-            </el-descriptions-item>
-            <el-descriptions-item label="测试过程" :span="2">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="测试过程" :span="2">
               <span class="whitespace-pre-wrap break-all">{{ testResult.message }}</span>
-            </el-descriptions-item>
-          </el-descriptions>
+            </ElDescriptionsItem>
+          </ElDescriptions>
         </template>
-      </el-form-item>
-      <el-form-item label="允许的工具" :required="!formData.id">
-        <el-alert
+      </ElFormItem>
+      <ElFormItem label="允许的工具" :required="!formData.id">
+        <ElAlert
           v-if="toolsExpired"
           type="warning"
           :title="
@@ -528,7 +528,7 @@ defineExpose({ open })
           勾选允许 Agent 使用的工具，已选 {{ toolsExpired ? 0 : selectedTools.length }} /
           {{ tools.length }}{{ formData.id ? '' : '；新增时至少勾选一个' }}
         </div>
-        <el-table
+        <ElTable
           ref="toolTableRef"
           :data="tools"
           :stripe="true"
@@ -540,18 +540,18 @@ defineExpose({ open })
           @selection-change="handleToolSelectionChange"
         >
           <template #empty>
-            <el-empty :description="toolsEmptyText" :image-size="60" />
+            <ElEmpty :description="toolsEmptyText" :image-size="60" />
           </template>
-          <el-table-column
+          <ElTableColumn
             type="selection"
             width="50"
             align="center"
             :selectable="() => !toolsExpired"
           />
-          <el-table-column label="序号" type="index" width="60" align="center" />
-          <el-table-column label="工具名称" prop="name" min-width="160" align="center" />
-          <el-table-column label="介绍" prop="description" min-width="220" align="center" />
-          <el-table-column label="调用前确认" width="110" align="center">
+          <ElTableColumn label="序号" type="index" width="60" align="center" />
+          <ElTableColumn label="工具名称" prop="name" min-width="160" align="center" />
+          <ElTableColumn label="介绍" prop="description" min-width="220" align="center" />
+          <ElTableColumn label="调用前确认" width="110" align="center">
             <template #header>
               <Tooltip
                 title="调用前确认"
@@ -559,28 +559,28 @@ defineExpose({ open })
               />
             </template>
             <template #default="scope">
-              <el-checkbox
+              <ElCheckbox
                 :model-value="confirmTools.includes(scope.row.name)"
                 :disabled="toolsExpired || !selectedTools.includes(scope.row.name)"
                 @change="(value) => handleToolConfirmChange(scope.row.name, !!value)"
               />
             </template>
-          </el-table-column>
-        </el-table>
-      </el-form-item>
-    </el-form>
+          </ElTableColumn>
+        </ElTable>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
       <span v-if="saveDisabled" class="mr-12px text-12px text-[var(--el-color-danger)]">
         请先测试连接，并至少勾选一个工具
       </span>
-      <el-button
+      <ElButton
         @click="submitForm"
         type="primary"
         :disabled="formLoading || testing || saveDisabled"
       >
         保 存
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

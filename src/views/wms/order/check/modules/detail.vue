@@ -122,95 +122,95 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="盘库单详情" width="1200px">
     <div v-loading="loading">
       <div class="mb-16px text-18px font-bold">单据信息</div>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="盘库单号">{{ detailData.no }}</el-descriptions-item>
-        <el-descriptions-item label="仓库">{{ detailData.warehouseName }}</el-descriptions-item>
-        <el-descriptions-item label="单据日期">
+      <ElDescriptions :column="2" border>
+        <ElDescriptionsItem label="盘库单号">{{ detailData.no }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="仓库">{{ detailData.warehouseName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="单据日期">
           {{ formatDate(detailData.orderTime, 'YYYY-MM-DD', '-') }}
-        </el-descriptions-item>
-        <el-descriptions-item label="单据状态">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="单据状态">
           <DictTag
             v-if="detailData.status !== undefined"
             :type="DICT_TYPE.WMS_ORDER_STATUS"
             :value="detailData.status"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="盈亏数量">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="盈亏数量">
           <span :class="getLossClass(detailData.totalQuantity)">
             {{ formatQuantity(detailData.totalQuantity) }}
           </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="总金额">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="总金额">
           {{ formatYuan(detailData.totalPrice) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="实际金额">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="实际金额">
           {{ formatYuan(detailData.actualPrice) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="实际盈亏金额">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="实际盈亏金额">
           <span :class="getLossClass(getOrderDifferencePrice(detailData))">
             {{ formatYuan(getOrderDifferencePrice(detailData)) }}
           </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建时间">
           {{ formatDateTime(detailData.createTime, '-') }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建人">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="创建人">
           {{ detailData.creatorName || detailData.creator }}
-        </el-descriptions-item>
-        <el-descriptions-item label="更新时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="更新时间">
           {{ formatDateTime(detailData.updateTime, '-') }}
-        </el-descriptions-item>
-        <el-descriptions-item label="更新人">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="更新人">
           {{ detailData.updaterName || detailData.updater }}
-        </el-descriptions-item>
-        <el-descriptions-item :span="2" label="备注">{{ detailData.remark }}</el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem :span="2" label="备注">{{ detailData.remark }}</ElDescriptionsItem>
+      </ElDescriptions>
 
       <div class="mb-16px mt-24px text-18px font-bold">商品明细</div>
-      <el-table :data="detailData.details || []" :summary-method="getSummaries" border show-summary>
-        <el-table-column label="商品信息" min-width="200">
+      <ElTable :data="detailData.details || []" :summary-method="getSummaries" border show-summary>
+        <ElTableColumn label="商品信息" min-width="200">
           <template #default="{ row }">
             <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格信息" min-width="200">
+        </ElTableColumn>
+        <ElTableColumn label="规格信息" min-width="200">
           <template #default="{ row }">
             <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="账面数量" prop="quantity" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="账面数量" prop="quantity" width="120">
           <template #default="{ row }">{{ formatQuantity(row.quantity) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="单价(元)" prop="price" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="单价(元)" prop="price" width="120">
           <template #default="{ row }">{{ formatYuan(row.price) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="实盘数量" prop="checkQuantity" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="实盘数量" prop="checkQuantity" width="120">
           <template #default="{ row }">{{ formatQuantity(row.checkQuantity) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="实际金额(元)" prop="actualPrice" width="140">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="实际金额(元)" prop="actualPrice" width="140">
           <template #default="{ row }">{{ formatYuan(getActualPrice(row)) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="盈亏数量" prop="differenceQuantity" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="盈亏数量" prop="differenceQuantity" width="120">
           <template #default="{ row }">
             <span :class="getLossClass(getDifferenceQuantity(row))">
               {{ formatQuantity(getDifferenceQuantity(row)) }}
             </span>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="实际盈亏金额(元)" prop="differencePrice" width="160">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="实际盈亏金额(元)" prop="differencePrice" width="160">
           <template #default="{ row }">
             <span :class="getLossClass(getDifferencePrice(row))">
               {{ formatYuan(getDifferencePrice(row)) }}
             </span>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </div>
   </Dialog>
 </template>

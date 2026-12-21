@@ -68,7 +68,7 @@ watch(accountSetId, getAuxiliaryTypeList, { immediate: true })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -81,11 +81,11 @@ watch(accountSetId, getAuxiliaryTypeList, { immediate: true })
     class="w-full"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="item in auxiliaryTypeList"
       :key="item.id"
       :label="item.name"
       :value="item.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

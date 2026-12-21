@@ -97,30 +97,30 @@ defineExpose({ open })
 <template>
   <!-- 核销对话框 -->
   <Dialog v-model="dialogVisible" title="订单核销" width="35%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item prop="pickUpVerifyCode" label="核销码">
-        <el-input v-model="formData.pickUpVerifyCode" placeholder="请输入核销码" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem prop="pickUpVerifyCode" label="核销码">
+        <ElInput v-model="formData.pickUpVerifyCode" placeholder="请输入核销码" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="getOrderByPickUpVerifyCodeClick">
+      <ElButton type="primary" :disabled="formLoading" @click="getOrderByPickUpVerifyCodeClick">
         查询
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 核销确认对话框 -->
   <Dialog v-model="detailDialogVisible" title="订单详情" width="55%">
     <TradeOrderDetail v-if="orderDetails.id" :id="orderDetails.id" :show-pick-up="false" />
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm"> 确认核销 </el-button>
-      <el-button @click="detailDialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm"> 确认核销 </ElButton>
+      <ElButton @click="detailDialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

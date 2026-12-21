@@ -98,40 +98,40 @@ onMounted(async () => {
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="固件名称" prop="name">
-        <el-input
+      <ElFormItem label="固件名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入固件名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="产品" prop="productId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="产品" prop="productId">
+        <ElSelect
           v-model="queryParams.productId"
           placeholder="请选择产品"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="product in productList"
             :key="product.id"
             :label="product.name"
             :value="product.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -140,89 +140,89 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-220px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['iot:ota-firmware:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="固件编号" align="center" prop="id" />
-      <el-table-column label="固件名称" align="center" prop="name" />
-      <el-table-column label="固件版本" align="center" prop="description" />
-      <el-table-column label="版本号" align="center" prop="version" />
-      <el-table-column label="所属产品" align="center" prop="productId">
+      <ElTableColumn label="固件编号" align="center" prop="id" />
+      <ElTableColumn label="固件名称" align="center" prop="name" />
+      <ElTableColumn label="固件版本" align="center" prop="description" />
+      <ElTableColumn label="版本号" align="center" prop="version" />
+      <ElTableColumn label="所属产品" align="center" prop="productId">
         <template #default="scope">
-          <el-link
+          <ElLink
             @click="openProductDetail(scope.row.productId)"
             v-if="getProductName(scope.row.productId)"
           >
             {{ getProductName(scope.row.productId) }}
-          </el-link>
+          </ElLink>
           <span v-else>加载中...</span>
         </template>
-      </el-table-column>
-      <el-table-column label="固件文件" align="center" prop="fileUrl">
+      </ElTableColumn>
+      <ElTableColumn label="固件文件" align="center" prop="fileUrl">
         <template #default="scope">
-          <el-link :href="scope.row.fileUrl" target="_blank" download>
+          <ElLink :href="scope.row.fileUrl" target="_blank" download>
             <Icon icon="ep:download" class="mr-5px" />
             下载固件
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" min-width="180px">
+      <ElTableColumn label="操作" align="center" min-width="180px">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             @click="handleDetail(scope.row.id)"
             v-hasPermi="['iot:ota-firmware:query']"
           >
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['iot:ota-firmware:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['iot:ota-firmware:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

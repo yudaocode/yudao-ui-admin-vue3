@@ -109,38 +109,35 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="知识库成员" width="680px">
     <div v-loading="formLoading">
-      <el-alert class="mb-16px" :closable="false" type="info">
+      <ElAlert class="mb-16px" :closable="false" type="info">
         创建人固定保留；管理员可维护知识库信息和成员，普通成员可新增内容，具体操作受内容协作权限控制。
-      </el-alert>
+      </ElAlert>
       <!-- 成员列表 -->
-      <el-table :data="memberList">
-        <el-table-column label="类型" width="100">
+      <ElTable :data="memberList">
+        <ElTableColumn label="类型" width="100">
           <template #default="scope">
-            <el-tag
-              v-if="scope.row.level === PmsKnowledgeLibraryMemberLevel.CREATOR"
-              type="success"
-            >
+            <ElTag v-if="scope.row.level === PmsKnowledgeLibraryMemberLevel.CREATOR" type="success">
               创建人
-            </el-tag>
-            <el-select
+            </ElTag>
+            <ElSelect
               v-else
               v-model="scope.row.identityType"
               @change="handleIdentityTypeChange(scope.row)"
             >
-              <el-option label="成员" value="user" />
-              <el-option label="部门" value="dept" />
-            </el-select>
+              <ElOption label="成员" value="user" />
+              <ElOption label="部门" value="dept" />
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column label="成员" min-width="260">
+        </ElTableColumn>
+        <ElTableColumn label="成员" min-width="260">
           <template #default="scope">
             <div
               v-if="scope.row.level === PmsKnowledgeLibraryMemberLevel.CREATOR"
               class="flex items-center gap-8px"
             >
-              <el-avatar :size="28" :src="scope.row.avatar">
+              <ElAvatar :size="28" :src="scope.row.avatar">
                 {{ (scope.row.nickname || `用户 ${scope.row.userId}`).slice(0, 1) }}
-              </el-avatar>
+              </ElAvatar>
               <span>{{ scope.row.nickname || `用户 ${scope.row.userId}` }}</span>
             </div>
             <UserSelectV2
@@ -160,39 +157,36 @@ defineExpose({ open })
               </div>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="角色" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="角色" width="160">
           <template #default="scope">
-            <el-tag
-              v-if="scope.row.level === PmsKnowledgeLibraryMemberLevel.CREATOR"
-              type="success"
-            >
+            <ElTag v-if="scope.row.level === PmsKnowledgeLibraryMemberLevel.CREATOR" type="success">
               创建人
-            </el-tag>
-            <el-select v-else v-model="scope.row.level">
-              <el-option label="管理员" :value="PmsKnowledgeLibraryMemberLevel.ADMIN" />
-              <el-option label="普通成员" :value="PmsKnowledgeLibraryMemberLevel.MEMBER" />
-            </el-select>
+            </ElTag>
+            <ElSelect v-else v-model="scope.row.level">
+              <ElOption label="管理员" :value="PmsKnowledgeLibraryMemberLevel.ADMIN" />
+              <ElOption label="普通成员" :value="PmsKnowledgeLibraryMemberLevel.MEMBER" />
+            </ElSelect>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="操作" width="80">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="操作" width="80">
           <template #default="scope">
-            <el-button
+            <ElButton
               v-if="scope.row.level !== PmsKnowledgeLibraryMemberLevel.CREATOR"
               link
               type="danger"
               @click="memberList.splice(scope.$index, 1)"
             >
               移除
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
-      <el-button class="mt-12px" @click="handleMemberAdd"> 添加成员 </el-button>
+        </ElTableColumn>
+      </ElTable>
+      <ElButton class="mt-12px" @click="handleMemberAdd"> 添加成员 </ElButton>
     </div>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

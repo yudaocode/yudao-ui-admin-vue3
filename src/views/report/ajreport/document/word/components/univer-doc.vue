@@ -166,7 +166,7 @@ defineExpose({
   <div v-loading="loading" class="relative wh-full">
     <!-- 文档直接挂在宿主页面里：运行时的样式都带 univer- 前缀，不影响宿主 -->
     <div ref="containerRef" class="aj-univer-doc wh-full"></div>
-    <el-alert
+    <ElAlert
       v-if="errorMessage"
       class="absolute left-16px right-16px top-16px z-10 !w-auto"
       type="error"

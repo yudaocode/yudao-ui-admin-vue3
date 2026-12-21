@@ -97,59 +97,59 @@ defineExpose({ open })
   <Dialog title="关联商机" v-model="dialogVisible">
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form
+      <ElForm
         class="-mb-15px"
         :model="queryParams"
         ref="queryFormRef"
         :inline="true"
         label-width="68px"
       >
-        <el-form-item label="商机名称" prop="name">
-          <el-input
+        <ElFormItem label="商机名称" prop="name">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入商机名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-          <el-button type="primary" @click="handleForm()" v-hasPermi="['crm:business:create']">
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+          <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+          <ElButton type="primary" @click="handleForm()" v-hasPermi="['crm:business:create']">
             <Icon icon="ep:plus" class="mr-5px" /> 新增
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <!-- 列表 -->
     <ContentWrap class="mt-10px">
-      <el-table
+      <ElTable
         v-loading="loading"
         ref="businessRef"
         :data="list"
         :stripe="true"
         :show-overflow-tooltip="true"
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column label="商机名称" fixed="left" align="center" prop="name">
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn label="商机名称" fixed="left" align="center" prop="name">
           <template #default="scope">
-            <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+            <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
               {{ scope.row.name }}
-            </el-link>
+            </ElLink>
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           label="商机金额"
           align="center"
           prop="totalPrice"
           :formatter="yuanFormatter"
         />
-        <el-table-column label="客户名称" align="center" prop="customerName" />
-        <el-table-column label="商机组" align="center" prop="statusTypeName" />
-        <el-table-column label="商机阶段" align="center" prop="statusName" />
-      </el-table>
+        <ElTableColumn label="客户名称" align="center" prop="customerName" />
+        <ElTableColumn label="商机组" align="center" prop="statusTypeName" />
+        <ElTableColumn label="商机阶段" align="center" prop="statusName" />
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         :total="total"
@@ -159,8 +159,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
 
     <!-- 表单弹窗 -->

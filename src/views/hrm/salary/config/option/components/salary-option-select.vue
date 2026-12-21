@@ -55,7 +55,7 @@ defineExpose({ init })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectedCodes"
     :loading="loading"
     :placeholder="placeholder"
@@ -63,12 +63,12 @@ defineExpose({ init })
     filterable
     multiple
   >
-    <el-option
+    <ElOption
       v-for="option in selectableOptionList"
       :key="option.code"
       :disabled="disabledCodes.includes(option.code)"
       :label="`${option.name} / ${option.code}`"
       :value="option.code"
     />
-  </el-select>
+  </ElSelect>
 </template>

@@ -66,43 +66,43 @@ defineExpose({ clearImportFiles })
 <template>
   <div class="top-button ml-9px h-40px flex flex-row leading-40px">
     <span class="btn" @click="$emit('save')">
-      <el-tooltip class="item" effect="dark" content="保存" placement="bottom">
+      <ElTooltip class="item" effect="dark" content="保存" placement="bottom">
         <i class="iconfont iconsave"></i>
-      </el-tooltip>
+      </ElTooltip>
     </span>
     <!-- 预览：点图标按已保存的大屏设置「适配方式」预览；下拉可临时换一种适配方式（查看页带 ajDashboardFit，不保存） -->
     <span class="btn">
       <ul class="nav">
         <li>
-          <el-tooltip
+          <ElTooltip
             class="item"
             effect="dark"
             content="预览（按大屏设置的适配方式）"
             placement="bottom"
           >
             <i class="iconfont iconyulan" @click="$emit('preview')"></i>
-          </el-tooltip>
+          </ElTooltip>
           <Icon class="btn-arrow-icon" icon="ep:arrow-down" :size="10" />
           <ul>
             <li>
-              <el-tooltip
+              <ElTooltip
                 class="item"
                 effect="dark"
                 content="按已保存的大屏设置「适配方式」"
                 placement="right"
               >
                 <div @click="$emit('preview')">按设置预览</div>
-              </el-tooltip>
+              </ElTooltip>
             </li>
             <li v-for="option in AJ_DASHBOARD_FIT_OPTIONS" :key="option.code">
-              <el-tooltip
+              <ElTooltip
                 class="item"
                 effect="dark"
                 :content="option.tip + '（只本次预览，不保存）'"
                 placement="right"
               >
                 <div @click="$emit('preview', option.code)">{{ option.name }}预览</div>
-              </el-tooltip>
+              </ElTooltip>
             </li>
           </ul>
         </li>
@@ -110,28 +110,28 @@ defineExpose({ clearImportFiles })
     </span>
 
     <span class="btn" @click="$emit('undo')">
-      <el-tooltip class="item" effect="dark" content="撤销" placement="bottom">
+      <ElTooltip class="item" effect="dark" content="撤销" placement="bottom">
         <i class="iconfont iconundo"></i>
-      </el-tooltip>
+      </ElTooltip>
     </span>
 
     <span class="btn" @click="$emit('redo')">
-      <el-tooltip class="item" effect="dark" content="恢复" placement="bottom">
+      <ElTooltip class="item" effect="dark" content="恢复" placement="bottom">
         <i class="iconfont iconhuifubeifen"></i>
-      </el-tooltip>
+      </ElTooltip>
     </span>
 
     <!-- 操作历史：点开时由设计器刷新列表（history-open），点某一步跳过去（history-jump） -->
-    <el-popover trigger="click" placement="bottom-start" :width="300" @show="$emit('history-open')">
+    <ElPopover trigger="click" placement="bottom-start" :width="300" @show="$emit('history-open')">
       <template #reference>
         <button type="button" class="btn bg-transparent" aria-label="操作历史">
-          <el-tooltip class="item" effect="dark" content="操作历史" placement="bottom">
+          <ElTooltip class="item" effect="dark" content="操作历史" placement="bottom">
             <Icon icon="ep:clock" :size="16" />
-          </el-tooltip>
+          </ElTooltip>
         </button>
       </template>
       <HistoryPanel :items="historyItems" @jump="(index) => $emit('history-jump', index)" />
-    </el-popover>
+    </ElPopover>
 
     <!-- 吸附对齐：默认关闭，开启后图标高亮；原生按钮，可键盘操作，aria-pressed 表示开关状态 -->
     <button
@@ -142,7 +142,7 @@ defineExpose({ clearImportFiles })
       :aria-pressed="snapEnabled"
       @click="$emit('toggle-snap')"
     >
-      <el-tooltip
+      <ElTooltip
         class="item"
         effect="dark"
         :content="
@@ -153,7 +153,7 @@ defineExpose({ clearImportFiles })
         placement="bottom"
       >
         <Icon icon="ep:magnet" :size="16" />
-      </el-tooltip>
+      </ElTooltip>
     </button>
 
     <button
@@ -162,9 +162,9 @@ defineExpose({ clearImportFiles })
       aria-label="快捷键"
       @click="$emit('shortcut-help')"
     >
-      <el-tooltip class="item" effect="dark" content="快捷键（?）" placement="bottom">
+      <ElTooltip class="item" effect="dark" content="快捷键（?）" placement="bottom">
         <Icon icon="ep:help" :size="16" />
-      </el-tooltip>
+      </ElTooltip>
     </button>
 
     <span
@@ -174,7 +174,7 @@ defineExpose({ clearImportFiles })
       }"
       @click="$emit('set-size', 0)"
     >
-      <el-tooltip
+      <ElTooltip
         class="item"
         :disabled="currentSizeRangeIndex === 0"
         effect="dark"
@@ -182,7 +182,7 @@ defineExpose({ clearImportFiles })
         placement="bottom"
       >
         <Icon icon="ep:minus" :size="16" />
-      </el-tooltip>
+      </ElTooltip>
     </span>
     <span
       :class="{
@@ -192,7 +192,7 @@ defineExpose({ clearImportFiles })
       }"
       @click="$emit('set-size', 2)"
     >
-      <el-tooltip
+      <ElTooltip
         class="item"
         :disabled="currentSizeRangeIndex === defaultSizeIndex"
         effect="dark"
@@ -200,7 +200,7 @@ defineExpose({ clearImportFiles })
         placement="bottom"
       >
         <span> {{ parseInt(String(scaleNum)) }}% </span>
-      </el-tooltip>
+      </ElTooltip>
     </span>
     <span
       :class="{
@@ -209,7 +209,7 @@ defineExpose({ clearImportFiles })
       }"
       @click="$emit('set-size', 1)"
     >
-      <el-tooltip
+      <ElTooltip
         class="item"
         :disabled="currentSizeRangeIndex === 8"
         effect="dark"
@@ -217,12 +217,12 @@ defineExpose({ clearImportFiles })
         placement="bottom"
       >
         <Icon icon="ep:plus" :size="16" />
-      </el-tooltip>
+      </ElTooltip>
     </span>
 
     <span class="btn" v-hasPermi="['report:aj:dashboard:import']">
-      <el-tooltip class="item" effect="dark" content="导入" placement="bottom">
-        <el-upload
+      <ElTooltip class="item" effect="dark" content="导入" placement="bottom">
+        <ElUpload
           ref="uploadRef"
           accept=".zip"
           :http-request="importRequest"
@@ -230,8 +230,8 @@ defineExpose({ clearImportFiles })
           :limit="1"
         >
           <i class="iconfont icondaoru"></i>
-        </el-upload>
-      </el-tooltip>
+        </ElUpload>
+      </ElTooltip>
     </span>
     <span class="btn" v-hasPermi="['report:aj:dashboard:export']">
       <ul class="nav">
@@ -240,17 +240,17 @@ defineExpose({ clearImportFiles })
           ><Icon class="btn-arrow-icon" icon="ep:arrow-down" :size="10" />
           <ul>
             <li>
-              <el-tooltip class="item" effect="dark" content="适合当前系统" placement="right">
+              <ElTooltip class="item" effect="dark" content="适合当前系统" placement="right">
                 <div @click="$emit('export', DYNAMIC)">导出(包含数据集)</div>
-              </el-tooltip>
+              </ElTooltip>
             </li>
             <li>
-              <el-tooltip class="item" effect="dark" content="适合跨系统" placement="right">
+              <ElTooltip class="item" effect="dark" content="适合跨系统" placement="right">
                 <div @click="$emit('export', STATIC)">导出(不包含数据集)</div>
-              </el-tooltip>
+              </ElTooltip>
             </li>
             <li>
-              <el-tooltip
+              <ElTooltip
                 class="item"
                 effect="dark"
                 :content="
@@ -261,7 +261,7 @@ defineExpose({ clearImportFiles })
                 placement="right"
               >
                 <div @click="$emit('export', WITH_DATA_SET)">导出(完整包)</div>
-              </el-tooltip>
+              </ElTooltip>
             </li>
           </ul>
         </li>

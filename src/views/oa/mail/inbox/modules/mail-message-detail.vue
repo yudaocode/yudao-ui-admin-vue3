@@ -68,39 +68,39 @@ const mailHtml = computed(
         <div>时间：{{ formatDateTime(detail.receiveTime) }}</div>
       </div>
       <div class="mt-12px flex flex-wrap gap-8px [&>.el-button]:!ml-0">
-        <el-button
+        <ElButton
           type="primary"
           :disabled="operating"
           @click="emit('compose', OA_MAIL_COMPOSE_MODE.REPLY)"
         >
           回复
-        </el-button>
-        <el-button :disabled="operating" @click="emit('compose', OA_MAIL_COMPOSE_MODE.REPLY_ALL)">
+        </ElButton>
+        <ElButton :disabled="operating" @click="emit('compose', OA_MAIL_COMPOSE_MODE.REPLY_ALL)">
           回复全部
-        </el-button>
-        <el-button :disabled="operating" @click="emit('compose', OA_MAIL_COMPOSE_MODE.FORWARD)">
+        </ElButton>
+        <ElButton :disabled="operating" @click="emit('compose', OA_MAIL_COMPOSE_MODE.FORWARD)">
           转发
-        </el-button>
-        <el-button :loading="operating" @click="emit('read')">
+        </ElButton>
+        <ElButton :loading="operating" @click="emit('read')">
           {{ detail.readStatus ? '标记未读' : '标记已读' }}
-        </el-button>
-        <el-button v-if="!showExternalImages" @click="showExternalImages = true">
+        </ElButton>
+        <ElButton v-if="!showExternalImages" @click="showExternalImages = true">
           显示外部图片
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="folderKey === OA_MAIL_FOLDER_KEY.TRASH"
           :disabled="operating"
           @click="emit('restore')"
         >
           恢复到收件箱
-        </el-button>
-        <el-button type="danger" plain :disabled="operating" @click="emit('delete')">
+        </ElButton>
+        <ElButton type="danger" plain :disabled="operating" @click="emit('delete')">
           {{ folderKey === OA_MAIL_FOLDER_KEY.TRASH ? '彻底删除' : '删除' }}
-        </el-button>
+        </ElButton>
       </div>
       <div v-if="detail.attachments?.length" class="mt-12px text-13px">
         <span>附件：</span>
-        <el-button
+        <ElButton
           v-for="attachment in detail.attachments"
           :key="attachment.part"
           link
@@ -109,7 +109,7 @@ const mailHtml = computed(
           @click="downloadAttachment(attachment.part, attachment.name)"
         >
           {{ attachment.name }}
-        </el-button>
+        </ElButton>
       </div>
     </div>
     <!-- 正文沿用邮件自身排版，外层不叠加内边距 -->
@@ -122,5 +122,5 @@ const mailHtml = computed(
     >
     </iframe>
   </div>
-  <el-empty v-else :description="detailError || '请选择邮件'" />
+  <ElEmpty v-else :description="detailError || '请选择邮件'" />
 </template>

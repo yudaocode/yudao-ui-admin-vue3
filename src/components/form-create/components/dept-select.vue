@@ -188,7 +188,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-tree-select
+  <ElTreeSelect
     v-model="selectedValue"
     class="w-1/1"
     :data="deptTree"

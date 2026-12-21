@@ -132,16 +132,16 @@ async function handleTest(row: AiModelRespVO) {
   <DocAlert title="AI 手册" url="https://doc.iocoder.cn/ai/build/" />
   <DocAlert title="AI 模型" url="https://doc.iocoder.cn/ai/model-config/" />
 
-  <el-row :gutter="20">
+  <ElRow :gutter="20">
     <!-- 左侧：模型供应商 -->
-    <el-col :xs="24" :sm="24" :md="8" :lg="6" :xl="5">
+    <ElCol :xs="24" :sm="24" :md="8" :lg="6" :xl="5">
       <ProviderList v-model:loading="providerLoading" @change="handleProviderChange" />
-    </el-col>
+    </ElCol>
 
     <!-- 右侧：选中供应商下的模型 -->
-    <el-col :xs="24" :sm="24" :md="16" :lg="18" :xl="19">
+    <ElCol :xs="24" :sm="24" :md="16" :lg="18" :xl="19">
       <ContentWrap v-if="!selectedProvider">
-        <el-empty
+        <ElEmpty
           v-loading="providerLoading"
           :description="providerLoading ? '模型供应商加载中' : '请先在左侧新增或选择模型供应商'"
         />
@@ -150,54 +150,54 @@ async function handleTest(row: AiModelRespVO) {
         <ContentWrap>
           <div class="mb-15px text-16px font-700">模型列表</div>
           <!-- 搜索工作栏 -->
-          <el-form
+          <ElForm
             class="-mb-15px"
             :model="queryParams"
             ref="queryFormRef"
             :inline="true"
             label-width="68px"
           >
-            <el-form-item label="模型名字" prop="name">
-              <el-input
+            <ElFormItem label="模型名字" prop="name">
+              <ElInput
                 v-model="queryParams.name"
                 placeholder="请输入模型名字"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="模型标识" prop="model">
-              <el-input
+            </ElFormItem>
+            <ElFormItem label="模型标识" prop="model">
+              <ElInput
                 v-model="queryParams.model"
                 placeholder="请输入模型标识"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="模型类型" prop="type">
-              <el-select
+            </ElFormItem>
+            <ElFormItem label="模型类型" prop="type">
+              <ElSelect
                 v-model="queryParams.type"
                 placeholder="全部类型"
                 clearable
                 class="!w-240px"
               >
-                <el-option
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.AI_MODEL_TYPE)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="handleQuery">
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton @click="handleQuery">
                 <Icon icon="ep:search" class="mr-5px" /> 搜索
-              </el-button>
-              <el-button @click="handleReset">
+              </ElButton>
+              <ElButton @click="handleReset">
                 <Icon icon="ep:refresh" class="mr-5px" /> 重置
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 type="primary"
                 plain
                 :disabled="!isSelectedProviderEnabled"
@@ -205,25 +205,25 @@ async function handleTest(row: AiModelRespVO) {
                 v-hasPermi="['ai:model:create']"
               >
                 <Icon icon="ep:plus" class="mr-5px" /> 新增模型
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="checkPermi(['ai:model:create']) && checkPermi(['ai:model-provider:update'])"
                 type="success"
                 plain
                 @click="handleImport"
               >
                 <Icon icon="ep:download" class="mr-5px" /> 从供应商导入
-              </el-button>
-            </el-form-item>
-          </el-form>
+              </ElButton>
+            </ElFormItem>
+          </ElForm>
         </ContentWrap>
 
         <!-- 列表 -->
         <ContentWrap>
-          <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-            <el-table-column label="图标" align="center" prop="iconUrl" width="70">
+          <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+            <ElTableColumn label="图标" align="center" prop="iconUrl" width="70">
               <template #default="scope">
-                <el-avatar
+                <ElAvatar
                   :size="28"
                   shape="square"
                   fit="contain"
@@ -231,46 +231,41 @@ async function handleTest(row: AiModelRespVO) {
                   class="!bg-white !text-[var(--el-color-primary)] border border-solid border-[var(--el-border-color-lighter)] [&_img]:box-border [&_img]:p-[12%]"
                 >
                   <Icon icon="ep:cpu" />
-                </el-avatar>
+                </ElAvatar>
               </template>
-            </el-table-column>
-            <el-table-column label="模型名字" align="center" prop="name" min-width="160" />
-            <el-table-column label="模型标识" align="center" prop="model" min-width="180" />
-            <el-table-column label="模型类型" align="center" prop="type" min-width="100">
+            </ElTableColumn>
+            <ElTableColumn label="模型名字" align="center" prop="name" min-width="160" />
+            <ElTableColumn label="模型标识" align="center" prop="model" min-width="180" />
+            <ElTableColumn label="模型类型" align="center" prop="type" min-width="100">
               <template #default="scope">
                 <DictTag :type="DICT_TYPE.AI_MODEL_TYPE" :value="scope.row.type" />
               </template>
-            </el-table-column>
-            <el-table-column label="状态" align="center" prop="status" min-width="80">
+            </ElTableColumn>
+            <ElTableColumn label="状态" align="center" prop="status" min-width="80">
               <template #default="scope">
                 <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
               </template>
-            </el-table-column>
-            <el-table-column label="排序" align="center" prop="sort" min-width="80" />
-            <el-table-column label="温度参数" align="center" prop="temperature" min-width="80" />
-            <el-table-column
-              label="上下文窗口"
-              align="center"
-              prop="contextTokens"
-              min-width="120"
-            />
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn label="排序" align="center" prop="sort" min-width="80" />
+            <ElTableColumn label="温度参数" align="center" prop="temperature" min-width="80" />
+            <ElTableColumn label="上下文窗口" align="center" prop="contextTokens" min-width="120" />
+            <ElTableColumn
               label="输出 Token 上限"
               align="center"
               prop="maxOutputTokens"
               min-width="140"
             />
-            <el-table-column label="操作" align="right" width="180" fixed="right">
+            <ElTableColumn label="操作" align="right" width="180" fixed="right">
               <template #default="scope">
-                <el-button
+                <ElButton
                   link
                   type="primary"
                   @click="handleForm(scope.row.id)"
                   v-hasPermi="['ai:model:update']"
                 >
                   编辑
-                </el-button>
-                <el-button
+                </ElButton>
+                <ElButton
                   link
                   type="primary"
                   :loading="testingId === scope.row.id"
@@ -279,18 +274,18 @@ async function handleTest(row: AiModelRespVO) {
                   v-hasPermi="['ai:model:update']"
                 >
                   验证
-                </el-button>
-                <el-button
+                </ElButton>
+                <ElButton
                   link
                   type="danger"
                   @click="handleDelete(scope.row.id)"
                   v-hasPermi="['ai:model:delete']"
                 >
                   删除
-                </el-button>
+                </ElButton>
               </template>
-            </el-table-column>
-          </el-table>
+            </ElTableColumn>
+          </ElTable>
           <!-- 分页 -->
           <Pagination
             :total="total"
@@ -300,8 +295,8 @@ async function handleTest(row: AiModelRespVO) {
           />
         </ContentWrap>
       </template>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 表单弹窗：新增或编辑模型 -->
   <ModelForm ref="formRef" @success="handleRefresh" />

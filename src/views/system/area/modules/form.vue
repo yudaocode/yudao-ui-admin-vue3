@@ -57,23 +57,23 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="IP 查询">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="IP" prop="ip">
-        <el-input v-model="formData.ip" placeholder="请输入 IP 地址" />
-      </el-form-item>
-      <el-form-item label="地址" prop="result">
-        <el-input v-model="formData.result" placeholder="展示查询 IP 结果" readonly />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="IP" prop="ip">
+        <ElInput v-model="formData.ip" placeholder="请输入 IP 地址" />
+      </ElFormItem>
+      <ElFormItem label="地址" prop="result">
+        <ElInput v-model="formData.result" placeholder="展示查询 IP 结果" readonly />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

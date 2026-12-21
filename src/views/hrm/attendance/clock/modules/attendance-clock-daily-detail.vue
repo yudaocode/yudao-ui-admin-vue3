@@ -40,46 +40,46 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="820px">
     <div v-loading="loading">
-      <el-descriptions v-if="detailData" :column="2" border>
-        <el-descriptions-item label="班次">{{ detailData.shiftName }}</el-descriptions-item>
-        <el-descriptions-item label="考勤结果">
+      <ElDescriptions v-if="detailData" :column="2" border>
+        <ElDescriptionsItem label="班次">{{ detailData.shiftName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="考勤结果">
           {{ detailData.attendanceResult }}
-        </el-descriptions-item>
-        <el-descriptions-item label="应打卡次数">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="应打卡次数">
           {{ detailData.requiredClockCount || 0 }}
-        </el-descriptions-item>
-        <el-descriptions-item label="实际打卡次数">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="实际打卡次数">
           {{ detailData.clockList?.length || 0 }}
-        </el-descriptions-item>
-      </el-descriptions>
-      <el-table :data="detailData?.clockList || []" class="mt-16px">
-        <el-table-column label="打卡类型" prop="type" width="110">
+        </ElDescriptionsItem>
+      </ElDescriptions>
+      <ElTable :data="detailData?.clockList || []" class="mt-16px">
+        <ElTableColumn label="打卡类型" prop="type" width="110">
           <template #default="scope">
             <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE" :value="scope.row.type" />
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           label="应打卡时间"
           prop="attendanceTime"
           width="170"
           :formatter="dateTimeColumnFormatter"
         />
-        <el-table-column
+        <ElTableColumn
           label="打卡时间"
           prop="clockTime"
           width="170"
           :formatter="dateTimeColumnFormatter"
         />
-        <el-table-column label="状态" prop="status" width="90">
+        <ElTableColumn label="状态" prop="status" width="90">
           <template #default="scope">
             <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-        <el-table-column label="地点" prop="address" min-width="140" show-overflow-tooltip />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="地点" prop="address" min-width="140" show-overflow-tooltip />
+      </ElTable>
     </div>
     <template #footer>
-      <el-button @click="dialogVisible = false">关闭</el-button>
+      <ElButton @click="dialogVisible = false">关闭</ElButton>
     </template>
   </Dialog>
 </template>

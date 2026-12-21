@@ -113,7 +113,7 @@ defineExpose({ handleRefresh })
 <template>
   <div class="overflow-hidden">
     <!-- 添加物料按钮 -->
-    <el-button
+    <ElButton
       v-if="!isReadOnly"
       v-hasPermi="['mes:wm-stock-taking-task:update']"
       type="primary"
@@ -122,28 +122,28 @@ defineExpose({ handleRefresh })
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加物料
-    </el-button>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="物料编码" align="center" prop="itemCode" min-width="140" />
-      <el-table-column label="物料名称" align="center" prop="itemName" min-width="160" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="90" />
-      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
-      <el-table-column label="在库数量" align="center" prop="quantity" width="120" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" min-width="120" />
-      <el-table-column label="库区" align="center" prop="locationName" min-width="120" />
-      <el-table-column label="库位" align="center" prop="areaName" min-width="120" />
-      <el-table-column label="状态" align="center" min-width="100">
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="物料编码" align="center" prop="itemCode" min-width="140" />
+      <ElTableColumn label="物料名称" align="center" prop="itemName" min-width="160" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="90" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" min-width="120" />
+      <ElTableColumn label="在库数量" align="center" prop="quantity" width="120" />
+      <ElTableColumn label="仓库" align="center" prop="warehouseName" min-width="120" />
+      <ElTableColumn label="库区" align="center" prop="locationName" min-width="120" />
+      <ElTableColumn label="库位" align="center" prop="areaName" min-width="120" />
+      <ElTableColumn label="状态" align="center" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_STOCK_TAKING_LINE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column v-if="!isReadOnly" label="操作" align="center" width="80" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn v-if="!isReadOnly" label="操作" align="center" width="80" fixed="right">
         <template #default="scope">
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

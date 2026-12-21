@@ -191,64 +191,64 @@ onMounted(getRedisInfo)
   <doc-alert title="Redis 缓存" url="https://doc.iocoder.cn/redis-cache/" />
   <doc-alert title="本地缓存" url="https://doc.iocoder.cn/local-cache/" />
 
-  <el-scrollbar height="calc(100vh - 88px - 40px - 50px)">
-    <el-row>
+  <ElScrollbar height="calc(100vh - 88px - 40px - 50px)">
+    <ElRow>
       <!-- 基本信息 -->
-      <el-col :span="24" class="card-box" shadow="hover">
-        <el-card>
-          <el-descriptions title="基本信息" :column="6" border>
-            <el-descriptions-item label="Redis版本 :">
+      <ElCol :span="24" class="card-box" shadow="hover">
+        <ElCard>
+          <ElDescriptions title="基本信息" :column="6" border>
+            <ElDescriptionsItem label="Redis版本 :">
               {{ cache?.info?.redis_version }}
-            </el-descriptions-item>
-            <el-descriptions-item label="运行模式 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="运行模式 :">
               {{ cache?.info?.redis_mode == 'standalone' ? '单机' : '集群' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="端口 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="端口 :">
               {{ cache?.info?.tcp_port }}
-            </el-descriptions-item>
-            <el-descriptions-item label="客户端数 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="客户端数 :">
               {{ cache?.info?.connected_clients }}
-            </el-descriptions-item>
-            <el-descriptions-item label="运行时间(天) :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="运行时间(天) :">
               {{ cache?.info?.uptime_in_days }}
-            </el-descriptions-item>
-            <el-descriptions-item label="使用内存 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="使用内存 :">
               {{ cache?.info?.used_memory_human }}
-            </el-descriptions-item>
-            <el-descriptions-item label="使用CPU :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="使用CPU :">
               {{ cache?.info ? parseFloat(cache?.info?.used_cpu_user_children).toFixed(2) : '' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="内存配置 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="内存配置 :">
               {{ cache?.info?.maxmemory_human }}
-            </el-descriptions-item>
-            <el-descriptions-item label="AOF是否开启 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="AOF是否开启 :">
               {{ cache?.info?.aof_enabled == '0' ? '否' : '是' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="RDB是否成功 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="RDB是否成功 :">
               {{ cache?.info?.rdb_last_bgsave_status }}
-            </el-descriptions-item>
-            <el-descriptions-item label="Key数量 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="Key数量 :">
               {{ cache?.dbSize }}
-            </el-descriptions-item>
-            <el-descriptions-item label="网络入口/出口 :">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="网络入口/出口 :">
               {{ cache?.info?.instantaneous_input_kbps }}kps/
               {{ cache?.info?.instantaneous_output_kbps }}kps
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
+            </ElDescriptionsItem>
+          </ElDescriptions>
+        </ElCard>
+      </ElCol>
       <!-- 命令统计 -->
-      <el-col :span="12" class="mt-3">
-        <el-card :gutter="12" shadow="hover">
+      <ElCol :span="12" class="mt-3">
+        <ElCard :gutter="12" shadow="hover">
           <Echart :options="commandStatsChartOptions" :height="420" />
-        </el-card>
-      </el-col>
+        </ElCard>
+      </ElCol>
       <!-- 内存使用量统计 -->
-      <el-col :span="12" class="mt-3">
-        <el-card class="ml-3" :gutter="12" shadow="hover">
+      <ElCol :span="12" class="mt-3">
+        <ElCard class="ml-3" :gutter="12" shadow="hover">
           <Echart :options="usedMemoryChartOptions" :height="420" />
-        </el-card>
-      </el-col>
-    </el-row>
-  </el-scrollbar>
+        </ElCard>
+      </ElCol>
+    </ElRow>
+  </ElScrollbar>
 </template>

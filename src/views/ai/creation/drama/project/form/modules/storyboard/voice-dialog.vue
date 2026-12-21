@@ -76,31 +76,31 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="`镜头声音 · #${storyboard?.sceneNo ?? ''}`" width="720px">
     <div v-loading="loading">
-      <el-form label-width="100px">
-        <el-form-item label="发言角色">
-          <el-select
+      <ElForm label-width="100px">
+        <ElFormItem label="发言角色">
+          <ElSelect
             v-model="speakerIds"
             multiple
             :multiple-limit="10"
             placeholder="为空时按台词自动识别"
             class="!w-full"
           >
-            <el-option
+            <ElOption
               v-for="item in detail.characters"
               :key="item.id"
               :label="item.name"
               :value="item.id"
             />
-          </el-select>
+          </ElSelect>
           <div class="text-12px text-[var(--el-text-color-secondary)]">
             {{
               voice?.explicit ? '当前为手动指定' : '当前按台词自动识别'
             }}；按顺序对应参考音频的编号
           </div>
-        </el-form-item>
-      </el-form>
-      <el-divider content-position="left">生成视频时使用</el-divider>
-      <el-empty
+        </ElFormItem>
+      </ElForm>
+      <ElDivider content-position="left">生成视频时使用</ElDivider>
+      <ElEmpty
         v-if="!voice?.speakers.length && !voice?.referenceAudios.length"
         description="没有发言角色和参考音频"
         :image-size="60"
@@ -110,9 +110,9 @@ defineExpose({ open })
         <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
           {{ item.voiceDescription || '未设置声音描述' }}
         </span>
-        <el-tag v-if="!item.sampleAudioUrl" size="small" type="warning" class="ml-8px">
+        <ElTag v-if="!item.sampleAudioUrl" size="small" type="warning" class="ml-8px">
           未选用样音
-        </el-tag>
+        </ElTag>
       </div>
       <div
         v-for="item in voice?.referenceAudios || []"
@@ -128,8 +128,8 @@ defineExpose({ open })
       </div>
     </div>
     <template #footer>
-      <el-button @click="handleAuto">恢复自动识别</el-button>
-      <el-button type="primary" :loading="saving" @click="handleSave">保 存</el-button>
+      <ElButton @click="handleAuto">恢复自动识别</ElButton>
+      <ElButton type="primary" :loading="saving" @click="handleSave">保 存</ElButton>
     </template>
   </Dialog>
 </template>

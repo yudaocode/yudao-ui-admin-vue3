@@ -46,7 +46,7 @@ watch(() => [props.projectId, props.type, props.excludeId], loadWorkItemList, { 
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     clearable
     filterable
@@ -54,11 +54,11 @@ watch(() => [props.projectId, props.type, props.excludeId], loadWorkItemList, { 
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option
+    <ElOption
       v-for="workItem in workItemList"
       :key="workItem.id"
       :label="`#${workItem.serialNumber} ${workItem.name}`"
       :value="workItem.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

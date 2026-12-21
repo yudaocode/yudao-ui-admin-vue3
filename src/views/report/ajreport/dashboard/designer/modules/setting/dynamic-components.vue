@@ -279,9 +279,9 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <el-form label-width="100px" label-position="left" @submit.prevent>
-      <el-form-item label="数据集">
-        <el-select
+    <ElForm label-width="100px" label-position="left" @submit.prevent>
+      <ElFormItem label="数据集">
+        <ElSelect
           size="small"
           v-model="dataSetValue"
           filterable
@@ -289,45 +289,45 @@ onBeforeUnmount(() => {
           :disabled="echoing"
           @change="handleDataSetChange"
         >
-          <el-option v-for="item in dataSet" :key="item.code" :label="item.name" :value="item.id" />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-for="(item, index) in userNameList" :key="index" :label="item.name">
+          <ElOption v-for="item in dataSet" :key="item.code" :label="item.name" :value="item.id" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem v-for="(item, index) in userNameList" :key="index" :label="item.name">
         <!-- 输入时不 trim（末尾的空格会被吞掉、无法输入「A B」），点「刷新」时再去掉首尾空格 -->
-        <el-input v-model="item.sampleValue" size="small" @input="dirty = true" />
-      </el-form-item>
-      <el-form-item v-for="item in sampleFields" :key="item" :label="item">
-        <el-select
+        <ElInput v-model="item.sampleValue" size="small" @input="dirty = true" />
+      </ElFormItem>
+      <ElFormItem v-for="item in sampleFields" :key="item" :label="item">
+        <ElSelect
           :model-value="getProperty(item)"
           size="small"
           clearable
           placeholder="请选择"
           @change="selectParams($event, item)"
         >
-          <el-option
+          <ElOption
             v-for="dict in dictOptions"
             :key="dict.id"
             :label="dict.text"
             :value="dict.id"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
       <!-- 组件级字段映射：只给本组件改显示名（系列名、顶点名、轴名），不改数据集、不影响其他组件；选哪些字段仍按上面的字段用途 -->
       <template v-if="showFieldMapping && sampleFields.length">
         <div class="mb-6px mt-2px text-12px leading-18px text-[#8a96a3]">
           字段显示名（仅本组件，留空为原字段名）
         </div>
-        <el-form-item v-for="item in sampleFields" :key="'alias-' + item" :label="item">
-          <el-input
+        <ElFormItem v-for="item in sampleFields" :key="'alias-' + item" :label="item">
+          <ElInput
             :model-value="getAlias(item)"
             size="small"
             clearable
             :placeholder="'默认：' + item"
             @update:model-value="(value) => setAlias(item, value)"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
-      <el-button
+      <ElButton
         class="!w-full"
         type="primary"
         plain
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
         @click="saveDataBtn"
       >
         刷新
-      </el-button>
-    </el-form>
+      </ElButton>
+    </ElForm>
   </div>
 </template>

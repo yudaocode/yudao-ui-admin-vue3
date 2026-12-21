@@ -242,7 +242,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="65%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -250,51 +250,51 @@ defineExpose({ open })
       label-width="auto"
       @submit.prevent
     >
-      <el-row :gutter="20" class="!mx-0">
-        <el-col v-bind="colProps">
-          <el-form-item label="排序" prop="sort">
-            <el-input-number
+      <ElRow :gutter="20" class="!mx-0">
+        <ElCol v-bind="colProps">
+          <ElFormItem label="排序" prop="sort">
+            <ElInputNumber
               v-model="formData.sort"
               class="!w-full"
               :placeholder="t('common.inputText') + '排序'"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="活动商品" prop="spuId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="活动商品" prop="spuId">
             <!-- 先选择 -->
-            <el-button v-if="!isFormUpdate" :disabled="formLoading" @click="spuSelectRef?.open()">
+            <ElButton v-if="!isFormUpdate" :disabled="formLoading" @click="spuSelectRef?.open()">
               选择商品
-            </el-button>
+            </ElButton>
             <SpuAndSkuList
               ref="spuAndSkuListRef"
               :rule-config="ruleConfig"
               :spu-list="spuList"
               :spu-property-list-p="spuPropertyList"
             >
-              <el-table-column align="center" label="可兑换库存" min-width="168">
+              <ElTableColumn align="center" label="可兑换库存" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="sku.productConfig.stock"
                     :max="sku.stock"
                     :min="0"
                     class="w-100%"
                   />
                 </template>
-              </el-table-column>
-              <el-table-column align="center" label="可兑换次数" min-width="168">
+              </ElTableColumn>
+              <ElTableColumn align="center" label="可兑换次数" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number v-model="sku.productConfig.count" :min="0" class="w-100%" />
+                  <ElInputNumber v-model="sku.productConfig.count" :min="0" class="w-100%" />
                 </template>
-              </el-table-column>
-              <el-table-column align="center" label="所需积分" min-width="168">
+              </ElTableColumn>
+              <ElTableColumn align="center" label="所需积分" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number v-model="sku.productConfig.point" :min="0" class="w-100%" />
+                  <ElInputNumber v-model="sku.productConfig.point" :min="0" class="w-100%" />
                 </template>
-              </el-table-column>
-              <el-table-column align="center" label="所需金额(元)" min-width="168">
+              </ElTableColumn>
+              <ElTableColumn align="center" label="所需金额(元)" min-width="168">
                 <template #default="{ row: sku }">
-                  <el-input-number
+                  <ElInputNumber
                     v-model="sku.productConfig.price"
                     :min="0"
                     :precision="2"
@@ -302,26 +302,26 @@ defineExpose({ open })
                     class="w-100%"
                   />
                 </template>
-              </el-table-column>
+              </ElTableColumn>
             </SpuAndSkuList>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               :rows="4"
               clearable
               :placeholder="t('common.inputText') + '备注'"
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <SpuSelect ref="spuSelectRef" :isSelectSku="true" @confirm="selectSpu" />

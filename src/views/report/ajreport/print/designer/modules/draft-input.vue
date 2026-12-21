@@ -19,5 +19,5 @@ watch(
 </script>
 
 <template>
-  <el-input v-model="draft" v-bind="$attrs" @change="(text) => emit('change', text)" />
+  <ElInput v-model="draft" v-bind="$attrs" @change="(text) => emit('change', text)" />
 </template>

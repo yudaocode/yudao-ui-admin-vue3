@@ -41,10 +41,10 @@ watch(
 </script>
 
 <template>
-  <el-input v-model="appLink" placeholder="输入或选择链接">
+  <ElInput v-model="appLink" placeholder="输入或选择链接">
     <template #append>
-      <el-button @click="handleOpenDialog">选择</el-button>
+      <ElButton @click="handleOpenDialog">选择</ElButton>
     </template>
-  </el-input>
+  </ElInput>
   <AppLinkSelectDialog ref="dialogRef" @change="handleLinkSelected" />
 </template>

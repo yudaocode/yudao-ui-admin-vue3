@@ -164,9 +164,9 @@ watch(accountSetId, init, { immediate: true })
   <doc-alert title="【结账】期末结账" url="https://doc.iocoder.cn/fms/closing/" />
   <!-- 会计期间 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true" label-width="68px">
-      <el-form-item label="会计期间">
-        <el-date-picker
+    <ElForm class="-mb-15px" :inline="true" label-width="68px">
+      <ElFormItem label="会计期间">
+        <ElDatePicker
           v-model="month"
           type="month"
           value-format="YYYY-MM"
@@ -175,13 +175,13 @@ watch(accountSetId, init, { immediate: true })
           :disabled-date="disabledMonth"
           @change="getOverview"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button :loading="loading" @click="getOverview">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton :loading="loading" @click="getOverview">
           <Icon icon="ep:refresh" class="mr-5px" />刷新
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 期末结转方案 -->
@@ -198,7 +198,7 @@ watch(accountSetId, init, { immediate: true })
 
   <!-- 结账检查 -->
   <ContentWrap>
-    <el-alert
+    <ElAlert
       :title="overview.closed ? `${monthLabel} 已结账` : `${monthLabel} 尚未结账`"
       :type="overview.closed ? 'success' : 'info'"
       :closable="false"
@@ -206,8 +206,8 @@ watch(accountSetId, init, { immediate: true })
       class="!mb-16px"
     />
 
-    <el-row :gutter="16" v-loading="loading">
-      <el-col :xs="24" :sm="12" :lg="6">
+    <ElRow :gutter="16" v-loading="loading">
+      <ElCol :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="凭证审核"
           :value="`${overview.pendingVoucherCount} 张待审核`"
@@ -218,24 +218,24 @@ watch(accountSetId, init, { immediate: true })
           "
           :tag-label="overview.voucherReviewRequired ? '结账前必须审核' : '当前未强制审核'"
         />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
+      </ElCol>
+      <ElCol :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="初始余额"
           :value="overview.initialBalanceBalanced ? '试算平衡' : '试算不平衡'"
           :tag-type="overview.initialBalanceBalanced ? 'success' : 'danger'"
           :tag-label="overview.initialBalanceBalanced ? '检查通过' : '需要处理'"
         />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
+      </ElCol>
+      <ElCol :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="凭证编号"
           :value="overview.voucherNumberContinuous ? '编号连续' : '存在断号'"
           :tag-type="overview.voucherNumberContinuous ? 'success' : 'danger'"
           :tag-label="overview.voucherNumberContinuous ? '检查通过' : '需要整理'"
         />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
+      </ElCol>
+      <ElCol :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="损益结转"
           :value="formatFmsAmount(overview.profitLossBalance)"
@@ -252,8 +252,8 @@ watch(accountSetId, init, { immediate: true })
                 : '待结转'
           "
         />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
+      </ElCol>
+      <ElCol :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="利润表检查"
           :value="
@@ -274,8 +274,8 @@ watch(accountSetId, init, { immediate: true })
               : '需要处理'
           "
         />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
+      </ElCol>
+      <ElCol :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="资产负债平衡"
           :value="`差额 ${formatFmsAmount(overview.balanceSheetDifference)}`"
@@ -288,22 +288,22 @@ watch(accountSetId, init, { immediate: true })
           "
           :tag-label="balanceSheetCheckLabel"
         />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
+      </ElCol>
+      <ElCol :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="期间状态"
           :value="overview.closed ? '已结账' : '未结账'"
           :tag-type="overview.closed ? 'success' : 'info'"
           :tag-label="overview.closed ? '账簿已锁定' : '允许继续记账'"
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </ContentWrap>
 
   <!-- 执行结账 -->
   <ContentWrap title="执行结账">
-    <el-space>
-      <el-button
+    <ElSpace>
+      <ElButton
         v-if="fmsStore.isAccountSetWritable && !overview.closed && !isBeforeCurrentPeriod"
         type="primary"
         :loading="submitting"
@@ -312,8 +312,8 @@ watch(accountSetId, init, { immediate: true })
         v-hasPermi="['fms:closing:close']"
       >
         {{ isCurrentPeriod ? '结账' : `结账到 ${monthLabel}` }}
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="fmsStore.isAccountSetWritable && overview.closed"
         type="danger"
         plain
@@ -322,13 +322,13 @@ watch(accountSetId, init, { immediate: true })
         v-hasPermi="['fms:closing:cancel']"
       >
         {{ isCurrentPeriod ? '反结账' : `反结账到 ${monthLabel}` }}
-      </el-button>
-      <el-text v-if="!overview.closed && !isBeforeCurrentPeriod && !canClose" type="warning">
+      </ElButton>
+      <ElText v-if="!overview.closed && !isBeforeCurrentPeriod && !canClose" type="warning">
         完成上方检查后才可结账
-      </el-text>
-      <el-text v-if="!overview.closed && isBeforeCurrentPeriod" type="warning">
+      </ElText>
+      <ElText v-if="!overview.closed && isBeforeCurrentPeriod" type="warning">
         结账目标不能早于当前会计期间 {{ formatDate(`${currentMonth}-01`, 'YYYY年MM月') }}
-      </el-text>
-    </el-space>
+      </ElText>
+    </ElSpace>
   </ContentWrap>
 </template>

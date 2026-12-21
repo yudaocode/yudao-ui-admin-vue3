@@ -784,7 +784,7 @@ onBeforeUnmount(() => {
     class="w-full flex flex-col overflow-hidden bg-white"
     :class="embedded ? 'h-full' : 'h-100vh'"
   >
-    <el-result
+    <ElResult
       v-if="!hasViewPermission"
       class="w-full"
       icon="warning"
@@ -797,38 +797,33 @@ onBeforeUnmount(() => {
         class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
       >
         <!-- 查询条件的展开、收起：收起后表格占满高度 -->
-        <el-button v-if="hasParams" class="mr-16px !text-[#444]" link @click="toggleQueryBar">
+        <ElButton v-if="hasParams" class="mr-16px !text-[#444]" link @click="toggleQueryBar">
           <Icon :icon="collapsed ? 'ep:arrow-down' : 'ep:arrow-up'" class="mr-4px" />
           查询条件
-        </el-button>
+        </ElButton>
         <!-- 导出 xlsx：浏览器处理只在资源包开放时出现（后台、匿名分享相同）；默认服务端 -->
-        <el-dropdown
+        <ElDropdown
           v-if="canExport && xlsxExportCapable"
           trigger="click"
           :disabled="exporting || !outputReady"
           @command="(mode: XlsxIoMode) => handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL, mode)"
         >
-          <el-button
-            class="mr-16px !text-[#444]"
-            link
-            :loading="exporting"
-            :disabled="!outputReady"
-          >
+          <ElButton class="mr-16px !text-[#444]" link :loading="exporting" :disabled="!outputReady">
             <Icon icon="ep:download" class="mr-4px" />导出excel
             <Icon icon="ep:arrow-down" class="ml-2px" />
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item :command="XLSX_IO_MODE.SERVER">
+            <ElDropdownMenu>
+              <ElDropdownItem :command="XLSX_IO_MODE.SERVER">
                 服务端处理（默认）：按当前查询条件重新取数生成
-              </el-dropdown-item>
-              <el-dropdown-item :command="XLSX_IO_MODE.BROWSER">
+              </ElDropdownItem>
+              <ElDropdownItem :command="XLSX_IO_MODE.BROWSER">
                 浏览器处理：直接导出当前预览，保留公式，常见图表转为 Excel 原生图表
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-        <el-button
+        </ElDropdown>
+        <ElButton
           v-else-if="canExport"
           class="mr-16px !text-[#444]"
           link
@@ -837,8 +832,8 @@ onBeforeUnmount(() => {
           @click="handleExport(AJ_EXCEL_EXPORT_TYPE.EXCEL)"
         >
           <Icon icon="ep:download" class="mr-4px" />导出excel
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="canExport"
           class="mr-16px !text-[#444]"
           link
@@ -847,9 +842,9 @@ onBeforeUnmount(() => {
           @click="handleExport(AJ_EXCEL_EXPORT_TYPE.PDF)"
         >
           <Icon icon="ep:document" class="mr-4px" />导出pdf
-        </el-button>
+        </ElButton>
         <!-- 导出 Word：服务端把第一个工作表写成可编辑的 docx 表格，取数、权限同导出 Excel、PDF -->
-        <el-button
+        <ElButton
           v-if="canExport"
           class="mr-16px !text-[#444]"
           link
@@ -858,9 +853,9 @@ onBeforeUnmount(() => {
           @click="handleExport(AJ_EXCEL_EXPORT_TYPE.WORD)"
         >
           <Icon icon="ep:tickets" class="mr-4px" />导出word
-        </el-button>
+        </ElButton>
         <!-- 打印：按查看设置的 A4 纸张方向生成 PDF（与导出 PDF 同一份），在浏览器打印预览里打印（上游跟进 UP-F03） -->
-        <el-button
+        <ElButton
           v-if="canExport"
           class="mr-16px !text-[#444]"
           link
@@ -869,7 +864,7 @@ onBeforeUnmount(() => {
           @click="handlePrint"
         >
           <Icon icon="ep:printer" class="mr-4px" />打印
-        </el-button>
+        </ElButton>
       </div>
       <!-- 查询条件：表格上方紧凑排列，放不下时换行；多个数据集都有参数时在每组前标出数据集编码 -->
       <div
@@ -904,10 +899,10 @@ onBeforeUnmount(() => {
           </div>
         </template>
         <div class="flex items-center">
-          <el-button type="primary" size="small" :loading="querying" @click="searchPreview">
+          <ElButton type="primary" size="small" :loading="querying" @click="searchPreview">
             查询
-          </el-button>
-          <el-button size="small" :disabled="querying" @click="handleReset">重置</el-button>
+          </ElButton>
+          <ElButton size="small" :disabled="querying" @click="handleReset">重置</ElButton>
         </div>
       </div>
       <div class="relative min-h-0 flex-auto">
@@ -922,7 +917,7 @@ onBeforeUnmount(() => {
         <span v-if="paging.fallback" class="text-[#e6a23c]">
           工作表「{{ paging.sheetName }}」{{ paging.fallback }}，已显示完整工作表
         </span>
-        <el-switch
+        <ElSwitch
           v-else
           v-model="paging.on"
           size="small"
@@ -933,7 +928,7 @@ onBeforeUnmount(() => {
           <span class="max-w-240px truncate" :title="paging.sheetName">
             工作表「{{ paging.sheetName }}」
           </span>
-          <el-pagination
+          <ElPagination
             v-model:current-page="paging.page"
             v-model:page-size="paging.pageSize"
             :page-sizes="PAGE_SIZE_OPTIONS"

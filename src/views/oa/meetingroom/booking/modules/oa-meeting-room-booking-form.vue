@@ -122,15 +122,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="会议室" prop="roomId">
-        <el-input
+      <ElFormItem label="会议室" prop="roomId">
+        <ElInput
           v-model="formData.roomName"
           placeholder="请选择会议室"
           readonly
@@ -138,60 +138,60 @@ defineExpose({ open })
           @click="roomSelectRef?.open(formData.roomId)"
         >
           <template #suffix><Icon icon="ep:search" /></template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="会议室位置">
-        <el-input v-model="formData.roomLocation" disabled placeholder="选择会议室后显示" />
-      </el-form-item>
-      <el-form-item label="会议主题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入会议主题" maxlength="200" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="会议开始时间" prop="startTime">
-            <el-date-picker
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="会议室位置">
+        <ElInput v-model="formData.roomLocation" disabled placeholder="选择会议室后显示" />
+      </ElFormItem>
+      <ElFormItem label="会议主题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入会议主题" maxlength="200" />
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="会议开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               type="datetime"
               value-format="x"
               placeholder="请选择开始时间"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="会议结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="会议结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               type="datetime"
               value-format="x"
               placeholder="请选择结束时间"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="主持人" prop="moderatorUserId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="主持人" prop="moderatorUserId">
             <UserSelectV2 v-model="formData.moderatorUserId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="会议提醒" prop="reminderType">
-            <el-select v-model="formData.reminderType" placeholder="请选择提醒方式" class="!w-full">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="会议提醒" prop="reminderType">
+            <ElSelect v-model="formData.reminderType" placeholder="请选择提醒方式" class="!w-full">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="参会人员" prop="attendeeUserIds">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="参会人员" prop="attendeeUserIds">
         <UserSelectV2 v-model="formData.attendeeUserIds" :multiple="true" />
-      </el-form-item>
-      <el-form-item label="会议说明" prop="description">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="会议说明" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="3"
@@ -199,9 +199,9 @@ defineExpose({ open })
           maxlength="500"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="申请备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="申请备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           :rows="2"
@@ -209,14 +209,14 @@ defineExpose({ open })
           maxlength="500"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <OaMeetingRoomSelectDialog ref="roomSelectRef" @select="handleRoomSelect" />

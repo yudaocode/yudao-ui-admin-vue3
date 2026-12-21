@@ -147,153 +147,149 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="90%">
     <div class="grid grid-cols-1 gap-20px xl:grid-cols-2">
-      <el-form
+      <ElForm
         ref="formRef"
         v-loading="formLoading"
         :model="formData"
         :rules="formRules"
         label-width="110px"
       >
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="套红模板" prop="templateId">
+        <ElRow :gutter="20">
+          <ElCol :span="12">
+            <ElFormItem label="套红模板" prop="templateId">
               <OaOfficialDocTemplateSelect
                 v-model="formData.templateId"
                 class="!w-1/1"
                 @change="handleTemplateChange"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="标题" prop="title">
-              <el-input v-model="formData.title" placeholder="请输入标题" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="字号" prop="noPrefix">
-              <el-input v-model="formData.noPrefix" placeholder="请输入字号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="年份" prop="year">
-              <el-input-number v-model="formData.year" :min="1" :max="9999" class="!w-1/1" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="第几号文" prop="sequence">
-              <el-input-number v-model="formData.sequence" :min="1" class="!w-1/1" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="密级" prop="secrecyLevel">
-              <el-select v-model="formData.secrecyLevel" placeholder="请选择密级" class="!w-1/1">
-                <el-option
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="标题" prop="title">
+              <ElInput v-model="formData.title" placeholder="请输入标题" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="字号" prop="noPrefix">
+              <ElInput v-model="formData.noPrefix" placeholder="请输入字号" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="年份" prop="year">
+              <ElInputNumber v-model="formData.year" :min="1" :max="9999" class="!w-1/1" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="第几号文" prop="sequence">
+              <ElInputNumber v-model="formData.sequence" :min="1" class="!w-1/1" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="密级" prop="secrecyLevel">
+              <ElSelect v-model="formData.secrecyLevel" placeholder="请选择密级" class="!w-1/1">
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL)"
                   :key="dict.value"
                   :value="dict.value"
                   :label="dict.label"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="紧急程度" prop="urgencyLevel">
-              <el-select
-                v-model="formData.urgencyLevel"
-                placeholder="请选择紧急程度"
-                class="!w-1/1"
-              >
-                <el-option
+              </ElSelect>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="紧急程度" prop="urgencyLevel">
+              <ElSelect v-model="formData.urgencyLevel" placeholder="请选择紧急程度" class="!w-1/1">
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL)"
                   :key="dict.value"
                   :value="dict.value"
                   :label="dict.label"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="公开类别" prop="disclosureType">
-              <el-select
+              </ElSelect>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="公开类别" prop="disclosureType">
+              <ElSelect
                 v-model="formData.disclosureType"
                 placeholder="请选择公开类别"
                 class="!w-1/1"
               >
-                <el-option
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY)"
                   :key="dict.value"
                   :value="dict.value"
                   :label="dict.label"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="发文日期" prop="issueTime">
-              <el-date-picker
+              </ElSelect>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="发文日期" prop="issueTime">
+              <ElDatePicker
                 v-model="formData.issueTime"
                 type="datetime"
                 value-format="YYYY-MM-DD HH:mm:ss"
                 placeholder="请选择发文日期"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="发文部门" prop="sendDeptId">
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="发文部门" prop="sendDeptId">
               <DeptSelect v-model="formData.sendDeptId" class="!w-1/1" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="主送部门" prop="mainDeptIds">
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="主送部门" prop="mainDeptIds">
               <DeptSelect v-model="formData.mainDeptIds" multiple class="!w-1/1" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="抄送部门" prop="copyDeptIds">
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="抄送部门" prop="copyDeptIds">
               <DeptSelect v-model="formData.copyDeptIds" multiple class="!w-1/1" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="签发人">
-              <el-input :model-value="formData.signerName" disabled />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="附注" prop="remark">
-              <el-input
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="签发人">
+              <ElInput :model-value="formData.signerName" disabled />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="24">
+            <ElFormItem label="附注" prop="remark">
+              <ElInput
                 v-model="formData.remark"
                 placeholder="请输入附注"
                 type="textarea"
                 :rows="3"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="公文内容" prop="content">
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="24">
+            <ElFormItem label="公文内容" prop="content">
               <Editor v-model="formData.content!" height="480px" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="附件" prop="fileUrls">
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="24">
+            <ElFormItem label="附件" prop="fileUrls">
               <FileUpload v-model="formData.fileUrls!" :max-number="10" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="正式公文" prop="formalFileUrl">
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="24">
+            <ElFormItem label="正式公文" prop="formalFileUrl">
               <FileUpload v-model="formData.formalFileUrl!" :accept="['pdf']" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+      </ElForm>
       <!-- 随表单内容实时更新套红预览 -->
       <div class="min-w-0 overflow-auto">
         <OaOfficialDocPreview :document="formData" :template="selectedTemplate" />
       </div>
     </div>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

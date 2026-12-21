@@ -166,12 +166,12 @@ onBeforeUnmount(stopPolling)
               共 {{ total }} 条<template v-if="hasRunning"> · 有生成中任务时每 3 秒刷新</template>
             </span>
           </div>
-          <el-button link type="primary" :loading="loading" @click="handleRefresh()">
+          <ElButton link type="primary" :loading="loading" @click="handleRefresh()">
             <Icon icon="ep:refresh" class="mr-4px" /> 刷新
-          </el-button>
+          </ElButton>
         </div>
         <div v-loading="loading" class="min-h-0 flex-1 overflow-y-auto pr-4px">
-          <el-empty v-if="list.length === 0" description="暂无任务，在左侧创建任务吧～" />
+          <ElEmpty v-if="list.length === 0" description="暂无任务，在左侧创建任务吧～" />
           <div v-else class="flex flex-col gap-10px">
             <div
               v-for="item in list"
@@ -183,7 +183,7 @@ onBeforeUnmount(stopPolling)
                 class="h-90px w-160px flex-shrink-0 cursor-pointer overflow-hidden rounded-6px bg-[var(--el-fill-color-light)]"
                 @click="openPreview(item)"
               >
-                <el-image
+                <ElImage
                   v-if="item.coverUrl"
                   :src="item.coverUrl"
                   fit="cover"
@@ -229,18 +229,18 @@ onBeforeUnmount(stopPolling)
                     </span>
                   </div>
                   <div class="flex flex-shrink-0 items-center gap-12px">
-                    <el-popover placement="bottom-start" :width="340" trigger="click">
+                    <ElPopover placement="bottom-start" :width="340" trigger="click">
                       <template #reference>
-                        <el-button link type="primary" size="small">查看提示词</el-button>
+                        <ElButton link type="primary" size="small">查看提示词</ElButton>
                       </template>
                       <div
                         class="max-h-240px overflow-y-auto whitespace-pre-wrap break-all text-13px"
                       >
                         {{ item.prompt || '（无补充提示）' }}
                       </div>
-                    </el-popover>
-                    <el-button link size="small" @click="openOutline(item)">查看大纲</el-button>
-                    <el-button
+                    </ElPopover>
+                    <ElButton link size="small" @click="openOutline(item)">查看大纲</ElButton>
+                    <ElButton
                       v-if="item.status === AiPptStatusEnum.FAIL"
                       link
                       type="primary"
@@ -249,33 +249,28 @@ onBeforeUnmount(stopPolling)
                       @click="handleResume(item)"
                     >
                       继续生成
-                    </el-button>
-                    <el-dropdown
+                    </ElButton>
+                    <ElDropdown
                       v-if="item.status === AiPptStatusEnum.SUCCESS"
                       trigger="click"
                       :disabled="exportingId === item.id"
                       @command="(format: AiPptExportFormatEnum) => handleExport(item, format)"
                     >
-                      <el-button
-                        link
-                        type="primary"
-                        size="small"
-                        :loading="exportingId === item.id"
-                      >
+                      <ElButton link type="primary" size="small" :loading="exportingId === item.id">
                         导出 <Icon icon="ep:arrow-down" class="ml-2px" />
-                      </el-button>
+                      </ElButton>
                       <template #dropdown>
-                        <el-dropdown-menu>
-                          <el-dropdown-item :command="AiPptExportFormatEnum.PPTX">
+                        <ElDropdownMenu>
+                          <ElDropdownItem :command="AiPptExportFormatEnum.PPTX">
                             导出 PPTX（16:9，每页一张图）
-                          </el-dropdown-item>
-                          <el-dropdown-item :command="AiPptExportFormatEnum.PDF">
+                          </ElDropdownItem>
+                          <ElDropdownItem :command="AiPptExportFormatEnum.PDF">
                             导出 PDF（16:9，每页一张图）
-                          </el-dropdown-item>
-                        </el-dropdown-menu>
+                          </ElDropdownItem>
+                        </ElDropdownMenu>
                       </template>
-                    </el-dropdown>
-                    <el-button
+                    </ElDropdown>
+                    <ElButton
                       v-if="item.status !== AiPptStatusEnum.IN_PROGRESS"
                       link
                       type="danger"
@@ -283,7 +278,7 @@ onBeforeUnmount(stopPolling)
                       @click="handleDelete(item)"
                     >
                       删除
-                    </el-button>
+                    </ElButton>
                   </div>
                 </div>
                 <div

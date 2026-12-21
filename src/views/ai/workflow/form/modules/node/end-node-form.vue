@@ -39,12 +39,12 @@ function handleInsert(reference: string) {
     :key="index"
     class="mb-8px flex items-center gap-8px"
   >
-    <el-input v-model="item.name" class="w-100px!" placeholder="名称" />
-    <el-input v-model="item.value" placeholder="值" @focus="focusedIndex = Number(index)" />
-    <el-button link type="danger" @click="config.outputs.splice(index, 1)">
+    <ElInput v-model="item.name" class="w-100px!" placeholder="名称" />
+    <ElInput v-model="item.value" placeholder="值" @focus="focusedIndex = Number(index)" />
+    <ElButton link type="danger" @click="config.outputs.splice(index, 1)">
       <Icon icon="ep:delete" />
-    </el-button>
+    </ElButton>
   </div>
-  <el-button plain @click="handleAdd">添加输出</el-button>
+  <ElButton plain @click="handleAdd">添加输出</ElButton>
   <NodeReferenceTags :references="references" @insert="handleInsert" />
 </template>

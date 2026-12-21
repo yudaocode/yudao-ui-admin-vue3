@@ -94,84 +94,84 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="120px"
     >
-      <el-form-item label="应用编号" prop="appId">
+      <ElFormItem label="应用编号" prop="appId">
         <PayAppSelect ref="appSelectRef" v-model="queryParams.appId" />
-      </el-form-item>
-      <el-form-item label="退款渠道" prop="channelCode">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="退款渠道" prop="channelCode">
+        <ElSelect
           v-model="queryParams.channelCode"
           placeholder="请选择退款渠道"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="商户支付单号" prop="merchantOrderId">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="商户支付单号" prop="merchantOrderId">
+        <ElInput
           v-model="queryParams.merchantOrderId"
           placeholder="请输入商户支付单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="商户退款单号" prop="merchantRefundId">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="商户退款单号" prop="merchantRefundId">
+        <ElInput
           v-model="queryParams.merchantRefundId"
           placeholder="请输入商户退款单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="渠道支付单号" prop="channelOrderNo">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="渠道支付单号" prop="channelOrderNo">
+        <ElInput
           v-model="queryParams.channelOrderNo"
           placeholder="请输入渠道支付单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="渠道退款单号" prop="channelRefundNo">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="渠道退款单号" prop="channelRefundNo">
+        <ElInput
           v-model="queryParams.channelRefundNo"
           placeholder="请输入渠道退款单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="退款状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="退款状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择退款状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.PAY_REFUND_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -180,11 +180,11 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </el-button>
-        <el-button @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+        <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -192,65 +192,65 @@ onMounted(async () => {
           v-hasPermi="['pay:refund:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="170"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="支付金额"
         align="center"
         prop="payPrice"
         width="100"
         :formatter="fenToYuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="退款金额"
         align="center"
         prop="refundPrice"
         width="100"
         :formatter="fenToYuanFormatter"
       />
-      <el-table-column label="退款订单号" align="left" width="300">
+      <ElTableColumn label="退款订单号" align="left" width="300">
         <template #default="scope">
           <p class="order-font">
-            <el-tag size="small">商户</el-tag> {{ scope.row.merchantRefundId }}
+            <ElTag size="small">商户</ElTag> {{ scope.row.merchantRefundId }}
           </p>
           <p class="order-font">
-            <el-tag size="small" type="warning">退款</el-tag> {{ scope.row.no }}
+            <ElTag size="small" type="warning">退款</ElTag> {{ scope.row.no }}
           </p>
           <p class="order-font" v-if="scope.row.channelRefundNo">
-            <el-tag size="small" type="success">渠道</el-tag> {{ scope.row.channelRefundNo }}
+            <ElTag size="small" type="success">渠道</ElTag> {{ scope.row.channelRefundNo }}
           </p>
         </template>
-      </el-table-column>
-      <el-table-column label="支付订单号" align="left" width="300">
+      </ElTableColumn>
+      <ElTableColumn label="支付订单号" align="left" width="300">
         <template #default="scope">
           <p class="order-font">
-            <el-tag size="small">商户</el-tag> {{ scope.row.merchantOrderId }}
+            <ElTag size="small">商户</ElTag> {{ scope.row.merchantOrderId }}
           </p>
           <p class="order-font">
-            <el-tag size="small" type="success">渠道</el-tag> {{ scope.row.channelOrderNo }}
+            <ElTag size="small" type="success">渠道</ElTag> {{ scope.row.channelOrderNo }}
           </p>
         </template>
-      </el-table-column>
-      <el-table-column label="退款状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="退款状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PAY_REFUND_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="退款渠道" align="center" width="140">
+      </ElTableColumn>
+      <ElTableColumn label="退款渠道" align="center" width="140">
         <template #default="scope">
           <DictTag
             v-if="scope.row.channelCode"
@@ -258,32 +258,32 @@ onMounted(async () => {
             :value="scope.row.channelCode"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="成功时间"
         align="center"
         prop="successTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="支付应用" align="center" prop="successTime" width="100">
+      <ElTableColumn label="支付应用" align="center" prop="successTime" width="100">
         <template #default="scope">
           <span>{{ scope.row.appName }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             type="primary"
             link
             @click="handleDetail(scope.row.id)"
             v-hasPermi="['pay:refund:query']"
           >
             详情
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

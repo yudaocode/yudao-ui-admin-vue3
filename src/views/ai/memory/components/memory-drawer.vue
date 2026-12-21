@@ -70,16 +70,16 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="visible" title="长期记忆" size="480px" append-to-body>
+  <ElDrawer v-model="visible" title="长期记忆" size="480px" append-to-body>
     <div v-loading="loading" class="h-full flex flex-col">
-      <el-alert
+      <ElAlert
         type="info"
         :closable="false"
         show-icon
         class="mb-12px"
         title="长期记忆由历史对话定期归档生成，对话时会作为背景信息提供给 Agent。你可以修改或清空。"
       />
-      <el-input
+      <ElInput
         v-model="content"
         type="textarea"
         :rows="18"
@@ -91,12 +91,12 @@ defineExpose({ open })
       </div>
     </div>
     <template #footer>
-      <el-button type="danger" plain :disabled="loading || !memory" @click="handleClear">
+      <ElButton type="danger" plain :disabled="loading || !memory" @click="handleClear">
         清空
-      </el-button>
-      <el-button type="primary" :loading="saving" :disabled="loading" @click="handleSave">
+      </ElButton>
+      <ElButton type="primary" :loading="saving" :disabled="loading" @click="handleSave">
         保存
-      </el-button>
+      </ElButton>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

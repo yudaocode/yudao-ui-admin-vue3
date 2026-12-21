@@ -13,13 +13,13 @@ defineOptions({ name: 'CrmCustomerLimitConfig' })
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs>
-      <el-tab-pane label="拥有客户数限制">
+    <ElTabs>
+      <ElTabPane label="拥有客户数限制">
         <CustomerLimitConfigList :confType="LimitConfType.CUSTOMER_QUANTITY_LIMIT" />
-      </el-tab-pane>
-      <el-tab-pane label="锁定客户数限制">
+      </ElTabPane>
+      <ElTabPane label="锁定客户数限制">
         <CustomerLimitConfigList :confType="LimitConfType.CUSTOMER_LOCK_LIMIT" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

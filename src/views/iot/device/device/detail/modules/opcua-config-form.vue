@@ -149,14 +149,14 @@ defineExpose({ open })
 
 <template>
   <Dialog title="编辑 OPC UA 连接配置" v-model="dialogVisible" width="640px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-alert
+      <ElAlert
         v-if="legacyAdjusted"
         title="原配置使用匿名认证或 None / Sign，已不受支持，已调整为用户名认证 + SignAndEncrypt，请确认凭据别名后保存"
         type="warning"
@@ -164,64 +164,64 @@ defineExpose({ open })
         :closable="false"
         class="mb-4"
       />
-      <el-form-item label="端点地址" prop="endpointUrl">
-        <el-input
+      <ElFormItem label="端点地址" prop="endpointUrl">
+        <ElInput
           v-model="formData.endpointUrl"
           placeholder="例如：opc.tcp://192.168.1.10:4840/server"
           maxlength="255"
         />
-      </el-form-item>
-      <el-form-item label="安全策略" prop="securityPolicy">
-        <el-select v-model="formData.securityPolicy" placeholder="请选择安全策略" class="!w-full">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="安全策略" prop="securityPolicy">
+        <ElSelect v-model="formData.securityPolicy" placeholder="请选择安全策略" class="!w-full">
+          <ElOption
             v-for="item in OpcUaSecurityPolicyOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="安全模式" prop="securityMode">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="安全模式" prop="securityMode">
         <template #label>
           <Tooltip
             message="用户名认证的口令必须加密传输，只能使用 SignAndEncrypt"
             title="安全模式"
           />
         </template>
-        <el-select v-model="formData.securityMode" placeholder="请选择安全模式" class="!w-full">
-          <el-option
+        <ElSelect v-model="formData.securityMode" placeholder="请选择安全模式" class="!w-full">
+          <ElOption
             v-for="item in OpcUaSecurityModeOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="认证方式" prop="authType">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="认证方式" prop="authType">
         <template #label>
           <Tooltip message="OPC UA Client 只支持用户名认证，不支持匿名" title="认证方式" />
         </template>
-        <el-radio-group v-model="formData.authType">
-          <el-radio v-for="item in authTypeOptions" :key="item.value" :label="item.value">
+        <ElRadioGroup v-model="formData.authType">
+          <ElRadio v-for="item in authTypeOptions" :key="item.value" :label="item.value">
             {{ item.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="凭据别名" prop="credentialAlias">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="凭据别名" prop="credentialAlias">
         <template #label>
           <Tooltip
             message="账号、口令只保存在网关本地（credentials），这里只引用别名"
             title="凭据别名"
           />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.credentialAlias"
           placeholder="网关配置的凭据别名，例如：plc-reader"
           maxlength="64"
         />
-      </el-form-item>
-      <el-form-item label="请求超时(ms)" prop="timeout">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="请求超时(ms)" prop="timeout">
+        <ElInputNumber
           v-model="formData.timeout"
           :min="1000"
           :max="600000"
@@ -230,9 +230,9 @@ defineExpose({ open })
           placeholder="请输入请求超时时间"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="重试间隔(ms)" prop="retryInterval">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="重试间隔(ms)" prop="retryInterval">
+        <ElInputNumber
           v-model="formData.retryInterval"
           :min="1000"
           :max="600000"
@@ -241,22 +241,22 @@ defineExpose({ open })
           placeholder="请输入重试间隔"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" @click="submitForm" :loading="formLoading">确定</el-button>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
+      <ElButton type="primary" @click="submitForm" :loading="formLoading">确定</ElButton>
     </template>
   </Dialog>
 </template>

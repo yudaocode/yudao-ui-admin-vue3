@@ -93,21 +93,21 @@ onMounted(async () => {
     :product="detailData"
     @refresh="() => getDetail(id)"
   />
-  <el-col>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="产品信息" name="info">
+  <ElCol>
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="产品信息" name="info">
         <ProductDetailsInfo v-if="activeTab === 'info'" :product="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="物模型（功能定义）" lazy name="thingModel">
+      </ElTabPane>
+      <ElTabPane label="物模型（功能定义）" lazy name="thingModel">
         <IoTProductThingModel ref="thingModelRef" />
-      </el-tab-pane>
-      <el-tab-pane label="数据解析" lazy name="script">
+      </ElTabPane>
+      <ElTabPane label="数据解析" lazy name="script">
         <ProductDetailsScript
           v-if="detailData.id"
           :product="detailData"
           @refresh="refreshProductData"
         />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

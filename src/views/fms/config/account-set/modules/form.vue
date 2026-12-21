@@ -104,28 +104,28 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="920">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-divider content-position="left">基本信息</el-divider>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="公司编码" prop="companyCode">
-            <el-input v-model="formData.companyCode" maxlength="64" placeholder="请输入公司编码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="公司名称" prop="companyName">
-            <el-input v-model="formData.companyName" maxlength="255" placeholder="请输入公司名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="公司简介" prop="companyProfile">
-            <el-input
+      <ElDivider content-position="left">基本信息</ElDivider>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="公司编码" prop="companyCode">
+            <ElInput v-model="formData.companyCode" maxlength="64" placeholder="请输入公司编码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="公司名称" prop="companyName">
+            <ElInput v-model="formData.companyName" maxlength="255" placeholder="请输入公司名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="公司简介" prop="companyProfile">
+            <ElInput
               v-model="formData.companyProfile"
               :rows="3"
               maxlength="500"
@@ -133,122 +133,122 @@ defineExpose({ open })
               show-word-limit
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="所在行业" prop="industry">
-            <el-input v-model="formData.industry" maxlength="255" placeholder="请输入所在行业" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="所在地" prop="location">
-            <el-input v-model="formData.location" maxlength="255" placeholder="请输入所在地" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="法人代表" prop="legalRepresentative">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="所在行业" prop="industry">
+            <ElInput v-model="formData.industry" maxlength="255" placeholder="请输入所在行业" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="所在地" prop="location">
+            <ElInput v-model="formData.location" maxlength="255" placeholder="请输入所在地" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="法人代表" prop="legalRepresentative">
+            <ElInput
               v-model="formData.legalRepresentative"
               maxlength="255"
               placeholder="请输入法人代表"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="法人身份证号" prop="legalRepresentativeIdNumber">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="法人身份证号" prop="legalRepresentativeIdNumber">
+            <ElInput
               v-model="formData.legalRepresentativeIdNumber"
               maxlength="255"
               placeholder="请输入法人身份证号"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="营业执照号" prop="businessLicenseNumber">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="营业执照号" prop="businessLicenseNumber">
+            <ElInput
               v-model="formData.businessLicenseNumber"
               maxlength="255"
               placeholder="请输入营业执照号"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="组织机构代码" prop="organizationCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="组织机构代码" prop="organizationCode">
+            <ElInput
               v-model="formData.organizationCode"
               maxlength="255"
               placeholder="请输入组织机构代码"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               :rows="2"
               maxlength="500"
               placeholder="请输入备注"
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
-      <el-divider content-position="left">联系方式</el-divider>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="联系人" prop="contactName">
-            <el-input v-model="formData.contactName" maxlength="255" placeholder="请输入联系人" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="办公电话" prop="officeTelephone">
-            <el-input
+      <ElDivider content-position="left">联系方式</ElDivider>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="联系人" prop="contactName">
+            <ElInput v-model="formData.contactName" maxlength="255" placeholder="请输入联系人" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="办公电话" prop="officeTelephone">
+            <ElInput
               v-model="formData.officeTelephone"
               maxlength="32"
               placeholder="请输入办公电话"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="手机号码" prop="mobile">
-            <el-input v-model="formData.mobile" maxlength="32" placeholder="请输入手机号码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="传真号码" prop="faxNumber">
-            <el-input v-model="formData.faxNumber" maxlength="32" placeholder="请输入传真号码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="QQ 号码" prop="qqNumber">
-            <el-input v-model="formData.qqNumber" maxlength="255" placeholder="请输入 QQ 号码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="其他" prop="otherContact">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="手机号码" prop="mobile">
+            <ElInput v-model="formData.mobile" maxlength="32" placeholder="请输入手机号码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="传真号码" prop="faxNumber">
+            <ElInput v-model="formData.faxNumber" maxlength="32" placeholder="请输入传真号码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="QQ 号码" prop="qqNumber">
+            <ElInput v-model="formData.qqNumber" maxlength="255" placeholder="请输入 QQ 号码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="邮箱" prop="email">
+            <ElInput v-model="formData.email" maxlength="255" placeholder="请输入邮箱" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="其他" prop="otherContact">
+            <ElInput
               v-model="formData.otherContact"
               maxlength="255"
               placeholder="请输入其他联系方式"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="详细地址" prop="address">
-            <el-input v-model="formData.address" maxlength="255" placeholder="请输入详细地址" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="详细地址" prop="address">
+            <ElInput v-model="formData.address" maxlength="255" placeholder="请输入详细地址" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

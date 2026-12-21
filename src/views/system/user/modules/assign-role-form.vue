@@ -81,20 +81,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="分配角色">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="用户名称">
-        <el-input v-model="formData.username" :disabled="true" />
-      </el-form-item>
-      <el-form-item label="用户昵称">
-        <el-input v-model="formData.nickname" :disabled="true" />
-      </el-form-item>
-      <el-form-item label="角色">
+    <ElForm ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
+      <ElFormItem label="用户名称">
+        <ElInput v-model="formData.username" :disabled="true" />
+      </ElFormItem>
+      <ElFormItem label="用户昵称">
+        <ElInput v-model="formData.nickname" :disabled="true" />
+      </ElFormItem>
+      <ElFormItem label="角色">
         <RoleSelect v-model="formData.roleIds" multiple />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

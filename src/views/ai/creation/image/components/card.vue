@@ -121,7 +121,7 @@ async function handleAction(button: AiImageMidjourneyButton) {
   >
     <!-- 图片 -->
     <div class="relative h-200px bg-[var(--el-fill-color-light)]">
-      <el-image
+      <ElImage
         v-if="image.picUrl && image.status === AiImageStatusEnum.SUCCESS"
         :key="imageKey"
         :src="image.picUrl"
@@ -140,14 +140,14 @@ async function handleAction(button: AiImageMidjourneyButton) {
             图片加载失败，点击重试
           </div>
         </template>
-      </el-image>
+      </ElImage>
       <div
         v-else-if="image.status === AiImageStatusEnum.IN_PROGRESS"
         class="h-full w-full flex flex-col items-center justify-center gap-8px px-24px text-12px text-[var(--el-text-color-secondary)]"
       >
         <Icon icon="ep:loading" class="is-loading text-[var(--el-color-primary)]" />
         生成中 {{ image.progress || 0 }}%
-        <el-progress :percentage="image.progress || 0" :show-text="false" class="w-full" />
+        <ElProgress :percentage="image.progress || 0" :show-text="false" class="w-full" />
         <span v-if="image.midjourneyOptions?.providerStatus">
           {{ image.midjourneyOptions.providerStatus }}
         </span>
@@ -161,9 +161,7 @@ async function handleAction(button: AiImageMidjourneyButton) {
       </div>
       <!-- 类型标记：Seedream 与通用模型同为 AI 生图，按平台区分 -->
       <div class="absolute left-8px top-8px flex gap-4px">
-        <el-tag v-if="image.platform === AiImagePlatformEnum.BYTEDANCE" size="small"
-          >Seedream</el-tag
-        >
+        <ElTag v-if="image.platform === AiImagePlatformEnum.BYTEDANCE" size="small">Seedream</ElTag>
         <DictTag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="image.mode" />
       </div>
     </div>
@@ -189,7 +187,7 @@ async function handleAction(button: AiImageMidjourneyButton) {
         >
           <span class="text-12px text-[var(--el-text-color-secondary)]">{{ group.label }}</span>
           <div class="grid grid-cols-2 flex-1 gap-2px">
-            <el-button
+            <ElButton
               v-for="button in group.buttons"
               :key="button.customId"
               size="small"
@@ -198,15 +196,15 @@ async function handleAction(button: AiImageMidjourneyButton) {
               @click="handleAction(button)"
             >
               {{ button.label }}
-            </el-button>
+            </ElButton>
           </div>
         </div>
       </div>
 
       <!-- 操作：常用的单行展示；Midjourney 其它动作、删除收进「更多」 -->
       <div class="mt-auto flex items-center gap-12px whitespace-nowrap">
-        <el-button link type="primary" size="small" @click="emit('detail', image)">详情</el-button>
-        <el-button
+        <ElButton link type="primary" size="small" @click="emit('detail', image)">详情</ElButton>
+        <ElButton
           v-if="image.status === AiImageStatusEnum.SUCCESS"
           link
           type="primary"
@@ -215,9 +213,9 @@ async function handleAction(button: AiImageMidjourneyButton) {
           @click="handleDownload"
         >
           下载
-        </el-button>
+        </ElButton>
         <template v-if="scope === 'mine'">
-          <el-button
+          <ElButton
             v-if="canRegenerate"
             link
             type="primary"
@@ -226,34 +224,34 @@ async function handleAction(button: AiImageMidjourneyButton) {
             @click="emit('regenerate', image)"
           >
             重新生成
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             v-if="image.status !== AiImageStatusEnum.IN_PROGRESS || otherButtons.length > 0"
             trigger="click"
             @command="handleCommand"
           >
-            <el-button link type="primary" size="small">
+            <ElButton link type="primary" size="small">
               更多 <Icon icon="ep:arrow-down" class="ml-2px" />
-            </el-button>
+            </ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
+              <ElDropdownMenu>
+                <ElDropdownItem
                   v-for="button in otherButtons"
                   :key="button.customId"
                   :command="button"
                 >
                   {{ getButtonText(button) }}
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   v-if="image.status !== AiImageStatusEnum.IN_PROGRESS"
                   command="delete"
                   :divided="otherButtons.length > 0"
                 >
                   <span class="text-[var(--el-color-danger)]">删除</span>
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
       </div>
     </div>

@@ -33,14 +33,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-bind="$attrs"
     v-model="selectValue"
     :placeholder="placeholder"
     class="w-1/1"
     filterable
   >
-    <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
+    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
       <div class="flex items-center justify-between gap-8px">
         <span class="truncate">{{ item.name }}</span>
         <div class="flex shrink-0 gap-4px">
@@ -48,6 +48,6 @@ onMounted(async () => {
           <DictTag :type="DICT_TYPE.AI_SENSITIVE_WORD_ACTION" :value="item.action" />
         </div>
       </div>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

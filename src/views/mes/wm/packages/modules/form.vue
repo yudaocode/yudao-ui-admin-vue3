@@ -159,7 +159,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1100px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -167,23 +167,23 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="装箱单编号" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="装箱单编号" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入装箱单编号"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode" :disabled="isHeaderReadonly"> 生成 </el-button>
+                <ElButton @click="generateCode" :disabled="isHeaderReadonly"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="装箱日期" prop="packageDate">
-            <el-date-picker
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="装箱日期" prop="packageDate">
+            <ElDatePicker
               v-model="formData.packageDate"
               type="date"
               value-format="x"
@@ -191,148 +191,148 @@ defineExpose({ open })
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="检查员" prop="inspectorUserId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="检查员" prop="inspectorUserId">
             <UserSelectV2 v-model="formData.inspectorUserId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="销售订单编号" prop="salesOrderCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="销售订单编号" prop="salesOrderCode">
+            <ElInput
               v-model="formData.salesOrderCode"
               placeholder="请输入销售订单编号"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="发票编号" prop="invoiceCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="发票编号" prop="invoiceCode">
+            <ElInput
               v-model="formData.invoiceCode"
               placeholder="请输入发票编号"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="客户" prop="clientId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="客户" prop="clientId">
             <MdClientSelect v-model="formData.clientId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="尺寸单位" prop="sizeUnitId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="尺寸单位" prop="sizeUnitId">
             <MdUnitMeasureSelect v-model="formData.sizeUnitId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="5">
-          <el-form-item label="箱长度" prop="length">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="5">
+          <ElFormItem label="箱长度" prop="length">
+            <ElInputNumber
               v-model="formData.length"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="5">
-          <el-form-item label="箱宽度" prop="width">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="5">
+          <ElFormItem label="箱宽度" prop="width">
+            <ElInputNumber
               v-model="formData.width"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="5">
-          <el-form-item label="箱高度" prop="height">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="5">
+          <ElFormItem label="箱高度" prop="height">
+            <ElInputNumber
               v-model="formData.height"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="重量单位" prop="weightUnitId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="重量单位" prop="weightUnitId">
             <MdUnitMeasureSelect v-model="formData.weightUnitId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="5">
-          <el-form-item label="净重" prop="netWeight">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="5">
+          <ElFormItem label="净重" prop="netWeight">
+            <ElInputNumber
               v-model="formData.netWeight"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="5">
-          <el-form-item label="毛重" prop="grossWeight">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="5">
+          <ElFormItem label="毛重" prop="grossWeight">
+            <ElInputNumber
               v-model="formData.grossWeight"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 非新建模式展示子表信息 -->
     <template v-if="formData.id">
-      <el-tabs v-model="activeTab" class="mt-15px">
-        <el-tab-pane label="子箱" name="subPackage">
+      <ElTabs v-model="activeTab" class="mt-15px">
+        <ElTabPane label="子箱" name="subPackage">
           <SubPackageList :package-id="formData.id" :form-type="formType" />
-        </el-tab-pane>
-        <el-tab-pane label="装箱清单" name="packageLine">
+        </ElTabPane>
+        <ElTabPane label="装箱清单" name="packageLine">
           <PackageLineList :package-id="formData.id" :form-type="formType" />
-        </el-tab-pane>
-      </el-tabs>
+        </ElTabPane>
+      </ElTabs>
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesWmPackageStatusEnum.PREPARE"
         @click="handleFinish"
         type="warning"
         :disabled="formLoading"
       >
         完 成
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
         完 成
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

@@ -75,8 +75,8 @@ async function uploadImage(file: File) {
 </script>
 
 <template>
-  <el-container>
-    <el-aside width="40%">
+  <ElContainer>
+    <ElAside width="40%">
       <div class="select-item">
         <div v-for="(news, index) in newsList" :key="index">
           <div
@@ -90,10 +90,10 @@ async function uploadImage(file: File) {
               <div class="news-content-title">{{ news.title }}</div>
             </div>
             <div class="child" v-if="newsList.length > 1">
-              <el-button type="info" circle size="small" @click="() => moveDownNews(index)">
+              <ElButton type="info" circle size="small" @click="() => moveDownNews(index)">
                 <Icon icon="ep:arrow-down-bold" />
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="isCreating"
                 type="danger"
                 circle
@@ -101,7 +101,7 @@ async function uploadImage(file: File) {
                 @click="() => removeNews(index)"
               >
                 <Icon icon="ep:delete" />
-              </el-button>
+              </ElButton>
             </div>
           </div>
           <div
@@ -117,7 +117,7 @@ async function uploadImage(file: File) {
               </div>
             </div>
             <div class="child">
-              <el-button
+              <ElButton
                 v-if="newsList.length > index + 1"
                 circle
                 type="info"
@@ -125,8 +125,8 @@ async function uploadImage(file: File) {
                 @click="() => moveDownNews(index)"
               >
                 <Icon icon="ep:arrow-down-bold" />
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="index > 0"
                 type="info"
                 circle
@@ -134,8 +134,8 @@ async function uploadImage(file: File) {
                 @click="() => moveUpNews(index)"
               >
                 <Icon icon="ep:arrow-up-bold" />
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="isCreating"
                 type="danger"
                 size="small"
@@ -143,46 +143,46 @@ async function uploadImage(file: File) {
                 @click="() => removeNews(index)"
               >
                 <Icon icon="ep:delete" />
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </div>
-        <el-row justify="center" class="ope-row">
-          <el-button
+        <ElRow justify="center" class="ope-row">
+          <ElButton
             type="primary"
             circle
             @click="plusNews"
             v-if="newsList.length < 8 && isCreating"
           >
             <Icon icon="ep:plus" />
-          </el-button>
-        </el-row>
+          </ElButton>
+        </ElRow>
       </div>
-    </el-aside>
-    <el-main>
+    </ElAside>
+    <ElMain>
       <div v-if="newsList.length > 0">
         <!-- 标题、作者、原文地址 -->
-        <el-row :gutter="20">
-          <el-input v-model="activeNewsItem.title" placeholder="请输入标题（必填）" />
-          <el-input
+        <ElRow :gutter="20">
+          <ElInput v-model="activeNewsItem.title" placeholder="请输入标题（必填）" />
+          <ElInput
             v-model="activeNewsItem.author"
             placeholder="请输入作者"
             style="margin-top: 5px"
           />
-          <el-input
+          <ElInput
             v-model="activeNewsItem.contentSourceUrl"
             placeholder="请输入原文地址"
             style="margin-top: 5px"
           />
-        </el-row>
+        </ElRow>
         <!-- 封面和摘要 -->
-        <el-row :gutter="20">
-          <el-col :span="12">
+        <ElRow :gutter="20">
+          <ElCol :span="12">
             <CoverSelect v-model="activeNewsItem" :is-first="activeNewsIndex === 0" />
-          </el-col>
-          <el-col :span="12">
+          </ElCol>
+          <ElCol :span="12">
             <p>摘要:</p>
-            <el-input
+            <ElInput
               :rows="8"
               type="textarea"
               v-model="activeNewsItem.digest"
@@ -190,15 +190,15 @@ async function uploadImage(file: File) {
               class="digest"
               maxlength="120"
             />
-          </el-col>
-        </el-row>
+          </ElCol>
+        </ElRow>
         <!--富文本编辑器组件-->
-        <el-row>
+        <ElRow>
           <Editor v-model="activeNewsItem.content" :upload-image="uploadImage" />
-        </el-row>
+        </ElRow>
       </div>
-    </el-main>
-  </el-container>
+    </ElMain>
+  </ElContainer>
 </template>
 
 <style lang="scss" scoped>

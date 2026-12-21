@@ -129,24 +129,19 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" />
-      <el-table-column label="产品名称" align="center" prop="productName" min-width="200" />
-      <el-table-column
-        label="成交周期(天)"
-        align="center"
-        prop="customerDealCycle"
-        min-width="200"
-      />
-      <el-table-column label="成交客户数" align="center" prop="customerDealCount" min-width="200" />
-    </el-table>
-  </el-card>
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="序号" align="center" type="index" width="80" />
+      <ElTableColumn label="产品名称" align="center" prop="productName" min-width="200" />
+      <ElTableColumn label="成交周期(天)" align="center" prop="customerDealCycle" min-width="200" />
+      <ElTableColumn label="成交客户数" align="center" prop="customerDealCount" min-width="200" />
+    </ElTable>
+  </ElCard>
 </template>

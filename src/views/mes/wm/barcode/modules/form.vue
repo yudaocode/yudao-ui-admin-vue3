@@ -251,31 +251,31 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="600px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="业务类型" prop="bizType">
-        <el-select v-model="formData.bizType" placeholder="请选择业务类型" class="!w-1/1">
-          <el-option
+      <ElFormItem label="业务类型" prop="bizType">
+        <ElSelect v-model="formData.bizType" placeholder="请选择业务类型" class="!w-1/1">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.bizType === BarcodeBizTypeEnum.WAREHOUSE"
         label="仓库"
         prop="bizId"
       >
         <WmWarehouseSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.LOCATION"
         label="库区"
         prop="bizId"
@@ -295,8 +295,8 @@ defineExpose({ open })
             placeholder="请选择库区"
           />
         </div>
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.AREA"
         label="库位"
         prop="bizId"
@@ -323,8 +323,8 @@ defineExpose({ open })
             placeholder="请选择库位"
           />
         </div>
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.WORKORDER"
         label="工单"
         prop="bizId"
@@ -335,65 +335,65 @@ defineExpose({ open })
           @change="handleBizSelect"
           class="!w-1//1"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.MACHINERY"
         label="设备"
         prop="bizId"
       >
         <DvMachinerySelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1//1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.ITEM"
         label="产品物料"
         prop="bizId"
         class="!w-1/1"
       >
         <MdItemSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.VENDOR"
         label="供应商"
         prop="bizId"
       >
         <MdVendorSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1//1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.WORKSTATION"
         label="工作站"
         prop="bizId"
       >
         <MdWorkstationSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.WORKSHOP"
         label="车间"
         prop="bizId"
       >
         <MdWorkshopSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.USER"
         label="人员"
         prop="bizId"
       >
         <UserSelectV2 v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.CLIENT"
         label="客户"
         prop="bizId"
       >
         <MdClientSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.TOOL"
         label="工具"
         prop="bizId"
       >
         <TmToolSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.PACKAGE"
         label="装箱单"
         prop="bizId"
@@ -404,64 +404,64 @@ defineExpose({ open })
           @change="handleBizSelect"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.STOCK"
         label="库存"
         prop="bizId"
       >
         <WmMaterialStockSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.BATCH"
         label="批次"
         prop="bizId"
       >
         <WmBatchSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.PROCARD"
         label="流转卡"
         prop="bizId"
       >
         <ProCardSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
-      </el-form-item>
+      </ElFormItem>
       <!-- TODO 流转单（TRANSORDER）后端模块尚未实现，待后续补充 -->
-      <el-form-item v-else-if="formData.bizType" label="暂未接入" prop="bizId">
-        <el-input-number
+      <ElFormItem v-else-if="formData.bizType" label="暂未接入" prop="bizId">
+        <ElInputNumber
           v-model="formData.bizId"
           :min="1"
           class="!w-240px"
           placeholder="请输入业务编号"
         />
-      </el-form-item>
-      <el-form-item label="业务编码" prop="bizCode">
-        <el-input v-model="formData.bizCode" placeholder="请输入业务编码" disabled />
-      </el-form-item>
-      <el-form-item label="业务名称" prop="bizName">
-        <el-input v-model="formData.bizName" placeholder="请输入业务名称" disabled />
-      </el-form-item>
-      <el-form-item label="条码内容" prop="content">
-        <el-input v-model="formData.content" placeholder="请输入条码内容或自动生成" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="业务编码" prop="bizCode">
+        <ElInput v-model="formData.bizCode" placeholder="请输入业务编码" disabled />
+      </ElFormItem>
+      <ElFormItem label="业务名称" prop="bizName">
+        <ElInput v-model="formData.bizName" placeholder="请输入业务名称" disabled />
+      </ElFormItem>
+      <ElFormItem label="条码内容" prop="content">
+        <ElInput v-model="formData.content" placeholder="请输入条码内容或自动生成" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

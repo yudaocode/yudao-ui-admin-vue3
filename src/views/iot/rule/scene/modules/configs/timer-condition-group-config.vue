@@ -106,10 +106,10 @@ defineExpose({ validate, clearValidate })
           </div>
           <span>附加条件组</span>
         </div>
-        <el-tag size="small" type="info">定时触发时需满足以下条件</el-tag>
-        <el-tag size="small" type="warning"> {{ conditionGroups?.length || 0 }} 个子条件组 </el-tag>
+        <ElTag size="small" type="info">定时触发时需满足以下条件</ElTag>
+        <ElTag size="small" type="warning"> {{ conditionGroups?.length || 0 }} 个子条件组 </ElTag>
       </div>
-      <el-button
+      <ElButton
         type="primary"
         size="small"
         @click="handleAdd"
@@ -117,7 +117,7 @@ defineExpose({ validate, clearValidate })
       >
         <Icon icon="ep:plus" />
         添加条件组
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 条件组列表 -->
@@ -143,10 +143,10 @@ defineExpose({ validate, clearValidate })
                 </div>
                 <span>子条件组 {{ groupIndex + 1 }}</span>
               </div>
-              <el-tag size="small" type="warning" class="font-500">组内条件为"且"关系</el-tag>
-              <el-tag size="small" type="info"> {{ group?.length || 0 }}个条件 </el-tag>
+              <ElTag size="small" type="warning" class="font-500">组内条件为"且"关系</ElTag>
+              <ElTag size="small" type="info"> {{ group?.length || 0 }}个条件 </ElTag>
             </div>
-            <el-button
+            <ElButton
               type="danger"
               size="small"
               text
@@ -155,7 +155,7 @@ defineExpose({ validate, clearValidate })
             >
               <Icon icon="ep:delete" />
               删除组
-            </el-button>
+            </ElButton>
           </div>
 
           <SubConditionGroupConfig

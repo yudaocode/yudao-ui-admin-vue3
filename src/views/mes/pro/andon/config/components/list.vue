@@ -114,19 +114,19 @@ defineExpose({ open })
 <template>
   <Dialog title="安灯呼叫设置" v-model="dialogVisible" width="1050px">
     <div class="mb-10px">
-      <el-button
+      <ElButton
         type="primary"
         plain
         @click="handleAdd"
         v-hasPermi="['mes:pro-andon-config:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增配置
-      </el-button>
+      </ElButton>
     </div>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="呼叫原因" align="center" min-width="200">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="呼叫原因" align="center" min-width="200">
         <template #default="scope">
-          <el-input
+          <ElInput
             v-if="scope.row.editing"
             v-model="scope.row.reason"
             type="textarea"
@@ -135,21 +135,21 @@ defineExpose({ open })
           />
           <span v-else>{{ scope.row.reason }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="级别" align="center" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="级别" align="center" width="120">
         <template #default="scope">
-          <el-select v-if="scope.row.editing" v-model="scope.row.level" placeholder="请选择级别">
-            <el-option
+          <ElSelect v-if="scope.row.editing" v-model="scope.row.level" placeholder="请选择级别">
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
+          </ElSelect>
           <DictTag v-else :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="scope.row.level" />
         </template>
-      </el-table-column>
-      <el-table-column label="处置角色" align="center" width="160">
+      </ElTableColumn>
+      <ElTableColumn label="处置角色" align="center" width="160">
         <template #default="scope">
           <RoleSelect
             v-if="scope.row.editing"
@@ -158,8 +158,8 @@ defineExpose({ open })
           />
           <span v-else>{{ scope.row.handlerRoleName }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="处置人" align="center" width="180">
+      </ElTableColumn>
+      <ElTableColumn label="处置人" align="center" width="180">
         <template #default="scope">
           <UserSelectV2
             v-if="scope.row.editing"
@@ -169,41 +169,41 @@ defineExpose({ open })
           />
           <span v-else>{{ scope.row.handlerUserNickname || scope.row.handlerUserId }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" width="150">
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" width="150">
         <template #default="scope">
-          <el-input v-if="scope.row.editing" v-model="scope.row.remark" placeholder="请输入备注" />
+          <ElInput v-if="scope.row.editing" v-model="scope.row.remark" placeholder="请输入备注" />
           <span v-else>{{ scope.row.remark }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="200" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
           <template v-if="scope.row.editing">
-            <el-button link type="success" @click="handleSave(scope.row)">保存</el-button>
-            <el-button link type="info" @click="handleCancel(scope.row, scope.$index)">
+            <ElButton link type="success" @click="handleSave(scope.row)">保存</ElButton>
+            <ElButton link type="info" @click="handleCancel(scope.row, scope.$index)">
               取消
-            </el-button>
+            </ElButton>
           </template>
           <template v-else>
-            <el-button
+            <ElButton
               link
               type="primary"
               @click="handleEdit(scope.row)"
               v-hasPermi="['mes:pro-andon-config:update']"
             >
               编辑
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               type="danger"
               @click="handleDelete(scope.row.id)"
               v-hasPermi="['mes:pro-andon-config:delete']"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 </template>

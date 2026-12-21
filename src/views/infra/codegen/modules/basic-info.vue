@@ -45,44 +45,44 @@ defineExpose({ validate })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px">
-    <el-row>
-      <el-col :span="12">
-        <el-form-item label="表名称" prop="tableName">
-          <el-input v-model="formData.tableName" placeholder="请输入仓库名称" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="表描述" prop="tableComment">
-          <el-input v-model="formData.tableComment" placeholder="请输入" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item prop="className">
+  <ElForm ref="formRef" :model="formData" :rules="rules" label-width="120px">
+    <ElRow>
+      <ElCol :span="12">
+        <ElFormItem label="表名称" prop="tableName">
+          <ElInput v-model="formData.tableName" placeholder="请输入仓库名称" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem label="表描述" prop="tableComment">
+          <ElInput v-model="formData.tableComment" placeholder="请输入" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem prop="className">
           <template #label>
             <span>
               实体类名称
-              <el-tooltip
+              <ElTooltip
                 content="默认去除表名的前缀。如果存在重复，则需要手动添加前缀，避免 MyBatis 报 Alias 重复的问题。"
                 placement="top"
               >
                 <Icon class="" icon="ep:question-filled" />
-              </el-tooltip>
+              </ElTooltip>
             </span>
           </template>
-          <el-input v-model="formData.className" placeholder="请输入" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="作者" prop="author">
-          <el-input v-model="formData.author" placeholder="请输入" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24">
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" :rows="3" type="textarea" />
-        </el-form-item>
-      </el-col>
-    </el-row>
-  </el-form>
+          <ElInput v-model="formData.className" placeholder="请输入" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem label="作者" prop="author">
+          <ElInput v-model="formData.author" placeholder="请输入" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24">
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" :rows="3" type="textarea" />
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+  </ElForm>
 </template>

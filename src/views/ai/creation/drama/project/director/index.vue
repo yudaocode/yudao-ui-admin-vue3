@@ -807,25 +807,23 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
       <!-- 工具栏：编辑在左，保存在右；添加对象在左侧场景栏 -->
       <div class="flex flex-wrap items-center justify-between gap-8px pb-8px">
         <div class="flex flex-wrap items-center gap-8px">
-          <el-radio-group v-model="tool" size="default">
-            <el-radio-button value="translate">移动</el-radio-button>
-            <el-radio-button value="rotate">旋转</el-radio-button>
-            <el-radio-button value="scale">缩放</el-radio-button>
-            <el-radio-button value="pose" :disabled="object?.kind !== 'actor'">
-              姿态
-            </el-radio-button>
-          </el-radio-group>
-          <el-checkbox v-model="guides">辅助线</el-checkbox>
-          <el-button-group>
-            <el-button :disabled="!undoStack.length || busy" @click="handleHistory('undo')"
+          <ElRadioGroup v-model="tool" size="default">
+            <ElRadioButton value="translate">移动</ElRadioButton>
+            <ElRadioButton value="rotate">旋转</ElRadioButton>
+            <ElRadioButton value="scale">缩放</ElRadioButton>
+            <ElRadioButton value="pose" :disabled="object?.kind !== 'actor'"> 姿态 </ElRadioButton>
+          </ElRadioGroup>
+          <ElCheckbox v-model="guides">辅助线</ElCheckbox>
+          <ElButtonGroup>
+            <ElButton :disabled="!undoStack.length || busy" @click="handleHistory('undo')"
               ><Icon icon="ep:refresh-left"
-            /></el-button>
-            <el-button :disabled="!redoStack.length || busy" @click="handleHistory('redo')"
+            /></ElButton>
+            <ElButton :disabled="!redoStack.length || busy" @click="handleHistory('redo')"
               ><Icon icon="ep:refresh-right"
-            /></el-button>
-          </el-button-group>
+            /></ElButton>
+          </ElButtonGroup>
           <span class="text-13px">时长</span>
-          <el-input-number
+          <ElInputNumber
             v-model="durationInput"
             :min="2"
             :max="directorMaxDuration"
@@ -835,27 +833,27 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
             class="!w-100px"
             @change="handleDuration"
           />
-          <el-select
+          <ElSelect
             :model-value="doc.aspect"
             :disabled="busy"
             class="!w-110px"
             @change="(value) => mutate((next) => (next.aspect = value))"
           >
-            <el-option label="16:9 横屏" value="16:9" />
-            <el-option label="9:16 竖屏" value="9:16" />
-          </el-select>
-          <el-dropdown :disabled="busy" @command="(command) => handlePreset(command)">
-            <el-button :disabled="busy">
+            <ElOption label="16:9 横屏" value="16:9" />
+            <ElOption label="9:16 竖屏" value="9:16" />
+          </ElSelect>
+          <ElDropdown :disabled="busy" @command="(command) => handlePreset(command)">
+            <ElButton :disabled="busy">
               导入 / 导出 <Icon icon="ep:arrow-down" class="ml-5px" />
-            </el-button>
+            </ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="export">下载工程文件</el-dropdown-item>
-                <el-dropdown-item command="import">导入工程文件</el-dropdown-item>
-              </el-dropdown-menu>
+              <ElDropdownMenu>
+                <ElDropdownItem command="export">下载工程文件</ElDropdownItem>
+                <ElDropdownItem command="import">导入工程文件</ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
-          <el-button :disabled="busy" @click="captureRef?.open()">参考视频动作</el-button>
+          </ElDropdown>
+          <ElButton :disabled="busy" @click="captureRef?.open()">参考视频动作</ElButton>
         </div>
         <div class="flex items-center gap-8px">
           <span
@@ -868,15 +866,10 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
           >
             {{ saveStatus }}
           </span>
-          <el-checkbox v-model="autoSave.enabled.value">自动保存</el-checkbox>
-          <el-button
-            type="primary"
-            :loading="saving"
-            :disabled="!dirty || busy"
-            @click="handleSave"
-          >
+          <ElCheckbox v-model="autoSave.enabled.value">自动保存</ElCheckbox>
+          <ElButton type="primary" :loading="saving" :disabled="!dirty || busy" @click="handleSave">
             保存工程
-          </el-button>
+          </ElButton>
         </div>
       </div>
 
@@ -894,7 +887,7 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
             </span>
           </div>
           <div class="grid grid-cols-2 gap-4px px-8px pb-8px">
-            <el-button
+            <ElButton
               v-for="(label, kind) in directorKinds"
               :key="kind"
               size="small"
@@ -903,9 +896,9 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
               @click="handleAdd(kind as DirectorKind)"
             >
               + {{ label }}
-            </el-button>
+            </ElButton>
           </div>
-          <el-scrollbar
+          <ElScrollbar
             class="min-h-0 flex-1 border-t border-t-[var(--el-border-color-lighter)] border-t-solid"
           >
             <div
@@ -931,20 +924,20 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
                 :style="{ background: item.color }"
               ></span>
               <span class="flex-1 truncate">{{ item.name }}</span>
-              <el-tooltip :content="item.visible ? '隐藏' : '显示'" placement="top">
-                <el-button
+              <ElTooltip :content="item.visible ? '隐藏' : '显示'" placement="top">
+                <ElButton
                   link
                   :disabled="busy"
                   @click.stop="patchObject(item.id, { visible: !item.visible })"
                 >
                   <Icon :icon="item.visible ? 'ep:view' : 'ep:hide'" />
-                </el-button>
-              </el-tooltip>
-              <el-tooltip
+                </ElButton>
+              </ElTooltip>
+              <ElTooltip
                 :content="item.locked ? '解锁' : '锁定：仍可查看，解锁后再调整'"
                 placement="top"
               >
-                <el-button
+                <ElButton
                   link
                   class="!ml-4px"
                   :type="item.locked ? 'warning' : undefined"
@@ -952,15 +945,15 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
                   @click.stop="patchObject(item.id, { locked: !item.locked })"
                 >
                   <Icon :icon="item.locked ? 'ep:lock' : 'ep:unlock'" />
-                </el-button>
-              </el-tooltip>
+                </ElButton>
+              </ElTooltip>
             </div>
-            <el-empty
+            <ElEmpty
               v-if="!doc.objects.length"
               description="添加人物白模、道具后，沿时间轴设置动作与机位"
               :image-size="60"
             />
-          </el-scrollbar>
+          </ElScrollbar>
           <div
             class="border-t border-t-[var(--el-border-color-lighter)] border-t-solid px-8px py-8px"
           >
@@ -968,29 +961,29 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
               {{ sceneSummary }}
             </div>
             <div class="flex gap-4px">
-              <el-dropdown
+              <ElDropdown
                 class="flex-1"
                 :disabled="busy"
                 @command="(command) => handlePreset(command)"
               >
-                <el-button size="small" class="w-full" :disabled="busy">
+                <ElButton size="small" class="w-full" :disabled="busy">
                   载入示例 <Icon icon="ep:arrow-down" class="ml-4px" />
-                </el-button>
+                </ElButton>
                 <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="sample">走位示例</el-dropdown-item>
-                    <el-dropdown-item command="performance">表演示例</el-dropdown-item>
-                    <el-dropdown-item command="battle">攻城示例</el-dropdown-item>
-                  </el-dropdown-menu>
+                  <ElDropdownMenu>
+                    <ElDropdownItem command="sample">走位示例</ElDropdownItem>
+                    <ElDropdownItem command="performance">表演示例</ElDropdownItem>
+                    <ElDropdownItem command="battle">攻城示例</ElDropdownItem>
+                  </ElDropdownMenu>
                 </template>
-              </el-dropdown>
-              <el-button
+              </ElDropdown>
+              <ElButton
                 size="small"
                 :disabled="busy || !doc.objects.length"
                 @click="handlePreset('clear')"
               >
                 清空场景
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </div>
@@ -1065,16 +1058,16 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
         class="flex items-center justify-between gap-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-10px"
       >
         <div class="flex min-w-0 flex-1 items-center gap-12px">
-          <el-progress v-if="exporting" :percentage="Math.round(progress * 100)" class="w-300px" />
-          <el-button v-if="exporting" link @click="controller?.abort()">取消导出</el-button>
+          <ElProgress v-if="exporting" :percentage="Math.round(progress * 100)" class="w-300px" />
+          <ElButton v-if="exporting" link @click="controller?.abort()">取消导出</ElButton>
           <span v-else class="text-12px text-[var(--el-text-color-secondary)]">
             按摄影机监看的构图逐帧导出 24 fps H.264 视频，辅助线不进入画面；导出依赖浏览器 WebCodecs
           </span>
         </div>
-        <el-button :disabled="busy" @click="handleExportFrame">导出当前帧</el-button>
-        <el-button type="primary" :disabled="busy" @click="handleExportVideo">
+        <ElButton :disabled="busy" @click="handleExportFrame">导出当前帧</ElButton>
+        <ElButton type="primary" :disabled="busy" @click="handleExportVideo">
           导出白模视频
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </Dialog>
@@ -1086,15 +1079,15 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
       加入动作参考后，可在分镜编辑的“动作参考视频”中选用；动作参考限 2~30 秒
     </div>
     <template #footer>
-      <el-button @click="handleDownloadVideo">下载</el-button>
-      <el-button
+      <ElButton @click="handleDownloadVideo">下载</ElButton>
+      <ElButton
         type="primary"
         :loading="referenceSaving"
         :disabled="doc.duration > 30 || referenceSaved"
         @click="handleSaveReference"
       >
         {{ referenceSaved ? '已加入动作参考' : '加入动作参考' }}
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
 

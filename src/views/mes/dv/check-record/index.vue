@@ -103,34 +103,34 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="90px"
     >
-      <el-form-item label="点检计划" prop="planId">
+      <ElFormItem label="点检计划" prop="planId">
         <DvCheckPlanSelect v-model="queryParams.planId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="设备" prop="machineryId">
+      </ElFormItem>
+      <ElFormItem label="设备" prop="machineryId">
         <DvMachinerySelect v-model="queryParams.machineryId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="点检人" prop="userId">
+      </ElFormItem>
+      <ElFormItem label="点检人" prop="userId">
         <UserSelectV2 v-model="queryParams.userId" placeholder="请选择点检人" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_CHECK_RECORD_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="点检时间" prop="checkTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="点检时间" prop="checkTime">
+        <ElDatePicker
           v-model="queryParams.checkTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -139,19 +139,19 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:dv-check-record:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -159,53 +159,53 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:dv-check-record:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="设备编码" align="center" prop="machineryCode" min-width="140">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="设备编码" align="center" prop="machineryCode" min-width="140">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['mes:dv-check-record:query']"
             link
             type="primary"
             @click="handleForm('detail', scope.row.id)"
           >
             {{ scope.row.machineryCode }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="设备名称" align="center" prop="machineryName" min-width="120" />
-      <el-table-column label="品牌" align="center" prop="machineryBrand" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="设备名称" align="center" prop="machineryName" min-width="120" />
+      <ElTableColumn label="品牌" align="center" prop="machineryBrand" />
+      <ElTableColumn
         label="规格型号"
         align="center"
         prop="machinerySpecification"
         min-width="120"
       />
-      <el-table-column label="计划编码" align="center" prop="planCode" min-width="120" />
-      <el-table-column label="计划名称" align="center" prop="planName" min-width="120" />
-      <el-table-column
+      <ElTableColumn label="计划编码" align="center" prop="planCode" min-width="120" />
+      <ElTableColumn label="计划名称" align="center" prop="planName" min-width="120" />
+      <ElTableColumn
         label="点检时间"
         align="center"
         prop="checkTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="点检人" align="center" prop="nickname" />
-      <el-table-column label="状态" align="center" prop="status">
+      <ElTableColumn label="点检人" align="center" prop="nickname" />
+      <ElTableColumn label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_CHECK_RECORD_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="200" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
           <!-- 草稿：编辑、删除 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -213,8 +213,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesDvCheckRecordStatusEnum.DRAFT"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -222,10 +222,10 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesDvCheckRecordStatusEnum.DRAFT"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -83,67 +83,67 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :appendToBody="true" title="发送优惠券" width="70%">
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="82px"
     >
-      <el-form-item label="优惠券名称" prop="name">
-        <el-input
+      <ElFormItem label="优惠券名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           placeholder="请输入优惠劵名"
           clearable
           @keyup="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" show-overflow-tooltip>
-      <el-table-column align="center" label="优惠券名称" prop="name" min-width="60" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" show-overflow-tooltip>
+      <ElTableColumn align="center" label="优惠券名称" prop="name" min-width="60" />
+      <ElTableColumn
         label="优惠金额 / 折扣"
         align="center"
         prop="discount"
         :formatter="discountFormat"
         min-width="60"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="最低消费"
         prop="usePrice"
         min-width="60"
         :formatter="usePriceFormat"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="有效期限"
         prop="validityType"
         min-width="140"
         :formatter="validityTypeFormat"
       />
-      <el-table-column
+      <ElTableColumn
         align="center"
         label="剩余数量"
         min-width="60"
         :formatter="remainedCountFormat"
       />
-      <el-table-column label="操作" align="center" min-width="60px" fixed="right">
+      <ElTableColumn label="操作" align="center" min-width="60px" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             :disabled="sendLoading"
@@ -152,10 +152,10 @@ defineExpose({ open })
             v-hasPermi="['promotion:coupon:send']"
           >
             发送
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

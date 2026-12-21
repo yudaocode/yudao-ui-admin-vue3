@@ -1171,10 +1171,10 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
       class="absolute bottom-12px left-12px z-10 flex items-center border border-solid border-[var(--el-border-color-light)] rounded-8px bg-[var(--el-bg-color-overlay)] p-4px shadow-[var(--el-box-shadow-light)]"
       data-testid="workflow-zoom"
     >
-      <el-button link class="!h-24px !w-24px" aria-label="缩小" @click="zoomOut()">
+      <ElButton link class="!h-24px !w-24px" aria-label="缩小" @click="zoomOut()">
         <Icon icon="ep:minus" />
-      </el-button>
-      <el-tooltip content="恢复 100%" placement="top" :show-after="300">
+      </ElButton>
+      <ElTooltip content="恢复 100%" placement="top" :show-after="300">
         <button
           type="button"
           class="w-48px cursor-pointer border-none bg-transparent text-center text-12px text-[var(--el-text-color-regular)]"
@@ -1183,10 +1183,10 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
         >
           {{ Math.round(viewport.zoom * 100) }}%
         </button>
-      </el-tooltip>
-      <el-button link class="!ml-0 !h-24px !w-24px" aria-label="放大" @click="zoomIn()">
+      </ElTooltip>
+      <ElButton link class="!ml-0 !h-24px !w-24px" aria-label="放大" @click="zoomIn()">
         <Icon icon="ep:plus" />
-      </el-button>
+      </ElButton>
     </div>
     <!-- 操作提示：没有选中节点时显示 -->
     <div
@@ -1233,19 +1233,19 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
             {{ selectedMeta.description }}
           </div>
         </div>
-        <el-tag type="info" size="small">{{ selectedNode.id }}</el-tag>
-        <el-button
+        <ElTag type="info" size="small">{{ selectedNode.id }}</ElTag>
+        <ElButton
           link
           aria-label="关闭配置面板"
           data-testid="workflow-config-panel-close"
           @click="selectedId = undefined"
         >
           <Icon icon="ep:close" />
-        </el-button>
+        </ElButton>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto px-14px py-12px">
         <!-- 最近一次校验中该节点的错误 -->
-        <el-alert
+        <ElAlert
           v-for="(item, index) in errorsOf(selectedNode.id)"
           :key="index"
           class="mb-8px"
@@ -1254,7 +1254,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :closable="false"
           show-icon
         />
-        <el-input
+        <ElInput
           v-model="selectedNode.data.name"
           class="mb-12px"
           :placeholder="`节点名称，默认「${nodeTypeLabelOf(selectedNode.type)}」`"
@@ -1429,20 +1429,20 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
         >
           <div class="mb-8px text-13px font-600">输出变量</div>
           <div class="flex flex-wrap gap-6px">
-            <el-tooltip
+            <ElTooltip
               v-for="item in selectedOutputs"
               :key="item"
               content="点击复制引用"
               placement="top"
               :show-after="300"
             >
-              <el-tag class="cursor-pointer" type="info" @click="handleCopyReference(item)">
+              <ElTag class="cursor-pointer" type="info" @click="handleCopyReference(item)">
                 {{ item }}
-              </el-tag>
-            </el-tooltip>
+              </ElTag>
+            </ElTooltip>
           </div>
         </div>
-        <el-button
+        <ElButton
           v-if="isRemovable(selectedNode.type)"
           class="mt-16px"
           type="danger"
@@ -1451,7 +1451,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           @click="handleRemoveNode"
         >
           删除节点
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </div>

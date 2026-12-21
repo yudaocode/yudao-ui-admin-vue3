@@ -193,30 +193,30 @@ defineExpose({ open, close })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="ThingModelFormRules"
       label-width="100px"
     >
-      <el-form-item label="功能类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio-button
+      <ElFormItem label="功能类型" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadioButton
             v-for="dict in getIntDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="功能名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入功能名称" />
-      </el-form-item>
-      <el-form-item label="标识符" prop="identifier">
-        <el-input v-model="formData.identifier" placeholder="请输入标识符" />
-      </el-form-item>
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="功能名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入功能名称" />
+      </ElFormItem>
+      <ElFormItem label="标识符" prop="identifier">
+        <ElInput v-model="formData.identifier" placeholder="请输入标识符" />
+      </ElFormItem>
       <!-- 属性配置 -->
       <ThingModelProperty
         v-if="formData.type === IoTThingModelTypeEnum.PROPERTY"
@@ -232,20 +232,20 @@ defineExpose({ open, close })
         v-if="formData.type === IoTThingModelTypeEnum.EVENT"
         v-model="formData.event"
       />
-      <el-form-item label="描述" prop="description">
-        <el-input
+      <ElFormItem label="描述" prop="description">
+        <ElInput
           v-model="formData.description"
           :maxlength="200"
           :rows="3"
           placeholder="请输入属性描述"
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
 
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

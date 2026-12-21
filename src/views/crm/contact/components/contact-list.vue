@@ -134,55 +134,55 @@ watch(
 
 <template>
   <!-- 操作栏 -->
-  <el-row justify="end">
-    <el-button @click="handleForm()">
+  <ElRow justify="end">
+    <ElButton @click="handleForm()">
       <Icon class="mr-5px" icon="system-uicons:contacts" />
       创建联系人
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="queryParams.businessId"
       v-hasPermi="['crm:contact:create-business']"
       @click="handleOpenContactModal"
     >
       <Icon class="mr-5px" icon="ep:circle-plus" />
       关联
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="queryParams.businessId"
       v-hasPermi="['crm:contact:delete-business']"
       @click="handleDeleteContactBusiness"
     >
       <Icon class="mr-5px" icon="ep:remove" />
       解除关联
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
 
   <!-- 列表 -->
   <ContentWrap class="mt-10px">
-    <el-table
+    <ElTable
       ref="contactRef"
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
       :stripe="true"
     >
-      <el-table-column v-if="queryParams.businessId" type="selection" width="55" />
-      <el-table-column align="center" fixed="left" label="姓名" prop="name">
+      <ElTableColumn v-if="queryParams.businessId" type="selection" width="55" />
+      <ElTableColumn align="center" fixed="left" label="姓名" prop="name">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="手机号" prop="mobile" />
-      <el-table-column align="center" label="职位" prop="post" />
-      <el-table-column align="center" label="直属上级" prop="parentName" />
-      <el-table-column align="center" label="是否关键决策人" min-width="100" prop="master">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="手机号" prop="mobile" />
+      <ElTableColumn align="center" label="职位" prop="post" />
+      <ElTableColumn align="center" label="直属上级" prop="parentName" />
+      <ElTableColumn align="center" label="是否关键决策人" min-width="100" prop="master">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

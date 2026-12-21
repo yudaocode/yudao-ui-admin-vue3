@@ -100,78 +100,78 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="条码格式" prop="format">
-        <el-select v-model="formData.format" placeholder="请选择条码格式" class="!w-1/1">
-          <el-option
+      <ElFormItem label="条码格式" prop="format">
+        <ElSelect v-model="formData.format" placeholder="请选择条码格式" class="!w-1/1">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_FORMAT)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="业务类型" prop="bizType">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="业务类型" prop="bizType">
+        <ElSelect
           v-model="formData.bizType"
           placeholder="请选择业务类型"
           class="!w-1/1"
           :disabled="!!formData.id"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="内容格式模板" prop="contentFormat">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="内容格式模板" prop="contentFormat">
+        <ElInput
           v-model="formData.contentFormat"
           placeholder="支持{BUSINESSCODE}占位符，如：WH-{BUSINESSCODE}"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="内容样例" prop="contentExample">
-        <el-input v-model="formData.contentExample" placeholder="如：WH-WH001" class="!w-1/1" />
-      </el-form-item>
-      <el-form-item label="自动生成" prop="autoGenerateFlag">
-        <el-switch v-model="formData.autoGenerateFlag" />
-      </el-form-item>
-      <el-form-item label="默认打印模板" prop="defaultTemplate">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="内容样例" prop="contentExample">
+        <ElInput v-model="formData.contentExample" placeholder="如：WH-WH001" class="!w-1/1" />
+      </ElFormItem>
+      <ElFormItem label="自动生成" prop="autoGenerateFlag">
+        <ElSwitch v-model="formData.autoGenerateFlag" />
+      </ElFormItem>
+      <ElFormItem label="默认打印模板" prop="defaultTemplate">
+        <ElInput
           v-model="formData.defaultTemplate"
           placeholder="打印模板编码，留空使用原条码打印"
           clearable
           maxlength="50"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

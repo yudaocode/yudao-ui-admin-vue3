@@ -85,40 +85,40 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="选择用车申请单" width="1200px" append-to-body>
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form
+      <ElForm
         ref="queryFormRef"
         class="-mb-15px"
         :model="queryParams"
         :inline="true"
         label-width="85px"
       >
-        <el-form-item label="单据编号" prop="no">
-          <el-input
+        <ElFormItem label="单据编号" prop="no">
+          <ElInput
             v-model="queryParams.no"
             placeholder="请输入单据编号"
             clearable
             class="!w-240px"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="车辆" prop="vehicleNo">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="车辆" prop="vehicleNo">
+          <ElInput
             v-model="queryParams.vehicleNo"
             placeholder="请输入车牌号"
             clearable
             class="!w-240px"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+          <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 列表 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         v-loading="loading"
         :data="list"
         stripe
@@ -126,36 +126,36 @@ defineExpose({ open })
         row-key="id"
         @row-click="handleSelect"
       >
-        <el-table-column label="选择" width="60" align="center">
+        <ElTableColumn label="选择" width="60" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               :model-value="selectedItem?.id"
               :value="row.id"
               :aria-label="'选择申请 ' + row.no"
               @change="handleSelect(row)"
             >
               <span> </span>
-            </el-radio>
+            </ElRadio>
           </template>
-        </el-table-column>
-        <el-table-column label="单据编号" prop="no" min-width="200" />
-        <el-table-column label="车牌号" prop="vehicleNo" width="120" />
-        <el-table-column label="用车事由" prop="reason" min-width="160" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn label="单据编号" prop="no" min-width="200" />
+        <ElTableColumn label="车牌号" prop="vehicleNo" width="120" />
+        <ElTableColumn label="用车事由" prop="reason" min-width="160" />
+        <ElTableColumn
           label="出车时间"
           prop="startTime"
           :formatter="dateTimeColumnFormatter"
           width="180"
         />
-        <el-table-column
+        <ElTableColumn
           label="回车时间"
           prop="endTime"
           :formatter="dateTimeColumnFormatter"
           width="180"
         />
-        <el-table-column label="申请人" prop="userName" width="120" />
-        <el-table-column label="部门" prop="deptName" min-width="140" />
-      </el-table>
+        <ElTableColumn label="申请人" prop="userName" width="120" />
+        <ElTableColumn label="部门" prop="deptName" min-width="140" />
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:page="queryParams.pageNo"
@@ -165,10 +165,10 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" :disabled="loading || !selectedItem" @click="submitForm">
+      <ElButton type="primary" :disabled="loading || !selectedItem" @click="submitForm">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

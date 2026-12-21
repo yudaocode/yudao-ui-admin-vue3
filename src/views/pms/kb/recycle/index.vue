@@ -60,7 +60,7 @@ onMounted(handleRefresh)
 
   <!-- 回收站 -->
   <ContentWrap>
-    <el-alert
+    <ElAlert
       class="mb-12px"
       :closable="false"
       show-icon
@@ -68,28 +68,28 @@ onMounted(handleRefresh)
       type="warning"
     />
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true">
-      <el-table-column label="名称" min-width="240" prop="name" />
-      <el-table-column align="center" label="类型" width="100">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn label="名称" min-width="240" prop="name" />
+      <ElTableColumn align="center" label="类型" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="删除人" prop="deleteUserName" width="130" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="删除人" prop="deleteUserName" width="130" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         label="删除时间"
         prop="deleteTime"
         width="180"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="150">
+      <ElTableColumn align="center" fixed="right" label="操作" width="150">
         <template #default="scope">
-          <el-button link type="primary" @click="handleRestore(scope.row)">恢复</el-button>
-          <el-button link type="danger" @click="handlePermanentDelete(scope.row)">
+          <ElButton link type="primary" @click="handleRestore(scope.row)">恢复</ElButton>
+          <ElButton link type="danger" @click="handlePermanentDelete(scope.row)">
             彻底删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

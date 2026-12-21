@@ -19,23 +19,23 @@ function handleDownload(url: string) {
 <template>
   <ContentWrap>
     <!-- 列表 -->
-    <el-table
+    <ElTable
       :data="candidate.resumeUrls || []"
       :show-header="false"
       :stripe="true"
       empty-text="暂无材料附件"
     >
-      <el-table-column min-width="500">
+      <ElTableColumn min-width="500">
         <template #default="scope">
           {{ getFileNameFromUrl(scope.row) }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="openSafeUrl(scope.row)">预览</el-button>
-          <el-button link type="primary" @click="handleDownload(scope.row)">下载</el-button>
+          <ElButton link type="primary" @click="openSafeUrl(scope.row)">预览</ElButton>
+          <ElButton link type="primary" @click="handleDownload(scope.row)">下载</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

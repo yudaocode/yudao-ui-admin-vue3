@@ -221,15 +221,15 @@ defineExpose({ open })
             </span>
           </div>
           <div class="flex items-center gap-8px">
-            <el-popover v-if="currentSlide" placement="bottom-end" :width="420" trigger="click">
+            <ElPopover v-if="currentSlide" placement="bottom-end" :width="420" trigger="click">
               <template #reference>
-                <el-button size="small">显示提示词</el-button>
+                <ElButton size="small">显示提示词</ElButton>
               </template>
               <div class="max-h-300px overflow-y-auto whitespace-pre-wrap break-all text-13px">
                 {{ getCurrentPrompt(currentSlide) }}
               </div>
-            </el-popover>
-            <el-button
+            </ElPopover>
+            <ElButton
               v-if="!readonly && currentSlide"
               size="small"
               type="primary"
@@ -238,29 +238,27 @@ defineExpose({ open })
               @click="openEdit"
             >
               修改
-            </el-button>
-            <el-dropdown
+            </ElButton>
+            <ElDropdown
               v-if="!readonly && ppt.status === AiPptStatusEnum.SUCCESS"
               trigger="click"
               :disabled="exporting"
               @command="handleExport"
             >
-              <el-button size="small" type="primary" :loading="exporting">
+              <ElButton size="small" type="primary" :loading="exporting">
                 导出 <Icon icon="ep:arrow-down" class="ml-2px" />
-              </el-button>
+              </ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item :command="AiPptExportFormatEnum.PPTX"
-                    >导出 PPTX</el-dropdown-item
-                  >
-                  <el-dropdown-item :command="AiPptExportFormatEnum.PDF">导出 PDF</el-dropdown-item>
-                </el-dropdown-menu>
+                <ElDropdownMenu>
+                  <ElDropdownItem :command="AiPptExportFormatEnum.PPTX">导出 PPTX</ElDropdownItem>
+                  <ElDropdownItem :command="AiPptExportFormatEnum.PDF">导出 PDF</ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
+            </ElDropdown>
           </div>
         </div>
         <!-- 任务失败原因 -->
-        <el-alert
+        <ElAlert
           v-if="ppt.status === AiPptStatusEnum.FAIL && ppt.errorMessage"
           type="error"
           :closable="false"
@@ -293,18 +291,18 @@ defineExpose({ open })
               本页最近一次生成失败：{{ currentSlide.errorMessage }}
             </div>
             <div class="mt-10px flex items-center justify-center gap-16px">
-              <el-button circle size="small" :disabled="currentIndex <= 0" @click="currentIndex--">
+              <ElButton circle size="small" :disabled="currentIndex <= 0" @click="currentIndex--">
                 <Icon icon="ep:arrow-left" />
-              </el-button>
+              </ElButton>
               <span class="text-13px">第 {{ currentIndex + 1 }} / {{ slides.length }} 页</span>
-              <el-button
+              <ElButton
                 circle
                 size="small"
                 :disabled="currentIndex >= slides.length - 1"
                 @click="currentIndex++"
               >
                 <Icon icon="ep:arrow-right" />
-              </el-button>
+              </ElButton>
             </div>
           </div>
           <!-- 缩略图 -->
@@ -333,7 +331,7 @@ defineExpose({ open })
     </div>
 
     <!-- 修改本页 -->
-    <el-drawer
+    <ElDrawer
       v-model="editVisible"
       :title="`修改第 ${currentSlide?.index} 页`"
       size="460px"
@@ -348,7 +346,7 @@ defineExpose({ open })
           重绘失败：{{ currentSlide.errorMessage }}（当前图未变化，可修改提示词后再试）
         </div>
         <div class="mb-8px mt-16px font-bold">生图提示词</div>
-        <el-input
+        <ElInput
           v-model="editPrompt"
           type="textarea"
           :rows="8"
@@ -359,7 +357,7 @@ defineExpose({ open })
         <div class="mt-6px text-12px leading-18px text-[var(--el-text-color-secondary)]">
           按修改后的提示词重新文生图，不参考当前图，构图可能整体变化；不满意可在下方切回历史版本
         </div>
-        <el-button
+        <ElButton
           type="primary"
           class="mt-12px !w-full"
           :loading="redrawing"
@@ -367,7 +365,7 @@ defineExpose({ open })
           @click="handleRedraw"
         >
           {{ isSlideRedrawing ? '本页重绘中…' : '重新生成' }}
-        </el-button>
+        </ElButton>
 
         <div class="mb-8px mt-20px font-bold">历史版本</div>
         <div class="grid grid-cols-2 gap-8px">
@@ -383,21 +381,21 @@ defineExpose({ open })
             :title="image.prompt"
             @click="handleSwitchImage(image)"
           >
-            <el-image :src="image.url" fit="cover" class="aspect-video w-full" />
-            <el-tag
+            <ElImage :src="image.url" fit="cover" class="aspect-video w-full" />
+            <ElTag
               v-if="image.url === currentSlide.imageUrl"
               size="small"
               effect="dark"
               class="absolute right-4px top-4px"
             >
               当前
-            </el-tag>
+            </ElTag>
             <div class="px-4px py-2px text-12px text-[var(--el-text-color-secondary)]">
               {{ formatDate(image.createTime, 'MM-DD HH:mm') }}
             </div>
           </div>
         </div>
       </template>
-    </el-drawer>
+    </ElDrawer>
   </Dialog>
 </template>

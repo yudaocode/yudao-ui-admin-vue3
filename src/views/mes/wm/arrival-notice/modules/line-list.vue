@@ -149,30 +149,30 @@ onMounted(handleRefresh)
 
 <template>
   <div class="overflow-hidden">
-    <el-button v-if="isEditable" type="primary" plain @click="handleForm()" class="mb-10px">
+    <ElButton v-if="isEditable" type="primary" plain @click="handleForm()" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加物料
-    </el-button>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="物料编码" align="center" prop="itemCode" min-width="120" />
-      <el-table-column label="物料名称" align="center" prop="itemName" min-width="140" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="到货数量" align="center" prop="arrivalQuantity" width="100" />
-      <el-table-column label="是否检验" align="center" prop="iqcCheckFlag" width="90">
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="物料编码" align="center" prop="itemCode" min-width="120" />
+      <ElTableColumn label="物料名称" align="center" prop="itemName" min-width="140" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="到货数量" align="center" prop="arrivalQuantity" width="100" />
+      <ElTableColumn label="是否检验" align="center" prop="iqcCheckFlag" width="90">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.iqcCheckFlag" />
         </template>
-      </el-table-column>
-      <el-table-column label="合格数量" align="center" prop="qualifiedQuantity" width="100" />
-      <el-table-column label="检验单号" align="center" prop="iqcCode" min-width="140" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      <el-table-column v-if="isEditable" label="操作" align="center" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="合格数量" align="center" prop="qualifiedQuantity" width="100" />
+      <ElTableColumn label="检验单号" align="center" prop="iqcCode" min-width="140" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      <ElTableColumn v-if="isEditable" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row.id)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
@@ -183,47 +183,47 @@ onMounted(handleRefresh)
 
   <!-- 添加/编辑行弹窗 -->
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="物料" prop="itemId">
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="物料" prop="itemId">
             <MdItemSelect v-model="formData.itemId" placeholder="请选择物料" class="!w-1/1" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="到货数量" prop="arrivalQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="到货数量" prop="arrivalQuantity">
+            <ElInputNumber
               v-model="formData.arrivalQuantity"
               :precision="2"
               :min="0.01"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="是否检验" prop="iqcCheckFlag">
-            <el-switch v-model="formData.iqcCheckFlag" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="是否检验" prop="iqcCheckFlag">
+            <ElSwitch v-model="formData.iqcCheckFlag" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

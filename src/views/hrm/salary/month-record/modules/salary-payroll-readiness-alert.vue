@@ -27,20 +27,20 @@ defineExpose({ refresh })
 </script>
 
 <template>
-  <el-alert v-if="readiness?.noSalaryGroupEmployeeCount" class="!mt-8px" show-icon type="warning">
+  <ElAlert v-if="readiness?.noSalaryGroupEmployeeCount" class="!mt-8px" show-icon type="warning">
     <template #title>
       有 {{ readiness.noSalaryGroupEmployeeCount }} 名员工未加入任何薪资组，无法参与工资核算。
-      <el-button link type="primary" @click="noSalaryGroupDialogVisible = true">查看员工</el-button>
+      <ElButton link type="primary" @click="noSalaryGroupDialogVisible = true">查看员工</ElButton>
     </template>
-  </el-alert>
-  <el-alert v-if="readiness?.noSalaryEmployeeCount" class="!mt-8px" show-icon type="warning">
+  </ElAlert>
+  <ElAlert v-if="readiness?.noSalaryEmployeeCount" class="!mt-8px" show-icon type="warning">
     <template #title>
       有
       {{ readiness.noSalaryEmployeeCount }}
       名员工没有生效薪资档案，将优先继承上月工资；无上月工资时按 0 核算。
-      <el-button link type="primary" @click="noSalaryDialogVisible = true">查看员工</el-button>
+      <ElButton link type="primary" @click="noSalaryDialogVisible = true">查看员工</ElButton>
     </template>
-  </el-alert>
+  </ElAlert>
 
   <!-- 未加入薪资组员工 -->
   <Dialog v-model="noSalaryGroupDialogVisible" title="未加入薪资组的员工" width="860">

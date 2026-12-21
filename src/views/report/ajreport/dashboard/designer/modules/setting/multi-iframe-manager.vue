@@ -104,24 +104,24 @@ async function handleSaveClick() {
 
 <template>
   <div class="mb-20px">
-    <el-button type="primary" size="small" plain @click="handleAddClick">
+    <ElButton type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />
       新增地址
-    </el-button>
-    <el-table :data="formData" class="w-full">
-      <el-table-column prop="name" label="名称" width="80">
+    </ElButton>
+    <ElTable :data="formData" class="w-full">
+      <ElTableColumn prop="name" label="名称" width="80">
         <template #default="scope">
           <span>{{ scope.row.name || `地址${scope.$index + 1}` }}</span>
         </template>
-      </el-table-column>
-      <el-table-column prop="url" label="地址" show-overflow-tooltip>
+      </ElTableColumn>
+      <ElTableColumn prop="url" label="地址" show-overflow-tooltip>
         <template #default="scope">
-          <el-tooltip :content="scope.row.url" placement="top">
+          <ElTooltip :content="scope.row.url" placement="top">
             <span class="inline-block max-w-150px truncate">{{ scope.row.url }}</span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" width="150" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" width="150" align="center">
         <template #default="scope">
           <span
             class="mx-5px cursor-pointer text-12px text-[#409eff]"
@@ -136,34 +136,34 @@ async function handleSaveClick() {
             <Icon icon="ep:delete" /> 删除
           </span>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
-    <el-dialog
+    <ElDialog
       :title="isAddFlag ? '新增iframe地址' : '修改iframe地址'"
       v-model="dialogVisible"
       width="30%"
       :before-close="handleClose"
     >
-      <el-form ref="formRef" :model="iframeForm" label-width="80px" @submit.prevent>
-        <el-form-item label="名称">
-          <el-input v-model="iframeForm.name" size="small" placeholder="给iframe地址一个名称" />
-        </el-form-item>
-        <el-form-item label="地址" prop="url" required :show-message="false">
-          <el-input
+      <ElForm ref="formRef" :model="iframeForm" label-width="80px" @submit.prevent>
+        <ElFormItem label="名称">
+          <ElInput v-model="iframeForm.name" size="small" placeholder="给iframe地址一个名称" />
+        </ElFormItem>
+        <ElFormItem label="地址" prop="url" required :show-message="false">
+          <ElInput
             v-model="iframeForm.url"
             size="small"
             placeholder="请输入iframe地址"
             :validate-event="false"
           />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="handleClose">取 消</el-button>
-          <el-button size="small" type="primary" @click="handleSaveClick">确 定</el-button>
+          <ElButton size="small" @click="handleClose">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="handleSaveClick">确 定</ElButton>
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

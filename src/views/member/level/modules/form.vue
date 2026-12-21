@@ -94,46 +94,46 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="800">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="110px"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="等级名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入等级名称" class="!w-240px" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="等级" prop="level">
-            <el-input-number
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="等级名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入等级名称" class="!w-240px" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="等级" prop="level">
+            <ElInputNumber
               v-model="formData.level"
               :min="0"
               :precision="0"
               placeholder="请输入等级"
               class="!w-240px"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="升级经验" prop="experience">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="升级经验" prop="experience">
+            <ElInputNumber
               v-model="formData.experience"
               :min="0"
               :precision="0"
               placeholder="请输入升级经验"
               class="!w-240px"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="享受折扣(%)" prop="discountPercent">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="享受折扣(%)" prop="discountPercent">
+            <ElInputNumber
               v-model="formData.discountPercent"
               :min="0"
               :max="100"
@@ -141,36 +141,36 @@ defineExpose({ open })
               placeholder="请输入享受折扣"
               class="!w-240px"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="等级图标">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="等级图标">
             <ImageUpload v-model="formData.icon" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="背景图">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="背景图">
             <ImageUpload v-model="formData.backgroundUrl" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

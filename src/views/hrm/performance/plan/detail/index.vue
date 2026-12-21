@@ -268,153 +268,148 @@ onMounted(() => {
 
 <template>
   <PerformancePlanDetailsHeader :loading="loading" :plan="plan" @back="close">
-    <el-space wrap>
-      <el-button
+    <ElSpace wrap>
+      <ElButton
         v-if="isEditable"
         v-hasPermi="['hrm:performance:plan:update']"
         type="primary"
         @click="openForm"
       >
         <Icon class="mr-5px" icon="ep:edit" />编辑
-      </el-button>
-      <el-button v-else type="primary" plain @click="openSettings">
+      </ElButton>
+      <ElButton v-else type="primary" plain @click="openSettings">
         <Icon class="mr-5px" icon="ep:view" />查看考核设置
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable"
         v-hasPermi="['hrm:performance:plan:update']"
         type="success"
         @click="handleAction('start')"
       >
         启动
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="plan.status === HrmPerformancePlanStatus.RUNNING && plan.scoringReady"
         v-hasPermi="['hrm:performance:plan:update']"
         type="warning"
         @click="handleAction('open')"
       >
         开启评分
-      </el-button>
-      <el-dropdown v-if="showMoreActions" trigger="click">
-        <el-button>更多<Icon class="ml-5px" icon="ep:arrow-down" /></el-button>
+      </ElButton>
+      <ElDropdown v-if="showMoreActions" trigger="click">
+        <ElButton>更多<Icon class="ml-5px" icon="ep:arrow-down" /></ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
+          <ElDropdownMenu>
+            <ElDropdownItem
               v-if="plan.status === HrmPerformancePlanStatus.RUNNING && plan.interviewReady"
               @click="handleAction('interview')"
             >
               发起面谈
-            </el-dropdown-item>
-            <el-dropdown-item
+            </ElDropdownItem>
+            <ElDropdownItem
               v-if="plan.status === HrmPerformancePlanStatus.RUNNING && plan.archiveReady"
               @click="handleAction('archive')"
             >
               归档
-            </el-dropdown-item>
-            <el-dropdown-item
+            </ElDropdownItem>
+            <ElDropdownItem
               v-if="plan.status === HrmPerformancePlanStatus.RUNNING"
               @click="handleAction('terminate')"
             >
               终止
-            </el-dropdown-item>
-            <el-dropdown-item v-if="isEditable" @click="handleDelete">删除</el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+            <ElDropdownItem v-if="isEditable" @click="handleDelete">删除</ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
-    </el-space>
+      </ElDropdown>
+    </ElSpace>
   </PerformancePlanDetailsHeader>
 
-  <el-col>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="详细资料" name="details">
+  <ElCol>
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="详细资料" name="details">
         <PerformancePlanDetailsInfo :plan="plan" />
-      </el-tab-pane>
-      <el-tab-pane :label="`参评员工（${employeeTotal}）`" name="employees">
+      </ElTabPane>
+      <ElTabPane :label="`参评员工（${employeeTotal}）`" name="employees">
         <ContentWrap>
-          <el-form
+          <ElForm
             ref="employeeQueryFormRef"
             :inline="true"
             :model="employeeQuery"
             class="-mb-15px"
             label-width="76px"
           >
-            <el-form-item label="员工信息" prop="search">
-              <el-input
+            <ElFormItem label="员工信息" prop="search">
+              <ElInput
                 v-model="employeeQuery.search"
                 clearable
                 class="!w-220px"
                 placeholder="请输入姓名、工号或手机号"
                 @keyup.enter="handleEmployeeQuery"
               />
-            </el-form-item>
-            <el-form-item label="部门" prop="deptId">
+            </ElFormItem>
+            <ElFormItem label="部门" prop="deptId">
               <DeptSelect v-model="employeeQuery.deptId" class="!w-180px" />
-            </el-form-item>
-            <el-form-item label="聘用形式" prop="employeeType">
-              <el-select
+            </ElFormItem>
+            <ElFormItem label="聘用形式" prop="employeeType">
+              <ElSelect
                 v-model="employeeQuery.employeeType"
                 clearable
                 class="!w-150px"
                 placeholder="请选择"
               >
-                <el-option
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="员工状态" prop="employeeStatus">
-              <el-select
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem label="员工状态" prop="employeeStatus">
+              <ElSelect
                 v-model="employeeQuery.employeeStatus"
                 clearable
                 class="!w-150px"
                 placeholder="请选择"
               >
-                <el-option
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="当前阶段" prop="stageType">
-              <el-select
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem label="当前阶段" prop="stageType">
+              <ElSelect
                 v-model="employeeQuery.stageType"
                 clearable
                 class="!w-150px"
                 placeholder="请选择"
               >
-                <el-option
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="结果等级">
-              <el-select
-                v-model="resultLevelFilter"
-                clearable
-                class="!w-140px"
-                placeholder="请选择"
-              >
-                <el-option v-for="level in levelList" :key="level" :label="level" :value="level" />
-                <el-option label="未定级" :value="RESULT_LEVEL_EMPTY_VALUE" />
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="handleEmployeeQuery">
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem label="结果等级">
+              <ElSelect v-model="resultLevelFilter" clearable class="!w-140px" placeholder="请选择">
+                <ElOption v-for="level in levelList" :key="level" :label="level" :value="level" />
+                <ElOption label="未定级" :value="RESULT_LEVEL_EMPTY_VALUE" />
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton @click="handleEmployeeQuery">
                 <Icon icon="ep:search" class="mr-5px" />搜索
-              </el-button>
-              <el-button @click="resetEmployeeQuery">
+              </ElButton>
+              <ElButton @click="resetEmployeeQuery">
                 <Icon icon="ep:refresh" class="mr-5px" />重置
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="isEditable"
                 v-hasPermi="['hrm:performance:plan:update']"
                 plain
@@ -422,8 +417,8 @@ onMounted(() => {
                 @click="assessmentAddFormRef?.open(id)"
               >
                 <Icon icon="ep:plus" class="mr-5px" />添加员工
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="isEditable"
                 v-hasPermi="['hrm:performance:plan:update']"
                 :disabled="!selectedEmployeeIds.length"
@@ -432,64 +427,64 @@ onMounted(() => {
                 @click="handleRemoveEmployees"
               >
                 <Icon icon="ep:delete" class="mr-5px" />移除员工
-              </el-button>
-            </el-form-item>
-          </el-form>
+              </ElButton>
+            </ElFormItem>
+          </ElForm>
         </ContentWrap>
         <ContentWrap>
           <div v-if="stageCountList.length" class="mb-12px flex flex-wrap gap-8px">
-            <el-tag v-for="item in stageCountList" :key="item.stageType" effect="plain">
+            <ElTag v-for="item in stageCountList" :key="item.stageType" effect="plain">
               {{
                 getDictLabel(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS, item.stageType) || '未知阶段'
               }}（{{ item.count }}）
-            </el-tag>
+            </ElTag>
           </div>
-          <el-table
+          <ElTable
             ref="employeeTableRef"
             v-loading="employeeLoading"
             :data="employeeList"
             row-key="id"
             @selection-change="handleEmployeeSelectionChange"
           >
-            <el-table-column v-if="isEditable" type="selection" width="50" />
-            <el-table-column label="员工姓名" prop="employeeName" min-width="130">
+            <ElTableColumn v-if="isEditable" type="selection" width="50" />
+            <ElTableColumn label="员工姓名" prop="employeeName" min-width="130">
               <template #default="scope">
-                <el-button link type="primary" @click="openAssessmentDetail(scope.row.id)">
+                <ElButton link type="primary" @click="openAssessmentDetail(scope.row.id)">
                   {{ scope.row.employeeName }}
-                </el-button>
+                </ElButton>
               </template>
-            </el-table-column>
-            <el-table-column label="工号" prop="jobNumber" min-width="120" />
-            <el-table-column label="手机号" prop="mobile" min-width="130" />
-            <el-table-column label="部门" prop="deptName" min-width="130" show-overflow-tooltip />
-            <el-table-column align="center" label="聘用形式" width="100">
+            </ElTableColumn>
+            <ElTableColumn label="工号" prop="jobNumber" min-width="120" />
+            <ElTableColumn label="手机号" prop="mobile" min-width="130" />
+            <ElTableColumn label="部门" prop="deptName" min-width="130" show-overflow-tooltip />
+            <ElTableColumn align="center" label="聘用形式" width="100">
               <template #default="scope">
                 <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="scope.row.employeeType" />
               </template>
-            </el-table-column>
-            <el-table-column align="center" label="员工状态" width="100">
+            </ElTableColumn>
+            <ElTableColumn align="center" label="员工状态" width="100">
               <template #default="scope">
                 <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_STATUS" :value="scope.row.employeeStatus" />
               </template>
-            </el-table-column>
-            <el-table-column align="center" label="阶段" width="120">
+            </ElTableColumn>
+            <ElTableColumn align="center" label="阶段" width="120">
               <template #default="scope">
                 <dict-tag
                   :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
                   :value="scope.row.stageType"
                 />
               </template>
-            </el-table-column>
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn
               label="当前处理人"
               prop="currentHandlerName"
               min-width="120"
               show-overflow-tooltip
             />
-            <el-table-column align="center" label="分数" prop="score" width="90" />
-            <el-table-column align="center" label="等级" prop="resultLevel" width="90" />
-            <el-table-column align="center" label="系数" prop="coefficient" width="90" />
-          </el-table>
+            <ElTableColumn align="center" label="分数" prop="score" width="90" />
+            <ElTableColumn align="center" label="等级" prop="resultLevel" width="90" />
+            <ElTableColumn align="center" label="系数" prop="coefficient" width="90" />
+          </ElTable>
           <Pagination
             v-model:page="employeeQuery.pageNo"
             v-model:limit="employeeQuery.pageSize"
@@ -497,12 +492,12 @@ onMounted(() => {
             @pagination="getEmployeeList"
           />
         </ContentWrap>
-      </el-tab-pane>
-      <el-tab-pane label="操作日志" name="operateLog">
+      </ElTabPane>
+      <ElTabPane label="操作日志" name="operateLog">
         <OperateLog :loading="logLoading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <PerformancePlanAssessmentAddForm ref="assessmentAddFormRef" @success="getData" />
 </template>

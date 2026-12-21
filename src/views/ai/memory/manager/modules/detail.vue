@@ -22,22 +22,22 @@ defineExpose({ open })
 
 <template>
   <Dialog title="长期记忆详情" v-model="dialogVisible" width="800px">
-    <el-descriptions :column="2" :label-width="120" border>
-      <el-descriptions-item label="Agent">
+    <ElDescriptions :column="2" :label-width="120" border>
+      <ElDescriptionsItem label="Agent">
         {{ detailData?.agentName || detailData?.agentId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="用户">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用户">
         {{ detailData?.userNickname || detailData?.userId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="已归档消息编号">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="已归档消息编号">
         {{ detailData?.lastMessageId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="更新时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="更新时间">
         {{ formatDateTime(detailData?.updateTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
-    <el-divider content-position="left">记忆内容</el-divider>
+      </ElDescriptionsItem>
+    </ElDescriptions>
+    <ElDivider content-position="left">记忆内容</ElDivider>
     <MarkdownView v-if="detailData?.content" :content="detailData.content" />
-    <el-empty v-else description="暂无记忆内容" :image-size="60" />
+    <ElEmpty v-else description="暂无记忆内容" :image-size="60" />
   </Dialog>
 </template>

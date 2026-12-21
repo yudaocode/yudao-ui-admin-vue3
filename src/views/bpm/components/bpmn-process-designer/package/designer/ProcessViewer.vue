@@ -340,22 +340,17 @@ onBeforeUnmount(clearViewer)
     </defs>
 
     <!-- 审批记录 -->
-    <el-dialog :title="dialogTitle || '审批记录'" v-model="dialogVisible" width="1000px">
-      <el-row>
-        <el-table
-          :data="selectTasks"
-          size="small"
-          border
-          header-cell-class-name="table-header-gray"
-        >
-          <el-table-column
+    <ElDialog :title="dialogTitle || '审批记录'" v-model="dialogVisible" width="1000px">
+      <ElRow>
+        <ElTable :data="selectTasks" size="small" border header-cell-class-name="table-header-gray">
+          <ElTableColumn
             label="序号"
             header-align="center"
             align="center"
             type="index"
             width="50"
           />
-          <el-table-column
+          <ElTableColumn
             label="审批人"
             min-width="100"
             align="center"
@@ -364,80 +359,80 @@ onBeforeUnmount(clearViewer)
             <template #default="scope">
               {{ scope.row.assigneeUser?.nickname || scope.row.ownerUser?.nickname }}
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             label="发起人"
             prop="assigneeUser.nickname"
             min-width="100"
             align="center"
             v-else
           />
-          <el-table-column label="部门" min-width="100" align="center">
+          <ElTableColumn label="部门" min-width="100" align="center">
             <template #default="scope">
               {{ scope.row.assigneeUser?.deptName || scope.row.ownerUser?.deptName }}
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             :formatter="dateTimeColumnFormatter"
             align="center"
             label="开始时间"
             prop="createTime"
             min-width="140"
           />
-          <el-table-column
+          <ElTableColumn
             :formatter="dateTimeColumnFormatter"
             align="center"
             label="结束时间"
             prop="endTime"
             min-width="140"
           />
-          <el-table-column align="center" label="审批状态" prop="status" min-width="90">
+          <ElTableColumn align="center" label="审批状态" prop="status" min-width="90">
             <template #default="scope">
               <dict-tag :type="DICT_TYPE.BPM_TASK_STATUS" :value="scope.row.status" />
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             align="center"
             label="审批建议"
             prop="reason"
             min-width="120"
             v-if="selectActivityType === 'bpmn:UserTask'"
           />
-          <el-table-column
+          <ElTableColumn
             align="center"
             label="耗时"
             prop="durationInMillis"
             width="100"
             :formatter="durationColumnFormatter"
           />
-        </el-table>
-      </el-row>
-    </el-dialog>
+        </ElTable>
+      </ElRow>
+    </ElDialog>
 
     <!-- Zoom：放大、缩小 -->
     <div style="position: absolute; top: 0; left: 0; width: 100%">
-      <el-row type="flex" justify="end">
-        <el-button-group key="scale-control" size="default">
-          <el-button
+      <ElRow type="flex" justify="end">
+        <ElButtonGroup key="scale-control" size="default">
+          <ElButton
             size="default"
             :plain="true"
             :disabled="defaultZoom <= 0.3"
             :icon="ZoomOut"
             @click="processZoomOut()"
           />
-          <el-button size="default" style="width: 90px">
+          <ElButton size="default" style="width: 90px">
             {{ Math.floor(defaultZoom * 10 * 10) + '%' }}
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             size="default"
             :plain="true"
             :disabled="defaultZoom >= 3.9"
             :icon="ZoomIn"
             @click="processZoomIn()"
           />
-          <el-button size="default" :icon="ScaleToOriginal" @click="processReZoom()" />
-        </el-button-group>
-      </el-row>
+          <ElButton size="default" :icon="ScaleToOriginal" @click="processReZoom()" />
+        </ElButtonGroup>
+      </ElRow>
     </div>
   </div>
 </template>

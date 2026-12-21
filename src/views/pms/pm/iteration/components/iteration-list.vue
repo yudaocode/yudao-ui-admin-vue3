@@ -156,9 +156,9 @@ defineExpose({ refresh: handleRefresh })
 
   <!-- 搜索 -->
   <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
-    <el-form ref="queryFormRef" :inline="true" :model="queryParams" class="-mb-15px">
-      <el-form-item prop="name">
-        <el-input
+    <ElForm ref="queryFormRef" :inline="true" :model="queryParams" class="-mb-15px">
+      <ElFormItem prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
@@ -166,9 +166,9 @@ defineExpose({ refresh: handleRefresh })
           @clear="handleQuery"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-popover
+      </ElFormItem>
+      <ElFormItem>
+        <ElPopover
           :visible="showFilterPopover"
           :show-arrow="false"
           :width="360"
@@ -176,90 +176,85 @@ defineExpose({ refresh: handleRefresh })
           placement="bottom-start"
         >
           <template #reference>
-            <el-button @click="showFilterPopover = !showFilterPopover">
+            <ElButton @click="showFilterPopover = !showFilterPopover">
               <Icon class="mr-5px" icon="ep:plus" />高级筛选
-            </el-button>
+            </ElButton>
           </template>
-          <el-form-item class="font-bold" label="迭代状态" label-position="top" prop="status">
-            <el-select
-              v-model="queryParams.status"
-              class="!w-full"
-              clearable
-              placeholder="全部状态"
-            >
-              <el-option label="未开始" :value="PmsIterationStatus.PLANNED" />
-              <el-option label="进行中" :value="PmsIterationStatus.ACTIVE" />
-              <el-option label="已完成" :value="PmsIterationStatus.COMPLETED" />
-            </el-select>
-          </el-form-item>
+          <ElFormItem class="font-bold" label="迭代状态" label-position="top" prop="status">
+            <ElSelect v-model="queryParams.status" class="!w-full" clearable placeholder="全部状态">
+              <ElOption label="未开始" :value="PmsIterationStatus.PLANNED" />
+              <ElOption label="进行中" :value="PmsIterationStatus.ACTIVE" />
+              <ElOption label="已完成" :value="PmsIterationStatus.COMPLETED" />
+            </ElSelect>
+          </ElFormItem>
           <div class="flex justify-end">
-            <el-button @click="handleReset">清空</el-button>
-            <el-button @click="showFilterPopover = false">取消</el-button>
-            <el-button type="primary" @click="handleAdvancedQuery">确认</el-button>
+            <ElButton @click="handleReset">清空</ElButton>
+            <ElButton @click="showFilterPopover = false">取消</ElButton>
+            <ElButton type="primary" @click="handleAdvancedQuery">确认</ElButton>
           </div>
-        </el-popover>
-      </el-form-item>
-    </el-form>
-    <el-button
+        </ElPopover>
+      </ElFormItem>
+    </ElForm>
+    <ElButton
       v-if="editable"
       v-hasPermi="['pms:pm:iteration:create']"
       type="primary"
       @click="handleForm()"
     >
       新建迭代
-    </el-button>
+    </ElButton>
   </div>
 
   <!-- 列表 -->
-  <el-table
+  <ElTable
     v-loading="loading"
     :data="iterationList"
     :show-overflow-tooltip="true"
     class="[&_.el-table__row]:cursor-pointer"
     @row-click="handleRowClick"
   >
-    <el-table-column label="引用 ID" width="90">
+    <ElTableColumn label="引用 ID" width="90">
       <template #default="scope">#{{ scope.row.id }}</template>
-    </el-table-column>
-    <el-table-column label="迭代名称" min-width="200">
+    </ElTableColumn>
+    <ElTableColumn label="迭代名称" min-width="200">
       <template #default="scope">
-        <el-button link type="primary" @click.stop="handleDetail(scope.row)">
+        <ElButton link type="primary" @click.stop="handleDetail(scope.row)">
           {{ scope.row.name }}
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       :formatter="dateTimeColumnFormatter"
       label="开始时间"
       prop="startTime"
       width="180"
     />
-    <el-table-column
+    <ElTableColumn
       :formatter="dateTimeColumnFormatter"
       label="结束时间"
       prop="endTime"
       width="180"
     />
-    <el-table-column align="center" label="状态" width="100">
+    <ElTableColumn align="center" label="状态" width="100">
       <template #default="scope">
-        <el-tag :type="getIterationStatusTagType(scope.row.status)">
+        <ElTag :type="getIterationStatusTagType(scope.row.status)">
           {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, scope.row.status) }}
-        </el-tag>
+        </ElTag>
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="进度" width="160">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="进度" width="160">
       <template #default="scope">
-        <el-progress :percentage="scope.row.progress" />
+        <ElProgress :percentage="scope.row.progress" />
       </template>
-    </el-table-column>
-    <el-table-column label="负责人" min-width="110" prop="ownerUserName" />
-    <el-table-column v-if="editable" align="center" fixed="right" label="操作" width="90">
+    </ElTableColumn>
+    <ElTableColumn label="负责人" min-width="110" prop="ownerUserName" />
+    <ElTableColumn v-if="editable" align="center" fixed="right" label="操作" width="90">
       <template #default="scope">
-        <el-dropdown trigger="click" @command="handleIterationCommand($event, scope.row)">
-          <el-button link type="primary" @click.stop>更多</el-button>
+        <ElDropdown trigger="click" @command="handleIterationCommand($event, scope.row)">
+          <ElButton link type="primary" @click.stop>更多</ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
+            <ElDropdownMenu>
+              <ElDropdownItem
                 v-if="
                   scope.row.status === PmsIterationStatus.PLANNED &&
                   checkPermi(['pms:pm:iteration:update'])
@@ -267,8 +262,8 @@ defineExpose({ refresh: handleRefresh })
                 command="start"
               >
                 开始迭代
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="
                   scope.row.status === PmsIterationStatus.ACTIVE &&
                   checkPermi(['pms:pm:iteration:update'])
@@ -276,23 +271,23 @@ defineExpose({ refresh: handleRefresh })
                 command="complete"
               >
                 完成迭代
-              </el-dropdown-item>
-              <el-dropdown-item v-if="checkPermi(['pms:pm:iteration:update'])" command="edit">
+              </ElDropdownItem>
+              <ElDropdownItem v-if="checkPermi(['pms:pm:iteration:update'])" command="edit">
                 编辑迭代
-              </el-dropdown-item>
-              <el-dropdown-item
+              </ElDropdownItem>
+              <ElDropdownItem
                 v-if="checkPermi(['pms:pm:iteration:delete'])"
                 command="delete"
                 divided
               >
                 删除迭代
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
   <!-- 分页 -->
   <Pagination
     v-model:limit="queryParams.pageSize"

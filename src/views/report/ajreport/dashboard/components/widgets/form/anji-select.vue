@@ -66,7 +66,7 @@ function getItemLabel(item, label: string) {
 
 <template>
   <div>
-    <el-select
+    <ElSelect
       v-model="selectValue"
       :clearable="clearable"
       filterable
@@ -74,12 +74,12 @@ function getItemLabel(item, label: string) {
       :placeholder="placeholder"
       @change="change"
     >
-      <el-option
+      <ElOption
         v-for="(item, index) in options"
         :key="index"
         :label="getItemLabel(item, label)"
         :value="item[option] + ''"
       />
-    </el-select>
+    </ElSelect>
   </div>
 </template>

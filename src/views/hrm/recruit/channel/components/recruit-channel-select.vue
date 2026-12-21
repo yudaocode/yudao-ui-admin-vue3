@@ -94,7 +94,7 @@ onMounted(getChannelList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :clearable="clearable"
     :disabled="disabled"
@@ -104,11 +104,11 @@ onMounted(getChannelList)
     class="w-full"
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="channel in channelOptions"
       :key="channel.id"
       :label="channel.name"
       :value="channel.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

@@ -45,42 +45,42 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="拼团列表" width="950">
     <!-- 列表 -->
     <ContentWrap>
-      <el-table v-loading="loading" :data="list">
-        <el-table-column align="center" label="编号" prop="id" min-width="50" />
-        <el-table-column align="center" label="头像" prop="avatar" min-width="80">
+      <ElTable v-loading="loading" :data="list">
+        <ElTableColumn align="center" label="编号" prop="id" min-width="50" />
+        <ElTableColumn align="center" label="头像" prop="avatar" min-width="80">
           <template #default="scope">
-            <el-avatar :src="scope.row.avatar" />
+            <ElAvatar :src="scope.row.avatar" />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="昵称" prop="nickname" min-width="100" />
-        <el-table-column align="center" label="开团团长" prop="headId" min-width="100">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="昵称" prop="nickname" min-width="100" />
+        <ElTableColumn align="center" label="开团团长" prop="headId" min-width="100">
           <template #default="{ row }: { row: CombinationRecordPageItemRespVO }">
-            <el-tag> {{ row.headId === 0 ? '团长' : '团员' }} </el-tag>
+            <ElTag> {{ row.headId === 0 ? '团长' : '团员' }} </ElTag>
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           align="center"
           label="参团时间"
           prop="createTime"
           width="180"
         />
-        <el-table-column
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           align="center"
           label="结束时间"
           prop="endTime"
           width="180"
         />
-        <el-table-column align="center" label="拼团状态" prop="status" min-width="150">
+        <ElTableColumn align="center" label="拼团状态" prop="status" min-width="150">
           <template #default="scope">
             <DictTag
               :type="DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS"
               :value="scope.row.status"
             />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"

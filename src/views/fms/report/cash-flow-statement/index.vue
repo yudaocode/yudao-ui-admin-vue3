@@ -251,9 +251,9 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
   <doc-alert title="【报表】财务报表" url="https://doc.iocoder.cn/fms/report/" />
   <!-- 工具栏 -->
   <ContentWrap>
-    <el-form v-if="statementAdjustmentMode || adjustmentMode" class="-mb-15px" :inline="true">
-      <el-form-item>
-        <el-button
+    <ElForm v-if="statementAdjustmentMode || adjustmentMode" class="-mb-15px" :inline="true">
+      <ElFormItem>
+        <ElButton
           v-if="adjustmentMode && fmsStore.isAccountSetWritable"
           v-hasPermi="['fms:report:cash-flow-statement:update']"
           type="primary"
@@ -261,19 +261,19 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
           @click="saveAdjustment(true)"
         >
           下一步
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="adjustmentMode && fmsStore.isAccountSetWritable"
           v-hasPermi="['fms:report:cash-flow-statement:update']"
           :disabled="submitting"
           @click="clearAdjustment"
         >
           清空并重算
-        </el-button>
-        <el-button v-if="adjustmentMode" :disabled="submitting" @click="closeAdjustment">
+        </ElButton>
+        <ElButton v-if="adjustmentMode" :disabled="submitting" @click="closeAdjustment">
           返回
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="statementAdjustmentMode && fmsStore.isAccountSetWritable"
           v-hasPermi="['fms:report:cash-flow-statement:update']"
           type="primary"
@@ -281,22 +281,22 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
           @click="saveStatementAdjustment"
         >
           保存
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="statementAdjustmentMode && fmsStore.isAccountSetWritable"
           :disabled="submitting"
           @click="returnToAdjustment"
         >
           上一步
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="statementAdjustmentMode && fmsStore.isAccountSetWritable"
           v-hasPermi="['fms:report:cash-flow-statement:update']"
           :disabled="submitting"
           @click="clearStatementAdjustment"
         >
           清空并重算
-        </el-button>
+        </ElButton>
         <FmsReportPrintButton
           v-hasPermi="['fms:report:cash-flow-statement:print']"
           :disabled="!queryParams.endMonth || loading"
@@ -304,7 +304,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
           target="fms-cash-flow-statement-table"
           title="现金流量表"
         />
-        <el-button
+        <ElButton
           v-hasPermi="['fms:report:cash-flow-statement:export']"
           :disabled="!queryParams.endMonth"
           :loading="exportLoading"
@@ -314,9 +314,9 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
         >
           <Icon icon="ep:download" class="mr-5px" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
     <FmsReportPeriodBar v-else @query="handleQuery">
       <FmsReportPrintButton
         v-hasPermi="['fms:report:cash-flow-statement:print']"
@@ -325,7 +325,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
         target="fms-cash-flow-statement-table"
         title="现金流量表"
       />
-      <el-button
+      <ElButton
         v-hasPermi="['fms:report:cash-flow-statement:export']"
         :disabled="!queryParams.endMonth"
         :loading="exportLoading"
@@ -335,15 +335,15 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
       >
         <Icon icon="ep:download" class="mr-5px" />
         导出
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-hasPermi="['fms:report:cash-flow-statement:update']"
         type="primary"
         @click="openAdjustment"
         v-if="fmsStore.isAccountSetWritable"
       >
         调整
-      </el-button>
+      </ElButton>
     </FmsReportPeriodBar>
   </ContentWrap>
 
@@ -354,7 +354,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
       :result="checkResult"
       :report-type="FMS_REPORT_TYPE.CASH_FLOW_STATEMENT"
     />
-    <el-alert
+    <ElAlert
       v-if="adjustmentMode"
       class="!mb-16px"
       title="辅助数据用于现金流量表 EX 项取数；可编辑公式或直接调整本期、本年金额"
@@ -362,7 +362,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
       show-icon
       :closable="false"
     />
-    <el-alert
+    <ElAlert
       v-if="statementAdjustmentMode"
       class="!mb-16px"
       title="可直接调整非行次公式项目；金额为 0 时重新按公式计算"
@@ -370,24 +370,24 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
       show-icon
       :closable="false"
     />
-    <el-table
+    <ElTable
       id="fms-cash-flow-statement-table"
       v-loading="loading"
       :data="tableList"
       border
       height="calc(100vh - 240px)"
     >
-      <el-table-column label="项目" min-width="480">
+      <ElTableColumn label="项目" min-width="480">
         <template #default="scope">
           <div :class="itemClass(scope.row)">
             <span>{{ scope.row.name }}</span>
-            <el-tooltip v-if="adjustmentMode && scope.row.remark" :content="scope.row.remark">
+            <ElTooltip v-if="adjustmentMode && scope.row.remark" :content="scope.row.remark">
               <Icon
                 icon="ep:question-filled"
                 class="ml-6px text-[var(--el-text-color-placeholder)]"
               />
-            </el-tooltip>
-            <el-button
+            </ElTooltip>
+            <ElButton
               v-if="adjustmentMode && scope.row.editable && fmsStore.isAccountSetWritable"
               v-hasPermi="['fms:report:cash-flow-statement:update']"
               class="invisible ml-8px group-hover:visible"
@@ -396,20 +396,20 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
               @click="openFormula(scope.row)"
             >
               <Icon icon="ep:edit" />
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="行次" width="90" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="行次" width="90" align="center">
         <template #default="scope">{{ scope.row.rowNo || '' }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :label="adjustmentMode ? '本年数' : '本年累计金额'"
         min-width="180"
         align="right"
       >
         <template #default="scope">
-          <el-input-number
+          <ElInputNumber
             v-if="adjustmentMode && scope.row.editable"
             v-model="scope.row.yearAmount"
             :controls="false"
@@ -418,7 +418,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
             @change="recalculateAdjustmentLineItems"
           />
           <div v-else-if="statementAdjustmentMode && isAmountAdjustable(scope.row)">
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.yearAmount"
               :controls="false"
               :precision="2"
@@ -427,14 +427,10 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
           </div>
           <span v-else>{{ formatFmsAmount(scope.row.yearAmount) }}</span>
         </template>
-      </el-table-column>
-      <el-table-column
-        :label="adjustmentMode ? '本期数' : '本期金额'"
-        min-width="180"
-        align="right"
-      >
+      </ElTableColumn>
+      <ElTableColumn :label="adjustmentMode ? '本期数' : '本期金额'" min-width="180" align="right">
         <template #default="scope">
-          <el-input-number
+          <ElInputNumber
             v-if="adjustmentMode && scope.row.editable"
             v-model="scope.row.currentAmount"
             :controls="false"
@@ -443,7 +439,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
             @change="recalculateAdjustmentLineItems"
           />
           <div v-else-if="statementAdjustmentMode && isAmountAdjustable(scope.row)">
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.currentAmount"
               :controls="false"
               :precision="2"
@@ -452,8 +448,8 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
           </div>
           <span v-else>{{ formatFmsAmount(scope.row.currentAmount) }}</span>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div
       v-if="adjustmentMode"
       class="px-16px pt-12px text-right text-[var(--el-text-color-secondary)]"

@@ -141,72 +141,72 @@ onMounted(handleRefresh)
   <doc-alert title="微信小程序支付接入" url="https://doc.iocoder.cn/pay/wx-lite-pay-demo/" />
 
   <!-- 操作工具栏 -->
-  <el-row :gutter="10" class="mb8">
-    <el-col :span="1.5">
-      <el-button type="primary" plain @click="handleForm()"
-        ><Icon icon="ep:plus" />发起订单</el-button
+  <ElRow :gutter="10" class="mb8">
+    <ElCol :span="1.5">
+      <ElButton type="primary" plain @click="handleForm()"
+        ><Icon icon="ep:plus" />发起订单</ElButton
       >
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="订单编号" align="center" prop="id" />
-      <el-table-column label="用户编号" align="center" prop="userId" />
-      <el-table-column label="商品名字" align="center" prop="spuName" />
-      <el-table-column label="支付价格" align="center" prop="price">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="订单编号" align="center" prop="id" />
+      <ElTableColumn label="用户编号" align="center" prop="userId" />
+      <ElTableColumn label="商品名字" align="center" prop="spuName" />
+      <ElTableColumn label="支付价格" align="center" prop="price">
         <template #default="scope">
           <span>￥{{ formatFenToYuan(scope.row.price) }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="退款金额" align="center" prop="refundPrice">
+      </ElTableColumn>
+      <ElTableColumn label="退款金额" align="center" prop="refundPrice">
         <template #default="scope">
           <span>￥{{ formatFenToYuan(scope.row.refundPrice) }}</span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="支付单号" align="center" prop="payOrderId" />
-      <el-table-column label="是否支付" align="center" prop="payStatus">
+      <ElTableColumn label="支付单号" align="center" prop="payOrderId" />
+      <ElTableColumn label="是否支付" align="center" prop="payStatus">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.payStatus" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="支付时间"
         align="center"
         prop="payTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="退款时间" align="center" prop="refundTime" width="180">
+      <ElTableColumn label="退款时间" align="center" prop="refundTime" width="180">
         <template #default="scope">
           <span v-if="scope.row.refundTime">{{ formatDateTime(scope.row.refundTime) }}</span>
           <span v-else-if="scope.row.payRefundId">退款中，等待退款结果</span>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" @click="handlePay(scope.row)" v-if="!scope.row.payStatus">
+          <ElButton link type="primary" @click="handlePay(scope.row)" v-if="!scope.row.payStatus">
             前往支付
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleRefund(scope.row)"
             v-if="scope.row.payStatus && !scope.row.payRefundId"
           >
             发起退款
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -218,32 +218,32 @@ onMounted(handleRefresh)
 
   <!-- 表单弹窗 -->
   <Dialog title="发起订单" v-model="dialogVisible" width="500px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="商品" prop="spuId">
-        <el-select
+      <ElFormItem label="商品" prop="spuId">
+        <ElSelect
           v-model="formData.spuId"
           placeholder="请输入下单商品"
           clearable
           style="width: 380px"
         >
-          <el-option v-for="item in spus" :key="item.id" :label="item.name" :value="item.id">
+          <ElOption v-for="item in spus" :key="item.id" :label="item.name" :value="item.id">
             <span style="float: left">{{ item.name }}</span>
             <span style="float: right; font-size: 13px; color: #8492a6">
               ￥{{ formatFenToYuan(item.price) }}
             </span>
-          </el-option>
-        </el-select>
-      </el-form-item>
-    </el-form>
+          </ElOption>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

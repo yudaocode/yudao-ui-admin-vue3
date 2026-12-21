@@ -96,52 +96,52 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户" prop="userId">
+      <ElFormItem label="用户" prop="userId">
         <UserSelect v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="平台" prop="platform">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="平台" prop="platform">
+        <ElSelect
           v-model="queryParams.platform"
           placeholder="请选择平台"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="(label, value) in AiSpeechStatusLabels"
             :key="value"
             :label="label"
             :value="Number(value)"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="朗读文本" prop="inputText">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="朗读文本" prop="inputText">
+        <ElInput
           v-model="queryParams.inputText"
           placeholder="请输入朗读文本"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -150,70 +150,70 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="90" fixed="left" />
-      <el-table-column label="朗读文本" prop="inputText" min-width="240" fixed="left" />
-      <el-table-column label="用户" align="center" prop="userNickname" min-width="120" />
-      <el-table-column label="状态" align="center" prop="status" width="100">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="90" fixed="left" />
+      <ElTableColumn label="朗读文本" prop="inputText" min-width="240" fixed="left" />
+      <ElTableColumn label="用户" align="center" prop="userNickname" min-width="120" />
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="{ row }">
-          <el-tag :type="getStatusTagType(row.status)">
+          <ElTag :type="getStatusTagType(row.status)">
             {{ AiSpeechStatusLabels[row.status] }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="平台" align="center" prop="platform" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="平台" align="center" prop="platform" width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="row.platform" />
         </template>
-      </el-table-column>
-      <el-table-column label="模型" align="center" prop="model" min-width="140" />
-      <el-table-column label="音色" align="center" prop="voice" min-width="160">
+      </ElTableColumn>
+      <ElTableColumn label="模型" align="center" prop="model" min-width="140" />
+      <ElTableColumn label="音色" align="center" prop="voice" min-width="160">
         <template #default="{ row }">{{ getSpeechVoiceLabel(row) }}</template>
-      </el-table-column>
-      <el-table-column label="格式" align="center" prop="format" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="格式" align="center" prop="format" width="90">
         <template #default="{ row }">{{ getSpeechFormatLabel(row.format) }}</template>
-      </el-table-column>
-      <el-table-column label="语速" align="center" prop="speed" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="语速" align="center" prop="speed" width="80">
         <template #default="{ row }">{{ formatSpeechSpeed(row.speed) }}</template>
-      </el-table-column>
-      <el-table-column label="音频大小" align="center" prop="audioSize" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="音频大小" align="center" prop="audioSize" width="100">
         <template #default="{ row }">{{ formatFileSize(row.audioSize) }}</template>
-      </el-table-column>
-      <el-table-column label="失败原因" prop="errorMessage" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiSpeechStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
             {{ row.errorMessage }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="120" fixed="right">
+      <ElTableColumn label="操作" align="right" width="120" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(row.id)"
             v-hasPermi="['ai:speech:query']"
           >
             详情
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             :disabled="isSpeechRunning(row)"
@@ -221,10 +221,10 @@ onMounted(handleRefresh)
             v-hasPermi="['ai:speech:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

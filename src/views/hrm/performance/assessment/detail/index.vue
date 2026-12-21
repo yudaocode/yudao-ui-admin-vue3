@@ -201,14 +201,14 @@ onMounted(getDetail)
 <template>
   <ContentWrap v-loading="loading">
     <div class="mb-20px flex items-center gap-12px">
-      <el-button link title="返回" @click="close">
+      <ElButton link title="返回" @click="close">
         <Icon icon="ep:arrow-left" />
-      </el-button>
+      </ElButton>
       <span class="text-20px font-600">员工考核详情</span>
     </div>
     <div class="mb-24px flex items-center justify-between gap-24px">
       <div class="flex min-w-0 items-center gap-12px">
-        <el-avatar :size="48">{{ detail.employeeName?.slice(0, 1) }}</el-avatar>
+        <ElAvatar :size="48">{{ detail.employeeName?.slice(0, 1) }}</ElAvatar>
         <div class="min-w-0">
           <div class="flex items-center gap-8px">
             <span class="truncate text-20px font-600">{{ detail.name }}</span>
@@ -240,47 +240,47 @@ onMounted(getDetail)
       </div>
     </div>
 
-    <el-descriptions :column="4" border>
-      <el-descriptions-item label="考核周期">
+    <ElDescriptions :column="4" border>
+      <ElDescriptionsItem label="考核周期">
         {{ formatHrmPerformanceCycleType(detail.cycleType) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="周期范围">{{ detail.cycle }}</el-descriptions-item>
-      <el-descriptions-item label="部门">{{ detail.deptName }}</el-descriptions-item>
-      <el-descriptions-item label="职位">{{ detail.postName }}</el-descriptions-item>
-      <el-descriptions-item label="聘用形式">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="周期范围">{{ detail.cycle }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="部门">{{ detail.deptName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="职位">{{ detail.postName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="聘用形式">
         <dict-tag
           v-if="detail.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="detail.employeeType"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="当前阶段">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="当前阶段">
         <dict-tag
           v-if="detail.stageType != null"
           :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
           :value="detail.stageType"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="当前处理人">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="当前处理人">
         {{ detail.currentHandlerName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="考核时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="考核时间">
         {{ formatHrmDateRange(detail.startTime, detail.endTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
 
     <div class="mt-28px">
       <div class="mb-22px border-l-3 border-[var(--el-color-primary)] pl-10px text-16px font-600">
         考核流程
       </div>
-      <el-steps
+      <ElSteps
         v-if="stageList.length"
         :active="activeStage"
         align-center
         finish-status="success"
         process-status="process"
       >
-        <el-step v-for="stage in stageList" :key="stage.id" :title="stage.name ?? ''">
+        <ElStep v-for="stage in stageList" :key="stage.id" :title="stage.name ?? ''">
           <template #description>
             <div class="mt-4px">{{ stage.handlerName || '系统' }}</div>
             <dict-tag
@@ -289,50 +289,35 @@ onMounted(getDetail)
               :value="stage.status ?? 0"
             />
           </template>
-        </el-step>
-      </el-steps>
-      <el-empty v-else-if="!loading" :image-size="72" description="暂无考核流程" />
+        </ElStep>
+      </ElSteps>
+      <ElEmpty v-else-if="!loading" :image-size="72" description="暂无考核流程" />
     </div>
 
-    <el-tabs v-model="activeTab" class="mt-24px">
-      <el-tab-pane label="考核评分" name="score">
+    <ElTabs v-model="activeTab" class="mt-24px">
+      <ElTabPane label="考核评分" name="score">
         <div class="mb-12px border-l-3 border-[var(--el-color-primary)] pl-10px text-16px font-600">
           考核评分明细
         </div>
-        <el-table v-loading="loading" :data="scoreRows" border :span-method="spanScoreCell">
-          <el-table-column
-            label="维度"
-            prop="dimensionName"
-            min-width="120"
-            show-overflow-tooltip
-          />
-          <el-table-column label="指标" prop="quotaName" min-width="140" show-overflow-tooltip />
-          <el-table-column
+        <ElTable v-loading="loading" :data="scoreRows" border :span-method="spanScoreCell">
+          <ElTableColumn label="维度" prop="dimensionName" min-width="120" show-overflow-tooltip />
+          <ElTableColumn label="指标" prop="quotaName" min-width="140" show-overflow-tooltip />
+          <ElTableColumn
             label="指标说明"
             prop="description"
             min-width="180"
             show-overflow-tooltip
           />
-          <el-table-column label="考核标准" prop="standard" min-width="180" show-overflow-tooltip />
-          <el-table-column
-            label="目标值"
-            prop="targetValue"
-            min-width="150"
-            show-overflow-tooltip
-          />
-          <el-table-column
-            label="实际值"
-            prop="actualValue"
-            min-width="150"
-            show-overflow-tooltip
-          />
-          <el-table-column label="权重" align="center" width="90">
+          <ElTableColumn label="考核标准" prop="standard" min-width="180" show-overflow-tooltip />
+          <ElTableColumn label="目标值" prop="targetValue" min-width="150" show-overflow-tooltip />
+          <ElTableColumn label="实际值" prop="actualValue" min-width="150" show-overflow-tooltip />
+          <ElTableColumn label="权重" align="center" width="90">
             <template #default="scope">{{ scope.row.weight ?? 0 }}%</template>
-          </el-table-column>
-          <el-table-column label="评分人" prop="raterName" min-width="110" show-overflow-tooltip />
-          <el-table-column label="评分" align="center" prop="score" width="90" />
-          <el-table-column label="评语" prop="comment" min-width="180" show-overflow-tooltip />
-        </el-table>
+          </ElTableColumn>
+          <ElTableColumn label="评分人" prop="raterName" min-width="110" show-overflow-tooltip />
+          <ElTableColumn label="评分" align="center" prop="score" width="90" />
+          <ElTableColumn label="评语" prop="comment" min-width="180" show-overflow-tooltip />
+        </ElTable>
 
         <template v-if="hasAssessmentComment">
           <div
@@ -340,18 +325,18 @@ onMounted(getDetail)
           >
             考核评语
           </div>
-          <el-descriptions :column="3" border>
-            <el-descriptions-item label="自评说明">{{ detail.selfComment }}</el-descriptions-item>
-            <el-descriptions-item label="评分说明">
+          <ElDescriptions :column="3" border>
+            <ElDescriptionsItem label="自评说明">{{ detail.selfComment }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="评分说明">
               {{ detail.reviewerComment }}
-            </el-descriptions-item>
-            <el-descriptions-item label="结果说明">{{ detail.resultComment }}</el-descriptions-item>
-          </el-descriptions>
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="结果说明">{{ detail.resultComment }}</ElDescriptionsItem>
+          </ElDescriptions>
         </template>
-      </el-tab-pane>
-      <el-tab-pane label="考核记录" name="record">
+      </ElTabPane>
+      <ElTabPane label="考核记录" name="record">
         <PerformanceProcessRecordTimeline :loading="recordLoading" :records="processRecordList" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

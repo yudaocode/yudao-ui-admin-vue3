@@ -226,75 +226,75 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="80%" align-center append-to-body>
-    <el-row class="h-[calc(100vh-196px)]" :gutter="15">
+    <ElRow class="h-[calc(100vh-196px)]" :gutter="15">
       <!-- 左侧部门树 -->
-      <el-col class="h-full" :span="5" :xs="24">
+      <ElCol class="h-full" :span="5" :xs="24">
         <ContentWrap class="h-full" :body-style="{ height: '100%', '--el-card-padding': '0px' }">
           <DeptTreeSelect ref="deptTreeRef" @node-click="handleDeptNodeClick" />
         </ContentWrap>
-      </el-col>
+      </ElCol>
       <!-- 右侧：搜索表单 + 用户表格 -->
-      <el-col class="h-full overflow-auto" :span="19" :xs="24">
+      <ElCol class="h-full overflow-auto" :span="19" :xs="24">
         <ContentWrap>
-          <el-form class="-mb-[15px]" :inline="true" :model="queryParams" label-width="72px">
-            <el-form-item label="用户名称">
-              <el-input
+          <ElForm class="-mb-[15px]" :inline="true" :model="queryParams" label-width="72px">
+            <ElFormItem label="用户名称">
+              <ElInput
                 v-model="queryParams.username"
                 placeholder="请输入用户名称"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="用户昵称">
-              <el-input
+            </ElFormItem>
+            <ElFormItem label="用户昵称">
+              <ElInput
                 v-model="queryParams.nickname"
                 placeholder="请输入用户昵称"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="手机号码">
-              <el-input
+            </ElFormItem>
+            <ElFormItem label="手机号码">
+              <ElInput
                 v-model="queryParams.mobile"
                 placeholder="请输入手机号码"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="状态">
-              <el-select
+            </ElFormItem>
+            <ElFormItem label="状态">
+              <ElSelect
                 v-model="queryParams.status"
                 placeholder="请选择状态"
                 clearable
                 class="!w-240px"
               >
-                <el-option
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="handleQuery">
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton @click="handleQuery">
                 <Icon icon="ep:search" class="mr-5px" /> 搜索
-              </el-button>
-              <el-button @click="handleReset">
+              </ElButton>
+              <ElButton @click="handleReset">
                 <Icon icon="ep:refresh" class="mr-5px" /> 重置
-              </el-button>
-            </el-form-item>
-          </el-form>
+              </ElButton>
+            </ElFormItem>
+          </ElForm>
         </ContentWrap>
         <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
         <ContentWrap
           class="h-[calc(100%-var(--content-wrap-padding,10px)*2-var(--content-wrap-margin,15px)*2-32px*2-3px*2-2px)] !mb-0"
           :body-style="{ height: '100%', padding: 'var(--content-wrap-padding,10px)' }"
         >
-          <el-table
+          <ElTable
             ref="tableRef"
             class="!h-[calc(100%-32px-30px+var(--content-wrap-padding,10px))]"
             v-loading="loading"
@@ -308,7 +308,7 @@ defineExpose({ open })
             @row-dblclick="handleRowDblClick"
           >
             <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-            <el-table-column
+            <ElTableColumn
               v-if="multiple"
               type="selection"
               :selectable="selectable"
@@ -317,9 +317,9 @@ defineExpose({ open })
               align="center"
             />
             <!-- 单选：radio -->
-            <el-table-column v-else width="50" align="center">
+            <ElTableColumn v-else width="50" align="center">
               <template #default="{ row }">
-                <el-radio
+                <ElRadio
                   v-model="selectedRadioId"
                   :value="row.id"
                   class="radio-no-label"
@@ -327,25 +327,25 @@ defineExpose({ open })
                   @change="handleRadioChange(row)"
                 />
               </template>
-            </el-table-column>
-            <el-table-column label="用户编号" align="center" prop="id" width="150" />
-            <el-table-column label="用户名称" align="center" prop="username" width="150" />
-            <el-table-column label="用户昵称" align="left" prop="nickname" min-width="150" />
-            <el-table-column label="部门" align="center" prop="deptName" width="150" />
-            <el-table-column label="手机号码" align="center" prop="mobile" width="130" />
-            <el-table-column label="状态" align="center" prop="status" width="80">
+            </ElTableColumn>
+            <ElTableColumn label="用户编号" align="center" prop="id" width="150" />
+            <ElTableColumn label="用户名称" align="center" prop="username" width="150" />
+            <ElTableColumn label="用户昵称" align="left" prop="nickname" min-width="150" />
+            <ElTableColumn label="部门" align="center" prop="deptName" width="150" />
+            <ElTableColumn label="手机号码" align="center" prop="mobile" width="130" />
+            <ElTableColumn label="状态" align="center" prop="status" width="80">
               <template #default="scope">
                 <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
               </template>
-            </el-table-column>
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn
               label="创建时间"
               align="center"
               prop="createTime"
               :formatter="dateTimeColumnFormatter"
               width="180"
             />
-          </el-table>
+          </ElTable>
           <Pagination
             :total="total"
             v-model:page="queryParams.pageNo"
@@ -353,11 +353,11 @@ defineExpose({ open })
             @pagination="handleRefresh"
           />
         </ContentWrap>
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

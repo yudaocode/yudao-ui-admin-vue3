@@ -19,7 +19,7 @@ defineExpose({ load })
 </script>
 
 <template>
-  <el-select v-model="modelValue" clearable filterable placeholder="请选择仓库">
-    <el-option v-for="item in warehouseList" :key="item.id" :label="item.name" :value="item.id" />
-  </el-select>
+  <ElSelect v-model="modelValue" clearable filterable placeholder="请选择仓库">
+    <ElOption v-for="item in warehouseList" :key="item.id" :label="item.name" :value="item.id" />
+  </ElSelect>
 </template>

@@ -25,16 +25,16 @@ defineOptions({ name: 'OaHome' })
       <OaHomeDiscussionCount v-if="checkPermi(['oa:discussion:query'])" />
       <OaHomeTaskCount />
     </div>
-    <el-row :gutter="16" class="mt-16px">
-      <el-col :lg="16" :md="24">
+    <ElRow :gutter="16" class="mt-16px">
+      <ElCol :lg="16" :md="24">
         <OaHomeAnnouncement v-if="checkPermi(['oa:announcement:query'])" class="mb-16px" />
         <OaHomePlan v-if="checkPermi(['oa:plan:query'])" />
-      </el-col>
-      <el-col :lg="8" :md="24" class="lt-lg:mt-16px">
+      </ElCol>
+      <ElCol :lg="8" :md="24" class="lt-lg:mt-16px">
         <OaHomeTaskStatistics />
         <OaHomeCalendar v-if="checkPermi(['oa:schedule:query'])" class="mt-16px" />
         <OaHomeNote v-if="checkPermi(['oa:note:query'])" class="mt-16px" />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </div>
 </template>

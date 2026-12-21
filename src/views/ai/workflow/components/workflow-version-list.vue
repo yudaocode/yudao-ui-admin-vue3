@@ -107,7 +107,7 @@ defineExpose({ open })
   <Dialog v-model="visible" :title="title" width="1080px">
     <div v-loading="loading" class="h-560px flex gap-12px">
       <!-- 版本列表 -->
-      <el-scrollbar class="w-280px flex-shrink-0">
+      <ElScrollbar class="w-280px flex-shrink-0">
         <div
           v-for="item in list"
           :key="item.id"
@@ -121,7 +121,7 @@ defineExpose({ open })
         >
           <div class="flex items-center gap-6px">
             <span class="text-14px font-600">v{{ item.version }}</span>
-            <el-tag v-if="item.version === onlineVersion" type="success" size="small">线上</el-tag>
+            <ElTag v-if="item.version === onlineVersion" type="success" size="small">线上</ElTag>
             <span class="ml-auto text-12px text-[var(--el-text-color-secondary)]">
               {{ formatDateTime(item.createTime) }}
             </span>
@@ -136,8 +136,8 @@ defineExpose({ open })
             {{ item.creatorNickname || item.creator }}
           </div>
         </div>
-        <el-empty v-if="!loading && list.length === 0" description="还没有发布过版本" />
-      </el-scrollbar>
+        <ElEmpty v-if="!loading && list.length === 0" description="还没有发布过版本" />
+      </ElScrollbar>
       <!-- 画布快照：只读 -->
       <div
         class="min-w-0 flex flex-1 flex-col border border-[var(--el-border-color-lighter)] rounded-6px border-solid"
@@ -147,8 +147,8 @@ defineExpose({ open })
         >
           <template v-if="current">
             <span class="text-14px font-600">v{{ current.version }} 画布快照</span>
-            <el-tag type="info" size="small">只读</el-tag>
-            <el-button
+            <ElTag type="info" size="small">只读</ElTag>
+            <ElButton
               v-if="restorable"
               v-hasPermi="['ai:workflow:update']"
               class="!ml-auto"
@@ -159,7 +159,7 @@ defineExpose({ open })
               @click="handleRestore"
             >
               恢复为草稿
-            </el-button>
+            </ElButton>
           </template>
         </div>
         <div class="min-h-0 flex-1">

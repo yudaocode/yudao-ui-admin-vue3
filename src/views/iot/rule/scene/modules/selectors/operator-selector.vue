@@ -215,13 +215,8 @@ watch(
 
 <template>
   <div class="w-full">
-    <el-select
-      v-model="localValue"
-      placeholder="请选择操作符"
-      @change="handleChange"
-      class="w-full"
-    >
-      <el-option
+    <ElSelect v-model="localValue" placeholder="请选择操作符" @change="handleChange" class="w-full">
+      <ElOption
         v-for="operator in availableOperators"
         :key="operator.value"
         :label="operator.label"
@@ -242,8 +237,8 @@ watch(
             {{ operator.description }}
           </div>
         </div>
-      </el-option>
-    </el-select>
+      </ElOption>
+    </ElSelect>
   </div>
 </template>
 

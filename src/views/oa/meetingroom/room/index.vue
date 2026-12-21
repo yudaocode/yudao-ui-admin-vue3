@@ -82,90 +82,90 @@ onMounted(handleRefresh)
   />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="110px"
       class="-mb-15px"
     >
-      <el-form-item label="会议室名称" prop="name">
-        <el-input
+      <ElFormItem label="会议室名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入会议室名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="会议室位置" prop="location">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="会议室位置" prop="location">
+        <ElInput
           v-model="queryParams.location"
           placeholder="请输入会议室位置"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="会议室类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="会议室类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择会议室类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="负责人" prop="managerName">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="负责人" prop="managerName">
+        <ElInput
           v-model="queryParams.managerName"
           placeholder="请输入负责人姓名"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="可用状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="可用状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择可用状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:meeting-room:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="会议室图片" width="110">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="会议室图片" width="110">
         <template #default="{ row }">
-          <el-image
+          <ElImage
             v-if="row.picUrl"
             :src="row.picUrl"
             :preview-src-list="[row.picUrl]"
@@ -174,74 +174,74 @@ onMounted(handleRefresh)
             class="h-50px w-70px"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="会议室名称" prop="name" min-width="180" show-overflow-tooltip />
-      <el-table-column label="坐席数" prop="seatCount" min-width="90" show-overflow-tooltip />
-      <el-table-column label="会议室类型" prop="type" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="会议室名称" prop="name" min-width="180" show-overflow-tooltip />
+      <ElTableColumn label="坐席数" prop="seatCount" min-width="90" show-overflow-tooltip />
+      <ElTableColumn label="会议室类型" prop="type" min-width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="会议室位置" prop="location" min-width="180" show-overflow-tooltip />
-      <el-table-column label="负责人" prop="managerName" min-width="120" show-overflow-tooltip />
-      <el-table-column label="联系方式" prop="managerPhone" min-width="140" show-overflow-tooltip />
-      <el-table-column label="可用状态" prop="status" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="会议室位置" prop="location" min-width="180" show-overflow-tooltip />
+      <ElTableColumn label="负责人" prop="managerName" min-width="120" show-overflow-tooltip />
+      <ElTableColumn label="联系方式" prop="managerPhone" min-width="140" show-overflow-tooltip />
+      <ElTableColumn label="可用状态" prop="status" min-width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_MEETING_ROOM_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="会议室设备" prop="equipments" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="会议室设备" prop="equipments" min-width="200">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT" :value="row.equipments" />
         </template>
-      </el-table-column>
-      <el-table-column label="允许预定" prop="allowBooking" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="允许预定" prop="allowBooking" min-width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.allowBooking" />
         </template>
-      </el-table-column>
-      <el-table-column label="需审批" prop="needApproval" min-width="100">
+      </ElTableColumn>
+      <ElTableColumn label="需审批" prop="needApproval" min-width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.needApproval" />
         </template>
-      </el-table-column>
-      <el-table-column label="显示顺序" prop="sort" min-width="80" show-overflow-tooltip />
-      <el-table-column label="备注" prop="remark" min-width="180" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="显示顺序" prop="sort" min-width="80" show-overflow-tooltip />
+      <ElTableColumn label="备注" prop="remark" min-width="180" show-overflow-tooltip />
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" width="220" fixed="right">
+      <ElTableColumn label="操作" width="220" fixed="right">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             link
             type="primary"
             v-hasPermi="['oa:meeting-room:query', 'oa:meeting-room-booking:query']"
             @click="scheduleRef?.open(row.id, row.name)"
           >
             预定信息
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:meeting-room:update']"
             link
             type="primary"
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['oa:meeting-room:delete']"
             link
             type="danger"
             @click="handleDelete(row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

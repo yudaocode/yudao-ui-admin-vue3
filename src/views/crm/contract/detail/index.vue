@@ -94,34 +94,34 @@ onMounted(async () => {
 
 <template>
   <ContractDetailsHeader v-loading="loading" :contract="detailData">
-    <el-button
+    <ElButton
       v-if="permissionListRef?.validateWrite"
       v-hasPermi="['crm:contract:update']"
       @click="handleEdit"
     >
       编辑
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="permissionListRef?.validateOwnerUser"
       v-hasPermi="['crm:contract:update']"
       type="primary"
       @click="handleTransfer"
     >
       转移
-    </el-button>
+    </ElButton>
   </ContractDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="跟进记录">
+  <ElCol>
+    <ElTabs>
+      <ElTabPane label="跟进记录">
         <FollowUpList :biz-id="detailData.id" :biz-type="BizTypeEnum.CRM_CONTRACT" />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息">
+      </ElTabPane>
+      <ElTabPane label="基本信息">
         <ContractDetailsInfo :contract="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="产品">
+      </ElTabPane>
+      <ElTabPane label="产品">
         <ContractProductList :contract="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="回款">
+      </ElTabPane>
+      <ElTabPane label="回款">
         <ReceivablePlanList
           :contract-id="detailData.id!"
           :customer-id="detailData.customerId"
@@ -132,8 +132,8 @@ onMounted(async () => {
           :contract-id="detailData.id!"
           :customer-id="detailData.customerId"
         />
-      </el-tab-pane>
-      <el-tab-pane label="团队成员">
+      </ElTabPane>
+      <ElTabPane label="团队成员">
         <PermissionList
           ref="permissionListRef"
           :biz-id="detailData.id!"
@@ -141,12 +141,12 @@ onMounted(async () => {
           :show-action="true"
           @quit-team="handleClose"
         />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
+      </ElTabPane>
+      <ElTabPane label="操作日志">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗 -->
   <ContractForm ref="formRef" @success="getDetail" />

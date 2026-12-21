@@ -85,19 +85,19 @@ async function handleDelete(id: number) {
   <DocAlert title="公众号素材" url="https://doc.iocoder.cn/mp/material/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
+    <ElForm class="-mb-15px" :inline="true" label-width="68px">
+      <ElFormItem label="公众号" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
-    <el-tabs v-model="type" @tab-change="onTabChange">
+    <ElTabs v-model="type" @tab-change="onTabChange">
       <!-- tab 1：图片  -->
-      <el-tab-pane :name="UploadType.Image">
+      <ElTabPane :name="UploadType.Image">
         <template #label>
-          <el-row align="middle"> <Icon icon="ep:picture" />图片 </el-row>
+          <ElRow align="middle"> <Icon icon="ep:picture" />图片 </ElRow>
         </template>
         <UploadFile
           v-hasPermi="['mp:material:upload-permanent']"
@@ -115,12 +115,12 @@ async function handleDelete(id: number) {
           v-model:limit="queryParams.pageSize"
           @pagination="handleRefresh"
         />
-      </el-tab-pane>
+      </ElTabPane>
 
       <!-- tab 2：语音  -->
-      <el-tab-pane :name="UploadType.Voice">
+      <ElTabPane :name="UploadType.Voice">
         <template #label>
-          <el-row align="middle"> <Icon icon="ep:microphone" />语音 </el-row>
+          <ElRow align="middle"> <Icon icon="ep:microphone" />语音 </ElRow>
         </template>
         <UploadFile
           v-hasPermi="['mp:material:upload-permanent']"
@@ -138,14 +138,14 @@ async function handleDelete(id: number) {
           v-model:limit="queryParams.pageSize"
           @pagination="handleRefresh"
         />
-      </el-tab-pane>
+      </ElTabPane>
 
       <!-- tab 3：视频 -->
-      <el-tab-pane :name="UploadType.Video">
+      <ElTabPane :name="UploadType.Video">
         <template #label>
-          <el-row align="middle"> <Icon icon="ep:video-play" /> 视频 </el-row>
+          <ElRow align="middle"> <Icon icon="ep:video-play" /> 视频 </ElRow>
         </template>
-        <el-button
+        <ElButton
           v-hasPermi="['mp:material:upload-permanent']"
           type="primary"
           plain
@@ -153,7 +153,7 @@ async function handleDelete(id: number) {
           @click="showCreateVideo = true"
         >
           新建视频
-        </el-button>
+        </ElButton>
         <!-- 新建视频的弹窗 -->
         <UploadVideo v-model="showCreateVideo" />
         <!-- 列表 -->
@@ -165,7 +165,7 @@ async function handleDelete(id: number) {
           v-model:limit="queryParams.pageSize"
           @pagination="handleRefresh"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

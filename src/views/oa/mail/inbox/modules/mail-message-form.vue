@@ -118,9 +118,9 @@ async function handleClose() {
     >
       <span class="text-18px font-bold">{{ formData.draftId ? '编辑草稿' : '写信' }}</span>
       <div>
-        <el-button type="primary" :loading="formLoading" @click="submitForm">发送</el-button>
-        <el-button :disabled="formLoading" @click="handleSaveDraft">存草稿</el-button>
-        <el-button
+        <ElButton type="primary" :loading="formLoading" @click="submitForm">发送</ElButton>
+        <ElButton :disabled="formLoading" @click="handleSaveDraft">存草稿</ElButton>
+        <ElButton
           v-if="formData.draftId"
           type="danger"
           plain
@@ -128,28 +128,28 @@ async function handleClose() {
           @click="handleDelete"
         >
           删除
-        </el-button>
-        <el-button :disabled="formLoading" @click="handleClose">关闭</el-button>
+        </ElButton>
+        <ElButton :disabled="formLoading" @click="handleClose">关闭</ElButton>
       </div>
     </div>
     <!-- 写信表单 -->
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       label-width="80px"
       class="overflow-auto p-16px"
     >
-      <el-form-item label="收件人" prop="recipients">
+      <ElFormItem label="收件人" prop="recipients">
         <MailAddressSelect v-model="formData.recipients" />
-      </el-form-item>
-      <el-form-item label="抄送人" prop="ccs">
+      </ElFormItem>
+      <ElFormItem label="抄送人" prop="ccs">
         <MailAddressSelect v-model="formData.ccs" />
-      </el-form-item>
-      <el-form-item label="主题" prop="subject">
-        <el-input v-model="formData.subject" placeholder="请输入主题" maxlength="65535" />
-      </el-form-item>
-      <el-form-item label="附件">
+      </ElFormItem>
+      <ElFormItem label="主题" prop="subject">
+        <ElInput v-model="formData.subject" placeholder="请输入主题" maxlength="65535" />
+      </ElFormItem>
+      <ElFormItem label="附件">
         <div class="w-full">
           <div
             v-for="attachment in formData.attachments"
@@ -157,36 +157,36 @@ async function handleClose() {
             class="mb-8px flex items-center gap-8px"
           >
             <span>{{ attachment.name }}</span>
-            <el-button
+            <ElButton
               link
               type="danger"
               :disabled="formLoading"
               @click="removeAttachment(attachment.part)"
             >
               移除
-            </el-button>
+            </ElButton>
           </div>
-          <el-upload
+          <ElUpload
             v-model:file-list="fileList"
             :auto-upload="false"
             multiple
             :disabled="formLoading"
           >
-            <el-button :disabled="formLoading">添加附件</el-button>
+            <ElButton :disabled="formLoading">添加附件</ElButton>
             <template #tip>
               <div class="el-upload__tip">单个文件不超过 16 MB，总请求不超过 32 MB</div>
             </template>
-          </el-upload>
+          </ElUpload>
         </div>
-      </el-form-item>
-      <el-form-item label="正文" prop="content">
+      </ElFormItem>
+      <ElFormItem label="正文" prop="content">
         <div class="w-full">
           <div class="mb-8px text-right text-12px text-[var(--el-text-color-secondary)]">
             {{ wordCount }} 字
           </div>
           <Editor v-model="formData.content" height="360px" />
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </div>
 </template>

@@ -99,24 +99,24 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="模板名称" prop="name">
-        <el-input
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入模板名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -125,29 +125,29 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['promotion:diy-template:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="预览图" align="center" prop="previewPicUrls">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="预览图" align="center" prop="previewPicUrls">
         <template #default="scope">
-          <el-image
+          <ElImage
             class="h-40px max-w-40px"
             v-for="(url, index) in scope.row.previewPicUrls"
             :key="index"
@@ -157,60 +157,60 @@ onMounted(handleRefresh)
             preview-teleported
           />
         </template>
-      </el-table-column>
-      <el-table-column label="模板名称" align="center" prop="name" min-width="180" />
-      <el-table-column label="是否使用" align="center" prop="used">
+      </ElTableColumn>
+      <ElTableColumn label="模板名称" align="center" prop="name" min-width="180" />
+      <ElTableColumn label="是否使用" align="center" prop="used">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.used" />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" min-width="180" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="180" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="200">
+      <ElTableColumn label="操作" align="center" width="200">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDecorate(scope.row.id)"
             v-hasPermi="['promotion:diy-template:update']"
           >
             装修
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['promotion:diy-template:update']"
           >
             编辑
-          </el-button>
+          </ElButton>
           <template v-if="!scope.row.used">
-            <el-button
+            <ElButton
               link
               type="primary"
               @click="handleUse(scope.row)"
               v-hasPermi="['promotion:diy-template:use']"
             >
               使用
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               type="danger"
               @click="handleDelete(scope.row.id)"
               v-hasPermi="['promotion:diy-template:delete']"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -87,19 +87,19 @@ async function insertSyntax(action: ToolbarAction) {
       class="flex min-h-42px items-center justify-between px-8px py-4px b-b-1 border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-light)]"
     >
       <div class="flex items-center gap-2px">
-        <el-tooltip v-for="action in toolbarActions" :key="action.name" :content="action.name">
-          <el-button text class="!h-32px !w-32px !p-0" @click="insertSyntax(action)">
+        <ElTooltip v-for="action in toolbarActions" :key="action.name" :content="action.name">
+          <ElButton text class="!h-32px !w-32px !p-0" @click="insertSyntax(action)">
             <Icon :icon="action.icon" />
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
       </div>
-      <el-radio-group v-model="mode" size="small">
-        <el-radio-button value="edit">编辑</el-radio-button>
-        <el-radio-button value="preview">预览</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="mode" size="small">
+        <ElRadioButton value="edit">编辑</ElRadioButton>
+        <ElRadioButton value="preview">预览</ElRadioButton>
+      </ElRadioGroup>
     </div>
     <!-- 编辑模式 -->
-    <el-input
+    <ElInput
       v-show="mode === 'edit'"
       ref="inputRef"
       :model-value="content"
@@ -110,7 +110,7 @@ async function insertSyntax(action: ToolbarAction) {
       @update:model-value="emit('update:modelValue', $event)"
     />
     <!-- 预览模式 -->
-    <el-scrollbar
+    <ElScrollbar
       v-show="mode === 'preview'"
       :height="height"
       class="box-border p-16px bg-[var(--el-bg-color)]"
@@ -122,8 +122,8 @@ async function insertSyntax(action: ToolbarAction) {
         :linkify="linkify"
         :breaks="breaks"
       />
-      <el-empty v-else description="暂无可预览内容" :image-size="64" />
-    </el-scrollbar>
+      <ElEmpty v-else description="暂无可预览内容" :image-size="64" />
+    </ElScrollbar>
   </div>
 </template>
 

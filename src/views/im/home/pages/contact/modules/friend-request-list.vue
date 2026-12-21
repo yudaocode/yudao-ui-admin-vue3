@@ -76,7 +76,7 @@ async function handleLoadMore() {
       <Icon :icon="expanded ? 'ep:caret-bottom' : 'ep:caret-right'" :size="14" />
       <span class="flex-1">新的朋友</span>
       <!-- 红点：未处理且别人加我的（统一走 store getter，避免本地 computed 跟 store 双口径） -->
-      <el-badge
+      <ElBadge
         v-if="friendStore.getUnhandledRequestCount > 0"
         :value="friendStore.getUnhandledRequestCount"
         :max="99"

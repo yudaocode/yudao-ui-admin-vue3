@@ -135,58 +135,58 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="60%">
-    <el-row :gutter="20">
+    <ElRow :gutter="20">
       <!-- 左侧部门树 -->
-      <el-col :span="4" :xs="24">
+      <ElCol :span="4" :xs="24">
         <ContentWrap class="h-1/1">
           <DeptTreeSelect @node-click="handleDeptNodeClick" />
         </ContentWrap>
-      </el-col>
-      <el-col :span="20" :xs="24">
+      </ElCol>
+      <ElCol :span="20" :xs="24">
         <!-- 搜索 -->
         <ContentWrap>
-          <el-form
+          <ElForm
             class="-mb-15px"
             :model="queryParams"
             ref="queryFormRef"
             :inline="true"
             label-width="68px"
           >
-            <el-form-item label="用户名称" prop="username">
-              <el-input
+            <ElFormItem label="用户名称" prop="username">
+              <ElInput
                 v-model="queryParams.username"
                 placeholder="请输入用户名称"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="手机号码" prop="mobile">
-              <el-input
+            </ElFormItem>
+            <ElFormItem label="手机号码" prop="mobile">
+              <ElInput
                 v-model="queryParams.mobile"
                 placeholder="请输入手机号码"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item label="状态" prop="status">
-              <el-select
+            </ElFormItem>
+            <ElFormItem label="状态" prop="status">
+              <ElSelect
                 v-model="queryParams.status"
                 placeholder="用户状态"
                 clearable
                 class="!w-240px"
               >
-                <el-option
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="创建时间" prop="createTime">
-              <el-date-picker
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem label="创建时间" prop="createTime">
+              <ElDatePicker
                 v-model="queryParams.createTime"
                 value-format="YYYY-MM-DD HH:mm:ss"
                 type="datetimerange"
@@ -194,64 +194,64 @@ defineExpose({ open })
                 end-placeholder="结束日期"
                 class="!w-240px"
               />
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-              <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-            </el-form-item>
-          </el-form>
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+              <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+            </ElFormItem>
+          </ElForm>
         </ContentWrap>
         <ContentWrap>
-          <el-table v-loading="loading" :data="list">
-            <el-table-column width="55">
+          <ElTable v-loading="loading" :data="list">
+            <ElTableColumn width="55">
               <template #header>
-                <el-checkbox
+                <ElCheckbox
                   v-model="isCheckAll"
                   :indeterminate="isIndeterminate"
                   @change="handleCheckAll"
                 />
               </template>
               <template #default="{ row }">
-                <el-checkbox
+                <ElCheckbox
                   v-model="checkedStatus[row.id]"
                   @change="(checked: boolean) => handleCheckOne(checked, row, true)"
                 />
               </template>
-            </el-table-column>
-            <el-table-column label="用户编号" align="center" key="id" prop="id" />
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn label="用户编号" align="center" key="id" prop="id" />
+            <ElTableColumn
               label="用户名称"
               align="center"
               prop="username"
               :show-overflow-tooltip="true"
             />
-            <el-table-column
+            <ElTableColumn
               label="用户昵称"
               align="center"
               prop="nickname"
               :show-overflow-tooltip="true"
             />
-            <el-table-column
+            <ElTableColumn
               label="部门"
               align="center"
               key="deptName"
               prop="deptName"
               :show-overflow-tooltip="true"
             />
-            <el-table-column label="手机号码" align="center" prop="mobile" width="120" />
-            <el-table-column label="状态" key="status">
+            <ElTableColumn label="手机号码" align="center" prop="mobile" width="120" />
+            <ElTableColumn label="状态" key="status">
               <template #default="scope">
                 <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
               </template>
-            </el-table-column>
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn
               label="创建时间"
               align="center"
               prop="createTime"
               :formatter="dateTimeColumnFormatter"
               width="180"
             />
-          </el-table>
+          </ElTable>
           <Pagination
             :total="total"
             v-model:page="queryParams.pageNo"
@@ -259,11 +259,11 @@ defineExpose({ open })
             @pagination="handleRefresh"
           />
         </ContentWrap>
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <template #footer>
-      <el-button type="primary" @click="handleEmitChange">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="handleEmitChange">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

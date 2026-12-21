@@ -58,7 +58,7 @@ onMounted(getSchemeList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :clearable="clearable"
     :disabled="disabled"
@@ -68,11 +68,11 @@ onMounted(getSchemeList)
     class="w-full"
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="scheme in schemeList"
       :key="scheme.id"
       :label="scheme.name"
       :value="scheme.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

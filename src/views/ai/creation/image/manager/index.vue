@@ -79,99 +79,99 @@ onMounted(async () => {
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户编号" prop="userId">
-        <el-select
+      <ElFormItem label="用户编号" prop="userId">
+        <ElSelect
           v-model="queryParams.userId"
           clearable
           placeholder="请输入用户编号"
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in userList"
             :key="item.id"
             :label="item.nickname"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="平台" prop="platform">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="平台" prop="platform">
+        <ElSelect
           v-model="queryParams.platform"
           placeholder="请选择平台"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="生成方式" prop="mode">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="生成方式" prop="mode">
+        <ElSelect
           v-model="queryParams.mode"
           placeholder="请选择生成方式"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_IMAGE_MODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="提示词" prop="prompt">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="提示词" prop="prompt">
+        <ElInput
           v-model="queryParams.prompt"
           placeholder="请输入提示词"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="绘画状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="绘画状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择绘画状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_IMAGE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="是否发布" prop="publicStatus">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="是否发布" prop="publicStatus">
+        <ElSelect
           v-model="queryParams.publicStatus"
           placeholder="请选择是否发布"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -180,21 +180,21 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="180" fixed="left" />
-      <el-table-column label="图片" align="center" prop="picUrl" width="110px" fixed="left">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="180" fixed="left" />
+      <ElTableColumn label="图片" align="center" prop="picUrl" width="110px" fixed="left">
         <template #default="{ row }">
-          <el-image
+          <ElImage
             class="h-80px w-80px"
             lazy
             :src="row.picUrl"
@@ -204,56 +204,56 @@ onMounted(async () => {
             v-if="row.picUrl?.length > 0"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="用户" align="center" prop="userId" width="180">
+      </ElTableColumn>
+      <ElTableColumn label="用户" align="center" prop="userId" width="180">
         <template #default="scope">
           <span>{{ userList.find((item) => item.id === scope.row.userId)?.nickname }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="生成方式" align="center" prop="mode" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="生成方式" align="center" prop="mode" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_IMAGE_MODE" :value="scope.row.mode" />
         </template>
-      </el-table-column>
-      <el-table-column label="平台" align="center" prop="platform" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="平台" align="center" prop="platform" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="scope.row.platform" />
         </template>
-      </el-table-column>
-      <el-table-column label="模型" align="center" prop="model" width="180" />
-      <el-table-column label="绘画状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="模型" align="center" prop="model" width="180" />
+      <ElTableColumn label="绘画状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_IMAGE_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="进度" align="center" prop="progress" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="进度" align="center" prop="progress" width="80">
         <template #default="scope">{{ scope.row.progress ?? 0 }}%</template>
-      </el-table-column>
-      <el-table-column label="来源" align="center" prop="parentId" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="来源" align="center" prop="parentId" width="100">
         <template #default="scope">
           <span v-if="scope.row.parentId">#{{ scope.row.parentId }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="是否发布" align="center" prop="publicStatus">
+      </ElTableColumn>
+      <ElTableColumn label="是否发布" align="center" prop="publicStatus">
         <template #default="scope">
-          <el-tag :type="scope.row.publicStatus ? 'success' : 'info'">
+          <ElTag :type="scope.row.publicStatus ? 'success' : 'info'">
             {{ scope.row.publicStatus ? '已公开' : '未公开' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="提示词" align="center" prop="prompt" width="180" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="提示词" align="center" prop="prompt" width="180" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="错误信息" align="center" prop="errorMessage" />
-      <el-table-column label="任务编号" align="center" prop="taskId" />
-      <el-table-column label="操作" align="right" width="100" fixed="right">
+      <ElTableColumn label="错误信息" align="center" prop="errorMessage" />
+      <ElTableColumn label="任务编号" align="center" prop="taskId" />
+      <ElTableColumn label="操作" align="right" width="100" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             :type="scope.row.publicStatus ? 'warning' : 'success'"
             :disabled="!scope.row.publicStatus && scope.row.status !== AiImageStatusEnum.SUCCESS"
@@ -261,10 +261,10 @@ onMounted(async () => {
             v-hasPermi="['ai:image:update']"
           >
             {{ scope.row.publicStatus ? '不公开' : '公开' }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

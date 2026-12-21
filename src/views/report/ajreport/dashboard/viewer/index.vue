@@ -386,7 +386,7 @@ onBeforeUnmount(() => {
     :data-fit-mode="fitMode"
     :style="{ backgroundColor: dashboard.backgroundColor }"
   >
-    <el-result
+    <ElResult
       v-if="!hasPermission"
       class="w-full"
       icon="warning"

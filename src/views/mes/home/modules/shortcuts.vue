@@ -79,14 +79,14 @@ const accessibleShortcuts = computed(() =>
 </script>
 
 <template>
-  <el-card shadow="hover" class="h-full">
+  <ElCard shadow="hover" class="h-full">
     <template #header>
       <div class="flex justify-between items-center">
         <span class="text-16px font-600">快捷入口</span>
       </div>
     </template>
-    <el-row :gutter="16">
-      <el-col v-for="item in accessibleShortcuts" :key="item.name" :span="8" class="mb-16px">
+    <ElRow :gutter="16">
+      <ElCol v-for="item in accessibleShortcuts" :key="item.name" :span="8" class="mb-16px">
         <div
           class="flex flex-col items-center gap-8px cursor-pointer py-12px rounded-8px transition-all hover:bg-[var(--el-fill-color-light)] hover:translate-y--2px"
           @click="emit('navigate', item.routeName)"
@@ -99,7 +99,7 @@ const accessibleShortcuts = computed(() =>
           </div>
           <span class="text-13px color-[var(--el-text-color-regular)]">{{ item.name }}</span>
         </div>
-      </el-col>
-    </el-row>
-  </el-card>
+      </ElCol>
+    </ElRow>
+  </ElCard>
 </template>

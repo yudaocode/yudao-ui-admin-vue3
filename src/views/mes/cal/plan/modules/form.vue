@@ -168,7 +168,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -176,130 +176,130 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="计划编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入计划编码">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="计划编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入计划编码">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="计划名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入计划名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="班组类型" prop="calendarType">
-            <el-select v-model="formData.calendarType" placeholder="请选择班组类型" class="!w-1/1">
-              <el-option
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="计划名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入计划名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="班组类型" prop="calendarType">
+            <ElSelect v-model="formData.calendarType" placeholder="请选择班组类型" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="开始日期" prop="startDate">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="开始日期" prop="startDate">
+            <ElDatePicker
               v-model="formData.startDate"
               type="date"
               value-format="x"
               placeholder="请选择开始日期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="结束日期" prop="endDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="结束日期" prop="endDate">
+            <ElDatePicker
               v-model="formData.endDate"
               type="date"
               value-format="x"
               placeholder="请选择结束日期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="轮班方式" prop="shiftType">
-            <el-select v-model="formData.shiftType" placeholder="请选择轮班方式" class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="轮班方式" prop="shiftType">
+            <ElSelect v-model="formData.shiftType" placeholder="请选择轮班方式" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol
           :span="8"
           v-if="formData.shiftType && formData.shiftType !== MesCalShiftTypeEnum.SINGLE"
         >
-          <el-form-item label="倒班方式" prop="shiftMethod">
-            <el-select v-model="formData.shiftMethod" placeholder="请选择倒班方式" class="!w-1/1">
-              <el-option
+          <ElFormItem label="倒班方式" prop="shiftMethod">
+            <ElSelect v-model="formData.shiftMethod" placeholder="请选择倒班方式" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_METHOD)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8" v-if="formData.shiftMethod === MesCalShiftMethodEnum.DAY">
-          <el-form-item label="倒班天数" prop="shiftCount">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" v-if="formData.shiftMethod === MesCalShiftMethodEnum.DAY">
+          <ElFormItem label="倒班天数" prop="shiftCount">
+            <ElInputNumber
               v-model="formData.shiftCount"
               :min="1"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 编辑/查看时显示子资源 Tab -->
-    <el-tabs v-if="formType === 'update' || isDetail" v-model="activeTab" class="mt-10px">
-      <el-tab-pane label="班次" name="shift">
+    <ElTabs v-if="formType === 'update' || isDetail" v-model="activeTab" class="mt-10px">
+      <ElTabPane label="班次" name="shift">
         <CalShiftList :plan-id="formData.id!" :form-type="formType" />
-      </el-tab-pane>
-      <el-tab-pane label="班组" name="team">
+      </ElTabPane>
+      <ElTabPane label="班组" name="team">
         <CalPlanTeamList :plan-id="formData.id!" :form-type="formType" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
       <template v-if="!isDetail">
         <!-- 确认按钮：仅草稿状态显示 -->
-        <el-button
+        <ElButton
           v-if="formType === 'update' && formData.status === MesCalPlanStatusEnum.PREPARE"
           type="warning"
           @click="handleConfirm"
           :disabled="formLoading"
         >
           确认计划
-        </el-button>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        </ElButton>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
       <template v-else>
-        <el-button @click="dialogVisible = false">关 闭</el-button>
+        <ElButton @click="dialogVisible = false">关 闭</ElButton>
       </template>
     </template>
   </Dialog>

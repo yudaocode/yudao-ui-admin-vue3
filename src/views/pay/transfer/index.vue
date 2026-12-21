@@ -87,90 +87,90 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="转账单号" prop="no">
-        <el-input
+      <ElFormItem label="转账单号" prop="no">
+        <ElInput
           v-model="queryParams.no"
           placeholder="请输入转账单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="转账渠道" prop="channelCode">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="转账渠道" prop="channelCode">
+        <ElSelect
           v-model="queryParams.channelCode"
           placeholder="请选择支付渠道"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="商户单号" prop="merchantOrderId">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="商户单号" prop="merchantOrderId">
+        <ElInput
           v-model="queryParams.merchantOrderId"
           placeholder="请输入商户单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="转账状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="转账状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择转账状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="收款人姓名" prop="userName">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="收款人姓名" prop="userName">
+        <ElInput
           v-model="queryParams.userName"
           placeholder="请输入收款人姓名"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="收款人账号" prop="userAccount">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="收款人账号" prop="userAccount">
+        <ElInput
           v-model="queryParams.userAccount"
           placeholder="请输入收款人账号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="渠道单号" prop="channelTransferNo">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="渠道单号" prop="channelTransferNo">
+        <ElInput
           v-model="queryParams.channelTransferNo"
           placeholder="渠道单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -179,11 +179,11 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -191,53 +191,53 @@ onMounted(handleRefresh)
           v-hasPermi="['pay:transfer:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="支付应用" align="center" prop="appName" min-width="100" />
-      <el-table-column label="转账金额" align="center" prop="price">
+      <ElTableColumn label="支付应用" align="center" prop="appName" min-width="100" />
+      <ElTableColumn label="转账金额" align="center" prop="price">
         <template #default="scope">
           <span>￥{{ formatFenToYuan(scope.row.price) }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="转账状态" align="center" prop="status" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="转账状态" align="center" prop="status" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.PAY_TRANSFER_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="订单号" align="left" width="300">
+      </ElTableColumn>
+      <ElTableColumn label="订单号" align="left" width="300">
         <template #default="scope">
           <p class="transfer-font">
-            <el-tag size="small"> 商户</el-tag>
+            <ElTag size="small"> 商户</ElTag>
             {{ scope.row.merchantTransferId }}
           </p>
           <p class="transfer-font" v-if="scope.row.no">
-            <el-tag size="small" type="warning">转账</el-tag>
+            <ElTag size="small" type="warning">转账</ElTag>
             {{ scope.row.no }}
           </p>
           <p class="transfer-font" v-if="scope.row.channelTransferNo">
-            <el-tag size="small" type="success">渠道</el-tag>
+            <ElTag size="small" type="success">渠道</ElTag>
             {{ scope.row.channelTransferNo }}
           </p>
         </template>
-      </el-table-column>
-      <el-table-column label="收款人姓名" align="center" prop="userName" width="120" />
-      <el-table-column label="收款账号" align="left" prop="userAccount" width="200" />
-      <el-table-column label="转账标题" align="center" prop="subject" width="120" />
-      <el-table-column label="转账渠道" align="center" prop="channelCode">
+      </ElTableColumn>
+      <ElTableColumn label="收款人姓名" align="center" prop="userName" width="120" />
+      <ElTableColumn label="收款账号" align="left" prop="userAccount" width="200" />
+      <ElTableColumn label="转账标题" align="center" prop="subject" width="120" />
+      <ElTableColumn label="转账渠道" align="center" prop="channelCode">
         <template #default="scope">
           <DictTag
             v-if="scope.row.channelCode"
@@ -245,27 +245,27 @@ onMounted(handleRefresh)
             :value="scope.row.channelCode"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="转账成功时间"
         align="center"
         prop="successTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" fixed="right">
+      <ElTableColumn label="操作" align="center" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row.id)"
             v-hasPermi="['pay:transfer:query']"
           >
             详情
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

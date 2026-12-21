@@ -59,28 +59,28 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="新增备忘" width="520px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="84px">
-      <el-form-item label="提醒时间" prop="reminderTime">
-        <el-date-picker
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="84px">
+      <ElFormItem label="提醒时间" prop="reminderTime">
+        <ElDatePicker
           v-model="formData.reminderTime"
           type="datetime"
           value-format="x"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="备忘内容" prop="content">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备忘内容" prop="content">
+        <ElInput
           v-model="formData.content"
           type="textarea"
           :rows="4"
           :maxlength="1024"
           show-word-limit
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :loading="submitting" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :loading="submitting" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

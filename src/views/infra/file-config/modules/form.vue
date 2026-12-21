@@ -109,35 +109,35 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="130px"
     >
-      <el-form-item label="配置名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入配置名" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-      <el-form-item label="存储器" prop="storage">
-        <el-select
+      <ElFormItem label="配置名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入配置名" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+      <ElFormItem label="存储器" prop="storage">
+        <ElSelect
           v-model="formData.storage"
           :disabled="formData.id !== undefined"
           placeholder="请选择存储器"
         >
-          <el-option
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.INFRA_FILE_STORAGE)"
             :key="dict.value"
             :label="dict.label"
             :value="parseInt(dict.value)"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
       <!-- Local / FTP / SFTP -->
-      <el-form-item
+      <ElFormItem
         v-if="
           formData.storage >= InfraFileStorageEnum.LOCAL &&
           formData.storage <= InfraFileStorageEnum.SFTP
@@ -145,9 +145,9 @@ defineExpose({ open })
         label="基础路径"
         prop="config.basePath"
       >
-        <el-input v-model="formData.config.basePath" placeholder="请输入基础路径" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.basePath" placeholder="请输入基础路径" />
+      </ElFormItem>
+      <ElFormItem
         v-if="
           formData.storage >= InfraFileStorageEnum.FTP &&
           formData.storage <= InfraFileStorageEnum.SFTP
@@ -155,9 +155,9 @@ defineExpose({ open })
         label="主机地址"
         prop="config.host"
       >
-        <el-input v-model="formData.config.host" placeholder="请输入主机地址" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.host" placeholder="请输入主机地址" />
+      </ElFormItem>
+      <ElFormItem
         v-if="
           formData.storage >= InfraFileStorageEnum.FTP &&
           formData.storage <= InfraFileStorageEnum.SFTP
@@ -165,9 +165,9 @@ defineExpose({ open })
         label="主机端口"
         prop="config.port"
       >
-        <el-input-number v-model="formData.config.port" :min="0" placeholder="请输入主机端口" />
-      </el-form-item>
-      <el-form-item
+        <ElInputNumber v-model="formData.config.port" :min="0" placeholder="请输入主机端口" />
+      </ElFormItem>
+      <ElFormItem
         v-if="
           formData.storage >= InfraFileStorageEnum.FTP &&
           formData.storage <= InfraFileStorageEnum.SFTP
@@ -175,9 +175,9 @@ defineExpose({ open })
         label="用户名"
         prop="config.username"
       >
-        <el-input v-model="formData.config.username" placeholder="请输入密码" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.username" placeholder="请输入密码" />
+      </ElFormItem>
+      <ElFormItem
         v-if="
           formData.storage >= InfraFileStorageEnum.FTP &&
           formData.storage <= InfraFileStorageEnum.SFTP
@@ -185,83 +185,83 @@ defineExpose({ open })
         label="密码"
         prop="config.password"
       >
-        <el-input v-model="formData.config.password" placeholder="请输入密码" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.password" placeholder="请输入密码" />
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.FTP"
         label="连接模式"
         prop="config.mode"
       >
-        <el-radio-group v-model="formData.config.mode">
-          <el-radio key="Active" value="Active">主动模式</el-radio>
-          <el-radio key="Passive" value="Passive">被动模式</el-radio>
-        </el-radio-group>
-      </el-form-item>
+        <ElRadioGroup v-model="formData.config.mode">
+          <ElRadio key="Active" value="Active">主动模式</ElRadio>
+          <ElRadio key="Passive" value="Passive">被动模式</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
       <!-- S3 -->
-      <el-form-item
+      <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.S3"
         label="节点地址"
         prop="config.endpoint"
       >
-        <el-input v-model="formData.config.endpoint" placeholder="请输入节点地址" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.endpoint" placeholder="请输入节点地址" />
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.S3"
         label="存储 bucket"
         prop="config.bucket"
       >
-        <el-input v-model="formData.config.bucket" placeholder="请输入 bucket" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.bucket" placeholder="请输入 bucket" />
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.S3"
         label="accessKey"
         prop="config.accessKey"
       >
-        <el-input v-model="formData.config.accessKey" placeholder="请输入 accessKey" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.accessKey" placeholder="请输入 accessKey" />
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.S3"
         label="accessSecret"
         prop="config.accessSecret"
       >
-        <el-input v-model="formData.config.accessSecret" placeholder="请输入 accessSecret" />
-      </el-form-item>
-      <el-form-item
+        <ElInput v-model="formData.config.accessSecret" placeholder="请输入 accessSecret" />
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.S3"
         label="是否 Path Style"
         prop="config.enablePathStyleAccess"
       >
-        <el-radio-group v-model="formData.config.enablePathStyleAccess">
-          <el-radio key="true" :value="true">启用</el-radio>
-          <el-radio key="false" :value="false">禁用</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+        <ElRadioGroup v-model="formData.config.enablePathStyleAccess">
+          <ElRadio key="true" :value="true">启用</ElRadio>
+          <ElRadio key="false" :value="false">禁用</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.S3"
         label="公开访问"
         prop="config.enablePublicAccess"
       >
-        <el-radio-group v-model="formData.config.enablePublicAccess">
-          <el-radio key="true" :value="true">公开</el-radio>
-          <el-radio key="false" :value="false">私有</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.storage === InfraFileStorageEnum.S3" label="区域">
+        <ElRadioGroup v-model="formData.config.enablePublicAccess">
+          <ElRadio key="true" :value="true">公开</ElRadio>
+          <ElRadio key="false" :value="false">私有</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.storage === InfraFileStorageEnum.S3" label="区域">
         <!-- 选填，无需参数校验 -->
-        <el-input v-model="formData.config.region" placeholder="请填写区域，一般仅 AWS 需要填写" />
-      </el-form-item>
+        <ElInput v-model="formData.config.region" placeholder="请填写区域，一般仅 AWS 需要填写" />
+      </ElFormItem>
       <!-- 通用 -->
-      <el-form-item v-if="formData.storage === InfraFileStorageEnum.S3" label="自定义域名">
+      <ElFormItem v-if="formData.storage === InfraFileStorageEnum.S3" label="自定义域名">
         <!-- 无需参数校验，所以去掉 prop -->
-        <el-input v-model="formData.config.domain" placeholder="请输入自定义域名" />
-      </el-form-item>
-      <el-form-item v-else-if="formData.storage" label="自定义域名" prop="config.domain">
-        <el-input v-model="formData.config.domain" placeholder="请输入自定义域名" />
-      </el-form-item>
-    </el-form>
+        <ElInput v-model="formData.config.domain" placeholder="请输入自定义域名" />
+      </ElFormItem>
+      <ElFormItem v-else-if="formData.storage" label="自定义域名" prop="config.domain">
+        <ElInput v-model="formData.config.domain" placeholder="请输入自定义域名" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

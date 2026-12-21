@@ -250,7 +250,7 @@ function handleContextMenu(e: MouseEvent) {
           <span class="overflow-hidden text-sm truncate text-[var(--el-text-color-primary)]">
             {{ conversation.name }}
           </span>
-          <el-tag
+          <ElTag
             v-if="isGroup"
             type="primary"
             size="small"
@@ -258,7 +258,7 @@ function handleContextMenu(e: MouseEvent) {
             class="conversation-item__tag flex-shrink-0 !h-[18px] !px-1 !leading-4"
           >
             群
-          </el-tag>
+          </ElTag>
         </span>
         <span class="flex-shrink-0 ml-1 text-12px text-[var(--el-text-color-secondary)]">
           {{ formatConversationTime(conversation.lastSendTime) }}

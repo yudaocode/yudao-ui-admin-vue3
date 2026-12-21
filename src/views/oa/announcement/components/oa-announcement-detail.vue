@@ -39,36 +39,36 @@ defineExpose({ open })
 <template>
   <!-- 公告详情 -->
   <Dialog v-model="dialogVisible" title="公告详情" width="780px">
-    <el-descriptions v-loading="loading" :column="1" border class="announcement-detail">
-      <el-descriptions-item label="公告标题">{{ announcement?.title }}</el-descriptions-item>
-      <el-descriptions-item label="发布人">
+    <ElDescriptions v-loading="loading" :column="1" border class="announcement-detail">
+      <ElDescriptionsItem label="公告标题">{{ announcement?.title }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="发布人">
         {{ announcement?.publisherUserName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="发布时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="发布时间">
         {{ formatDateTime(announcement?.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="所属部门">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="所属部门">
         {{ announcement?.publisherDeptName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="公告类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="公告类型">
         <dict-tag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="announcement?.type ?? ''" />
-      </el-descriptions-item>
-      <el-descriptions-item label="优先级">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="优先级">
         <dict-tag
           v-if="announcement"
           :type="DICT_TYPE.OA_PRIORITY"
           :value="announcement.priority"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="公告内容">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="公告内容">
         <div class="min-h-120px" v-dompurify-html="announcement?.content || ''"></div>
-      </el-descriptions-item>
-      <el-descriptions-item label="相关链接">
-        <el-link v-if="announcement?.url" :href="announcement.url" target="_blank" type="primary">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="相关链接">
+        <ElLink v-if="announcement?.url" :href="announcement.url" target="_blank" type="primary">
           打开链接
-        </el-link>
-      </el-descriptions-item>
-    </el-descriptions>
+        </ElLink>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </Dialog>
 </template>
 

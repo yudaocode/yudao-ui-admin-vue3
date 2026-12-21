@@ -198,7 +198,7 @@ defineExpose({ open })
 <template>
   <Dialog title="装箱单选择" v-model="dialogVisible" width="80%">
     <ContentWrap>
-      <el-alert
+      <ElAlert
         v-if="childableOnly"
         title="仅展示可作为子箱的装箱单（无父箱 + 已完成）"
         type="info"
@@ -206,44 +206,40 @@ defineExpose({ open })
         show-icon
         class="!mb-10px"
       />
-      <el-form :inline="true" :model="queryParams" label-width="100px">
-        <el-form-item label="装箱单编号">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="100px">
+        <ElFormItem label="装箱单编号">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入装箱单编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="销售订单编号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="销售订单编号">
+          <ElInput
             v-model="queryParams.salesOrderCode"
             placeholder="请输入销售订单编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="客户">
+        </ElFormItem>
+        <ElFormItem label="客户">
           <MdClientSelect v-model="queryParams.clientId" class="!w-220px" />
-        </el-form-item>
-        <el-form-item label="检查员">
+        </ElFormItem>
+        <ElFormItem label="检查员">
           <UserSelectV2 v-model="queryParams.inspectorUserId" class="!w-220px" />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -256,7 +252,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -264,47 +260,42 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="装箱单编号" align="center" prop="code" min-width="160" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn label="装箱单编号" align="center" prop="code" min-width="160" />
+        <ElTableColumn
           label="装箱日期"
           align="center"
           prop="packageDate"
           :formatter="dateColumnFormatter"
           width="120"
         />
-        <el-table-column
-          label="销售订单编号"
-          align="center"
-          prop="salesOrderCode"
-          min-width="140"
-        />
-        <el-table-column label="发票编号" align="center" prop="invoiceCode" min-width="120" />
-        <el-table-column label="客户编码" align="center" prop="clientCode" min-width="100" />
-        <el-table-column label="客户名称" align="center" prop="clientName" min-width="120" />
-        <el-table-column label="箱长度" align="center" prop="length" width="80" />
-        <el-table-column label="箱宽度" align="center" prop="width" width="80" />
-        <el-table-column label="箱高度" align="center" prop="height" width="80" />
-        <el-table-column label="尺寸单位" align="center" prop="sizeUnitName" width="90" />
-        <el-table-column label="净重" align="center" prop="netWeight" width="80" />
-        <el-table-column label="毛重" align="center" prop="grossWeight" width="80" />
-        <el-table-column label="重量单位" align="center" prop="weightUnitName" width="90" />
-        <el-table-column label="检查员" align="center" prop="inspectorName" min-width="100" />
-        <el-table-column label="单据状态" align="center" prop="status" min-width="100">
+        <ElTableColumn label="销售订单编号" align="center" prop="salesOrderCode" min-width="140" />
+        <ElTableColumn label="发票编号" align="center" prop="invoiceCode" min-width="120" />
+        <ElTableColumn label="客户编码" align="center" prop="clientCode" min-width="100" />
+        <ElTableColumn label="客户名称" align="center" prop="clientName" min-width="120" />
+        <ElTableColumn label="箱长度" align="center" prop="length" width="80" />
+        <ElTableColumn label="箱宽度" align="center" prop="width" width="80" />
+        <ElTableColumn label="箱高度" align="center" prop="height" width="80" />
+        <ElTableColumn label="尺寸单位" align="center" prop="sizeUnitName" width="90" />
+        <ElTableColumn label="净重" align="center" prop="netWeight" width="80" />
+        <ElTableColumn label="毛重" align="center" prop="grossWeight" width="80" />
+        <ElTableColumn label="重量单位" align="center" prop="weightUnitName" width="90" />
+        <ElTableColumn label="检查员" align="center" prop="inspectorName" min-width="100" />
+        <ElTableColumn label="单据状态" align="center" prop="status" min-width="100">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         :total="total"
@@ -314,8 +305,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

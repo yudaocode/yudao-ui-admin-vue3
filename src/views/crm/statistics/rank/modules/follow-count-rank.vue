@@ -86,19 +86,19 @@ defineExpose({ loadData })
 
 <template>
   <!-- 柱状图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 排行列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="公司排名" align="center" type="index" width="80" />
-      <el-table-column label="员工" align="center" prop="nickname" min-width="200" />
-      <el-table-column label="部门" align="center" prop="deptName" min-width="200" />
-      <el-table-column label="跟进次数（次）" align="center" prop="count" min-width="200" />
-    </el-table>
-  </el-card>
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="公司排名" align="center" type="index" width="80" />
+      <ElTableColumn label="员工" align="center" prop="nickname" min-width="200" />
+      <ElTableColumn label="部门" align="center" prop="deptName" min-width="200" />
+      <ElTableColumn label="跟进次数（次）" align="center" prop="count" min-width="200" />
+    </ElTable>
+  </ElCard>
 </template>

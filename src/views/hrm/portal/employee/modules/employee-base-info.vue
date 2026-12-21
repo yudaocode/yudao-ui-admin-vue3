@@ -83,11 +83,11 @@ defineExpose({ getList })
 
 <template>
   <div v-loading="loading">
-    <el-alert :title="employeeReminder" type="info" show-icon :closable="false" class="mb-15px" />
+    <ElAlert :title="employeeReminder" type="info" show-icon :closable="false" class="mb-15px" />
 
     <ContentWrap title="基本信息">
       <template #header>
-        <el-button
+        <ElButton
           v-if="hasEditableFields"
           v-hasPermi="['hrm:portal:employee:update']"
           class="ml-auto"
@@ -96,135 +96,135 @@ defineExpose({ getList })
           @click="emit('edit')"
         >
           编辑
-        </el-button>
+        </ElButton>
       </template>
-      <el-descriptions :column="4" border>
-        <el-descriptions-item v-if="isVisible('name')" label="姓名">
+      <ElDescriptions :column="4" border>
+        <ElDescriptionsItem v-if="isVisible('name')" label="姓名">
           {{ employee.name }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('sex')" label="性别">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('sex')" label="性别">
           <dict-tag
             v-if="employee.sex != null"
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="employee.sex"
           />
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('birthday')" label="出生时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('birthday')" label="出生时间">
           {{ formatHrmDateTime(employee.birthday) }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('age')" label="年龄">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('age')" label="年龄">
           {{ employee.age }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('country')" label="国家或地区">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('country')" label="国家或地区">
           {{ employee.country }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('nation')" label="民族">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('nation')" label="民族">
           {{ employee.nation }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('nativePlace')" label="籍贯">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('nativePlace')" label="籍贯">
           {{ employee.nativePlace }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('highestEducation')" label="最高学历">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('highestEducation')" label="最高学历">
           <dict-tag
             v-if="employee.highestEducation != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
             :value="employee.highestEducation"
           />
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('idType')" label="证件类型">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('idType')" label="证件类型">
           {{ formatEmployeeIdType(employee.idType) }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('idNumber')" label="证件号码">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('idNumber')" label="证件号码">
           {{ employee.idNumber }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
 
     <ContentWrap v-if="hasVisibleContactFields" title="通讯信息">
-      <el-descriptions :column="4" border>
-        <el-descriptions-item v-if="isVisible('mobile')" label="手机号">
+      <ElDescriptions :column="4" border>
+        <ElDescriptionsItem v-if="isVisible('mobile')" label="手机号">
           {{ employee.mobile }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('email')" label="邮箱">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('email')" label="邮箱">
           {{ employee.email }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="isVisible('address')" label="户籍地址" :span="4">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="isVisible('address')" label="户籍地址" :span="4">
           {{ employee.address }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
 
     <ContentWrap title="教育经历">
-      <el-table v-if="educationExperienceList.length" :data="educationExperienceList" border>
-        <el-table-column label="学历" width="110">
+      <ElTable v-if="educationExperienceList.length" :data="educationExperienceList" border>
+        <ElTableColumn label="学历" width="110">
           <template #default="{ row }">
             <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION" :value="row.education" />
           </template>
-        </el-table-column>
-        <el-table-column label="毕业院校" prop="graduateSchool" min-width="160" />
-        <el-table-column label="专业" prop="major" min-width="130" />
-        <el-table-column label="入学日期" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="毕业院校" prop="graduateSchool" min-width="160" />
+        <ElTableColumn label="专业" prop="major" min-width="130" />
+        <ElTableColumn label="入学日期" width="120">
           <template #default="{ row }">{{ formatHrmDate(row.admissionTime) }}</template>
-        </el-table-column>
-        <el-table-column label="毕业日期" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="毕业日期" width="120">
           <template #default="{ row }">{{ formatHrmDate(row.graduationTime) }}</template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-else :image-size="70" description="暂无数据" />
+        </ElTableColumn>
+      </ElTable>
+      <ElEmpty v-else :image-size="70" description="暂无数据" />
     </ContentWrap>
 
     <ContentWrap title="工作经历">
-      <el-table v-if="workExperienceList.length" :data="workExperienceList" border>
-        <el-table-column label="工作单位" prop="workUnit" min-width="170" />
-        <el-table-column label="职务" prop="postName" min-width="130" />
-        <el-table-column label="开始日期" width="120">
+      <ElTable v-if="workExperienceList.length" :data="workExperienceList" border>
+        <ElTableColumn label="工作单位" prop="workUnit" min-width="170" />
+        <ElTableColumn label="职务" prop="postName" min-width="130" />
+        <ElTableColumn label="开始日期" width="120">
           <template #default="{ row }">{{ formatHrmDate(row.startTime) }}</template>
-        </el-table-column>
-        <el-table-column label="结束日期" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="结束日期" width="120">
           <template #default="{ row }">{{ formatHrmDate(row.endTime) }}</template>
-        </el-table-column>
-        <el-table-column label="离职原因" prop="reason" min-width="180" />
-      </el-table>
-      <el-empty v-else :image-size="70" description="暂无数据" />
+        </ElTableColumn>
+        <ElTableColumn label="离职原因" prop="reason" min-width="180" />
+      </ElTable>
+      <ElEmpty v-else :image-size="70" description="暂无数据" />
     </ContentWrap>
 
     <ContentWrap title="证书/证件">
-      <el-table v-if="certificateList.length" :data="certificateList" border>
-        <el-table-column label="证书名称" prop="name" min-width="160" />
-        <el-table-column label="级别" prop="level" width="110" />
-        <el-table-column label="证书编号" prop="no" min-width="150" />
-        <el-table-column label="发证机构" prop="issuingAuthority" min-width="150" />
-        <el-table-column label="发证日期" width="120">
+      <ElTable v-if="certificateList.length" :data="certificateList" border>
+        <ElTableColumn label="证书名称" prop="name" min-width="160" />
+        <ElTableColumn label="级别" prop="level" width="110" />
+        <ElTableColumn label="证书编号" prop="no" min-width="150" />
+        <ElTableColumn label="发证机构" prop="issuingAuthority" min-width="150" />
+        <ElTableColumn label="发证日期" width="120">
           <template #default="{ row }">{{ formatHrmDate(row.issuingTime) }}</template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-else :image-size="70" description="暂无数据" />
+        </ElTableColumn>
+      </ElTable>
+      <ElEmpty v-else :image-size="70" description="暂无数据" />
     </ContentWrap>
 
     <ContentWrap title="培训经历">
-      <el-table v-if="trainingExperienceList.length" :data="trainingExperienceList" border>
-        <el-table-column label="培训课程" prop="course" min-width="150" />
-        <el-table-column label="培训机构" prop="organizationName" min-width="150" />
-        <el-table-column label="培训时间" min-width="230">
+      <ElTable v-if="trainingExperienceList.length" :data="trainingExperienceList" border>
+        <ElTableColumn label="培训课程" prop="course" min-width="150" />
+        <ElTableColumn label="培训机构" prop="organizationName" min-width="150" />
+        <ElTableColumn label="培训时间" min-width="230">
           <template #default="{ row }">
             {{ formatHrmDateRange(row.startTime, row.endTime) }}
           </template>
-        </el-table-column>
-        <el-table-column label="培训成绩" prop="result" width="110" />
-        <el-table-column label="培训证书" prop="certificateName" min-width="150" />
-      </el-table>
-      <el-empty v-else :image-size="70" description="暂无数据" />
+        </ElTableColumn>
+        <ElTableColumn label="培训成绩" prop="result" width="110" />
+        <ElTableColumn label="培训证书" prop="certificateName" min-width="150" />
+      </ElTable>
+      <ElEmpty v-else :image-size="70" description="暂无数据" />
     </ContentWrap>
 
     <ContentWrap title="联系人">
-      <el-table v-if="contactList.length" :data="contactList" border>
-        <el-table-column label="联系人" prop="name" width="120" />
-        <el-table-column label="关系" prop="relation" width="100" />
-        <el-table-column label="联系电话" prop="phone" width="140" />
-        <el-table-column label="工作单位" prop="workUnit" min-width="150" />
-        <el-table-column label="联系地址" prop="address" min-width="180" />
-      </el-table>
-      <el-empty v-else :image-size="70" description="暂无数据" />
+      <ElTable v-if="contactList.length" :data="contactList" border>
+        <ElTableColumn label="联系人" prop="name" width="120" />
+        <ElTableColumn label="关系" prop="relation" width="100" />
+        <ElTableColumn label="联系电话" prop="phone" width="140" />
+        <ElTableColumn label="工作单位" prop="workUnit" min-width="150" />
+        <ElTableColumn label="联系地址" prop="address" min-width="180" />
+      </ElTable>
+      <ElEmpty v-else :image-size="70" description="暂无数据" />
     </ContentWrap>
   </div>
 </template>

@@ -189,73 +189,73 @@ defineExpose({ open })
     width="80%"
   >
     <ContentWrap>
-      <el-form
+      <ElForm
         ref="queryFormRef"
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
         label-width="80px"
       >
-        <el-form-item label="商品名称" prop="itemName">
-          <el-input
+        <ElFormItem label="商品名称" prop="itemName">
+          <ElInput
             v-model="queryParams.itemName"
             class="!w-240px"
             clearable
             placeholder="请输入商品名称"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="商品编号" prop="itemCode">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="商品编号" prop="itemCode">
+          <ElInput
             v-model="queryParams.itemCode"
             class="!w-240px"
             clearable
             placeholder="请输入商品编号"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="规格名称" prop="name">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="规格名称" prop="name">
+          <ElInput
             v-model="queryParams.name"
             class="!w-240px"
             clearable
             placeholder="请输入规格名称"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="规格编号" prop="code">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="规格编号" prop="code">
+          <ElInput
             v-model="queryParams.code"
             class="!w-240px"
             clearable
             placeholder="请输入规格编号"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="条码" prop="barCode">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="条码" prop="barCode">
+          <ElInput
             v-model="queryParams.barCode"
             class="!w-240px"
             clearable
             placeholder="请输入条码"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <ContentWrap class="!mb-0">
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -267,14 +267,14 @@ defineExpose({ open })
         @selection-change="handleSelectionChange"
         @row-dblclick="handleRowDblClick"
       >
-        <el-table-column
+        <ElTableColumn
           :reserve-selection="true"
           :selectable="isRowSelectable"
           align="center"
           type="selection"
           width="50"
         />
-        <el-table-column label="商品信息" min-width="220">
+        <ElTableColumn label="商品信息" min-width="220">
           <template #default="{ row }">
             <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
@@ -284,36 +284,36 @@ defineExpose({ open })
               品牌：{{ row.brandName }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格信息" min-width="220">
+        </ElTableColumn>
+        <ElTableColumn label="规格信息" min-width="220">
           <template #default="{ row }">
             <div>{{ row.name }}</div>
             <div v-if="row.code" class="text-12px text-gray-500">编号：{{ row.code }}</div>
             <div v-if="row.barCode" class="text-12px text-gray-500">条码：{{ row.barCode }}</div>
           </template>
-        </el-table-column>
-        <el-table-column label="金额(元)" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="金额(元)" min-width="160">
           <template #default="{ row }">
             <div v-if="row.costPrice !== undefined">成本价：{{ formatYuan(row.costPrice) }}</div>
             <div v-if="row.sellingPrice !== undefined">
               销售价：{{ formatYuan(row.sellingPrice) }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="重量(kg)" min-width="160">
+        </ElTableColumn>
+        <ElTableColumn label="重量(kg)" min-width="160">
           <template #default="{ row }">
             <div v-if="row.netWeight !== undefined">净重：{{ formatWeight(row.netWeight) }}</div>
             <div v-if="row.grossWeight !== undefined">
               毛重：{{ formatWeight(row.grossWeight) }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="长宽高(cm)" min-width="180">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="长宽高(cm)" min-width="180">
           <template #default="{ row }">
             {{ formatDimensionText(row.length, row.width, row.height) }}
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <div class="overflow-hidden">
         <Pagination
           v-model:limit="queryParams.pageSize"
@@ -325,8 +325,8 @@ defineExpose({ open })
     </ContentWrap>
 
     <template #footer>
-      <el-button type="primary" @click="handleConfirm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="handleConfirm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

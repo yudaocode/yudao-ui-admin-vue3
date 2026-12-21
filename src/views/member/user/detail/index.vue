@@ -85,67 +85,67 @@ onMounted(() => {
 
 <template>
   <div v-loading="loading">
-    <el-row :gutter="10">
+    <ElRow :gutter="10">
       <!-- 左上角：基本信息 -->
-      <el-col :span="14" class="detail-info-item">
+      <ElCol :span="14" class="detail-info-item">
         <UserBasicInfo :user="detailData">
           <template #header>
             <div class="card-header">
               <CardTitle title="基本信息" />
-              <el-button size="small" text type="primary" @click="handleForm()">编辑</el-button>
+              <ElButton size="small" text type="primary" @click="handleForm()">编辑</ElButton>
             </div>
           </template>
         </UserBasicInfo>
-      </el-col>
+      </ElCol>
       <!-- 右上角：账户信息 -->
-      <el-col :span="10" class="detail-info-item">
-        <el-card class="h-full" shadow="never">
+      <ElCol :span="10" class="detail-info-item">
+        <ElCard class="h-full" shadow="never">
           <template #header>
             <CardTitle title="账户信息" />
           </template>
           <UserAccountInfo :user="detailData" :wallet="wallet" />
-        </el-card>
-      </el-col>
+        </ElCard>
+      </ElCol>
       <!-- 下边：账户明细 -->
       <!-- TODO 芋艿：【订单管理】【售后管理】【收藏记录】-->
-      <el-card header="账户明细" shadow="never" style="width: 100%; margin-top: 20px">
+      <ElCard header="账户明细" shadow="never" style="width: 100%; margin-top: 20px">
         <template #header>
           <CardTitle title="账户明细" />
         </template>
-        <el-tabs>
-          <el-tab-pane label="积分">
+        <ElTabs>
+          <ElTabPane label="积分">
             <UserPointList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="签到" lazy>
+          </ElTabPane>
+          <ElTabPane label="签到" lazy>
             <UserSignList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="成长值" lazy>
+          </ElTabPane>
+          <ElTabPane label="成长值" lazy>
             <UserExperienceRecordList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="余额" lazy>
+          </ElTabPane>
+          <ElTabPane label="余额" lazy>
             <UserBalanceList v-if="wallet.id" :wallet-id="wallet.id" />
-          </el-tab-pane>
-          <el-tab-pane label="收货地址" lazy>
+          </ElTabPane>
+          <ElTabPane label="收货地址" lazy>
             <UserAddressList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="订单管理" lazy>
+          </ElTabPane>
+          <ElTabPane label="订单管理" lazy>
             <UserOrderList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="售后管理" lazy>
+          </ElTabPane>
+          <ElTabPane label="售后管理" lazy>
             <UserAfterSaleList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="收藏记录" lazy>
+          </ElTabPane>
+          <ElTabPane label="收藏记录" lazy>
             <UserFavoriteList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="优惠劵" lazy>
+          </ElTabPane>
+          <ElTabPane label="优惠劵" lazy>
             <UserCouponList :user-id="id" />
-          </el-tab-pane>
-          <el-tab-pane label="推广用户" lazy>
+          </ElTabPane>
+          <ElTabPane label="推广用户" lazy>
             <UserBrokerageList :bind-user-id="id" />
-          </el-tab-pane>
-        </el-tabs>
-      </el-card>
-    </el-row>
+          </ElTabPane>
+        </ElTabs>
+      </ElCard>
+    </ElRow>
   </div>
 
   <!-- 表单弹窗 -->

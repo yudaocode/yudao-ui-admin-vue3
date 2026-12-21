@@ -200,58 +200,58 @@ onMounted(handleQuery)
   <DocAlert title="三方登陆" url="https://doc.iocoder.cn/social-user/" />
   <DocAlert title="Excel 导入导出" url="https://doc.iocoder.cn/excel-import-and-export/" />
 
-  <el-row :gutter="20">
+  <ElRow :gutter="20">
     <!-- 左侧部门树 -->
-    <el-col :span="4" :xs="24">
+    <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
         <DeptTreeSelect @node-click="handleDeptNodeClick" />
       </ContentWrap>
-    </el-col>
-    <el-col :span="20" :xs="24">
+    </ElCol>
+    <ElCol :span="20" :xs="24">
       <!-- 搜索 -->
       <ContentWrap>
-        <el-form
+        <ElForm
           class="-mb-15px"
           :model="queryParams"
           ref="queryFormRef"
           :inline="true"
           label-width="68px"
         >
-          <el-form-item label="用户名称" prop="username">
-            <el-input
+          <ElFormItem label="用户名称" prop="username">
+            <ElInput
               v-model="queryParams.username"
               placeholder="请输入用户名称"
               clearable
               @keyup.enter="handleQuery"
               class="!w-240px"
             />
-          </el-form-item>
-          <el-form-item label="手机号码" prop="mobile">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="手机号码" prop="mobile">
+            <ElInput
               v-model="queryParams.mobile"
               placeholder="请输入手机号码"
               clearable
               @keyup.enter="handleQuery"
               class="!w-240px"
             />
-          </el-form-item>
-          <el-form-item label="状态" prop="status">
-            <el-select
+          </ElFormItem>
+          <ElFormItem label="状态" prop="status">
+            <ElSelect
               v-model="queryParams.status"
               placeholder="请选择用户状态"
               clearable
               class="!w-240px"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="创建时间" prop="createTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="创建时间" prop="createTime">
+            <ElDatePicker
               v-model="queryParams.createTime"
               value-format="YYYY-MM-DD HH:mm:ss"
               type="datetimerange"
@@ -259,27 +259,27 @@ onMounted(handleQuery)
               end-placeholder="结束日期"
               class="!w-240px"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-            <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-            <el-button
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+            <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+            <ElButton
               type="primary"
               plain
               @click="handleForm()"
               v-hasPermi="['system:user:create']"
             >
               <Icon icon="ep:plus" /> 新增
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="warning"
               plain
               @click="handleImport"
               v-hasPermi="['system:user:import']"
             >
               <Icon icon="ep:upload" /> 导入
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="success"
               plain
               @click="handleExport"
@@ -287,8 +287,8 @@ onMounted(handleQuery)
               v-hasPermi="['system:user:export']"
             >
               <Icon icon="ep:download" />导出
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="danger"
               plain
               :disabled="checkedIds.length === 0"
@@ -296,38 +296,38 @@ onMounted(handleQuery)
               v-hasPermi="['system:user:delete']"
             >
               <Icon icon="ep:delete" />批量删除
-            </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
       <!-- 列表 -->
       <ContentWrap>
-        <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-          <el-table-column type="selection" width="55" />
-          <el-table-column label="用户编号" align="center" key="id" prop="id" />
-          <el-table-column
+        <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+          <ElTableColumn type="selection" width="55" />
+          <ElTableColumn label="用户编号" align="center" key="id" prop="id" />
+          <ElTableColumn
             label="用户名称"
             align="center"
             prop="username"
             :show-overflow-tooltip="true"
           />
-          <el-table-column
+          <ElTableColumn
             label="用户昵称"
             align="center"
             prop="nickname"
             :show-overflow-tooltip="true"
           />
-          <el-table-column
+          <ElTableColumn
             label="部门"
             align="center"
             key="deptName"
             prop="deptName"
             :show-overflow-tooltip="true"
           />
-          <el-table-column label="手机号码" align="center" prop="mobile" width="120" />
-          <el-table-column label="状态" key="status">
+          <ElTableColumn label="手机号码" align="center" prop="mobile" width="120" />
+          <ElTableColumn label="状态" key="status">
             <template #default="scope">
-              <el-switch
+              <ElSwitch
                 v-model="scope.row.status"
                 :active-value="0"
                 :inactive-value="1"
@@ -335,26 +335,26 @@ onMounted(handleQuery)
                 :disabled="!checkPermi(['system:user:update'])"
               />
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             label="创建时间"
             align="center"
             prop="createTime"
             :formatter="dateTimeColumnFormatter"
             width="180"
           />
-          <el-table-column label="操作" align="center" width="160">
+          <ElTableColumn label="操作" align="center" width="160">
             <template #default="scope">
               <div class="flex items-center justify-center">
-                <el-button
+                <ElButton
                   type="primary"
                   link
                   @click="handleForm(scope.row.id)"
                   v-hasPermi="['system:user:update']"
                 >
                   <Icon icon="ep:edit" />修改
-                </el-button>
-                <el-dropdown
+                </ElButton>
+                <ElDropdown
                   @command="(command) => handleCommand(command, scope.row)"
                   v-hasPermi="[
                     'system:user:delete',
@@ -362,34 +362,34 @@ onMounted(handleQuery)
                     'system:permission:assign-user-role'
                   ]"
                 >
-                  <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+                  <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
                   <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item
+                    <ElDropdownMenu>
+                      <ElDropdownItem
                         command="handleDelete"
                         v-if="checkPermi(['system:user:delete'])"
                       >
                         <Icon icon="ep:delete" />删除
-                      </el-dropdown-item>
-                      <el-dropdown-item
+                      </ElDropdownItem>
+                      <ElDropdownItem
                         command="handleResetPwd"
                         v-if="checkPermi(['system:user:update-password'])"
                       >
                         <Icon icon="ep:key" />重置密码
-                      </el-dropdown-item>
-                      <el-dropdown-item
+                      </ElDropdownItem>
+                      <ElDropdownItem
                         command="handleAssignRole"
                         v-if="checkPermi(['system:permission:assign-user-role'])"
                       >
                         <Icon icon="ep:circle-check" />分配角色
-                      </el-dropdown-item>
-                    </el-dropdown-menu>
+                      </ElDropdownItem>
+                    </ElDropdownMenu>
                   </template>
-                </el-dropdown>
+                </ElDropdown>
               </div>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <Pagination
           :total="total"
           v-model:page="queryParams.pageNo"
@@ -397,8 +397,8 @@ onMounted(handleQuery)
           @pagination="handleRefresh"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 表单弹窗 -->
   <UserForm ref="formRef" @success="handleRefresh" />

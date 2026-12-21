@@ -379,14 +379,14 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" scroll width="560px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-alert
+      <ElAlert
         v-if="!formData.id && parentSubjectUsed"
         :closable="false"
         class="!mb-16px"
@@ -399,8 +399,8 @@ defineExpose({ open })
               : `上级科目已有 ${subjectUsage.voucherEntryCount} 条凭证分录、${subjectUsage.initialBalanceCount} 条初始余额和 ${subjectUsage.auxiliaryCombinationCount} 个辅助核算组合，创建后将全部迁移到新科目`
           }}
         </template>
-      </el-alert>
-      <el-alert
+      </ElAlert>
+      <ElAlert
         v-if="!!formData.id && (subjectUsage.used || subjectUsage.childCount > 0)"
         :closable="false"
         class="!mb-16px"
@@ -413,9 +413,9 @@ defineExpose({ open })
               : '该科目已有下级，科目类别、编码和辅助核算不能修改'
           }}
         </template>
-      </el-alert>
-      <el-form-item label="科目编码" prop="code">
-        <el-input
+      </ElAlert>
+      <ElFormItem label="科目编码" prop="code">
+        <ElInput
           v-model="formData.code"
           :disabled="codeDisabled"
           maxlength="64"
@@ -425,45 +425,45 @@ defineExpose({ open })
         <div class="text-12px leading-24px text-[var(--el-text-color-secondary)]">
           科目级次：{{ subjectCodeRule || '未配置' }}
         </div>
-      </el-form-item>
-      <el-form-item label="科目名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入科目名称" />
-      </el-form-item>
-      <el-form-item label="上级科目">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="科目名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="255" placeholder="请输入科目名称" />
+      </ElFormItem>
+      <ElFormItem label="上级科目">
+        <ElInput
           :model-value="
             parentSubject ? `${parentSubject.code} ${parentSubject.name}` : '无上级科目'
           "
           disabled
         />
-      </el-form-item>
-      <el-form-item label="科目类别" prop="category">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="科目类别" prop="category">
+        <ElSelect
           v-model="formData.category"
           :disabled="Boolean(parentSubject) || subjectUsage.childCount > 0"
           class="!w-1/1"
           placeholder="请选择科目类别"
         >
-          <el-option
+          <ElOption
             v-for="dict in categoryOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="余额方向" prop="balanceDirection">
-        <el-radio-group v-model="formData.balanceDirection" :disabled="subjectUsage.used">
-          <el-radio
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="余额方向" prop="balanceDirection">
+        <ElRadioGroup v-model="formData.balanceDirection" :disabled="subjectUsage.used">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="辅助核算">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="辅助核算">
         <FmsAuxiliaryTypeSelect
           v-model="formData.auxiliaryTypeIds"
           :disabled="auxiliaryTypeDisabled"
@@ -472,15 +472,15 @@ defineExpose({ open })
           @change="handleAuxiliaryTypeChange"
           @loaded="auxiliaryTypes = $event"
         />
-      </el-form-item>
+      </ElFormItem>
       <template v-if="auxiliaryMigrationRequired">
-        <el-alert
+        <ElAlert
           :closable="false"
           class="!mb-16px"
           title="请选择历史凭证要迁入的辅助核算项目，该操作不可撤销"
           type="warning"
         />
-        <el-form-item
+        <ElFormItem
           v-for="(mapping, index) in formData.auxiliaryMappings"
           :key="mapping.typeId"
           :label="getAuxiliaryTypeName(mapping.typeId)"
@@ -492,9 +492,9 @@ defineExpose({ open })
             :auxiliary-type-id="mapping.typeId"
             placeholder="请选择迁移项目"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
-      <el-form-item label="外币核算">
+      <ElFormItem label="外币核算">
         <FmsCurrencySelect
           v-model="formData.currencyIds"
           :disabled="parentSubjectUsed"
@@ -502,38 +502,38 @@ defineExpose({ open })
           multiple
           placeholder="请选择币别"
         />
-      </el-form-item>
-      <el-form-item label="数量核算">
-        <el-checkbox
+      </ElFormItem>
+      <ElFormItem label="数量核算">
+        <ElCheckbox
           v-model="formData.quantityAccounting"
           :disabled="parentSubjectUsed || subjectUsage.quantityDataCount > 0"
         >
           启用数量核算
-        </el-checkbox>
-      </el-form-item>
-      <el-form-item v-if="formData.quantityAccounting" label="数量单位" prop="quantityUnit">
-        <el-input
+        </ElCheckbox>
+      </ElFormItem>
+      <ElFormItem v-if="formData.quantityAccounting" label="数量单位" prop="quantityUnit">
+        <ElInput
           v-model="formData.quantityUnit"
           :disabled="parentSubjectUsed"
           maxlength="255"
           placeholder="请输入数量单位"
         />
-      </el-form-item>
-      <el-form-item label="现金项">
-        <el-checkbox v-model="formData.cash" :disabled="Boolean(parentSubject?.cash)">
+      </ElFormItem>
+      <ElFormItem label="现金项">
+        <ElCheckbox v-model="formData.cash" :disabled="Boolean(parentSubject?.cash)">
           现金及现金等价物
-        </el-checkbox>
-      </el-form-item>
-    </el-form>
+        </ElCheckbox>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button
+      <ElButton
         :disabled="formLoading || parentDataMigrationBlocked"
         type="primary"
         @click="submitForm"
       >
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

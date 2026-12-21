@@ -81,57 +81,54 @@ async function confirmSyncPropertyTable(id: number) {
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ product.name }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
-        <el-button
+        <ElButton
           @click="handleForm(product.id)"
           v-hasPermi="['iot:product:update']"
           :disabled="product.status === ProductStatusEnum.PUBLISHED"
         >
           编辑
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="primary"
           @click="confirmPublish(product.id)"
           v-hasPermi="['iot:product:update']"
           v-if="product.status === ProductStatusEnum.UNPUBLISHED"
         >
           发布
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           @click="confirmUnpublish(product.id)"
           v-hasPermi="['iot:product:update']"
           v-if="product.status === ProductStatusEnum.PUBLISHED"
         >
           撤销发布
-        </el-button>
-        <el-button
-          @click="confirmSyncPropertyTable(product.id)"
-          v-hasPermi="['iot:product:update']"
-        >
+        </ElButton>
+        <ElButton @click="confirmSyncPropertyTable(product.id)" v-hasPermi="['iot:product:update']">
           同步物模型表结构
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="1" direction="horizontal">
-      <el-descriptions-item label="ProductKey">
+    <ElDescriptions :column="1" direction="horizontal">
+      <ElDescriptionsItem label="ProductKey">
         {{ product.productKey }}
-        <el-button @click="copyToClipboard(product.productKey)">复制</el-button>
-      </el-descriptions-item>
-      <el-descriptions-item label="设备总数">
+        <ElButton @click="copyToClipboard(product.productKey)">复制</ElButton>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="设备总数">
         <span class="ml-20px mr-10px">{{ product.deviceCount ?? '加载中...' }}</span>
-        <el-button @click="goToDeviceList(product.id)">前往管理</el-button>
-      </el-descriptions-item>
-    </el-descriptions>
+        <ElButton @click="goToDeviceList(product.id)">前往管理</ElButton>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
   <!-- 表单弹窗：添加/修改 -->
   <ProductForm ref="formRef" @success="emit('refresh')" />

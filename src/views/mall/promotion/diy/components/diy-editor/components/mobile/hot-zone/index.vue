@@ -8,7 +8,7 @@ const props = defineProps<{ property: HotZoneProperty }>()
 
 <template>
   <div class="relative h-full min-h-30px w-full">
-    <el-image :src="property.imgUrl" class="pointer-events-none h-full w-full select-none" />
+    <ElImage :src="property.imgUrl" class="pointer-events-none h-full w-full select-none" />
     <div
       v-for="(item, index) in property.list"
       :key="index"

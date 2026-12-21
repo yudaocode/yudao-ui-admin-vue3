@@ -150,10 +150,10 @@ defineExpose({ open })
 
 <template>
   <Dialog title="导入 Skill" v-model="dialogVisible" width="640px">
-    <el-tabs v-model="activeTab">
+    <ElTabs v-model="activeTab">
       <!-- 上传 ZIP -->
-      <el-tab-pane label="上传 ZIP" name="zip">
-        <el-upload
+      <ElTabPane label="上传 ZIP" name="zip">
+        <ElUpload
           drag
           action="#"
           accept=".zip,application/zip"
@@ -173,7 +173,7 @@ defineExpose({ open })
               仅支持 .zip，不超过 {{ ZIP_SIZE_MAX_MB }} MB；包内根目录或一级子目录需含 SKILL.md
             </div>
           </template>
-        </el-upload>
+        </ElUpload>
 
         <!-- 已选的文件与解析状态 -->
         <div
@@ -185,23 +185,23 @@ defineExpose({ open })
           <span class="flex-shrink-0 text-[var(--el-text-color-secondary)]">
             {{ formatFileSize(zipFile.size) }}
           </span>
-          <el-tag v-if="parsing" type="info" size="small">解析中</el-tag>
-          <el-tag v-else-if="preview" type="success" size="small">解析成功</el-tag>
-          <el-tag v-else type="danger" size="small">解析失败</el-tag>
+          <ElTag v-if="parsing" type="info" size="small">解析中</ElTag>
+          <ElTag v-else-if="preview" type="success" size="small">解析成功</ElTag>
+          <ElTag v-else type="danger" size="small">解析失败</ElTag>
         </div>
 
         <!-- 解析结果 -->
         <template v-if="preview">
-          <el-descriptions class="mt-12px" :column="2" size="small" border>
-            <el-descriptions-item label="名称">{{ preview.name }}</el-descriptions-item>
-            <el-descriptions-item label="版本">{{ preview.version }}</el-descriptions-item>
-            <el-descriptions-item label="内容" :span="2">
+          <ElDescriptions class="mt-12px" :column="2" size="small" border>
+            <ElDescriptionsItem label="名称">{{ preview.name }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="版本">{{ preview.version }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="内容" :span="2">
               {{ preview.fileCount }} 个文件 · {{ preview.directoryCount }} 个目录
-            </el-descriptions-item>
-            <el-descriptions-item label="简介" :span="2">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="简介" :span="2">
               {{ preview.description }}
-            </el-descriptions-item>
-          </el-descriptions>
+            </ElDescriptionsItem>
+          </ElDescriptions>
           <div class="mt-12px mb-6px flex items-center text-13px">
             <span class="font-600">SKILL.md 预览</span>
             <span class="ml-auto text-12px text-[var(--el-text-color-secondary)]">
@@ -209,42 +209,42 @@ defineExpose({ open })
             </span>
           </div>
           <pre class="skill-import__content">{{ preview.content }}</pre>
-          <el-checkbox v-if="preview.exists" v-model="zipOverwrite" class="mt-8px">
+          <ElCheckbox v-if="preview.exists" v-model="zipOverwrite" class="mt-8px">
             覆盖我已有的同名技能（不勾选则新建一个）
-          </el-checkbox>
+          </ElCheckbox>
         </template>
-      </el-tab-pane>
+      </ElTabPane>
 
       <!-- 从 Git 拉取 -->
-      <el-tab-pane label="从 Git 拉取" name="git">
-        <el-form ref="gitFormRef" :model="gitForm" :rules="gitRules" label-width="90px">
-          <el-form-item label="仓库地址" prop="url">
-            <el-input
+      <ElTabPane label="从 Git 拉取" name="git">
+        <ElForm ref="gitFormRef" :model="gitForm" :rules="gitRules" label-width="90px">
+          <ElFormItem label="仓库地址" prop="url">
+            <ElInput
               v-model="gitForm.url"
               placeholder="https://github.com/yudaocode/ai-skills.git"
               maxlength="500"
               clearable
             />
-          </el-form-item>
-          <el-form-item label="分支" prop="branch">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="分支" prop="branch">
+            <ElInput
               v-model="gitForm.branch"
               placeholder="留空取仓库的默认分支"
               maxlength="200"
               clearable
             />
-          </el-form-item>
-          <el-form-item label="子目录" prop="directory">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="子目录" prop="directory">
+            <ElInput
               v-model="gitForm.directory"
               placeholder="skills/sql-daily-report"
               maxlength="500"
               clearable
             />
             <div class="skill-import__help">留空表示仓库根目录；该目录下需包含 SKILL.md</div>
-          </el-form-item>
-          <el-form-item label="访问令牌" prop="token">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="访问令牌" prop="token">
+            <ElInput
               v-model="gitForm.token"
               type="password"
               show-password
@@ -255,30 +255,30 @@ defineExpose({ open })
             <div class="skill-import__help">
               私有仓库填写 Personal Access Token，仅本次拉取使用，不落库
             </div>
-          </el-form-item>
-          <el-form-item label-width="90px">
-            <el-checkbox v-model="gitForm.overwrite">
+          </ElFormItem>
+          <ElFormItem label-width="90px">
+            <ElCheckbox v-model="gitForm.overwrite">
               覆盖我已有的同名技能（不勾选则新建一个）
-            </el-checkbox>
-          </el-form-item>
-        </el-form>
-        <el-alert type="info" :closable="false" show-icon>
+            </ElCheckbox>
+          </ElFormItem>
+        </ElForm>
+        <ElAlert type="info" :closable="false" show-icon>
           <div>一次性拉取：浅克隆指定分支，读取子目录后写入文件树。</div>
           <div>不做持续同步；仓库更新后可再次导入覆盖。</div>
           <div>只导入 {{ FILE_TYPES }} 文本文件，脚本、图片等其它文件会跳过。</div>
-        </el-alert>
-      </el-tab-pane>
-    </el-tabs>
+        </ElAlert>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button
+      <ElButton
         type="primary"
         :loading="importing"
         :disabled="activeTab === 'zip' && !preview"
         @click="submit"
       >
         导 入
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

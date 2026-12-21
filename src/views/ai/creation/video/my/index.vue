@@ -173,23 +173,23 @@ onBeforeUnmount(stopPolling)
             <span v-if="hasRunning" class="text-12px text-[var(--el-text-color-secondary)]">
               自动刷新中
             </span>
-            <el-select
+            <ElSelect
               v-model="myQuery.type"
               placeholder="全部类型"
               clearable
               class="!w-130px"
               @change="handleSearch"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-            <el-button @click="push({ name: 'AiVideoMarket' })">
+            </ElSelect>
+            <ElButton @click="push({ name: 'AiVideoMarket' })">
               <Icon icon="ep:shop" class="mr-5px" /> 视频市场
-            </el-button>
+            </ElButton>
           </div>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto pr-4px">

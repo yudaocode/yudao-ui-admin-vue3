@@ -105,40 +105,40 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="签到天数" prop="day">
-        <el-input-number v-model="formData.day" :min="1" :max="7" :precision="0" />
-        <el-text class="mx-1" style="margin-left: 10px" type="danger">
+      <ElFormItem label="签到天数" prop="day">
+        <ElInputNumber v-model="formData.day" :min="1" :max="7" :precision="0" />
+        <ElText class="mx-1" style="margin-left: 10px" type="danger">
           只允许设置 1-7，默认签到 7 天为一个周期
-        </el-text>
-      </el-form-item>
-      <el-form-item label="奖励积分" prop="point">
-        <el-input-number v-model="formData.point" :min="0" :precision="0" />
-      </el-form-item>
-      <el-form-item label="奖励经验" prop="experience">
-        <el-input-number v-model="formData.experience" :min="0" :precision="0" />
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+        </ElText>
+      </ElFormItem>
+      <ElFormItem label="奖励积分" prop="point">
+        <ElInputNumber v-model="formData.point" :min="0" :precision="0" />
+      </ElFormItem>
+      <ElFormItem label="奖励经验" prop="experience">
+        <ElInputNumber v-model="formData.experience" :min="0" :precision="0" />
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

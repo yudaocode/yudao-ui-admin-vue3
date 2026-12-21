@@ -152,29 +152,29 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="目的名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入目的名称" />
-      </el-form-item>
-      <el-form-item label="目的描述" prop="description">
-        <el-input v-model="formData.description" height="150px" type="textarea" />
-      </el-form-item>
-      <el-form-item label="目的类型" prop="type">
-        <el-select v-model="formData.type" @change="handleTypeChange">
-          <el-option
+      <ElFormItem label="目的名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入目的名称" />
+      </ElFormItem>
+      <ElFormItem label="目的描述" prop="description">
+        <ElInput v-model="formData.description" height="150px" type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="目的类型" prop="type">
+        <ElSelect v-model="formData.type" @change="handleTypeChange">
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
       <HttpConfigForm v-if="IotDataSinkTypeEnum.HTTP === formData.type" v-model="formData.config" />
       <TcpConfigForm v-if="IotDataSinkTypeEnum.TCP === formData.type" v-model="formData.config" />
       <WebSocketConfigForm
@@ -202,21 +202,21 @@ defineExpose({ open })
         v-if="IotDataSinkTypeEnum.REDIS_STREAM === formData.type"
         v-model="formData.config"
       />
-      <el-form-item label="目的状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="目的状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

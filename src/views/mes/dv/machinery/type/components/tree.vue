@@ -86,14 +86,14 @@ defineExpose({ loadTree, clearCurrent, reset })
 </script>
 
 <template>
-  <el-input
+  <ElInput
     v-model="filterText"
     placeholder="搜索分类"
     clearable
     class="mb-12px"
     :prefix-icon="iconSearch"
   />
-  <el-tree
+  <ElTree
     ref="treeRef"
     :data="treeData"
     :props="treeProps"

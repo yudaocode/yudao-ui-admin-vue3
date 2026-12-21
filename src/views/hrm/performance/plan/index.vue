@@ -170,93 +170,93 @@ onMounted(refresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="76px"
     >
-      <el-form-item label="计划名称" prop="name">
-        <el-input
+      <ElFormItem label="计划名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           clearable
           class="!w-220px"
           placeholder="请输入计划名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="openForm('create')"
           v-hasPermi="['hrm:performance:plan:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs v-model="queryParams.status" class="-mt-10px mb-10px" @tab-change="handleStatusChange">
-      <el-tab-pane
+    <ElTabs v-model="queryParams.status" class="-mt-10px mb-10px" @tab-change="handleStatusChange">
+      <ElTabPane
         v-for="tab in statusTabs"
         :key="tab.value"
         :label="`${tab.label}（${tab.count}）`"
         :name="tab.value"
       />
-    </el-tabs>
+    </ElTabs>
 
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="计划名称" prop="name" min-width="180" show-overflow-tooltip>
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="计划名称" prop="name" min-width="180" show-overflow-tooltip>
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row.id)">
+          <ElButton link type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="考核模板"
         prop="assessmentTemplateName"
         min-width="150"
         show-overflow-tooltip
       />
-      <el-table-column
+      <ElTableColumn
         label="结果模板"
         prop="resultTemplateName"
         min-width="140"
         show-overflow-tooltip
       />
-      <el-table-column label="考核周期" align="center" prop="cycle" width="120" />
-      <el-table-column label="起止日期" align="center" min-width="190">
+      <ElTableColumn label="考核周期" align="center" prop="cycle" width="120" />
+      <ElTableColumn label="起止日期" align="center" min-width="190">
         <template #default="scope">
           {{ formatHrmDateRange(scope.row.startTime, scope.row.endTime) }}
         </template>
-      </el-table-column>
-      <el-table-column label="参评/完成" align="center" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="参评/完成" align="center" width="110">
         <template #default="scope">
           {{ scope.row.employeeCount || 0 }} / {{ scope.row.finishedCount || 0 }}
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="阶段" align="center" prop="stageType" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="阶段" align="center" prop="stageType" width="110">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="scope.row.stageType" />
         </template>
-      </el-table-column>
-      <el-table-column label="阶段人数" min-width="260">
+      </ElTableColumn>
+      <ElTableColumn label="阶段人数" min-width="260">
         <template #default="scope">
           <div v-if="getStageCountList(scope.row).length" class="flex flex-wrap gap-6px">
-            <el-tag
+            <ElTag
               v-for="item in getStageCountList(scope.row)"
               :key="item.stageType"
               effect="plain"
@@ -265,23 +265,23 @@ onMounted(refresh)
               {{
                 getDictLabel(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS, item.stageType) || '未知阶段'
               }}（{{ item.count }}）
-            </el-tag>
+            </ElTag>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="170"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" min-width="380" fixed="right">
+      <ElTableColumn label="操作" align="center" min-width="380" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('view', scope.row.id)">
+          <ElButton link type="primary" @click="openForm('view', scope.row.id)">
             查看考核设置
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmPerformancePlanStatus.NOT_STARTED"
             v-hasPermi="['hrm:performance:plan:delete']"
             link
@@ -289,8 +289,8 @@ onMounted(refresh)
             @click="handleDelete(scope.row)"
           >
             删除考核
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmPerformancePlanStatus.NOT_STARTED"
             v-hasPermi="['hrm:performance:plan:update']"
             link
@@ -298,8 +298,8 @@ onMounted(refresh)
             @click="handleDetail(scope.row.id, 'employees')"
           >
             检查并开启考核
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmPerformancePlanStatus.RUNNING && scope.row.scoringReady"
             v-hasPermi="['hrm:performance:plan:update']"
             link
@@ -307,8 +307,8 @@ onMounted(refresh)
             @click="handleAction(scope.row, 'score')"
           >
             开始评分
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmPerformancePlanStatus.RUNNING && scope.row.interviewReady"
             v-hasPermi="['hrm:performance:plan:update']"
             link
@@ -316,8 +316,8 @@ onMounted(refresh)
             @click="handleAction(scope.row, 'interview')"
           >
             发起绩效面谈
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmPerformancePlanStatus.RUNNING && scope.row.archiveReady"
             v-hasPermi="['hrm:performance:plan:update']"
             link
@@ -325,8 +325,8 @@ onMounted(refresh)
             @click="handleAction(scope.row, 'archive')"
           >
             归档
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmPerformancePlanStatus.RUNNING"
             v-hasPermi="['hrm:performance:plan:update']"
             link
@@ -334,8 +334,8 @@ onMounted(refresh)
             @click="handleAction(scope.row, 'terminate')"
           >
             终止考核
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               scope.row.status === HrmPerformancePlanStatus.RUNNING ||
               scope.row.status === HrmPerformancePlanStatus.TERMINATED
@@ -345,8 +345,8 @@ onMounted(refresh)
             @click="handleDetail(scope.row.id, 'employees')"
           >
             {{ scope.row.status === HrmPerformancePlanStatus.TERMINATED ? '考核记录' : '考核结果' }}
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="scope.row.status === HrmPerformancePlanStatus.ARCHIVED"
             v-hasPermi="['hrm:performance:plan:delete']"
             link
@@ -354,10 +354,10 @@ onMounted(refresh)
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

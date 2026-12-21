@@ -129,50 +129,50 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
     <!-- 邮箱服务配置 -->
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="110px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入邮箱服务名称" />
-      </el-form-item>
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入邮箱服务名称" />
+      </ElFormItem>
       <template v-for="protocol in protocols" :key="protocol.key">
-        <el-divider content-position="left">{{ protocol.label }}</el-divider>
-        <el-form-item label="服务器域名" :prop="protocol.key + '.host'" :rules="hostRules">
-          <el-input v-model="formData[protocol.key].host" placeholder="请输入服务器域名" />
-        </el-form-item>
-        <el-form-item label="端口">
-          <el-input-number v-model="formData[protocol.key].port" :min="1" :max="65535" />
-        </el-form-item>
-        <el-form-item label="连接加密">
-          <el-radio-group
+        <ElDivider content-position="left">{{ protocol.label }}</ElDivider>
+        <ElFormItem label="服务器域名" :prop="protocol.key + '.host'" :rules="hostRules">
+          <ElInput v-model="formData[protocol.key].host" placeholder="请输入服务器域名" />
+        </ElFormItem>
+        <ElFormItem label="端口">
+          <ElInputNumber v-model="formData[protocol.key].port" :min="1" :max="65535" />
+        </ElFormItem>
+        <ElFormItem label="连接加密">
+          <ElRadioGroup
             :model-value="formData[protocol.key].sslEnable"
             @change="(value) => handleSecurityChange(protocol.key, Boolean(value))"
           >
-            <el-radio :value="true">SSL</el-radio>
-            <el-radio :value="false">STARTTLS</el-radio>
-          </el-radio-group>
-        </el-form-item>
+            <ElRadio :value="true">SSL</ElRadio>
+            <ElRadio :value="false">STARTTLS</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
       </template>
-      <el-form-item label="状态">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="状态">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

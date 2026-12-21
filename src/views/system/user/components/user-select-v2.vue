@@ -180,7 +180,7 @@ onMounted(selectCurrentUser)
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-tooltip :disabled="selectedItems.length === 0" placement="top" :show-after="500">
+    <ElTooltip :disabled="selectedItems.length === 0" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItems.length > 0" class="flex gap-[10px]">
           <div v-for="selectedItem in selectedItems" :key="selectedItem.id" class="leading-6">
@@ -191,7 +191,7 @@ onMounted(selectCurrentUser)
           </div>
         </div>
       </template>
-      <el-input
+      <ElInput
         :model-value="displayLabel"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -199,7 +199,7 @@ onMounted(selectCurrentUser)
         :suffix-icon="suffixIcon"
         :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
       />
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 弹窗必须放在 div 外部，否则弹窗内的点击事件会冒泡到 div 触发 handleClick -->
   <!-- Dialog append-to-body 即可-->

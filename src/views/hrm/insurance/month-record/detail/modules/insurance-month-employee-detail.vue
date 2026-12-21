@@ -88,7 +88,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="drawerVisible" destroy-on-close size="980px" title="员工月度社保详情">
+  <ElDrawer v-model="drawerVisible" destroy-on-close size="980px" title="员工月度社保详情">
     <div v-loading="loading" class="min-h-320px">
       <div class="mb-18px flex items-start justify-between gap-16px">
         <div class="min-w-0">
@@ -103,7 +103,7 @@ defineExpose({ open })
             <template v-if="detail?.month != null"> {{ detail?.month }} 月</template>
           </div>
         </div>
-        <el-button
+        <ElButton
           v-if="editable && detail"
           v-hasPermi="['hrm:insurance:month-record:update']"
           plain
@@ -111,50 +111,50 @@ defineExpose({ open })
           @click="handleEdit"
         >
           <Icon icon="ep:edit" class="mr-5px" />编辑
-        </el-button>
+        </ElButton>
       </div>
 
-      <el-descriptions :column="3" border class="mb-20px">
-        <el-descriptions-item label="性别">
+      <ElDescriptions :column="3" border class="mb-20px">
+        <ElDescriptionsItem label="性别">
           <dict-tag
             v-if="detail?.sex != null"
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="detail.sex"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="年龄">{{ detail?.age }}</el-descriptions-item>
-        <el-descriptions-item label="工号">{{ detail?.jobNumber }}</el-descriptions-item>
-        <el-descriptions-item label="部门">{{ detail?.deptName }}</el-descriptions-item>
-        <el-descriptions-item label="员工状态">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="年龄">{{ detail?.age }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="工号">{{ detail?.jobNumber }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="部门">{{ detail?.deptName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="员工状态">
           <dict-tag
             v-if="detail?.employeeStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="detail.employeeStatus"
           />
-        </el-descriptions-item>
-        <el-descriptions-item label="入职日期">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="入职日期">
           {{ formatHrmDate(detail?.entryTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="参保城市">{{ detail?.areaName }}</el-descriptions-item>
-        <el-descriptions-item label="身份证号">{{ detail?.idNumber }}</el-descriptions-item>
-        <el-descriptions-item label="个人社保号">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="参保城市">{{ detail?.areaName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="身份证号">{{ detail?.idNumber }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="个人社保号">
           {{ detail?.socialSecurityNumber }}
-        </el-descriptions-item>
-        <el-descriptions-item label="个人公积金号">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="个人公积金号">
           {{ detail?.accumulationFundNumber }}
-        </el-descriptions-item>
-        <el-descriptions-item label="参保方案">{{ detail?.schemeName }}</el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="参保方案">{{ detail?.schemeName }}</ElDescriptionsItem>
+      </ElDescriptions>
 
       <div class="mb-10px text-15px font-600">缴费项目</div>
-      <el-table :data="projects" border show-summary :summary-method="projectSummary">
-        <el-table-column label="缴纳项目" min-width="130">
+      <ElTable :data="projects" border show-summary :summary-method="projectSummary">
+        <ElTableColumn label="缴纳项目" min-width="130">
           <template #default="scope">{{ formatHrmInsuranceProjectName(scope.row) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="缴纳基数" min-width="100" prop="baseAmount">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="缴纳基数" min-width="100" prop="baseAmount">
           <template #default="scope">{{ formatHrmMoney(scope.row.baseAmount) }}</template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           v-if="detail?.schemeType === HrmInsuranceSchemeType.PROPORTION"
           align="right"
           label="企业比例"
@@ -162,8 +162,8 @@ defineExpose({ open })
           prop="corporateRate"
         >
           <template #default="scope">{{ formatHrmRate(scope.row.corporateRate) }}</template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           v-if="detail?.schemeType === HrmInsuranceSchemeType.PROPORTION"
           align="right"
           label="个人比例"
@@ -171,17 +171,17 @@ defineExpose({ open })
           prop="personalRate"
         >
           <template #default="scope">{{ formatHrmRate(scope.row.personalRate) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="个人缴纳" min-width="100" prop="personalAmount">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="个人缴纳" min-width="100" prop="personalAmount">
           <template #default="scope">{{ formatHrmMoney(scope.row.personalAmount) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="企业缴纳" min-width="100" prop="corporateAmount">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="企业缴纳" min-width="100" prop="corporateAmount">
           <template #default="scope">{{ formatHrmMoney(scope.row.corporateAmount) }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="合计缴费" min-width="100" prop="totalAmount">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="合计缴费" min-width="100" prop="totalAmount">
           <template #default="scope">{{ formatHrmMoney(scope.row.totalAmount) }}</template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </div>
-  </el-drawer>
+  </ElDrawer>
 </template>

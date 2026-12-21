@@ -110,7 +110,7 @@ onMounted(loadAreaTree)
 </script>
 
 <template>
-  <el-cascader
+  <ElCascader
     v-model="selectedValue"
     class="w-full"
     :options="areaTree"

@@ -164,7 +164,7 @@ defineExpose({
       bottom: position.bottom != null ? position.bottom + 'px' : 'auto'
     }"
   >
-    <el-scrollbar ref="scrollRef" max-height="300px">
+    <ElScrollbar ref="scrollRef" max-height="300px">
       <!-- 所有人：虚拟项，仅群主可选；蓝色方块 + 群体图标，跟下面的成员头像区分 -->
       <div
         v-if="allItem"
@@ -200,7 +200,7 @@ defineExpose({
         :clickable="false"
         @click.stop="handleSelect(member)"
       />
-    </el-scrollbar>
+    </ElScrollbar>
 
     <!-- 三角指针：picker 在 @ 下方（position.top 锚定）→ 箭头朝上贴顶；picker 在 @ 上方（position.bottom 锚定）→ 箭头朝下贴底 -->
     <div

@@ -324,7 +324,7 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -349,17 +349,17 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
       </div>
     </template>
     <div>
-      <el-form ref="formRef" :model="configForm" label-position="top" :rules="formRules">
-        <el-form-item label="触发器类型" prop="type">
-          <el-select v-model="configForm.type" @change="changeTriggerType">
-            <el-option
+      <ElForm ref="formRef" :model="configForm" label-position="top" :rules="formRules">
+        <ElFormItem label="触发器类型" prop="type">
+          <ElSelect v-model="configForm.type" @change="changeTriggerType">
+            <ElOption
               v-for="(item, index) in triggerTypeOptions"
               :key="index"
               :value="item.value"
               :label="item.label"
             />
-          </el-select>
-        </el-form-item>
+          </ElSelect>
+        </ElFormItem>
         <!-- HTTP 请求触发器 -->
         <div
           v-if="
@@ -378,11 +378,11 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
         <!-- 表单数据修改触发器 -->
         <div v-if="configForm.type === BpmTriggerTypeEnum.FORM_UPDATE">
           <div v-for="(formSetting, index) in configForm.formSettings" :key="index">
-            <el-card class="w-580px mt-4">
+            <ElCard class="w-580px mt-4">
               <template #header>
                 <div class="flex items-center justify-between">
                   <div>修改表单设置 {{ index + 1 }}</div>
-                  <el-button
+                  <ElButton
                     type="primary"
                     plain
                     circle
@@ -390,7 +390,7 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                     @click="deleteFormSetting(index)"
                   >
                     <Icon icon="ep:close" />
-                  </el-button>
+                  </ElButton>
                 </div>
               </template>
 
@@ -400,7 +400,7 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                 @update-condition="(val) => handleConditionUpdate(index, val)"
               />
               <div class="cursor-pointer" v-if="formSetting.conditionType">
-                <el-tag
+                <ElTag
                   type="success"
                   effect="light"
                   closable
@@ -408,17 +408,17 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                   @click="openFormSettingCondition(index, formSetting)"
                 >
                   {{ showConditionText(formSetting) }}
-                </el-tag>
+                </ElTag>
               </div>
-              <el-button
+              <ElButton
                 v-else
                 type="primary"
                 text
                 @click="addFormSettingCondition(index, formSetting)"
               >
                 <Icon icon="ep:link" class="mr-5px" />添加条件
-              </el-button>
-              <el-divider content-position="left">修改表单字段设置</el-divider>
+              </ElButton>
+              <ElDivider content-position="left">修改表单字段设置</ElDivider>
               <!-- 表单字段修改设置 -->
               <div
                 class="flex items-center"
@@ -426,27 +426,27 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                 :key="key"
               >
                 <div class="mr-2 flex items-center">
-                  <el-form-item>
-                    <el-select
+                  <ElFormItem>
+                    <ElSelect
                       class="w-160px!"
                       :model-value="key"
                       @update:model-value="(newKey) => updateFormFieldKey(formSetting, key, newKey)"
                       placeholder="请选择表单字段"
                       :disabled="key !== ''"
                     >
-                      <el-option
+                      <ElOption
                         v-for="(field, fIdx) in optionalUpdateFormFields"
                         :key="fIdx"
                         :label="field.title"
                         :value="field.field"
                         :disabled="field.disabled"
                       />
-                    </el-select>
-                  </el-form-item>
+                    </ElSelect>
+                  </ElFormItem>
                 </div>
-                <div class="mx-2"><el-form-item>的值设置为</el-form-item></div>
+                <div class="mx-2"><ElFormItem>的值设置为</ElFormItem></div>
                 <div class="mr-2">
-                  <el-form-item
+                  <ElFormItem
                     :prop="`formSettings.${index}.updateFormFields.${key}`"
                     :rules="{
                       required: true,
@@ -454,46 +454,46 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                       trigger: 'blur'
                     }"
                   >
-                    <el-input
+                    <ElInput
                       class="w-160px"
                       v-model="formSetting.updateFormFields![key]"
                       placeholder="请输入"
                       :disabled="!key"
                     />
-                  </el-form-item>
+                  </ElFormItem>
                 </div>
                 <div class="mr-1 pt-1 cursor-pointer">
-                  <el-form-item>
+                  <ElFormItem>
                     <Icon
                       icon="ep:delete"
                       :size="18"
                       @click="deleteFormFieldSetting(formSetting, key)"
                     />
-                  </el-form-item>
+                  </ElFormItem>
                 </div>
               </div>
 
               <!-- 添加表单字段按钮 -->
-              <el-button type="primary" text @click="addFormFieldSetting(formSetting)">
+              <ElButton type="primary" text @click="addFormFieldSetting(formSetting)">
                 <Icon icon="ep:memo" class="mr-5px" />添加修改字段
-              </el-button>
-            </el-card>
+              </ElButton>
+            </ElCard>
           </div>
 
           <!-- 添加新的设置 -->
-          <el-button class="mt-6" type="primary" text @click="addFormSetting">
+          <ElButton class="mt-6" type="primary" text @click="addFormSetting">
             <Icon icon="ep:setting" class="mr-5px" />添加设置
-          </el-button>
+          </ElButton>
         </div>
 
         <!-- 表单数据删除触发器 -->
         <div v-if="configForm.type === BpmTriggerTypeEnum.FORM_DELETE">
           <div v-for="(formSetting, index) in configForm.formSettings" :key="index">
-            <el-card class="w-580px mt-4">
+            <ElCard class="w-580px mt-4">
               <template #header>
                 <div class="flex items-center justify-between">
                   <div>删除表单设置 {{ index + 1 }}</div>
-                  <el-button
+                  <ElButton
                     type="primary"
                     plain
                     circle
@@ -501,7 +501,7 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                     @click="deleteFormSetting(index)"
                   >
                     <Icon icon="ep:close" />
-                  </el-button>
+                  </ElButton>
                 </div>
               </template>
 
@@ -511,7 +511,7 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                 @update-condition="(val) => handleConditionUpdate(index, val)"
               />
               <div class="cursor-pointer" v-if="formSetting.conditionType">
-                <el-tag
+                <ElTag
                   type="warning"
                   effect="light"
                   closable
@@ -519,50 +519,50 @@ defineExpose({ openDrawer, showTriggerNodeConfig })
                   @click="openFormSettingCondition(index, formSetting)"
                 >
                   {{ showConditionText(formSetting) }}
-                </el-tag>
+                </ElTag>
               </div>
-              <el-button
+              <ElButton
                 v-else
                 type="primary"
                 text
                 @click="addFormSettingCondition(index, formSetting)"
               >
                 <Icon icon="ep:link" class="mr-5px" />添加条件
-              </el-button>
+              </ElButton>
 
-              <el-divider content-position="left">删除表单字段设置</el-divider>
+              <ElDivider content-position="left">删除表单字段设置</ElDivider>
               <!-- 表单字段删除设置 -->
               <div class="flex flex-wrap gap-2">
-                <el-select
+                <ElSelect
                   v-model="formSetting.deleteFields"
                   multiple
                   placeholder="请选择要删除的字段"
                   class="w-full"
                 >
-                  <el-option
+                  <ElOption
                     v-for="field in formFields"
                     :key="field.field"
                     :label="field.title"
                     :value="field.field"
                   />
-                </el-select>
+                </ElSelect>
               </div>
-            </el-card>
+            </ElCard>
           </div>
 
           <!-- 添加新的设置 -->
-          <el-button class="mt-6" type="primary" text @click="addFormSetting">
+          <ElButton class="mt-6" type="primary" text @click="addFormSetting">
             <Icon icon="ep:setting" class="mr-5px" />添加设置
-          </el-button>
+          </ElButton>
         </div>
-      </el-form>
+      </ElForm>
     </div>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="cancelConfig">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="cancelConfig">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

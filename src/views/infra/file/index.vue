@@ -123,33 +123,33 @@ onMounted(handleQuery)
   <doc-alert title="上传下载" url="https://doc.iocoder.cn/file/" />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="文件路径" prop="path">
-        <el-input
+      <ElFormItem label="文件路径" prop="path">
+        <ElInput
           v-model="queryParams.path"
           placeholder="请输入文件路径"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="文件类型" prop="type" width="80">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="文件类型" prop="type" width="80">
+        <ElInput
           v-model="queryParams.type"
           placeholder="请输入文件类型"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -158,14 +158,14 @@ onMounted(handleQuery)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleUpload">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleUpload">
           <Icon icon="ep:upload" class="mr-5px" /> 上传文件
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -173,30 +173,30 @@ onMounted(handleQuery)
           v-hasPermi="['infra:file:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="文件名" align="center" prop="name" :show-overflow-tooltip="true" />
-      <el-table-column label="文件路径" align="center" prop="path" :show-overflow-tooltip="true" />
-      <el-table-column label="URL" align="center" prop="url" :show-overflow-tooltip="true" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="文件名" align="center" prop="name" :show-overflow-tooltip="true" />
+      <ElTableColumn label="文件路径" align="center" prop="path" :show-overflow-tooltip="true" />
+      <ElTableColumn label="URL" align="center" prop="url" :show-overflow-tooltip="true" />
+      <ElTableColumn
         label="文件大小"
         align="center"
         prop="size"
         width="120"
         :formatter="(_row, _column, cellValue) => formatFileSize(cellValue)"
       />
-      <el-table-column label="文件类型" align="center" prop="type" width="180px" />
-      <el-table-column label="文件内容" align="center" prop="url" width="130px">
+      <ElTableColumn label="文件类型" align="center" prop="type" width="180px" />
+      <ElTableColumn label="文件内容" align="center" prop="url" width="130px">
         <template #default="{ row }">
           <!-- 图片保留缩略图，点击与其他文件一样在统一弹窗中预览 -->
-          <el-image
+          <ElImage
             v-if="row.type?.includes('image')"
             class="h-80px w-80px cursor-pointer"
             lazy
@@ -205,8 +205,8 @@ onMounted(handleQuery)
             @click="handlePreview(row)"
           />
           <template v-else>
-            <el-link type="primary" :underline="false" @click="handlePreview(row)">预览</el-link>
-            <el-link
+            <ElLink type="primary" :underline="false" @click="handlePreview(row)">预览</ElLink>
+            <ElLink
               class="ml-12px"
               type="primary"
               download
@@ -215,33 +215,31 @@ onMounted(handleQuery)
               target="_blank"
             >
               下载
-            </el-link>
+            </ElLink>
           </template>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="上传时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button link type="primary" @click="handleCopyUrl(scope.row.url)">
-            复制链接
-          </el-button>
-          <el-button
+          <ElButton link type="primary" @click="handleCopyUrl(scope.row.url)"> 复制链接 </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['infra:file:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

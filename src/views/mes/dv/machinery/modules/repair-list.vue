@@ -49,43 +49,43 @@ watch(
 
 <template>
   <div class="overflow-hidden">
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="维护单编号" align="center" prop="code" width="120" />
-      <el-table-column label="维修单名称" align="center" prop="name" min-width="120" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="维护单编号" align="center" prop="code" width="120" />
+      <ElTableColumn label="维修单名称" align="center" prop="name" min-width="120" />
+      <ElTableColumn
         label="保修日期"
         align="center"
         prop="requireDate"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="维修完成日期"
         align="center"
         prop="finishDate"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="验收日期"
         align="center"
         prop="confirmDate"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="维修人员" align="center" prop="acceptedUserNickname" width="100" />
-      <el-table-column label="验收人员" align="center" prop="confirmUserNickname" width="100" />
-      <el-table-column label="维修结果" align="center" prop="result" width="100">
+      <ElTableColumn label="维修人员" align="center" prop="acceptedUserNickname" width="100" />
+      <ElTableColumn label="验收人员" align="center" prop="confirmUserNickname" width="100" />
+      <ElTableColumn label="维修结果" align="center" prop="result" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="scope.row.result" />
         </template>
-      </el-table-column>
-      <el-table-column label="单据状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="单据状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

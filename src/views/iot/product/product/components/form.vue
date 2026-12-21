@@ -126,68 +126,68 @@ defineExpose({ open, close })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="ProductKey" prop="productKey">
-        <el-input
+      <ElFormItem label="ProductKey" prop="productKey">
+        <ElInput
           v-model="formData.productKey"
           placeholder="请输入 ProductKey"
           :readonly="!!formData.id"
         >
           <template #append>
-            <el-button @click="generateProductKey" :disabled="!!formData.id"> 重新生成 </el-button>
+            <ElButton @click="generateProductKey" :disabled="!!formData.id"> 重新生成 </ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="产品名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入产品名称" />
-      </el-form-item>
-      <el-form-item label="产品分类" prop="categoryId">
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="产品名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入产品名称" />
+      </ElFormItem>
+      <ElFormItem label="产品分类" prop="categoryId">
         <ProductCategorySelect v-model="formData.categoryId" clearable />
-      </el-form-item>
-      <el-form-item label="设备类型" prop="deviceType">
-        <el-radio-group v-model="formData.deviceType" :disabled="!!formData.id">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="设备类型" prop="deviceType">
+        <ElRadioGroup v-model="formData.deviceType" :disabled="!!formData.id">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="[DeviceTypeEnum.DEVICE, DeviceTypeEnum.GATEWAY].includes(formData.deviceType!)"
         label="联网方式"
         prop="netType"
       >
-        <el-select v-model="formData.netType" placeholder="请选择联网方式">
-          <el-option
+        <ElSelect v-model="formData.netType" placeholder="请选择联网方式">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.IOT_NET_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="协议类型" prop="protocolType">
-        <el-select v-model="formData.protocolType" placeholder="请选择协议类型">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="协议类型" prop="protocolType">
+        <ElSelect v-model="formData.protocolType" placeholder="请选择协议类型">
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.IOT_PROTOCOL_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item prop="serializeType">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem prop="serializeType">
         <template #label>
-          <el-tooltip
+          <ElTooltip
             content="iot-gateway-server 默认根据接入的协议类型确定数据格式，仅 MQTT、EMQX 协议支持自定义序列化类型"
             placement="top"
           >
@@ -195,22 +195,22 @@ defineExpose({ open, close })
               序列化类型
               <Icon icon="ep:question-filled" class="ml-2px" />
             </span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
-        <el-select v-model="formData.serializeType" placeholder="请选择序列化类型">
-          <el-option
+        <ElSelect v-model="formData.serializeType" placeholder="请选择序列化类型">
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-collapse>
-        <el-collapse-item title="更多配置">
-          <el-form-item label="动态注册" prop="registerEnabled">
+        </ElSelect>
+      </ElFormItem>
+      <ElCollapse>
+        <ElCollapseItem title="更多配置">
+          <ElFormItem label="动态注册" prop="registerEnabled">
             <template #label>
-              <el-tooltip
+              <ElTooltip
                 content="设备动态注册无需一一烧录设备证书（DeviceSecret），每台设备烧录相同的产品证书，即 ProductKey 和 ProductSecret ，云端鉴权通过后下发设备证书，您可以根据需要开启或关闭动态注册，保障安全性。"
                 placement="top"
               >
@@ -218,25 +218,25 @@ defineExpose({ open, close })
                   动态注册
                   <Icon icon="ep:question-filled" class="ml-2px" />
                 </span>
-              </el-tooltip>
+              </ElTooltip>
             </template>
-            <el-switch v-model="formData.registerEnabled" />
-          </el-form-item>
-          <el-form-item label="产品图标" prop="icon">
+            <ElSwitch v-model="formData.registerEnabled" />
+          </ElFormItem>
+          <ElFormItem label="产品图标" prop="icon">
             <ImageUpload v-model="formData.icon" :height="'80px'" :width="'80px'" />
-          </el-form-item>
-          <el-form-item label="产品图片" prop="picUrl">
+          </ElFormItem>
+          <ElFormItem label="产品图片" prop="picUrl">
             <ImageUpload v-model="formData.picUrl" :height="'120px'" :width="'120px'" />
-          </el-form-item>
-          <el-form-item label="产品描述" prop="description">
-            <el-input type="textarea" v-model="formData.description" placeholder="请输入产品描述" />
-          </el-form-item>
-        </el-collapse-item>
-      </el-collapse>
-    </el-form>
+          </ElFormItem>
+          <ElFormItem label="产品描述" prop="description">
+            <ElInput type="textarea" v-model="formData.description" placeholder="请输入产品描述" />
+          </ElFormItem>
+        </ElCollapseItem>
+      </ElCollapse>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

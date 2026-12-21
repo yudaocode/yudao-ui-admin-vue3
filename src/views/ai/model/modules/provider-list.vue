@@ -123,7 +123,7 @@ onMounted(async () => {
   <ContentWrap>
     <div class="mb-10px flex items-center justify-between">
       <span class="text-16px font-700">模型供应商</span>
-      <el-button
+      <ElButton
         type="primary"
         plain
         size="small"
@@ -131,11 +131,11 @@ onMounted(async () => {
         v-hasPermi="['ai:model-provider:create']"
       >
         <Icon icon="ep:plus" class="mr-5px" /> 新增
-      </el-button>
+      </ElButton>
     </div>
-    <el-input v-model="keyword" placeholder="搜索供应商" clearable class="mb-10px">
+    <ElInput v-model="keyword" placeholder="搜索供应商" clearable class="mb-10px">
       <template #prefix><Icon icon="ep:search" /></template>
-    </el-input>
+    </ElInput>
     <div v-loading="loading" class="provider-list">
       <div
         v-for="item in filteredList"
@@ -147,7 +147,7 @@ onMounted(async () => {
         @click="handleSelect(item.id!)"
         @keydown.enter.self="handleSelect(item.id!)"
       >
-        <el-avatar
+        <ElAvatar
           :size="36"
           shape="square"
           fit="contain"
@@ -155,7 +155,7 @@ onMounted(async () => {
           class="flex-shrink-0 !bg-white !text-[var(--el-color-primary)] border border-solid border-[var(--el-border-color-lighter)] [&_img]:box-border [&_img]:p-[12%]"
         >
           {{ item.name?.charAt(0) }}
-        </el-avatar>
+        </ElAvatar>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-8px">
             <span class="truncate font-500" :title="item.name">{{ item.name }}</span>
@@ -167,7 +167,7 @@ onMounted(async () => {
             </span>
             <!-- 操作：悬停、键盘聚焦时显示；触摸设备与窄屏常显 -->
             <span class="provider-actions flex-shrink-0">
-              <el-button
+              <ElButton
                 link
                 type="primary"
                 size="small"
@@ -175,8 +175,8 @@ onMounted(async () => {
                 v-hasPermi="['ai:model-provider:update']"
               >
                 编辑
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 type="primary"
                 size="small"
@@ -184,8 +184,8 @@ onMounted(async () => {
                 v-hasPermi="['ai:model-provider:update']"
               >
                 测试
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 type="danger"
                 size="small"
@@ -193,12 +193,12 @@ onMounted(async () => {
                 v-hasPermi="['ai:model-provider:delete']"
               >
                 删除
-              </el-button>
+              </ElButton>
             </span>
           </div>
         </div>
       </div>
-      <el-empty
+      <ElEmpty
         v-if="!loading && filteredList.length === 0"
         :image-size="80"
         :description="list.length === 0 ? '暂无模型供应商' : '没有匹配的供应商'"

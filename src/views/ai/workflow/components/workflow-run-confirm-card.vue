@@ -140,18 +140,18 @@ onBeforeUnmount(() => {
           （第 {{ iterationIndex + 1 }} 轮）
         </span>
       </span>
-      <el-text v-if="remainingText" :type="expired ? 'danger' : 'warning'" size="small">
+      <ElText v-if="remainingText" :type="expired ? 'danger' : 'warning'" size="small">
         {{ remainingText }}
-      </el-text>
+      </ElText>
     </div>
     <div
       v-if="loadFailed"
       class="mb-12px flex items-center gap-8px rounded-4px bg-[var(--el-bg-color)] px-10px py-8px text-13px"
     >
-      <el-text type="danger" size="small">确认内容加载失败，加载成功后才能提交</el-text>
-      <el-button link type="primary" data-testid="workflow-run-confirm-reload" @click="load">
+      <ElText type="danger" size="small">确认内容加载失败，加载成功后才能提交</ElText>
+      <ElButton link type="primary" data-testid="workflow-run-confirm-reload" @click="load">
         重新加载
-      </el-button>
+      </ElButton>
     </div>
     <div
       v-else
@@ -159,49 +159,44 @@ onBeforeUnmount(() => {
     >
       {{ inputs?.message }}
     </div>
-    <el-form v-if="fields.length > 0" label-position="top" size="default" :disabled="submitting">
-      <el-form-item
+    <ElForm v-if="fields.length > 0" label-position="top" size="default" :disabled="submitting">
+      <ElFormItem
         v-for="field in fields"
         :key="field.name"
         :label="field.label || field.name"
         :required="field.required"
       >
-        <el-input
+        <ElInput
           v-if="field.type === 'textarea'"
           v-model="values[field.name]"
           type="textarea"
           :autosize="{ minRows: 2, maxRows: 8 }"
           maxlength="10000"
         />
-        <el-input-number
+        <ElInputNumber
           v-else-if="field.type === 'number'"
           v-model="values[field.name]"
           class="!w-full"
           :value-on-clear="null"
           controls-position="right"
         />
-        <el-radio-group v-else-if="field.type === 'boolean'" v-model="values[field.name]">
-          <el-radio :value="true">是</el-radio>
-          <el-radio :value="false">否</el-radio>
-        </el-radio-group>
-        <el-select
+        <ElRadioGroup v-else-if="field.type === 'boolean'" v-model="values[field.name]">
+          <ElRadio :value="true">是</ElRadio>
+          <ElRadio :value="false">否</ElRadio>
+        </ElRadioGroup>
+        <ElSelect
           v-else-if="field.type === 'select'"
           v-model="values[field.name]"
           class="w-full"
           clearable
         >
-          <el-option
-            v-for="option in field.options"
-            :key="option"
-            :label="option"
-            :value="option"
-          />
-        </el-select>
-        <el-input v-else v-model="values[field.name]" maxlength="10000" />
-      </el-form-item>
-    </el-form>
+          <ElOption v-for="option in field.options" :key="option" :label="option" :value="option" />
+        </ElSelect>
+        <ElInput v-else v-model="values[field.name]" maxlength="10000" />
+      </ElFormItem>
+    </ElForm>
     <div class="flex gap-8px">
-      <el-button
+      <ElButton
         v-hasPermi="['ai:workflow:confirm']"
         type="primary"
         :loading="submitting"
@@ -210,8 +205,8 @@ onBeforeUnmount(() => {
         @click="handleSubmit"
       >
         提交并继续
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-hasPermi="['ai:workflow:test']"
         type="danger"
         plain
@@ -219,7 +214,7 @@ onBeforeUnmount(() => {
         @click="emit('stop')"
       >
         终止运行
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

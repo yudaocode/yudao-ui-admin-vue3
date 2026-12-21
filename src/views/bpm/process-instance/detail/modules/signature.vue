@@ -34,10 +34,10 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog v-model="signDialogVisible" title="签名" width="935">
+  <ElDialog v-model="signDialogVisible" title="签名" width="935">
     <div class="position-relative">
       <Vue3Signature class="b b-solid b-gray" ref="signature" w="900px" h="400px" />
-      <el-button
+      <ElButton
         class="pos-absolute bottom-20px right-10px"
         type="primary"
         text
@@ -46,15 +46,15 @@ defineExpose({ open })
       >
         <Icon icon="ep:delete" class="mr-5px" />
         清除
-      </el-button>
+      </ElButton>
     </div>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="signDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submit"> 提交 </el-button>
+        <ElButton @click="signDialogVisible = false">取消</ElButton>
+        <ElButton type="primary" @click="submit"> 提交 </ElButton>
       </div>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped></style>

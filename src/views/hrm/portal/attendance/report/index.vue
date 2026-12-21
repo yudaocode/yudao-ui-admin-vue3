@@ -108,7 +108,7 @@ onActivated(async () => {
   <div v-if="accessible">
     <ContentWrap title="考勤报表">
       <div class="mb-16px flex items-center gap-12px">
-        <el-date-picker
+        <ElDatePicker
           v-model="selectedMonth"
           type="month"
           format="YYYY年MM月"
@@ -119,16 +119,16 @@ onActivated(async () => {
         <span class="text-14px text-[var(--el-text-color-regular)]">
           考勤周期（{{ attendanceCycle }}）
         </span>
-        <el-button
+        <ElButton
           v-hasPermi="['hrm:portal:attendance:leave']"
           type="primary"
           @click="openLeaveForm"
         >
           <Icon icon="ep:plus" class="mr-5px" />请假申请
-        </el-button>
-        <el-button type="primary" plain :loading="exportLoading" @click="handleExport">
+        </ElButton>
+        <ElButton type="primary" plain :loading="exportLoading" @click="handleExport">
           <Icon icon="ep:download" class="mr-5px" />导出考勤
-        </el-button>
+        </ElButton>
       </div>
 
       <div

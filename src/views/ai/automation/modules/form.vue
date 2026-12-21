@@ -142,36 +142,36 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="800">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="任务名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入任务名称" maxlength="128" />
-      </el-form-item>
-      <el-form-item label="任务描述" prop="description">
-        <el-input v-model="formData.description" placeholder="请输入任务描述" maxlength="512" />
-      </el-form-item>
-      <el-form-item label="执行对象" prop="targetType">
-        <el-radio-group v-model="formData.targetType" @change="handleTargetTypeChange">
-          <el-radio
+      <ElFormItem label="任务名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入任务名称" maxlength="128" />
+      </ElFormItem>
+      <ElFormItem label="任务描述" prop="description">
+        <ElInput v-model="formData.description" placeholder="请输入任务描述" maxlength="512" />
+      </ElFormItem>
+      <ElFormItem label="执行对象" prop="targetType">
+        <ElRadioGroup v-model="formData.targetType" @change="handleTargetTypeChange">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AUTOMATION_TARGET_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item :label="isAgent ? 'Agent' : '工作流'" prop="targetId">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem :label="isAgent ? 'Agent' : '工作流'" prop="targetId">
         <AgentSelect v-if="isAgent" v-model="formData.targetId" :admin="false" />
         <WorkflowSelect v-else v-model="formData.targetId" />
-      </el-form-item>
-      <el-form-item label="输入内容" prop="inputPayload">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="输入内容" prop="inputPayload">
+        <ElInput
           v-model="formData.inputPayload"
           type="textarea"
           :rows="4"
@@ -182,32 +182,32 @@ defineExpose({ open })
               : '请输入开始节点的参数，JSON 对象，例如：{&quot;city&quot;: &quot;杭州&quot;}'
           "
         />
-      </el-form-item>
-      <el-form-item label="CRON 表达式" prop="cronExpression">
+      </ElFormItem>
+      <ElFormItem label="CRON 表达式" prop="cronExpression">
         <CronTab v-model="formData.cronExpression" />
-      </el-form-item>
-      <el-form-item label="推送渠道" prop="notifyChannelId">
+      </ElFormItem>
+      <ElFormItem label="推送渠道" prop="notifyChannelId">
         <ChannelSelect
           v-model="formData.notifyChannelId"
           placeholder="请选择推送渠道，不选时不推送"
           clearable
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AUTOMATION_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

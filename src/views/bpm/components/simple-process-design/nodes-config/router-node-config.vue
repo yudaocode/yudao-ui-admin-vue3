@@ -160,7 +160,7 @@ defineExpose({ openDrawer, showRouteNodeConfig })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -185,41 +185,41 @@ defineExpose({ openDrawer, showRouteNodeConfig })
       </div>
     </template>
     <div>
-      <el-form label-position="top">
-        <el-card class="mb-15px" v-for="(item, index) in routerGroups" :key="index">
+      <ElForm label-position="top">
+        <ElCard class="mb-15px" v-for="(item, index) in routerGroups" :key="index">
           <template #header>
             <div class="flex flex-items-center">
-              <el-text size="large">路由{{ index + 1 }}</el-text>
-              <el-select class="ml-15px" v-model="item.nodeId" style="width: 180px">
-                <el-option
+              <ElText size="large">路由{{ index + 1 }}</ElText>
+              <ElSelect class="ml-15px" v-model="item.nodeId" style="width: 180px">
+                <ElOption
                   v-for="node in nodeOptions"
                   :key="node.value"
                   :label="node.label"
                   :value="node.value"
                 />
-              </el-select>
-              <el-button class="mla" type="danger" link @click="deleteRouterGroup(index)">
+              </ElSelect>
+              <ElButton class="mla" type="danger" link @click="deleteRouterGroup(index)">
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </template>
           <Condition
             :ref="($event) => (conditionRef[index] = $event)"
             v-model="routerGroups[index]"
           />
-        </el-card>
-      </el-form>
+        </ElCard>
+      </ElForm>
 
-      <el-button class="w-1/1" type="primary" :icon="Plus" @click="addRouterGroup">
+      <ElButton class="w-1/1" type="primary" :icon="Plus" @click="addRouterGroup">
         新增路由分支
-      </el-button>
+      </ElButton>
     </div>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="closeDrawer">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="closeDrawer">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

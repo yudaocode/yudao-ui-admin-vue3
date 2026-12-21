@@ -49,47 +49,47 @@ watch(
 
 <template>
   <div class="overflow-hidden">
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="计划编码" align="center" prop="planCode" width="120" />
-      <el-table-column label="计划名称" align="center" prop="planName" min-width="120" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="计划编码" align="center" prop="planCode" width="120" />
+      <ElTableColumn label="计划名称" align="center" prop="planName" min-width="120" />
+      <ElTableColumn
         label="开始时间"
         align="center"
         prop="planStartDate"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         label="结束日期"
         align="center"
         prop="planEndDate"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="频率数量" align="center" prop="planCycleCount" width="100" />
-      <el-table-column label="频率类型" align="center" prop="planCycleType" width="100">
+      <ElTableColumn label="频率数量" align="center" prop="planCycleCount" width="100" />
+      <ElTableColumn label="频率类型" align="center" prop="planCycleType" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_CYCLE_TYPE" :value="scope.row.planCycleType" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="点检时间"
         align="center"
         prop="checkTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="点检人" align="center" prop="nickname" width="100" />
-      <el-table-column label="设备编码" align="center" prop="machineryCode" width="120" />
-      <el-table-column label="设备名称" align="center" prop="machineryName" width="120" />
-      <el-table-column label="品牌" align="center" prop="machineryBrand" width="100" />
-      <el-table-column label="规格型号" align="center" prop="machinerySpecification" width="120" />
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      <ElTableColumn label="点检人" align="center" prop="nickname" width="100" />
+      <ElTableColumn label="设备编码" align="center" prop="machineryCode" width="120" />
+      <ElTableColumn label="设备名称" align="center" prop="machineryName" width="120" />
+      <ElTableColumn label="品牌" align="center" prop="machineryBrand" width="100" />
+      <ElTableColumn label="规格型号" align="center" prop="machinerySpecification" width="120" />
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_CHECK_RECORD_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

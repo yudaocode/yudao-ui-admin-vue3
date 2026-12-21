@@ -213,8 +213,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="process-panel__container" :style="{ width: `${width}px`, maxHeight: '600px' }">
-    <el-collapse v-model="activeTab" v-if="isReady">
-      <el-collapse-item name="base">
+    <ElCollapse v-model="activeTab" v-if="isReady">
+      <ElCollapseItem name="base">
         <!-- class="panel-tab__title" -->
         <template #title>
           <Icon icon="ep:info-filled" />
@@ -226,26 +226,26 @@ onBeforeUnmount(() => {
           :type="elementType"
           :model="model"
         />
-      </el-collapse-item>
-      <el-collapse-item name="condition" v-if="elementType === 'Process'" key="message">
+      </ElCollapseItem>
+      <ElCollapseItem name="condition" v-if="elementType === 'Process'" key="message">
         <template #title><Icon icon="ep:comment" />消息与信号</template>
         <signal-and-massage />
-      </el-collapse-item>
-      <el-collapse-item name="condition" v-if="conditionFormVisible" key="condition">
+      </ElCollapseItem>
+      <ElCollapseItem name="condition" v-if="conditionFormVisible" key="condition">
         <template #title><Icon icon="ep:promotion" />流转条件</template>
         <flow-condition :business-object="elementBusinessObject" :type="elementType" />
-      </el-collapse-item>
-      <el-collapse-item name="condition" v-if="formVisible" key="form">
+      </ElCollapseItem>
+      <ElCollapseItem name="condition" v-if="formVisible" key="form">
         <template #title><Icon icon="ep:list" />表单</template>
         <element-form :id="elementId" :type="elementType" />
-      </el-collapse-item>
-      <el-collapse-item name="task" v-if="isTaskCollapseItemShow(elementType)" key="task">
+      </ElCollapseItem>
+      <ElCollapseItem name="task" v-if="isTaskCollapseItemShow(elementType)" key="task">
         <template #title>
           <Icon icon="ep:checked" />{{ getTaskCollapseItemName(elementType) }}
         </template>
         <element-task :id="elementId" :type="elementType" />
-      </el-collapse-item>
-      <el-collapse-item
+      </ElCollapseItem>
+      <ElCollapseItem
         name="multiInstance"
         v-if="elementType.indexOf('Task') !== -1"
         key="multiInstance"
@@ -256,32 +256,32 @@ onBeforeUnmount(() => {
           :business-object="elementBusinessObject"
           :type="elementType"
         />
-      </el-collapse-item>
-      <el-collapse-item name="listeners" key="listeners">
+      </ElCollapseItem>
+      <ElCollapseItem name="listeners" key="listeners">
         <template #title><Icon icon="ep:bell-filled" />执行监听器</template>
         <element-listeners :id="elementId" :type="elementType" />
-      </el-collapse-item>
-      <el-collapse-item name="taskListeners" v-if="elementType === 'UserTask'" key="taskListeners">
+      </ElCollapseItem>
+      <ElCollapseItem name="taskListeners" v-if="elementType === 'UserTask'" key="taskListeners">
         <template #title><Icon icon="ep:bell-filled" />任务监听器</template>
         <user-task-listeners :id="elementId" :type="elementType" />
-      </el-collapse-item>
-      <el-collapse-item name="extensions" key="extensions">
+      </ElCollapseItem>
+      <ElCollapseItem name="extensions" key="extensions">
         <template #title><Icon icon="ep:circle-plus-filled" />扩展属性</template>
         <element-properties :id="elementId" :type="elementType" />
-      </el-collapse-item>
-      <el-collapse-item name="other" key="other">
+      </ElCollapseItem>
+      <ElCollapseItem name="other" key="other">
         <template #title><Icon icon="ep:promotion" />其他</template>
         <element-other-config :id="elementId" />
-      </el-collapse-item>
-      <el-collapse-item name="customConfig" key="customConfig">
+      </ElCollapseItem>
+      <ElCollapseItem name="customConfig" key="customConfig">
         <template #title><Icon icon="ep:tools" />自定义配置</template>
         <element-custom-config
           :id="elementId"
           :type="elementType"
           :business-object="elementBusinessObject"
         />
-      </el-collapse-item>
-      <el-collapse-item v-if="eventRefVisible" name="eventRef" key="eventRef">
+      </ElCollapseItem>
+      <ElCollapseItem v-if="eventRefVisible" name="eventRef" key="eventRef">
         <template #title><Icon icon="ep:comment" />消息与信号</template>
         <!-- 相关 issue：https://github.com/YunaiV/yudao-cloud/issues/271 -->
         <EventDefinitionRef
@@ -289,13 +289,13 @@ onBeforeUnmount(() => {
           :type="elementType"
           :key="elementId"
         />
-      </el-collapse-item>
+      </ElCollapseItem>
       <!-- 新增的时间事件配置项 -->
-      <el-collapse-item v-if="timeEventVisible" name="timeEvent">
+      <ElCollapseItem v-if="timeEventVisible" name="timeEvent">
         <template #title><Icon icon="ep:timer" />时间事件</template>
         <!-- 相关 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ICNRW2 -->
         <TimeEventConfig :businessObject="elementBusinessObject" :key="elementId" />
-      </el-collapse-item>
-    </el-collapse>
+      </ElCollapseItem>
+    </ElCollapse>
   </div>
 </template>

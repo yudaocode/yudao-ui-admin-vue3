@@ -26,7 +26,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     class="w-full"
     clearable
@@ -35,6 +35,6 @@ onMounted(async () => {
     placeholder="请选择标签"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option v-for="label in labelList" :key="label.id" :label="label.name" :value="label.id" />
-  </el-select>
+    <ElOption v-for="label in labelList" :key="label.id" :label="label.name" :value="label.id" />
+  </ElSelect>
 </template>

@@ -86,21 +86,21 @@ onMounted(handleRefresh)
   <DocAlert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
 
   <ContentWrap>
-    <el-tabs v-model="activeType" @tab-change="handleTypeChange">
-      <el-tab-pane label="全部" name="all" />
-      <el-tab-pane label="知识库" name="1" />
-      <el-tab-pane label="文档" name="3" />
-      <el-tab-pane label="文件夹" name="2" />
-      <el-tab-pane label="文件" name="4" />
-    </el-tabs>
+    <ElTabs v-model="activeType" @tab-change="handleTypeChange">
+      <ElTabPane label="全部" name="all" />
+      <ElTabPane label="知识库" name="1" />
+      <ElTabPane label="文档" name="3" />
+      <ElTabPane label="文件夹" name="2" />
+      <ElTabPane label="文件" name="4" />
+    </ElTabs>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true">
-      <el-table-column label="名称" min-width="260">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true">
+      <ElTableColumn label="名称" min-width="260">
         <template #default="scope">
-          <el-link type="primary" @click="openItem(scope.row)">
+          <ElLink type="primary" @click="openItem(scope.row)">
             <Icon class="mr-6px" :icon="getKnowledgeObjectIcon(scope.row.type)" />
             {{ scope.row.name }}
-          </el-link>
+          </ElLink>
           <div v-if="scope.row.description" class="text-12px text-[var(--el-text-color-secondary)]">
             {{ scope.row.description }}
           </div>
@@ -115,33 +115,33 @@ onMounted(handleRefresh)
             </span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="类型" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="类型" width="100">
         <template #default="scope">
           {{ getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE, scope.row.type) }}
         </template>
-      </el-table-column>
-      <el-table-column label="所属知识库" min-width="180" prop="libraryName" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="所属知识库" min-width="180" prop="libraryName" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="内容更新时间"
         prop="targetUpdateTime"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="关注时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" fixed="right" label="是否关注" width="100">
+      <ElTableColumn align="center" fixed="right" label="是否关注" width="100">
         <template #default="scope">
-          <el-switch :model-value="true" @change="handleCancelFavorite(scope.row)" />
+          <ElSwitch :model-value="true" @change="handleCancelFavorite(scope.row)" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

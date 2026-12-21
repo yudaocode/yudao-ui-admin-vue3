@@ -131,54 +131,54 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="640">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="90px"
     >
-      <el-form-item label="大屏名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入大屏名称" />
-      </el-form-item>
-      <el-form-item label="大屏编码" prop="code">
-        <el-input v-model="formData.code" :disabled="isUpdate" placeholder="唯一标识" />
-      </el-form-item>
-      <el-form-item label="制作人" prop="author">
-        <el-input v-model="formData.author" placeholder="请输入制作人" />
-      </el-form-item>
-      <el-form-item label="描述" prop="description">
-        <el-input
+      <ElFormItem label="大屏名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入大屏名称" />
+      </ElFormItem>
+      <ElFormItem label="大屏编码" prop="code">
+        <ElInput v-model="formData.code" :disabled="isUpdate" placeholder="唯一标识" />
+      </ElFormItem>
+      <ElFormItem label="制作人" prop="author">
+        <ElInput v-model="formData.author" placeholder="请输入制作人" />
+      </ElFormItem>
+      <ElFormItem label="描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :autosize="{ minRows: 2, maxRows: 4 }"
           placeholder="请输入描述"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="缩略图" prop="picUrl">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="缩略图" prop="picUrl">
         <ImageUpload v-model="formData.picUrl" height="120px" width="200px" />
-      </el-form-item>
+      </ElFormItem>
       <!-- 可见范围：放在表单最后；有更新权限、能打开这张报表的人都可以改 -->
       <ViewScopeFormItems
         v-model:view-scope="formData.viewScope"
         v-model:view-user-ids="formData.viewUserIds"
         v-model:view-role-ids="formData.viewRoleIds"
       />
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

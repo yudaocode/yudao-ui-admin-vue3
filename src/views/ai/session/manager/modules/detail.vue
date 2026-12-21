@@ -73,47 +73,47 @@ defineExpose({ open })
 
 <template>
   <Dialog title="会话明细" v-model="dialogVisible" width="min(1080px, 94vw)">
-    <el-descriptions :column="3" :label-width="100" border>
-      <el-descriptions-item label="编号">
+    <ElDescriptions :column="3" :label-width="100" border>
+      <ElDescriptionsItem label="编号">
         {{ session?.id }}
-      </el-descriptions-item>
-      <el-descriptions-item label="标题" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="标题" :span="2">
         {{ session?.title }}
-      </el-descriptions-item>
-      <el-descriptions-item label="Agent">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="Agent">
         {{ session?.agentName || session?.agentId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="用户">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="用户">
         {{ session?.userNickname || session?.userId }}
-      </el-descriptions-item>
-      <el-descriptions-item label="会话模型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="会话模型">
         {{ session?.modelName || 'Agent 默认模型' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="联网搜索">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="联网搜索">
         {{ session?.webSearch ? '开启' : '关闭' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="思考档位">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="思考档位">
         {{ getReasoningLevelLabel(session?.reasoningLevel) || '模型默认' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="消息数">{{ session?.messageCount }}</el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="消息数">{{ session?.messageCount }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(session?.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="最近活跃">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="最近活跃">
         {{ formatDateTime(session?.updateTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
 
     <template v-if="messageQueryable">
-      <el-divider content-position="left">消息正文</el-divider>
-      <el-table v-loading="loading" :data="list" row-key="id" max-height="56vh" border>
-        <el-table-column label="编号" align="center" prop="id" width="80" />
-        <el-table-column label="角色" align="center" width="70">
+      <ElDivider content-position="left">消息正文</ElDivider>
+      <ElTable v-loading="loading" :data="list" row-key="id" max-height="56vh" border>
+        <ElTableColumn label="编号" align="center" prop="id" width="80" />
+        <ElTableColumn label="角色" align="center" width="70">
           <template #default="{ row }">
             <DictTag :type="DICT_TYPE.AI_SESSION_MESSAGE_ROLE" :value="row.role" />
           </template>
-        </el-table-column>
-        <el-table-column label="正文" min-width="320">
+        </ElTableColumn>
+        <ElTableColumn label="正文" min-width="320">
           <template #default="{ row }">
             <!-- 只读查看：正文按纯文本展示，不渲染 Markdown，不触发图片等外部请求 -->
             <div
@@ -134,36 +134,36 @@ defineExpose({ open })
               :key="subAgent.sessionId"
               class="mt-4px text-12px"
             >
-              <el-link type="primary" :underline="false" @click="openSubAgent(subAgent)">
+              <ElLink type="primary" :underline="false" @click="openSubAgent(subAgent)">
                 子 Agent · {{ subAgent.agentName || subAgent.agentId
                 }}{{ subAgent.background ? '（后台）' : '' }} · 子会话 {{ subAgent.sessionId }}
-              </el-link>
+              </ElLink>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="状态" align="center" width="80">
+        </ElTableColumn>
+        <ElTableColumn label="状态" align="center" width="80">
           <template #default="{ row }">
             <DictTag :type="DICT_TYPE.AI_SESSION_MESSAGE_STATUS" :value="row.status" />
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           label="模型"
           align="center"
           prop="model"
           min-width="120"
           show-overflow-tooltip
         />
-        <el-table-column label="Token" align="center" width="90">
+        <ElTableColumn label="Token" align="center" width="90">
           <template #default="{ row }">{{ formatSessionMessageTokens(row.totalTokens) }}</template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           label="创建时间"
           align="center"
           prop="createTime"
           :formatter="dateTimeColumnFormatter"
           width="180"
         />
-      </el-table>
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"

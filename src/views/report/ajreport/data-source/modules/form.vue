@@ -312,7 +312,7 @@ defineExpose({ open })
     :close-on-press-escape="!testLoading"
     :before-close="beforeClose"
   >
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :disabled="testLoading"
@@ -320,52 +320,52 @@ defineExpose({ open })
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="数据源类型" prop="type">
-        <el-select
+      <ElFormItem label="数据源类型" prop="type">
+        <ElSelect
           v-model="formData.type"
           :disabled="isUpdate || testLoading"
           placeholder="请选择数据源类型"
           class="!w-full"
           @change="handleTypeChange"
         >
-          <el-option
+          <ElOption
             v-for="dict in typeOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="数据源编码" prop="code">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="数据源编码" prop="code">
+        <ElInput
           v-model="formData.code"
           :disabled="isUpdate || testLoading"
           placeholder="唯一标识"
         />
-      </el-form-item>
-      <el-form-item label="数据源名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入数据源名称" />
-      </el-form-item>
-      <el-form-item label="数据源描述" prop="description">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="数据源名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入数据源名称" />
+      </ElFormItem>
+      <ElFormItem label="数据源描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :autosize="{ minRows: 2, maxRows: 4 }"
           placeholder="请输入数据源描述"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-alert
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElAlert
         v-if="isUpdate && hasPasswordField"
         title="已保存的密码不回显，修改时请重新输入密码，测试通过后保存；留空表示该数据源不使用密码"
         type="info"
@@ -374,27 +374,27 @@ defineExpose({ open })
         class="mb-18px"
       />
       <!-- 连接项：按所选类型的表单定义动态渲染 -->
-      <el-form-item
+      <ElFormItem
         v-for="field in currentFields"
         :key="formData.type + ':' + field.name"
         :label="field.label"
         :prop="'config.' + field.name"
         :rules="getFieldRules(field)"
       >
-        <el-select
+        <ElSelect
           v-if="field.inputType === AJ_DATA_SOURCE_INPUT_TYPE.SELECT"
           v-model="formData.config[field.name]"
           :placeholder="field.placeholder || '请选择' + field.label"
           class="!w-full"
         >
-          <el-option
+          <ElOption
             v-for="option in field.options || []"
             :key="option.value"
             :label="option.label"
             :value="option.value"
           />
-        </el-select>
-        <el-input
+        </ElSelect>
+        <ElInput
           v-else-if="field.inputType === AJ_DATA_SOURCE_INPUT_TYPE.PASSWORD"
           v-model="formData.config[field.name]"
           type="password"
@@ -402,98 +402,94 @@ defineExpose({ open })
           autocomplete="new-password"
           :placeholder="getPasswordPlaceholder(field)"
         />
-        <el-input
+        <ElInput
           v-else-if="field.inputType === AJ_DATA_SOURCE_INPUT_TYPE.TEXTAREA"
           v-model="formData.config[field.name]"
           type="textarea"
           :autosize="{ minRows: 2, maxRows: 6 }"
           :placeholder="field.placeholder || '请输入' + field.label"
         />
-        <el-input
+        <ElInput
           v-else
           v-model="formData.config[field.name]"
           :placeholder="field.placeholder || '请输入' + field.label"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 第三方鉴权：只有 HTTP 数据源；先请求令牌，再写入业务请求的请求头 -->
       <template v-if="formData.type === AJ_HTTP_TYPE">
-        <el-form-item label="第三方鉴权">
-          <el-switch v-model="formData.auth.enabled" />
-        </el-form-item>
+        <ElFormItem label="第三方鉴权">
+          <ElSwitch v-model="formData.auth.enabled" />
+        </ElFormItem>
         <template v-if="formData.auth.enabled">
-          <el-alert
+          <ElAlert
             title="取数前先发鉴权请求，从 JSON 响应中按令牌路径取出令牌，写入业务请求的令牌请求头。鉴权请求不替换 ${参数}；账号、密钥请写在鉴权请求头或请求体中，它们同密码一样不回显，修改时请重新输入"
             type="info"
             :closable="false"
             show-icon
             class="mb-18px"
           />
-          <el-form-item label="鉴权路径" prop="auth.apiUrl" :rules="authRequiredRule('鉴权路径')">
-            <el-input
+          <ElFormItem label="鉴权路径" prop="auth.apiUrl" :rules="authRequiredRule('鉴权路径')">
+            <ElInput
               v-model="formData.auth.apiUrl"
               type="textarea"
               :autosize="{ minRows: 2, maxRows: 6 }"
               placeholder="请输入鉴权接口的地址"
             />
-          </el-form-item>
-          <el-form-item label="鉴权方式" prop="auth.method" :rules="authRequiredRule('鉴权方式')">
-            <el-input v-model="formData.auth.method" placeholder="请输入请求方式，例如说 POST" />
-          </el-form-item>
-          <el-form-item label="鉴权请求头">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="鉴权方式" prop="auth.method" :rules="authRequiredRule('鉴权方式')">
+            <ElInput v-model="formData.auth.method" placeholder="请输入请求方式，例如说 POST" />
+          </ElFormItem>
+          <ElFormItem label="鉴权请求头">
+            <ElInput
               v-model="formData.auth.header"
               type="textarea"
               :autosize="{ minRows: 2, maxRows: 6 }"
               :placeholder="getAuthSecretPlaceholder(AUTH_HEADER_PLACEHOLDER)"
             />
-          </el-form-item>
-          <el-form-item label="鉴权请求体">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="鉴权请求体">
+            <ElInput
               v-model="formData.auth.body"
               type="textarea"
               :autosize="{ minRows: 2, maxRows: 6 }"
               :placeholder="getAuthSecretPlaceholder('请输入鉴权请求体')"
             />
-          </el-form-item>
-          <el-form-item
-            label="令牌路径"
-            prop="auth.tokenPath"
-            :rules="authRequiredRule('令牌路径')"
-          >
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="令牌路径" prop="auth.tokenPath" :rules="authRequiredRule('令牌路径')">
+            <ElInput
               v-model="formData.auth.tokenPath"
               placeholder="令牌在 JSON 响应中的路径，例如说 data.token"
             />
-          </el-form-item>
-          <el-form-item
+          </ElFormItem>
+          <ElFormItem
             label="令牌请求头"
             prop="auth.tokenHeader"
             :rules="authRequiredRule('令牌请求头')"
           >
-            <el-input v-model="formData.auth.tokenHeader" placeholder="例如说 Authorization" />
-          </el-form-item>
-          <el-form-item label="令牌前缀">
-            <el-input
+            <ElInput v-model="formData.auth.tokenHeader" placeholder="例如说 Authorization" />
+          </ElFormItem>
+          <ElFormItem label="令牌前缀">
+            <ElInput
               v-model="formData.auth.tokenPrefix"
               placeholder="可空，例如说「Bearer 」（含末尾空格）"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button
+      <ElButton
         type="warning"
         :disabled="formLoading || !formData.type"
         :loading="testLoading"
         @click="testConnection"
       >
         测 试
-      </el-button>
-      <el-button :disabled="formLoading || testLoading" type="primary" @click="submitForm">
+      </ElButton>
+      <ElButton :disabled="formLoading || testLoading" type="primary" @click="submitForm">
         确 定
-      </el-button>
-      <el-button :disabled="testLoading" @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton :disabled="testLoading" @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

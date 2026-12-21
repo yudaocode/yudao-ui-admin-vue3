@@ -100,65 +100,65 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="关联联系人">
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form
+      <ElForm
         ref="queryFormRef"
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
         label-width="90px"
       >
-        <el-form-item label="联系人名称" prop="name">
-          <el-input
+        <ElFormItem label="联系人名称" prop="name">
+          <ElInput
             v-model="queryParams.name"
             class="!w-240px"
             clearable
             placeholder="请输入联系人名称"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-          <el-button v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm()">
+          </ElButton>
+          <ElButton v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm()">
             <Icon class="mr-5px" icon="ep:plus" />
             新增
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <!-- 列表 -->
     <ContentWrap class="mt-10px">
-      <el-table
+      <ElTable
         ref="contactRef"
         v-loading="loading"
         :data="list"
         :show-overflow-tooltip="true"
         :stripe="true"
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column align="center" fixed="left" label="姓名" prop="name">
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn align="center" fixed="left" label="姓名" prop="name">
           <template #default="scope">
-            <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+            <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
               {{ scope.row.name }}
-            </el-link>
+            </ElLink>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="手机号" prop="mobile" />
-        <el-table-column align="center" label="职位" prop="post" />
-        <el-table-column align="center" label="直属上级" prop="parentName" />
-        <el-table-column align="center" label="是否关键决策人" min-width="100" prop="master">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="手机号" prop="mobile" />
+        <ElTableColumn align="center" label="职位" prop="post" />
+        <ElTableColumn align="center" label="直属上级" prop="parentName" />
+        <ElTableColumn align="center" label="是否关键决策人" min-width="100" prop="master">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
@@ -168,8 +168,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
 
     <!-- 表单弹窗：添加 -->

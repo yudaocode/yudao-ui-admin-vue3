@@ -19,9 +19,9 @@ const emit = defineEmits<{
   <div v-loading="loading">
     <div class="flex items-start justify-between gap-16px">
       <div class="flex min-w-0 items-start gap-10px">
-        <el-button link title="返回" @click="emit('back')">
+        <ElButton link title="返回" @click="emit('back')">
           <Icon icon="ep:arrow-left" />
-        </el-button>
+        </ElButton>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-10px">
             <span class="break-all text-xl font-bold">{{ plan.name }}</span>
@@ -46,19 +46,19 @@ const emit = defineEmits<{
       </div>
     </div>
     <ContentWrap class="mt-10px">
-      <el-descriptions :column="5" direction="vertical">
-        <el-descriptions-item label="考核周期">
+      <ElDescriptions :column="5" direction="vertical">
+        <ElDescriptionsItem label="考核周期">
           {{ formatHrmPerformancePlanCycle(plan) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="起止日期">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="起止日期">
           {{ formatHrmDateRange(plan.startTime, plan.endTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="考核模板">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="考核模板">
           {{ plan.assessmentTemplateName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="参评人数">{{ plan.employeeCount || 0 }}</el-descriptions-item>
-        <el-descriptions-item label="完成人数">{{ plan.finishedCount || 0 }}</el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="参评人数">{{ plan.employeeCount || 0 }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="完成人数">{{ plan.finishedCount || 0 }}</ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
   </div>
 </template>

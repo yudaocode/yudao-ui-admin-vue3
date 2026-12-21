@@ -214,33 +214,33 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :title="`编辑公式——${currentItem?.name || ''}`" width="900px">
     <div v-loading="loading">
       <!-- 公式项编辑 -->
-      <el-form class="-mb-15px" :inline="true">
-        <el-form-item label="科目">
+      <ElForm class="-mb-15px" :inline="true">
+        <ElFormItem label="科目">
           <FmsSubjectSelect v-model="subjectId" :options="enabledSubjects" class="!w-240px" />
-        </el-form-item>
-        <el-form-item label="取数规则">
-          <el-select v-model="rules" class="!w-120px">
-            <el-option
+        </ElFormItem>
+        <ElFormItem label="取数规则">
+          <ElSelect v-model="rules" class="!w-120px">
+            <ElOption
               v-for="option in ruleOptions"
               :key="option.value"
               :label="option.label"
               :value="option.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="运算符号">
-          <el-radio-group v-model="operator">
-            <el-radio value="+">+</el-radio>
-            <el-radio value="-">-</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleAdd">添加</el-button>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="运算符号">
+          <ElRadioGroup v-model="operator">
+            <ElRadio value="+">+</ElRadio>
+            <ElRadio value="-">-</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton type="primary" @click="handleAdd">添加</ElButton>
+        </ElFormItem>
+      </ElForm>
 
       <!-- 公式项列表 -->
-      <el-table
+      <ElTable
         :data="formulaList"
         border
         class="mt-8px"
@@ -248,38 +248,38 @@ defineExpose({ open })
         show-summary
         :summary-method="getSummaries"
       >
-        <el-table-column label="科目" min-width="240">
+        <ElTableColumn label="科目" min-width="240">
           <template #default="scope">
             {{ scope.row.subjectNumber }} {{ scope.row.subjectName }}
-            <el-tag v-if="!scope.row.subjectId" class="ml-6px" size="small" type="danger">
+            <ElTag v-if="!scope.row.subjectId" class="ml-6px" size="small" type="danger">
               科目已失效
-            </el-tag>
+            </ElTag>
           </template>
-        </el-table-column>
-        <el-table-column label="运算符号" prop="operator" width="90" align="center" />
-        <el-table-column label="取数规则" width="150">
+        </ElTableColumn>
+        <ElTableColumn label="运算符号" prop="operator" width="90" align="center" />
+        <ElTableColumn label="取数规则" width="150">
           <template #default="scope">{{ getRuleName(scope.row.rules) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType === 'balance'" label="期末数" align="right">
+        </ElTableColumn>
+        <ElTableColumn v-if="formulaType === 'balance'" label="期末数" align="right">
           <template #default="scope">{{ formatFmsAmount(scope.row.closingAmount) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType === 'balance'" label="年初数" align="right">
+        </ElTableColumn>
+        <ElTableColumn v-if="formulaType === 'balance'" label="年初数" align="right">
           <template #default="scope">{{ formatFmsAmount(scope.row.openingAmount) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType !== 'balance'" label="本期金额" align="right">
+        </ElTableColumn>
+        <ElTableColumn v-if="formulaType !== 'balance'" label="本期金额" align="right">
           <template #default="scope">{{ formatFmsAmount(scope.row.currentAmount) }}</template>
-        </el-table-column>
-        <el-table-column v-if="formulaType !== 'balance'" label="本年累计金额" align="right">
+        </ElTableColumn>
+        <ElTableColumn v-if="formulaType !== 'balance'" label="本年累计金额" align="right">
           <template #default="scope">{{ formatFmsAmount(scope.row.yearAmount) }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="80" align="center">
+        </ElTableColumn>
+        <ElTableColumn label="操作" width="80" align="center">
           <template #default="scope">
-            <el-button link type="danger" @click="handleRemove(scope.$index)">删除</el-button>
+            <ElButton link type="danger" @click="handleRemove(scope.$index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
 
-      <el-alert
+      <ElAlert
         class="!mt-16px"
         :title="
           formulaType === 'balance'
@@ -292,8 +292,8 @@ defineExpose({ open })
       />
     </div>
     <template #footer>
-      <el-button :disabled="loading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="loading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

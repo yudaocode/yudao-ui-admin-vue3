@@ -41,9 +41,9 @@ const item = ref<any>(props.item)
     </div>
 
     <div v-else-if="item.type === MpMsgType.Link" class="avue-card__detail">
-      <el-link type="success" :underline="false" target="_blank" :href="item.url">
+      <ElLink type="success" :underline="false" target="_blank" :href="item.url">
         <div class="avue-card__title"><i class="el-icon-link"></i>{{ item.title }}</div>
-      </el-link>
+      </ElLink>
       <div class="avue-card__info" style="height: unset">{{ item.description }}</div>
     </div>
 

@@ -139,63 +139,63 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="工单编码" prop="code">
-        <el-input
+      <ElFormItem label="工单编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入工单编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="工单名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="工单名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入工单名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="来源单据" prop="orderSourceCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="来源单据" prop="orderSourceCode">
+        <ElInput
           v-model="queryParams.orderSourceCode"
           placeholder="请输入来源单据编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="产品" prop="productId">
+      </ElFormItem>
+      <ElFormItem label="产品" prop="productId">
         <MdItemSelect v-model="queryParams.productId" placeholder="请选择产品" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="客户" prop="clientId">
+      </ElFormItem>
+      <ElFormItem label="客户" prop="clientId">
         <MdClientSelect v-model="queryParams.clientId" placeholder="请选择客户" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="工单类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="工单类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择工单类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="需求日期" prop="requestDate">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="需求日期" prop="requestDate">
+        <ElDatePicker
           v-model="queryParams.requestDate"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -204,19 +204,19 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:pro-work-order:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -224,14 +224,14 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:pro-work-order:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :stripe="true"
@@ -240,59 +240,59 @@ onMounted(handleRefresh)
       default-expand-all
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
-      <el-table-column label="工单编码" prop="code" width="220" fixed="left">
+      <ElTableColumn label="工单编码" prop="code" width="220" fixed="left">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="工单名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="工单类型" align="center" prop="type" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="工单名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="工单类型" align="center" prop="type" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="工单来源" align="center" prop="orderSourceType" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="工单来源" align="center" prop="orderSourceType" width="100">
         <template #default="scope">
           <DictTag
             :type="DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE"
             :value="scope.row.orderSourceType"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="来源单据编号" align="center" prop="orderSourceCode" width="140" />
-      <el-table-column label="产品编码" align="center" prop="productCode" width="120" />
-      <el-table-column label="产品名称" align="center" prop="productName" min-width="120" />
-      <el-table-column label="规格型号" align="center" prop="productSpecification" width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="工单数量" align="center" prop="quantity" width="100" />
-      <el-table-column label="已生产数量" align="center" prop="quantityProduced" width="100" />
-      <el-table-column label="客户编码" align="center" prop="clientCode" width="120" />
-      <el-table-column label="客户名称" align="center" prop="clientName" width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="来源单据编号" align="center" prop="orderSourceCode" width="140" />
+      <ElTableColumn label="产品编码" align="center" prop="productCode" width="120" />
+      <ElTableColumn label="产品名称" align="center" prop="productName" min-width="120" />
+      <ElTableColumn label="规格型号" align="center" prop="productSpecification" width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="工单数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn label="已生产数量" align="center" prop="quantityProduced" width="100" />
+      <ElTableColumn label="客户编码" align="center" prop="clientCode" width="120" />
+      <ElTableColumn label="客户名称" align="center" prop="clientName" width="120" />
+      <ElTableColumn
         label="需求日期"
         align="center"
         prop="requestDate"
         :formatter="dateColumnFormatter"
         width="180"
       />
-      <el-table-column label="工单状态" align="center" prop="status" width="100">
+      <ElTableColumn label="工单状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_WORK_ORDER_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" width="200" fixed="right">
+      <ElTableColumn label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
           <!-- 草稿状态：编辑、确认、删除 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -300,8 +300,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProWorkOrderStatusEnum.PREPARE"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -309,9 +309,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProWorkOrderStatusEnum.PREPARE"
           >
             删除
-          </el-button>
+          </ElButton>
           <!-- 已确认 + 自行生产：新增子工单 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleAddChild(scope.row)"
@@ -322,9 +322,9 @@ onMounted(handleRefresh)
             "
           >
             新增
-          </el-button>
+          </ElButton>
           <!-- 已确认状态：完成、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('finish', scope.row.id)"
@@ -332,8 +332,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProWorkOrderStatusEnum.CONFIRMED"
           >
             完成
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="warning"
             @click="handleCancel(scope.row.id)"
@@ -341,20 +341,20 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesProWorkOrderStatusEnum.CONFIRMED"
           >
             取消
-          </el-button>
+          </ElButton>
           <!-- 工单条码 -->
           <!-- TODO @芋艿：这里应该是打印；后面在跟进把 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleBarcode(scope.row)"
             v-hasPermi="['mes:pro-work-order:query']"
           >
             条码
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

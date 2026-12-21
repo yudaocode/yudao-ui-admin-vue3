@@ -171,64 +171,64 @@ defineExpose({ open })
     width="80%"
   >
     <ContentWrap>
-      <el-form
+      <ElForm
         ref="queryFormRef"
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
         label-width="80px"
       >
-        <el-form-item label="商品名称" prop="itemName">
-          <el-input
+        <ElFormItem label="商品名称" prop="itemName">
+          <ElInput
             v-model="queryParams.itemName"
             class="!w-240px"
             clearable
             placeholder="请输入商品名称"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="商品编号" prop="itemCode">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="商品编号" prop="itemCode">
+          <ElInput
             v-model="queryParams.itemCode"
             class="!w-240px"
             clearable
             placeholder="请输入商品编号"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="规格名称" prop="skuName">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="规格名称" prop="skuName">
+          <ElInput
             v-model="queryParams.skuName"
             class="!w-240px"
             clearable
             placeholder="请输入规格名称"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="规格编号" prop="skuCode">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="规格编号" prop="skuCode">
+          <ElInput
             v-model="queryParams.skuCode"
             class="!w-240px"
             clearable
             placeholder="请输入规格编号"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <ContentWrap class="!mb-0">
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -240,38 +240,38 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column
+        <ElTableColumn
           :reserve-selection="true"
           :selectable="isRowSelectable"
           align="center"
           type="selection"
           width="50"
         />
-        <el-table-column label="商品信息" min-width="220">
+        <ElTableColumn label="商品信息" min-width="220">
           <template #default="{ row }">
             <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格信息" min-width="220">
+        </ElTableColumn>
+        <ElTableColumn label="规格信息" min-width="220">
           <template #default="{ row }">
             <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="仓库" min-width="180">
+        </ElTableColumn>
+        <ElTableColumn label="仓库" min-width="180">
           <template #default="{ row }">{{ row.warehouseName }}</template>
-        </el-table-column>
-        <el-table-column align="right" label="可用库存" width="130">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="可用库存" width="130">
           <template #default="{ row }">
             {{ formatQuantity(row.availableQuantity) }}
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <div class="overflow-hidden">
         <Pagination
           v-model:limit="queryParams.pageSize"
@@ -283,8 +283,8 @@ defineExpose({ open })
     </ContentWrap>
 
     <template #footer>
-      <el-button type="primary" @click="handleConfirm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="handleConfirm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

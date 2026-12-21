@@ -59,52 +59,52 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="日程详情" width="800px">
     <div v-loading="detailLoading">
       <!-- 日程信息 -->
-      <el-descriptions v-if="detail" :column="1" border>
-        <el-descriptions-item label="日程标题">{{ detail.title }}</el-descriptions-item>
-        <el-descriptions-item label="创建人">{{ detail.creatorName }}</el-descriptions-item>
-        <el-descriptions-item label="日程类型">
+      <ElDescriptions v-if="detail" :column="1" border>
+        <ElDescriptionsItem label="日程标题">{{ detail.title }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="创建人">{{ detail.creatorName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="日程类型">
           <dict-tag :type="DICT_TYPE.OA_SCHEDULE_TYPE" :value="detail.type" />
-        </el-descriptions-item>
-        <el-descriptions-item label="优先级">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="优先级">
           <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="detail.priority" />
-        </el-descriptions-item>
-        <el-descriptions-item label="开始时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="开始时间">
           {{ formatDateTime(detail.startTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="结束时间">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="结束时间">
           {{ formatDateTime(detail.endTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="日程提醒">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="日程提醒">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detail.remind" />
-        </el-descriptions-item>
-        <el-descriptions-item label="日程描述">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="日程描述">
           <div class="whitespace-pre-wrap break-words">{{ detail.description }}</div>
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
 
       <!-- 参与人阅读情况 -->
       <div v-if="detail" class="mt-20px">
         <div class="mb-12px font-600">参与人阅读情况</div>
-        <el-table :data="detail.participants || []">
-          <el-table-column label="参与人" prop="userName" min-width="140" />
-          <el-table-column label="阅读状态" width="100">
+        <ElTable :data="detail.participants || []">
+          <ElTableColumn label="参与人" prop="userName" min-width="140" />
+          <ElTableColumn label="阅读状态" width="100">
             <template #default="{ row }">
-              <el-tag :type="row.readStatus ? 'success' : 'info'">
+              <ElTag :type="row.readStatus ? 'success' : 'info'">
                 {{ row.readStatus ? '已读' : '未读' }}
-              </el-tag>
+              </ElTag>
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             label="首次阅读时间"
             prop="readTime"
             :formatter="dateTimeColumnFormatter"
             min-width="180"
           />
-        </el-table>
+        </ElTable>
       </div>
     </div>
     <template #footer>
-      <el-button
+      <ElButton
         v-if="detail?.creator === String(userStore.getUser.id)"
         v-hasPermi="['oa:schedule:update']"
         type="primary"
@@ -112,8 +112,8 @@ defineExpose({ open })
         @click="handleEdit"
       >
         修 改
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

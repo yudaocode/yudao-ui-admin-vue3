@@ -12,11 +12,11 @@ const { receivable } = defineProps<{ receivable: CrmReceivableRespVO }>()
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ receivable.no }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
@@ -25,22 +25,22 @@ const { receivable } = defineProps<{ receivable: CrmReceivableRespVO }>()
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="客户名称">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="客户名称">
         {{ receivable.customerName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="合同金额">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="合同金额">
         {{ formatYuan(receivable.contract?.totalPrice) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="回款日期">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="回款日期">
         {{ formatDateTime(receivable.returnTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="回款金额">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="回款金额">
         {{ formatYuan(receivable.price) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="负责人">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="负责人">
         {{ receivable.ownerUserName }}
-      </el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

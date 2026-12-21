@@ -50,21 +50,21 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="添加动作参考" width="560px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="例如：转身挥手" maxlength="120" />
-      </el-form-item>
-      <el-form-item label="视频文件" prop="fileUrl">
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="90px">
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="例如：转身挥手" maxlength="120" />
+      </ElFormItem>
+      <ElFormItem label="视频文件" prop="fileUrl">
         <FileUpload v-model="formData.fileUrl" :accept="['mp4', 'mov']" :max-size="100" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
       2 ~ 30 秒、24 ~ 60fps 的 H.264 / H.265 视频，宽高比 0.4 ~ 2.5，且不低于 480p；也可在 3D
       导演中导出白模预演后加入
     </div>
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" :loading="saving" @click="submitForm">确 定</el-button>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton type="primary" :loading="saving" @click="submitForm">确 定</ElButton>
     </template>
   </Dialog>
 </template>

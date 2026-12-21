@@ -32,28 +32,28 @@ watch(() => props.id, getLeave, { immediate: true })
 <template>
   <div v-loading="loading" class="leave-process-detail">
     <div class="form-title">员工请假申请</div>
-    <el-descriptions v-if="leave" :column="2" border>
-      <el-descriptions-item label="员工姓名">{{ leave.employeeName }}</el-descriptions-item>
-      <el-descriptions-item label="请假类型">
+    <ElDescriptions v-if="leave" :column="2" border>
+      <ElDescriptionsItem label="员工姓名">{{ leave.employeeName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="请假类型">
         <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="leave.type" />
-      </el-descriptions-item>
-      <el-descriptions-item label="开始时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="开始时间">
         {{ formatDateTime(leave.startTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="结束时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="结束时间">
         {{ formatDateTime(leave.endTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="请假天数">{{ leave.day }} 天</el-descriptions-item>
-      <el-descriptions-item label="审批状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请假天数">{{ leave.day }} 天</ElDescriptionsItem>
+      <ElDescriptionsItem label="审批状态">
         <dict-tag
           v-if="leave.approvalStatus !== undefined"
           :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
           :value="leave.approvalStatus"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="请假事由" :span="2">{{ leave.reason }}</el-descriptions-item>
-      <el-descriptions-item label="备注" :span="2">{{ leave.remark }}</el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请假事由" :span="2">{{ leave.reason }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="备注" :span="2">{{ leave.remark }}</ElDescriptionsItem>
+    </ElDescriptions>
   </div>
 </template>
 

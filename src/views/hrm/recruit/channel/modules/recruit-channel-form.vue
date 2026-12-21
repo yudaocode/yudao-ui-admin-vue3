@@ -97,43 +97,43 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="620">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="92px"
     >
-      <el-form-item label="渠道名称" prop="name">
-        <el-input
+      <ElFormItem label="渠道名称" prop="name">
+        <ElInput
           v-model="formData.name"
           :disabled="formData.systemFlag"
           maxlength="255"
           placeholder="请输入渠道名称"
         />
-      </el-form-item>
-      <el-form-item label="显示顺序" prop="sort">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="显示顺序" prop="sort">
+        <ElInputNumber
           v-model="formData.sort"
           :controls="false"
           :min="0"
           class="!w-1/1"
           placeholder="请输入显示顺序"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           :rows="3"
           maxlength="500"
           placeholder="请输入备注"
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

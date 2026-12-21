@@ -81,23 +81,23 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="频道" prop="channelId">
+      <ElFormItem label="频道" prop="channelId">
         <ChannelSelect
           v-model="queryParams.channelId"
           placeholder="全部"
           clearable
           class="!w-200px"
         />
-      </el-form-item>
-      <el-form-item label="发送时间" prop="sendTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="发送时间" prop="sendTime">
+        <ElDatePicker
           v-model="queryParams.sendTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -106,76 +106,76 @@ onMounted(handleRefresh)
           end-placeholder="结束"
           class="!w-300px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleSend"
           v-hasPermi="['im:manager:channel-message:send']"
         >
           <Icon icon="ep:promotion" class="mr-5px" />立即推送
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="封面" align="center" prop="materialCoverUrl" width="80">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="封面" align="center" prop="materialCoverUrl" width="80">
         <template #default="scope">
-          <el-image
+          <ElImage
             v-if="scope.row.materialCoverUrl"
             :src="scope.row.materialCoverUrl"
             class="w-40px h-40px rounded"
             fit="cover"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="频道" align="center" prop="channelName" width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="频道" align="center" prop="channelName" width="120" />
+      <ElTableColumn
         label="素材标题"
         align="left"
         prop="materialTitle"
         min-width="180"
         show-overflow-tooltip
       />
-      <el-table-column label="接收人" align="center" prop="receiverUserIds" width="120">
+      <ElTableColumn label="接收人" align="center" prop="receiverUserIds" width="120">
         <template #default="scope">
-          <el-tag
+          <ElTag
             v-if="!scope.row.receiverUserIds || scope.row.receiverUserIds.length === 0"
             type="warning"
             size="small"
           >
             全员
-          </el-tag>
+          </ElTag>
           <span v-else>{{ scope.row.receiverUserIds.length }} 人</span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="发送时间"
         align="center"
         prop="sendTime"
         width="170"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      <ElTableColumn label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['im:manager:channel-message:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

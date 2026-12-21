@@ -96,20 +96,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="720px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="92px"
     >
-      <el-form-item label="迭代名称" prop="name">
-        <el-input v-model="formData.name" maxlength="100" placeholder="请输入迭代名称" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+      <ElFormItem label="迭代名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="100" placeholder="请输入迭代名称" />
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               class="!w-100%"
               clearable
@@ -117,11 +117,11 @@ defineExpose({ open })
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               class="!w-100%"
               clearable
@@ -129,30 +129,30 @@ defineExpose({ open })
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="迭代目标" prop="target">
-        <el-input v-model="formData.target" maxlength="255" placeholder="请输入迭代目标" />
-      </el-form-item>
-      <el-form-item label="负责人" prop="ownerUserId">
-        <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="迭代目标" prop="target">
+        <ElInput v-model="formData.target" maxlength="255" placeholder="请输入迭代目标" />
+      </ElFormItem>
+      <ElFormItem label="负责人" prop="ownerUserId">
+        <ElSelect
           v-model="formData.ownerUserId"
           class="!w-100%"
           clearable
           filterable
           placeholder="请选择项目成员"
         >
-          <el-option
+          <ElOption
             v-for="member in memberList"
             :key="member.userId"
             :label="member.nickname"
             :value="member.userId"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="迭代描述" prop="description">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="迭代描述" prop="description">
+        <ElInput
           v-model="formData.description"
           :rows="4"
           maxlength="2000"
@@ -160,11 +160,11 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

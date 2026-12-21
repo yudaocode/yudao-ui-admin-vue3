@@ -47,7 +47,7 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :title="dialogTitle">
     <!-- 代码视图：只读的 JSON 树 -->
     <template v-if="viewMode === 'code'">
-      <el-alert
+      <ElAlert
         v-if="tslError"
         type="warning"
         show-icon
@@ -75,10 +75,10 @@ defineExpose({ open })
       </div>
     </template>
     <template #footer>
-      <el-radio-group v-model="viewMode" size="small">
-        <el-radio-button label="code">代码视图</el-radio-button>
-        <el-radio-button label="editor">编辑器视图</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="viewMode" size="small">
+        <ElRadioButton label="code">代码视图</ElRadioButton>
+        <ElRadioButton label="editor">编辑器视图</ElRadioButton>
+      </ElRadioGroup>
     </template>
   </Dialog>
 </template>

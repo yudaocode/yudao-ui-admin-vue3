@@ -12,10 +12,10 @@ const activeTab = ref('project')
   <DocAlert title="AI 短剧制作" url="https://doc.iocoder.cn/ai/drama/" />
 
   <ContentWrap>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="项目管理" name="project" />
-      <el-tab-pane label="生成任务" name="task" />
-    </el-tabs>
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="项目管理" name="project" />
+      <ElTabPane label="生成任务" name="task" />
+    </ElTabs>
   </ContentWrap>
   <ProjectList v-if="activeTab === 'project'" />
   <TaskList v-else />

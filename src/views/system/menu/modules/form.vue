@@ -130,113 +130,113 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="上级菜单">
+      <ElFormItem label="上级菜单">
         <MenuSelect v-model="formData.parentId" show-root />
-      </el-form-item>
-      <el-form-item label="菜单名称" prop="name">
-        <el-input v-model="formData.name" clearable placeholder="请输入菜单名称" />
-      </el-form-item>
-      <el-form-item label="菜单类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio-button
+      </ElFormItem>
+      <ElFormItem label="菜单名称" prop="name">
+        <ElInput v-model="formData.name" clearable placeholder="请输入菜单名称" />
+      </ElFormItem>
+      <ElFormItem label="菜单类型" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadioButton
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE)"
             :key="dict.label"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="菜单图标">
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.type !== 3" label="菜单图标">
         <IconSelect
           v-model="formData.icon"
           clearable
           placeholder="请选择菜单图标"
           prefix="carbon"
         />
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="路由地址" prop="path">
+      </ElFormItem>
+      <ElFormItem v-if="formData.type !== 3" label="路由地址" prop="path">
         <template #label>
           <Tooltip
             message="访问的路由地址，如：`user`。如需外网地址时，则以 `http(s)://` 开头"
             title="路由地址"
           />
         </template>
-        <el-input v-model="formData.path" clearable placeholder="请输入路由地址" />
-      </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="组件地址" prop="component">
-        <el-input v-model="formData.component" clearable placeholder="例如说：system/user/index" />
-      </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="组件名字" prop="componentName">
-        <el-input v-model="formData.componentName" clearable placeholder="例如说：SystemUser" />
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 1" label="权限标识" prop="permission">
+        <ElInput v-model="formData.path" clearable placeholder="请输入路由地址" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.type === 2" label="组件地址" prop="component">
+        <ElInput v-model="formData.component" clearable placeholder="例如说：system/user/index" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.type === 2" label="组件名字" prop="componentName">
+        <ElInput v-model="formData.componentName" clearable placeholder="例如说：SystemUser" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.type !== 1" label="权限标识" prop="permission">
         <template #label>
           <Tooltip
             message="Controller 方法上的权限字符，如：@PreAuthorize(`@ss.hasPermission('system:user:list')`)"
             title="权限标识"
           />
         </template>
-        <el-input v-model="formData.permission" clearable placeholder="请输入权限标识" />
-      </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
-        <el-input-number v-model="formData.sort" :min="0" clearable controls-position="right" />
-      </el-form-item>
-      <el-form-item label="菜单状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+        <ElInput v-model="formData.permission" clearable placeholder="请输入权限标识" />
+      </ElFormItem>
+      <ElFormItem label="显示排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" clearable controls-position="right" />
+      </ElFormItem>
+      <ElFormItem label="菜单状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.label"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="显示状态" prop="visible">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.type !== 3" label="显示状态" prop="visible">
         <template #label>
           <Tooltip message="选择隐藏时，路由将不会出现在侧边栏，但仍然可以访问" title="显示状态" />
         </template>
-        <el-radio-group v-model="formData.visible">
-          <el-radio key="true" :value="true" border>显示</el-radio>
-          <el-radio key="false" :value="false" border>隐藏</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type !== 3" label="总是显示" prop="alwaysShow">
+        <ElRadioGroup v-model="formData.visible">
+          <ElRadio key="true" :value="true" border>显示</ElRadio>
+          <ElRadio key="false" :value="false" border>隐藏</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.type !== 3" label="总是显示" prop="alwaysShow">
         <template #label>
           <Tooltip
             message="选择不是时，当该菜单只有一个子菜单时，不展示自己，直接展示子菜单"
             title="总是显示"
           />
         </template>
-        <el-radio-group v-model="formData.alwaysShow">
-          <el-radio key="true" :value="true" border>总是</el-radio>
-          <el-radio key="false" :value="false" border>不是</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type === 2" label="缓存状态" prop="keepAlive">
+        <ElRadioGroup v-model="formData.alwaysShow">
+          <ElRadio key="true" :value="true" border>总是</ElRadio>
+          <ElRadio key="false" :value="false" border>不是</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.type === 2" label="缓存状态" prop="keepAlive">
         <template #label>
           <Tooltip
             message="选择缓存时，则会被 `keep-alive` 缓存，必须填写「组件名称」字段"
             title="缓存状态"
           />
         </template>
-        <el-radio-group v-model="formData.keepAlive">
-          <el-radio key="true" :value="true" border>缓存</el-radio>
-          <el-radio key="false" :value="false" border>不缓存</el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+        <ElRadioGroup v-model="formData.keepAlive">
+          <ElRadio key="true" :value="true" border>缓存</ElRadio>
+          <ElRadio key="false" :value="false" border>不缓存</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

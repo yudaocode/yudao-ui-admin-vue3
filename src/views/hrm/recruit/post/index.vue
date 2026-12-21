@@ -171,44 +171,44 @@ onMounted(refreshList)
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="72px"
     >
-      <el-form-item label="职位名称" prop="postName">
-        <el-input
+      <ElFormItem label="职位名称" prop="postName">
+        <ElInput
           v-model="queryParams.postName"
           class="!w-240px"
           clearable
           placeholder="请输入职位名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="工作性质" prop="jobNature">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="工作性质" prop="jobNature">
+        <ElSelect
           v-model="queryParams.jobNature"
           class="!w-240px"
           clearable
           placeholder="请选择工作性质"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="工作城市" prop="areaId">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="工作城市" prop="areaId">
         <AreaCascader v-model="queryParams.areaId" class="!w-240px" placeholder="请选择工作城市" />
-      </el-form-item>
-      <el-form-item label="用人部门" prop="deptId">
+      </ElFormItem>
+      <ElFormItem label="用人部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-240px" placeholder="请选择用人部门" />
-      </el-form-item>
-      <el-form-item label="招聘负责人" prop="ownerEmployeeId">
+      </ElFormItem>
+      <ElFormItem label="招聘负责人" prop="ownerEmployeeId">
         <HrmEmployeeSelect
           v-model="queryParams.ownerEmployeeId"
           class="!w-240px"
@@ -216,17 +216,17 @@ onMounted(refreshList)
           placeholder="请选择招聘负责人"
           title="选择招聘负责人"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['hrm:recruit:post:create']"
           plain
           type="primary"
@@ -234,108 +234,108 @@ onMounted(refreshList)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-tabs v-model="activeStatus" @tab-click="handleStatusTabClick">
-      <el-tab-pane v-for="item in statusTabOptions" :key="item.value" :name="item.value">
+    <ElTabs v-model="activeStatus" @tab-click="handleStatusTabClick">
+      <ElTabPane v-for="item in statusTabOptions" :key="item.value" :name="item.value">
         <template #label>
           {{ item.label }}
           <span class="text-[var(--el-text-color-secondary)]">（{{ item.count }}）</span>
         </template>
-      </el-tab-pane>
-    </el-tabs>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" fixed="left" label="职位名称" prop="postName" width="180">
+      </ElTabPane>
+    </ElTabs>
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" fixed="left" label="职位名称" prop="postName" width="180">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.postName }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="用人部门" prop="deptName" width="120" />
-      <el-table-column align="center" label="工作性质" prop="jobNature" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="用人部门" prop="deptName" width="120" />
+      <ElTableColumn align="center" label="工作性质" prop="jobNature" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_RECRUIT_JOB_NATURE" :value="scope.row.jobNature" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="工作城市" prop="areaName" width="200">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="工作城市" prop="areaName" width="200">
         <template #default="scope">{{ scope.row.areaName }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="招聘人数" prop="recruitNum" width="100" />
-      <el-table-column align="center" label="已入职人数" prop="hasEntryNum" width="110">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="招聘人数" prop="recruitNum" width="100" />
+      <ElTableColumn align="center" label="已入职人数" prop="hasEntryNum" width="110">
         <template #default="scope">{{ scope.row.hasEntryNum ?? 0 }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="招聘进度" prop="recruitSchedule" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="招聘进度" prop="recruitSchedule" width="100">
         <template #default="scope">{{ formatRecruitPostSchedule(scope.row) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="工作经验" prop="workTime" width="110">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="工作经验" prop="workTime" width="110">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_RECRUIT_WORK_TIME" :value="scope.row.workTime" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="学历要求" prop="educationRequire" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="学历要求" prop="educationRequire" width="120">
         <template #default="scope">
           <dict-tag
             :type="DICT_TYPE.HRM_RECRUIT_POST_EDUCATION"
             :value="scope.row.educationRequire"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="薪资范围" prop="minSalary" width="180">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="薪资范围" prop="minSalary" width="180">
         <template #default="scope">{{ formatRecruitPostSalary(scope.row) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="年龄要求" prop="minAge" width="110">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="年龄要求" prop="minAge" width="110">
         <template #default="scope">{{ formatRecruitPostAge(scope.row) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="紧急程度" prop="emergencyLevel" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="紧急程度" prop="emergencyLevel" width="100">
         <template #default="scope">
           <dict-tag
             :type="DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL"
             :value="scope.row.emergencyLevel"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="最迟到岗时间" prop="latestEntryTime" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="最迟到岗时间" prop="latestEntryTime" width="120">
         <template #default="scope">
           {{ formatDate(scope.row.latestEntryTime, 'YYYY-MM-DD') }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="招聘负责人" prop="ownerEmployeeName" width="120" />
-      <el-table-column align="center" label="职位类型" prop="postTypeName" width="120" />
-      <el-table-column align="center" label="面试官" prop="interviewEmployeeNames" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="招聘负责人" prop="ownerEmployeeName" width="120" />
+      <ElTableColumn align="center" label="职位类型" prop="postTypeName" width="120" />
+      <ElTableColumn align="center" label="面试官" prop="interviewEmployeeNames" width="160">
         <template #default="scope">{{ scope.row.interviewEmployeeNames?.join('、') }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="状态" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="状态" prop="status" width="100">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_RECRUIT_POST_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:recruit:post:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['hrm:recruit:post:update']"
             link
             :type="isRecruiting(scope.row) ? 'warning' : 'success'"
             @click="handleStatus(scope.row)"
           >
             {{ isRecruiting(scope.row) ? '停止招聘' : '重新招聘' }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

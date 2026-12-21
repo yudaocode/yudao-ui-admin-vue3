@@ -95,77 +95,77 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="选择会议室" width="1050px">
     <!-- 会议室搜索 -->
-    <el-form ref="queryFormRef" :model="queryParams" :inline="true" label-width="90px">
-      <el-form-item label="会议室名称" prop="name">
-        <el-input
+    <ElForm ref="queryFormRef" :model="queryParams" :inline="true" label-width="90px">
+      <ElFormItem label="会议室名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入会议室名称"
           clearable
           class="!w-200px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="会议室位置" prop="location">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="会议室位置" prop="location">
+        <ElInput
           v-model="queryParams.location"
           placeholder="请输入会议室位置"
           clearable
           class="!w-200px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="会议室类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="会议室类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择会议室类型"
           clearable
           class="!w-200px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 单选列表 -->
-    <el-table v-loading="loading" :data="list" highlight-current-row @row-click="handleSelect">
-      <el-table-column width="55">
+    <ElTable v-loading="loading" :data="list" highlight-current-row @row-click="handleSelect">
+      <ElTableColumn width="55">
         <template #default="{ row }">
-          <el-radio v-model="selectedId" :value="row.id" @change="handleSelect(row)">
+          <ElRadio v-model="selectedId" :value="row.id" @change="handleSelect(row)">
             <span></span>
-          </el-radio>
+          </ElRadio>
         </template>
-      </el-table-column>
-      <el-table-column label="会议室名称" prop="name" min-width="180" />
-      <el-table-column label="会议室位置" prop="location" min-width="180" />
-      <el-table-column label="会议室类型" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="会议室名称" prop="name" min-width="180" />
+      <ElTableColumn label="会议室位置" prop="location" min-width="180" />
+      <ElTableColumn label="会议室类型" width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_MEETING_ROOM_TYPE" :value="row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="坐席数" prop="seatCount" width="85" />
-      <el-table-column label="可用状态" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="坐席数" prop="seatCount" width="85" />
+      <ElTableColumn label="可用状态" width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_MEETING_ROOM_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="负责人" prop="managerName" width="120" />
-      <el-table-column label="操作" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="负责人" prop="managerName" width="120" />
+      <ElTableColumn label="操作" width="130">
         <template #default="{ row }">
-          <el-button link type="primary" @click.stop="scheduleRef?.open(row.id, row.name)">
+          <ElButton link type="primary" @click.stop="scheduleRef?.open(row.id, row.name)">
             查看预定信息
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
@@ -173,8 +173,8 @@ defineExpose({ open })
       @pagination="handleRefresh"
     />
     <template #footer>
-      <el-button type="primary" :disabled="loading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="loading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <OaMeetingRoomScheduleDialog ref="scheduleRef" :show-bookings="false" />

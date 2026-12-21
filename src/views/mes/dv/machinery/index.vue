@@ -129,95 +129,91 @@ onMounted(async () => {
 <template>
   <DocAlert title="【设备】设备类型、设备台账" url="https://doc.iocoder.cn/mes/dv/device/" />
 
-  <el-row :gutter="20">
+  <ElRow :gutter="20">
     <!-- 左侧分类树 -->
-    <el-col :span="4" :xs="24">
+    <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
         <MachineryTypeTree @node-click="handleTypeNodeClick" />
       </ContentWrap>
-    </el-col>
-    <el-col :span="20" :xs="24">
+    </ElCol>
+    <ElCol :span="20" :xs="24">
       <ContentWrap>
         <!-- 搜索 -->
-        <el-form
+        <ElForm
           class="-mb-15px"
           :model="queryParams"
           ref="queryFormRef"
           :inline="true"
           label-width="100px"
         >
-          <el-form-item label="设备编码" prop="code">
-            <el-input
+          <ElFormItem label="设备编码" prop="code">
+            <ElInput
               v-model="queryParams.code"
               placeholder="请输入设备编码"
               clearable
               @keyup.enter="handleQuery"
               class="!w-240px"
             />
-          </el-form-item>
-          <el-form-item label="设备名称" prop="name">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="设备名称" prop="name">
+            <ElInput
               v-model="queryParams.name"
               placeholder="请输入设备名称"
               clearable
               @keyup.enter="handleQuery"
               class="!w-240px"
             />
-          </el-form-item>
-          <el-form-item label="所属车间" prop="workshopId">
-            <el-select
+          </ElFormItem>
+          <ElFormItem label="所属车间" prop="workshopId">
+            <ElSelect
               v-model="queryParams.workshopId"
               placeholder="请选择所属车间"
               clearable
               class="!w-240px"
             >
-              <el-option
+              <ElOption
                 v-for="item in workshopList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="设备状态" prop="status">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="设备状态" prop="status">
+            <ElSelect
               v-model="queryParams.status"
               placeholder="请选择状态"
               clearable
               class="!w-240px"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery"
-              ><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button
-            >
-            <el-button @click="handleReset"
-              ><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button
-            >
-            <el-button
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+            <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+            <ElButton
               type="primary"
               plain
               @click="handleForm('create')"
               v-hasPermi="['mes:dv-machinery:create']"
             >
               <Icon icon="ep:plus" class="mr-5px" /> 新增
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="warning"
               plain
               @click="handleImport"
               v-hasPermi="['mes:dv-machinery:import']"
             >
               <Icon icon="ep:upload" class="mr-5px" /> 导入
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               type="success"
               plain
               @click="handleExport"
@@ -225,81 +221,81 @@ onMounted(async () => {
               v-hasPermi="['mes:dv-machinery:export']"
             >
               <Icon icon="ep:download" class="mr-5px" /> 导出
-            </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
 
       <!-- 列表 -->
       <ContentWrap>
-        <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-          <el-table-column label="设备编码" align="center" prop="code" width="120">
+        <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+          <ElTableColumn label="设备编码" align="center" prop="code" width="120">
             <template #default="scope">
-              <el-link type="primary" @click="handleForm('detail', scope.row.id)">
+              <ElLink type="primary" @click="handleForm('detail', scope.row.id)">
                 {{ scope.row.code }}
-              </el-link>
+              </ElLink>
             </template>
-          </el-table-column>
-          <el-table-column label="设备名称" align="center" prop="name" min-width="150" />
-          <el-table-column label="品牌" align="center" prop="brand" width="100" />
-          <el-table-column label="规格型号" align="center" prop="specification" width="120" />
-          <el-table-column label="设备类型" align="center" prop="machineryTypeName" width="120" />
-          <el-table-column label="所属车间" align="center" prop="workshopName" width="120" />
-          <el-table-column label="设备状态" align="center" prop="status" width="100">
+          </ElTableColumn>
+          <ElTableColumn label="设备名称" align="center" prop="name" min-width="150" />
+          <ElTableColumn label="品牌" align="center" prop="brand" width="100" />
+          <ElTableColumn label="规格型号" align="center" prop="specification" width="120" />
+          <ElTableColumn label="设备类型" align="center" prop="machineryTypeName" width="120" />
+          <ElTableColumn label="所属车间" align="center" prop="workshopName" width="120" />
+          <ElTableColumn label="设备状态" align="center" prop="status" width="100">
             <template #default="scope">
               <DictTag :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="scope.row.status" />
             </template>
-          </el-table-column>
-          <el-table-column
+          </ElTableColumn>
+          <ElTableColumn
             label="最近点检时间"
             align="center"
             prop="lastCheckTime"
             :formatter="dateTimeColumnFormatter"
             width="180px"
           />
-          <el-table-column
+          <ElTableColumn
             label="最近保养时间"
             align="center"
             prop="lastMaintenTime"
             :formatter="dateTimeColumnFormatter"
             width="180px"
           />
-          <el-table-column
+          <ElTableColumn
             label="创建时间"
             align="center"
             prop="createTime"
             :formatter="dateTimeColumnFormatter"
             width="180px"
           />
-          <el-table-column label="操作" align="center" width="170" fixed="right">
+          <ElTableColumn label="操作" align="center" width="170" fixed="right">
             <template #default="scope">
-              <el-button
+              <ElButton
                 link
                 type="primary"
                 @click="handleForm('update', scope.row.id)"
                 v-hasPermi="['mes:dv-machinery:update']"
               >
                 编辑
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 type="danger"
                 @click="handleDelete(scope.row.id)"
                 v-hasPermi="['mes:dv-machinery:delete']"
               >
                 删除
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 type="primary"
                 @click="handleBarcode(scope.row)"
                 v-hasPermi="['mes:dv-machinery:query']"
               >
                 条码
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <!-- 分页 -->
         <Pagination
           :total="total"
@@ -308,8 +304,8 @@ onMounted(async () => {
           @pagination="handleRefresh"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 表单弹窗 -->
   <MachineryForm ref="formRef" @success="handleRefresh" />

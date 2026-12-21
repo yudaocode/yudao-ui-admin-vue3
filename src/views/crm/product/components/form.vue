@@ -114,39 +114,39 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="产品名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入产品名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="ownerUserId">
-            <el-select
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="产品名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入产品名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="负责人" prop="ownerUserId">
+            <ElSelect
               v-model="formData.ownerUserId"
               placeholder="请选择负责人"
               :disabled="!!formData.id"
               class="w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="user in userList"
                 :key="user.id"
                 :label="user.nickname"
                 :value="user.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="产品类型" prop="categoryId">
-            <el-cascader
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="产品类型" prop="categoryId">
+            <ElCascader
               v-model="formData.categoryId"
               :options="productCategoryList"
               :props="defaultProps"
@@ -155,28 +155,28 @@ defineExpose({ open })
               placeholder="请选择产品类型"
               filterable
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="产品单位" prop="unit">
-            <el-select v-model="formData.unit" class="w-1/1" placeholder="请选择单位">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="产品单位" prop="unit">
+            <ElSelect v-model="formData.unit" class="w-1/1" placeholder="请选择单位">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.CRM_PRODUCT_UNIT)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="产品编码" prop="no">
-            <el-input v-model="formData.no" placeholder="请输入产品编码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="价格" prop="price">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="产品编码" prop="no">
+            <ElInput v-model="formData.no" placeholder="请输入产品编码" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="价格" prop="price">
+            <ElInputNumber
               v-model="formData.price"
               placeholder="请输入价格"
               :min="0"
@@ -184,30 +184,30 @@ defineExpose({ open })
               :step="0.1"
               class="w-full!"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="产品描述" prop="description">
-            <el-input v-model="formData.description" placeholder="请输入产品描述" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="上架状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择状态" class="w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="产品描述" prop="description">
+            <ElInput v-model="formData.description" placeholder="请输入产品描述" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="上架状态" prop="status">
+            <ElSelect v-model="formData.status" placeholder="请选择状态" class="w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

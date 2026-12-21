@@ -125,11 +125,11 @@ function handleToggle(friend: FriendLite) {
     >
       <!-- 搜索框 -->
       <div class="flex-shrink-0 px-3 py-2">
-        <el-input v-model="keyword" placeholder="搜索好友" clearable>
+        <ElInput v-model="keyword" placeholder="搜索好友" clearable>
           <template #prefix>
             <Icon icon="ant-design:search-outlined" />
           </template>
-        </el-input>
+        </ElInput>
       </div>
 
       <div class="flex-1 min-h-0">
@@ -187,7 +187,7 @@ function handleToggle(friend: FriendLite) {
       </div>
 
       <!-- 已选预览：按 selectedIds + lockedIds 数组顺序（点击顺序）展示 -->
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <div
           v-for="friend in selectedFriends"
           :key="friend.id"
@@ -220,7 +220,7 @@ function handleToggle(friend: FriendLite) {
         >
           请从左侧选择好友
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
 
       <!-- 业务壳塞额外内容的位置；FriendPickerPanel 主流场景不需要 footer -->
       <div

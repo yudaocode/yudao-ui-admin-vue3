@@ -149,7 +149,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="1200px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -157,98 +157,98 @@ defineExpose({ open })
       label-width="88px"
     >
       <!-- 基础信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="商品名称" prop="name">
-            <el-input v-model="formData.name" maxlength="60" placeholder="请输入商品名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="商品分类" prop="categoryId">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="商品名称" prop="name">
+            <ElInput v-model="formData.name" maxlength="60" placeholder="请输入商品名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="商品分类" prop="categoryId">
             <ItemCategorySelect v-model="formData.categoryId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="商品编号" prop="code">
-            <el-input v-model="formData.code" maxlength="20" placeholder="请输入商品编号">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="商品编号" prop="code">
+            <ElInput v-model="formData.code" maxlength="20" placeholder="请输入商品编号">
               <template #append>
-                <el-button @click="formData.code = generateWmsCode('I')">生成</el-button>
+                <ElButton @click="formData.code = generateWmsCode('I')">生成</ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="商品单位" prop="unit">
-            <el-input v-model="formData.unit" maxlength="20" placeholder="请输入单位" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="商品品牌" prop="brandId">
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="商品单位" prop="unit">
+            <ElInput v-model="formData.unit" maxlength="20" placeholder="请输入单位" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="商品品牌" prop="brandId">
             <ItemBrandSelect v-model="formData.brandId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               maxlength="255"
               placeholder="请输入备注"
               :rows="3"
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
       <!-- 规格信息 -->
       <div class="mb-12px flex items-center justify-between">
         <span class="text-14px font-bold">规格</span>
-        <el-button plain type="primary" @click="handleAddSku">
+        <ElButton plain type="primary" @click="handleAddSku">
           <Icon class="mr-5px" icon="ep:plus" />
           新增规格
-        </el-button>
+        </ElButton>
       </div>
-      <el-table :data="formData.skus" border>
-        <el-table-column label="规格名称" min-width="150">
+      <ElTable :data="formData.skus" border>
+        <ElTableColumn label="规格名称" min-width="150">
           <template #default="scope">
-            <el-form-item
+            <ElFormItem
               :prop="'skus.' + scope.$index + '.name'"
               :rules="skuNameRules"
               class="!mb-0 !w-1/1"
               label-width="0"
             >
-              <el-input
+              <ElInput
                 v-model="scope.row.name"
                 maxlength="255"
                 class="!w-1/1"
                 placeholder="请输入规格名称"
               />
-            </el-form-item>
+            </ElFormItem>
           </template>
-        </el-table-column>
-        <el-table-column label="编号/条码" width="260">
+        </ElTableColumn>
+        <ElTableColumn label="编号/条码" width="260">
           <template #default="scope">
-            <el-input v-model="scope.row.code" maxlength="64" class="!w-1/1" placeholder="编号">
+            <ElInput v-model="scope.row.code" maxlength="64" class="!w-1/1" placeholder="编号">
               <template #append>
-                <el-button @click="scope.row.code = generateWmsCode('S')">生成</el-button>
+                <ElButton @click="scope.row.code = generateWmsCode('S')">生成</ElButton>
               </template>
-            </el-input>
-            <el-input
+            </ElInput>
+            <ElInput
               v-model="scope.row.barCode"
               maxlength="64"
               class="!w-1/1 mt-5px"
               placeholder="条码"
             >
               <template #append>
-                <el-button @click="scope.row.barCode = generateWmsCode()">生成</el-button>
+                <ElButton @click="scope.row.barCode = generateWmsCode()">生成</ElButton>
               </template>
-            </el-input>
+            </ElInput>
           </template>
-        </el-table-column>
-        <el-table-column label="长/宽/高(cm)" width="210">
+        </ElTableColumn>
+        <ElTableColumn label="长/宽/高(cm)" width="210">
           <template #default="scope">
             <div class="flex w-1/1 gap-5px">
-              <el-input-number
+              <ElInputNumber
                 v-model="scope.row.length"
                 :controls="false"
                 :min="0"
@@ -256,7 +256,7 @@ defineExpose({ open })
                 class="!w-1/3"
                 placeholder="长"
               />
-              <el-input-number
+              <ElInputNumber
                 v-model="scope.row.width"
                 :controls="false"
                 :min="0"
@@ -264,7 +264,7 @@ defineExpose({ open })
                 class="!w-1/3"
                 placeholder="宽"
               />
-              <el-input-number
+              <ElInputNumber
                 v-model="scope.row.height"
                 :controls="false"
                 :min="0"
@@ -274,10 +274,10 @@ defineExpose({ open })
               />
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="净重/毛重(kg)" width="180">
+        </ElTableColumn>
+        <ElTableColumn label="净重/毛重(kg)" width="180">
           <template #default="scope">
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.netWeight"
               :controls="false"
               :min="0"
@@ -285,7 +285,7 @@ defineExpose({ open })
               class="!w-1/1"
               placeholder="净重"
             />
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.grossWeight"
               :controls="false"
               :min="0"
@@ -294,10 +294,10 @@ defineExpose({ open })
               placeholder="毛重"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="成本价/销售价" width="180">
+        </ElTableColumn>
+        <ElTableColumn label="成本价/销售价" width="180">
           <template #default="scope">
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.costPrice"
               :controls="false"
               :min="0"
@@ -305,7 +305,7 @@ defineExpose({ open })
               class="!w-1/1"
               placeholder="成本价"
             />
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.sellingPrice"
               :controls="false"
               :min="0"
@@ -314,17 +314,17 @@ defineExpose({ open })
               placeholder="销售价"
             />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="操作" width="80">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="操作" width="80">
           <template #default="scope">
-            <el-button link type="danger" @click="handleRemoveSku(scope.$index)">删除</el-button>
+            <ElButton link type="danger" @click="handleRemoveSku(scope.$index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
-    </el-form>
+        </ElTableColumn>
+      </ElTable>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

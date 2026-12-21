@@ -33,7 +33,7 @@ onMounted(getProjectList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     class="!w-240px"
     clearable
@@ -41,11 +41,11 @@ onMounted(getProjectList)
     placeholder="项目筛选"
     @change="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="project in projectList"
       :key="project.id"
       :label="project.name"
       :value="project.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

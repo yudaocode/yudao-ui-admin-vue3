@@ -206,7 +206,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     v-model="drawerVisible"
     body-class="!p-0 !overflow-hidden"
     destroy-on-close
@@ -227,7 +227,7 @@ defineExpose({ open })
             </h2>
           </div>
           <div class="mt-10px flex flex-wrap items-center gap-8px">
-            <el-tag
+            <ElTag
               v-for="label in workItem?.labels || []"
               :key="label.id"
               :color="label.color"
@@ -235,33 +235,33 @@ defineExpose({ open })
               size="small"
             >
               {{ label.name }}
-            </el-tag>
-            <el-tooltip
+            </ElTag>
+            <ElTooltip
               v-for="name in workItem?.memberUserNames || []"
               :key="name"
               :content="name"
               placement="top"
             >
-              <el-avatar :size="26">{{ name.slice(0, 1) }}</el-avatar>
-            </el-tooltip>
+              <ElAvatar :size="26">{{ name.slice(0, 1) }}</ElAvatar>
+            </ElTooltip>
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-8px">
-          <el-dropdown v-if="editable" trigger="click" @command="handleMoreCommand">
-            <el-button aria-label="更多操作"><Icon icon="ep:more-filled" /></el-button>
+          <ElDropdown v-if="editable" trigger="click" @command="handleMoreCommand">
+            <ElButton aria-label="更多操作"><Icon icon="ep:more-filled" /></ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="edit">编辑</el-dropdown-item>
-                <el-dropdown-item v-if="canUpdate" command="archive">归档</el-dropdown-item>
-                <el-dropdown-item v-if="canUpdate" command="recycle" divided>
+              <ElDropdownMenu>
+                <ElDropdownItem command="edit">编辑</ElDropdownItem>
+                <ElDropdownItem v-if="canUpdate" command="archive">归档</ElDropdownItem>
+                <ElDropdownItem v-if="canUpdate" command="recycle" divided>
                   移入回收站
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
-          <el-button aria-label="关闭" circle @click="drawerVisible = false">
+          </ElDropdown>
+          <ElButton aria-label="关闭" circle @click="drawerVisible = false">
             <Icon icon="ep:close" />
-          </el-button>
+          </ElButton>
         </div>
       </header>
 
@@ -272,12 +272,12 @@ defineExpose({ open })
         <div class="min-w-0 overflow-y-auto px-32px py-24px">
           <section class="mb-28px">
             <div v-if="editable" class="mb-18px flex items-center gap-8px">
-              <el-button v-if="editable" link type="primary" @click="handleEdit">
+              <ElButton v-if="editable" link type="primary" @click="handleEdit">
                 <Icon class="mr-4px" icon="ep:edit" />编辑描述
-              </el-button>
-              <el-button link type="primary" @click="handleEdit">
+              </ElButton>
+              <ElButton link type="primary" @click="handleEdit">
                 <Icon class="mr-4px" icon="ep:paperclip" />上传附件
-              </el-button>
+              </ElButton>
             </div>
             <h3 class="mb-12px mt-0 text-16px font-600">{{ workItemTypeName }}描述</h3>
             <div
@@ -293,7 +293,7 @@ defineExpose({ open })
           <section v-if="workItem?.fileUrls?.length" class="mb-28px">
             <h3 class="mb-12px mt-0 text-16px font-600">附件</h3>
             <div class="flex flex-wrap gap-10px">
-              <el-link
+              <ElLink
                 v-for="fileUrl in workItem.fileUrls"
                 :key="fileUrl"
                 class="rounded-4px border border-solid border-[var(--el-border-color)] px-10px py-6px"
@@ -302,46 +302,46 @@ defineExpose({ open })
                 type="primary"
               >
                 <Icon class="mr-5px" icon="ep:paperclip" />{{ getFileNameFromUrl(fileUrl) }}
-              </el-link>
+              </ElLink>
             </div>
           </section>
 
           <!-- 评论、活动和扩展信息使用页签收敛，避免多个大表格纵向堆叠 -->
           <section v-if="workItem?.id">
             <h3 class="mb-8px mt-0 text-16px font-600">活动日志</h3>
-            <el-tabs v-model="activeTab">
-              <el-tab-pane label="评论" name="comment">
+            <ElTabs v-model="activeTab">
+              <ElTabPane label="评论" name="comment">
                 <WorkItemComment
                   :editable="editable"
                   :show-title="false"
                   :work-item-id="workItem.id"
                   @changed="workItemActivityRef?.getWorkItemActivityList()"
                 />
-              </el-tab-pane>
-              <el-tab-pane label="活动" name="activity">
+              </ElTabPane>
+              <ElTabPane label="活动" name="activity">
                 <WorkItemActivity
                   ref="workItemActivityRef"
                   :show-title="false"
                   :work-item-id="workItem.id"
                 />
-              </el-tab-pane>
-              <el-tab-pane label="子工作项" name="subtask">
+              </ElTabPane>
+              <ElTabPane label="子工作项" name="subtask">
                 <WorkItemSubtaskList
                   :editable="editable"
                   :parent-work-item="workItem"
                   :show-title="false"
                   @changed="handleExtensionChanged"
                 />
-              </el-tab-pane>
-              <el-tab-pane label="工时记录" name="worklog">
+              </ElTabPane>
+              <ElTabPane label="工时记录" name="worklog">
                 <WorkItemWorkLogList
                   :editable="editable"
                   :show-title="false"
                   :work-item-id="workItem.id"
                   @changed="handleExtensionChanged"
                 />
-              </el-tab-pane>
-            </el-tabs>
+              </ElTabPane>
+            </ElTabs>
           </section>
         </div>
 
@@ -349,8 +349,8 @@ defineExpose({ open })
         <aside
           class="overflow-y-auto border-l border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-bg-color)] p-20px"
         >
-          <el-collapse v-model="expandedPanels">
-            <el-collapse-item name="basic" title="基础信息">
+          <ElCollapse v-model="expandedPanels">
+            <ElCollapseItem name="basic" title="基础信息">
               <div class="flex flex-col gap-2px">
                 <div
                   class="grid min-h-42px grid-cols-[86px_minmax(0,1fr)] items-center gap-12px text-13px"
@@ -366,17 +366,17 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('statusId')"
                   >
                     {{ workItem.statusName }}
-                  </el-button>
-                  <el-tag v-else class="w-fit" :type="getWorkItemStatusTagType(workItem?.status)">
+                  </ElButton>
+                  <ElTag v-else class="w-fit" :type="getWorkItemStatusTagType(workItem?.status)">
                     {{ workItem?.statusName }}
-                  </el-tag>
+                  </ElTag>
                 </div>
                 <div
                   class="grid min-h-42px grid-cols-[86px_minmax(0,1fr)] items-center gap-12px text-13px"
@@ -392,14 +392,14 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('assigneeUserId')"
                   >
                     {{ workItem.assigneeUserName || '未分配' }}
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -411,7 +411,7 @@ defineExpose({ open })
                   class="grid min-h-42px grid-cols-[86px_minmax(0,1fr)] items-center gap-12px text-13px"
                 >
                   <span class="text-[var(--el-text-color-secondary)]">优先级</span>
-                  <el-select
+                  <ElSelect
                     v-if="workItem && canUpdate && isInlineEditing('priority')"
                     v-model="workItem.priority"
                     class="!w-100%"
@@ -419,21 +419,21 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   >
-                    <el-option
+                    <ElOption
                       v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY)"
                       :key="option.value"
                       :label="option.label"
                       :value="option.value"
                     />
-                  </el-select>
-                  <el-button
+                  </ElSelect>
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('priority')"
                   >
                     {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, workItem?.priority) }}
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -455,14 +455,14 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('iterationId')"
                   >
                     {{ workItem?.iterationName || '待规划' }}
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -490,14 +490,14 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('relatedRequirementId')"
                   >
                     {{ workItem?.relatedRequirementName || '未关联' }}
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -518,7 +518,7 @@ defineExpose({ open })
                   class="grid min-h-42px grid-cols-[86px_minmax(0,1fr)] items-center gap-12px text-13px"
                 >
                   <span class="text-[var(--el-text-color-secondary)]">完成进度</span>
-                  <el-input-number
+                  <ElInputNumber
                     v-if="workItem && canUpdate && isInlineEditing('progress')"
                     v-model="workItem.progress"
                     class="!w-100%"
@@ -528,14 +528,14 @@ defineExpose({ open })
                     @change="saveInlineWorkItem"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('progress')"
                   >
                     {{ workItem?.progress || 0 }}%
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -547,7 +547,7 @@ defineExpose({ open })
                   class="grid min-h-42px grid-cols-[86px_minmax(0,1fr)] items-center gap-12px text-13px"
                 >
                   <span class="text-[var(--el-text-color-secondary)]">预估工时</span>
-                  <el-input-number
+                  <ElInputNumber
                     v-if="workItem && canUpdate && isInlineEditing('estimatedHours')"
                     v-model="workItem.estimatedHours"
                     class="!w-100%"
@@ -556,14 +556,14 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('estimatedHours')"
                   >
                     {{ formatWorkHours(workItem?.estimatedHours) || '未设置' }}
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -575,7 +575,7 @@ defineExpose({ open })
                   class="grid min-h-42px grid-cols-[86px_minmax(0,1fr)] items-center gap-12px text-13px"
                 >
                   <span class="text-[var(--el-text-color-secondary)]">开始时间</span>
-                  <el-date-picker
+                  <ElDatePicker
                     v-if="workItem && canUpdate && isInlineEditing('startTime')"
                     v-model="workItem.startTime"
                     class="!w-100%"
@@ -587,14 +587,14 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('startTime')"
                   >
                     {{ formatDateTime(workItem?.startTime) || '未设置' }}
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -606,7 +606,7 @@ defineExpose({ open })
                   class="grid min-h-42px grid-cols-[86px_minmax(0,1fr)] items-center gap-12px text-13px"
                 >
                   <span class="text-[var(--el-text-color-secondary)]">截止时间</span>
-                  <el-date-picker
+                  <ElDatePicker
                     v-if="workItem && canUpdate && isInlineEditing('endTime')"
                     v-model="workItem.endTime"
                     class="!w-100%"
@@ -618,14 +618,14 @@ defineExpose({ open })
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />
-                  <el-button
+                  <ElButton
                     v-else-if="workItem && canUpdate"
                     class="min-w-0 !justify-start !px-0 font-500"
                     link
                     @click="startInlineEditing('endTime')"
                   >
                     {{ formatDateTime(workItem?.endTime) || '未设置' }}
-                  </el-button>
+                  </ElButton>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
@@ -642,12 +642,12 @@ defineExpose({ open })
                   </strong>
                 </div>
               </div>
-            </el-collapse-item>
-          </el-collapse>
+            </ElCollapseItem>
+          </ElCollapse>
         </aside>
       </div>
     </div>
-  </el-drawer>
+  </ElDrawer>
 
   <!-- 表单弹窗 -->
   <WorkItemForm ref="workItemFormRef" @success="handleFormSuccess" />

@@ -112,18 +112,18 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-card class="chart-card" shadow="never" :loading="loading">
+  <ElCard class="chart-card" shadow="never" :loading="loading">
     <template #header>
       <div class="flex items-center">
         <span class="text-base font-medium text-gray-600">设备数量统计</span>
       </div>
     </template>
     <div v-if="loading && !hasData" class="h-[240px] flex justify-center items-center">
-      <el-empty description="加载中..." />
+      <ElEmpty description="加载中..." />
     </div>
     <div v-else-if="!hasData" class="h-[240px] flex justify-center items-center">
-      <el-empty description="暂无数据" />
+      <ElEmpty description="暂无数据" />
     </div>
     <div v-else ref="deviceCountChartRef" class="h-[240px]"></div>
-  </el-card>
+  </ElCard>
 </template>

@@ -189,21 +189,21 @@ async function handleRefuse() {
     <!-- 操作按钮 -->
     <div class="w-full max-w-[420px] mt-8 flex justify-center">
       <!-- 我发起 + 等待中：禁用「等待对方验证」 -->
-      <el-button
+      <ElButton
         v-if="iSentIt && request.handleResult === ImFriendRequestHandleResult.UNHANDLED"
         disabled
       >
         等待对方验证
-      </el-button>
+      </ElButton>
       <!-- 别人加我 + 等待中：同意 / 拒绝 -->
       <template v-if="!iSentIt && request.handleResult === ImFriendRequestHandleResult.UNHANDLED">
-        <el-button @click="handleRefuse" :loading="refusing" :disabled="processing">拒绝</el-button>
-        <el-button type="primary" @click="handleAgree" :loading="agreeing" :disabled="processing">
+        <ElButton @click="handleRefuse" :loading="refusing" :disabled="processing">拒绝</ElButton>
+        <ElButton type="primary" @click="handleAgree" :loading="agreeing" :disabled="processing">
           同意
-        </el-button>
+        </ElButton>
       </template>
       <!-- 已拒绝：占位禁用按钮 -->
-      <el-button v-if="refused" disabled>已拒绝</el-button>
+      <ElButton v-if="refused" disabled>已拒绝</ElButton>
     </div>
   </div>
 </template>

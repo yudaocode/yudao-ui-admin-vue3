@@ -104,84 +104,84 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="核算工资表" width="760">
-    <el-form v-loading="formLoading" label-width="112px">
+    <ElForm v-loading="formLoading" label-width="112px">
       <!-- 核算配置 -->
-      <el-form-item label="工资表">
+      <ElFormItem label="工资表">
         <span>{{ currentRecord?.title }}</span>
-      </el-form-item>
-      <el-form-item label="计薪人员">
+      </ElFormItem>
+      <ElFormItem label="计薪人员">
         <span>{{ payrollEmployeeCount }} 人</span>
-      </el-form-item>
-      <el-form-item label="社保数据">
-        <el-switch
+      </ElFormItem>
+      <ElFormItem label="社保数据">
+        <ElSwitch
           v-model="syncInsuranceData"
           active-text="从社保表同步"
           inactive-text="本次不带入"
         />
-      </el-form-item>
-      <el-form-item label="同步考勤">
-        <el-switch
+      </ElFormItem>
+      <ElFormItem label="同步考勤">
+        <ElSwitch
           v-model="syncAttendanceData"
           active-text="从考勤统计同步"
           inactive-text="使用导入文件"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 考勤数据导入 -->
-      <el-form-item label="考勤数据">
+      <ElFormItem label="考勤数据">
         <div class="flex flex-wrap items-start gap-8px">
-          <el-upload
+          <ElUpload
             v-model:file-list="attendanceFiles"
             :auto-upload="false"
             :disabled="syncAttendanceData"
             :limit="1"
             accept=".xls,.xlsx"
           >
-            <el-button :disabled="syncAttendanceData">
+            <ElButton :disabled="syncAttendanceData">
               <Icon icon="ep:upload" class="mr-5px" /> 选择文件
-            </el-button>
-          </el-upload>
-          <el-button plain @click="downloadTemplate('attendance')">
+            </ElButton>
+          </ElUpload>
+          <ElButton plain @click="downloadTemplate('attendance')">
             <Icon icon="ep:download" class="mr-5px" /> 下载模板
-          </el-button>
+          </ElButton>
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 上月个税累计导入 -->
-      <el-form-item label="上月个税累计">
+      <ElFormItem label="上月个税累计">
         <div class="flex flex-wrap items-start gap-8px">
-          <el-upload
+          <ElUpload
             v-model:file-list="cumulativeTaxFiles"
             :auto-upload="false"
             :limit="1"
             accept=".xls,.xlsx"
           >
-            <el-button><Icon icon="ep:upload" class="mr-5px" /> 选择文件</el-button>
-          </el-upload>
-          <el-button plain @click="downloadTemplate('cumulativeTax')">
+            <ElButton><Icon icon="ep:upload" class="mr-5px" /> 选择文件</ElButton>
+          </ElUpload>
+          <ElButton plain @click="downloadTemplate('cumulativeTax')">
             <Icon icon="ep:download" class="mr-5px" /> 下载模板
-          </el-button>
+          </ElButton>
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 专项附加扣除导入 -->
-      <el-form-item label="专项附加扣除">
+      <ElFormItem label="专项附加扣除">
         <div class="flex flex-wrap items-start gap-8px">
-          <el-upload
+          <ElUpload
             v-model:file-list="additionalDeductionFiles"
             :auto-upload="false"
             :limit="1"
             accept=".xls,.xlsx"
           >
-            <el-button><Icon icon="ep:upload" class="mr-5px" /> 选择文件</el-button>
-          </el-upload>
-          <el-button plain @click="downloadTemplate('additionalDeduction')">
+            <ElButton><Icon icon="ep:upload" class="mr-5px" /> 选择文件</ElButton>
+          </ElUpload>
+          <ElButton plain @click="downloadTemplate('additionalDeduction')">
             <Icon icon="ep:download" class="mr-5px" /> 下载模板
-          </el-button>
+          </ElButton>
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

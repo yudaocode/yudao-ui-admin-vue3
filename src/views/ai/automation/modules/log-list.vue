@@ -99,90 +99,90 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="1000px">
     <!-- 搜索 -->
-    <el-form ref="queryFormRef" class="-mb-15px" :model="queryParams" :inline="true">
-      <el-form-item label="执行状态" prop="status">
-        <el-select
+    <ElForm ref="queryFormRef" class="-mb-15px" :model="queryParams" :inline="true">
+      <ElFormItem label="执行状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择执行状态"
           clearable
           class="!w-160px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AUTOMATION_LOG_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="触发方式" prop="triggerMode">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="触发方式" prop="triggerMode">
+        <ElSelect
           v-model="queryParams.triggerMode"
           placeholder="请选择触发方式"
           clearable
           class="!w-160px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AUTOMATION_TRIGGER_MODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
 
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" class="mt-15px">
-      <el-table-column label="日志编号" align="center" prop="id" width="100" />
-      <el-table-column label="触发方式" align="center" prop="triggerMode" width="100">
+    <ElTable v-loading="loading" :data="list" class="mt-15px">
+      <ElTableColumn label="日志编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="触发方式" align="center" prop="triggerMode" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_AUTOMATION_TRIGGER_MODE" :value="scope.row.triggerMode" />
         </template>
-      </el-table-column>
-      <el-table-column label="执行状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="执行状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_AUTOMATION_LOG_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="开始时间"
         align="center"
         prop="startTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="执行时长" align="center" prop="durationMs" width="100">
+      <ElTableColumn label="执行时长" align="center" prop="durationMs" width="100">
         <template #default="scope">{{ formatMsDuration(scope.row.durationMs) }}</template>
-      </el-table-column>
-      <el-table-column label="结果摘要" min-width="240" show-overflow-tooltip>
+      </ElTableColumn>
+      <ElTableColumn label="结果摘要" min-width="240" show-overflow-tooltip>
         <template #default="scope">{{ formatAutomationLogSummary(scope.row) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.refSessionId"
             link
             type="primary"
             @click="handleSession(scope.row.refSessionId)"
           >
             查看对话
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-else-if="scope.row.refWorkflowRunId"
             link
             type="primary"
             @click="handleWorkflowRun(scope.row.refWorkflowRunId)"
           >
             查看运行
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

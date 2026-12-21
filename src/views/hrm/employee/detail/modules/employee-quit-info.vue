@@ -42,35 +42,35 @@ defineExpose({ getQuitInfo })
   <ContentWrap v-if="quitInfo" v-loading="loading" title="离职信息">
     <!-- 操作栏 -->
     <div class="tab-toolbar">
-      <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="emit('edit')">
+      <ElButton v-hasPermi="['hrm:employee:update']" type="primary" plain @click="emit('edit')">
         <Icon icon="ep:edit" class="mr-5px" />编辑离职信息
-      </el-button>
+      </ElButton>
     </div>
-    <el-descriptions :column="3" border>
-      <el-descriptions-item label="计划离职时间">
+    <ElDescriptions :column="3" border>
+      <ElDescriptionsItem label="计划离职时间">
         {{ formatHrmDateTime(quitInfo.planQuitTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="申请离职">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="申请离职">
         {{ formatHrmDate(quitInfo.applyQuitTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="薪资结算">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="薪资结算">
         {{ formatHrmDate(quitInfo.salarySettlementTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="离职类型">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="离职类型">
         {{ formatEmployeeQuitType(quitInfo.type) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="离职原因">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="离职原因">
         {{ formatEmployeeQuitReason(quitInfo.reason) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="原员工状态">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="原员工状态">
         <dict-tag
           v-if="quitInfo.oldEmployeeStatus != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="quitInfo.oldEmployeeStatus"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="备注" :span="3">{{ quitInfo.remark }}</el-descriptions-item>
-    </el-descriptions>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="备注" :span="3">{{ quitInfo.remark }}</ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>
 

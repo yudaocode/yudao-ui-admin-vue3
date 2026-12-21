@@ -235,7 +235,7 @@ defineExpose({ open })
           type="button"
           @click="selectedTemplateId = template.id"
         >
-          <el-image
+          <ElImage
             v-if="template.coverUrl"
             class="h-48px w-54px shrink-0 overflow-hidden rounded-[var(--el-border-radius-base)]"
             fit="cover"
@@ -261,7 +261,7 @@ defineExpose({ open })
             <div
               class="h-48px w-54px flex shrink-0 items-center justify-center overflow-hidden rounded-[var(--el-border-radius-base)] bg-[var(--el-color-primary-light-9)] text-22px text-[var(--el-color-primary)]"
             >
-              <el-image
+              <ElImage
                 v-if="selectedTemplate.coverUrl"
                 class="h-full w-full"
                 fit="cover"
@@ -276,7 +276,7 @@ defineExpose({ open })
               </div>
             </div>
           </div>
-          <el-scrollbar class="mt-20px" height="320px">
+          <ElScrollbar class="mt-20px" height="320px">
             <div
               v-for="document in selectedTemplate.documents ?? []"
               :key="document.title"
@@ -285,7 +285,7 @@ defineExpose({ open })
               <Icon icon="ep:document" />
               <span>{{ document.title }}</span>
             </div>
-          </el-scrollbar>
+          </ElScrollbar>
         </template>
         <div
           v-else
@@ -301,7 +301,7 @@ defineExpose({ open })
     </div>
 
     <!-- 知识库基础信息 -->
-    <el-form
+    <ElForm
       v-else
       ref="formRef"
       v-loading="formLoading"
@@ -309,19 +309,19 @@ defineExpose({ open })
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="知识库名称" prop="name">
-        <el-input
+      <ElFormItem label="知识库名称" prop="name">
+        <ElInput
           v-model="formData.name"
           maxlength="50"
           placeholder="请输入知识库名称"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="知识库封面" prop="coverUrl">
+      </ElFormItem>
+      <ElFormItem label="知识库封面" prop="coverUrl">
         <ImageUpload v-model="formData.coverUrl" />
-      </el-form-item>
-      <el-form-item label="知识库简介" prop="description">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="知识库简介" prop="description">
+        <ElInput
           v-model="formData.description"
           :rows="4"
           maxlength="300"
@@ -329,17 +329,17 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="可见范围" prop="openStatus">
-        <el-radio-group
+      </ElFormItem>
+      <ElFormItem label="可见范围" prop="openStatus">
+        <ElRadioGroup
           v-model="formData.openStatus"
           :disabled="!!formData.id && formData.creatorUserId !== currentUserId"
         >
-          <el-radio :value="false">私有：只有知识库成员可以查看</el-radio>
-          <el-radio :value="true">公开：所有人可以查看，成员可以协作</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="!formData.id" label="初始管理员">
+          <ElRadio :value="false">私有：只有知识库成员可以查看</ElRadio>
+          <ElRadio :value="true">公开：所有人可以查看，成员可以协作</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="!formData.id" label="初始管理员">
         <UserSelectV2
           v-model="initialAdminUserIds"
           :disabled-ids="[currentUserId]"
@@ -349,8 +349,8 @@ defineExpose({ open })
         <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
           可管理知识库信息和成员；创建人由系统自动加入
         </div>
-      </el-form-item>
-      <el-form-item v-if="!formData.id" label="普通成员">
+      </ElFormItem>
+      <ElFormItem v-if="!formData.id" label="普通成员">
         <UserSelectV2
           v-model="initialMemberUserIds"
           :disabled-ids="[currentUserId]"
@@ -360,36 +360,34 @@ defineExpose({ open })
         <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
           可参与内容协作，具体能力受文档权限控制
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
       <div class="flex items-center justify-between">
-        <el-button
+        <ElButton
           v-if="!!formData.id"
           v-hasPermi="['pms:kb:library:update']"
           @click="handleMemberForm"
         >
           成员管理
-        </el-button>
+        </ElButton>
         <span v-else></span>
         <div>
-          <el-button
+          <ElButton
             v-if="!formData.id && templateSelecting"
             :disabled="templateLoading"
             type="primary"
             @click="handleTemplateNext"
           >
             下一步
-          </el-button>
+          </ElButton>
           <template v-else>
-            <el-button v-if="!formData.id" :disabled="formLoading" @click="handleTemplateBack">
+            <ElButton v-if="!formData.id" :disabled="formLoading" @click="handleTemplateBack">
               上一步
-            </el-button>
-            <el-button :disabled="formLoading" type="primary" @click="submitForm">
-              确 定
-            </el-button>
+            </ElButton>
+            <ElButton :disabled="formLoading" type="primary" @click="submitForm"> 确 定 </ElButton>
           </template>
-          <el-button @click="dialogVisible = false">取 消</el-button>
+          <ElButton @click="dialogVisible = false">取 消</ElButton>
         </div>
       </div>
     </template>

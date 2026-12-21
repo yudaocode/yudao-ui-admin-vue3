@@ -136,32 +136,32 @@ onMounted(handleRefresh)
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="82px"
     >
-      <el-form-item label="部门名称" prop="name">
-        <el-input
+      <ElFormItem label="部门名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           clearable
           placeholder="请输入部门名称"
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['system:dept:create']"
           type="primary"
           plain
@@ -169,21 +169,21 @@ onMounted(handleRefresh)
         >
           <Icon icon="ep:plus" class="mr-5px" />
           新建部门
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 组织树 -->
   <ContentWrap>
-    <el-alert
+    <ElAlert
       class="mb-15px"
       :closable="false"
       show-icon
       title="人数格式为：直属人数（包含下级部门人数）"
       type="info"
     />
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="filteredDeptList"
       :show-overflow-tooltip="true"
@@ -191,43 +191,43 @@ onMounted(handleRefresh)
       default-expand-all
       row-key="id"
     >
-      <el-table-column label="部门名称" min-width="280">
+      <ElTableColumn label="部门名称" min-width="280">
         <template #default="{ row }">
-          <el-link type="primary" underline="never" @click="handleDetail(row.id)">
+          <ElLink type="primary" underline="never" @click="handleDetail(row.id)">
             {{ row.name }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn align="center" min-width="180">
         <template #header>
-          <el-tooltip content="直属在职人数（包含下级部门在职人数）" placement="top">
+          <ElTooltip content="直属在职人数（包含下级部门在职人数）" placement="top">
             <span>在职员工</span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
         <template #default="{ row }">
           {{ formatStatistics(row.directStatistics, row.totalStatistics, 'activeCount') }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn align="center" min-width="180">
         <template #header>
-          <el-tooltip content="直属全职人数（包含下级部门全职人数）" placement="top">
+          <ElTooltip content="直属全职人数（包含下级部门全职人数）" placement="top">
             <span>全职员工</span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
         <template #default="{ row }">
           {{ formatStatistics(row.directStatistics, row.totalStatistics, 'fullTimeCount') }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn align="center" min-width="180">
         <template #header>
-          <el-tooltip content="直属非全职人数（包含下级部门非全职人数）" placement="top">
+          <ElTooltip content="直属非全职人数（包含下级部门非全职人数）" placement="top">
             <span>非全职人数</span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
         <template #default="{ row }">
           {{ formatStatistics(row.directStatistics, row.totalStatistics, 'nonFullTimeCount') }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 </template>

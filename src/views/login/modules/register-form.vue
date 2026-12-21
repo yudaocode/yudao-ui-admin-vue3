@@ -160,7 +160,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-form
+  <ElForm
     v-show="getShow"
     ref="formLogin"
     :model="registerData.registerForm"
@@ -170,15 +170,15 @@ onMounted(async () => {
     label-width="120px"
     size="large"
   >
-    <el-row class="mx-[-10px]">
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
+    <ElRow class="mx-[-10px]">
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
           <LoginFormTitle class="w-full" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item v-if="tenantEnable" prop="tenantId">
-          <el-select
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem v-if="tenantEnable" prop="tenantId">
+          <ElSelect
             v-model="registerData.registerForm.tenantId"
             :placeholder="t('login.tenantNamePlaceholder')"
             class="w-full"
@@ -187,39 +187,39 @@ onMounted(async () => {
             <template #prefix>
               <Icon icon="ep:house" />
             </template>
-            <el-option
+            <ElOption
               v-for="item in tenantList"
               :key="item.id"
               :label="item.name"
               :value="item.id"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="username">
-          <el-input
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="username">
+          <ElInput
             v-model="registerData.registerForm.username"
             :placeholder="t('login.username')"
             autocomplete="username"
             size="large"
             :prefix-icon="iconAvatar"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="nickname">
-          <el-input
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="nickname">
+          <ElInput
             v-model="registerData.registerForm.nickname"
             placeholder="昵称"
             size="large"
             :prefix-icon="iconAvatar"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="password">
-          <el-input
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="password">
+          <ElInput
             v-model="registerData.registerForm.password"
             type="password"
             autocomplete="new-password"
@@ -228,11 +228,11 @@ onMounted(async () => {
             :prefix-icon="iconLock"
             show-password
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="confirmPassword">
-          <el-input
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="confirmPassword">
+          <ElInput
             v-model="registerData.registerForm.confirmPassword"
             type="password"
             size="large"
@@ -241,15 +241,15 @@ onMounted(async () => {
             :prefix-icon="iconLock"
             show-password
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <el-button :loading="loginLoading" class="w-full" type="primary" @click="getCode()">
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
+          <ElButton :loading="loginLoading" class="w-full" type="primary" @click="getCode()">
             {{ t('login.register') }}
-          </el-button>
-        </el-form-item>
-      </el-col>
+          </ElButton>
+        </ElFormItem>
+      </ElCol>
       <Verify
         v-if="registerData.captchaEnable === 'true'"
         ref="verify"
@@ -258,9 +258,9 @@ onMounted(async () => {
         mode="pop"
         @success="handleRegister"
       />
-    </el-row>
-    <el-button class="w-full" @click="handleBackLogin()">{{ t('login.hasUser') }}</el-button>
-  </el-form>
+    </ElRow>
+    <ElButton class="w-full" @click="handleBackLogin()">{{ t('login.hasUser') }}</ElButton>
+  </ElForm>
 </template>
 
 <style lang="scss" scoped>

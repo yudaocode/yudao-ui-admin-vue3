@@ -798,7 +798,7 @@ defineExpose({ loadTodoTask })
     class="h-50px bottom-10 text-14px flex items-center color-#32373c dark:color-#fff font-bold btn-container"
   >
     <!-- 【通过】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.approve"
       placement="top-end"
       :width="420"
@@ -808,14 +808,14 @@ defineExpose({ loadTodoTask })
       "
     >
       <template #reference>
-        <el-button plain type="success" @click="openPopover('approve')">
+        <ElButton plain type="success" @click="openPopover('approve')">
           <Icon icon="ep:select" />&nbsp;
           {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE) }}
-        </el-button>
+        </ElButton>
       </template>
       <!-- 审批表单 -->
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="approveFormRef"
@@ -823,7 +823,7 @@ defineExpose({ loadTodoTask })
           :rules="approveReasonRule"
           label-width="100px"
         >
-          <el-card v-if="runningTask?.formId > 0" class="mb-15px !-mt-10px">
+          <ElCard v-if="runningTask?.formId > 0" class="mb-15px !-mt-10px">
             <template #header>
               <span class="el-icon-picture-outline"> 填写表单【{{ runningTask?.formName }}】 </span>
             </template>
@@ -834,16 +834,16 @@ defineExpose({ loadTodoTask })
               :option="approveForm.option"
               :rule="approveForm.rule"
             />
-          </el-card>
-          <el-form-item :label="`${nodeTypeName}意见`" prop="reason">
-            <el-input
+          </ElCard>
+          <ElFormItem :label="`${nodeTypeName}意见`" prop="reason">
+            <ElInput
               v-model="approveReasonForm.reason"
               :placeholder="`请输入${nodeTypeName}意见`"
               type="textarea"
               :rows="4"
             />
-          </el-form-item>
-          <el-form-item label="上传附件/图片" prop="attachments">
+          </ElFormItem>
+          <ElFormItem label="上传附件/图片" prop="attachments">
             <FileUpload
               ref="approveUploadRef"
               v-model="approveReasonForm.attachments"
@@ -852,8 +852,8 @@ defineExpose({ loadTodoTask })
               :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
               :show-description="false"
             />
-          </el-form-item>
-          <el-form-item
+          </ElFormItem>
+          <ElFormItem
             label="下一个节点的审批人"
             prop="nextAssignees"
             v-if="nextAssigneesActivityNode.length > 0"
@@ -867,37 +867,37 @@ defineExpose({ loadTodoTask })
                 @select-user-confirm="selectNextAssigneesConfirm"
               />
             </div>
-          </el-form-item>
-          <el-form-item
+          </ElFormItem>
+          <ElFormItem
             v-if="runningTask.signEnable"
             label="签名"
             prop="signPicUrl"
             ref="approveSignFormRef"
           >
-            <el-button @click="signRef?.open()">点击签名</el-button>
-            <el-image
+            <ElButton @click="signRef?.open()">点击签名</ElButton>
+            <ElImage
               class="w-90px h-40px ml-5px"
               v-if="approveReasonForm.signPicUrl"
               :src="approveReasonForm.signPicUrl"
               :preview-src-list="[approveReasonForm.signPicUrl]"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton
               :disabled="formLoading"
               type="success"
               @click="handleAudit(true, approveFormRef)"
             >
               {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE) }}
-            </el-button>
-            <el-button @click="closePopover('approve', approveFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('approve', approveFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【拒绝】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.reject"
       placement="top-end"
       :width="420"
@@ -907,14 +907,14 @@ defineExpose({ loadTodoTask })
       "
     >
       <template #reference>
-        <el-button plain type="danger" @click="openPopover('reject')">
+        <ElButton plain type="danger" @click="openPopover('reject')">
           <Icon icon="ep:close" />&nbsp;
           {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
-        </el-button>
+        </ElButton>
       </template>
       <!-- 审批表单 -->
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="rejectFormRef"
@@ -922,15 +922,15 @@ defineExpose({ loadTodoTask })
           :rules="rejectReasonRule"
           label-width="100px"
         >
-          <el-form-item label="审批意见" prop="reason">
-            <el-input
+          <ElFormItem label="审批意见" prop="reason">
+            <ElInput
               v-model="rejectReasonForm.reason"
               placeholder="请输入审批意见"
               type="textarea"
               :rows="4"
             />
-          </el-form-item>
-          <el-form-item label="上传附件/图片" prop="attachments">
+          </ElFormItem>
+          <ElFormItem label="上传附件/图片" prop="attachments">
             <FileUpload
               ref="rejectUploadRef"
               v-model="rejectReasonForm.attachments"
@@ -939,23 +939,23 @@ defineExpose({ loadTodoTask })
               :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
               :show-description="false"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton
               :disabled="formLoading"
               type="danger"
               @click="handleAudit(false, rejectFormRef)"
             >
               {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
-            </el-button>
-            <el-button @click="closePopover('reject', rejectFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('reject', rejectFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【评论】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.comment"
       placement="top-start"
       :width="420"
@@ -963,12 +963,12 @@ defineExpose({ loadTodoTask })
       v-if="runningTask && isHandleTaskStatus()"
     >
       <template #reference>
-        <el-button plain type="primary" @click="openPopover('comment')">
+        <ElButton plain type="primary" @click="openPopover('comment')">
           <Icon icon="ep:chat-line-round" />&nbsp; 评论
-        </el-button>
+        </ElButton>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="commentFormRef"
@@ -976,8 +976,8 @@ defineExpose({ loadTodoTask })
           :rules="commentFormRule"
           label-width="100px"
         >
-          <el-form-item label="评论内容" prop="message">
-            <el-input
+          <ElFormItem label="评论内容" prop="message">
+            <ElInput
               v-model="commentForm.message"
               clearable
               placeholder="请输入评论内容"
@@ -986,19 +986,19 @@ defineExpose({ loadTodoTask })
               maxlength="500"
               show-word-limit
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleComment">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleComment">
               提交
-            </el-button>
-            <el-button @click="closePopover('comment', commentFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('comment', commentFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【抄送】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.copy"
       placement="top-start"
       :width="420"
@@ -1014,7 +1014,7 @@ defineExpose({ loadTodoTask })
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="copyFormRef"
@@ -1022,43 +1022,43 @@ defineExpose({ loadTodoTask })
           :rules="copyFormRule"
           label-width="100px"
         >
-          <el-form-item label="抄送人" prop="copyUserIds">
-            <el-select
+          <ElFormItem label="抄送人" prop="copyUserIds">
+            <ElSelect
               v-model="copyForm.copyUserIds"
               clearable
               style="width: 100%"
               multiple
               placeholder="请选择抄送人"
             >
-              <el-option
+              <ElOption
                 v-for="item in userOptions"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="抄送意见" prop="copyReason">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="抄送意见" prop="copyReason">
+            <ElInput
               v-model="copyForm.copyReason"
               clearable
               placeholder="请输入抄送意见"
               type="textarea"
               :rows="3"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleCopy">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleCopy">
               {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY) }}
-            </el-button>
-            <el-button @click="closePopover('copy', copyFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('copy', copyFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【转办】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.transfer"
       placement="top-start"
       :width="420"
@@ -1074,7 +1074,7 @@ defineExpose({ loadTodoTask })
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="transferFormRef"
@@ -1082,37 +1082,37 @@ defineExpose({ loadTodoTask })
           :rules="transferFormRule"
           label-width="100px"
         >
-          <el-form-item label="新审批人" prop="assigneeUserId">
-            <el-select v-model="transferForm.assigneeUserId" clearable style="width: 100%">
-              <el-option
+          <ElFormItem label="新审批人" prop="assigneeUserId">
+            <ElSelect v-model="transferForm.assigneeUserId" clearable style="width: 100%">
+              <ElOption
                 v-for="item in userOptions"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="审批意见" prop="reason">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="审批意见" prop="reason">
+            <ElInput
               v-model="transferForm.reason"
               clearable
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleTransfer()">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleTransfer()">
               {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.TRANSFER) }}
-            </el-button>
-            <el-button @click="closePopover('transfer', transferFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('transfer', transferFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【委派】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.delegate"
       placement="top-start"
       :width="420"
@@ -1128,7 +1128,7 @@ defineExpose({ loadTodoTask })
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="delegateFormRef"
@@ -1136,37 +1136,37 @@ defineExpose({ loadTodoTask })
           :rules="delegateFormRule"
           label-width="100px"
         >
-          <el-form-item label="接收人" prop="delegateUserId">
-            <el-select v-model="delegateForm.delegateUserId" clearable style="width: 100%">
-              <el-option
+          <ElFormItem label="接收人" prop="delegateUserId">
+            <ElSelect v-model="delegateForm.delegateUserId" clearable style="width: 100%">
+              <ElOption
                 v-for="item in userOptions"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="审批意见" prop="reason">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="审批意见" prop="reason">
+            <ElInput
               v-model="delegateForm.reason"
               clearable
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleDelegate()">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleDelegate()">
               {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.DELEGATE) }}
-            </el-button>
-            <el-button @click="closePopover('delegate', delegateFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('delegate', delegateFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【加签】按钮 当前任务审批人为A，向前加签选了一个C，则需要C先审批，然后再是A审批，向后加签B，A审批完，需要B再审批完，才算完成这个任务节点 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.addSign"
       placement="top-start"
       :width="420"
@@ -1182,7 +1182,7 @@ defineExpose({ loadTodoTask })
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="addSignFormRef"
@@ -1190,40 +1190,40 @@ defineExpose({ loadTodoTask })
           :rules="addSignFormRule"
           label-width="100px"
         >
-          <el-form-item label="加签处理人" prop="addSignUserIds">
-            <el-select v-model="addSignForm.addSignUserIds" multiple clearable style="width: 100%">
-              <el-option
+          <ElFormItem label="加签处理人" prop="addSignUserIds">
+            <ElSelect v-model="addSignForm.addSignUserIds" multiple clearable style="width: 100%">
+              <ElOption
                 v-for="item in userOptions"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="审批意见" prop="reason">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="审批意见" prop="reason">
+            <ElInput
               v-model="addSignForm.reason"
               clearable
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleAddSign('before')">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleAddSign('before')">
               向前{{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.ADD_SIGN) }}
-            </el-button>
-            <el-button :disabled="formLoading" type="primary" @click="handleAddSign('after')">
+            </ElButton>
+            <ElButton :disabled="formLoading" type="primary" @click="handleAddSign('after')">
               向后{{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.ADD_SIGN) }}
-            </el-button>
-            <el-button @click="closePopover('addSign', addSignFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('addSign', addSignFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【减签】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.deleteSign"
       placement="top-start"
       :width="420"
@@ -1236,7 +1236,7 @@ defineExpose({ loadTodoTask })
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="deleteSignFormRef"
@@ -1244,37 +1244,37 @@ defineExpose({ loadTodoTask })
           :rules="deleteSignFormRule"
           label-width="100px"
         >
-          <el-form-item label="减签人员" prop="deleteSignTaskId">
-            <el-select v-model="deleteSignForm.deleteSignTaskId" clearable style="width: 100%">
-              <el-option
+          <ElFormItem label="减签人员" prop="deleteSignTaskId">
+            <ElSelect v-model="deleteSignForm.deleteSignTaskId" clearable style="width: 100%">
+              <ElOption
                 v-for="item in runningTask.children"
                 :key="item.id"
                 :label="getDeleteSignUserLabel(item)"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="审批意见" prop="reason">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="审批意见" prop="reason">
+            <ElInput
               v-model="deleteSignForm.reason"
               clearable
               placeholder="请输入审批意见"
               type="textarea"
               :rows="3"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleDeleteSign()">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleDeleteSign()">
               减签
-            </el-button>
-            <el-button @click="closePopover('deleteSign', deleteSignFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('deleteSign', deleteSignFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!-- 【退回】按钮 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.return"
       placement="top-start"
       :width="420"
@@ -1290,7 +1290,7 @@ defineExpose({ loadTodoTask })
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="returnFormRef"
@@ -1298,37 +1298,37 @@ defineExpose({ loadTodoTask })
           :rules="returnFormRule"
           label-width="100px"
         >
-          <el-form-item label="退回节点" prop="targetTaskDefinitionKey">
-            <el-select v-model="returnForm.targetTaskDefinitionKey" clearable style="width: 100%">
-              <el-option
+          <ElFormItem label="退回节点" prop="targetTaskDefinitionKey">
+            <ElSelect v-model="returnForm.targetTaskDefinitionKey" clearable style="width: 100%">
+              <ElOption
                 v-for="item in returnList"
                 :key="item.taskDefinitionKey"
                 :label="item.name"
                 :value="item.taskDefinitionKey"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="退回理由" prop="returnReason">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="退回理由" prop="returnReason">
+            <ElInput
               v-model="returnForm.returnReason"
               clearable
               placeholder="请输入退回理由"
               type="textarea"
               :rows="3"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleReturn()">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleReturn()">
               {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.RETURN) }}
-            </el-button>
-            <el-button @click="closePopover('return', returnFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('return', returnFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
 
     <!--【取消】按钮 这个对应发起人的取消, 只有发起人可以取消 -->
-    <el-popover
+    <ElPopover
       :visible="popOverVisible.cancel"
       placement="top-start"
       :width="420"
@@ -1343,7 +1343,7 @@ defineExpose({ loadTodoTask })
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
-        <el-form
+        <ElForm
           label-position="top"
           class="mb-auto"
           ref="cancelFormRef"
@@ -1351,25 +1351,25 @@ defineExpose({ loadTodoTask })
           :rules="cancelFormRule"
           label-width="100px"
         >
-          <el-form-item label="取消理由" prop="cancelReason">
+          <ElFormItem label="取消理由" prop="cancelReason">
             <span class="text-#878c93 text-12px">&nbsp; 取消后，该审批流程将自动结束</span>
-            <el-input
+            <ElInput
               v-model="cancelForm.cancelReason"
               clearable
               placeholder="请输入取消理由"
               type="textarea"
               :rows="3"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-button :disabled="formLoading" type="primary" @click="handleCancel()">
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton :disabled="formLoading" type="primary" @click="handleCancel()">
               确认
-            </el-button>
-            <el-button @click="closePopover('cancel', cancelFormRef)"> 取消 </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+            <ElButton @click="closePopover('cancel', cancelFormRef)"> 取消 </ElButton>
+          </ElFormItem>
+        </ElForm>
       </div>
-    </el-popover>
+    </ElPopover>
     <!-- 【再次提交】 按钮-->
     <div
       @click="handleReCreate()"

@@ -41,7 +41,7 @@ function formatTime(time: number) {
       <span>共 {{ items.length }} 步，最多保留 {{ max }} 步</span>
       <span>点击跳到该步</span>
     </div>
-    <el-scrollbar max-height="360px">
+    <ElScrollbar max-height="360px">
       <div
         v-if="items.length === 0"
         class="py-16px text-center text-12px text-[var(--el-text-color-secondary)]"
@@ -69,7 +69,7 @@ function formatTime(time: number) {
           {{ formatTime(item.time) }}
         </span>
       </button>
-    </el-scrollbar>
+    </ElScrollbar>
   </div>
 </template>
 

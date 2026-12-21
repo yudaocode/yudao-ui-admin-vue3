@@ -76,7 +76,7 @@ watch([accountSetId, () => props.auxiliaryTypeId], getAuxiliaryItemList, { immed
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -87,11 +87,11 @@ watch([accountSetId, () => props.auxiliaryTypeId], getAuxiliaryItemList, { immed
     class="w-full"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="item in auxiliaryItemList"
       :key="item.id"
       :label="`${item.code} ${item.name}`"
       :value="item.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

@@ -146,70 +146,70 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="60%">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="门店 logo" prop="logo">
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="门店 logo" prop="logo">
             <ImageUpload v-model="formData.logo" />
             <div style="font-size: 10px" class="pl-10px">推荐 180x180 图片分辨率</div>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="门店状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="门店状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="门店名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入门店名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="门店手机" prop="phone">
-            <el-input v-model="formData.phone" placeholder="请输入门店手机" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="门店简介" prop="introduction">
-        <el-input
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="门店名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入门店名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="门店手机" prop="phone">
+            <ElInput v-model="formData.phone" placeholder="请输入门店手机" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="门店简介" prop="introduction">
+        <ElInput
           v-model="formData.introduction"
           :rows="3"
           type="textarea"
           placeholder="请输入门店简介"
         />
-      </el-form-item>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="门店所在地区" prop="areaId">
+      </ElFormItem>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="门店所在地区" prop="areaId">
             <AreaCascader v-model="formData.areaId" placeholder="请选择门店所在地区" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="门店详细地址" prop="detailAddress">
-            <el-input v-model="formData.detailAddress" placeholder="请输入门店详细地址" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="营业开始时间" prop="openingTime">
-            <el-time-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="门店详细地址" prop="detailAddress">
+            <ElInput v-model="formData.detailAddress" placeholder="请输入门店详细地址" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="营业开始时间" prop="openingTime">
+            <ElTimeSelect
               v-model="formData.openingTime"
               :max-time="formData.closingTime"
               placeholder="开始时间"
@@ -217,11 +217,11 @@ defineExpose({ open })
               step="00:15"
               end="23:30"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="营业结束时间" prop="closingTime">
-            <el-time-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="营业结束时间" prop="closingTime">
+            <ElTimeSelect
               v-model="formData.closingTime"
               :min-time="formData.openingTime"
               placeholder="结束时间"
@@ -229,28 +229,28 @@ defineExpose({ open })
               step="00:15"
               end="23:30"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="经度" prop="longitude">
-            <el-input v-model="formData.longitude" placeholder="请输入门店经度" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="纬度" prop="latitude">
-            <el-input v-model="formData.latitude" placeholder="请输入门店纬度" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="获取经纬度">
-        <el-button type="primary" @click="openMapDialog">获取</el-button>
-      </el-form-item>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="经度" prop="longitude">
+            <ElInput v-model="formData.longitude" placeholder="请输入门店经度" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="纬度" prop="latitude">
+            <ElInput v-model="formData.latitude" placeholder="请输入门店纬度" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="获取经纬度">
+        <ElButton type="primary" @click="openMapDialog">获取</ElButton>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

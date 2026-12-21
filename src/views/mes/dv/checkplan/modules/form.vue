@@ -115,7 +115,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -123,113 +123,113 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="方案编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入方案编码">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="方案编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入方案编码">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="方案名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入方案名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="方案类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择方案类型" class="!w-1/1">
-              <el-option
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="方案名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入方案名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="方案类型" prop="type">
+            <ElSelect v-model="formData.type" placeholder="请选择方案类型" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="周期数量" prop="cycleCount">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="周期数量" prop="cycleCount">
+            <ElInputNumber
               v-model="formData.cycleCount"
               :min="1"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="周期类型" prop="cycleType">
-            <el-select v-model="formData.cycleType" placeholder="请选择周期类型" class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="周期类型" prop="cycleType">
+            <ElSelect v-model="formData.cycleType" placeholder="请选择周期类型" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_DV_CYCLE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="状态" prop="status">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="状态" prop="status">
             <DictTag :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="formData.status!" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="开始日期" prop="startDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="开始日期" prop="startDate">
+            <ElDatePicker
               v-model="formData.startDate"
               type="date"
               value-format="x"
               placeholder="请选择开始日期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="结束日期" prop="endDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="结束日期" prop="endDate">
+            <ElDatePicker
               v-model="formData.endDate"
               type="date"
               value-format="x"
               placeholder="请选择结束日期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 编辑/查看时显示子资源 Tab -->
-    <el-tabs v-if="formData.id" v-model="activeTab" class="mt-10px">
-      <el-tab-pane label="设备清单" name="machinery">
+    <ElTabs v-if="formData.id" v-model="activeTab" class="mt-10px">
+      <ElTabPane label="设备清单" name="machinery">
         <CheckPlanMachineryList :plan-id="formData.id!" :form-type="formType" />
-      </el-tab-pane>
-      <el-tab-pane label="保养项目" name="subject">
+      </ElTabPane>
+      <ElTabPane label="保养项目" name="subject">
         <CheckPlanSubjectList
           :plan-id="formData.id!"
           :form-type="formType"
           :plan-type="formData.type"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">{{ isDetail ? '关 闭' : '取 消' }}</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">{{ isDetail ? '关 闭' : '取 消' }}</ElButton>
     </template>
   </Dialog>
 </template>

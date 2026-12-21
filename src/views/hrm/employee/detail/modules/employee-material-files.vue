@@ -77,15 +77,15 @@ onMounted(getFileList)
 <template>
   <div v-loading="loading">
     <ContentWrap v-for="group in HrmEmployeeFileGroups" :key="group.label" :title="group.label">
-      <el-row :gutter="12">
-        <el-col v-for="option in group.options" :key="option.value" :span="6">
+      <ElRow :gutter="12">
+        <ElCol v-for="option in group.options" :key="option.value" :span="6">
           <button class="file-category" type="button" @click="openFileDialog(option)">
             <Icon icon="ep:folder-opened" :size="28" />
             <span class="file-category__name">{{ option.label }}</span>
             <span class="file-category__count">{{ getFileUrls(option.value).length }}</span>
           </button>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </ContentWrap>
   </div>
 
@@ -99,10 +99,10 @@ onMounted(getFileList)
       :max-size="20"
     />
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button v-if="canUpdate" type="primary" :loading="saving" @click="saveFiles">
+      <ElButton @click="dialogVisible = false">取消</ElButton>
+      <ElButton v-if="canUpdate" type="primary" :loading="saving" @click="saveFiles">
         保存
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
 </template>

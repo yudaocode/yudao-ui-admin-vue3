@@ -93,37 +93,37 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form ref="queryFormRef" :inline="true" :model="queryParams" class="-mb-15px">
-      <el-form-item label="门店手机" prop="phone">
-        <el-input
+    <ElForm ref="queryFormRef" :inline="true" :model="queryParams" class="-mb-15px">
+      <ElFormItem label="门店手机" prop="phone">
+        <ElInput
           v-model="queryParams.phone"
           class="!w-240px"
           clearable
           placeholder="请输门店手机"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="门店名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="门店名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输门店名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="门店状态" prop="status">
-        <el-select v-model="queryParams.status" class="!w-240px" clearable placeholder="门店状态">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="门店状态" prop="status">
+        <ElSelect v-model="queryParams.status" class="!w-240px" clearable placeholder="门店状态">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           class="!w-240px"
           end-placeholder="结束日期"
@@ -131,17 +131,17 @@ onMounted(handleRefresh)
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['trade:delivery:pick-up-store:create']"
           plain
           type="primary"
@@ -149,69 +149,69 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" min-width="80" prop="id" />
-      <el-table-column label="门店 logo" min-width="100" prop="logo">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" min-width="80" prop="id" />
+      <ElTableColumn label="门店 logo" min-width="100" prop="logo">
         <template #default="scope">
           <img v-if="scope.row.logo" :src="scope.row.logo" alt="门店 logo" class="h-50px" />
         </template>
-      </el-table-column>
-      <el-table-column label="门店名称" min-width="150" prop="name" />
-      <el-table-column label="门店手机" min-width="100" prop="phone" />
-      <el-table-column label="地址" min-width="100" prop="detailAddress" />
-      <el-table-column label="营业时间" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="门店名称" min-width="150" prop="name" />
+      <ElTableColumn label="门店手机" min-width="100" prop="phone" />
+      <ElTableColumn label="地址" min-width="100" prop="detailAddress" />
+      <ElTableColumn label="营业时间" min-width="180">
         <template #default="scope">
           {{ scope.row.openingTime }} ~ {{ scope.row.closingTime }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="开启状态" min-width="100" prop="status">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="开启状态" min-width="100" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作" min-width="110">
+      <ElTableColumn align="center" label="操作" min-width="110">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['trade:delivery:pick-up-store:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['trade:delivery:pick-up-store:update']"
             link
             type="primary"
             @click="openFormBind(scope.row.id)"
           >
             绑定店员
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['trade:delivery:pick-up-store:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

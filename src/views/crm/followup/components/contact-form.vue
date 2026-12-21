@@ -39,26 +39,26 @@ watch(
 </script>
 
 <template>
-  <el-table :data="contacts" :show-overflow-tooltip="true" :stripe="true" height="150">
-    <el-table-column label="姓名" fixed="left" align="center" prop="name">
+  <ElTable :data="contacts" :show-overflow-tooltip="true" :stripe="true" height="150">
+    <ElTableColumn label="姓名" fixed="left" align="center" prop="name">
       <template #default="scope">
-        <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+        <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
           {{ scope.row.name }}
-        </el-link>
+        </ElLink>
       </template>
-    </el-table-column>
-    <el-table-column label="手机号" align="center" prop="mobile" />
-    <el-table-column label="职位" align="center" prop="post" />
-    <el-table-column label="直属上级" align="center" prop="parentName" />
-    <el-table-column label="是否关键决策人" align="center" prop="master" min-width="100">
+    </ElTableColumn>
+    <ElTableColumn label="手机号" align="center" prop="mobile" />
+    <ElTableColumn label="职位" align="center" prop="post" />
+    <ElTableColumn label="直属上级" align="center" prop="parentName" />
+    <ElTableColumn label="是否关键决策人" align="center" prop="master" min-width="100">
       <template #default="scope">
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
       </template>
-    </el-table-column>
-    <el-table-column align="center" fixed="right" label="操作" width="130">
+    </ElTableColumn>
+    <ElTableColumn align="center" fixed="right" label="操作" width="130">
       <template #default="scope">
-        <el-button link type="danger" @click="handleRemove(scope.row.id)"> 移除</el-button>
+        <ElButton link type="danger" @click="handleRemove(scope.row.id)"> 移除</ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

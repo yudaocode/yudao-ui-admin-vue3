@@ -79,41 +79,41 @@ function updateSubFieldPermission(
     <template v-for="item in fieldsPermission" :key="item.field">
       <div class="field-setting-item">
         <div class="field-setting-item-label"> {{ item.title }} </div>
-        <el-radio-group
+        <ElRadioGroup
           v-model="item.permission"
           class="field-setting-item-group"
           @change="emit('change')"
         >
           <div v-for="option in PERMISSION_OPTIONS" :key="option.value" class="item-radio-wrap">
-            <el-radio
+            <ElRadio
               :value="option.value"
               size="large"
               :disabled="isPermissionDisabled(option.value)"
             >
               <span></span>
-            </el-radio>
+            </ElRadio>
           </div>
-        </el-radio-group>
+        </ElRadioGroup>
       </div>
       <!-- 子表单的子字段：未单独设置时继承子表单，子表单的权限是上限 -->
       <div v-for="child in item.children" :key="child.field" class="field-setting-item">
         <div class="field-setting-item-label pl-16px"> {{ child.title }} </div>
-        <el-radio-group
+        <ElRadioGroup
           class="field-setting-item-group"
           :model-value="getSubFieldPermission(item.permission, child.permission)"
           :disabled="item.permission === BpmFieldPermissionType.NONE"
           @change="(value) => updateSubFieldPermission(item, child, value)"
         >
           <div v-for="option in PERMISSION_OPTIONS" :key="option.value" class="item-radio-wrap">
-            <el-radio
+            <ElRadio
               :value="option.value"
               size="large"
               :disabled="isPermissionDisabled(option.value, item.permission)"
             >
               <span></span>
-            </el-radio>
+            </ElRadio>
           </div>
-        </el-radio-group>
+        </ElRadioGroup>
       </div>
     </template>
   </div>

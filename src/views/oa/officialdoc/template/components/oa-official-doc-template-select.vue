@@ -51,7 +51,7 @@ onMounted(getList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     :disabled="disabled"
     :clearable="clearable"
@@ -60,11 +60,11 @@ onMounted(getList)
     :placeholder="placeholder"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="template in templates"
       :key="template.id"
       :value="template.id!"
       :label="template.name"
     />
-  </el-select>
+  </ElSelect>
 </template>

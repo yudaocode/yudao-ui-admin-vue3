@@ -208,7 +208,7 @@ function formatCurrentMonth(currentMonth?: string) {
 
 <template>
   <div v-if="isFmsRoute" class="mr-8px w-285px flex-shrink-0 lt-xl:w-190px">
-    <el-select
+    <ElSelect
       v-model="selectedAccountSetId"
       :disabled="switching"
       :loading="loading"
@@ -235,7 +235,7 @@ function formatCurrentMonth(currentMonth?: string) {
           </span>
         </div>
       </template>
-      <el-option
+      <ElOption
         v-for="item in accountSetList"
         :key="item.id"
         :disabled="!item.initialized"
@@ -245,14 +245,14 @@ function formatCurrentMonth(currentMonth?: string) {
         <div class="flex items-center justify-between gap-12px">
           <span>{{ item.companyName }}</span>
           <div class="flex flex-shrink-0 gap-4px">
-            <el-tag v-if="item.defaultStatus" effect="plain" size="small">默认</el-tag>
-            <el-tag v-if="!item.initialized" effect="plain" size="small" type="info">
+            <ElTag v-if="item.defaultStatus" effect="plain" size="small">默认</ElTag>
+            <ElTag v-if="!item.initialized" effect="plain" size="small" type="info">
               未初始化
-            </el-tag>
+            </ElTag>
           </div>
         </div>
-      </el-option>
-    </el-select>
+      </ElOption>
+    </ElSelect>
   </div>
   <FmsAccountSetGuide ref="accountSetGuideRef" />
 </template>

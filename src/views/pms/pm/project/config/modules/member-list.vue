@@ -53,37 +53,37 @@ onMounted(handleRefresh)
     <!-- 成员列表标题与操作 -->
     <div class="mb-16px flex items-center justify-between gap-16px">
       <h3 class="m-0 text-18px font-600">项目成员</h3>
-      <el-button
+      <ElButton
         v-if="project.adminStatus && editable"
         v-hasPermi="['pms:pm:project-member:update']"
         type="primary"
         @click="memberFormRef?.open(project.id, project.name, memberList)"
       >
         新增成员
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 成员列表 -->
-    <el-table v-loading="loading" :data="memberList">
-      <el-table-column label="成员" min-width="200">
+    <ElTable v-loading="loading" :data="memberList">
+      <ElTableColumn label="成员" min-width="200">
         <template #default="scope">
           <div class="flex items-center">
-            <el-avatar :size="30" :src="scope.row.avatar">
+            <ElAvatar :size="30" :src="scope.row.avatar">
               {{ scope.row.nickname?.slice(0, 1) }}
-            </el-avatar>
+            </ElAvatar>
             <span class="ml-8px">{{ scope.row.nickname || `用户 #${scope.row.userId}` }}</span>
-            <el-tag v-if="scope.row.creatorStatus" class="ml-8px" effect="plain" type="success">
+            <ElTag v-if="scope.row.creatorStatus" class="ml-8px" effect="plain" type="success">
               创建人
-            </el-tag>
+            </ElTag>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="项目级别" min-width="160">
+      </ElTableColumn>
+      <ElTableColumn label="项目级别" min-width="160">
         <template #default="scope">
           {{ getDictLabel(DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL, scope.row.level) }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-if="project.adminStatus && editable"
         align="center"
         fixed="right"
@@ -91,7 +91,7 @@ onMounted(handleRefresh)
         width="140"
       >
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['pms:pm:project-member:update']"
             :disabled="scope.row.creatorStatus"
             link
@@ -99,8 +99,8 @@ onMounted(handleRefresh)
             @click="memberFormRef?.open(project.id, project.name, memberList, scope.row)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['pms:pm:project-member:update']"
             :disabled="scope.row.creatorStatus"
             link
@@ -108,10 +108,10 @@ onMounted(handleRefresh)
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <ProjectMemberForm ref="memberFormRef" @success="handleRefresh" />

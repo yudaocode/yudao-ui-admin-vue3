@@ -185,28 +185,28 @@ watch(() => uiStore.nextUnreadJumpNonce, jumpToNextUnread)
       <div
         class="flex flex-shrink-0 gap-2 items-center h-14 px-4 border-b border-b-solid border-[var(--el-border-color-lighter)]"
       >
-        <el-input v-model="keyword" placeholder="搜索" clearable class="flex-1">
+        <ElInput v-model="keyword" placeholder="搜索" clearable class="flex-1">
           <template #prefix>
             <Icon icon="ant-design:search-outlined" />
           </template>
-        </el-input>
-        <el-dropdown trigger="click" placement="bottom">
-          <el-button size="small" circle>
+        </ElInput>
+        <ElDropdown trigger="click" placement="bottom">
+          <ElButton size="small" circle>
             <Icon icon="ant-design:plus-outlined" />
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item @click="handleOpenCreateGroup">
+            <ElDropdownMenu>
+              <ElDropdownItem @click="handleOpenCreateGroup">
                 <Icon icon="ant-design:message-outlined" :size="16" />
                 <span>发起群聊</span>
-              </el-dropdown-item>
-              <el-dropdown-item @click="friendAddDialogRef?.open()">
+              </ElDropdownItem>
+              <ElDropdownItem @click="friendAddDialogRef?.open()">
                 <Icon icon="ant-design:user-add-outlined" :size="16" />
                 <span>添加朋友</span>
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
       </div>
 
       <!-- 会话列表主体 -->

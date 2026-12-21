@@ -134,18 +134,18 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElRow :gutter="20">
+      <ElCol :span="12">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="500" :options="echartsOption" />
-        </el-skeleton>
-      </el-col>
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
+        </ElSkeleton>
+      </ElCol>
+      <ElCol :span="12">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="500" :options="echartsOption2" />
-        </el-skeleton>
-      </el-col>
-    </el-row>
-  </el-card>
+        </ElSkeleton>
+      </ElCol>
+    </ElRow>
+  </ElCard>
 </template>

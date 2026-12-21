@@ -32,16 +32,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-bind="$attrs"
     v-model="selectValue"
     :placeholder="placeholder"
     class="w-1/1"
     filterable
   >
-    <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
+    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
       <span>{{ item.name }}</span>
       <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">{{ item.code }}</span>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

@@ -57,7 +57,7 @@ const showPreview = computed(() => displayUrl.value && isHttpUrl(displayUrl.valu
       v-else
       class="min-h-200px flex items-center justify-center border border-[#dcdfe6] rounded-4px border-dashed bg-[#fafafa]"
     >
-      <el-empty description="请在右侧属性面板配置 URL 地址" />
+      <ElEmpty description="请在右侧属性面板配置 URL 地址" />
     </div>
   </div>
 </template>

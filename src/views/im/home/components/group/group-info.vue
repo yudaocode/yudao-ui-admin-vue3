@@ -140,10 +140,10 @@ function convertGroupMemberLite(member: GroupMember, friend: Friend | undefined)
 
       <!-- 动作区：member 进入群聊 / stranger 加入群聊 / readonly 不渲染 -->
       <div v-if="isMember" class="mt-4">
-        <el-button type="primary" @click="emit('chat', group)">进入群聊</el-button>
+        <ElButton type="primary" @click="emit('chat', group)">进入群聊</ElButton>
       </div>
       <div v-else-if="isStranger" class="mt-4">
-        <el-button type="primary" @click="emit('apply', group)">加入群聊</el-button>
+        <ElButton type="primary" @click="emit('apply', group)">加入群聊</ElButton>
       </div>
     </div>
   </div>

@@ -88,44 +88,44 @@ onMounted(init)
 <template>
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="76px"
     >
-      <el-form-item label="员工姓名" prop="employeeName">
-        <el-input
+      <ElFormItem label="员工姓名" prop="employeeName">
+        <ElInput
           v-model="queryParams.employeeName"
           class="!w-180px"
           clearable
           placeholder="请输入员工姓名"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="工号" prop="jobNumber">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="工号" prop="jobNumber">
+        <ElInput
           v-model="queryParams.jobNumber"
           class="!w-160px"
           clearable
           placeholder="请输入工号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="部门" prop="deptId">
+      </ElFormItem>
+      <ElFormItem label="部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-200px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
@@ -134,11 +134,11 @@ onMounted(init)
       border
       show-summary
     >
-      <el-table-column fixed="left" label="员工姓名" min-width="130" prop="employeeName" />
-      <el-table-column fixed="left" label="工号" prop="jobNumber" width="120" />
-      <el-table-column label="部门" min-width="130" prop="deptName" />
-      <el-table-column label="岗位" min-width="130" prop="postName" />
-      <el-table-column
+      <ElTableColumn fixed="left" label="员工姓名" min-width="130" prop="employeeName" />
+      <ElTableColumn fixed="left" label="工号" prop="jobNumber" width="120" />
+      <ElTableColumn label="部门" min-width="130" prop="deptName" />
+      <ElTableColumn label="岗位" min-width="130" prop="postName" />
+      <ElTableColumn
         v-for="option in optionColumns"
         :key="option.code"
         :label="option.name"
@@ -149,8 +149,8 @@ onMounted(init)
         <template #default="scope">
           {{ formatHrmMoney(getSalaryOptionValue(scope.row, option.code)) }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

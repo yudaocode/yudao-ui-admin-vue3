@@ -280,12 +280,12 @@ async function interfaceSummaryChart() {
 <template>
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" ref="queryForm" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
+    <ElForm class="-mb-15px" ref="queryForm" :inline="true" label-width="68px">
+      <ElFormItem label="公众号" prop="accountId">
         <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-      <el-form-item label="时间范围" prop="dateRange">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="时间范围" prop="dateRange">
+        <ElDatePicker
           v-model="dateRange"
           type="daterange"
           start-placeholder="开始日期"
@@ -294,53 +294,53 @@ async function interfaceSummaryChart() {
           @change="getSummary"
           class="!w-240px"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 图表 -->
   <ContentWrap>
-    <el-row>
-      <el-col :span="12" class="card-box">
-        <el-card>
+    <ElRow>
+      <ElCol :span="12" class="card-box">
+        <ElCard>
           <template #header>
             <div>
               <span>用户增减数据</span>
             </div>
           </template>
           <Echart :options="userSummaryOption" :height="420" />
-        </el-card>
-      </el-col>
-      <el-col :span="12" class="card-box">
-        <el-card>
+        </ElCard>
+      </ElCol>
+      <ElCol :span="12" class="card-box">
+        <ElCard>
           <template #header>
             <div>
               <span>累计用户数据</span>
             </div>
           </template>
           <Echart :options="userCumulateOption" :height="420" />
-        </el-card>
-      </el-col>
-      <el-col :span="12" class="card-box">
-        <el-card>
+        </ElCard>
+      </ElCol>
+      <ElCol :span="12" class="card-box">
+        <ElCard>
           <template #header>
             <div>
               <span>消息概况数据</span>
             </div>
           </template>
           <Echart :options="upstreamMessageOption" :height="420" />
-        </el-card>
-      </el-col>
-      <el-col :span="12" class="card-box">
-        <el-card>
+        </ElCard>
+      </ElCol>
+      <ElCol :span="12" class="card-box">
+        <ElCard>
           <template #header>
             <div>
               <span>接口分析数据</span>
             </div>
           </template>
           <Echart :options="interfaceSummaryOption" :height="420" />
-        </el-card>
-      </el-col>
-    </el-row>
+        </ElCard>
+      </ElCol>
+    </ElRow>
   </ContentWrap>
 </template>

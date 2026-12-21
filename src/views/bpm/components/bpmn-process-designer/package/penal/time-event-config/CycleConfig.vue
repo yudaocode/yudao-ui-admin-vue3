@@ -149,10 +149,10 @@ watch(
 </script>
 
 <template>
-  <el-tabs v-model="tab">
-    <el-tab-pane label="CRON表达式" name="cron">
+  <ElTabs v-model="tab">
+    <ElTabPane label="CRON表达式" name="cron">
       <div style="margin-bottom: 10px">
-        <el-input
+        <ElInput
           v-model="cronStr"
           readonly
           style="width: 400px; font-weight: bold"
@@ -160,22 +160,22 @@ watch(
         />
       </div>
       <div style="display: flex; gap: 8px; margin-bottom: 8px">
-        <el-input v-model="fields.second" placeholder="秒" style="width: 80px" :key="'second'" />
-        <el-input v-model="fields.minute" placeholder="分" style="width: 80px" :key="'minute'" />
-        <el-input v-model="fields.hour" placeholder="时" style="width: 80px" :key="'hour'" />
-        <el-input v-model="fields.day" placeholder="天" style="width: 80px" :key="'day'" />
-        <el-input v-model="fields.month" placeholder="月" style="width: 80px" :key="'month'" />
-        <el-input v-model="fields.week" placeholder="周" style="width: 80px" :key="'week'" />
-        <el-input v-model="fields.year" placeholder="年" style="width: 80px" :key="'year'" />
+        <ElInput v-model="fields.second" placeholder="秒" style="width: 80px" :key="'second'" />
+        <ElInput v-model="fields.minute" placeholder="分" style="width: 80px" :key="'minute'" />
+        <ElInput v-model="fields.hour" placeholder="时" style="width: 80px" :key="'hour'" />
+        <ElInput v-model="fields.day" placeholder="天" style="width: 80px" :key="'day'" />
+        <ElInput v-model="fields.month" placeholder="月" style="width: 80px" :key="'month'" />
+        <ElInput v-model="fields.week" placeholder="周" style="width: 80px" :key="'week'" />
+        <ElInput v-model="fields.year" placeholder="年" style="width: 80px" :key="'year'" />
       </div>
-      <el-tabs v-model="activeField" type="card" style="margin-bottom: 8px">
-        <el-tab-pane v-for="f in cronFieldList" :label="f.label" :name="f.key" :key="f.key">
+      <ElTabs v-model="activeField" type="card" style="margin-bottom: 8px">
+        <ElTabPane v-for="f in cronFieldList" :label="f.label" :name="f.key" :key="f.key">
           <div style="margin-bottom: 8px">
-            <el-radio-group v-model="cronMode[f.key]" :key="'radio-' + f.key">
-              <el-radio label="every" :key="'every-' + f.key">每{{ f.label }}</el-radio>
-              <el-radio label="range" :key="'range-' + f.key">
+            <ElRadioGroup v-model="cronMode[f.key]" :key="'radio-' + f.key">
+              <ElRadio label="every" :key="'every-' + f.key">每{{ f.label }}</ElRadio>
+              <ElRadio label="range" :key="'range-' + f.key">
                 从
-                <el-input-number
+                <ElInputNumber
                   v-model="cronRange[f.key][0]"
                   :min="f.min"
                   :max="f.max"
@@ -184,7 +184,7 @@ watch(
                   :key="'range0-' + f.key"
                 />
                 到
-                <el-input-number
+                <ElInputNumber
                   v-model="cronRange[f.key][1]"
                   :min="f.min"
                   :max="f.max"
@@ -193,10 +193,10 @@ watch(
                   :key="'range1-' + f.key"
                 />
                 之间每{{ f.label }}
-              </el-radio>
-              <el-radio label="step" :key="'step-' + f.key">
+              </ElRadio>
+              <ElRadio label="step" :key="'step-' + f.key">
                 从第
-                <el-input-number
+                <ElInputNumber
                   v-model="cronStep[f.key][0]"
                   :min="f.min"
                   :max="f.max"
@@ -205,7 +205,7 @@ watch(
                   :key="'step0-' + f.key"
                 />
                 开始每
-                <el-input-number
+                <ElInputNumber
                   v-model="cronStep[f.key][1]"
                   :min="1"
                   :max="f.max"
@@ -214,27 +214,27 @@ watch(
                   :key="'step1-' + f.key"
                 />
                 {{ f.label }}
-              </el-radio>
-              <el-radio label="appoint" :key="'appoint-' + f.key">指定</el-radio>
-            </el-radio-group>
+              </ElRadio>
+              <ElRadio label="appoint" :key="'appoint-' + f.key">指定</ElRadio>
+            </ElRadioGroup>
           </div>
           <div v-if="cronMode[f.key] === 'appoint'">
-            <el-checkbox-group v-model="cronAppoint[f.key]" :key="'group-' + f.key">
-              <el-checkbox
+            <ElCheckboxGroup v-model="cronAppoint[f.key]" :key="'group-' + f.key">
+              <ElCheckbox
                 v-for="n in f.max + 1"
                 :label="pad(n - 1)"
                 :key="'cb-' + f.key + '-' + (n - 1)"
               >
                 {{ pad(n - 1) }}
-              </el-checkbox>
-            </el-checkbox-group>
+              </ElCheckbox>
+            </ElCheckboxGroup>
           </div>
-        </el-tab-pane>
-      </el-tabs>
-    </el-tab-pane>
-    <el-tab-pane label="标准格式" name="iso" :key="'iso-tab'">
+        </ElTabPane>
+      </ElTabs>
+    </ElTabPane>
+    <ElTabPane label="标准格式" name="iso" :key="'iso-tab'">
       <div style="margin-bottom: 10px">
-        <el-input
+        <ElInput
           v-model="isoStr"
           placeholder="如R1/2025-05-21T21:59:54/P3DT30M30S"
           style="width: 400px; font-weight: bold"
@@ -242,10 +242,10 @@ watch(
         />
       </div>
       <div style="margin-bottom: 10px">
-        循环次数：<el-input-number v-model="repeat" :min="1" style="width: 100px" :key="'repeat'" />
+        循环次数：<ElInputNumber v-model="repeat" :min="1" style="width: 100px" :key="'repeat'" />
       </div>
       <div style="margin-bottom: 10px">
-        日期时间：<el-date-picker
+        日期时间：<ElDatePicker
           v-model="isoDate"
           type="datetime"
           placeholder="选择日期时间"
@@ -254,7 +254,7 @@ watch(
         />
       </div>
       <div style="margin-bottom: 10px">
-        当前时长：<el-input
+        当前时长：<ElInput
           v-model="isoDuration"
           placeholder="如P3DT30M30S"
           style="width: 200px"
@@ -263,58 +263,46 @@ watch(
       </div>
       <div>
         <div>
-          秒：<el-button
-            v-for="s in [5, 10, 30, 50]"
-            @click="setDuration('S', s)"
-            :key="'sec-' + s"
-          >
+          秒：<ElButton v-for="s in [5, 10, 30, 50]" @click="setDuration('S', s)" :key="'sec-' + s">
             {{ s }}
-          </el-button>
+          </ElButton>
           自定义
         </div>
         <div>
-          分：<el-button
-            v-for="m in [5, 10, 30, 50]"
-            @click="setDuration('M', m)"
-            :key="'min-' + m"
-          >
+          分：<ElButton v-for="m in [5, 10, 30, 50]" @click="setDuration('M', m)" :key="'min-' + m">
             {{ m }}
-          </el-button>
+          </ElButton>
           自定义
         </div>
         <div>
-          小时：<el-button
+          小时：<ElButton
             v-for="h in [4, 8, 12, 24]"
             @click="setDuration('H', h)"
             :key="'hour-' + h"
           >
             {{ h }}
-          </el-button>
+          </ElButton>
           自定义
         </div>
         <div>
-          天：<el-button v-for="d in [1, 2, 3, 4]" @click="setDuration('D', d)" :key="'day-' + d">
+          天：<ElButton v-for="d in [1, 2, 3, 4]" @click="setDuration('D', d)" :key="'day-' + d">
             {{ d }}
-          </el-button>
+          </ElButton>
           自定义
         </div>
         <div>
-          月：<el-button
-            v-for="mo in [1, 2, 3, 4]"
-            @click="setDuration('M', mo)"
-            :key="'mon-' + mo"
-          >
+          月：<ElButton v-for="mo in [1, 2, 3, 4]" @click="setDuration('M', mo)" :key="'mon-' + mo">
             {{ mo }}
-          </el-button>
+          </ElButton>
           自定义
         </div>
         <div>
-          年：<el-button v-for="y in [1, 2, 3, 4]" @click="setDuration('Y', y)" :key="'year-' + y">
+          年：<ElButton v-for="y in [1, 2, 3, 4]" @click="setDuration('Y', y)" :key="'year-' + y">
             {{ y }}
-          </el-button>
+          </ElButton>
           自定义
         </div>
       </div>
-    </el-tab-pane>
-  </el-tabs>
+    </ElTabPane>
+  </ElTabs>
 </template>

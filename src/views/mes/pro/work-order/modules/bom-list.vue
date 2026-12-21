@@ -165,24 +165,24 @@ onMounted(getBomList)
   <div class="overflow-hidden">
     <!-- 操作按钮 -->
     <div v-if="isEditable" class="mb-10px">
-      <el-button type="primary" plain @click="handleForm('create')">
+      <ElButton type="primary" plain @click="handleForm('create')">
         <Icon icon="ep:plus" class="mr-5px" /> 添加物料
-      </el-button>
+      </ElButton>
     </div>
     <!-- BOM 列表 -->
-    <el-table v-loading="loading" :data="bomList" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="BOM 物料编码" align="center" prop="itemCode" width="120" />
-      <el-table-column label="BOM 物料名称" align="center" prop="itemName" min-width="150" />
-      <el-table-column label="规格型号" align="center" prop="itemSpecification" width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="物料/产品" align="center" prop="itemOrProduct" width="100">
+    <ElTable v-loading="loading" :data="bomList" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="BOM 物料编码" align="center" prop="itemCode" width="120" />
+      <ElTableColumn label="BOM 物料名称" align="center" prop="itemName" min-width="150" />
+      <ElTableColumn label="规格型号" align="center" prop="itemSpecification" width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="物料/产品" align="center" prop="itemOrProduct" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="scope.row.itemOrProduct" />
         </template>
-      </el-table-column>
-      <el-table-column label="预计使用量" align="center" prop="quantity" width="120" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="预计使用量" align="center" prop="quantity" width="120" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      <ElTableColumn
         label="操作"
         align="center"
         width="160"
@@ -192,13 +192,11 @@ onMounted(getBomList)
         <template #default="scope">
           <!-- 草稿状态：编辑、删除 -->
           <template v-if="isEditable">
-            <el-button link type="primary" @click="handleForm('update', scope.row)">
-              编辑
-            </el-button>
-            <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+            <ElButton link type="primary" @click="handleForm('update', scope.row)"> 编辑 </ElButton>
+            <ElButton link type="danger" @click="handleDelete(scope.row.id)"> 删除 </ElButton>
           </template>
           <!-- 已确认 + 自行生产 + 产品类型 BOM 行：生成子工单 -->
-          <el-button
+          <ElButton
             v-if="
               isConfirmed &&
               workOrder.type === MesProWorkOrderTypeEnum.SELF &&
@@ -209,10 +207,10 @@ onMounted(getBomList)
             @click="handleGenerateWorkOrder(scope.row)"
           >
             生成工单
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="bomTotal"
@@ -223,36 +221,36 @@ onMounted(getBomList)
 
     <!-- BOM 新增/编辑弹窗 -->
     <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="100px"
         v-loading="formLoading"
       >
-        <el-form-item v-if="bomFormType === 'create'" label="物料" prop="itemId">
+        <ElFormItem v-if="bomFormType === 'create'" label="物料" prop="itemId">
           <MdProductBomSelect
             v-model="formData.itemId"
             :itemId="props.workOrder.productId"
             @change="handleBomItemChange"
           />
-        </el-form-item>
-        <el-form-item v-else label="物料">
-          <el-input :model-value="formData.itemName" disabled />
-        </el-form-item>
-        <el-form-item v-if="bomFormType === 'update'" label="单位">
-          <el-input :model-value="formData.unitMeasureName" disabled />
-        </el-form-item>
-        <el-form-item label="预计使用量" prop="quantity">
-          <el-input-number v-model="formData.quantity" :min="0" :precision="2" class="!w-1/1" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem v-else label="物料">
+          <ElInput :model-value="formData.itemName" disabled />
+        </ElFormItem>
+        <ElFormItem v-if="bomFormType === 'update'" label="单位">
+          <ElInput :model-value="formData.unitMeasureName" disabled />
+        </ElFormItem>
+        <ElFormItem label="预计使用量" prop="quantity">
+          <ElInputNumber v-model="formData.quantity" :min="0" :precision="2" class="!w-1/1" />
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

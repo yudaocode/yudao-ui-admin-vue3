@@ -118,45 +118,45 @@ onMounted(() => {
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="产品名称" prop="name">
-        <el-input
+      <ElFormItem label="产品名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入产品名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="ProductKey" prop="productKey">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="ProductKey" prop="productKey">
+        <ElInput
           v-model="queryParams.productKey"
           class="!w-240px"
           clearable
           placeholder="请输入产品标识"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['iot:product:create']" plain type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['iot:product:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['iot:product:export']"
           :loading="exportLoading"
           plain
@@ -165,33 +165,33 @@ onMounted(() => {
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
+        </ElButton>
+      </ElFormItem>
       <!-- 视图切换按钮 -->
-      <el-form-item class="float-right !mr-0 !mb-0">
-        <el-button-group>
-          <el-button :type="viewMode === 'card' ? 'primary' : 'default'" @click="viewMode = 'card'">
+      <ElFormItem class="float-right !mr-0 !mb-0">
+        <ElButtonGroup>
+          <ElButton :type="viewMode === 'card' ? 'primary' : 'default'" @click="viewMode = 'card'">
             <Icon icon="ep:grid" />
-          </el-button>
-          <el-button :type="viewMode === 'list' ? 'primary' : 'default'" @click="viewMode = 'list'">
+          </ElButton>
+          <ElButton :type="viewMode === 'list' ? 'primary' : 'default'" @click="viewMode = 'list'">
             <Icon icon="ep:list" />
-          </el-button>
-        </el-button-group>
-      </el-form-item>
-    </el-form>
+          </ElButton>
+        </ElButtonGroup>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 卡片视图 -->
   <ContentWrap>
-    <el-row v-if="viewMode === 'card'" :gutter="16">
-      <el-col v-for="item in list" :key="item.id" :lg="6" :md="12" :sm="12" :xs="24" class="mb-4">
-        <el-card :body-style="{ padding: '0' }" class="h-full transition-colors">
+    <ElRow v-if="viewMode === 'card'" :gutter="16">
+      <ElCol v-for="item in list" :key="item.id" :lg="6" :md="12" :sm="12" :xs="24" class="mb-4">
+        <ElCard :body-style="{ padding: '0' }" class="h-full transition-colors">
           <!-- 内容区域 -->
           <div class="p-4">
             <!-- 标题区域 -->
             <div class="flex items-center mb-3">
               <div class="mr-2.5 flex items-center">
-                <el-image :src="item.icon || defaultIconUrl" class="w-[35px] h-[35px]" />
+                <ElImage :src="item.icon || defaultIconUrl" class="w-[35px] h-[35px]" />
               </div>
               <div class="text-[16px] font-600">{{ item.name }}</div>
             </div>
@@ -217,16 +217,16 @@ onMounted(() => {
                 </div>
               </div>
               <div class="w-[100px] h-[100px]">
-                <el-image :src="item.picUrl || defaultPicUrl" class="w-full h-full" />
+                <ElImage :src="item.picUrl || defaultPicUrl" class="w-full h-full" />
               </div>
             </div>
 
             <!-- 分隔线 -->
-            <el-divider class="!my-3" />
+            <ElDivider class="!my-3" />
 
             <!-- 按钮组 -->
             <div class="flex items-center px-0">
-              <el-button
+              <ElButton
                 v-hasPermi="['iot:product:update']"
                 class="flex-1 !px-2 !h-[32px] text-[13px]"
                 plain
@@ -235,8 +235,8 @@ onMounted(() => {
               >
                 <Icon class="mr-1" icon="ep:edit-pen" />
                 编辑
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 class="flex-1 !px-2 !h-[32px] !ml-[10px] text-[13px]"
                 plain
                 type="warning"
@@ -244,8 +244,8 @@ onMounted(() => {
               >
                 <Icon class="mr-1" icon="ep:view" />
                 详情
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 class="flex-1 !px-2 !h-[32px] !ml-[10px] text-[13px]"
                 plain
                 type="success"
@@ -253,9 +253,9 @@ onMounted(() => {
               >
                 <Icon class="mr-1" icon="ep:scale-to-original" />
                 物模型
-              </el-button>
+              </ElButton>
               <div class="mx-[10px] h-[20px] w-[1px] bg-[#dcdfe6]"></div>
-              <el-button
+              <ElButton
                 v-hasPermi="['iot:product:delete']"
                 :disabled="item.status === ProductStatusEnum.PUBLISHED"
                 class="!px-2 !h-[32px] text-[13px]"
@@ -264,69 +264,69 @@ onMounted(() => {
                 @click="handleDelete(item.id)"
               >
                 <Icon icon="ep:delete" />
-              </el-button>
+              </ElButton>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </ElCard>
+      </ElCol>
+    </ElRow>
 
     <!-- 列表视图 -->
-    <el-table v-else v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="ID" prop="id" />
-      <el-table-column align="center" label="ProductKey" prop="productKey" />
-      <el-table-column align="center" label="品类" prop="categoryName" />
-      <el-table-column align="center" label="设备类型" prop="deviceType">
+    <ElTable v-else v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="ID" prop="id" />
+      <ElTableColumn align="center" label="ProductKey" prop="productKey" />
+      <ElTableColumn align="center" label="品类" prop="categoryName" />
+      <ElTableColumn align="center" label="设备类型" prop="deviceType">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE" :value="scope.row.deviceType" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="产品图标" prop="icon">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="产品图标" prop="icon">
         <template #default="scope">
-          <el-image
+          <ElImage
             v-if="scope.row.icon"
             :preview-src-list="[scope.row.icon]"
             :src="scope.row.icon"
             class="w-40px h-40px"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="产品图片" prop="picture">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="产品图片" prop="picture">
         <template #default="scope">
-          <el-image
+          <ElImage
             v-if="scope.row.picUrl"
             :preview-src-list="[scope.row.picture]"
             :src="scope.row.picUrl"
             class="w-40px h-40px"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180px"
       />
-      <el-table-column align="center" label="操作">
+      <ElTableColumn align="center" label="操作">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['iot:product:query']"
             link
             type="primary"
             @click="handleDetail(scope.row.id)"
           >
             查看
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['iot:product:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['iot:product:delete']"
             :disabled="scope.row.status === ProductStatusEnum.PUBLISHED"
             link
@@ -334,10 +334,10 @@ onMounted(() => {
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 分页 -->
     <Pagination

@@ -113,17 +113,17 @@ const costText = computed(() => {
         {{ confirmable ? '等待你的确认…' : '等待确认…' }}
       </span>
       <template v-if="confirmable">
-        <el-button size="small" :disabled="confirming" @click="emit('confirm', false)">
+        <ElButton size="small" :disabled="confirming" @click="emit('confirm', false)">
           拒绝
-        </el-button>
-        <el-button size="small" type="primary" :loading="confirming" @click="emit('confirm', true)">
+        </ElButton>
+        <ElButton size="small" type="primary" :loading="confirming" @click="emit('confirm', true)">
           允许
-        </el-button>
+        </ElButton>
       </template>
     </div>
   </div>
   <div v-else>
-    <el-button
+    <ElButton
       text
       type="info"
       size="small"
@@ -145,7 +145,7 @@ const costText = computed(() => {
         {{ statusInfo.label }}
       </span>
       <span v-else-if="costText" class="ml-6px flex-shrink-0">{{ costText }}</span>
-    </el-button>
+    </ElButton>
     <!-- 入参与结果 -->
     <div v-if="showProcess" v-show="expanded" class="session-process-detail">
       <div class="mb-4px">

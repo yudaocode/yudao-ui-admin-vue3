@@ -73,33 +73,33 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="80px"
     >
-      <el-form-item label="用户编号" prop="userId">
-        <el-input
+      <ElFormItem label="用户编号" prop="userId">
+        <ElInput
           v-model="queryParams.userId"
           placeholder="请输入用户编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-200px"
         />
-      </el-form-item>
-      <el-form-item label="表情名" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="表情名" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入表情名"
           clearable
           @keyup.enter="handleQuery"
           class="!w-200px"
         />
-      </el-form-item>
-      <el-form-item label="添加时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="添加时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -108,21 +108,21 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" width="100" />
-      <el-table-column label="表情图" align="center" prop="url" width="80">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="表情图" align="center" prop="url" width="80">
         <template #default="scope">
-          <el-image
+          <ElImage
             v-if="scope.row.url"
             :src="scope.row.url"
             :preview-src-list="[scope.row.url]"
@@ -131,49 +131,49 @@ onMounted(handleRefresh)
             fit="contain"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="表情名"
         align="center"
         prop="name"
         min-width="120"
         show-overflow-tooltip
       />
-      <el-table-column label="所属用户" align="center" min-width="160">
+      <ElTableColumn label="所属用户" align="center" min-width="160">
         <template #default="scope">
           <span>{{ scope.row.userNickname }}</span>
           <span class="ml-1 text-12px text-[var(--el-text-color-placeholder)]">
             ({{ scope.row.userId }})
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="尺寸" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="尺寸" align="center" width="100">
         <template #default="scope">
           <span v-if="scope.row.width || scope.row.height">
             {{ scope.row.width || '?' }} × {{ scope.row.height || '?' }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="添加时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      <ElTableColumn label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['im:manager:face-user-item:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

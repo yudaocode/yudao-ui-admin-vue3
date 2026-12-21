@@ -181,109 +181,109 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="860px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="工具名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入工具名称" maxlength="100" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item prop="code">
+      <ElRow :gutter="16">
+        <ElCol :span="12">
+          <ElFormItem label="工具名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入工具名称" maxlength="100" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem prop="code">
             <template #label>
               <Tooltip
                 title="工具标识"
                 message="模型调用时使用的函数名：字母开头，只能包含字母、数字、下划线"
               />
             </template>
-            <el-input v-model="formData.code" placeholder="如 query_order" maxlength="64" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item prop="description">
+            <ElInput v-model="formData.code" placeholder="如 query_order" maxlength="64" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem prop="description">
         <template #label>
           <Tooltip title="工具描述" message="告诉模型这个工具能做什么、什么时候调用" />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="2"
           placeholder="请输入工具描述"
           maxlength="1000"
         />
-      </el-form-item>
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="分类" prop="category">
-            <el-input v-model="formData.category" placeholder="如 查询、通知" maxlength="64" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="版本号" prop="version">
-            <el-input v-model="formData.version" placeholder="如 1.0.0" maxlength="32" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+      </ElFormItem>
+      <ElRow :gutter="16">
+        <ElCol :span="12">
+          <ElFormItem label="分类" prop="category">
+            <ElInput v-model="formData.category" placeholder="如 查询、通知" maxlength="64" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="版本号" prop="version">
+            <ElInput v-model="formData.version" placeholder="如 1.0.0" maxlength="32" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="16">
+        <ElCol :span="12">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item prop="needConfirm">
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem prop="needConfirm">
             <template #label>
               <Tooltip
                 title="调用前确认"
                 message="开启后，Agent 调用该工具前需要用户在对话中确认"
               />
             </template>
-            <el-switch v-model="formData.needConfirm" aria-label="调用前确认" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            <ElSwitch v-model="formData.needConfirm" aria-label="调用前确认" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
-      <el-divider content-position="left">工具实现</el-divider>
-      <el-form-item label="脚本类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio
+      <ElDivider content-position="left">工具实现</ElDivider>
+      <ElFormItem label="脚本类型" prop="type">
+        <ElRadioGroup v-model="formData.type">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SCRIPT_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.type === AiScriptTypeEnum.BEAN" prop="beanName">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.type === AiScriptTypeEnum.BEAN" prop="beanName">
         <template #label>
           <Tooltip title="Bean 名称" message="后端已注册的工具 Bean，由开发者在代码中实现" />
         </template>
-        <el-select
+        <ElSelect
           v-model="formData.beanName"
           placeholder="请选择 Bean 名称"
           filterable
           clearable
           class="w-1/1"
         >
-          <el-option v-for="name in beanNames" :key="name" :label="name" :value="name" />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-else label="脚本代码" prop="scriptCode">
+          <ElOption v-for="name in beanNames" :key="name" :label="name" :value="name" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem v-else label="脚本代码" prop="scriptCode">
         <div class="mb-8px w-full text-12px text-[var(--el-text-color-secondary)]">
           {{
             formData.type === AiScriptTypeEnum.GROOVY
@@ -291,60 +291,60 @@ defineExpose({ open })
               : 'JavaScript 只做数据转换：定义 function main(input)，返回值作为工具结果'
           }}
         </div>
-        <el-input
+        <ElInput
           v-model="formData.scriptCode"
           type="textarea"
           :rows="10"
           :placeholder="scriptPlaceholder"
           input-style="font-family: var(--el-font-family-mono, monospace)"
         />
-      </el-form-item>
-      <el-form-item prop="inputSchema">
+      </ElFormItem>
+      <ElFormItem prop="inputSchema">
         <template #label>
           <Tooltip
             title="入参 Schema"
             message="JSON Schema 对象，告诉模型如何组装入参；不填表示无入参"
           />
         </template>
-        <el-input
+        <ElInput
           v-model="formData.inputSchema"
           type="textarea"
           :rows="5"
           :placeholder="INPUT_SCHEMA_PLACEHOLDER"
           input-style="font-family: var(--el-font-family-mono, monospace)"
         />
-      </el-form-item>
-      <el-form-item label="出参 Schema" prop="outputSchema">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="出参 Schema" prop="outputSchema">
+        <ElInput
           v-model="formData.outputSchema"
           type="textarea"
           :rows="3"
           placeholder="JSON Schema 对象，仅用于说明返回结构，可不填"
           input-style="font-family: var(--el-font-family-mono, monospace)"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 试运行：按已保存的配置执行 -->
       <template v-if="formData.id">
-        <el-divider content-position="left">试运行</el-divider>
-        <el-form-item label="入参">
-          <el-input
+        <ElDivider content-position="left">试运行</ElDivider>
+        <ElFormItem label="入参">
+          <ElInput
             v-model="testArguments"
             type="textarea"
             :rows="3"
             :placeholder="TEST_ARGUMENTS_PLACEHOLDER"
             input-style="font-family: var(--el-font-family-mono, monospace)"
           />
-        </el-form-item>
-        <el-form-item label="执行">
-          <el-button :loading="testing" @click="handleTest" v-hasPermi="['ai:tool:update']">
+        </ElFormItem>
+        <ElFormItem label="执行">
+          <ElButton :loading="testing" @click="handleTest" v-hasPermi="['ai:tool:update']">
             <Icon icon="ep:video-play" class="mr-5px" /> 试运行
-          </el-button>
+          </ElButton>
           <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
             按已保存的配置执行，修改后请先保存
           </span>
           <template v-if="testResult">
-            <el-alert
+            <ElAlert
               :type="testResult.success ? 'success' : 'error'"
               :title="`${testResult.success ? '执行成功' : '执行失败'}，耗时 ${testResult.elapsedMs} ms`"
               :closable="false"
@@ -355,14 +355,14 @@ defineExpose({ open })
               class="mt-8px mb-0 w-full max-h-240px overflow-auto rounded-4px bg-[var(--el-fill-color-light)] p-8px text-12px leading-18px whitespace-pre-wrap break-all"
               >{{ testResult.result || '（空）' }}</pre>
           </template>
-        </el-form-item>
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading || testing">
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading || testing">
         保 存
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

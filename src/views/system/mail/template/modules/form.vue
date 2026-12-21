@@ -98,53 +98,53 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" :width="800">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="邮箱账号" prop="accountId">
-        <el-select v-model="formData.accountId" placeholder="请选择邮箱账号">
-          <el-option
+      <ElFormItem label="邮箱账号" prop="accountId">
+        <ElSelect v-model="formData.accountId" placeholder="请选择邮箱账号">
+          <ElOption
             v-for="account in accountList"
             :key="account.id"
             :label="account.mail"
             :value="account.id!"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模板编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入模板编码" />
-      </el-form-item>
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-form-item label="发送人名称" prop="nickname">
-        <el-input v-model="formData.nickname" placeholder="请输入发送人名称" />
-      </el-form-item>
-      <el-form-item label="模板标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入模板标题" />
-      </el-form-item>
-      <el-form-item label="模板内容" prop="content">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模板编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入模板编码" />
+      </ElFormItem>
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入模板名称" />
+      </ElFormItem>
+      <ElFormItem label="发送人名称" prop="nickname">
+        <ElInput v-model="formData.nickname" placeholder="请输入发送人名称" />
+      </ElFormItem>
+      <ElFormItem label="模板标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入模板标题" />
+      </ElFormItem>
+      <ElFormItem label="模板内容" prop="content">
         <Editor v-model="formData.content" />
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

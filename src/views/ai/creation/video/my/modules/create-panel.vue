@@ -256,12 +256,12 @@ defineExpose({ applySame })
     class="h-full !mb-0"
     :body-style="{ height: '100%', display: 'flex', flexDirection: 'column' }"
   >
-    <el-tabs v-model="formData.type" class="flex-shrink-0" @tab-change="handleTypeChange">
-      <el-tab-pane label="视频生成" :name="AiVideoTypeEnum.GENERATE" />
-      <el-tab-pane label="数字人口播" :name="AiVideoTypeEnum.AVATAR" />
-      <el-tab-pane label="动作模仿" :name="AiVideoTypeEnum.MOTION" />
-    </el-tabs>
-    <el-form :model="formData" label-position="top" class="min-h-0 flex-1 overflow-y-auto pr-4px">
+    <ElTabs v-model="formData.type" class="flex-shrink-0" @tab-change="handleTypeChange">
+      <ElTabPane label="视频生成" :name="AiVideoTypeEnum.GENERATE" />
+      <ElTabPane label="数字人口播" :name="AiVideoTypeEnum.AVATAR" />
+      <ElTabPane label="动作模仿" :name="AiVideoTypeEnum.MOTION" />
+    </ElTabs>
+    <ElForm :model="formData" label-position="top" class="min-h-0 flex-1 overflow-y-auto pr-4px">
       <VideoModelSelect
         v-model="formData.modelId"
         :models="typeModels"
@@ -270,19 +270,19 @@ defineExpose({ applySame })
 
       <!-- 视频生成：生成方式与对应的输入 -->
       <template v-if="formData.type === AiVideoTypeEnum.GENERATE">
-        <el-form-item label="生成方式">
-          <el-radio-group v-model="formData.mode" @change="handleModeChange">
-            <el-radio-button
+        <ElFormItem label="生成方式">
+          <ElRadioGroup v-model="formData.mode" @change="handleModeChange">
+            <ElRadioButton
               v-for="item in AiVideoModeOptions"
               :key="item.value"
               :value="item.value"
               :disabled="!capability.modes.includes(item.value)"
             >
               {{ item.label }}
-            </el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item
+            </ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem
           v-if="usesFirstFrame"
           :label="formData.mode === AiVideoModeEnum.IMAGE ? '首帧图片' : '首帧 / 尾帧'"
         >
@@ -300,9 +300,9 @@ defineExpose({ applySame })
               <template #tip>尾帧</template>
             </ImageUpload>
           </div>
-        </el-form-item>
+        </ElFormItem>
         <template v-if="formData.mode === AiVideoModeEnum.REFERENCE">
-          <el-form-item :label="`参考图（最多 ${capability.maxReferenceImages} 张）`">
+          <ElFormItem :label="`参考图（最多 ${capability.maxReferenceImages} 张）`">
             <ImageUpload
               multiple
               v-model="inputs.reference_image"
@@ -311,41 +311,41 @@ defineExpose({ applySame })
               width="80px"
               :max-size="10"
             />
-          </el-form-item>
-          <el-form-item v-if="capability.referenceVideo" label="参考视频">
+          </ElFormItem>
+          <ElFormItem v-if="capability.referenceVideo" label="参考视频">
             <FileUpload v-model="inputs.reference_video" :accept="['mp4', 'mov']" :max-size="50" />
-          </el-form-item>
-          <el-form-item v-if="capability.referenceAudio" label="参考音频">
+          </ElFormItem>
+          <ElFormItem v-if="capability.referenceAudio" label="参考音频">
             <FileUpload v-model="inputs.reference_audio" :accept="['mp3', 'wav']" :max-size="15" />
-          </el-form-item>
+          </ElFormItem>
         </template>
       </template>
 
       <!-- 数字人口播、动作模仿：人物图片 + 驱动音频 / 动作视频 -->
       <template v-else>
-        <el-form-item label="人物图片">
+        <ElFormItem label="人物图片">
           <ImageUpload v-model="inputs.image" height="120px" width="120px" :max-size="10" />
-        </el-form-item>
-        <el-form-item v-if="formData.type === AiVideoTypeEnum.AVATAR" label="驱动音频">
+        </ElFormItem>
+        <ElFormItem v-if="formData.type === AiVideoTypeEnum.AVATAR" label="驱动音频">
           <FileUpload v-model="inputs.audio" :accept="['mp3', 'wav']" :max-size="15" />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             上传口播音频，时长限制以所选模型为准
           </div>
-        </el-form-item>
-        <el-form-item v-else label="动作视频">
+        </ElFormItem>
+        <ElFormItem v-else label="动作视频">
           <FileUpload v-model="inputs.video" :accept="['mp4', 'mov']" :max-size="50" />
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             人物将模仿视频中的动作，时长限制以所选模型为准（例如 30 秒内）
           </div>
-        </el-form-item>
+        </ElFormItem>
       </template>
 
-      <el-form-item
+      <ElFormItem
         v-if="formData.type !== AiVideoTypeEnum.MOTION"
         label="提示词"
         :required="capability.promptRequired"
       >
-        <el-input
+        <ElInput
           v-model="formData.prompt"
           type="textarea"
           :rows="4"
@@ -357,7 +357,7 @@ defineExpose({ applySame })
               : '描述画面内容、动作与镜头，例如：一只橘猫在雨夜的霓虹街头奔跑，镜头跟随'
           "
         />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 参数 -->
       <VideoParamsForm
@@ -368,10 +368,10 @@ defineExpose({ applySame })
         :type="formData.type"
         :capability="capability"
       />
-    </el-form>
+    </ElForm>
     <!-- 生成按钮：在参数区下方单独占一行，不随参数滚动 -->
     <div class="flex-shrink-0 pt-12px">
-      <el-button
+      <ElButton
         type="primary"
         size="large"
         class="w-full"
@@ -379,7 +379,7 @@ defineExpose({ applySame })
         @click="handleSubmit"
       >
         开始生成
-      </el-button>
+      </ElButton>
       <div class="mt-6px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         生成为异步任务，通常需要几分钟；完成后会转存到文件服务并出现在「我的作品」中
       </div>

@@ -61,19 +61,19 @@ function reset(formEl: FormInstance | undefined) {
 </script>
 
 <template>
-  <el-form ref="formRef" :model="password" :rules="rules" :label-width="200">
-    <el-form-item :label="t('profile.password.oldPassword')" prop="oldPassword">
+  <ElForm ref="formRef" :model="password" :rules="rules" :label-width="200">
+    <ElFormItem :label="t('profile.password.oldPassword')" prop="oldPassword">
       <InputPassword v-model="password.oldPassword" />
-    </el-form-item>
-    <el-form-item :label="t('profile.password.newPassword')" prop="newPassword">
+    </ElFormItem>
+    <ElFormItem :label="t('profile.password.newPassword')" prop="newPassword">
       <InputPassword v-model="password.newPassword" strength />
-    </el-form-item>
-    <el-form-item :label="t('profile.password.confirmPassword')" prop="confirmPassword">
+    </ElFormItem>
+    <ElFormItem :label="t('profile.password.confirmPassword')" prop="confirmPassword">
       <InputPassword v-model="password.confirmPassword" strength />
-    </el-form-item>
-    <el-form-item>
-      <el-button type="primary" @click="submit">{{ t('common.save') }}</el-button>
-      <el-button type="danger" @click="reset(formRef)">{{ t('common.reset') }}</el-button>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+    <ElFormItem>
+      <ElButton type="primary" @click="submit">{{ t('common.save') }}</ElButton>
+      <ElButton type="danger" @click="reset(formRef)">{{ t('common.reset') }}</ElButton>
+    </ElFormItem>
+  </ElForm>
 </template>

@@ -180,36 +180,36 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="回款编号" prop="no">
-            <el-input v-model="formData.no" disabled placeholder="保存时自动生成" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="ownerUserId">
-            <el-select v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <el-option
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="回款编号" prop="no">
+            <ElInput v-model="formData.no" disabled placeholder="保存时自动生成" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="负责人" prop="ownerUserId">
+            <ElSelect v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
+              <ElOption
                 v-for="item in userOptions"
                 :key="item.id"
                 :label="item.nickname"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="客户名称" prop="customerId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="客户名称" prop="customerId">
+            <ElSelect
               v-model="formData.customerId"
               :disabled="!!formData.id"
               class="w-1/1"
@@ -217,18 +217,18 @@ defineExpose({ open })
               placeholder="请选择客户"
               @change="handleCustomerChange"
             >
-              <el-option
+              <ElOption
                 v-for="item in customerList"
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="合同名称" prop="contractId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="合同名称" prop="contractId">
+            <ElSelect
               v-model="formData.contractId"
               :disabled="!!formData.id || !formData.customerId"
               class="w-1/1"
@@ -236,54 +236,54 @@ defineExpose({ open })
               placeholder="请选择合同"
               @change="handleContractChange"
             >
-              <el-option
+              <ElOption
                 v-for="data in contractList"
                 :key="data.id"
                 :disabled="data.auditStatus !== CrmAuditStatusEnum.APPROVE"
                 :label="data.name"
                 :value="data.id!"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="回款期数" prop="planId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="回款期数" prop="planId">
+            <ElSelect
               v-model="formData.planId"
               :disabled="!!formData.id || !formData.contractId"
               class="!w-1/1"
               placeholder="请选择回款期数"
               @change="handleReceivablePlanChange"
             >
-              <el-option
+              <ElOption
                 v-for="data in receivablePlanList"
                 :key="data.id"
                 :disabled="!!data.receivableId"
                 :label="'第 ' + data.period + ' 期'"
                 :value="data.id!"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="回款方式" prop="returnType">
-            <el-select v-model="formData.returnType" class="w-1/1" placeholder="请选择回款方式">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="回款方式" prop="returnType">
+            <ElSelect v-model="formData.returnType" class="w-1/1" placeholder="请选择回款方式">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="回款金额" prop="price">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="回款金额" prop="price">
+            <ElInputNumber
               v-model="formData.price"
               :min="0.01"
               :precision="2"
@@ -291,31 +291,31 @@ defineExpose({ open })
               controls-position="right"
               placeholder="请输入回款金额"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="回款日期" prop="returnTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="回款日期" prop="returnTime">
+            <ElDatePicker
               v-model="formData.returnTime"
               placeholder="选择回款日期"
               type="date"
               value-format="x"
               class="!w-100%"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" placeholder="请输入备注" type="textarea" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

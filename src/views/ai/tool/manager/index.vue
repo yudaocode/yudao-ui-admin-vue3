@@ -78,164 +78,164 @@ onMounted(handleRefresh)
   <DocAlert title="Agent 自定义工具" url="https://doc.iocoder.cn/ai/tool/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="82px"
     >
-      <el-form-item label="工具名称" prop="name">
-        <el-input
+      <ElFormItem label="工具名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入工具名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="脚本类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="脚本类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择脚本类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SCRIPT_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="是否公开" prop="publicStatus">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="是否公开" prop="publicStatus">
+        <ElSelect
           v-model="queryParams.publicStatus"
           placeholder="请选择是否公开"
           clearable
           class="!w-240px"
         >
-          <el-option label="已公开" :value="true" />
-          <el-option label="未公开" :value="false" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+          <ElOption label="已公开" :value="true" />
+          <ElOption label="未公开" :value="false" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="工具名称" align="center" prop="name" min-width="140" />
-      <el-table-column label="工具标识" align="center" prop="code" min-width="150" />
-      <el-table-column label="脚本类型" align="center" prop="type" width="110">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="工具名称" align="center" prop="name" min-width="140" />
+      <ElTableColumn label="工具标识" align="center" prop="code" min-width="150" />
+      <ElTableColumn label="脚本类型" align="center" prop="type" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_SCRIPT_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="实现" align="center" min-width="160">
+      </ElTableColumn>
+      <ElTableColumn label="实现" align="center" min-width="160">
         <template #default="scope">
           <template v-if="scope.row.type === AiScriptTypeEnum.BEAN">
             {{ scope.row.beanName }}
           </template>
           <template v-else>脚本代码</template>
         </template>
-      </el-table-column>
-      <el-table-column label="调用前确认" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="调用前确认" align="center" width="100">
         <template #default="scope">
-          <el-tag :type="scope.row.needConfirm ? 'warning' : 'info'">
+          <ElTag :type="scope.row.needConfirm ? 'warning' : 'info'">
             {{ scope.row.needConfirm ? '需确认' : '直接调用' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="版本" align="center" prop="version" width="90" />
-      <el-table-column label="状态" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="版本" align="center" prop="version" width="90" />
+      <ElTableColumn label="状态" align="center" prop="status" width="90">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="创建者" align="center" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="创建者" align="center" width="110">
         <template #default="scope">
           {{ scope.row.userId ? `用户#${scope.row.userId}` : '-' }}
         </template>
-      </el-table-column>
-      <el-table-column label="公开状态" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="公开状态" align="center" width="100">
         <template #default="scope">
-          <el-tag :type="scope.row.publicStatus ? 'success' : 'info'">
+          <ElTag :type="scope.row.publicStatus ? 'success' : 'info'">
             {{ scope.row.publicStatus ? '已公开' : '未公开' }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="引用 Agent" align="center" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="引用 Agent" align="center" min-width="180">
         <template #default="scope">
           <template v-if="scope.row.agentNames?.length">
-            <el-tag
+            <ElTag
               v-for="name in scope.row.agentNames.slice(0, 2)"
               :key="name"
               type="info"
               class="mr-4px"
             >
               {{ name }}
-            </el-tag>
-            <el-tooltip
+            </ElTag>
+            <ElTooltip
               v-if="scope.row.agentNames.length > 2"
               :content="scope.row.agentNames.join('、')"
               placement="top"
             >
-              <el-tag type="info">+{{ scope.row.agentNames.length - 2 }}</el-tag>
-            </el-tooltip>
+              <ElTag type="info">+{{ scope.row.agentNames.length - 2 }}</ElTag>
+            </ElTooltip>
           </template>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="130" fixed="right">
+      <ElTableColumn label="操作" align="right" width="130" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="openPreview(scope.row)"
             v-hasPermi="['ai:tool:query']"
           >
             预览
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             :type="scope.row.publicStatus ? 'warning' : 'success'"
             @click="handlePublicStatus(scope.row)"
             v-hasPermi="['ai:tool:public']"
           >
             {{ scope.row.publicStatus ? '不公开' : '公开' }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

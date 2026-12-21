@@ -150,61 +150,61 @@ watch(() => props.parentWorkItem.id, loadSubtaskList, { immediate: true })
 </script>
 
 <template>
-  <el-divider v-if="showTitle" content-position="left">子工作项</el-divider>
+  <ElDivider v-if="showTitle" content-position="left">子工作项</ElDivider>
   <!-- 快速创建 -->
   <div v-if="editable" class="mb-12px flex gap-8px">
-    <el-input
+    <ElInput
       v-model="newSubtaskName"
       maxlength="100"
       placeholder="输入子工作项标题，按回车保存"
       @keyup.enter="handleCreate"
     />
-    <el-button :loading="creating" type="primary" @click="handleCreate">添加</el-button>
+    <ElButton :loading="creating" type="primary" @click="handleCreate">添加</ElButton>
   </div>
   <!-- 子工作项列表 -->
-  <el-table v-loading="loading" :data="subtaskList" size="small">
-    <el-table-column align="center" label="完成" width="64">
+  <ElTable v-loading="loading" :data="subtaskList" size="small">
+    <ElTableColumn align="center" label="完成" width="64">
       <template #default="scope">
-        <el-checkbox
+        <ElCheckbox
           :disabled="!editable || statusSavingId === scope.row.id"
           :model-value="scope.row.status === PmsWorkItemStatusType.COMPLETED"
           @change="handleStatusChange(scope.row, $event === true)"
         />
       </template>
-    </el-table-column>
-    <el-table-column label="标题" min-width="240">
+    </ElTableColumn>
+    <ElTableColumn label="标题" min-width="240">
       <template #default="scope">
         <div v-if="editingId === scope.row.id" class="flex gap-8px">
-          <el-input
+          <ElInput
             v-model="editingName"
             maxlength="100"
             size="small"
             @keyup.enter="handleRename(scope.row)"
           />
-          <el-button link type="primary" @click="handleRename(scope.row)">保存</el-button>
-          <el-button link @click="editingId = undefined">取消</el-button>
+          <ElButton link type="primary" @click="handleRename(scope.row)">保存</ElButton>
+          <ElButton link @click="editingId = undefined">取消</ElButton>
         </div>
         <span v-else>{{ scope.row.name }}</span>
       </template>
-    </el-table-column>
-    <el-table-column label="状态" prop="statusName" width="120" />
-    <el-table-column label="负责人" prop="assigneeUserName" width="110" />
-    <el-table-column v-if="editable" align="center" label="操作" width="120">
+    </ElTableColumn>
+    <ElTableColumn label="状态" prop="statusName" width="120" />
+    <ElTableColumn label="负责人" prop="assigneeUserName" width="110" />
+    <ElTableColumn v-if="editable" align="center" label="操作" width="120">
       <template #default="scope">
-        <el-button link type="primary" @click="startRename(scope.row)">改名</el-button>
-        <el-popconfirm
+        <ElButton link type="primary" @click="startRename(scope.row)">改名</ElButton>
+        <ElPopconfirm
           cancel-button-text="取消"
           confirm-button-text="确定"
           :title="`确认删除子工作项“${scope.row.name}”吗？删除后可在回收站恢复。`"
           width="280"
           @confirm="handleRecycle(scope.row)"
         >
-          <template #reference><el-button link type="danger">删除</el-button></template>
-        </el-popconfirm>
+          <template #reference><ElButton link type="danger">删除</ElButton></template>
+        </ElPopconfirm>
       </template>
-    </el-table-column>
-  </el-table>
-  <el-empty
+    </ElTableColumn>
+  </ElTable>
+  <ElEmpty
     v-if="!loading && subtaskList.length === 0"
     :image-size="56"
     description="暂无子工作项"

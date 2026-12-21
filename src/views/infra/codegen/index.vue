@@ -140,33 +140,33 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="表名称" prop="tableName">
-        <el-input
+      <ElFormItem label="表名称" prop="tableName">
+        <ElInput
           v-model="queryParams.tableName"
           class="!w-240px"
           clearable
           placeholder="请输入表名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="表描述" prop="tableComment">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="表描述" prop="tableComment">
+        <ElInput
           v-model="queryParams.tableComment"
           class="!w-240px"
           clearable
           placeholder="请输入表描述"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -175,21 +175,21 @@ onMounted(async () => {
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['infra:codegen:create']" type="primary" @click="handleImport">
+        </ElButton>
+        <ElButton v-hasPermi="['infra:codegen:create']" type="primary" @click="handleImport">
           <Icon class="mr-5px" icon="ep:zoom-in" />
           导入
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['infra:codegen:delete']"
           type="danger"
           :disabled="checkedIds.length === 0"
@@ -197,90 +197,90 @@ onMounted(async () => {
         >
           <Icon class="mr-5px" icon="ep:delete" />
           批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column align="center" label="数据源">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn align="center" label="数据源">
         <template #default="scope">
           {{
             dataSourceConfigList.find((config) => config.id === scope.row.dataSourceConfigId)?.name
           }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="表名称" prop="tableName" width="200" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="表名称" prop="tableName" width="200" />
+      <ElTableColumn
         :show-overflow-tooltip="true"
         align="center"
         label="表描述"
         prop="tableComment"
         width="200"
       />
-      <el-table-column align="center" label="实体" prop="className" width="200" />
-      <el-table-column
+      <ElTableColumn align="center" label="实体" prop="className" width="200" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="300px">
+      <ElTableColumn align="center" fixed="right" label="操作" width="300px">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['infra:codegen:preview']"
             link
             type="primary"
             @click="handlePreview(scope.row)"
           >
             预览
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['infra:codegen:update']"
             link
             type="primary"
             @click="handleEdit(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['infra:codegen:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['infra:codegen:update']"
             link
             type="primary"
             @click="handleSync(scope.row)"
           >
             同步
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['infra:codegen:download']"
             link
             type="primary"
             @click="handleGenerate(scope.row)"
           >
             生成代码
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

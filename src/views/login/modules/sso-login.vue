@@ -165,28 +165,28 @@ watch(
   <div v-show="ssoVisible" class="form-cont">
     <!-- 应用名 -->
     <LoginFormTitle class="w-full" />
-    <el-tabs class="form" style="float: none" value="uname">
-      <el-tab-pane :label="client.name" name="uname" />
-    </el-tabs>
+    <ElTabs class="form" style="float: none" value="uname">
+      <ElTabPane :label="client.name" name="uname" />
+    </ElTabs>
     <div>
-      <el-form :model="formData" class="login-form">
+      <ElForm :model="formData" class="login-form">
         <!-- 授权范围的选择 -->
         此第三方应用请求获得以下权限：
-        <el-form-item prop="scopes">
-          <el-checkbox-group v-model="formData.scopes">
-            <el-checkbox
+        <ElFormItem prop="scopes">
+          <ElCheckboxGroup v-model="formData.scopes">
+            <ElCheckbox
               v-for="scope in queryParams.scopes"
               :key="scope"
               :value="scope"
               class="block mb-[-10px]"
             >
               {{ formatScope(scope) }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
+            </ElCheckbox>
+          </ElCheckboxGroup>
+        </ElFormItem>
         <!-- 下方的登录按钮 -->
-        <el-form-item class="w-full">
-          <el-button
+        <ElFormItem class="w-full">
+          <ElButton
             :loading="formLoading"
             class="w-3/5"
             type="primary"
@@ -194,10 +194,10 @@ watch(
           >
             <span v-if="!formLoading">同意授权</span>
             <span v-else>授 权 中...</span>
-          </el-button>
-          <el-button class="w-3/10" @click.prevent="handleAuthorize(false)">拒绝</el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+          <ElButton class="w-3/10" @click.prevent="handleAuthorize(false)">拒绝</ElButton>
+        </ElFormItem>
+      </ElForm>
     </div>
   </div>
 </template>

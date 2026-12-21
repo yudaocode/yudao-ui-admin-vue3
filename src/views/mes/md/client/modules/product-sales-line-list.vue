@@ -52,20 +52,20 @@ watch(
 <template>
   <div class="overflow-hidden">
     <!-- 客户详情-产品清单 tab（复用 getProductSalesLinePage 分页接口） -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="物料编码" align="center" prop="itemCode" width="140">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="物料编码" align="center" prop="itemCode" width="140">
         <template #default="scope">
-          <el-button link type="primary" @click="handleViewItem(scope.row.itemId)">
+          <ElButton link type="primary" @click="handleViewItem(scope.row.itemId)">
             {{ scope.row.itemCode }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="物料名称" align="center" prop="itemName" />
-      <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" />
-      <el-table-column label="出库数量" align="center" prop="quantity" />
-      <el-table-column label="批次号" align="center" prop="batchCode" />
-    </el-table>
+      </ElTableColumn>
+      <ElTableColumn label="物料名称" align="center" prop="itemName" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" />
+      <ElTableColumn label="出库数量" align="center" prop="quantity" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" />
+    </ElTable>
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"

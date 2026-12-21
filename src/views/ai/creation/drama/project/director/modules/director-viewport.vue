@@ -340,10 +340,10 @@ defineExpose({ focus })
   <div class="director-viewport relative min-h-0 min-w-0 overflow-hidden bg-#eef2f7">
     <div ref="hostRef" class="absolute inset-0"></div>
     <div class="absolute left-12px top-12px flex gap-6px">
-      <el-button size="small" @click="focus('perspective')">透视视图</el-button>
-      <el-button size="small" @click="focus('top')">俯视布局</el-button>
-      <el-button size="small" :disabled="!selected" @click="focus('selected')">聚焦选择</el-button>
-      <el-button size="small" @click="useView">当前视角设为机位</el-button>
+      <ElButton size="small" @click="focus('perspective')">透视视图</ElButton>
+      <ElButton size="small" @click="focus('top')">俯视布局</ElButton>
+      <ElButton size="small" :disabled="!selected" @click="focus('selected')">聚焦选择</ElButton>
+      <ElButton size="small" @click="useView">当前视角设为机位</ElButton>
     </div>
     <div
       class="pointer-events-none absolute bottom-12px left-12px text-12px text-[var(--el-text-color-secondary)]"
@@ -369,7 +369,7 @@ defineExpose({ focus })
         :style="{ aspectRatio: document.aspect === '16:9' ? '16/9' : '9/16' }"
       ></div>
     </div>
-    <el-alert
+    <ElAlert
       v-if="failure"
       :title="failure"
       type="error"

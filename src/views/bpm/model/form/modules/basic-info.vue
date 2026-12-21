@@ -175,96 +175,91 @@ defineExpose({
 </script>
 
 <template>
-  <el-form ref="formRef" :model="modelData" :rules="rules" label-width="120px" class="mt-20px">
-    <el-form-item label="流程标识" prop="key" class="mb-20px">
+  <ElForm ref="formRef" :model="modelData" :rules="rules" label-width="120px" class="mt-20px">
+    <ElFormItem label="流程标识" prop="key" class="mb-20px">
       <div class="flex items-center">
-        <el-input
+        <ElInput
           class="!w-440px"
           v-model="modelData.key"
           :disabled="!!modelData.id"
           placeholder="请输入流程标识，以字母或下划线开头"
         />
-        <el-tooltip
+        <ElTooltip
           class="item"
           :content="modelData.id ? '流程标识不可修改！' : '新建后，流程标识不可修改！'"
           effect="light"
           placement="top"
         >
           <Icon icon="ep:question-filled" class="ml-5px" />
-        </el-tooltip>
+        </ElTooltip>
       </div>
-    </el-form-item>
-    <el-form-item label="流程名称" prop="name" class="mb-20px">
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="流程名称" prop="name" class="mb-20px">
+      <ElInput
         v-model="modelData.name"
         :disabled="!!modelData.id"
         clearable
         placeholder="请输入流程名称"
       />
-    </el-form-item>
-    <el-form-item label="流程分类" prop="category" class="mb-20px">
-      <el-select
-        class="!w-full"
-        v-model="modelData.category"
-        clearable
-        placeholder="请选择流程分类"
-      >
-        <el-option
+    </ElFormItem>
+    <ElFormItem label="流程分类" prop="category" class="mb-20px">
+      <ElSelect class="!w-full" v-model="modelData.category" clearable placeholder="请选择流程分类">
+        <ElOption
           v-for="category in categoryList"
           :key="category.code"
           :label="category.name"
           :value="category.code"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item label="流程图标" class="mb-20px">
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="流程图标" class="mb-20px">
       <ImageUpload v-model="modelData.icon" height="64px" width="64px" />
-    </el-form-item>
-    <el-form-item label="流程描述" prop="description" class="mb-20px">
-      <el-input v-model="modelData.description" clearable type="textarea" />
-    </el-form-item>
-    <el-form-item label="流程类型" prop="type" class="mb-20px">
-      <el-radio-group v-model="modelData.type">
-        <el-radio
+    </ElFormItem>
+    <ElFormItem label="流程描述" prop="description" class="mb-20px">
+      <ElInput v-model="modelData.description" clearable type="textarea" />
+    </ElFormItem>
+    <ElFormItem label="流程类型" prop="type" class="mb-20px">
+      <ElRadioGroup v-model="modelData.type">
+        <ElRadio
           v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_TYPE)"
           :key="dict.value"
           :value="dict.value"
         >
           {{ dict.label }}
-        </el-radio>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="是否可见" prop="visible" class="mb-20px">
-      <el-radio-group v-model="modelData.visible">
-        <el-radio
+        </ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="是否可见" prop="visible" class="mb-20px">
+      <ElRadioGroup v-model="modelData.visible">
+        <ElRadio
           v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
           :key="String(dict.value)"
           :value="dict.value"
         >
           {{ dict.label }}
-        </el-radio>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="谁可以发起" prop="startUserType" class="mb-20px">
-      <el-select
+        </ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="谁可以发起" prop="startUserType" class="mb-20px">
+      <ElSelect
         v-model="modelData.startUserType"
         placeholder="请选择谁可以发起"
         @change="handleStartUserTypeChange"
       >
-        <el-option label="全员" :value="0" />
-        <el-option label="指定人员" :value="1" />
-        <el-option label="指定部门" :value="2" />
-      </el-select>
+        <ElOption label="全员" :value="0" />
+        <ElOption label="指定人员" :value="1" />
+        <ElOption label="指定部门" :value="2" />
+      </ElSelect>
       <div v-if="modelData.startUserType === 1" class="mt-2 flex flex-wrap gap-2">
         <div
           v-for="user in selectedStartUsers"
           :key="user.id"
           class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
         >
-          <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-          <el-avatar class="!m-5px" :size="28" v-else>
+          <ElAvatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
+          <ElAvatar class="!m-5px" :size="28" v-else>
             {{ user.nickname.substring(0, 1) }}
-          </el-avatar>
+          </ElAvatar>
           {{ user.nickname }}
           <Icon
             icon="ep:close"
@@ -272,9 +267,9 @@ defineExpose({
             @click="handleRemoveStartUser(user)"
           />
         </div>
-        <el-button type="primary" link @click="openStartUserSelect">
+        <ElButton type="primary" link @click="openStartUserSelect">
           <Icon icon="ep:plus" /> 选择人员
-        </el-button>
+        </ElButton>
       </div>
       <div v-if="modelData.startUserType === 2" class="mt-2 flex flex-wrap gap-2">
         <div
@@ -290,22 +285,22 @@ defineExpose({
             @click="handleRemoveStartDept(dept)"
           />
         </div>
-        <el-button type="primary" link @click="openStartDeptSelect">
+        <ElButton type="primary" link @click="openStartDeptSelect">
           <Icon icon="ep:plus" /> 选择部门
-        </el-button>
+        </ElButton>
       </div>
-    </el-form-item>
-    <el-form-item label="流程管理员" prop="managerUserIds" class="mb-20px">
+    </ElFormItem>
+    <ElFormItem label="流程管理员" prop="managerUserIds" class="mb-20px">
       <div class="flex flex-wrap gap-2">
         <div
           v-for="user in selectedManagerUsers"
           :key="user.id"
           class="bg-gray-100 h-35px rounded-3xl flex items-center pr-8px dark:color-gray-600 position-relative"
         >
-          <el-avatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
-          <el-avatar class="!m-5px" :size="28" v-else>
+          <ElAvatar class="!m-5px" :size="28" v-if="user.avatar" :src="user.avatar" />
+          <ElAvatar class="!m-5px" :size="28" v-else>
             {{ user.nickname.substring(0, 1) }}
-          </el-avatar>
+          </ElAvatar>
           {{ user.nickname }}
           <Icon
             icon="ep:close"
@@ -313,12 +308,12 @@ defineExpose({
             @click="handleRemoveManagerUser(user)"
           />
         </div>
-        <el-button type="primary" link @click="openManagerUserSelect">
+        <ElButton type="primary" link @click="openManagerUserSelect">
           <Icon icon="ep:plus" />选择人员
-        </el-button>
+        </ElButton>
       </div>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 
   <!-- 用户选择弹窗 -->
   <UserSelectModal ref="userSelectModalRef" @confirm="handleUserSelectConfirm" />

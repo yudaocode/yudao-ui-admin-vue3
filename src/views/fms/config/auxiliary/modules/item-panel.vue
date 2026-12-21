@@ -170,20 +170,20 @@ watch(
 
 <template>
   <!-- 搜索工作栏 -->
-  <el-form ref="queryFormRef" class="-mb-15px" :inline="true" :model="queryParams">
-    <el-form-item label="关键词" prop="search">
-      <el-input
+  <ElForm ref="queryFormRef" class="-mb-15px" :inline="true" :model="queryParams">
+    <ElFormItem label="关键词" prop="search">
+      <ElInput
         v-model="queryParams.search"
         class="!w-240px"
         clearable
         placeholder="请输入编码或名称"
         @keyup.enter="handleQuery"
       />
-    </el-form-item>
-    <el-form-item>
-      <el-button @click="handleQuery"> <Icon class="mr-5px" icon="ep:search" /> 搜索 </el-button>
-      <el-button @click="handleReset"> <Icon class="mr-5px" icon="ep:refresh" /> 重置 </el-button>
-      <el-button
+    </ElFormItem>
+    <ElFormItem>
+      <ElButton @click="handleQuery"> <Icon class="mr-5px" icon="ep:search" /> 搜索 </ElButton>
+      <ElButton @click="handleReset"> <Icon class="mr-5px" icon="ep:refresh" /> 重置 </ElButton>
+      <ElButton
         v-hasPermi="['fms:config:auxiliary:create']"
         :disabled="!auxiliaryType"
         plain
@@ -192,8 +192,8 @@ watch(
         v-if="fmsStore.isAccountSetWritable"
       >
         <Icon class="mr-5px" icon="ep:plus" /> 新增项目
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-hasPermi="['fms:config:auxiliary:import']"
         :disabled="!auxiliaryType"
         plain
@@ -202,8 +202,8 @@ watch(
         v-if="fmsStore.isAccountSetWritable"
       >
         <Icon class="mr-5px" icon="ep:upload" /> 导入
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-hasPermi="['fms:config:auxiliary:export']"
         :disabled="!auxiliaryType"
         :loading="exportLoading"
@@ -212,8 +212,8 @@ watch(
         @click="handleExport"
       >
         <Icon class="mr-5px" icon="ep:download" /> 导出
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-hasPermi="['fms:config:auxiliary:delete']"
         :disabled="checkedIds.length === 0"
         plain
@@ -222,33 +222,33 @@ watch(
         v-if="fmsStore.isAccountSetWritable"
       >
         <Icon class="mr-5px" icon="ep:delete" /> 批量删除
-      </el-button>
-    </el-form-item>
-  </el-form>
+      </ElButton>
+    </ElFormItem>
+  </ElForm>
 
   <!-- 列表 -->
-  <el-table
+  <ElTable
     v-loading="loading"
     :data="list"
     :show-overflow-tooltip="true"
     stripe
     @selection-change="handleRowCheckboxChange"
   >
-    <el-table-column
+    <ElTableColumn
       v-if="fmsStore.isAccountSetWritable && checkPermi(['fms:config:auxiliary:delete'])"
       type="selection"
       width="55"
     />
-    <el-table-column label="编码" min-width="130" prop="code" />
-    <el-table-column label="名称" min-width="180" prop="name" />
-    <el-table-column label="备注" min-width="180" prop="remark" />
+    <ElTableColumn label="编码" min-width="130" prop="code" />
+    <ElTableColumn label="名称" min-width="180" prop="name" />
+    <ElTableColumn label="备注" min-width="180" prop="remark" />
     <template v-if="isInventory">
-      <el-table-column label="规格" min-width="130" prop="specification" />
-      <el-table-column label="单位" min-width="100" prop="unit" />
+      <ElTableColumn label="规格" min-width="130" prop="specification" />
+      <ElTableColumn label="单位" min-width="100" prop="unit" />
     </template>
-    <el-table-column label="状态" width="90">
+    <ElTableColumn label="状态" width="90">
       <template #default="scope">
-        <el-switch
+        <ElSwitch
           v-model="scope.row.status"
           :active-value="CommonStatusEnum.ENABLE"
           :disabled="!fmsStore.isAccountSetWritable || !checkPermi(['fms:config:auxiliary:update'])"
@@ -256,8 +256,8 @@ watch(
           @change="handleStatusChange(scope.row)"
         />
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       v-if="
         fmsStore.isAccountSetWritable &&
         (checkPermi(['fms:config:auxiliary:update']) || checkPermi(['fms:config:auxiliary:delete']))
@@ -267,7 +267,7 @@ watch(
       width="120"
     >
       <template #default="scope">
-        <el-button
+        <ElButton
           v-hasPermi="['fms:config:auxiliary:update']"
           link
           type="primary"
@@ -275,8 +275,8 @@ watch(
           v-if="fmsStore.isAccountSetWritable"
         >
           编辑
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['fms:config:auxiliary:delete']"
           link
           type="danger"
@@ -284,10 +284,10 @@ watch(
           v-if="fmsStore.isAccountSetWritable"
         >
           删除
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 
   <Pagination
     v-model:limit="queryParams.pageSize"

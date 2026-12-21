@@ -32,19 +32,19 @@ defineProps<{
       <div><slot></slot></div>
     </div>
     <ContentWrap class="mt-10px">
-      <el-descriptions :column="5" direction="vertical">
-        <el-descriptions-item label="上级部门">{{ parentDeptName }}</el-descriptions-item>
-        <el-descriptions-item label="部门负责人">{{ leaderUserName }}</el-descriptions-item>
-        <el-descriptions-item label="在职员工">
+      <ElDescriptions :column="5" direction="vertical">
+        <ElDescriptionsItem label="上级部门">{{ parentDeptName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="部门负责人">{{ leaderUserName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="在职员工">
           {{ statistics.activeCount }}
-        </el-descriptions-item>
-        <el-descriptions-item label="全职员工">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="全职员工">
           {{ statistics.fullTimeCount }}
-        </el-descriptions-item>
-        <el-descriptions-item label="非全职人数">
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="非全职人数">
           {{ statistics.nonFullTimeCount }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ContentWrap>
   </div>
 </template>

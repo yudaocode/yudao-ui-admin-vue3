@@ -341,7 +341,7 @@ onMounted(async () => {
   <div class="w-full space-y-12px">
     <!-- JSON 输入框 -->
     <div class="relative">
-      <el-input
+      <ElInput
         v-model="paramsJson"
         type="textarea"
         :rows="4"
@@ -351,7 +351,7 @@ onMounted(async () => {
       />
       <!-- 查看详细示例弹出层 -->
       <div class="absolute top-8px right-8px">
-        <el-popover
+        <ElPopover
           placement="left-start"
           :width="450"
           trigger="click"
@@ -360,7 +360,7 @@ onMounted(async () => {
           popper-class="json-params-detail-popover"
         >
           <template #reference>
-            <el-button
+            <ElButton
               type="info"
               :icon="InfoFilled"
               circle
@@ -396,18 +396,18 @@ onMounted(async () => {
                     <div class="flex-1">
                       <div class="text-12px font-500 text-[var(--el-text-color-primary)]">
                         {{ param.name }}
-                        <el-tag v-if="param.required" size="small" type="danger" class="ml-4px">
+                        <ElTag v-if="param.required" size="small" type="danger" class="ml-4px">
                           {{ JSON_PARAMS_INPUT_CONSTANTS.REQUIRED_TAG }}
-                        </el-tag>
+                        </ElTag>
                       </div>
                       <div class="text-11px text-[var(--el-text-color-secondary)]">
                         {{ param.identifier }}
                       </div>
                     </div>
                     <div class="flex items-center gap-8px">
-                      <el-tag :type="getParamTypeTag(param.dataType)" size="small">
+                      <ElTag :type="getParamTypeTag(param.dataType)" size="small">
                         {{ getParamTypeName(param.dataType) }}
-                      </el-tag>
+                      </ElTag>
                       <span class="text-11px text-[var(--el-text-color-secondary)]">
                         {{ getExampleValue(param) }}
                       </span>
@@ -435,7 +435,7 @@ onMounted(async () => {
               </div>
             </div>
           </div>
-        </el-popover>
+        </ElPopover>
       </div>
     </div>
 
@@ -464,12 +464,12 @@ onMounted(async () => {
         <span class="text-12px text-[var(--el-text-color-secondary)]">
           {{ JSON_PARAMS_INPUT_CONSTANTS.QUICK_FILL_LABEL }}
         </span>
-        <el-button size="small" type="primary" plain @click="fillExampleJson">
+        <ElButton size="small" type="primary" plain @click="fillExampleJson">
           {{ JSON_PARAMS_INPUT_CONSTANTS.EXAMPLE_DATA_BUTTON }}
-        </el-button>
-        <el-button size="small" type="danger" plain @click="clearParams">
+        </ElButton>
+        <ElButton size="small" type="danger" plain @click="clearParams">
           {{ JSON_PARAMS_INPUT_CONSTANTS.CLEAR_BUTTON }}
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </div>

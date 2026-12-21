@@ -170,7 +170,7 @@ onUnmounted(() => {
     <!-- 主内容区：高度固定 + 各 tab 用 v-show 切换，避免每次切 tab 重建 scrollbar 造成滚动位置丢失 -->
     <div class="relative h-[300px] overflow-hidden">
       <!-- emoji 网格 -->
-      <el-scrollbar v-show="activeTab === FACE_TAB.EMOJI" height="300px">
+      <ElScrollbar v-show="activeTab === FACE_TAB.EMOJI" height="300px">
         <div class="grid grid-cols-10 gap-0.5 p-2">
           <button
             v-for="emoji in IM_EMOJI_LIST"
@@ -182,10 +182,10 @@ onUnmounted(() => {
             {{ emoji }}
           </button>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
 
       <!-- 个人表情：5 列方格，无名字标签；末尾「+」上传 -->
-      <el-scrollbar v-if="isFullMode" v-show="activeTab === FACE_TAB.MINE" height="300px">
+      <ElScrollbar v-if="isFullMode" v-show="activeTab === FACE_TAB.MINE" height="300px">
         <div class="grid grid-cols-5 gap-2 p-3">
           <!-- 上传入口固定放第一格；dashed border 与表情格子区分视觉语义，对齐 el-upload 观感 -->
           <button
@@ -222,11 +222,11 @@ onUnmounted(() => {
             还没有个人表情，点 + 上传 / 在聊天里长按消息添加
           </div>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
 
       <!-- 系统表情包：5 列方格 + 下方表情名（无 name 时不显示标签，保持高度一致） -->
       <template v-if="isFullMode">
-        <el-scrollbar
+        <ElScrollbar
           v-for="pack in faceStore.facePacks"
           v-show="activeTab === packTabKey(pack.id)"
           :key="pack.id"
@@ -263,7 +263,7 @@ onUnmounted(() => {
               该表情包暂无表情
             </div>
           </div>
-        </el-scrollbar>
+        </ElScrollbar>
       </template>
     </div>
 
@@ -272,7 +272,7 @@ onUnmounted(() => {
       v-if="isFullMode"
       class="flex flex-shrink-0 items-center gap-1 px-2 py-1.5 border-t border-t-solid border-[var(--el-border-color-lighter)]"
     >
-      <el-tooltip content="Emoji 表情" placement="top" :show-after="300">
+      <ElTooltip content="Emoji 表情" placement="top" :show-after="300">
         <button
           class="inline-flex items-center justify-center w-[30px] h-[30px] border-none rounded bg-transparent cursor-pointer transition-colors hover:bg-[var(--el-fill-color)]"
           :class="
@@ -285,8 +285,8 @@ onUnmounted(() => {
         >
           <Icon icon="ant-design:smile-outlined" :size="18" />
         </button>
-      </el-tooltip>
-      <el-tooltip content="个人表情" placement="top" :show-after="300">
+      </ElTooltip>
+      <ElTooltip content="个人表情" placement="top" :show-after="300">
         <button
           class="inline-flex items-center justify-center w-[30px] h-[30px] border-none rounded bg-transparent cursor-pointer transition-colors hover:bg-[var(--el-fill-color)]"
           :class="
@@ -299,8 +299,8 @@ onUnmounted(() => {
         >
           <Icon icon="ant-design:heart-outlined" :size="18" />
         </button>
-      </el-tooltip>
-      <el-tooltip
+      </ElTooltip>
+      <ElTooltip
         v-for="pack in faceStore.facePacks"
         :key="pack.id"
         :content="pack.name"
@@ -326,7 +326,7 @@ onUnmounted(() => {
           />
           <Icon v-else icon="ant-design:appstore-outlined" :size="18" />
         </button>
-      </el-tooltip>
+      </ElTooltip>
     </div>
 
     <!-- 隐藏的文件选择器（点 + 时触发） -->

@@ -91,29 +91,29 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="数据源名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入数据源名称" />
-      </el-form-item>
-      <el-form-item label="数据源连接" prop="url">
-        <el-input v-model="formData.url" placeholder="请输入数据源连接" />
-      </el-form-item>
-      <el-form-item label="用户名" prop="username">
-        <el-input v-model="formData.username" placeholder="请输入用户名" />
-      </el-form-item>
-      <el-form-item label="密码" prop="password">
-        <el-input v-model="formData.password" placeholder="请输入密码" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="数据源名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入数据源名称" />
+      </ElFormItem>
+      <ElFormItem label="数据源连接" prop="url">
+        <ElInput v-model="formData.url" placeholder="请输入数据源连接" />
+      </ElFormItem>
+      <ElFormItem label="用户名" prop="username">
+        <ElInput v-model="formData.username" placeholder="请输入用户名" />
+      </ElFormItem>
+      <ElFormItem label="密码" prop="password">
+        <ElInput v-model="formData.password" placeholder="请输入密码" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -99,37 +99,37 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="用户" prop="userId">
+      <ElFormItem label="用户" prop="userId">
         <UserSelect v-model="queryParams.userId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="标题" prop="title">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           placeholder="请输入标题"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_PPT_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -138,23 +138,23 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="90" fixed="left" />
-      <el-table-column label="用户" align="center" prop="userNickname" min-width="120" />
-      <el-table-column label="标题" prop="title" min-width="200" />
-      <el-table-column label="封面" align="center" width="130" :show-overflow-tooltip="false">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="90" fixed="left" />
+      <ElTableColumn label="用户" align="center" prop="userNickname" min-width="120" />
+      <ElTableColumn label="标题" prop="title" min-width="200" />
+      <ElTableColumn label="封面" align="center" width="130" :show-overflow-tooltip="false">
         <template #default="{ row }">
-          <el-image
+          <ElImage
             v-if="row.coverUrl"
             :src="row.coverUrl"
             fit="cover"
@@ -163,30 +163,30 @@ onMounted(handleRefresh)
             preview-teleported
           />
         </template>
-      </el-table-column>
-      <el-table-column label="页数" align="center" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="页数" align="center" width="90">
         <template #default="{ row }">{{ row.finishCount }} / {{ row.slideCount }}</template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_PPT_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="失败原因" prop="errorMessage" min-width="200">
+      </ElTableColumn>
+      <ElTableColumn label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiPptStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
             {{ row.errorMessage }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         label="操作"
         align="right"
         width="220"
@@ -195,23 +195,23 @@ onMounted(handleRefresh)
       >
         <template #default="{ row }">
           <div class="flex items-center justify-end">
-            <el-button
+            <ElButton
               link
               type="primary"
               @click="openPreview(row.id)"
               v-hasPermi="['ai:ppt:query']"
             >
               预览
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               link
               type="primary"
               @click="openOutline(row.id)"
               v-hasPermi="['ai:ppt:query']"
             >
               查看大纲
-            </el-button>
-            <el-dropdown
+            </ElButton>
+            <ElDropdown
               v-if="row.status === AiPptStatusEnum.SUCCESS"
               v-hasPermi="['ai:ppt:query']"
               trigger="click"
@@ -219,19 +219,15 @@ onMounted(handleRefresh)
               @command="(format: AiPptExportFormatEnum) => handleExport(row, format)"
               class="ml-12px"
             >
-              <el-button link type="primary" :loading="exportingId === row.id">导出</el-button>
+              <ElButton link type="primary" :loading="exportingId === row.id">导出</ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item :command="AiPptExportFormatEnum.PPTX">
-                    导出 PPTX
-                  </el-dropdown-item>
-                  <el-dropdown-item :command="AiPptExportFormatEnum.PDF">
-                    导出 PDF
-                  </el-dropdown-item>
-                </el-dropdown-menu>
+                <ElDropdownMenu>
+                  <ElDropdownItem :command="AiPptExportFormatEnum.PPTX"> 导出 PPTX </ElDropdownItem>
+                  <ElDropdownItem :command="AiPptExportFormatEnum.PDF"> 导出 PDF </ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
-            <el-button
+            </ElDropdown>
+            <ElButton
               link
               type="danger"
               class="ml-12px"
@@ -240,11 +236,11 @@ onMounted(handleRefresh)
               v-hasPermi="['ai:ppt:delete']"
             >
               删除
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

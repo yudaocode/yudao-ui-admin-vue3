@@ -758,7 +758,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="layout aj-dashboard-designer box-border flex w-full h-full overflow-hidden">
-    <el-result
+    <ElResult
       v-if="!hasDesignPermission"
       class="w-full"
       icon="warning"
@@ -898,8 +898,8 @@ onBeforeUnmount(() => {
         class="inline-block h-full"
         :style="{ width: widthLeftForOptions + 'px' }"
       >
-        <el-tabs v-model="activeName" type="border-card" :stretch="true">
-          <el-tab-pane
+        <ElTabs v-model="activeName" type="border-card" :stretch="true">
+          <ElTabPane
             v-if="!isEmpty(widgetOptions.setup) || !isEmpty(widgetOptions.collapse)"
             name="first"
             label="配置"
@@ -911,22 +911,22 @@ onBeforeUnmount(() => {
               :widget-params-config="widgetParamsConfig"
               @on-changed="(val) => widgetValueChanged('setup', val)"
             />
-          </el-tab-pane>
-          <el-tab-pane v-if="!isEmpty(widgetOptions.data)" name="second" label="数据">
+          </ElTabPane>
+          <ElTabPane v-if="!isEmpty(widgetOptions.data)" name="second" label="数据">
             <!-- 数据面板按组件重建（见 dataPanelOwner）：面板上未点「刷新」的修改只属于这个组件 -->
             <DynamicForm
               :key="dataPanelOwner"
               :options="widgetOptions.data"
               @on-changed="(val) => widgetValueChanged('data', val)"
             />
-          </el-tab-pane>
-          <el-tab-pane v-if="!isEmpty(widgetOptions.position)" name="third" label="坐标">
+          </ElTabPane>
+          <ElTabPane v-if="!isEmpty(widgetOptions.position)" name="third" label="坐标">
             <DynamicForm
               :options="widgetOptions.position"
               @on-changed="(val) => widgetValueChanged('position', val)"
             />
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
       </div>
 
       <ContentMenu

@@ -250,62 +250,62 @@ defineExpose({ initData })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="modelData" label-width="130px" class="mt-20px">
-    <el-form-item class="mb-20px">
+  <ElForm ref="formRef" :model="modelData" label-width="130px" class="mt-20px">
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">提交人权限</el-text>
+        <ElText size="large" tag="b">提交人权限</ElText>
       </template>
       <div class="flex flex-col">
-        <el-checkbox v-model="modelData.allowCancelRunningProcess" label="允许撤销审批中的申请" />
+        <ElCheckbox v-model="modelData.allowCancelRunningProcess" label="允许撤销审批中的申请" />
       </div>
-    </el-form-item>
-    <el-form-item class="mb-20px">
+    </ElFormItem>
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">审批人权限</el-text>
+        <ElText size="large" tag="b">审批人权限</ElText>
       </template>
       <div class="flex flex-col">
-        <el-checkbox v-model="modelData.allowWithdrawTask" label="允许审批人撤回任务" />
+        <ElCheckbox v-model="modelData.allowWithdrawTask" label="允许审批人撤回任务" />
         <div class="ml-22px">
-          <el-text type="info"> 审批人可撤回正在审批节点的前一节点 </el-text>
+          <ElText type="info"> 审批人可撤回正在审批节点的前一节点 </ElText>
         </div>
       </div>
-    </el-form-item>
-    <el-form-item v-if="modelData.processIdRule" class="mb-20px">
+    </ElFormItem>
+    <ElFormItem v-if="modelData.processIdRule" class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">流程编码</el-text>
+        <ElText size="large" tag="b">流程编码</ElText>
       </template>
       <div class="flex flex-col">
         <div>
-          <el-input
+          <ElInput
             v-model="modelData.processIdRule.prefix"
             class="w-130px!"
             placeholder="前缀"
             :disabled="!modelData.processIdRule.enable"
           >
             <template #prepend>
-              <el-checkbox v-model="modelData.processIdRule.enable" />
+              <ElCheckbox v-model="modelData.processIdRule.enable" />
             </template>
-          </el-input>
-          <el-select
+          </ElInput>
+          <ElSelect
             v-model="modelData.processIdRule.infix"
             class="w-130px! ml-5px"
             placeholder="中缀"
             :disabled="!modelData.processIdRule.enable"
           >
-            <el-option
+            <ElOption
               v-for="item in timeOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-          <el-input
+          </ElSelect>
+          <ElInput
             v-model="modelData.processIdRule.postfix"
             class="w-80px! ml-5px"
             placeholder="后缀"
             :disabled="!modelData.processIdRule.enable"
           />
-          <el-input-number
+          <ElInputNumber
             v-model="modelData.processIdRule.length"
             class="w-120px! ml-5px"
             :min="5"
@@ -313,48 +313,46 @@ defineExpose({ initData })
           />
         </div>
         <div class="ml-22px" v-if="modelData.processIdRule.enable">
-          <el-text type="info"> 编码示例：{{ numberExample }} </el-text>
+          <ElText type="info"> 编码示例：{{ numberExample }} </ElText>
         </div>
       </div>
-    </el-form-item>
-    <el-form-item class="mb-20px">
+    </ElFormItem>
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">自动去重</el-text>
+        <ElText size="large" tag="b">自动去重</ElText>
       </template>
       <div class="flex flex-col">
         <div>
-          <el-text> 同一审批人在流程中重复出现时： </el-text>
+          <ElText> 同一审批人在流程中重复出现时： </ElText>
         </div>
-        <el-radio-group v-model="modelData.autoApprovalType">
+        <ElRadioGroup v-model="modelData.autoApprovalType">
           <div class="flex flex-col">
-            <el-radio :value="0">不自动通过</el-radio>
-            <el-radio :value="1">仅审批一次，后续重复的审批节点均自动通过</el-radio>
-            <el-radio :value="2">仅针对连续审批的节点自动通过</el-radio>
+            <ElRadio :value="0">不自动通过</ElRadio>
+            <ElRadio :value="1">仅审批一次，后续重复的审批节点均自动通过</ElRadio>
+            <ElRadio :value="2">仅针对连续审批的节点自动通过</ElRadio>
           </div>
-        </el-radio-group>
+        </ElRadioGroup>
       </div>
-    </el-form-item>
-    <el-form-item v-if="modelData.titleSetting" class="mb-20px">
+    </ElFormItem>
+    <ElFormItem v-if="modelData.titleSetting" class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">标题设置</el-text>
+        <ElText size="large" tag="b">标题设置</ElText>
       </template>
       <div class="flex flex-col">
-        <el-radio-group v-model="modelData.titleSetting.enable">
+        <ElRadioGroup v-model="modelData.titleSetting.enable">
           <div class="flex flex-col">
-            <el-radio :value="false">
-              系统默认 <el-text type="info"> 展示流程名称 </el-text>
-            </el-radio>
-            <el-radio :value="true">
+            <ElRadio :value="false"> 系统默认 <ElText type="info"> 展示流程名称 </ElText> </ElRadio>
+            <ElRadio :value="true">
               自定义标题
-              <el-text>
-                <el-tooltip content="输入字符 '{' 即可插入表单字段" effect="light" placement="top">
+              <ElText>
+                <ElTooltip content="输入字符 '{' 即可插入表单字段" effect="light" placement="top">
                   <Icon icon="ep:question-filled" class="ml-5px" />
-                </el-tooltip>
-              </el-text>
-            </el-radio>
+                </ElTooltip>
+              </ElText>
+            </ElRadio>
           </div>
-        </el-radio-group>
-        <el-mention
+        </ElRadioGroup>
+        <ElMention
           v-if="modelData.titleSetting.enable"
           v-model="modelData.titleSetting.title"
           type="textarea"
@@ -366,46 +364,46 @@ defineExpose({ initData })
           class="w-600px!"
         />
       </div>
-    </el-form-item>
-    <el-form-item
+    </ElFormItem>
+    <ElFormItem
       v-if="modelData.summarySetting && modelData.formType === BpmModelFormType.NORMAL"
       class="mb-20px"
     >
       <template #label>
-        <el-text size="large" tag="b">摘要设置</el-text>
+        <ElText size="large" tag="b">摘要设置</ElText>
       </template>
       <div class="flex flex-col">
-        <el-radio-group v-model="modelData.summarySetting.enable">
+        <ElRadioGroup v-model="modelData.summarySetting.enable">
           <div class="flex flex-col">
-            <el-radio :value="false">
-              系统默认 <el-text type="info"> 展示表单前 3 个字段 </el-text>
-            </el-radio>
-            <el-radio :value="true"> 自定义摘要 </el-radio>
+            <ElRadio :value="false">
+              系统默认 <ElText type="info"> 展示表单前 3 个字段 </ElText>
+            </ElRadio>
+            <ElRadio :value="true"> 自定义摘要 </ElRadio>
           </div>
-        </el-radio-group>
-        <el-select
+        </ElRadioGroup>
+        <ElSelect
           class="w-500px!"
           v-if="modelData.summarySetting.enable"
           v-model="modelData.summarySetting.summary"
           multiple
           placeholder="请选择要展示的表单字段"
         >
-          <el-option
+          <ElOption
             v-for="item in formFieldOptions4Summary"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
+        </ElSelect>
       </div>
-    </el-form-item>
-    <el-form-item class="mb-20px">
+    </ElFormItem>
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">流程前置通知</el-text>
+        <ElText size="large" tag="b">流程前置通知</ElText>
       </template>
       <div class="flex flex-col w-100%">
         <div class="flex">
-          <el-switch
+          <ElSwitch
             v-model="processBeforeTriggerEnable"
             @change="handleProcessBeforeTriggerEnableChange"
           />
@@ -418,14 +416,14 @@ defineExpose({ initData })
           :formItemPrefix="'processBeforeTriggerSetting'"
         />
       </div>
-    </el-form-item>
-    <el-form-item class="mb-20px">
+    </ElFormItem>
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">流程后置通知</el-text>
+        <ElText size="large" tag="b">流程后置通知</ElText>
       </template>
       <div class="flex flex-col w-100%">
         <div class="flex">
-          <el-switch
+          <ElSwitch
             v-model="processAfterTriggerEnable"
             @change="handleProcessAfterTriggerEnableChange"
           />
@@ -438,14 +436,14 @@ defineExpose({ initData })
           :formItemPrefix="'processAfterTriggerSetting'"
         />
       </div>
-    </el-form-item>
-    <el-form-item class="mb-20px">
+    </ElFormItem>
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">任务前置通知</el-text>
+        <ElText size="large" tag="b">任务前置通知</ElText>
       </template>
       <div class="flex flex-col w-100%">
         <div class="flex">
-          <el-switch
+          <ElSwitch
             v-model="taskBeforeTriggerEnable"
             @change="handleTaskBeforeTriggerEnableChange"
           />
@@ -458,17 +456,14 @@ defineExpose({ initData })
           :formItemPrefix="'taskBeforeTriggerSetting'"
         />
       </div>
-    </el-form-item>
-    <el-form-item class="mb-20px">
+    </ElFormItem>
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">任务后置通知</el-text>
+        <ElText size="large" tag="b">任务后置通知</ElText>
       </template>
       <div class="flex flex-col w-100%">
         <div class="flex">
-          <el-switch
-            v-model="taskAfterTriggerEnable"
-            @change="handleTaskAfterTriggerEnableChange"
-          />
+          <ElSwitch v-model="taskAfterTriggerEnable" @change="handleTaskAfterTriggerEnableChange" />
           <div class="ml-80px">任务结束后通知</div>
         </div>
         <HttpRequestSetting
@@ -478,18 +473,18 @@ defineExpose({ initData })
           :formItemPrefix="'taskAfterTriggerSetting'"
         />
       </div>
-    </el-form-item>
-    <el-form-item class="mb-20px">
+    </ElFormItem>
+    <ElFormItem class="mb-20px">
       <template #label>
-        <el-text size="large" tag="b">自定义打印模板</el-text>
+        <ElText size="large" tag="b">自定义打印模板</ElText>
       </template>
       <div class="flex flex-col w-100%">
         <div class="flex">
-          <el-switch
+          <ElSwitch
             v-model="modelData.printTemplateSetting.enable"
             @change="handlePrintTemplateEnableChange"
           />
-          <el-button
+          <ElButton
             v-if="modelData.printTemplateSetting.enable"
             class="ml-80px"
             type="primary"
@@ -497,10 +492,10 @@ defineExpose({ initData })
             @click="handleEditPrintTemplate"
           >
             编辑模板
-          </el-button>
+          </ElButton>
         </div>
       </div>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
   <PrintTemplate ref="printTemplateRef" @confirm="confirmPrintTemplate" />
 </template>

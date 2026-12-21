@@ -82,36 +82,36 @@ onMounted(init)
 <template>
   <!-- 页面头部 -->
   <ContentWrap>
-    <el-page-header content="薪资档案详情" @back="close" />
+    <ElPageHeader content="薪资档案详情" @back="close" />
   </ContentWrap>
 
   <!-- 员工信息 -->
   <EmployeeDetailsHeader :employee="employee" :loading="loading">
-    <el-button
+    <ElButton
       v-hasPermi="['hrm:salary:employee-info:update']"
       :disabled="!employee.id"
       type="primary"
       @click="openSetSalary()"
     >
       <Icon class="mr-5px" icon="ep:edit" />{{ salaryEmployee.id ? '调薪' : '定薪' }}
-    </el-button>
+    </ElButton>
   </EmployeeDetailsHeader>
 
   <!-- 薪资档案和调薪记录 -->
   <div v-loading="loading" class="mt-10px">
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="薪资档案" name="salaryEmployee">
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="薪资档案" name="salaryEmployee">
         <SalaryEmployeeInfoDetails :salary-employee="salaryEmployee" />
-      </el-tab-pane>
-      <el-tab-pane label="调薪记录" lazy name="records">
+      </ElTabPane>
+      <ElTabPane label="调薪记录" lazy name="records">
         <SalaryChangeRecordList
           ref="changeRecordListRef"
           :employee-id="id"
           @change="getData"
           @edit="openSetSalary"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </div>
 
   <!-- 定薪/调薪表单 -->

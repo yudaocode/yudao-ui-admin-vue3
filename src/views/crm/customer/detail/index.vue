@@ -155,79 +155,79 @@ onMounted(() => {
 
 <template>
   <CustomerDetailsHeader :customer="detailData" :loading="loading">
-    <el-button
+    <ElButton
       v-if="permissionListRef?.validateWrite"
       v-hasPermi="['crm:customer:update']"
       type="primary"
       @click="handleEdit"
     >
       编辑
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="permissionListRef?.validateOwnerUser"
       v-hasPermi="['crm:customer:update']"
       type="primary"
       @click="handleTransfer"
     >
       转移
-    </el-button>
-    <el-button v-if="permissionListRef?.validateWrite" @click="handleUpdateDealStatus">
+    </ElButton>
+    <ElButton v-if="permissionListRef?.validateWrite" @click="handleUpdateDealStatus">
       更改成交状态
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="detailData.lockStatus && permissionListRef?.validateOwnerUser"
       v-hasPermi="['crm:customer:update']"
       @click="handleUnlock"
     >
       解锁
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="!detailData.lockStatus && permissionListRef?.validateOwnerUser"
       v-hasPermi="['crm:customer:update']"
       @click="handleLock"
     >
       锁定
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="!detailData.ownerUserId"
       v-hasPermi="['crm:customer:receive']"
       type="primary"
       @click="handleReceive"
     >
       领取
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="!detailData.ownerUserId"
       v-hasPermi="['crm:customer:distribute']"
       type="primary"
       @click="handleDistribute"
     >
       分配
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="detailData.ownerUserId && permissionListRef?.validateOwnerUser"
       v-hasPermi="['crm:customer:update']"
       @click="handlePutPool"
     >
       放入公海
-    </el-button>
+    </ElButton>
   </CustomerDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="跟进记录">
+  <ElCol>
+    <ElTabs>
+      <ElTabPane label="跟进记录">
         <FollowUpList :biz-id="customerId" :biz-type="BizTypeEnum.CRM_CUSTOMER" />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息">
+      </ElTabPane>
+      <ElTabPane label="基本信息">
         <CustomerDetailsInfo :customer="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="联系人" lazy>
+      </ElTabPane>
+      <ElTabPane label="联系人" lazy>
         <ContactList
           :biz-id="detailData.id!"
           :customer-id="detailData.id!"
           :biz-type="BizTypeEnum.CRM_CUSTOMER"
         />
-      </el-tab-pane>
-      <el-tab-pane label="团队成员">
+      </ElTabPane>
+      <ElTabPane label="团队成员">
         <PermissionList
           ref="permissionListRef"
           :biz-id="detailData.id!"
@@ -235,29 +235,29 @@ onMounted(() => {
           :show-action="!permissionListRef?.isPool || false"
           @quit-team="handleClose"
         />
-      </el-tab-pane>
-      <el-tab-pane label="商机" lazy>
+      </ElTabPane>
+      <ElTabPane label="商机" lazy>
         <BusinessList
           :biz-id="detailData.id!"
           :customer-id="detailData.id!"
           :biz-type="BizTypeEnum.CRM_CUSTOMER"
         />
-      </el-tab-pane>
-      <el-tab-pane label="合同" lazy>
+      </ElTabPane>
+      <ElTabPane label="合同" lazy>
         <ContractList :biz-id="detailData.id!" :biz-type="BizTypeEnum.CRM_CUSTOMER" />
-      </el-tab-pane>
-      <el-tab-pane label="回款" lazy>
+      </ElTabPane>
+      <ElTabPane label="回款" lazy>
         <ReceivablePlanList
           :customer-id="detailData.id!"
           @create-receivable="handleCreateReceivable"
         />
         <ReceivableList ref="receivableListRef" :customer-id="detailData.id!" />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
+      </ElTabPane>
+      <ElTabPane label="操作日志">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗 -->
   <CustomerForm ref="formRef" @success="getDetail" />

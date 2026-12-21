@@ -80,7 +80,7 @@ watch(
 <template>
   <div class="w-full">
     <!-- 已选申请 -->
-    <el-input
+    <ElInput
       :model-value="selectedItem ? selectedItem.no + ' / ' + selectedItem.vehicleNo : ''"
       :placeholder="placeholder"
       :disabled="disabled"
@@ -101,7 +101,7 @@ watch(
         />
         <Icon v-else icon="ep:search" />
       </template>
-    </el-input>
+    </ElInput>
     <!-- 用车申请选择弹窗 -->
     <OaVehicleApplySelectDialog
       ref="selectDialogRef"

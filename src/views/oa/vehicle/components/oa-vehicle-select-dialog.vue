@@ -84,64 +84,64 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="选择车辆" width="1200px" append-to-body>
     <!-- 搜索 -->
     <ContentWrap>
-      <el-form
+      <ElForm
         ref="queryFormRef"
         class="-mb-15px"
         :model="queryParams"
         :inline="true"
         label-width="85px"
       >
-        <el-form-item label="车牌号" prop="no">
-          <el-input
+        <ElFormItem label="车牌号" prop="no">
+          <ElInput
             v-model="queryParams.no"
             placeholder="请输入车牌号"
             clearable
             class="!w-240px"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="品牌型号" prop="brandModel">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="品牌型号" prop="brandModel">
+          <ElInput
             v-model="queryParams.brandModel"
             placeholder="请输入品牌型号"
             clearable
             class="!w-240px"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="车型" prop="type">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="车型" prop="type">
+          <ElInput
             v-model="queryParams.type"
             placeholder="请输入车型"
             clearable
             class="!w-240px"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="车辆分类" prop="category">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="车辆分类" prop="category">
+          <ElSelect
             v-model="queryParams.category"
             placeholder="请选择车辆分类"
             clearable
             class="!w-240px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+          <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 列表 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         v-loading="loading"
         :data="list"
         stripe
@@ -149,29 +149,29 @@ defineExpose({ open })
         row-key="id"
         @row-click="handleSelect"
       >
-        <el-table-column label="选择" width="60" align="center">
+        <ElTableColumn label="选择" width="60" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               :model-value="selectedItem?.id"
               :value="row.id"
               :aria-label="'选择车辆 ' + row.no"
               @change="handleSelect(row)"
             >
               <span> </span>
-            </el-radio>
+            </ElRadio>
           </template>
-        </el-table-column>
-        <el-table-column label="车牌号" prop="no" min-width="130" />
-        <el-table-column label="车辆名称" prop="name" min-width="160" />
-        <el-table-column label="品牌型号" prop="brandModel" min-width="150" />
-        <el-table-column label="车型" prop="type" min-width="100" />
-        <el-table-column label="车辆分类" min-width="120">
+        </ElTableColumn>
+        <ElTableColumn label="车牌号" prop="no" min-width="130" />
+        <ElTableColumn label="车辆名称" prop="name" min-width="160" />
+        <ElTableColumn label="品牌型号" prop="brandModel" min-width="150" />
+        <ElTableColumn label="车型" prop="type" min-width="100" />
+        <ElTableColumn label="车辆分类" min-width="120">
           <template #default="{ row }">
             <DictTag :type="DICT_TYPE.OA_VEHICLE_CATEGORY" :value="row.category" />
           </template>
-        </el-table-column>
-        <el-table-column label="座位数" prop="seatCount" width="90" />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="座位数" prop="seatCount" width="90" />
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:page="queryParams.pageNo"
@@ -181,10 +181,10 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" :disabled="loading || !selectedItem" @click="submitForm">
+      <ElButton type="primary" :disabled="loading || !selectedItem" @click="submitForm">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -155,52 +155,52 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="900px" @closed="handleClosed">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="96px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="模板名称" prop="name">
-            <el-input
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="模板名称" prop="name">
+            <ElInput
               v-model="formData.name"
               maxlength="100"
               placeholder="请输入模板名称"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="模板状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="模板状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="显示顺序" prop="sort">
-            <el-input-number v-model="formData.sort" :min="0" class="!w-100%" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="模板封面" prop="coverUrl">
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="显示顺序" prop="sort">
+            <ElInputNumber v-model="formData.sort" :min="0" class="!w-100%" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="模板封面" prop="coverUrl">
             <ImageUpload v-model="formData.coverUrl" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="模板简介" prop="description">
-        <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="模板简介" prop="description">
+        <ElInput
           v-model="formData.description"
           :rows="3"
           maxlength="500"
@@ -208,58 +208,58 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="模板文档" prop="documents">
+      </ElFormItem>
+      <ElFormItem label="模板文档" prop="documents">
         <div class="w-full">
-          <el-table :data="formData.documents" border row-key="title">
-            <el-table-column align="center" label="#" type="index" width="60" />
-            <el-table-column label="文档标题" min-width="300" prop="title" />
-            <el-table-column align="center" label="操作" width="160">
+          <ElTable :data="formData.documents" border row-key="title">
+            <ElTableColumn align="center" label="#" type="index" width="60" />
+            <ElTableColumn label="文档标题" min-width="300" prop="title" />
+            <ElTableColumn align="center" label="操作" width="160">
               <template #default="scope">
-                <el-button link type="primary" @click="handleDocumentForm(scope.$index)">
+                <ElButton link type="primary" @click="handleDocumentForm(scope.$index)">
                   编辑
-                </el-button>
-                <el-button link type="danger" @click="handleDocumentRemove(scope.$index)"
-                  >删除</el-button
+                </ElButton>
+                <ElButton link type="danger" @click="handleDocumentRemove(scope.$index)"
+                  >删除</ElButton
                 >
               </template>
-            </el-table-column>
-          </el-table>
-          <el-button class="mt-12px" plain type="primary" @click="handleDocumentForm()">
+            </ElTableColumn>
+          </ElTable>
+          <ElButton class="mt-12px" plain type="primary" @click="handleDocumentForm()">
             <Icon icon="ep:plus" />新增文档
-          </el-button>
+          </ElButton>
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 
   <!-- 模板文档编辑 -->
   <Dialog v-model="documentDialogVisible" title="编辑模板文档" width="900px">
-    <el-form
+    <ElForm
       ref="documentFormRef"
       :model="documentFormData"
       :rules="documentFormRules"
       label-width="80px"
     >
-      <el-form-item label="文档标题" prop="title">
-        <el-input
+      <ElFormItem label="文档标题" prop="title">
+        <ElInput
           v-model="documentFormData.title"
           maxlength="255"
           placeholder="请输入文档标题"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="文档内容" prop="content">
+      </ElFormItem>
+      <ElFormItem label="文档内容" prop="content">
         <Editor v-model="documentFormData.content" height="420px" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitDocumentForm">确 定</el-button>
-      <el-button @click="documentDialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitDocumentForm">确 定</ElButton>
+      <ElButton @click="documentDialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

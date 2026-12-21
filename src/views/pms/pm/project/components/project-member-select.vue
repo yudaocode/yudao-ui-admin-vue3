@@ -38,7 +38,7 @@ watch(() => props.projectId, loadMemberList, { immediate: true })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     clearable
     :collapse-tags="multiple"
@@ -49,11 +49,11 @@ watch(() => props.projectId, loadMemberList, { immediate: true })
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option
+    <ElOption
       v-for="member in memberList"
       :key="member.userId"
       :label="member.nickname"
       :value="member.userId"
     />
-  </el-select>
+  </ElSelect>
 </template>
