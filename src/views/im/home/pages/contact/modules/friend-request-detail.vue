@@ -1,11 +1,10 @@
 <script lang="ts" setup>
 import type { FriendRequest, User } from '../../../types'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { ElMessageBox } from 'element-plus'
 
-import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, ImFriendRequestHandleResult } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'

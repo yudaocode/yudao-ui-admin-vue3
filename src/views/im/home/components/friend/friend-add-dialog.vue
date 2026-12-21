@@ -1,11 +1,10 @@
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { getSimpleUserListByNickname } from '@/api/system/user'
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
 

@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 import type { Conversation } from '../../types'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType } from '@/utils/constants'
 
 import UserAvatar from '../user/user-avatar.vue'

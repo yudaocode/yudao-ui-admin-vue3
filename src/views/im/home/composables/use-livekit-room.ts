@@ -1,6 +1,6 @@
 import type { LocalParticipant, Participant, RemoteParticipant } from 'livekit-client'
 
-import { computed, ref, shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 
 import { Room, RoomEvent, Track, VideoPresets } from 'livekit-client'
 

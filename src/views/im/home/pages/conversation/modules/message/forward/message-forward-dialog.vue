@@ -2,10 +2,9 @@
 import type { ImForwardModeValue } from '@/views/im/utils'
 import type { Conversation, FriendLite, Message } from '@/views/im/home/types'
 
-import { computed, reactive, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'

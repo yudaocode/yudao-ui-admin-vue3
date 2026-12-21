@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 import type { Conversation, Friend } from '../../../../types'
 
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useFriendStore } from '@/views/im/home/store/friend-store'

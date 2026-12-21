@@ -9,7 +9,6 @@ import type {
 import type { Conversation, Message } from '../types'
 
 import { updateFile } from '@/api/infra/file'
-import { useMessage } from '@/hooks/web/useMessage'
 import { isOpenableUrl } from '@/utils/url'
 import { ImMessageStatus, ImContentType } from '@/utils/constants'
 

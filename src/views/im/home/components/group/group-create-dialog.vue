@@ -1,8 +1,7 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../types'
-import { computed, ref } from 'vue'
 
-import { useMessage } from '@/hooks/web/useMessage'
+import { computed } from 'vue'
 
 import { createGroup } from '@/api/im/group'
 

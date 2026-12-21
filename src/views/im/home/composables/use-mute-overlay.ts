@@ -1,6 +1,6 @@
 import type { ComputedRef } from 'vue'
 
-import { computed, onScopeDispose, ref } from 'vue'
+import { computed, onScopeDispose } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'
 import { ImConversationType, ImGroupMemberRole } from '@/utils/constants'

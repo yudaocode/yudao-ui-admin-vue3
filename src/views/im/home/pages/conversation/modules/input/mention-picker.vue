@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../../../../components/group'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+
+import { computed, useTemplateRef, watch } from 'vue'
 
 import { ElScrollbar } from 'element-plus'
 

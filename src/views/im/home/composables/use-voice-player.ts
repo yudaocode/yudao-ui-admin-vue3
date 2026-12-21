@@ -1,5 +1,3 @@
-import { ref } from 'vue'
-
 /**
  * 语音播放全局互斥
  *

@@ -1,8 +1,5 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from './group-member.vue'
-import { ref } from 'vue'
-
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { removeGroupMember } from '@/api/im/group/member'
 

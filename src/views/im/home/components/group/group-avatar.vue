@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../types'
-import { computed, ref, watch } from 'vue'
+
+import { computed, watch } from 'vue'
 
 import UserAvatar from '../user/user-avatar.vue'
 import { useFriendStore } from '../../store/friend-store'

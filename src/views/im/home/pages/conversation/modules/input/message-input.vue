@@ -2,7 +2,8 @@
 import type { FaceMessage, QuoteMessage } from '@/views/im/utils'
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation } from '@/views/im/home/types'
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+
+import { computed, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 
 import { parseId } from '@/utils'
 import { Icon } from '@/components/icon'
@@ -18,7 +19,6 @@ import {
   serializeMessage,
   withQuotePayload
 } from '@/views/im/utils'
-import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
 import { useMessageSender } from '@/views/im/home/composables/use-message-sender'
 import {

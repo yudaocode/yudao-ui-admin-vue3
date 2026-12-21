@@ -2,7 +2,7 @@
 import type { Friend, GroupLite, GroupMember } from '../../types'
 import type { GroupMemberLite } from './group-member.vue'
 
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum } from '@/utils/constants'

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { Conversation } from '../../types'
 
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 
 import { Icon } from '@/components/icon'
 import { ImConversationType } from '@/utils/constants'

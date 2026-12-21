@@ -2,10 +2,9 @@
 import type { CardTarget } from '../../../utils'
 import type { Conversation, FriendLite } from '../../types'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
 import CardBubble from '@/views/im/home/components/card/card-bubble.vue'

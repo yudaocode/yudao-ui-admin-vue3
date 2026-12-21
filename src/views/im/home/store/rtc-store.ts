@@ -2,7 +2,7 @@ import type { ImRtcCallRespVO, ImRtcGroupCallRespVO } from '@/api/im/rtc'
 import type { ImRtcCallEndReasonValue, ImRtcParticipantStatusValue } from '@/utils/constants'
 import type { ImRtcCallStageValue } from '../../utils/constants'
 
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 
 import { defineStore } from 'pinia'
 import { union } from 'lodash-es'
@@ -46,8 +46,7 @@ export interface ImRtcParticipantConnectedNotification {
   userId: number
   conversationType: number
   groupId?: number
-  // 群聊场景非邀请成员首次填充胶囊条用
-  mediaType?: number
+  mediaType?: number // 群聊场景非邀请成员首次填充胶囊条用
   inviterUserId?: number
 }
 

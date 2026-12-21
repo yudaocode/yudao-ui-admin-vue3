@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../group/group-member.vue'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'
 

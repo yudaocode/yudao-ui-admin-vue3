@@ -1,5 +1,6 @@
 import type { Message } from '../types'
-import { computed, reactive } from 'vue'
+
+import { computed } from 'vue'
 
 /**
  * 消息多选模式

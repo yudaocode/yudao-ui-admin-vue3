@@ -1,5 +1,6 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { FriendLite } from '../types'
+
 import { computed } from 'vue'
 
 /** 字母分桶结果：letter 取 'A'-'Z' 或兜底 '#'；list 桶内按拼音 / 名字自然序 */

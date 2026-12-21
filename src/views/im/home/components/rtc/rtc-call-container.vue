@@ -4,7 +4,7 @@ import type { Room } from 'livekit-client'
 
 import type { CallParticipantVM } from './rtc-call-participant-tile.vue'
 
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 
 import { useIntervalFn } from '@vueuse/core'
 import { Track } from 'livekit-client'
@@ -17,7 +17,6 @@ import {
   inviteCall,
   noAnswerCallCheck
 } from '@/api/im/rtc'
-import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
 import { parseId } from '@/utils'
 import {

@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { Message } from '../../../../types'
 import type { GroupMemberLite } from '../../../../components/group'
-import { computed, ref } from 'vue'
+
+import { computed } from 'vue'
 
 import { getGroupReadUsers as apiGetGroupReadUsers } from '@/api/im/message/group'
 import { CommonStatusEnum, ImConversationType, ImMessageReceiptStatus } from '@/utils/constants'

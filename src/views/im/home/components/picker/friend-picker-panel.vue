@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../types'
-import { computed, ref } from 'vue'
+
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import UserAvatar from '../user/user-avatar.vue'
 import PagedScroller from '../paged-scroller.vue'

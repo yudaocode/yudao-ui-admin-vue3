@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { GroupLite } from '../../types'
+
 import GroupAvatar from './group-avatar.vue'
 
 defineOptions({ name: 'ImGroupItem' })

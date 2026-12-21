@@ -1,5 +1,4 @@
 import type { GroupLite, User } from '../types'
-import { reactive, ref } from 'vue'
 
 import { defineStore, acceptHMRUpdate } from 'pinia'
 

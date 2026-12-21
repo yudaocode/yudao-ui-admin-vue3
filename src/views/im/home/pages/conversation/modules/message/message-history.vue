@@ -9,7 +9,7 @@ import type {
 import type { Message } from '@/views/im/home/types'
 import type { GroupMemberLite } from '../../../../components/group'
 
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, watch } from 'vue'
 
 import dayjs from 'dayjs'
 
@@ -33,7 +33,6 @@ import {
 } from '@/views/im/utils'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { useUserStore } from '@/store/modules/user'
 import { useMessagePuller } from '@/views/im/home/composables/use-message-puller'
 import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'

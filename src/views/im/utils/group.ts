@@ -1,4 +1,5 @@
 import type { FriendLite } from '../home/types'
+
 import { loadImage } from './image'
 import { getAvatarBgColor, getAvatarText } from './user'
 

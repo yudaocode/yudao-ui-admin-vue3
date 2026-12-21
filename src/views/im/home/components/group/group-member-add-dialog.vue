@@ -1,9 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from './group-member.vue'
 
-import { computed, ref } from 'vue'
-
-import { useMessage } from '@/hooks/web/useMessage'
+import { computed } from 'vue'
 
 import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
 import { inviteGroupMember } from '@/api/im/group/member'

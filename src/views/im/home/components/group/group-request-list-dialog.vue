@@ -1,8 +1,7 @@
 <script lang="ts" setup>
 import type { ImGroupRequestRespVO } from '@/api/im/group/request'
-import { computed, ref, watch } from 'vue'
 
-import { useMessage } from '@/hooks/web/useMessage'
+import { computed, watch } from 'vue'
 
 import { getGroupRequestListByGroupId } from '@/api/im/group/request'
 import { ImGroupRequestHandleResult } from '@/utils/constants'

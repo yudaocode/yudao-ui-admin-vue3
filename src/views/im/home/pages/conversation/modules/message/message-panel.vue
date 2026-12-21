@@ -2,10 +2,9 @@
 import type { GroupLite } from '../../../../types'
 import type { GroupMemberLite } from '../../../../components/group'
 
-import { ref, watch, nextTick, computed, provide } from 'vue'
+import { watch, nextTick, computed, provide } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import {
   getMemberDisplayName,
   isGroupQuit,

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { GroupLite } from '../../types'
 
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage, ElMessageBox } from 'element-plus'

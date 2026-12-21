@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { MergeMessage } from '@/views/im/utils'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
 

@@ -49,7 +49,7 @@ export interface ImGroupMessageNotification {
   readId?: number // 已读位置
 }
 
-// 消息已读同步通知
+/** 消息已读同步通知 */
 export interface ImMessageReadNotification {
   id: number // 已读位置
   type: number // 内容类型
@@ -60,7 +60,7 @@ export interface ImMessageReadNotification {
   readId?: number // 已读位置
 }
 
-// 消息回执通知
+/** 消息回执通知 */
 export interface ImMessageReceiptNotification {
   id: number // 消息编号
   type: number // 内容类型
@@ -120,7 +120,7 @@ export interface Conversation {
   } // 输入框草稿
 }
 
-// 消息数据结构
+/** 消息数据结构 */
 export interface Message {
   // ========== 后端字段 ==========
   id?: number // 服务端消息编号，发送中为空

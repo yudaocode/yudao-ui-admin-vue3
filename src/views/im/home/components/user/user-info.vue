@@ -3,12 +3,11 @@ import type { InputInstance } from 'element-plus'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { User } from '../../types'
 
-import { computed, h, nextTick, ref, watch } from 'vue'
+import { computed, h, nextTick, watch } from 'vue'
 
 import { ElCheckbox, ElMessageBox } from 'element-plus'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { getSimpleUser } from '@/api/system/user'
 import { DICT_TYPE, ImFriendAddSource } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'

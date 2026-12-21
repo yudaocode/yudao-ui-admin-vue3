@@ -2,11 +2,10 @@
 <script lang="ts" setup>
 import type { FriendLite, FriendRequest, Group, GroupLite, User } from '../../types'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType } from '@/utils/constants'
 
 import { ResizableAside } from '../../components'

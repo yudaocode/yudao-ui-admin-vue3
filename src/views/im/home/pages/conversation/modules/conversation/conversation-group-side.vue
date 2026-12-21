@@ -2,11 +2,10 @@
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation, GroupLite } from '../../../../types'
 
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { compareId } from '@/utils'
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
@@ -91,8 +90,8 @@ const isOwnerOrAdmin = computed(
 )
 
 // 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定）
-const visibleMembers = computed(() => {
-  return props.members
+const visibleMembers = computed(() =>
+  props.members
     .filter(
       (member) =>
         member.status !== CommonStatusEnum.DISABLE &&
@@ -103,7 +102,7 @@ const visibleMembers = computed(() => {
       const roleB = b.role ?? ImGroupMemberRole.NORMAL
       return roleA !== roleB ? roleA - roleB : compareId(a.userId, b.userId)
     })
-})
+)
 
 const moreMembersHidden = computed(
   () =>

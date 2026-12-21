@@ -11,7 +11,6 @@ import {
 } from '@/views/im/utils'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType, ImContentType } from '@/utils/constants'
 
 import { useConversationStore } from '../../../../store/conversation-store'
