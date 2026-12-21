@@ -7,7 +7,7 @@ import { getAllPageItems } from '@/utils'
 
 defineOptions({ name: 'PmsProjectSelect' })
 
-defineProps<{ modelValue?: number }>()
+const props = defineProps<{ modelValue?: number }>()
 const emit = defineEmits<{
   'update:modelValue': [value?: number]
   change: [value?: number]
@@ -28,8 +28,17 @@ async function getProjectList() {
   )
 }
 
+/** 格式化项目 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return projectList.value.find((item) => item.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(getProjectList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

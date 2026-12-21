@@ -32,7 +32,16 @@ async function loadStatusList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return statusList.value.find((item) => item.id === id)?.name ?? ''
+}
+
 watch(() => [props.projectId, props.workItemType], loadStatusList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

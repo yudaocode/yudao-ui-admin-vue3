@@ -6,7 +6,7 @@ import { getSimpleTemplateList } from '@/api/oa/officialdoc/template'
 
 defineOptions({ name: 'OaOfficialDocTemplateSelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: number
     disabled?: boolean
@@ -46,8 +46,17 @@ async function getList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return templates.value.find((template) => template.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(getList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

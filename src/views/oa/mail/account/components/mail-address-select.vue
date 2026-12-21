@@ -35,8 +35,20 @@ async function getList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: string[]) {
+  const ids = (arguments.length > 0 ? value : modelValue.value) ?? []
+  return ids
+    .map((id) => options.value.find((item) => item.value === id)?.label)
+    .filter(Boolean)
+    .join('、')
+}
+
 /** 初始化 */
 onMounted(getList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

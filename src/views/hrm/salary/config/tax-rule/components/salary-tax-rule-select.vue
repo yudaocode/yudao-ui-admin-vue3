@@ -54,8 +54,17 @@ async function getTaxRuleList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return taxRuleOptions.value.find((taxRule) => taxRule.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(getTaxRuleList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

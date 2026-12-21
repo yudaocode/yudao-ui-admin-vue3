@@ -51,7 +51,20 @@ async function init() {
   return optionList.value
 }
 
-defineExpose({ init })
+/** 格式化选中值 */
+function format(value?: number[]) {
+  const codes = (arguments.length > 0 ? value : props.modelValue) ?? []
+  return codes
+    .map((code) => {
+      const option = selectableOptionList.value.find((item) => item.code === code)
+      return option ? `${option.name} / ${option.code}` : ''
+    })
+    .filter(Boolean)
+    .join('、')
+}
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, init })
 </script>
 
 <template>

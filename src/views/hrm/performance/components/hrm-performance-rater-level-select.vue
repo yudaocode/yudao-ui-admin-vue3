@@ -33,6 +33,17 @@ const selectValue = computed({
     emit('change', value)
   }
 })
+
+/** 格式化评分人层级 */
+function format(value?: number) {
+  const level = arguments.length > 0 ? value : props.modelValue
+  return level != null && levels.includes(level)
+    ? formatHrmPerformanceRaterLevel(raterType.value, level)
+    : ''
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

@@ -34,7 +34,19 @@ async function loadMemberList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => memberList.value.find((item) => item.userId === id)?.nickname)
+    .filter(Boolean)
+    .join('、')
+}
+
 watch(() => props.projectId, loadMemberList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

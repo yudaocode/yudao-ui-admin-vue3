@@ -42,7 +42,17 @@ async function loadWorkItemList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  const item = workItemList.value.find((option) => option.id === id)
+  return item ? `#${item.serialNumber} ${item.name}` : ''
+}
+
 watch(() => [props.projectId, props.type, props.excludeId], loadWorkItemList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
