@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import type {
   BpmProcessInstancePageReqVO,
   BpmProcessInstanceRespVO
@@ -10,7 +9,6 @@ import type {
 
 import { ElMessageBox } from 'element-plus'
 
-import { getSimpleCategoryList } from '@/api/bpm/category'
 import {
   cancelProcessInstanceByAdmin,
   getProcessInstanceManagerPage
@@ -18,6 +16,7 @@ import {
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
+import { CategorySelect } from '@/views/bpm/category/components'
 import { UserSelect } from '@/views/system/user/components'
 
 // 它和【我的流程】的差异是，该菜单可以看全部的流程实例
@@ -41,7 +40,6 @@ const queryParams = reactive<BpmProcessInstancePageReqVO>({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const categoryList = ref<BpmCategoryRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -97,10 +95,7 @@ async function handleCancel(row: BpmProcessInstanceRespVO) {
 onActivated(handleRefresh)
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  categoryList.value = await getSimpleCategoryList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -137,19 +132,7 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="流程分类" prop="category">
-        <ElSelect
-          v-model="queryParams.category"
-          placeholder="请选择流程分类"
-          clearable
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="category in categoryList"
-            :key="category.code"
-            :label="category.name"
-            :value="category.code"
-          />
-        </ElSelect>
+        <CategorySelect v-model="queryParams.category" clearable class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="流程状态" prop="status">
         <ElSelect
