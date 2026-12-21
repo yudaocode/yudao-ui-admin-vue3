@@ -52,7 +52,9 @@ export const getProductIssuePage = async (params: MesWmProductIssuePageReqVO) =>
 
 /** 查询领料出库单 */
 export const getProductIssue = async (id: number) => {
-  return await request.get<MesWmProductIssueRespVO>({ url: '/mes/wm/product-issue/get?id=' + id })
+  return await request.get<MesWmProductIssueRespVO | null>({
+    url: '/mes/wm/product-issue/get?id=' + id
+  })
 }
 
 /** 新增领料出库单 */

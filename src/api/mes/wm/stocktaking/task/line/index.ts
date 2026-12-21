@@ -79,7 +79,7 @@ export const getSimpleStockTakingTaskLineList = async (taskId: number) => {
 
 /** 查询盘点任务行 */
 export const getStockTakingTaskLine = async (id: number) => {
-  return await request.get<MesWmStockTakingTaskLineRespVO>({
+  return await request.get<MesWmStockTakingTaskLineRespVO | null>({
     url: '/mes/wm/stocktaking-task-line/get',
     params: { id }
   })

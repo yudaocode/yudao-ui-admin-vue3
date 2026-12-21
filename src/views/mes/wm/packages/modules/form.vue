@@ -72,7 +72,13 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = (await getPackage(id)) as any
+      const data = await getPackage(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data as any
     } finally {
       formLoading.value = false
     }

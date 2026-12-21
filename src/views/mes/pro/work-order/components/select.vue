@@ -50,7 +50,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof ProWorkOrderSelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesProWorkOrderRespVO | undefined>()
+const selectedItem = ref<MesProWorkOrderRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '') // 输入框显示文本：展示工单编码，保持简洁
 

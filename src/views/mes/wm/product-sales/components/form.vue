@@ -110,7 +110,13 @@ async function open(type: string, id?: number, noticeId?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getProductSales(id)
+      const data = await getProductSales(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -122,6 +128,11 @@ async function open(type: string, id?: number, noticeId?: number) {
     formLoading.value = true
     try {
       const notice = await getSalesNotice(noticeId)
+      if (!notice) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
       if (notice.status !== MesWmSalesNoticeStatusEnum.APPROVED) {
         message.warning('发货通知单不是待出库状态，无法执行出库')
         dialogVisible.value = false

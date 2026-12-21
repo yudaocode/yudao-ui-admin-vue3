@@ -112,7 +112,13 @@ async function open(type: string, id?: number, parentRow?: any) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getWorkOrder(id)
+      const data = await getWorkOrder(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error

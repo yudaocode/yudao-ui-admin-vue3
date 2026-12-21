@@ -53,7 +53,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof ProTaskSelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesProTaskRespVO | undefined>()
+const selectedItem = ref<MesProTaskRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '') // 输入框显示文本：展示任务编号，保持简洁
 

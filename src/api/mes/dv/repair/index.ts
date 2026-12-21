@@ -67,7 +67,7 @@ export const getRepairPage = async (params: MesDvRepairPageReqVO) => {
 
 /** 查询维修工单 */
 export const getRepair = async (id: number) => {
-  return await request.get<MesDvRepairRespVO>({ url: `/mes/dv/repair/get?id=` + id })
+  return await request.get<MesDvRepairRespVO | null>({ url: `/mes/dv/repair/get?id=` + id })
 }
 
 /** 新增维修工单 */

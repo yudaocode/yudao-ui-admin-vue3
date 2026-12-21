@@ -53,7 +53,9 @@ export const deletePackageLine = async (id: number) => {
 
 /** 查询装箱明细 */
 export const getPackageLine = async (id: number) => {
-  return await request.get<MesWmPackageLineRespVO>({ url: '/mes/wm/package-line/get?id=' + id })
+  return await request.get<MesWmPackageLineRespVO | null>({
+    url: '/mes/wm/package-line/get?id=' + id
+  })
 }
 
 /** 查询装箱明细分页 */

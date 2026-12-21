@@ -48,7 +48,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof DvMachinerySelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesDvMachineryRespVO | undefined>()
+const selectedItem = ref<MesDvMachineryRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.name ?? '') // 输入框显示文本：只展示设备名称，保持简洁
 

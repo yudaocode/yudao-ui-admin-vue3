@@ -49,7 +49,7 @@ export const getMiscIssuePage = async (params: MesWmMiscIssuePageReqVO) => {
 
 /** 查询杂项出库单 */
 export const getMiscIssue = async (id: number) => {
-  return await request.get<MesWmMiscIssueRespVO>({ url: '/mes/wm/misc-issue/get?id=' + id })
+  return await request.get<MesWmMiscIssueRespVO | null>({ url: '/mes/wm/misc-issue/get?id=' + id })
 }
 
 /** 新增杂项出库单 */

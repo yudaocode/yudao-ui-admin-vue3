@@ -95,6 +95,11 @@ async function open(
     formLoading.value = true
     try {
       const data = await getWarehouseArea(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
       selectedWarehouseId.value = data.warehouseId
       await loadLocationList(selectedWarehouseId.value)
       formData.value = data
@@ -111,6 +116,9 @@ async function open(
   if (defaultLocationId) {
     if (!selectedWarehouseId.value) {
       const location = await getWarehouseLocation(defaultLocationId)
+      if (!location) {
+        return
+      }
       selectedWarehouseId.value = location.warehouseId
       await loadLocationList(selectedWarehouseId.value)
     }

@@ -58,7 +58,9 @@ export const getCardProcessPage = async (params: MesProCardProcessPageReqVO) => 
 
 /** 查询流转卡工序记录 */
 export const getCardProcess = async (id: number) => {
-  return await request.get<MesProCardProcessRespVO>({ url: `/mes/pro/card-process/get?id=` + id })
+  return await request.get<MesProCardProcessRespVO | null>({
+    url: `/mes/pro/card-process/get?id=` + id
+  })
 }
 
 /** 新增流转卡工序记录 */

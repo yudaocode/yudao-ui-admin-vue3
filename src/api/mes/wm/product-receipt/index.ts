@@ -46,7 +46,7 @@ export const getProductReceiptPage = async (params: MesWmProductReceiptPageReqVO
 
 /** 查询产品收货单 */
 export const getProductReceipt = async (id: number) => {
-  return await request.get<MesWmProductReceiptRespVO>({
+  return await request.get<MesWmProductReceiptRespVO | null>({
     url: '/mes/wm/product-receipt/get?id=' + id
   })
 }

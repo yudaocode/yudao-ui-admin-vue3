@@ -46,7 +46,7 @@ export const getProductReceiptDetailListByLineId = async (lineId: number) => {
 
 /** 查询产品收货单明细 */
 export const getProductReceiptDetail = async (id: number) => {
-  return await request.get<MesWmProductReceiptDetailRespVO>({
+  return await request.get<MesWmProductReceiptDetailRespVO | null>({
     url: '/mes/wm/product-receipt-detail/get?id=' + id
   })
 }

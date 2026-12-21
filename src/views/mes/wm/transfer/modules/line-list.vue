@@ -138,7 +138,13 @@ async function handleForm(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getTransferLine(id)
+      const data = await getTransferLine(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
       // 编辑时：如果行关联了库存台账，查询当前在库量作为数量上限
       if (formData.value.materialStockId) {
         try {

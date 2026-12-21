@@ -46,7 +46,7 @@ export const getTransferDetailListByLineId = async (lineId: number) => {
 
 /** 查询调拨明细 */
 export const getTransferDetail = async (id: number) => {
-  return await request.get<MesWmTransferDetailRespVO>({
+  return await request.get<MesWmTransferDetailRespVO | null>({
     url: '/mes/wm/transfer-detail/get?id=' + id
   })
 }

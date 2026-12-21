@@ -66,7 +66,9 @@ export const getProductSalesPage = async (params: MesWmProductSalesPageReqVO) =>
 
 /** 查询销售出库单 */
 export const getProductSales = async (id: number) => {
-  return await request.get<MesWmProductSalesRespVO>({ url: '/mes/wm/product-sales/get?id=' + id })
+  return await request.get<MesWmProductSalesRespVO | null>({
+    url: '/mes/wm/product-sales/get?id=' + id
+  })
 }
 
 /** 新增销售出库单 */

@@ -43,7 +43,13 @@ async function open(type: string, id: number) {
   activeProcessStep.value = 0
   try {
     // 加载工单详情
-    formData.value = await getWorkOrder(id)
+    const data = await getWorkOrder(id)
+    if (!data) {
+      message.warning('记录不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
+    formData.value = data
     // 加载工艺路线工序列表
     if (formData.value.productId) {
       await loadRouteProcesses(formData.value.productId)

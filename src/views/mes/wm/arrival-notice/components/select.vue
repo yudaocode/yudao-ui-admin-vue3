@@ -50,7 +50,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof WmArrivalNoticeSelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesWmArrivalNoticeRespVO | undefined>()
+const selectedItem = ref<MesWmArrivalNoticeRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '') // 输入框显示文本：展示通知单编码，保持简洁
 

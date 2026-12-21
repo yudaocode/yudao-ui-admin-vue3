@@ -82,7 +82,13 @@ async function open(type: string, id?: number) {
   // 修改时，设置数据
   formLoading.value = true
   try {
-    formData.value = await getWorkshop(id)
+    const data = await getWorkshop(id)
+    if (!data) {
+      message.warning('记录不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
+    formData.value = data
   } catch (error) {
     dialogVisible.value = false
     throw error

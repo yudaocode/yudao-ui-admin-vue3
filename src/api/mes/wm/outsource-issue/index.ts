@@ -47,7 +47,7 @@ export const getOutsourceIssuePage = async (params: MesWmOutsourceIssuePageReqVO
 
 /** 查询外协发料单 */
 export const getOutsourceIssue = async (id: number) => {
-  return await request.get<MesWmOutsourceIssueRespVO>({
+  return await request.get<MesWmOutsourceIssueRespVO | null>({
     url: '/mes/wm/outsource-issue/get?id=' + id
   })
 }

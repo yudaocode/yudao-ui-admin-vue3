@@ -50,7 +50,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof WmPackageSelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesWmPackageRespVO | undefined>()
+const selectedItem = ref<MesWmPackageRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '') // 输入框显示文本：展示装箱单编号
 

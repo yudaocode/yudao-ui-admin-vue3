@@ -36,7 +36,7 @@ export interface MesWmMiscReceiptLineRespVO {
 
 /** 查询杂项入库单行 */
 export const getMiscReceiptLine = async (id: number) => {
-  return await request.get<MesWmMiscReceiptLineRespVO>({
+  return await request.get<MesWmMiscReceiptLineRespVO | null>({
     url: '/mes/wm/misc-receipt-line/get?id=' + id
   })
 }

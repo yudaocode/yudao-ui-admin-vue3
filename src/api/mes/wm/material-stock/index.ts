@@ -56,7 +56,9 @@ export const getMaterialStockPage = async (params: MesWmMaterialStockPageReqVO) 
 
 /** 查询库存台账 */
 export const getMaterialStock = async (id: number) => {
-  return await request.get<MesWmMaterialStockRespVO>({ url: '/mes/wm/material-stock/get?id=' + id })
+  return await request.get<MesWmMaterialStockRespVO | null>({
+    url: '/mes/wm/material-stock/get?id=' + id
+  })
 }
 
 /** 更新库存冻结状态 */

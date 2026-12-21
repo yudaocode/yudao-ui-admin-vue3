@@ -49,7 +49,7 @@ export const getOutsourceReceiptLinePage = async (params: MesWmOutsourceReceiptL
 
 /** 查询外协入库单行 */
 export const getOutsourceReceiptLine = async (id: number) => {
-  return await request.get<MesWmOutsourceReceiptLineRespVO>({
+  return await request.get<MesWmOutsourceReceiptLineRespVO | null>({
     url: '/mes/wm/outsource-receipt-line/get?id=' + id
   })
 }

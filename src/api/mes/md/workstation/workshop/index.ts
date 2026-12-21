@@ -46,7 +46,7 @@ export const getSimpleWorkshopList = async () => {
 
 /** 查询车间 */
 export const getWorkshop = async (id: number) => {
-  return await request.get<MesMdWorkshopRespVO>({ url: `/mes/md-workshop/get?id=` + id })
+  return await request.get<MesMdWorkshopRespVO | null>({ url: `/mes/md-workshop/get?id=` + id })
 }
 
 /** 新增车间 */

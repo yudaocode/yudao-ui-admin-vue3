@@ -88,7 +88,13 @@ async function open(lineId: number, itemId?: number, detailId?: number) {
     formData.value.id = detailId
     formLoading.value = true
     try {
-      formData.value = await getReturnVendorDetail(detailId)
+      const data = await getReturnVendorDetail(detailId)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error

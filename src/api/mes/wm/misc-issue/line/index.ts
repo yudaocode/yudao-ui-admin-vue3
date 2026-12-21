@@ -55,7 +55,7 @@ export const getMiscIssueLinePage = async (params: MesWmMiscIssueLinePageReqVO) 
 
 /** 查询杂项出库单行 */
 export const getMiscIssueLine = async (id: number) => {
-  return await request.get<MesWmMiscIssueLineRespVO>({
+  return await request.get<MesWmMiscIssueLineRespVO | null>({
     url: '/mes/wm/misc-issue-line/get?id=' + id
   })
 }

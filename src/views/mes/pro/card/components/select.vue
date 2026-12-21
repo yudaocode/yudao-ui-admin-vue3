@@ -48,7 +48,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof ProCardSelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesProCardRespVO | undefined>()
+const selectedItem = ref<MesProCardRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '') // 输入框显示文本：只展示流转卡编码，保持简洁
 

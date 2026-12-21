@@ -50,7 +50,7 @@ export const getReturnIssueDetailListByLineId = async (lineId: number) => {
 
 /** 查询生产退料明细 */
 export const getReturnIssueDetail = async (id: number) => {
-  return await request.get<MesWmReturnIssueDetailRespVO>({
+  return await request.get<MesWmReturnIssueDetailRespVO | null>({
     url: '/mes/wm/return-issue-detail/get?id=' + id
   })
 }

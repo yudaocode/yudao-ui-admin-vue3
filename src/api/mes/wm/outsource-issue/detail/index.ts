@@ -49,7 +49,7 @@ export const getOutsourceIssueDetailListByLineId = async (lineId: number) => {
 
 /** 查询外协发料单明细 */
 export const getOutsourceIssueDetail = async (id: number) => {
-  return await request.get<MesWmOutsourceIssueDetailRespVO>({
+  return await request.get<MesWmOutsourceIssueDetailRespVO | null>({
     url: '/mes/wm/outsource-issue-detail/get?id=' + id
   })
 }

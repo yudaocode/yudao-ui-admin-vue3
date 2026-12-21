@@ -49,7 +49,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof WmSalesNoticeSelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesWmSalesNoticeRespVO | undefined>()
+const selectedItem = ref<MesWmSalesNoticeRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.name ?? '') // 输入框显示文本：展示通知单名称，保持简洁
 

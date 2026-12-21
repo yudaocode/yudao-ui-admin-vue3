@@ -51,7 +51,9 @@ export const getMaintenRecordPage = async (params: MesDvMaintenRecordPageReqVO) 
 
 /** 查询设备保养记录 */
 export const getMaintenRecord = async (id: number) => {
-  return await request.get<MesDvMaintenRecordRespVO>({ url: `/mes/dv/mainten-record/get?id=` + id })
+  return await request.get<MesDvMaintenRecordRespVO | null>({
+    url: `/mes/dv/mainten-record/get?id=` + id
+  })
 }
 
 /** 新增设备保养记录 */

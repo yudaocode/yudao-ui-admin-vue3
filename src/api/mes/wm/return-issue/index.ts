@@ -47,7 +47,9 @@ export const getReturnIssuePage = async (params: MesWmReturnIssuePageReqVO) => {
 
 /** 查询生产退料单 */
 export const getReturnIssue = async (id: number) => {
-  return await request.get<MesWmReturnIssueRespVO>({ url: '/mes/wm/return-issue/get?id=' + id })
+  return await request.get<MesWmReturnIssueRespVO | null>({
+    url: '/mes/wm/return-issue/get?id=' + id
+  })
 }
 
 /** 新增生产退料单 */

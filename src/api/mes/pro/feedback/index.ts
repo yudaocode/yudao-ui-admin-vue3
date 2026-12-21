@@ -95,7 +95,7 @@ export const getFeedbackPage = async (params: MesProFeedbackPageReqVO) => {
 
 /** 查询生产报工 */
 export const getFeedback = async (id: number) => {
-  return await request.get<MesProFeedbackRespVO>({ url: `/mes/pro/feedback/get?id=` + id })
+  return await request.get<MesProFeedbackRespVO | null>({ url: `/mes/pro/feedback/get?id=` + id })
 }
 
 /** 新增生产报工 */

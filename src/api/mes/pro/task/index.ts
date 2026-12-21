@@ -95,7 +95,7 @@ export const getTaskPage = async (params: MesProTaskPageReqVO) => {
 
 /** 查询生产任务 */
 export const getTask = async (id: number) => {
-  return await request.get<MesProTaskRespVO>({ url: `/mes/pro/task/get?id=` + id })
+  return await request.get<MesProTaskRespVO | null>({ url: `/mes/pro/task/get?id=` + id })
 }
 
 /** 新增生产任务 */

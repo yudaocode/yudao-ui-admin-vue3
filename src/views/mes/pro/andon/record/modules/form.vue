@@ -50,7 +50,13 @@ async function open(type: string, id?: number) {
     // 修改 / 详情时，设置数据
     formLoading.value = true
     try {
-      formData.value = await getAndonRecord(id!)
+      const data = await getAndonRecord(id!)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
       // 处置模式下，默认填充处置时间和处置人
       if (type === 'update') {
         if (!formData.value.handleTime) {

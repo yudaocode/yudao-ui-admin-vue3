@@ -190,6 +190,11 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       const data = await getFeedback(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
       formData.value = data as any
       await loadCheckFlag(data.routeId, data.processId)
       // 填充产品信息展示

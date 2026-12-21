@@ -44,7 +44,7 @@ export const getSalesNoticeLinePage = async (params: MesWmSalesNoticeLinePageReq
 
 /** 查询发货通知单行 */
 export const getSalesNoticeLine = async (id: number) => {
-  return await request.get<MesWmSalesNoticeLineRespVO>({
+  return await request.get<MesWmSalesNoticeLineRespVO | null>({
     url: '/mes/wm/sales-notice-line/get?id=' + id
   })
 }

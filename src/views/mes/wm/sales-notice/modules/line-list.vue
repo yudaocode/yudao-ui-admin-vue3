@@ -92,7 +92,13 @@ async function handleForm(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getSalesNoticeLine(id)
+      const data = await getSalesNoticeLine(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } finally {
       formLoading.value = false
     }

@@ -60,6 +60,9 @@ async function loadLocationContext() {
   queryParams.locationId = locationId
   try {
     const location = await getWarehouseLocation(locationId)
+    if (!location) {
+      return
+    }
     currentLocation.value.name = location.name
     currentLocation.value.warehouseId = location.warehouseId
     currentLocation.value.warehouseName = location.warehouseName
