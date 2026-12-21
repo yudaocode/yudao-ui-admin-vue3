@@ -27,6 +27,12 @@ const selectValue = computed({
   set: (value) => emit('update:modelValue', value)
 })
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return list.value.find((item) => item.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = props.admin
@@ -34,8 +40,8 @@ onMounted(async () => {
     : await getUsableSandboxConfigSimpleList()
 })
 
-/** 提供列表，用于展示配置名称 */
-defineExpose({ list })
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

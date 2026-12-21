@@ -1,7 +1,6 @@
 <!-- AI 短剧制作管理：生成任务（出图、镜头视频、成片合成） -->
 <script setup lang="ts">
 import type { AiDramaTaskRespVO } from '@/api/ai/creation/drama/task'
-import type { AiModelRespVO } from '@/api/ai/model'
 import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
@@ -38,14 +37,14 @@ const queryParams = reactive({
   updateTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const models = ref<AiModelRespVO[]>([]) // 模型列表，由 ModelSelect 加载，用于展示模型名
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>() // 模型筛选：用于展示模型名
 
 /** 按编号查找模型名 */
 function getModelName(modelId?: number) {
   if (!modelId) {
     return '-'
   }
-  return models.value.find((item) => item.id === modelId)?.name || modelId
+  return modelSelectRef.value?.format(modelId) || modelId
 }
 
 /** 转存中、生成中的镜头视频可同步 */
@@ -149,10 +148,10 @@ onMounted(handleRefresh)
       </ElFormItem>
       <ElFormItem label="模型" prop="modelId">
         <ModelSelect
+          ref="modelSelectRef"
           v-model="queryParams.modelId"
           clearable
           class="!w-240px"
-          @loaded="(data) => (models = data)"
         />
       </ElFormItem>
       <ElFormItem label="更新时间" prop="updateTime">

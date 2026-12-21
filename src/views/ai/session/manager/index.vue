@@ -1,7 +1,6 @@
 <!-- 会话管理列表页 -->
 <script setup lang="ts">
 import type { AiSessionRespVO } from '@/api/ai/session'
-import type { AiSandboxConfigRespVO } from '@/api/ai/sandbox'
 import type { FormInstance } from 'element-plus'
 
 import { parseId } from '@/utils'
@@ -36,10 +35,7 @@ const sandboxConfigSelectRef = ref<InstanceType<typeof SandboxConfigSelect>>() /
 
 /** 沙箱配置名称：已删除或无权查看时显示编号 */
 function getSandboxConfigName(id: number) {
-  return (
-    sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)
-      ?.name || `配置#${id}`
-  )
+  return sandboxConfigSelectRef.value?.format(id) || `配置#${id}`
 }
 
 /** 刷新列表 */

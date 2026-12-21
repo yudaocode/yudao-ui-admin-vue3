@@ -1,6 +1,5 @@
 <!-- AI 沙箱实例：全部配置下的实例（容器），可按沙箱配置、状态筛选；已回收的实例仍可查 -->
 <script setup lang="ts">
-import type { AiSandboxConfigRespVO } from '@/api/ai/sandbox'
 import type { AiSandboxInstanceRespVO } from '@/api/ai/sandbox/instance'
 import type { FormInstance } from 'element-plus'
 
@@ -33,10 +32,7 @@ const sandboxConfigSelectRef = ref<InstanceType<typeof SandboxConfigSelect>>() /
 
 /** 沙箱配置名称：已删除时显示编号 */
 function getSandboxConfigName(id: number) {
-  return (
-    sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)
-      ?.name || `配置#${id}`
-  )
+  return sandboxConfigSelectRef.value?.format(id) || `配置#${id}`
 }
 
 /** 刷新列表 */
