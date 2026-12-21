@@ -20,7 +20,7 @@ import Demo03CourseList from './modules/demo03-course-list.vue'
 import Demo03GradeList from './modules/demo03-grade-list.vue'
 import Demo03StudentForm from './modules/form.vue'
 
-defineOptions({ name: 'Demo03Student' })
+defineOptions({ name: 'Demo03StudentERP' })
 
 const message = useMessage()
 const { t } = useI18n()

@@ -51,7 +51,7 @@ const formData = ref<SaleReturnFormData>({
   no: undefined as string | undefined
 })
 const formRules = reactive<FormRules<SaleReturnFormData>>({
-  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
+  customerId: [{ required: true, message: '客户不能为空', trigger: 'change' }],
   returnTime: [{ required: true, message: '退货时间不能为空', trigger: 'blur' }],
   accountId: [{ required: true, message: '结算账户不能为空', trigger: 'change' }]
 })

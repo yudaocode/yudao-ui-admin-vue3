@@ -27,7 +27,7 @@ const defaultData: Partial<Demo02CategorySaveReqVO> = {
 const formData = ref<Partial<Demo02CategorySaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<Demo02CategorySaveReqVO>>({
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-  parentId: [{ required: true, message: '父级编号不能为空', trigger: 'blur' }]
+  parentId: [{ required: true, message: '父级编号不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const demo02CategoryTree = ref<Tree[]>([]) // 上级选项，含虚拟的顶级节点

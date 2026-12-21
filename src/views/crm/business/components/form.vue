@@ -53,9 +53,9 @@ function buildDefaultData(): BusinessFormData {
 const formData = ref<BusinessFormData>(buildDefaultData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '商机名称不能为空', trigger: 'blur' }],
-  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }],
-  statusTypeId: [{ required: true, message: '商机状态组不能为空', trigger: 'blur' }],
+  customerId: [{ required: true, message: '客户不能为空', trigger: 'change' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }],
+  statusTypeId: [{ required: true, message: '商机状态组不能为空', trigger: 'change' }],
   discountPercent: [{ required: true, message: '整单折扣不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()

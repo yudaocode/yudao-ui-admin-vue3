@@ -10,7 +10,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DeviceGroupForm from './modules/form.vue'
 
-defineOptions({ name: 'IoTDeviceGroup' })
+defineOptions({ name: 'IotDeviceGroup' })
 
 const message = useMessage()
 const { t } = useI18n()

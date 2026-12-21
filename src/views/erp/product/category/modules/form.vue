@@ -32,7 +32,7 @@ const defaultData: Partial<ErpProductCategorySaveReqVO> = {
 }
 const formData = ref<Partial<ErpProductCategorySaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<ErpProductCategorySaveReqVO>>({
-  parentId: [{ required: true, message: '上级编号不能为空', trigger: 'blur' }],
+  parentId: [{ required: true, message: '上级编号不能为空', trigger: 'change' }],
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
   code: [{ required: true, message: '编码不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],

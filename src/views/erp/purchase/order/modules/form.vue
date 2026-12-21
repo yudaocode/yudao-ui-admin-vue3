@@ -61,7 +61,7 @@ const formData = ref<PurchaseOrderFormData>({
   no: undefined as string | undefined // 订单单号，后端返回
 })
 const formRules = reactive<FormRules<ErpPurchaseOrderSaveReqVO>>({
-  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
+  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'change' }],
   orderTime: [{ required: true, message: '订单时间不能为空', trigger: 'blur' }]
 })
 const disabled = computed(() => formType.value === 'detail')

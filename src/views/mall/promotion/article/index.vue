@@ -16,7 +16,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ArticleForm from './modules/form.vue'
 
-defineOptions({ name: 'PromotionArticle' })
+defineOptions({ name: 'Article' })
 
 const message = useMessage()
 const { t } = useI18n()

@@ -33,11 +33,11 @@ const formData = ref<Partial<WmsItemCategorySaveReqVO>>({
   status: CommonStatusEnum.ENABLE
 })
 const formRules = reactive<FormRules<WmsItemCategorySaveReqVO>>({
-  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'blur' }],
+  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'change' }],
   code: [{ required: true, message: '分类编号不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const categoryTree = ref<Tree[]>([]) // 上级分类树

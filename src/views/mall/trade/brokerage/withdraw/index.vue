@@ -22,7 +22,7 @@ import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 import BrokerageWithdrawRejectForm from './modules/reject-form.vue'
 
-defineOptions({ name: 'BrokerageWithdraw' })
+defineOptions({ name: 'TradeBrokerageWithdraw' })
 
 const { t } = useI18n()
 const message = useMessage()

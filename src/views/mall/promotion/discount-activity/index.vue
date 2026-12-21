@@ -18,7 +18,7 @@ import { formatDateRangeText, dateTimeColumnFormatter } from '@/utils/date'
 
 import DiscountActivityForm from './modules/form.vue'
 
-defineOptions({ name: 'DiscountActivity' })
+defineOptions({ name: 'PromotionDiscountActivity' })
 
 const message = useMessage()
 const { t } = useI18n()

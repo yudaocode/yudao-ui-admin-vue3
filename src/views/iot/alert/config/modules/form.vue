@@ -50,11 +50,11 @@ const formData = ref<{
 })
 const formRules = reactive<Record<string, any>>({
   name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
-  level: [{ required: true, message: '告警级别不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '配置状态不能为空', trigger: 'blur' }],
-  sceneRuleIds: [{ required: true, message: '关联场景联动规则不能为空', trigger: 'blur' }],
-  receiveUserIds: [{ required: true, message: '接收用户不能为空', trigger: 'blur' }],
-  receiveTypes: [{ required: true, message: '接收类型不能为空', trigger: 'blur' }]
+  level: [{ required: true, message: '告警级别不能为空', trigger: 'change' }],
+  status: [{ required: true, message: '配置状态不能为空', trigger: 'change' }],
+  sceneRuleIds: [{ required: true, message: '关联场景联动规则不能为空', trigger: 'change' }],
+  receiveUserIds: [{ required: true, message: '接收用户不能为空', trigger: 'change' }],
+  receiveTypes: [{ required: true, message: '接收类型不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const sceneRuleOptions = ref<any[]>([])

@@ -31,7 +31,7 @@ const formRules = reactive<FormRules<OAuth2ClientSaveReqVO>>({
     { required: true, message: '刷新令牌的有效期不能为空', trigger: 'blur' }
   ],
   redirectUris: [{ required: true, message: '可重定向的 URI 地址不能为空', trigger: 'blur' }],
-  authorizedGrantTypes: [{ required: true, message: '授权类型不能为空', trigger: 'blur' }]
+  authorizedGrantTypes: [{ required: true, message: '授权类型不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 

@@ -19,7 +19,7 @@ import { ReceivableForm } from '@/views/crm/receivable/components'
 
 import { ReceivablePlanForm } from './components'
 
-defineOptions({ name: 'ReceivablePlan' })
+defineOptions({ name: 'CrmReceivablePlan' })
 
 const message = useMessage()
 const { t } = useI18n()

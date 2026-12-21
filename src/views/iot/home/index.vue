@@ -10,7 +10,7 @@ import DeviceMapCard from './modules/device-map-card.vue'
 import DeviceStateCountCard from './modules/device-state-count-card.vue'
 import MessageTrendCard from './modules/message-trend-card.vue'
 
-defineOptions({ name: 'IoTHome' })
+defineOptions({ name: 'IotHome' })
 
 const statsData = ref<IotStatisticsSummaryRespVO>({
   productCategoryCount: -1,

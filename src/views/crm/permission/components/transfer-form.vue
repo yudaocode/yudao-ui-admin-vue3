@@ -43,7 +43,7 @@ const title = computed(() => {
 const formLoading = ref(false)
 const formData = ref<CrmCustomerTransferReqVO>({} as CrmCustomerTransferReqVO)
 const formRules = reactive<FormRules>({
-  newOwnerUserId: [{ required: true, message: '新负责人不能为空', trigger: 'blur' }],
+  newOwnerUserId: [{ required: true, message: '新负责人不能为空', trigger: 'change' }],
   oldOwnerPermissionLevel: [
     { required: true, message: '老负责人加入团队后的权限级别不能为空', trigger: 'blur' }
   ]

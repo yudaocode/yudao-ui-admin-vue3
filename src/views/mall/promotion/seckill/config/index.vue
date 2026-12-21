@@ -18,7 +18,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import SeckillConfigForm from './modules/form.vue'
 
-defineOptions({ name: 'SeckillConfig' })
+defineOptions({ name: 'PromotionSeckillConfig' })
 
 const message = useMessage()
 const { t } = useI18n()

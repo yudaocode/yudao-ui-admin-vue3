@@ -30,7 +30,7 @@ const defaultData: StatusFormData = {
 }
 const formData = ref<StatusFormData>({ ...defaultData })
 const formRules = reactive<FormRules>({
-  status: [{ required: true, message: '商机阶段不能为空', trigger: 'blur' }]
+  status: [{ required: true, message: '商机阶段不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const statusList = ref<CrmBusinessStatusStatusRespVO[]>([])

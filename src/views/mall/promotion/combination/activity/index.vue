@@ -19,7 +19,7 @@ import { formatDateRangeText, dateTimeColumnFormatter } from '@/utils/date'
 
 import CombinationActivityForm from './modules/form.vue'
 
-defineOptions({ name: 'PromotionBargainActivity' })
+defineOptions({ name: 'PromotionCombinationActivity' })
 
 const message = useMessage()
 const { t } = useI18n()

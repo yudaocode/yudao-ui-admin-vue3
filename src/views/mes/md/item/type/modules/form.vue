@@ -41,7 +41,7 @@ const defaultData: Partial<MesMdItemTypeRespVO> = {
 }
 const formData = ref<Partial<MesMdItemTypeRespVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
-  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'blur' }],
+  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'change' }],
   code: [{ required: true, message: '分类编码不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
   itemOrProduct: [{ required: true, message: '物料/产品标识不能为空', trigger: 'blur' }],

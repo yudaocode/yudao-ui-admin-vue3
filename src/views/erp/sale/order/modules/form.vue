@@ -59,7 +59,7 @@ const formData = ref<SaleOrderFormData>({
   no: undefined as string | undefined
 })
 const formRules = reactive<FormRules<SaleOrderFormData>>({
-  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
+  customerId: [{ required: true, message: '客户不能为空', trigger: 'change' }],
   orderTime: [{ required: true, message: '订单时间不能为空', trigger: 'blur' }]
 })
 const disabled = computed(() => formType.value === 'detail')

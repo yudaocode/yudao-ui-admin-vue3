@@ -20,7 +20,7 @@ const defaultData = {
 }
 const formData = ref({ ...defaultData })
 const formRules = reactive<FormRules>({
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }]
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 

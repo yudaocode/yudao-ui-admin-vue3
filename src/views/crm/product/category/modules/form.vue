@@ -31,7 +31,7 @@ const defaultData: Partial<CrmProductCategoryCreateReqVO> = {
 const formData = ref<Partial<CrmProductCategoryCreateReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<CrmProductCategoryCreateReqVO>>({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-  parentId: [{ required: true, message: '父级分类不能为空', trigger: 'blur' }]
+  parentId: [{ required: true, message: '父级分类不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const productCategoryList = ref<CrmProductCategoryRespVO[]>([]) // 一级产品分类，作为上级分类选项

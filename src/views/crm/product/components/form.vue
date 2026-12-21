@@ -39,8 +39,8 @@ const formRules = reactive<FormRules<CrmProductSaveReqVO>>({
   name: [{ required: true, message: '产品名称不能为空', trigger: 'blur' }],
   no: [{ required: true, message: '产品编码不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
-  categoryId: [{ required: true, message: '产品分类ID不能为空', trigger: 'blur' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }],
+  categoryId: [{ required: true, message: '产品分类ID不能为空', trigger: 'change' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }],
   price: [{ required: true, message: '价格不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()

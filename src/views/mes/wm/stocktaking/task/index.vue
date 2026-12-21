@@ -20,7 +20,7 @@ import { dateColumnFormatter } from '@/utils/date'
 
 import StockTakingForm from './modules/form.vue'
 
-defineOptions({ name: 'MesWmStockTakingTaking' })
+defineOptions({ name: 'MesWmStockTakingTask' })
 
 const message = useMessage()
 const { t } = useI18n()

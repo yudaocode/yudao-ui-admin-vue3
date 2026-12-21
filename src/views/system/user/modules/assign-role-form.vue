@@ -1,11 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { RoleRespVO } from '@/api/system/role'
 import type { UserRespVO } from '@/api/system/user'
 
 import { assignUserRole, getUserRoleList } from '@/api/system/permission'
-import { getSimpleRoleList } from '@/api/system/role'
+import { RoleSelect } from '@/views/system/role/components'
 
 defineOptions({ name: 'SystemUserAssignRoleForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -17,7 +16,6 @@ const dialogVisible = ref(false)
 const formLoading = ref(false)
 const formData = ref(buildDefaultData())
 const formRef = ref<FormInstance>()
-const roleList = ref<RoleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData() {
@@ -46,8 +44,6 @@ async function open(row: UserRespVO) {
   } finally {
     formLoading.value = false
   }
-  // 加载角色选项
-  roleList.value = await getSimpleRoleList()
 }
 
 /** 提交表单 */
@@ -93,9 +89,7 @@ defineExpose({ open })
         <el-input v-model="formData.nickname" :disabled="true" />
       </el-form-item>
       <el-form-item label="角色">
-        <el-select v-model="formData.roleIds" multiple placeholder="请选择角色">
-          <el-option v-for="item in roleList" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
+        <RoleSelect v-model="formData.roleIds" multiple />
       </el-form-item>
     </el-form>
     <template #footer>

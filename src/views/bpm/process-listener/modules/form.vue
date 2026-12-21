@@ -40,7 +40,7 @@ const formRules = reactive<FormRules<BpmProcessListenerSaveReqVO>>({
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '类型不能为空', trigger: 'change' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
-  event: [{ required: true, message: '监听事件不能为空', trigger: 'blur' }],
+  event: [{ required: true, message: '监听事件不能为空', trigger: 'change' }],
   valueType: [{ required: true, message: '值类型不能为空', trigger: 'change' }],
   value: [{ required: true, message: '值不能为空', trigger: 'blur' }]
 })

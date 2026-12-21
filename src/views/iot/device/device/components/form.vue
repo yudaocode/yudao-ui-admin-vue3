@@ -6,10 +6,10 @@ import type { IotDeviceSaveReqVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { createDevice, getDevice, updateDevice } from '@/api/iot/device/device'
-import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
 import { getSimpleProductList } from '@/api/iot/product/product'
 import { MapDialog } from '@/components/map'
 import { ImageUpload } from '@/components/upload'
+import { DeviceGroupSelect } from '@/views/iot/device/group/components'
 
 defineOptions({ name: 'IoTDeviceForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -40,7 +40,7 @@ const formData = ref<
 })
 
 const formRules = reactive({
-  productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
+  productId: [{ required: true, message: '产品不能为空', trigger: 'change' }],
   deviceName: [
     { required: true, message: 'DeviceName 不能为空', trigger: 'blur' },
     {
@@ -121,7 +121,6 @@ const formRules = reactive({
 const formRef = ref<FormInstance>()
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>()
 const products = ref<IotProductRespVO[]>([])
-const deviceGroups = ref<any[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -140,9 +139,8 @@ async function open(id?: number) {
     }
   }
 
-  // 加载产品和设备分组选项
+  // 加载产品选项
   products.value = await getSimpleProductList()
-  deviceGroups.value = await getSimpleDeviceGroupList()
 }
 
 /** 提交表单 */
@@ -263,14 +261,7 @@ defineExpose({ open })
             <ImageUpload v-model="formData.picUrl" :height="'120px'" :width="'120px'" />
           </el-form-item>
           <el-form-item label="设备分组" prop="groupIds">
-            <el-select v-model="formData.groupIds" placeholder="请选择设备分组" multiple clearable>
-              <el-option
-                v-for="group in deviceGroups"
-                :key="group.id"
-                :label="group.name"
-                :value="group.id"
-              />
-            </el-select>
+            <DeviceGroupSelect v-model="formData.groupIds" multiple clearable />
           </el-form-item>
           <el-form-item label="设备序列号" prop="serialNumber">
             <el-input v-model="formData.serialNumber" placeholder="请输入设备序列号" />

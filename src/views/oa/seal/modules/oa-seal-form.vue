@@ -23,7 +23,7 @@ const formData = ref<OaSealRespVO>({ picUrl: '' })
 const formRules = reactive<FormRules>({
   deptId: [{ required: true, message: '所属部门不能为空', trigger: 'change' }],
   name: [{ required: true, message: '印章名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '印章类型不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '印章类型不能为空', trigger: 'change' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
   keeperUserId: [{ required: true, message: '保管人不能为空', trigger: 'change' }],
   keeperDeptId: [{ required: true, message: '保管部门不能为空', trigger: 'change' }],

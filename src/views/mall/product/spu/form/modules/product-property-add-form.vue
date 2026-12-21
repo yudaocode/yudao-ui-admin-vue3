@@ -26,7 +26,7 @@ const formData = ref<ProductPropertySaveReqVO>({
   name: ''
 })
 const formRules = reactive({
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }]
+  name: [{ required: true, message: '名称不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const attributeList = ref<PropertyAndValues[]>([])

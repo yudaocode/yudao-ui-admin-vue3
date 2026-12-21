@@ -40,7 +40,7 @@ const defaultData: Partial<CrmCustomerSaveReqVO> = {
 const formData = ref<Partial<CrmCustomerSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<CrmCustomerSaveReqVO>>({
   name: [{ required: true, message: '客户名称不能为空', trigger: 'blur' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }],
   mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
   email: [
     { type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] },

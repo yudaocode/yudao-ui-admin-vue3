@@ -39,7 +39,7 @@ const defaultData: Partial<MesDvMachineryTypeRespVO> = {
 const formData = ref<Partial<MesDvMachineryTypeRespVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
   code: [{ required: true, message: '设备类型编码不能为空', trigger: 'blur' }],
-  parentId: [{ required: true, message: '上级类型不能为空', trigger: 'blur' }],
+  parentId: [{ required: true, message: '上级类型不能为空', trigger: 'change' }],
   name: [{ required: true, message: '类型名称不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]

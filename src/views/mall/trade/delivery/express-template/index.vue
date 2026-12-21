@@ -17,7 +17,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ExpressTemplateForm from './modules/form.vue'
 
-defineOptions({ name: 'DeliveryExpressTemplate' })
+defineOptions({ name: 'ExpressTemplate' })
 
 const message = useMessage()
 const { t } = useI18n()

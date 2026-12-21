@@ -16,7 +16,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import NotifyTemplateForm from './modules/form.vue'
 import NotifyTemplateSendForm from './modules/send-form.vue'
 
-defineOptions({ name: 'NotifySmsTemplate' })
+defineOptions({ name: 'SystemNotifyTemplate' })
 
 const message = useMessage()
 const { t } = useI18n()

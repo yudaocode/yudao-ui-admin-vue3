@@ -21,7 +21,7 @@ import { formatDateRangeText, dateTimeColumnFormatter } from '@/utils/date'
 
 import SeckillActivityForm from './modules/form.vue'
 
-defineOptions({ name: 'SeckillActivity' })
+defineOptions({ name: 'PromotionSeckillActivity' })
 
 const message = useMessage()
 const { t } = useI18n()

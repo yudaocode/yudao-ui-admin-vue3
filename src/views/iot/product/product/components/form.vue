@@ -2,15 +2,14 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { IotProductCategoryRespVO } from '@/api/iot/product/category'
 import type { IotProductSaveReqVO } from '@/api/iot/product/product'
 
-import { getSimpleProductCategoryList } from '@/api/iot/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/iot/product/product'
 import { ImageUpload } from '@/components/upload'
 import { generateRandomStr } from '@/utils'
 import { DICT_TYPE, DeviceTypeEnum, ProtocolTypeEnum, SerializeTypeEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+import { ProductCategorySelect } from '@/views/iot/product/category/components'
 
 defineOptions({ name: 'IoTProductForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -52,7 +51,6 @@ const formRules = reactive<FormRules<IotProductSaveReqVO>>({
   serializeType: [{ required: true, message: '序列化类型不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const categoryList = ref<IotProductCategoryRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -79,8 +77,6 @@ async function open(id?: number) {
     // 新增时，生成随机 productKey
     generateProductKey()
   }
-  // 加载产品分类列表
-  categoryList.value = await getSimpleProductCategoryList()
 }
 
 /** 关闭表单 */
@@ -152,14 +148,7 @@ defineExpose({ open, close })
         <el-input v-model="formData.name" placeholder="请输入产品名称" />
       </el-form-item>
       <el-form-item label="产品分类" prop="categoryId">
-        <el-select v-model="formData.categoryId" placeholder="请选择产品分类" clearable>
-          <el-option
-            v-for="category in categoryList"
-            :key="category.id"
-            :label="category.name"
-            :value="category.id"
-          />
-        </el-select>
+        <ProductCategorySelect v-model="formData.categoryId" clearable />
       </el-form-item>
       <el-form-item label="设备类型" prop="deviceType">
         <el-radio-group v-model="formData.deviceType" :disabled="!!formData.id">

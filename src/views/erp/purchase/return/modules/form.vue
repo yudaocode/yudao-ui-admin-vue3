@@ -57,7 +57,7 @@ const formData = ref<PurchaseReturnFormData>({
   no: undefined as string | undefined // 退货单号，后端返回
 })
 const formRules = reactive<FormRules<PurchaseReturnFormData>>({
-  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
+  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'change' }],
   returnTime: [{ required: true, message: '退货时间不能为空', trigger: 'blur' }],
   accountId: [{ required: true, message: '结算账户不能为空', trigger: 'change' }]
 })

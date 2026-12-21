@@ -51,7 +51,7 @@ const formData = ref<SaleOutFormData>({
   no: undefined as string | undefined
 })
 const formRules = reactive<FormRules<SaleOutFormData>>({
-  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
+  customerId: [{ required: true, message: '客户不能为空', trigger: 'change' }],
   outTime: [{ required: true, message: '出库时间不能为空', trigger: 'blur' }],
   accountId: [{ required: true, message: '结算账户不能为空', trigger: 'change' }]
 })

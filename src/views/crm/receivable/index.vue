@@ -19,7 +19,7 @@ import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 
 import { ReceivableForm } from './components'
 
-defineOptions({ name: 'Receivable' })
+defineOptions({ name: 'CrmReceivable' })
 
 const message = useMessage()
 const { t } = useI18n()

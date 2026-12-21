@@ -2,14 +2,13 @@
 <script lang="ts" setup>
 import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import type { ArticleSaveReqVO } from '@/api/mall/promotion/article'
-import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 import type { FormInstance } from 'element-plus'
 
 import { getSimpleSpuList } from '@/api/mall/product/spu'
 import { createArticle, getArticle, updateArticle } from '@/api/mall/promotion/article'
-import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { ArticleCategorySelect } from '@/views/mall/promotion/article/category/components'
 import { SpuSelect } from '@/views/mall/promotion/components'
 
 defineOptions({ name: 'PromotionArticleForm' })
@@ -36,7 +35,7 @@ const formData = ref<Partial<ArticleSaveReqVO>>({
   content: undefined
 })
 const formRules = reactive({
-  categoryId: [{ required: true, message: '分类id不能为空', trigger: 'blur' }],
+  categoryId: [{ required: true, message: '分类id不能为空', trigger: 'change' }],
   title: [{ required: true, message: '文章标题不能为空', trigger: 'blur' }],
   picUrl: [{ required: true, message: '文章封面图片地址不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
@@ -47,7 +46,6 @@ const formRules = reactive({
   content: [{ required: true, message: '文章内容不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
 const spuList = ref<ProductSpuSimpleRespVO[]>([])
 const spuSelectRef = ref<InstanceType<typeof SpuSelect>>()
 
@@ -120,8 +118,6 @@ function resetForm() {
 
 /** 初始化 */
 onMounted(async () => {
-  // 加载文章分类和商品精简列表
-  categoryList.value = await getSimpleArticleCategoryList()
   spuList.value = await getSimpleSpuList()
 })
 
@@ -146,14 +142,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="12">
           <el-form-item label="文章分类" prop="categoryId">
-            <el-select v-model="formData.categoryId" placeholder="请选择">
-              <el-option
-                v-for="item in categoryList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
+            <ArticleCategorySelect v-model="formData.categoryId" />
           </el-form-item>
         </el-col>
         <el-col :span="12">

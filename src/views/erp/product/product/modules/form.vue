@@ -41,8 +41,8 @@ const formData = ref<Partial<ProductSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<ProductSaveReqVO>>({
   name: [{ required: true, message: '产品名称不能为空', trigger: 'blur' }],
   barCode: [{ required: true, message: '产品条码不能为空', trigger: 'blur' }],
-  categoryId: [{ required: true, message: '产品分类编号不能为空', trigger: 'blur' }],
-  unitId: [{ required: true, message: '单位编号不能为空', trigger: 'blur' }],
+  categoryId: [{ required: true, message: '产品分类编号不能为空', trigger: 'change' }],
+  unitId: [{ required: true, message: '单位编号不能为空', trigger: 'change' }],
   status: [{ required: true, message: '产品状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()

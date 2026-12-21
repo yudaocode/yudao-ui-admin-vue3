@@ -24,7 +24,7 @@ const formData = ref<CrmPermissionSaveReqVO & CrmPermissionUpdateReqVO>(
   {} as CrmPermissionSaveReqVO & CrmPermissionUpdateReqVO
 )
 const formRules = reactive<FormRules>({
-  userId: [{ required: true, message: '人员不能为空', trigger: 'blur' }],
+  userId: [{ required: true, message: '人员不能为空', trigger: 'change' }],
   level: [{ required: true, message: '权限级别不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()

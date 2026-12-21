@@ -18,7 +18,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import DeliveryPickUpStoreBindForm from './modules/bind-form.vue'
 import DeliveryPickUpStoreForm from './modules/form.vue'
 
-defineOptions({ name: 'DeliveryPickUpStore' })
+defineOptions({ name: 'PickUpStore' })
 
 const message = useMessage()
 const { t } = useI18n()

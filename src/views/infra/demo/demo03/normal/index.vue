@@ -21,7 +21,7 @@ import { isEmpty } from '@/utils'
 
 import Demo03StudentForm from './modules/form.vue'
 
-defineOptions({ name: 'Demo03Student' })
+defineOptions({ name: 'Demo03StudentNormal' })
 
 const message = useMessage()
 const { t } = useI18n()

@@ -3,12 +3,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TenantSaveReqVO } from '@/api/system/tenant'
-import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 
 import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
-import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { TenantPackageSelect } from '@/views/system/tenant/package/components'
 
 defineOptions({ name: 'SystemTenantForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -22,7 +21,7 @@ const formLoading = ref(false)
 const formData = ref<Partial<TenantSaveReqVO>>(buildDefaultData())
 const formRules = reactive<FormRules<TenantSaveReqVO>>({
   name: [{ required: true, message: '租户名不能为空', trigger: 'blur' }],
-  packageId: [{ required: true, message: '租户套餐不能为空', trigger: 'blur' }],
+  packageId: [{ required: true, message: '租户套餐不能为空', trigger: 'change' }],
   contactName: [{ required: true, message: '联系人不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '租户状态不能为空', trigger: 'blur' }],
   accountCount: [{ required: true, message: '账号额度不能为空', trigger: 'blur' }],
@@ -31,7 +30,6 @@ const formRules = reactive<FormRules<TenantSaveReqVO>>({
   password: [{ required: true, message: '用户密码不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const packageList = ref<TenantPackageSimpleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData(): Partial<TenantSaveReqVO> {
@@ -66,8 +64,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载租户套餐选项
-  packageList.value = await getSimpleTenantPackageList()
 }
 
 /** 提交表单 */
@@ -119,14 +115,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入租户名" />
       </el-form-item>
       <el-form-item label="租户套餐" prop="packageId">
-        <el-select v-model="formData.packageId" clearable placeholder="请选择租户套餐">
-          <el-option
-            v-for="item in packageList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
+        <TenantPackageSelect v-model="formData.packageId" clearable />
       </el-form-item>
       <el-form-item label="联系人" prop="contactName">
         <el-input v-model="formData.contactName" placeholder="请输入联系人" />
