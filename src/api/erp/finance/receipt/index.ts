@@ -79,7 +79,9 @@ export const getFinanceReceiptPage = async (params: ErpFinanceReceiptPageReqVO) 
 
 /** 查询收款单 */
 export const getFinanceReceipt = async (id: number) => {
-  return await request.get<ErpFinanceReceiptRespVO>({ url: `/erp/finance-receipt/get?id=` + id })
+  return await request.get<ErpFinanceReceiptRespVO | null>({
+    url: `/erp/finance-receipt/get?id=` + id
+  })
 }
 
 /** 新增收款单 */

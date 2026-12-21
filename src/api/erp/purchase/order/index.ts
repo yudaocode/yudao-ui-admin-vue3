@@ -145,7 +145,9 @@ export const getPurchaseOrderPage = async (params: ErpPurchaseOrderPageReqVO) =>
 
 /** 查询采购订单 */
 export const getPurchaseOrder = async (id: number) => {
-  return await request.get<ErpPurchaseOrderRespVO>({ url: `/erp/purchase-order/get?id=` + id })
+  return await request.get<ErpPurchaseOrderRespVO | null>({
+    url: `/erp/purchase-order/get?id=` + id
+  })
 }
 
 /** 新增采购订单 */

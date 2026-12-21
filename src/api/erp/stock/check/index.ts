@@ -98,7 +98,7 @@ export const getStockCheckPage = async (params: ErpStockCheckPageReqVO) => {
 
 /** 查询库存盘点单 */
 export const getStockCheck = async (id: number) => {
-  return await request.get<ErpStockCheckRespVO>({ url: `/erp/stock-check/get?id=` + id })
+  return await request.get<ErpStockCheckRespVO | null>({ url: `/erp/stock-check/get?id=` + id })
 }
 
 /** 新增库存盘点单 */

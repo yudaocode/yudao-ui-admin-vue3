@@ -96,7 +96,7 @@ export const getStockMovePage = async (params: ErpStockMovePageReqVO) => {
 
 /** 查询库存调拨单 */
 export const getStockMove = async (id: number) => {
-  return await request.get<ErpStockMoveRespVO>({ url: `/erp/stock-move/get?id=` + id })
+  return await request.get<ErpStockMoveRespVO | null>({ url: `/erp/stock-move/get?id=` + id })
 }
 
 /** 新增库存调拨单 */

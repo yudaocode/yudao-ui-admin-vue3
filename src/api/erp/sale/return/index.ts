@@ -100,7 +100,7 @@ export const getSaleReturnPage = async (params: ErpSaleReturnPageReqVO) => {
 
 /** 查询销售退货 */
 export const getSaleReturn = async (id: number) => {
-  return await request.get<ErpSaleReturnRespVO>({ url: `/erp/sale-return/get?id=` + id })
+  return await request.get<ErpSaleReturnRespVO | null>({ url: `/erp/sale-return/get?id=` + id })
 }
 
 /** 新增销售退货 */

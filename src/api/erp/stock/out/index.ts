@@ -95,7 +95,7 @@ export const getStockOutPage = async (params: ErpStockOutPageReqVO) => {
 
 /** 查询其它出库单 */
 export const getStockOut = async (id: number) => {
-  return await request.get<ErpStockOutRespVO>({ url: `/erp/stock-out/get?id=` + id })
+  return await request.get<ErpStockOutRespVO | null>({ url: `/erp/stock-out/get?id=` + id })
 }
 
 /** 新增其它出库单 */

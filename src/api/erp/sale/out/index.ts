@@ -97,7 +97,7 @@ export const getSaleOutPage = async (params: ErpSaleOutPageReqVO) => {
 
 /** 查询销售出库 */
 export const getSaleOut = async (id: number) => {
-  return await request.get<ErpSaleOutRespVO>({ url: `/erp/sale-out/get?id=` + id })
+  return await request.get<ErpSaleOutRespVO | null>({ url: `/erp/sale-out/get?id=` + id })
 }
 
 /** 新增销售出库 */

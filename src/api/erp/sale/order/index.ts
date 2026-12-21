@@ -144,7 +144,7 @@ export const getSaleOrderPage = async (params: ErpSaleOrderPageReqVO) => {
 
 /** 查询销售订单 */
 export const getSaleOrder = async (id: number) => {
-  return await request.get<ErpSaleOrderRespVO>({ url: `/erp/sale-order/get?id=` + id })
+  return await request.get<ErpSaleOrderRespVO | null>({ url: `/erp/sale-order/get?id=` + id })
 }
 
 /** 新增销售订单 */

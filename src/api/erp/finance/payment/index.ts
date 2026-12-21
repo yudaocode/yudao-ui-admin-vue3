@@ -79,7 +79,9 @@ export const getFinancePaymentPage = async (params: ErpFinancePaymentPageReqVO) 
 
 /** 查询付款单 */
 export const getFinancePayment = async (id: number) => {
-  return await request.get<ErpFinancePaymentRespVO>({ url: `/erp/finance-payment/get?id=` + id })
+  return await request.get<ErpFinancePaymentRespVO | null>({
+    url: `/erp/finance-payment/get?id=` + id
+  })
 }
 
 /** 新增付款单 */

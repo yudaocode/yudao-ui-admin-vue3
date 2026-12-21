@@ -98,7 +98,7 @@ export const getPurchaseInPage = async (params: ErpPurchaseInPageReqVO) => {
 
 /** 查询采购入库 */
 export const getPurchaseIn = async (id: number) => {
-  return await request.get<ErpPurchaseInRespVO>({ url: `/erp/purchase-in/get?id=` + id })
+  return await request.get<ErpPurchaseInRespVO | null>({ url: `/erp/purchase-in/get?id=` + id })
 }
 
 /** 新增采购入库 */
