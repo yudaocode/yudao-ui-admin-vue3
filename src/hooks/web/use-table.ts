@@ -248,34 +248,38 @@ export const useTable = <T = any>(config?: UseTableConfig<T>) => {
         }
       }
       if (message) {
-        ElMessageBox.confirm(t('common.delMessage'), t('common.confirmTitle'), {
-          confirmButtonText: t('common.ok'),
-          cancelButtonText: t('common.cancel'),
-          type: 'warning'
-        }).then(async () => {
-          await delData(ids)
-        })
-      } else {
-        await delData(ids)
+        try {
+          await ElMessageBox.confirm(t('common.delMessage'), t('common.confirmTitle'), {
+            confirmButtonText: t('common.ok'),
+            cancelButtonText: t('common.cancel'),
+            type: 'warning'
+          })
+        } catch {
+          return
+        }
       }
+      await delData(ids)
     },
     // 导出列表
     exportList: async (fileName: string) => {
+      try {
+        await ElMessageBox.confirm(t('common.exportMessage'), t('common.confirmTitle'), {
+          confirmButtonText: t('common.ok'),
+          cancelButtonText: t('common.cancel'),
+          type: 'warning'
+        })
+      } catch {
+        return
+      }
       tableObject.exportLoading = true
-      ElMessageBox.confirm(t('common.exportMessage'), t('common.confirmTitle'), {
-        confirmButtonText: t('common.ok'),
-        cancelButtonText: t('common.cancel'),
-        type: 'warning'
-      })
-        .then(async () => {
-          const res = await config?.exportListApi?.(unref(paramsObj) as unknown as T)
-          if (res) {
-            download.excel(res as unknown as Blob, fileName)
-          }
-        })
-        .finally(() => {
-          tableObject.exportLoading = false
-        })
+      try {
+        const res = await config?.exportListApi?.(unref(paramsObj) as unknown as T)
+        if (res) {
+          download.excel(res as unknown as Blob, fileName)
+        }
+      } finally {
+        tableObject.exportLoading = false
+      }
     }
   }
 
