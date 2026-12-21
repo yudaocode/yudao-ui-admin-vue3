@@ -77,33 +77,33 @@ function handleForm(row?: IotSceneRuleRespVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSceneRule(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSceneRule(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 切换场景联动状态 */
 async function handleToggleStatus(row: IotSceneRuleRespVO) {
+  // 修改状态的二次确认
+  const text = row.status === CommonStatusEnum.ENABLE ? '禁用' : '启用'
   try {
-    // 修改状态的二次确认
-    const text = row.status === CommonStatusEnum.ENABLE ? '禁用' : '启用'
     await message.confirm('确认要' + text + '"' + row.name + '"吗?')
-    // 发起修改状态
-    await updateSceneRuleStatus(
-      row.id!,
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-    )
-    message.success(text + '成功')
-    // 刷新列表
-    await handleRefresh()
   } catch {
-    // 取消后，进行恢复按钮
-    row.status =
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  // 发起修改状态
+  await updateSceneRuleStatus(
+    row.id!,
+    row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  )
+  message.success(text + '成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的规则 */

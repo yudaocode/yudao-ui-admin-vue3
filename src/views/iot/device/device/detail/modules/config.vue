@@ -63,18 +63,18 @@ async function saveConfig() {
 async function handleConfigPush() {
   try {
     await message.confirm('确定要推送配置到设备吗？此操作将远程更新设备配置。', '配置推送确认')
-
-    pushLoading.value = true
-
+  } catch {
+    return
+  }
+  pushLoading.value = true
+  try {
     // 发起推送
     await sendDeviceMessage({
       deviceId: props.device.id,
       method: IotDeviceMessageMethodEnum.CONFIG_PUSH.method,
       params: config.value
     })
-
     message.success('配置推送成功！')
-  } catch {
   } finally {
     pushLoading.value = false
   }

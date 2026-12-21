@@ -111,21 +111,25 @@ async function handleBindSubmit() {
 async function handleUnbind(id: number) {
   try {
     await message.confirm('确定要解绑该子设备吗？')
-    await unbindDeviceGateway({ subIds: [id], gatewayId: props.gatewayId })
-    message.success('解绑成功')
-    await loadSubDeviceList()
-  } catch {}
+  } catch {
+    return
+  }
+  await unbindDeviceGateway({ subIds: [id], gatewayId: props.gatewayId })
+  message.success('解绑成功')
+  await loadSubDeviceList()
 }
 
 /** 批量解绑 */
 async function handleUnbindBatch() {
   try {
     await message.confirm(`确定要解绑选中的 ${selectedIds.value.length} 个子设备吗？`)
-    await unbindDeviceGateway({ subIds: selectedIds.value, gatewayId: props.gatewayId })
-    message.success('批量解绑成功')
-    selectedIds.value = []
-    await loadSubDeviceList()
-  } catch {}
+  } catch {
+    return
+  }
+  await unbindDeviceGateway({ subIds: selectedIds.value, gatewayId: props.gatewayId })
+  message.success('批量解绑成功')
+  selectedIds.value = []
+  await loadSubDeviceList()
 }
 
 /** 初始化 */

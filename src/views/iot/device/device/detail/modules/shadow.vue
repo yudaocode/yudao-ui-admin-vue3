@@ -178,9 +178,13 @@ async function handleUpdateDesired() {
 
 /** 重置影子：二次确认后清空 */
 async function handleReset() {
-  await message.confirm(
-    '确认重置该设备的影子文档？此操作将清空 desired、reported 和 metadata，版本号归 0。'
-  )
+  try {
+    await message.confirm(
+      '确认重置该设备的影子文档？此操作将清空 desired、reported 和 metadata，版本号归 0。'
+    )
+  } catch {
+    return
+  }
   resetting.value = true
   try {
     await resetDeviceShadow(props.deviceId)

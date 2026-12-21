@@ -87,12 +87,14 @@ function handlePointForm(id?: number) {
 async function handleDeletePoint(id: number, name: string) {
   try {
     await message.delConfirm('确定要删除点位【' + name + '】吗？')
-    // 发起删除
-    await deleteDeviceModbusPoint(id)
-    message.success('删除成功')
-    // 刷新列表
-    await getPointPage()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDeviceModbusPoint(id)
+  message.success('删除成功')
+  // 刷新列表
+  await getPointPage()
 }
 
 /** 格式化功能码 */

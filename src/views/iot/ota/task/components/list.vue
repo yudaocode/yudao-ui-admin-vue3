@@ -68,13 +68,13 @@ function handleTaskDetail(id: number) {
 async function handleCancelTask(id: number) {
   try {
     await message.confirm('确认要取消该升级任务吗？')
-    await cancelOtaTask(id)
-    message.success('取消成功')
-    // 刷新数据
-    await refresh()
-  } catch (error) {
-    console.error('取消任务失败', error)
+  } catch {
+    return
   }
+  await cancelOtaTask(id)
+  message.success('取消成功')
+  // 刷新数据
+  await refresh()
 }
 
 /** 刷新升级任务列表，并通知父组件 */

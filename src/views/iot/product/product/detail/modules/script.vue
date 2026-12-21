@@ -54,7 +54,11 @@ async function handleSave() {
     message.warning('脚本内容不能超过 32KB（UTF-8）')
     return
   }
-  await message.confirm('保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效。确认保存？')
+  try {
+    await message.confirm('保存后，连接健康时通常一个刷新周期内对该产品的全部设备生效。确认保存？')
+  } catch {
+    return
+  }
   saving.value = true
   try {
     await updateProductScript({
@@ -72,7 +76,13 @@ async function handleSave() {
 async function handleToggle(enabled: boolean) {
   const action = enabled ? '启用' : '停用'
   const dirtyTip = dirty.value ? '当前有未保存的修改，生效的是已保存的内容。' : ''
-  await message.confirm(`${dirtyTip}确认${action}数据解析脚本？连接健康时通常一个刷新周期内生效。`)
+  try {
+    await message.confirm(
+      `${dirtyTip}确认${action}数据解析脚本？连接健康时通常一个刷新周期内生效。`
+    )
+  } catch {
+    return
+  }
   toggling.value = true
   try {
     await updateProductScript({ id: props.product.id, scriptEnabled: enabled })
@@ -85,7 +95,11 @@ async function handleToggle(enabled: boolean) {
 
 /** 恢复为已保存内容：放弃未保存的修改 */
 async function handleRestore() {
-  await message.confirm('确认放弃未保存的修改，恢复为已保存内容？')
+  try {
+    await message.confirm('确认放弃未保存的修改，恢复为已保存内容？')
+  } catch {
+    return
+  }
   editorContent.value = savedContent.value
 }
 

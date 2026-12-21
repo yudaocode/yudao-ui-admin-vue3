@@ -214,16 +214,24 @@ async function handleRawPush() {
   }
 
   // 2. 二次确认
-  await message.confirm(`将真实发送给设备（${bytes.length} 字节），确认发送？`)
+  try {
+    await message.confirm(`将真实发送给设备（${bytes.length} 字节），确认发送？`)
+  } catch {
+    return
+  }
   const writeName = isModbusProduct.value ? MODBUS_WRITE_FUNCTION_CODES[bytes[0]] : undefined
   if (writeName) {
     const functionCode = bytes[0].toString(16).toUpperCase().padStart(2, '0')
     const address = (bytes[1] << 8) | bytes[2]
     const addressHex = address.toString(16).toUpperCase().padStart(4, '0')
-    await message.confirm(
-      `这是 Modbus 写操作：功能码 0x${functionCode}（${writeName}），地址 ${address}（0x${addressHex}）。确认写入设备？`,
-      '写操作确认'
-    )
+    try {
+      await message.confirm(
+        `这是 Modbus 写操作：功能码 0x${functionCode}（${writeName}），地址 ${address}（0x${addressHex}）。确认写入设备？`,
+        '写操作确认'
+      )
+    } catch {
+      return
+    }
   }
 
   // 3. 发送

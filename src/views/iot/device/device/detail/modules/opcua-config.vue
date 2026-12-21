@@ -116,12 +116,14 @@ function handlePointForm(id?: number) {
 async function handleDeletePoint(row: IotDeviceOpcUaPointRespVO) {
   try {
     await message.delConfirm('确定要删除点位【' + (row.name || row.nodeId) + '】吗？')
-    // 发起删除
-    await deleteDeviceOpcUaPoint(row.id!)
-    message.success('删除成功')
-    // 刷新列表
-    await getPointPage()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDeviceOpcUaPoint(row.id!)
+  message.success('删除成功')
+  // 刷新列表
+  await getPointPage()
 }
 
 /** 初始化 */

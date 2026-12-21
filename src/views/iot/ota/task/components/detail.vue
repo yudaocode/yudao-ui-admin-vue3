@@ -120,17 +120,17 @@ function handleTabClick(tab: TabsPaneContext) {
 async function handleCancelUpgrade(record: IotOtaTaskRecordRespVO) {
   try {
     await message.confirm('确认要取消该设备的升级任务吗？')
-    await cancelOtaTaskRecord(record.id!)
-    message.success('取消成功')
-    // 刷新数据
-    await getRecordList()
-    await getStatistics()
-    await getTaskInfo()
-    // 通知父组件刷新数据
-    emit('success')
-  } catch (error) {
-    console.error('取消升级失败', error)
+  } catch {
+    return
   }
+  await cancelOtaTaskRecord(record.id!)
+  message.success('取消成功')
+  // 刷新数据
+  await getRecordList()
+  await getStatistics()
+  await getTaskInfo()
+  // 通知父组件刷新数据
+  emit('success')
 }
 
 /** 供父组件打开详情弹窗 */
