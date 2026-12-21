@@ -2,20 +2,19 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 
-import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import type { IotAlertRecordPageReqVO, IotAlertRecordRespVO } from '@/api/iot/alert/record'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { ElMessageBox } from 'element-plus'
 
-import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 import { getAlertRecordPage, processAlertRecord } from '@/api/iot/alert/record'
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getSimpleProductList } from '@/api/iot/product/product'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { AlertConfigSelect } from '@/views/iot/alert/config/components'
 
 defineOptions({ name: 'IotAlertRecord' })
 
@@ -24,7 +23,6 @@ const message = useMessage()
 const loading = ref(true)
 const list = ref<IotAlertRecordRespVO[]>([])
 const total = ref(0)
-const alertConfigList = ref<IotAlertConfigRespVO[]>([])
 const productList = ref<IotProductRespVO[]>([])
 const deviceList = ref<IotDeviceRespVO[]>([])
 const queryParams = reactive<IotAlertRecordPageReqVO>({
@@ -109,7 +107,6 @@ async function handleProcess(row: IotAlertRecordRespVO) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  alertConfigList.value = await getSimpleAlertConfigList()
   productList.value = await getSimpleProductList()
   deviceList.value = await getSimpleDeviceList()
 })
@@ -126,20 +123,7 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="告警配置" prop="configId">
-        <ElSelect
-          v-model="queryParams.configId"
-          placeholder="请选择告警配置"
-          clearable
-          filterable
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="config in alertConfigList"
-            :key="config.id"
-            :label="config.name"
-            :value="config.id"
-          />
-        </ElSelect>
+        <AlertConfigSelect v-model="queryParams.configId" clearable class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="告警级别" prop="configLevel">
         <ElSelect

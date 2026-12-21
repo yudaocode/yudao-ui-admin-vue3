@@ -3,16 +3,15 @@
 import type { FormInstance } from 'element-plus'
 
 import type { IotAlertConfigSaveReqVO } from '@/api/iot/alert/config'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
 import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
-import { getSimpleUserList } from '@/api/system/user'
 import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { MailTemplateSelect } from '@/views/system/mail/template/components'
 import { NotifyTemplateSelect } from '@/views/system/notify/template/components'
 import { SmsTemplateSelect } from '@/views/system/sms/template/components'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AlertConfigForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -58,7 +57,6 @@ const formRules = reactive<Record<string, any>>({
 })
 const formRef = ref<FormInstance>()
 const sceneRuleOptions = ref<any[]>([])
-const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 按接收类型同步模板校验规则 */
 function syncTemplateFormRules() {
@@ -123,12 +121,10 @@ async function open(id?: number) {
   await loadOptions()
 }
 
-/** 加载场景联动规则和接收用户选项 */
+/** 加载场景联动规则选项 */
 async function loadOptions() {
   try {
-    const [scenes, users] = await Promise.all([getSimpleSceneRuleList(), getSimpleUserList()])
-    sceneRuleOptions.value = scenes
-    userOptions.value = users
+    sceneRuleOptions.value = await getSimpleSceneRuleList()
   } catch (error) {
     console.error('加载选项数据失败:', error)
   }
@@ -234,19 +230,12 @@ defineExpose({ open })
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="接收的用户" prop="receiveUserIds">
-        <ElSelect
+        <UserSelect
           v-model="formData.receiveUserIds"
           multiple
+          :clearable="false"
           placeholder="请选择接收的用户"
-          class="w-full"
-        >
-          <ElOption
-            v-for="user in userOptions"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="接收类型" prop="receiveTypes">
         <ElSelect

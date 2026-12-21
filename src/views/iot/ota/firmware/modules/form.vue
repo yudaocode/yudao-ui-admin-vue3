@@ -7,11 +7,10 @@ import type {
   IotOtaFirmwareRespVO,
   IotOtaFirmwareUpdateReqVO
 } from '@/api/iot/ota/firmware'
-import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { createOtaFirmware, getOtaFirmware, updateOtaFirmware } from '@/api/iot/ota/firmware'
-import { getSimpleProductList } from '@/api/iot/product/product'
 import { FileUpload } from '@/components/upload'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 defineOptions({ name: 'IoTOtaFirmwareForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -22,7 +21,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'} OTA 固件`)
 const formLoading = ref(false)
-const productList = ref<IotProductRespVO[]>([])
 const defaultData: Partial<IotOtaFirmwareRespVO> = {
   id: undefined,
   name: undefined,
@@ -62,8 +60,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载产品列表
-  productList.value = await getSimpleProductList()
 }
 
 /** 提交表单 */
@@ -123,20 +119,7 @@ defineExpose({ open })
         />
       </ElFormItem>
       <ElFormItem label="所属产品" prop="productId">
-        <ElSelect
-          v-model="formData.productId"
-          placeholder="请选择产品"
-          clearable
-          class="!w-100%"
-          :disabled="!!formData.id"
-        >
-          <ElOption
-            v-for="product in productList"
-            :key="product.id"
-            :label="product.name"
-            :value="product.id"
-          />
-        </ElSelect>
+        <ProductSelect v-model="formData.productId" class="!w-100%" :disabled="!!formData.id" />
       </ElFormItem>
       <ElFormItem label="版本号" prop="version" v-if="!formData.id">
         <ElInput v-model="formData.version" placeholder="请输入版本号" />
