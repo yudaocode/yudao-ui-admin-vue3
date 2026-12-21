@@ -55,6 +55,7 @@ async function getDetail() {
     if (res == null) {
       message.notifyError('售后订单不存在')
       close()
+      return
     }
     detailData.value = res
   }

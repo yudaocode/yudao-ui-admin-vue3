@@ -4,7 +4,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 import type {
-  PointActivityRespVO,
   PointActivitySaveReqVO,
   PointProductRespVO,
   PointProductSaveReqVO
@@ -161,7 +160,12 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      const data = (await getPointActivity(id)) as PointActivityRespVO
+      const data = await getPointActivity(id)
+      if (!data) {
+        message.error('积分商城活动不存在')
+        dialogVisible.value = false
+        return
+      }
       isFormUpdate.value = true
       await getSpuDetails(
         data.spuId!,

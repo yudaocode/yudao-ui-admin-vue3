@@ -36,7 +36,7 @@ async function loadSpuDetail(spuId: number) {
   loading.value = true
   try {
     const spu = await getSpuDetail(spuId)
-    list.value = spu.skus ?? []
+    list.value = spu?.skus ?? []
   } finally {
     loading.value = false
   }

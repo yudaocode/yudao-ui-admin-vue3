@@ -152,7 +152,7 @@ export const updateSpuStatus = async (data: ProductSpuUpdateStatusReqVO) => {
 
 /** 查询商品 SPU 详情 */
 export const getSpuDetail = async (id: number) => {
-  return await request.get<ProductSpuRespVO>({ url: '/product/spu/get-detail?id=' + id })
+  return await request.get<ProductSpuRespVO | null>({ url: '/product/spu/get-detail?id=' + id })
 }
 
 /** 查询商品 SPU 详情列表 */

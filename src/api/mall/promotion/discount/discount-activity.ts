@@ -48,7 +48,7 @@ export const getDiscountActivityPage = async (params: DiscountActivityPageReqVO)
 
 /** 查询限时折扣活动 */
 export const getDiscountActivity = async (id: number) => {
-  return await request.get<DiscountActivityRespVO>({
+  return await request.get<DiscountActivityRespVO | null>({
     url: '/promotion/discount-activity/get?id=' + id
   })
 }

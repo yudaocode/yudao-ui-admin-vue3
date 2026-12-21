@@ -45,6 +45,11 @@ async function open(id?: number) {
   formLoading.value = true
   try {
     const user = await getUser(id)
+    if (!user) {
+      message.error('会员用户不存在')
+      dialogVisible.value = false
+      return
+    }
     const wallet = await getWallet({ userId: user.id! })
     formData.value.id = user.id
     formData.value.nickname = user.nickname

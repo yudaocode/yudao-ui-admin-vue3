@@ -8,6 +8,8 @@ import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PayOrderDetail' })
 
+const message = useMessage()
+
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
 const detailData = ref<Partial<PayOrderDetailsRespVO>>({})
@@ -17,7 +19,13 @@ async function open(id: number) {
   detailLoading.value = true
   dialogVisible.value = true
   try {
-    detailData.value = await getOrderDetail(id)
+    const data = await getOrderDetail(id)
+    if (!data) {
+      message.warning('支付订单不存在')
+      dialogVisible.value = false
+      return
+    }
+    detailData.value = data
   } finally {
     detailLoading.value = false
   }

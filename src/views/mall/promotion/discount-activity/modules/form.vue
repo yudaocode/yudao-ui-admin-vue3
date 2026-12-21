@@ -168,7 +168,12 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      const data = (await getDiscountActivity(id)) as DiscountActivityRespVO
+      const data = await getDiscountActivity(id)
+      if (!data) {
+        message.error('限时折扣活动不存在')
+        dialogVisible.value = false
+        return
+      }
       for (let productsKey in data.products) {
         const supId = data.products[productsKey].spuId
         await getSpuDetails(

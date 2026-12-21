@@ -123,7 +123,9 @@ export const getAfterSalePage = async (params: AfterSalePageReqVO) => {
 
 /** 查询售后订单详情 */
 export const getAfterSaleDetail = async (id: number) => {
-  return await request.get<AfterSaleDetailRespVO>({ url: '/trade/after-sale/get-detail?id=' + id })
+  return await request.get<AfterSaleDetailRespVO | null>({
+    url: '/trade/after-sale/get-detail?id=' + id
+  })
 }
 
 /** 同意售后 */

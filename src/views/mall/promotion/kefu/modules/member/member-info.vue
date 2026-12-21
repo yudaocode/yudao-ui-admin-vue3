@@ -101,7 +101,7 @@ async function getUserWallet() {
 }
 
 const loading = ref(true)
-const user = ref<MemberUserRespVO>({} as MemberUserRespVO)
+const user = ref<MemberUserRespVO | null>(null)
 /** 获得用户 */
 async function getUserData() {
   loading.value = true
@@ -143,13 +143,13 @@ defineExpose({ initHistory })
     <el-main class="kefu-content p-10px!">
       <div v-if="!isEmpty(conversation)" v-loading="loading">
         <!-- 基本信息 -->
-        <UserBasicInfo v-if="activeTab === '会员信息'" :user="user" mode="kefu">
+        <UserBasicInfo v-if="activeTab === '会员信息' && user" :user="user" mode="kefu">
           <template #header>
             <CardTitle title="基本信息" />
           </template>
         </UserBasicInfo>
         <!-- 账户信息 -->
-        <el-card v-if="activeTab === '会员信息'" class="h-full mt-10px" shadow="never">
+        <el-card v-if="activeTab === '会员信息' && user" class="h-full mt-10px" shadow="never">
           <template #header>
             <CardTitle title="账户信息" />
           </template>

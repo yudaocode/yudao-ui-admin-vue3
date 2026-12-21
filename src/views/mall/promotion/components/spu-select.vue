@@ -138,7 +138,12 @@ async function expandChange(row: ProductSpuRespVO, expandedRows?: ProductSpuResp
     return
   }
   // 获取 SPU 详情
-  const res = (await getSpuDetail(row.id as number)) as ProductSpuRespVO
+  const res = await getSpuDetail(row.id as number)
+  if (!res) {
+    message.warning('商品不存在')
+    expandRowKeys.value = []
+    return
+  }
   res.skus?.forEach((item: any) => {
     item.price = formatFenToYuan(item.price)
     item.marketPrice = formatFenToYuan(item.marketPrice)

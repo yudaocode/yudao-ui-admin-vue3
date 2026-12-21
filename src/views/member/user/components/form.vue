@@ -51,8 +51,14 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
+      const user = await getUser(id)
+      if (!user) {
+        message.error('会员用户不存在')
+        dialogVisible.value = false
+        return
+      }
       formData.value = {
-        ...(await getUser(id)),
+        ...user,
         tagIds: [],
         groupId: undefined
       }

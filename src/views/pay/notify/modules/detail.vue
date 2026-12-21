@@ -7,6 +7,8 @@ import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'PayNotifyDetail' })
 
+const message = useMessage()
+
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
 const detailData = ref<Partial<PayNotifyTaskDetailRespVO>>({
@@ -18,7 +20,13 @@ async function open(id: number) {
   detailLoading.value = true
   dialogVisible.value = true
   try {
-    detailData.value = await getNotifyTaskDetail(id)
+    const data = await getNotifyTaskDetail(id)
+    if (!data) {
+      message.warning('回调通知不存在')
+      dialogVisible.value = false
+      return
+    }
+    detailData.value = data
   } finally {
     detailLoading.value = false
   }

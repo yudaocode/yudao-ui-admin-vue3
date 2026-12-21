@@ -132,7 +132,9 @@ export async function getOrder(id: number, sync?: boolean) {
 
 /** 查询支付订单详情 */
 export async function getOrderDetail(id: number) {
-  return await request.get<PayOrderDetailsRespVO>({ url: '/pay/order/get-detail?id=' + id })
+  return await request.get<PayOrderDetailsRespVO | null>({
+    url: '/pay/order/get-detail?id=' + id
+  })
 }
 
 /** 提交支付订单 */

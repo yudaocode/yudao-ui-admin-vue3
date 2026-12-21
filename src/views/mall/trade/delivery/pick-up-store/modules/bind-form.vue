@@ -35,6 +35,11 @@ async function open(id: number) {
   formLoading.value = true
   try {
     const data = await getDeliveryPickUpStore(id)
+    if (!data) {
+      message.error('自提门店不存在')
+      dialogVisible.value = false
+      return
+    }
     formData.value = {
       id: data.id,
       name: data.name,

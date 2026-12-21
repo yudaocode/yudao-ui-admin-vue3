@@ -42,7 +42,7 @@ const detailData = ref<Partial<TradeOrderDetailRespVO>>({
 }) // 订单详情
 const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
 const expressTrackList = ref<Array<{ time?: Date | string; content?: string }>>([])
-const pickUpStore = ref<DeliveryPickUpStoreRespVO>()
+const pickUpStore = ref<DeliveryPickUpStoreRespVO | null>()
 const updateRemarkForm = ref<InstanceType<typeof OrderUpdateRemarkForm>>()
 const deliveryFormRef = ref<InstanceType<typeof OrderDeliveryForm>>()
 const updateAddressFormRef = ref<InstanceType<typeof OrderUpdateAddressForm>>()
@@ -67,7 +67,7 @@ function getUserTypeColor(type: number) {
 /** 加载订单详情 */
 async function getDetail() {
   if (id) {
-    const res = (await getOrderDetail(id)) as TradeOrderDetailRespVO
+    const res = await getOrderDetail(id)
     // 订单不存在时关闭页面返回
     if (!res) {
       message.error('交易订单不存在')

@@ -68,7 +68,9 @@ export const getPointActivityPage = async (params: PointActivityPageReqVO) => {
 
 /** 查询积分商城活动 */
 export const getPointActivity = async (id: number) => {
-  return await request.get<PointActivityRespVO>({ url: '/promotion/point-activity/get?id=' + id })
+  return await request.get<PointActivityRespVO | null>({
+    url: '/promotion/point-activity/get?id=' + id
+  })
 }
 
 /** 查询指定编号的积分商城活动列表 */

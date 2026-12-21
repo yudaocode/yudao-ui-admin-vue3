@@ -45,7 +45,13 @@ const formRef = ref<InstanceType<typeof UserForm>>()
 async function getDetail() {
   loading.value = true
   try {
-    detailData.value = await getUser(id)
+    const data = await getUser(id)
+    if (!data) {
+      ElMessage.warning('会员用户不存在')
+      delView(unref(currentRoute))
+      return
+    }
+    detailData.value = data
   } finally {
     loading.value = false
   }

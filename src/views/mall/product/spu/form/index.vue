@@ -80,7 +80,12 @@ async function getDetail() {
   const view = unref(currentRoute) // 发起加载的商品页，失败时只关闭它
   formLoading.value = true
   try {
-    const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
+    const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO> | null
+    if (!res) {
+      message.warning('商品不存在')
+      close()
+      return
+    }
     res.skus?.forEach((item: any) => {
       if (isDetail.value) {
         item.price = formatFenToYuan(item.price)
