@@ -7,14 +7,14 @@ import type { ErpFinancePaymentPageReqVO, ErpFinancePaymentRespVO } from '@/api/
 import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
 import {
   deleteFinancePayment,
   exportFinancePayment,
   getFinancePaymentPage,
   updateFinancePaymentStatus
 } from '@/api/erp/finance/payment'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
 import { yuanFormatter } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
@@ -144,9 +144,9 @@ async function handleUpdateStatus(id: number, status: number) {
 onMounted(async () => {
   await handleQuery()
   // 加载供应商、用户、账户
-  supplierList.value = await getSupplierSimpleList()
+  supplierList.value = await getSimpleSupplierList()
   userList.value = await getSimpleUserList()
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
 })
 </script>
 

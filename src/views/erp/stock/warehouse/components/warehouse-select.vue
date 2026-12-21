@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 
 defineOptions({ name: 'ErpWarehouseSelect' })
 
@@ -12,7 +12,7 @@ const warehouseList = ref<ErpWarehouseRespVO[]>([])
 
 /** 加载仓库精简列表 */
 async function load() {
-  warehouseList.value = await getWarehouseSimpleList()
+  warehouseList.value = await getSimpleWarehouseList()
 }
 
 defineExpose({ load })

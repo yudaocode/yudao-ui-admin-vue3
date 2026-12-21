@@ -7,14 +7,14 @@ import type { ErpFinanceReceiptPageReqVO, ErpFinanceReceiptRespVO } from '@/api/
 import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
 import {
   deleteFinanceReceipt,
   exportFinanceReceipt,
   getFinanceReceiptPage,
   updateFinanceReceiptStatus
 } from '@/api/erp/finance/receipt'
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import { getSimpleUserList } from '@/api/system/user'
 import { yuanFormatter } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
@@ -144,9 +144,9 @@ async function handleUpdateStatus(id: number, status: number) {
 onMounted(async () => {
   await handleQuery()
   // 加载客户、用户、账户
-  customerList.value = await getCustomerSimpleList()
+  customerList.value = await getSimpleCustomerList()
   userList.value = await getSimpleUserList()
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
 })
 </script>
 

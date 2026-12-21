@@ -7,14 +7,14 @@ import type { ErpPurchaseOrderPageReqVO, ErpPurchaseOrderRespVO } from '@/api/er
 import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import {
   deletePurchaseOrder,
   exportPurchaseOrder,
   getPurchaseOrderPage,
   updatePurchaseOrderStatus
 } from '@/api/erp/purchase/order'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
 import { yuanFormatter, countFormatter } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
@@ -143,8 +143,8 @@ async function handleUpdateStatus(id: number, status: number) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  productList.value = await getProductSimpleList()
-  supplierList.value = await getSupplierSimpleList()
+  productList.value = await getSimpleProductList()
+  supplierList.value = await getSimpleSupplierList()
   userList.value = await getSimpleUserList()
 })
 </script>

@@ -8,13 +8,13 @@ import type { ErpPurchaseReturnRespVO, ErpPurchaseReturnSaveReqVO } from '@/api/
 import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
 import {
   createPurchaseReturn,
   getPurchaseReturn,
   updatePurchaseReturn
 } from '@/api/erp/purchase/return'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 
@@ -110,9 +110,9 @@ async function open(type: string, id?: number) {
       formLoading.value = false
     }
   }
-  supplierList.value = await getSupplierSimpleList()
+  supplierList.value = await getSimpleSupplierList()
   userList.value = await getSimpleUserList()
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
   const defaultAccount = accountList.value.find((item) => item.defaultStatus)
   if (!id && defaultAccount) {
     formData.value.accountId = defaultAccount.id

@@ -6,9 +6,9 @@ import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
 import type { ProductSaveReqVO } from '@/api/erp/product/product'
 import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
 
-import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
-import { getProductUnitSimpleList } from '@/api/erp/product/unit'
+import { getSimpleProductUnitList } from '@/api/erp/product/unit'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
@@ -66,10 +66,10 @@ async function open(id?: number) {
     }
   }
   // 加载产品分类
-  const categoryData = await getProductCategorySimpleList()
+  const categoryData = await getSimpleProductCategoryList()
   categoryList.value = handleTree(categoryData, 'id', 'parentId')
   // 加载产品单位
-  unitList.value = await getProductUnitSimpleList()
+  unitList.value = await getSimpleProductUnitList()
 }
 
 /** 提交表单 */

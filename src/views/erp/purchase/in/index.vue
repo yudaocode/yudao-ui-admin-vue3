@@ -8,15 +8,15 @@ import type { ErpPurchaseInPageReqVO, ErpPurchaseInRespVO } from '@/api/erp/purc
 import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import {
   deletePurchaseIn,
   exportPurchaseIn,
   getPurchaseInPage,
   updatePurchaseInStatus
 } from '@/api/erp/purchase/in'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan, yuanFormatter, countFormatter } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
@@ -150,11 +150,11 @@ async function handleUpdateStatus(id: number, status: number) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  productList.value = await getProductSimpleList()
-  supplierList.value = await getSupplierSimpleList()
+  productList.value = await getSimpleProductList()
+  supplierList.value = await getSimpleSupplierList()
   userList.value = await getSimpleUserList()
   await warehouseSelectRef.value?.load()
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
 })
 </script>
 

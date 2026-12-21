@@ -57,7 +57,7 @@ export const getProductPage = async (params: ErpProductPageReqVO) => {
 }
 
 /** 查询产品精简列表 */
-export const getProductSimpleList = async () => {
+export const getSimpleProductList = async () => {
   return await request.get<ErpProductRespVO[]>({ url: `/erp/product/simple-list` })
 }
 

@@ -5,7 +5,7 @@ import type { SaleOrderItemVO } from '@/api/erp/sale/order'
 import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { formatYuan, multiplyAmount, percentToRatio, getSumValue, formatCount } from '@/utils'
 
 const props = defineProps<{
@@ -121,7 +121,7 @@ async function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  warehouseList.value = await getWarehouseSimpleList()
+  warehouseList.value = await getSimpleWarehouseList()
   defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
 })
 

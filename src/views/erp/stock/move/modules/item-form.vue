@@ -4,9 +4,9 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import { getStockByProductAndWarehouse } from '@/api/erp/stock/stock'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { formatYuan, multiplyAmount, getSumValue, formatCount } from '@/utils'
 
 const props = defineProps<{
@@ -138,8 +138,8 @@ async function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  productList.value = await getProductSimpleList()
-  warehouseList.value = await getWarehouseSimpleList()
+  productList.value = await getSimpleProductList()
+  warehouseList.value = await getSimpleWarehouseList()
   defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
   // 默认添加一个
   if (formData.value.length === 0) {

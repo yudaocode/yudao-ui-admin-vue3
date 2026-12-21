@@ -9,7 +9,7 @@ import type {
   ErpProductRespVO
 } from '@/api/erp/product/product'
 
-import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import {
   deleteProduct,
   exportProduct,
@@ -120,7 +120,7 @@ async function handleExport() {
 onMounted(async () => {
   await handleQuery()
   // 加载产品分类
-  const categoryData = await getProductCategorySimpleList()
+  const categoryData = await getSimpleProductCategoryList()
   categoryList.value = handleTree(categoryData, 'id', 'parentId')
 })
 </script>

@@ -7,8 +7,8 @@ import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import type { ErpStockOutPageReqVO, ErpStockOutRespVO } from '@/api/erp/stock/out'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleProductList } from '@/api/erp/product/product'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import {
   deleteStockOut,
   exportStockOut,
@@ -145,9 +145,9 @@ async function handleUpdateStatus(id: number, status: number) {
 onMounted(async () => {
   await handleRefresh()
   // 加载产品、仓库列表、客户
-  productList.value = await getProductSimpleList()
+  productList.value = await getSimpleProductList()
   await warehouseSelectRef.value?.load()
-  customerList.value = await getCustomerSimpleList()
+  customerList.value = await getSimpleCustomerList()
   userList.value = await getSimpleUserList()
 })
 </script>

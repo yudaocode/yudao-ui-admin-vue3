@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpPurchaseReturnPageReqVO, ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
 import { formatYuan, yuanFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
@@ -68,7 +68,7 @@ async function open(supplierId: number) {
   queryParams.supplierId = supplierId
   await handleReset()
   // 加载产品列表
-  productList.value = await getProductSimpleList()
+  productList.value = await getSimpleProductList()
 }
 
 /** 提交选择 */

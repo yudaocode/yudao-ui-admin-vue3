@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpSaleOrderPageReqVO, ErpSaleOrderRespVO } from '@/api/erp/sale/order'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import { getSaleOrderPage } from '@/api/erp/sale/order'
 import { yuanFormatter, countFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
@@ -40,7 +40,7 @@ async function open() {
   dialogVisible.value = true
   await nextTick() // 等待，避免 queryFormRef 为空
   await handleReset()
-  productList.value = await getProductSimpleList()
+  productList.value = await getSimpleProductList()
 }
 
 /** 提交选择 */

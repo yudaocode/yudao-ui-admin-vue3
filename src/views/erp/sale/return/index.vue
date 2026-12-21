@@ -8,9 +8,9 @@ import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import type { ErpSaleReturnPageReqVO, ErpSaleReturnRespVO } from '@/api/erp/sale/return'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
-import { getProductSimpleList } from '@/api/erp/product/product'
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
+import { getSimpleProductList } from '@/api/erp/product/product'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import {
   deleteSaleReturn,
   exportSaleReturn,
@@ -150,11 +150,11 @@ async function handleUpdateStatus(id: number, status: number) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  productList.value = await getProductSimpleList()
-  customerList.value = await getCustomerSimpleList()
+  productList.value = await getSimpleProductList()
+  customerList.value = await getSimpleCustomerList()
   userList.value = await getSimpleUserList()
   await warehouseSelectRef.value?.load()
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
 })
 </script>
 

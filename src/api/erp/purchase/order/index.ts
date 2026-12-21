@@ -90,25 +90,25 @@ export interface ErpPurchaseOrderItemSaveReqVO {
  * 采购订单、入库、退货表单共用的明细行，含前端计算与回填字段，不是后端 VO
  */
 export interface PurchaseOrderItemVO {
-  id?: number
-  orderItemId?: number
-  productId?: number
-  productName?: string
-  productUnitId?: number
-  productUnitName?: string
-  productBarCode?: string
-  productPrice?: number
-  stockCount?: number
-  count: number
-  totalCount?: number
-  inCount?: number
-  returnCount?: number
-  totalProductPrice?: number
-  taxPercent?: number
-  taxPrice?: number
-  totalPrice?: number
-  remark?: string
-  warehouseId?: number
+  id?: number // 明细编号
+  orderItemId?: number // 采购订单项编号
+  productId?: number // 产品编号
+  productName?: string // 产品名称
+  productUnitId?: number // 产品单位编号
+  productUnitName?: string // 产品单位名称
+  productBarCode?: string // 产品条码
+  productPrice?: number // 产品单价
+  stockCount?: number // 库存数量
+  count: number // 产品数量
+  totalCount?: number // 原订单项数量
+  inCount?: number // 采购入库数量
+  returnCount?: number // 采购退货数量
+  totalProductPrice?: number // 产品金额，单位：元
+  taxPercent?: number // 税率，百分比
+  taxPrice?: number // 税额，单位：元
+  totalPrice?: number // 总金额，单位：元
+  remark?: string // 备注
+  warehouseId?: number // 仓库编号
 }
 
 /** ERP 单据产品明细导入结果 VO */

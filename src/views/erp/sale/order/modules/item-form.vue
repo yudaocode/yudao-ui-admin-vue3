@@ -4,7 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { SaleOrderItemVO } from '@/api/erp/sale/order'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import { getStockCount } from '@/api/erp/stock/stock'
 import { formatYuan, multiplyAmount, percentToRatio, getSumValue, formatCount } from '@/utils'
 
@@ -134,7 +134,7 @@ async function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  productList.value = await getProductSimpleList()
+  productList.value = await getSimpleProductList()
   // 默认添加一个
   if (formData.value.length === 0) {
     handleAdd()

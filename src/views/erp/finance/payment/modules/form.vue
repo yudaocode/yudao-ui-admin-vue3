@@ -7,13 +7,13 @@ import type { ErpFinancePaymentRespVO, ErpFinancePaymentSaveReqVO } from '@/api/
 import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
 import {
   createFinancePayment,
   getFinancePayment,
   updateFinancePayment
 } from '@/api/erp/finance/payment'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan } from '@/utils'
 
@@ -104,11 +104,11 @@ async function open(type: string, id?: number) {
     }
   }
   // 加载供应商列表
-  supplierList.value = await getSupplierSimpleList()
+  supplierList.value = await getSimpleSupplierList()
   // 加载用户列表
   userList.value = await getSimpleUserList()
   // 加载账户列表
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
   const defaultAccount = accountList.value.find((item) => item.defaultStatus)
   if (!id && defaultAccount) {
     formData.value.accountId = defaultAccount.id

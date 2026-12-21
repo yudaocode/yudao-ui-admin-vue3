@@ -7,8 +7,8 @@ import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import type { ErpSaleOrderPageReqVO, ErpSaleOrderRespVO } from '@/api/erp/sale/order'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleProductList } from '@/api/erp/product/product'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import {
   deleteSaleOrder,
   exportSaleOrder,
@@ -143,8 +143,8 @@ async function handleUpdateStatus(id: number, status: number) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  productList.value = await getProductSimpleList()
-  customerList.value = await getCustomerSimpleList()
+  productList.value = await getSimpleProductList()
+  customerList.value = await getSimpleCustomerList()
   userList.value = await getSimpleUserList()
 })
 </script>

@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpStockRecordPageReqVO, ErpStockRecordRespVO } from '@/api/erp/stock/record'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import { exportStockRecord, getStockRecordPage } from '@/api/erp/stock/record'
 import { countFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -83,7 +83,7 @@ onActivated(handleRefresh)
 onMounted(async () => {
   await handleRefresh()
   // 加载产品、仓库列表
-  productList.value = await getProductSimpleList()
+  productList.value = await getSimpleProductList()
   await warehouseSelectRef.value?.load()
 })
 </script>

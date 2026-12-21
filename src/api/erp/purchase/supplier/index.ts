@@ -59,7 +59,7 @@ export const getSupplierPage = async (params: ErpSupplierPageReqVO) => {
 }
 
 /** 查询供应商精简列表 */
-export const getSupplierSimpleList = async () => {
+export const getSimpleSupplierList = async () => {
   return await request.get<ErpSupplierRespVO[]>({ url: `/erp/supplier/simple-list` })
 }
 

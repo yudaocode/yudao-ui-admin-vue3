@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import type { ErpImportRespVO, ErpStockOutRespVO, ErpStockOutSaveReqVO } from '@/api/erp/stock/out'
 
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import {
   createStockOut,
   getStockOut,
@@ -74,7 +74,7 @@ async function open(type: string, id?: number) {
     }
   }
   // 加载客户列表
-  customerList.value = await getCustomerSimpleList()
+  customerList.value = await getSimpleCustomerList()
 }
 
 /** 导入其它出库单明细 */

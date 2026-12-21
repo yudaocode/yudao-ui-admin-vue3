@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { ErpImportRespVO, ErpStockInRespVO, ErpStockInSaveReqVO } from '@/api/erp/stock/in'
 
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import {
   createStockIn,
   getStockIn,
@@ -74,7 +74,7 @@ async function open(type: string, id?: number) {
     }
   }
   // 加载供应商列表
-  supplierList.value = await getSupplierSimpleList()
+  supplierList.value = await getSimpleSupplierList()
 }
 
 /** 导入其它入库单明细 */

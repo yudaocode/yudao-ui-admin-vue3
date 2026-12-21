@@ -8,8 +8,8 @@ import type { ErpSaleOrderRespVO, SaleOrderItemVO } from '@/api/erp/sale/order'
 import type { ErpSaleReturnRespVO, ErpSaleReturnSaveReqVO } from '@/api/erp/sale/return'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import { createSaleReturn, getSaleReturn, updateSaleReturn } from '@/api/erp/sale/return'
 import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
@@ -102,9 +102,9 @@ async function open(type: string, id?: number) {
       formLoading.value = false
     }
   }
-  customerList.value = await getCustomerSimpleList()
+  customerList.value = await getSimpleCustomerList()
   userList.value = await getSimpleUserList()
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
   const defaultAccount = accountList.value.find((item) => item.defaultStatus)
   if (!id && defaultAccount) {
     formData.value.accountId = defaultAccount.id
