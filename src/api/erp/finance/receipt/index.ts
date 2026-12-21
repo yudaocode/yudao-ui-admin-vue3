@@ -5,8 +5,8 @@ export interface ErpFinanceReceiptPageReqVO extends PageParam {
   no?: string // 收款单编号
   receiptTime?: string[] // 收款时间
   customerId?: number // 客户编号
-  creator?: string // 创建者
-  financeUserId?: string // 财务人员编号
+  creator?: number // 创建者
+  financeUserId?: number // 财务人员编号
   accountId?: number // 收款账户编号
   status?: number // 收款状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注

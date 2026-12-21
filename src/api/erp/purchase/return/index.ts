@@ -7,7 +7,7 @@ export interface ErpPurchaseReturnPageReqVO extends PageParam {
   returnTime?: string[] // 退货时间
   remark?: string // 备注
   status?: number // 退货状态，参见 ErpAuditStatus 枚举
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
   accountId?: number // 结算账号编号

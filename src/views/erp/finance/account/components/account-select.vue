@@ -1,0 +1,78 @@
+<!-- 结算账户选择器：只列启用账户，新增时可按需选中默认账户 -->
+<script lang="ts" setup>
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
+
+import { useFormDisabled } from 'element-plus'
+
+import { getSimpleAccountList } from '@/api/erp/finance/account'
+
+defineOptions({ name: 'ErpAccountSelect', inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{
+    autoSelect?: boolean // 选项首次加载完成时值仍为空、未被改动过且控件可用，选中唯一的默认结算账户
+    disabled?: boolean
+    clearable?: boolean
+    placeholder?: string
+  }>(),
+  {
+    autoSelect: false,
+    disabled: undefined,
+    clearable: true,
+    placeholder: '请选择结算账户'
+  }
+)
+const emit = defineEmits<{
+  change: [account: ErpAccountRespVO | undefined]
+}>()
+const modelValue = defineModel<number>() // 结算账户编号
+
+const accountList = ref<ErpAccountRespVO[]>([])
+const modelChanged = ref(false) // 挂载后值是否被改动过（含清空、回填），改动后不再补默认账户
+const selectDisabled = useFormDisabled() // 合并自身与所在表单的禁用状态
+
+/** 选中变化 */
+function handleChange(value: number | undefined) {
+  emit(
+    'change',
+    accountList.value.find((item) => item.id === value)
+  )
+}
+
+/** 加载结算账户选项，按需选中默认账户 */
+async function loadAccountList() {
+  accountList.value = await getSimpleAccountList()
+  if (!props.autoSelect || selectDisabled.value || modelChanged.value || modelValue.value != null) {
+    return
+  }
+  // 精简列表只含启用账户，默认账户不唯一时不选
+  const defaultList = accountList.value.filter((item) => item.defaultStatus)
+  if (defaultList.length !== 1) {
+    return
+  }
+  const account = defaultList[0]
+  modelValue.value = account.id
+  emit('change', account)
+}
+
+watch(modelValue, () => {
+  modelChanged.value = true
+})
+
+/** 初始化 */
+onMounted(loadAccountList)
+</script>
+
+<template>
+  <ElSelect
+    v-bind="$attrs"
+    v-model="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    :placeholder="placeholder"
+    filterable
+    @change="handleChange"
+  >
+    <ElOption v-for="item in accountList" :key="item.id" :label="item.name" :value="item.id" />
+  </ElSelect>
+</template>

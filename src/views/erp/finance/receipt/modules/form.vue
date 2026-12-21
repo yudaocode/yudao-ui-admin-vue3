@@ -2,20 +2,17 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import type { ErpFinanceReceiptRespVO, ErpFinanceReceiptSaveReqVO } from '@/api/erp/finance/receipt'
-import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleAccountList } from '@/api/erp/finance/account'
 import {
   createFinanceReceipt,
   getFinanceReceipt,
   updateFinanceReceipt
 } from '@/api/erp/finance/receipt'
-import { getSimpleCustomerList } from '@/api/erp/sale/customer'
-import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan } from '@/utils'
+import { ErpAccountSelect } from '@/views/erp/finance/account/components'
+import { ErpCustomerSelect } from '@/views/erp/sale/customer/components'
+import { UserSelect } from '@/views/system/user/components'
 
 import FinanceReceiptItemForm from './item-form.vue'
 
@@ -44,9 +41,6 @@ const formRules = reactive<FormRules<ErpFinanceReceiptSaveReqVO>>({
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
-const customerList = ref<ErpCustomerRespVO[]>([])
-const accountList = ref<ErpAccountRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof FinanceReceiptItemForm>>()
 
@@ -102,16 +96,6 @@ async function open(type: string, id?: number) {
     } finally {
       formLoading.value = false
     }
-  }
-  // 加载客户列表
-  customerList.value = await getSimpleCustomerList()
-  // 加载用户列表
-  userList.value = await getSimpleUserList()
-  // 加载账户列表
-  accountList.value = await getSimpleAccountList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (!id && defaultAccount) {
-    formData.value.accountId = defaultAccount.id
   }
 }
 
@@ -186,38 +170,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="客户" prop="customerId">
-            <ElSelect
-              v-model="formData.customerId"
-              clearable
-              filterable
-              placeholder="请选择客户"
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in customerList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ErpCustomerSelect v-model="formData.customerId" class="!w-1/1" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="财务人员" prop="financeUserId">
-            <ElSelect
-              v-model="formData.financeUserId"
-              clearable
-              filterable
-              placeholder="请选择财务人员"
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in userList"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </ElSelect>
+            <UserSelect v-model="formData.financeUserId" placeholder="请选择财务人员" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="16">
@@ -247,20 +205,11 @@ defineExpose({ open })
       <ElRow :gutter="20">
         <ElCol :span="8">
           <ElFormItem label="收款账户" prop="accountId">
-            <ElSelect
+            <ErpAccountSelect
               v-model="formData.accountId"
-              clearable
-              filterable
-              placeholder="请选择结算账户"
+              :auto-select="formType === 'create'"
               class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in accountList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">

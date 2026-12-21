@@ -2,13 +2,12 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpPurchaseInPageReqVO, ErpPurchaseInRespVO } from '@/api/erp/purchase/in'
 
-import { getSimpleProductList } from '@/api/erp/product/product'
 import { getPurchaseInPage } from '@/api/erp/purchase/in'
 import { formatYuan, yuanFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
 
 defineOptions({ name: 'PurchaseInPaymentEnableList' })
 const emit = defineEmits<{ success: [value: ErpPurchaseInRespVO[]] }>()
@@ -27,7 +26,6 @@ const queryParams = reactive<ErpPurchaseInPageReqVO>({
   supplierId: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const productList = ref<ErpProductRespVO[]>([])
 const selectionList = ref<ErpPurchaseInRespVO[]>([])
 
 /** 刷新列表 */
@@ -67,8 +65,6 @@ async function open(supplierId: number) {
   // 加载可付款的采购入库单列表
   queryParams.supplierId = supplierId
   await handleReset()
-  // 加载产品列表
-  productList.value = await getSimpleProductList()
 }
 
 /** 提交选择 */
@@ -112,20 +108,7 @@ defineExpose({ open })
           />
         </ElFormItem>
         <ElFormItem label="产品" prop="productId">
-          <ElSelect
-            v-model="queryParams.productId"
-            clearable
-            filterable
-            placeholder="请选择产品"
-            class="!w-160px"
-          >
-            <ElOption
-              v-for="item in productList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </ElSelect>
+          <ErpProductSelect v-model="queryParams.productId" class="!w-160px" />
         </ElFormItem>
         <ElFormItem label="入库时间" prop="orderTime">
           <ElDatePicker

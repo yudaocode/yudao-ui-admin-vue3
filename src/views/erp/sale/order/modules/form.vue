@@ -2,18 +2,13 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpAccountRespVO } from '@/api/erp/finance/account'
-import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import type {
   ErpImportRespVO,
   ErpSaleOrderRespVO,
   ErpSaleOrderSaveReqVO,
   SaleOrderItemVO
 } from '@/api/erp/sale/order'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleAccountList } from '@/api/erp/finance/account'
-import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import {
   createSaleOrder,
   getSaleOrder,
@@ -21,9 +16,11 @@ import {
   importSaleOrderItemTemplate,
   updateSaleOrder
 } from '@/api/erp/sale/order'
-import { getSimpleUserList } from '@/api/system/user'
 import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
+import { ErpAccountSelect } from '@/views/erp/finance/account/components'
+import { ErpCustomerSelect } from '@/views/erp/sale/customer/components'
+import { UserSelect } from '@/views/system/user/components'
 
 import SaleOrderItemForm from './item-form.vue'
 
@@ -64,9 +61,6 @@ const formRules = reactive<FormRules<SaleOrderFormData>>({
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
-const customerList = ref<ErpCustomerRespVO[]>([])
-const accountList = ref<ErpAccountRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof SaleOrderItemForm>>()
 const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
@@ -109,13 +103,6 @@ async function open(type: string, id?: number) {
     } finally {
       formLoading.value = false
     }
-  }
-  customerList.value = await getSimpleCustomerList()
-  userList.value = await getSimpleUserList()
-  accountList.value = await getSimpleAccountList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (!id && defaultAccount) {
-    formData.value.accountId = defaultAccount.id
   }
 }
 
@@ -224,38 +211,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="客户" prop="customerId">
-            <ElSelect
-              v-model="formData.customerId"
-              clearable
-              filterable
-              placeholder="请选择客户"
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in customerList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ErpCustomerSelect v-model="formData.customerId" class="!w-1/1" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="销售人员" prop="saleUserId">
-            <ElSelect
-              v-model="formData.saleUserId"
-              clearable
-              filterable
-              placeholder="请选择销售人员"
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in userList"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </ElSelect>
+            <UserSelect v-model="formData.saleUserId" placeholder="请选择销售人员" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="16">
@@ -307,20 +268,11 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="结算账户" prop="accountId">
-            <ElSelect
+            <ErpAccountSelect
               v-model="formData.accountId"
-              clearable
-              filterable
-              placeholder="请选择结算账户"
+              :auto-select="formType === 'create'"
               class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in accountList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">

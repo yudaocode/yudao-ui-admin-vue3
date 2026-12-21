@@ -2,25 +2,22 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import type { ErpFinanceReceiptPageReqVO, ErpFinanceReceiptRespVO } from '@/api/erp/finance/receipt'
-import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleAccountList } from '@/api/erp/finance/account'
 import {
   deleteFinanceReceipt,
   exportFinanceReceipt,
   getFinanceReceiptPage,
   updateFinanceReceiptStatus
 } from '@/api/erp/finance/receipt'
-import { getSimpleCustomerList } from '@/api/erp/sale/customer'
-import { getSimpleUserList } from '@/api/system/user'
 import { yuanFormatter } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateColumnFormatter } from '@/utils/date'
+import { ErpAccountSelect } from '@/views/erp/finance/account/components'
+import { ErpCustomerSelect } from '@/views/erp/sale/customer/components'
+import { UserSelect } from '@/views/system/user/components'
 
 import FinanceReceiptForm from './modules/form.vue'
 
@@ -47,9 +44,6 @@ const queryParams = reactive<ErpFinanceReceiptPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const customerList = ref<ErpCustomerRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
-const accountList = ref<ErpAccountRespVO[]>([])
 const selectionList = ref<ErpFinanceReceiptRespVO[]>([])
 const formRef = ref<InstanceType<typeof FinanceReceiptForm>>()
 
@@ -141,13 +135,7 @@ async function handleUpdateStatus(id: number, status: number) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleQuery()
-  // 加载客户、用户、账户
-  customerList.value = await getSimpleCustomerList()
-  userList.value = await getSimpleUserList()
-  accountList.value = await getSimpleAccountList()
-})
+onMounted(handleQuery)
 </script>
 
 <template>
@@ -186,68 +174,24 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="客户" prop="customerId">
-        <ElSelect
-          v-model="queryParams.customerId"
-          clearable
-          filterable
-          placeholder="请选择客户"
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="item in customerList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        <ErpCustomerSelect v-model="queryParams.customerId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="创建人" prop="creator">
-        <ElSelect
-          v-model="queryParams.creator"
-          clearable
-          filterable
-          placeholder="请选择创建人"
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="item in userList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="queryParams.creator" placeholder="请选择创建人" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="财务人员" prop="financeUserId">
-        <ElSelect
+        <UserSelect
           v-model="queryParams.financeUserId"
-          clearable
-          filterable
           placeholder="请选择财务人员"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="item in userList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="收款账户" prop="accountId">
-        <ElSelect
+        <ErpAccountSelect
           v-model="queryParams.accountId"
-          clearable
-          filterable
           placeholder="请选择收款账户"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="item in accountList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">

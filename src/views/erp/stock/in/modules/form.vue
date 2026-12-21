@@ -2,10 +2,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { ErpImportRespVO, ErpStockInRespVO, ErpStockInSaveReqVO } from '@/api/erp/stock/in'
 
-import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import {
   createStockIn,
   getStockIn,
@@ -14,6 +12,7 @@ import {
   updateStockIn
 } from '@/api/erp/stock/in'
 import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
+import { ErpSupplierSelect } from '@/views/erp/purchase/supplier/components'
 
 import StockInItemForm from './item-form.vue'
 
@@ -46,7 +45,6 @@ const formRules = reactive<FormRules<StockInFormData>>({
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
-const supplierList = ref<ErpSupplierRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof StockInItemForm>>()
 const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
@@ -73,8 +71,6 @@ async function open(type: string, id?: number) {
       formLoading.value = false
     }
   }
-  // 加载供应商列表
-  supplierList.value = await getSimpleSupplierList()
 }
 
 /** 导入其它入库单明细 */
@@ -179,20 +175,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="供应商" prop="supplierId">
-            <ElSelect
-              v-model="formData.supplierId"
-              clearable
-              filterable
-              placeholder="请选择供应商"
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in supplierList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ErpSupplierSelect v-model="formData.supplierId" class="!w-1/1" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="16">

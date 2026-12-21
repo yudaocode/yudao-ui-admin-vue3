@@ -7,7 +7,7 @@ export interface ErpPurchaseOrderPageReqVO extends PageParam {
   orderTime?: string[] // 采购时间
   remark?: string // 备注
   status?: number // 采购状态，参见 ErpAuditStatus 枚举
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   inStatus?: number // 入库状态
   returnStatus?: number // 退货状态

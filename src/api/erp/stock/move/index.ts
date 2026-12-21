@@ -6,7 +6,7 @@ export interface ErpStockMovePageReqVO extends PageParam {
   moveTime?: string[] // 调拨时间
   status?: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   fromWarehouseId?: number // 调出仓库编号
 }

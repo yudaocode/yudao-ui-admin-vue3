@@ -7,7 +7,7 @@ export interface ErpPurchaseInPageReqVO extends PageParam {
   inTime?: string[] // 入库时间
   remark?: string // 备注
   status?: number // 入库状态，参见 ErpAuditStatus 枚举
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
   accountId?: number // 结算账号编号

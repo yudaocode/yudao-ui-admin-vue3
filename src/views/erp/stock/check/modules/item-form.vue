@@ -8,6 +8,8 @@ import { getSimpleProductList } from '@/api/erp/product/product'
 import { getStockByProductAndWarehouse } from '@/api/erp/stock/stock'
 import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { formatYuan, multiplyAmount, getSumValue, formatCount } from '@/utils'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
+import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 const props = defineProps<{
   items: any[]
@@ -112,13 +114,12 @@ function handleRemove(index: number) {
 }
 
 /** 处理仓库变更 */
-function onChangeWarehouse(_warehouseId: number | undefined, row) {
+function onChangeWarehouse(_warehouse: ErpWarehouseRespVO | undefined, row) {
   setStockCount(row)
 }
 
 /** 处理产品变更 */
-function onChangeProduct(productId: number | undefined, row) {
-  const product = productList.value.find((item) => item.id === productId)
+function onChangeProduct(product: ErpProductRespVO | undefined, row) {
   if (product) {
     row.productUnitName = product.unitName
     row.productBarCode = product.barCode
@@ -175,40 +176,23 @@ defineExpose({ validate })
             :rules="formRules.warehouseId"
             class="mb-0px!"
           >
-            <ElSelect
+            <ErpWarehouseSelect
               v-model="row.warehouseId"
-              clearable
-              filterable
+              :options="warehouseList"
               placeholder="请选择仓库名字"
               @change="onChangeWarehouse($event, row)"
-            >
-              <ElOption
-                v-for="item in warehouseList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </template>
       </ElTableColumn>
       <ElTableColumn label="产品名称" min-width="180">
         <template #default="{ row, $index }">
           <ElFormItem :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
-            <ElSelect
+            <ErpProductSelect
               v-model="row.productId"
-              clearable
-              filterable
+              :options="productList"
               @change="onChangeProduct($event, row)"
-              placeholder="请选择产品"
-            >
-              <ElOption
-                v-for="item in productList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </template>
       </ElTableColumn>

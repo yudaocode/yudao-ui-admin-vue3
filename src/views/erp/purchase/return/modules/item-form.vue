@@ -6,6 +6,7 @@ import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { formatYuan, multiplyAmount, percentToRatio, getSumValue, formatCount } from '@/utils'
+import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 const props = defineProps<{
   items: any[]
@@ -98,7 +99,7 @@ function handleRemove(index: number) {
 }
 
 /** 处理仓库变更 */
-function onChangeWarehouse(_warehouseId: number | undefined, row: any) {
+function onChangeWarehouse(_warehouse: ErpWarehouseRespVO | undefined, row: any) {
   setStockCount(row)
 }
 
@@ -147,20 +148,11 @@ defineExpose({ validate })
             :rules="formRules.warehouseId"
             class="mb-0px!"
           >
-            <ElSelect
+            <ErpWarehouseSelect
               v-model="row.warehouseId"
-              clearable
-              filterable
-              placeholder="请选择仓库"
+              :options="warehouseList"
               @change="onChangeWarehouse($event, row)"
-            >
-              <ElOption
-                v-for="item in warehouseList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </template>
       </ElTableColumn>

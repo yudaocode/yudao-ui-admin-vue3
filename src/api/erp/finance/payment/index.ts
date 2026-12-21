@@ -5,8 +5,8 @@ export interface ErpFinancePaymentPageReqVO extends PageParam {
   no?: string // 付款单编号
   paymentTime?: string[] // 付款时间
   supplierId?: number // 供应商编号
-  creator?: string // 创建者
-  financeUserId?: string // 财务人员编号
+  creator?: number // 创建者
+  financeUserId?: number // 财务人员编号
   accountId?: number // 结算账户编号
   status?: number // 付款状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注

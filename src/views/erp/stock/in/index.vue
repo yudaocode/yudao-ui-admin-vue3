@@ -2,26 +2,23 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpProductRespVO } from '@/api/erp/product/product'
-import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 import type { ErpStockInPageReqVO, ErpStockInRespVO } from '@/api/erp/stock/in'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleProductList } from '@/api/erp/product/product'
-import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 import {
   deleteStockIn,
   exportStockIn,
   getStockInPage,
   updateStockInStatus
 } from '@/api/erp/stock/in'
-import { getSimpleUserList } from '@/api/system/user'
 import { yuanFormatter, countFormatter } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateColumnFormatter } from '@/utils/date'
-import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
+import { ErpSupplierSelect } from '@/views/erp/purchase/supplier/components'
+import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
+import { UserSelect } from '@/views/system/user/components'
 
 import StockInForm from './modules/form.vue'
 
@@ -48,10 +45,6 @@ const queryParams = reactive<ErpStockInPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const selectionList = ref<ErpStockInRespVO[]>([])
-const productList = ref<ErpProductRespVO[]>([])
-const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
-const supplierList = ref<ErpSupplierRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const formRef = ref<InstanceType<typeof StockInForm>>()
 
 /** 刷新列表 */
@@ -142,14 +135,7 @@ async function handleUpdateStatus(id: number, status: number) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  // 加载产品、仓库列表、供应商
-  productList.value = await getSimpleProductList()
-  await warehouseSelectRef.value?.load()
-  supplierList.value = await getSimpleSupplierList()
-  userList.value = await getSimpleUserList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -174,20 +160,7 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="产品" prop="productId">
-        <ElSelect
-          v-model="queryParams.productId"
-          clearable
-          filterable
-          placeholder="请选择产品"
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="item in productList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        <ErpProductSelect v-model="queryParams.productId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="入库时间" prop="inTime">
         <ElDatePicker
@@ -201,43 +174,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="供应商" prop="supplierId">
-        <ElSelect
-          v-model="queryParams.supplierId"
-          clearable
-          filterable
-          placeholder="请选择供应商"
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="item in supplierList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        <ErpSupplierSelect v-model="queryParams.supplierId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="仓库" prop="warehouseId">
-        <WarehouseSelect
-          ref="warehouseSelectRef"
-          v-model="queryParams.warehouseId"
-          class="!w-240px"
-        />
+        <ErpWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="创建人" prop="creator">
-        <ElSelect
-          v-model="queryParams.creator"
-          clearable
-          filterable
-          placeholder="请选择创建人"
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="item in userList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="queryParams.creator" placeholder="请选择创建人" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">

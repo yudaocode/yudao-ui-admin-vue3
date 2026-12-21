@@ -4,14 +4,13 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
 import type { ProductSaveReqVO } from '@/api/erp/product/product'
-import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
 
 import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
-import { getSimpleProductUnitList } from '@/api/erp/product/unit'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
+import { ErpProductUnitSelect } from '@/views/erp/product/unit/components'
 
 defineOptions({ name: 'ProductForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -47,7 +46,6 @@ const formRules = reactive<FormRules<ProductSaveReqVO>>({
 })
 const formRef = ref<FormInstance>()
 const categoryList = ref<ErpProductCategoryRespVO[]>([])
-const unitList = ref<ErpProductUnitRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -68,8 +66,6 @@ async function open(id?: number) {
   // 加载产品分类
   const categoryData = await getSimpleProductCategoryList()
   categoryList.value = handleTree(categoryData, 'id', 'parentId')
-  // 加载产品单位
-  unitList.value = await getSimpleProductUnitList()
 }
 
 /** 提交表单 */
@@ -143,14 +139,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="单位" prop="unitId">
-            <ElSelect v-model="formData.unitId" clearable placeholder="请选择单位" class="w-1/1">
-              <ElOption
-                v-for="unit in unitList"
-                :key="unit.id"
-                :label="unit.name"
-                :value="unit.id"
-              />
-            </ElSelect>
+            <ErpProductUnitSelect v-model="formData.unitId" class="w-1/1" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

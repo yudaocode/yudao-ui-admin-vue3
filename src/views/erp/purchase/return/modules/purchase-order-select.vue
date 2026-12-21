@@ -2,13 +2,12 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpPurchaseOrderPageReqVO, ErpPurchaseOrderRespVO } from '@/api/erp/purchase/order'
 
-import { getSimpleProductList } from '@/api/erp/product/product'
 import { getPurchaseOrderPage } from '@/api/erp/purchase/order'
 import { yuanFormatter, countFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
 
 defineOptions({ name: 'PurchaseOrderReturnEnableList' })
 const emit = defineEmits<{ success: [value: ErpPurchaseOrderRespVO] }>()
@@ -26,7 +25,6 @@ const queryParams = reactive<ErpPurchaseOrderPageReqVO>({
   returnEnable: true
 })
 const queryFormRef = ref<FormInstance>()
-const productList = ref<ErpProductRespVO[]>([])
 const currentRowValue = ref<number>()
 const currentRow = ref<ErpPurchaseOrderRespVO>()
 
@@ -66,7 +64,6 @@ async function open() {
   dialogVisible.value = true
   await nextTick() // 等待，避免 queryFormRef 为空
   await handleReset()
-  productList.value = await getSimpleProductList()
 }
 
 /** 提交选择 */
@@ -109,20 +106,7 @@ defineExpose({ open })
           />
         </ElFormItem>
         <ElFormItem label="产品" prop="productId">
-          <ElSelect
-            v-model="queryParams.productId"
-            clearable
-            filterable
-            placeholder="请选择产品"
-            class="!w-160px"
-          >
-            <ElOption
-              v-for="item in productList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </ElSelect>
+          <ErpProductSelect v-model="queryParams.productId" class="!w-160px" />
         </ElFormItem>
         <ElFormItem label="订单时间" prop="orderTime">
           <ElDatePicker

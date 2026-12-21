@@ -2,14 +2,13 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpStockPageReqVO, ErpStockRespVO } from '@/api/erp/stock/stock'
 
-import { getSimpleProductList } from '@/api/erp/product/product'
 import { exportStock, getStockPage } from '@/api/erp/stock/stock'
 import { countFormatter } from '@/utils'
 import download from '@/utils/download'
-import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
+import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 defineOptions({ name: 'ErpStock' })
 
@@ -26,8 +25,6 @@ const queryParams = reactive<ErpStockPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const productList = ref<ErpProductRespVO[]>([])
-const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -71,12 +68,7 @@ async function handleExport() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  // 加载产品、仓库列表
-  productList.value = await getSimpleProductList()
-  await warehouseSelectRef.value?.load()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -92,27 +84,10 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="产品" prop="productId">
-        <ElSelect
-          v-model="queryParams.productId"
-          clearable
-          filterable
-          placeholder="请选择产品"
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="item in productList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        <ErpProductSelect v-model="queryParams.productId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="仓库" prop="warehouseId">
-        <WarehouseSelect
-          ref="warehouseSelectRef"
-          v-model="queryParams.warehouseId"
-          class="!w-240px"
-        />
+        <ErpWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>

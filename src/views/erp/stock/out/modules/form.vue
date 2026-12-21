@@ -2,10 +2,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 import type { ErpImportRespVO, ErpStockOutRespVO, ErpStockOutSaveReqVO } from '@/api/erp/stock/out'
 
-import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import {
   createStockOut,
   getStockOut,
@@ -14,6 +12,7 @@ import {
   updateStockOut
 } from '@/api/erp/stock/out'
 import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
+import { ErpCustomerSelect } from '@/views/erp/sale/customer/components'
 
 import StockOutItemForm from './item-form.vue'
 
@@ -46,7 +45,6 @@ const formRules = reactive<FormRules<StockOutFormData>>({
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
-const customerList = ref<ErpCustomerRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof StockOutItemForm>>()
 const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
@@ -73,8 +71,6 @@ async function open(type: string, id?: number) {
       formLoading.value = false
     }
   }
-  // 加载客户列表
-  customerList.value = await getSimpleCustomerList()
 }
 
 /** 导入其它出库单明细 */
@@ -179,20 +175,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="客户" prop="customerId">
-            <ElSelect
-              v-model="formData.customerId"
-              clearable
-              filterable
-              placeholder="请选择客户"
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in customerList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ErpCustomerSelect v-model="formData.customerId" class="!w-1/1" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="16">

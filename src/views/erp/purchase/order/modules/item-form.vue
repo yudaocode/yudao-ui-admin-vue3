@@ -7,6 +7,7 @@ import type { PurchaseOrderItemVO } from '@/api/erp/purchase/order'
 import { getSimpleProductList } from '@/api/erp/product/product'
 import { getStockCount } from '@/api/erp/stock/stock'
 import { formatYuan, multiplyAmount, percentToRatio, getSumValue, formatCount } from '@/utils'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
 
 const props = defineProps<{
   items: any[]
@@ -109,8 +110,7 @@ function handleRemove(index: number) {
 }
 
 /** 处理产品变更 */
-function onChangeProduct(productId: number | undefined, row: PurchaseOrderItemVO) {
-  const product = productList.value.find((item) => item.id === productId)
+function onChangeProduct(product: ErpProductRespVO | undefined, row: PurchaseOrderItemVO) {
   if (product) {
     row.productUnitId = product.unitId
     row.productUnitName = product.unitName
@@ -161,20 +161,11 @@ defineExpose({ validate })
       <ElTableColumn label="产品名称" min-width="180">
         <template #default="{ row, $index }">
           <ElFormItem :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
-            <ElSelect
+            <ErpProductSelect
               v-model="row.productId"
-              clearable
-              filterable
+              :options="productList"
               @change="onChangeProduct($event, row)"
-              placeholder="请选择产品"
-            >
-              <ElOption
-                v-for="item in productList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </template>
       </ElTableColumn>

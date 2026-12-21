@@ -2,17 +2,13 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import type {
   ErpImportRespVO,
   ErpPurchaseOrderRespVO,
   ErpPurchaseOrderSaveReqVO,
   PurchaseOrderItemVO
 } from '@/api/erp/purchase/order'
-import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleAccountList } from '@/api/erp/finance/account'
 import {
   createPurchaseOrder,
   getPurchaseOrder,
@@ -20,10 +16,10 @@ import {
   importPurchaseOrderItemTemplate,
   updatePurchaseOrder
 } from '@/api/erp/purchase/order'
-import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
-import { getSimpleUserList } from '@/api/system/user'
 import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
+import { ErpAccountSelect } from '@/views/erp/finance/account/components'
+import { ErpSupplierSelect } from '@/views/erp/purchase/supplier/components'
 
 import PurchaseOrderItemForm from './item-form.vue'
 
@@ -66,9 +62,6 @@ const formRules = reactive<FormRules<ErpPurchaseOrderSaveReqVO>>({
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
-const supplierList = ref<ErpSupplierRespVO[]>([])
-const accountList = ref<ErpAccountRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof PurchaseOrderItemForm>>()
 const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
@@ -111,13 +104,6 @@ async function open(type: string, id?: number) {
     } finally {
       formLoading.value = false
     }
-  }
-  supplierList.value = await getSimpleSupplierList()
-  userList.value = await getSimpleUserList()
-  accountList.value = await getSimpleAccountList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (!id && defaultAccount) {
-    formData.value.accountId = defaultAccount.id
   }
 }
 
@@ -225,20 +211,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="供应商" prop="supplierId">
-            <ElSelect
-              v-model="formData.supplierId"
-              clearable
-              filterable
-              placeholder="请选择供应商"
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in supplierList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ErpSupplierSelect v-model="formData.supplierId" class="!w-1/1" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="16">
@@ -290,20 +263,11 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="结算账户" prop="accountId">
-            <ElSelect
+            <ErpAccountSelect
               v-model="formData.accountId"
-              clearable
-              filterable
-              placeholder="请选择结算账户"
+              :auto-select="formType === 'create'"
               class="!w-1/1"
-            >
-              <ElOption
-                v-for="item in accountList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
