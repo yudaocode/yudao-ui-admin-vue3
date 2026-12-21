@@ -78,12 +78,14 @@ async function handleUpdateDealStatus() {
   const dealStatus = !detailData.value.dealStatus
   try {
     await message.confirm(`确定更新成交状态为【${dealStatus ? '已成交' : '未成交'}】吗？`)
-    // 发起更新
-    await updateCustomerDealStatus(customerId.value, dealStatus)
-    message.success(`更新成交状态成功`)
-    // 刷新数据
-    await getDetail()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起更新
+  await updateCustomerDealStatus(customerId.value, dealStatus)
+  message.success(`更新成交状态成功`)
+  // 刷新数据
+  await getDetail()
 }
 
 /** 转移客户 */
@@ -93,7 +95,11 @@ function handleTransfer() {
 
 /** 锁定客户 */
 async function handleLock() {
-  await message.confirm(`确定锁定客户【${detailData.value.name}】 吗？`)
+  try {
+    await message.confirm(`确定锁定客户【${detailData.value.name}】 吗？`)
+  } catch {
+    return
+  }
   await lockCustomer(unref(customerId.value), true)
   message.success(`锁定客户【${detailData.value.name}】成功`)
   await getDetail()
@@ -101,7 +107,11 @@ async function handleLock() {
 
 /** 解锁客户 */
 async function handleUnlock() {
-  await message.confirm(`确定解锁客户【${detailData.value.name}】 吗？`)
+  try {
+    await message.confirm(`确定解锁客户【${detailData.value.name}】 吗？`)
+  } catch {
+    return
+  }
   await lockCustomer(unref(customerId.value), false)
   message.success(`解锁客户【${detailData.value.name}】成功`)
   await getDetail()
@@ -109,7 +119,11 @@ async function handleUnlock() {
 
 /** 领取客户 */
 async function handleReceive() {
-  await message.confirm(`确定领取客户【${detailData.value.name}】 吗？`)
+  try {
+    await message.confirm(`确定领取客户【${detailData.value.name}】 吗？`)
+  } catch {
+    return
+  }
   await receiveCustomer([unref(customerId.value)])
   message.success(`领取客户【${detailData.value.name}】成功`)
   await getDetail()
@@ -122,7 +136,11 @@ async function handleDistribute() {
 
 /** 客户放入公海 */
 async function handlePutPool() {
-  await message.confirm(`确定将客户【${detailData.value.name}】放入公海吗？`)
+  try {
+    await message.confirm(`确定将客户【${detailData.value.name}】放入公海吗？`)
+  } catch {
+    return
+  }
   await putCustomerPool(unref(customerId.value))
   message.success(`客户【${detailData.value.name}】放入公海成功`)
   // 加载

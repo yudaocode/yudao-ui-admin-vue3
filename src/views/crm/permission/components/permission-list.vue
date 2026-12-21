@@ -85,7 +85,11 @@ async function handleDelete() {
     message.warning('请先选择团队成员后操作！')
     return
   }
-  await message.delConfirm()
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
   // 发起删除
   const ids = multipleSelection.value.map((item) => item.id)
   await deletePermissionList(ids)
@@ -117,7 +121,11 @@ async function handleQuit() {
   if (!userPermission) {
     return
   }
-  await message.confirm('确定要退出团队吗？')
+  try {
+    await message.confirm('确定要退出团队吗？')
+  } catch {
+    return
+  }
   await deleteSelfPermission(userPermission.id!)
   message.success('退出团队成员成功！')
   emit('quitTeam')

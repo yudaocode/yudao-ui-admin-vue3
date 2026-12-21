@@ -109,7 +109,11 @@ async function handleUnrelateBusiness() {
   if (data.businessIds.length === 0) {
     return message.error('未选择商机')
   }
-  await message.confirm('确定要解除选中商机与联系人的关联吗？')
+  try {
+    await message.confirm('确定要解除选中商机与联系人的关联吗？')
+  } catch {
+    return
+  }
   await deleteContactBusinessList(data)
   message.success('取关商机成功')
   // 刷新列表

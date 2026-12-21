@@ -63,7 +63,11 @@ function handleTransfer() {
 
 /** 线索转化为客户 */
 async function handleTransform() {
-  await message.confirm(`确定将【${detailData.value.name}】转化为客户吗？`)
+  try {
+    await message.confirm(`确定将【${detailData.value.name}】转化为客户吗？`)
+  } catch {
+    return
+  }
   await transformClue(clueId.value)
   message.success(`转化客户【${detailData.value.name}】成功`)
   await getDetail()

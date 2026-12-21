@@ -76,11 +76,14 @@ function handleDetail(id: number) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportCustomer(queryParams.value)
     download.excel(data, '客户公海.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

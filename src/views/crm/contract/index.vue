@@ -84,17 +84,23 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteContract(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteContract(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 提交合同审批 */
 async function handleSubmit(row: CrmContractRespVO) {
-  await message.confirm(`您确定提交【${row.name}】审核吗？`)
+  try {
+    await message.confirm(`您确定提交【${row.name}】审核吗？`)
+  } catch {
+    return
+  }
   await submitContract(row.id)
   message.success('提交审核成功！')
   await handleRefresh()
@@ -109,11 +115,14 @@ function handleProcessDetail(row: CrmContractRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportContract(queryParams)
     download.excel(data, '合同.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
