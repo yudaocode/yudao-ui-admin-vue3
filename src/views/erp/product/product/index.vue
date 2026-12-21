@@ -79,12 +79,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteProduct(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteProduct(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导入产品 */
@@ -101,11 +103,14 @@ function formatImportResult(result: ErpImportRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportProduct(queryParams)
     download.excel(data, '产品.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

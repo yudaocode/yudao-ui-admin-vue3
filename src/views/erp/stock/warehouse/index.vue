@@ -77,12 +77,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteWarehouse(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteWarehouse(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导入仓库 */
@@ -99,11 +101,14 @@ function formatImportResult(result: ErpImportRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportWarehouse(queryParams)
     download.excel(data, '仓库.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -111,17 +116,18 @@ async function handleExport() {
 
 /** 更新仓库默认状态 */
 async function handleDefaultStatusChange(row: ErpWarehouseRespVO) {
+  const text = row.defaultStatus ? '设置' : '取消'
   try {
-    const text = row.defaultStatus ? '设置' : '取消'
     await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
     // 发起更新
     await updateWarehouseDefaultStatus(row.id, row.defaultStatus as boolean)
-    // 刷新列表
-    await handleRefresh()
-  } catch (e) {
+  } catch {
     // 取消后，进行恢复按钮
     row.defaultStatus = !row.defaultStatus
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

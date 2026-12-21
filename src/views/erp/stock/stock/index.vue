@@ -57,11 +57,14 @@ async function handleReset() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportStock(queryParams)
     download.excel(data, '产品库存.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

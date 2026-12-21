@@ -68,23 +68,28 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteAccount(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAccount(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出结算账户 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportAccount(queryParams)
     download.excel(data, 'ERP 结算账户.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -92,17 +97,18 @@ async function handleExport() {
 
 /** 更新结算账户默认状态 */
 async function handleDefaultStatusChange(row: ErpAccountRespVO) {
+  const text = row.defaultStatus ? '设置' : '取消'
   try {
-    const text = row.defaultStatus ? '设置' : '取消'
     await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
     // 发起更新
     await updateAccountDefaultStatus(row.id, row.defaultStatus as boolean)
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 取消后，进行恢复按钮
     row.defaultStatus = !row.defaultStatus
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

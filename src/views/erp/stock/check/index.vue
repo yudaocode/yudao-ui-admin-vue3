@@ -88,13 +88,15 @@ function handleDetail(id: number) {
 async function handleDelete(ids: number[]) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteStockCheck(ids)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-    selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteStockCheck(ids)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
+  selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
 }
 
 /** 记录勾选的库存盘点单 */
@@ -106,11 +108,14 @@ function handleSelectionChange(rows: ErpStockCheckRespVO[]) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportStockCheck(queryParams)
     download.excel(data, '其它盘点单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -122,12 +127,14 @@ async function handleUpdateStatus(id: number, status: number) {
     await message.confirm(
       `确定${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}该盘点单吗？`
     )
-    // 发起审批或反审批
-    await updateStockCheckStatus(id, status)
-    message.success(`${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}成功`)
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起审批或反审批
+  await updateStockCheckStatus(id, status)
+  message.success(`${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}成功`)
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
