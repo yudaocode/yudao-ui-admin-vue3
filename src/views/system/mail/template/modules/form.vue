@@ -2,13 +2,12 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
 import type { MailTemplateSaveReqVO } from '@/api/system/mail/template'
 
-import { getSimpleMailAccountList } from '@/api/system/mail/account'
 import { createMailTemplate, getMailTemplate, updateMailTemplate } from '@/api/system/mail/template'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { MailAccountSelect } from '@/views/system/mail/account/components'
 
 defineOptions({ name: 'SystemMailTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -38,7 +37,6 @@ const formRules = reactive<FormRules<MailTemplateSaveReqVO>>({
   status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const accountList = ref<MailAccountSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -56,8 +54,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载邮箱账号选项
-  accountList.value = await getSimpleMailAccountList()
 }
 
 /** 提交表单 */
@@ -106,14 +102,7 @@ defineExpose({ open })
       label-width="140px"
     >
       <ElFormItem label="邮箱账号" prop="accountId">
-        <ElSelect v-model="formData.accountId" placeholder="请选择邮箱账号">
-          <ElOption
-            v-for="account in accountList"
-            :key="account.id"
-            :label="account.mail"
-            :value="account.id!"
-          />
-        </ElSelect>
+        <MailAccountSelect v-model="formData.accountId" />
       </ElFormItem>
       <ElFormItem label="模板编码" prop="code">
         <ElInput v-model="formData.code" placeholder="请输入模板编码" />
