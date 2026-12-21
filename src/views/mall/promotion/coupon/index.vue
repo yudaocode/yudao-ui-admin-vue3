@@ -64,12 +64,14 @@ async function handleDelete(id: number) {
     await message.confirm(
       '回收将会收回会员领取的待使用的优惠券，已使用的将无法回收，确定要回收所选优惠券吗？'
     )
-    // 发起删除
-    await deleteCoupon(id)
-    message.notifySuccess('回收成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCoupon(id)
+  message.notifySuccess('回收成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 切换状态页签 */

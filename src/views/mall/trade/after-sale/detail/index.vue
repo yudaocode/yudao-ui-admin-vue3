@@ -65,11 +65,13 @@ async function getDetail() {
 async function agree() {
   try {
     await message.confirm('是否同意售后？')
-    await agreeAfterSale(detailData.value.id!)
-    // 提示成功
-    message.success(t('common.success'))
-    await getDetail()
-  } catch {}
+  } catch {
+    return
+  }
+  await agreeAfterSale(detailData.value.id!)
+  // 提示成功
+  message.success(t('common.success'))
+  await getDetail()
 }
 
 /** 拒绝售后 */
@@ -81,33 +83,39 @@ async function disagree() {
 async function receive() {
   try {
     await message.confirm('是否确认收货？')
-    await receiveAfterSale(detailData.value.id!)
-    // 提示成功
-    message.success(t('common.success'))
-    await getDetail()
-  } catch {}
+  } catch {
+    return
+  }
+  await receiveAfterSale(detailData.value.id!)
+  // 提示成功
+  message.success(t('common.success'))
+  await getDetail()
 }
 
 /** 拒绝收货 */
 async function refuse() {
   try {
     await message.confirm('是否拒绝收货？')
-    await refuseAfterSale(detailData.value.id!)
-    // 提示成功
-    message.success(t('common.success'))
-    await getDetail()
-  } catch {}
+  } catch {
+    return
+  }
+  await refuseAfterSale(detailData.value.id!)
+  // 提示成功
+  message.success(t('common.success'))
+  await getDetail()
 }
 
 /** 确认退款 */
 async function refund() {
   try {
     await message.confirm('是否确认退款？')
-    await refundAfterSale(detailData.value.id!)
-    // 提示成功
-    message.success(t('common.success'))
-    await getDetail()
-  } catch {}
+  } catch {
+    return
+  }
+  await refundAfterSale(detailData.value.id!)
+  // 提示成功
+  message.success(t('common.success'))
+  await getDetail()
 }
 
 /** 关闭 tag */

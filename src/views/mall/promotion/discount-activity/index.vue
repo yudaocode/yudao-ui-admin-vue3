@@ -69,24 +69,28 @@ function handleForm(id?: number) {
 async function handleClose(id: number) {
   try {
     await message.confirm('确认关闭该限时折扣活动吗？')
-    // 发起关闭
-    await closeDiscountActivity(id)
-    message.success('关闭成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起关闭
+  await closeDiscountActivity(id)
+  message.success('关闭成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 删除限时折扣活动 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDiscountActivity(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDiscountActivity(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

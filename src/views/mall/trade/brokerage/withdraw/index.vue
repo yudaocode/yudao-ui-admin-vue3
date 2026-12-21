@@ -76,8 +76,12 @@ function handleReject(id: number) {
 /** 审核通过 */
 async function handleApprove(id: number) {
   try {
-    loading.value = true
     await message.confirm('确定要审核通过吗？')
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     await approveBrokerageWithdraw(id)
     await message.success(t('common.success'))
     await handleRefresh()
@@ -89,8 +93,12 @@ async function handleApprove(id: number) {
 /** 重新转账 */
 async function handleRetryTransfer(id: number) {
   try {
-    loading.value = true
     await message.confirm('确定要重新转账吗？')
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     await approveBrokerageWithdraw(id)
     await message.success(t('common.success'))
     await handleRefresh()

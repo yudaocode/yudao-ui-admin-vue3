@@ -68,28 +68,31 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSeckillConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSeckillConfig(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 更新秒杀时段状态 */
 async function handleStatusChange(row: SeckillConfigRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要' + text + '"' + row.name + '"活动吗?')
     // 发起更新状态
     await updateSeckillConfigStatus(row.id, row.status)
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 取消后，进行恢复按钮
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

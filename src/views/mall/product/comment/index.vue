@@ -79,10 +79,11 @@ async function handleVisibleChange(row: ProductCommentRespVO) {
   try {
     await message.confirm(changedValue ? '是否显示评论？' : '是否隐藏评论？')
     await updateCommentVisible({ id: row.id, visible: changedValue })
-    await handleRefresh()
   } catch {
     row.visible = !changedValue
+    return
   }
+  await handleRefresh()
 }
 
 /** 初始化 */

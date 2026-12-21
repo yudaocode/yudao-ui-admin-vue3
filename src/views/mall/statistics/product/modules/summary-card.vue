@@ -168,15 +168,18 @@ async function loadProductStatisticsList() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     if (!shortcutDateRangePicker.value) {
       return
     }
     const times = shortcutDateRangePicker.value.times
     const data = await exportProductStatistics({ times })
     download.excel(data, '商品状况.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

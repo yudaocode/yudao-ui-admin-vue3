@@ -82,7 +82,11 @@ function imagePreview(imgUrl: string) {
 
 /** 删除商品（多选时可以删除） */
 async function deleteSpu(spuId: number) {
-  await message.confirm('是否删除商品编号为' + spuId + '的数据？')
+  try {
+    await message.confirm('是否删除商品编号为' + spuId + '的数据？')
+  } catch {
+    return
+  }
   const index = spuData.value.findIndex((item) => item.id == spuId)
   spuData.value.splice(index, 1)
   emits('delete', spuId)

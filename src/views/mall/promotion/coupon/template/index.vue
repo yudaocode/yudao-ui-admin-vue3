@@ -77,12 +77,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.confirm('是否确认删除优惠劵编号为"' + id + '"的数据项?')
-    // 发起删除
-    await deleteCouponTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCouponTemplate(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 更新优惠券模板状态 */
@@ -93,12 +95,13 @@ async function handleStatusChange(row: any) {
   try {
     await message.confirm('确认要"' + text + '""' + row.name + '"优惠劵吗?')
     await updateCouponTemplateStatus(row.id, row.status)
-    message.success(text + '成功')
   } catch {
     // 异常时，需要将 row.status 状态重置回之前的
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success(text + '成功')
 }
 
 /** 初始化 */

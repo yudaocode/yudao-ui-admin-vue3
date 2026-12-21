@@ -127,25 +127,30 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSpu(id)
-    message.success(t('common.delSuccess'))
-    // 刷新tabs数据
-    await getTabsCount()
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSpu(id)
+  message.success(t('common.delSuccess'))
+  // 刷新tabs数据
+  await getTabsCount()
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出商品 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportSpu(queryParams.value)
     download.excel(data, '商品列表.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -153,38 +158,41 @@ async function handleExport() {
 
 /** 添加到仓库 / 回收站的状态 */
 async function handleStatus02Change(row: any, newStatus: number) {
+  const text = newStatus === ProductSpuStatusEnum.RECYCLE.status ? '加入到回收站' : '恢复到仓库'
   try {
-    const text = newStatus === ProductSpuStatusEnum.RECYCLE.status ? '加入到回收站' : '恢复到仓库'
     await message.confirm(`确认要"${row.name}"${text}吗？`)
-    // 发起修改
-    await updateSpuStatus({ id: row.id, status: newStatus })
-    message.success(text + '成功')
-    // 刷新 tabs 数据
-    await getTabsCount()
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起修改
+  await updateSpuStatus({ id: row.id, status: newStatus })
+  message.success(text + '成功')
+  // 刷新 tabs 数据
+  await getTabsCount()
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 更新上架/下架状态 */
 async function handleStatusChange(row: any) {
+  const text = row.status ? '上架' : '下架'
   try {
-    const text = row.status ? '上架' : '下架'
     await message.confirm(`确认要${text}"${row.name}"吗？`)
     // 发起修改
     await updateSpuStatus({ id: row.id, status: row.status })
-    message.success(text + '成功')
-    // 刷新 tabs 数据
-    await getTabsCount()
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 异常时，需要重置回之前的值
     row.status =
       row.status === ProductSpuStatusEnum.DISABLE.status
         ? ProductSpuStatusEnum.ENABLE.status
         : ProductSpuStatusEnum.DISABLE.status
+    return
   }
+  message.success(text + '成功')
+  // 刷新 tabs 数据
+  await getTabsCount()
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 商品图预览 */

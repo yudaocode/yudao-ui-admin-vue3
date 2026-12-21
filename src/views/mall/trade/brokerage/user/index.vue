@@ -75,8 +75,7 @@ function handleCommand(command: string, row: BrokerageUserRespVO) {
       openUpdateBindUserForm(row)
       break
     case 'handleClearBindUser':
-      handleClearBindUser(row)
-      break
+      return handleClearBindUser(row)
   }
 }
 
@@ -104,28 +103,31 @@ function openCreateUserForm() {
 async function handleClearBindUser(row: BrokerageUserRespVO) {
   try {
     await message.confirm(`确认要清除"${row.nickname}"的上级推广人吗？`)
-    // 发起修改
-    await clearBindUser({ id: row.id })
-    message.success('清除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起修改
+  await clearBindUser({ id: row.id })
+  message.success('清除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 推广资格：开通/关闭 */
 async function handleBrokerageEnabledChange(row: BrokerageUserRespVO) {
+  const text = row.brokerageEnabled ? '开通' : '关闭'
   try {
-    const text = row.brokerageEnabled ? '开通' : '关闭'
     await message.confirm(`确认要${text}"${row.nickname}"的推广资格吗？`)
     // 发起修改
     await updateBrokerageEnabled({ id: row.id, enabled: row.brokerageEnabled })
-    message.success(text + '成功')
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 异常时，需要重置回之前的值
     row.brokerageEnabled = !row.brokerageEnabled
+    return
   }
+  message.success(text + '成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

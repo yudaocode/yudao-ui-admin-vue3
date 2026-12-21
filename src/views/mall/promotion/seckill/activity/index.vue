@@ -72,24 +72,28 @@ function handleForm(id?: number) {
 async function handleClose(id: number) {
   try {
     await message.confirm('确认关闭该秒杀活动吗？')
-    // 发起关闭
-    await closeSeckillActivity(id)
-    message.success('关闭成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起关闭
+  await closeSeckillActivity(id)
+  message.success('关闭成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 删除秒杀活动 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSeckillActivity(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSeckillActivity(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 格式化秒杀时段：名称[开始时间 ~ 结束时间] */

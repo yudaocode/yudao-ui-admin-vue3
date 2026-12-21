@@ -106,7 +106,11 @@ async function handleUpdateConversationPinned(adminPinned: boolean) {
 /** 删除会话 */
 async function handleDeleteConversation() {
   // 1. 删除会话
-  await message.confirm('您确定要删除该会话吗？')
+  try {
+    await message.confirm('您确定要删除该会话吗？')
+  } catch {
+    return
+  }
   await deleteConversation(rightClickConversation.value.id)
   // 2. 关闭右键菜单，更新会话列表
   closeRightMenu()

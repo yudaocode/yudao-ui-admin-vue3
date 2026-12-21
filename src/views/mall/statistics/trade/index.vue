@@ -144,15 +144,18 @@ async function loadTradeStatisticsList() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     if (!shortcutDateRangePicker.value) {
       return
     }
     const times = shortcutDateRangePicker.value.times
     const data = await exportTradeStatistics({ times })
     download.excel(data, '交易状况.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

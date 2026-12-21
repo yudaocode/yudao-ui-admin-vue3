@@ -65,24 +65,28 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDiyTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDiyTemplate(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 使用装修模板 */
 async function handleUse(row: DiyTemplateRespVO) {
   try {
     await message.confirm(`是否使用模板“${row.name}”?`)
-    // 发起使用
-    await useDiyTemplate(row.id!)
-    message.success('使用成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起使用
+  await useDiyTemplate(row.id!)
+  message.success('使用成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 打开装修页面 */

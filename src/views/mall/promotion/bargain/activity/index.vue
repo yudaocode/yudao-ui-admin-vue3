@@ -68,12 +68,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await closeBargainActivity(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await closeBargainActivity(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 // TODO 芋艿：这里要改下
@@ -81,12 +83,14 @@ async function handleDelete(id: number) {
 async function handleClose(id: number) {
   try {
     await message.confirm('确认关闭该砍价活动吗？')
-    // 发起关闭
-    await closeBargainActivity(id)
-    message.success('关闭成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起关闭
+  await closeBargainActivity(id)
+  message.success('关闭成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

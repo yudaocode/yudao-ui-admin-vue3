@@ -115,12 +115,14 @@ function updatePrice() {
 async function handlePickUp() {
   try {
     await message.confirm('确认核销订单吗？')
-    // 提交
-    await pickUpOrderById(detailData.value.id!)
-    message.success('核销成功')
-    // 刷新详情
-    await getDetail()
-  } catch {}
+  } catch {
+    return
+  }
+  // 提交
+  await pickUpOrderById(detailData.value.id!)
+  message.success('核销成功')
+  // 刷新详情
+  await getDetail()
 }
 
 /** 关闭 tag */
