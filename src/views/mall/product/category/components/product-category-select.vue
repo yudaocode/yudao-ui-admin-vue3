@@ -3,7 +3,7 @@
 import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 
 import { getCategoryList } from '@/api/mall/product/category'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { defaultProps, findNode, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'ProductCategorySelect' })
 
@@ -27,12 +27,26 @@ const selectCategoryId = computed({
 })
 const categoryList = ref<ProductCategoryRespVO[]>([])
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue
+  return (Array.isArray(ids) ? ids : [ids])
+    .map(
+      (id) => findNode<ProductCategoryRespVO>(categoryList.value, (node) => node.id === id)?.name
+    )
+    .filter(Boolean)
+    .join('、')
+}
+
 /** 初始化 */
 onMounted(async () => {
   // 加载商品分类树
   const data = await getCategoryList({ parentId: props.parentId })
   categoryList.value = handleTree(data, 'id', 'parentId')
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

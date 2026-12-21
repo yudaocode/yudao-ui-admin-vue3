@@ -26,7 +26,14 @@ async function loadAppList() {
   appOptions.value = await getAppList()
 }
 
-defineExpose({ loadAppList })
+/** 格式化选中值 */
+function format(value?: number | null) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return appOptions.value.find((item) => item.id === id)?.name ?? ''
+}
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, loadAppList })
 </script>
 
 <template>

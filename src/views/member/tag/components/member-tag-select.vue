@@ -44,10 +44,21 @@ function handleForm() {
   return formRef.value?.open()
 }
 
+/** 格式化选中值 */
+function format(value?: number[]) {
+  const ids = (arguments.length > 0 ? value : props.modelValue) ?? []
+  return ids
+    .map((id) => tags.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、')
+}
+
 /** 初始化 */
 onMounted(loadTagOptions)
 
+/** format 供父组件获取选项的显示文本 */
 defineExpose({
+  format,
   showAdd: props.showAdd
 })
 </script>

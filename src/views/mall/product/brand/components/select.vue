@@ -23,11 +23,17 @@ async function refresh() {
   list.value = await getSimpleBrandList()
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : modelValue.value
+  return list.value.find((item) => item.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(refresh)
 
-/** 供父组件刷新品牌选项 */
-defineExpose({ refresh })
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, refresh })
 </script>
 
 <template>
