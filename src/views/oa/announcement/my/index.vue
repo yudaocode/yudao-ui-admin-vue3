@@ -107,12 +107,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 仅移除自己的接收关系，不影响公告和其他接收人
-    await deleteReceivedAnnouncement(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 仅移除自己的接收关系，不影响公告和其他接收人
+  await deleteReceivedAnnouncement(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

@@ -48,13 +48,15 @@ async function handleDelete(id: number) {
     await message.delConfirm(
       '删除目录会同时删除目录内的笔记，所有共享接收人也将无法查看，是否继续？'
     )
-    // 发起删除
-    await deleteNoteCategory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新目录列表并通知父组件
-    await handleRefresh()
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteNoteCategory(id)
+  message.success(t('common.delSuccess'))
+  // 刷新目录列表并通知父组件
+  await handleRefresh()
+  emit('success')
 }
 
 /** 供父组件打开弹窗 */

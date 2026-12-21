@@ -106,15 +106,17 @@ async function handleStatusChange(row: OaWorkReportRespVO) {
   try {
     // 1. 确认汇报状态操作
     await message.confirm(isDraft ? '确认提交该工作汇报吗？' : '确认取消提交并恢复为草稿吗？')
-    // 2. 更新状态并刷新列表，不发起审批
-    if (isDraft) {
-      await submitWorkReport(row.id!)
-    } else {
-      await cancelWorkReport(row.id!)
-    }
-    message.success(isDraft ? '提交成功' : '取消提交成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 2. 更新状态并刷新列表，不发起审批
+  if (isDraft) {
+    await submitWorkReport(row.id!)
+  } else {
+    await cancelWorkReport(row.id!)
+  }
+  message.success(isDraft ? '提交成功' : '取消提交成功')
+  await handleRefresh()
 }
 
 /** 新增、编辑或查看工作汇报 */
@@ -126,12 +128,14 @@ function handleForm(type: string, id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteWorkReport(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteWorkReport(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

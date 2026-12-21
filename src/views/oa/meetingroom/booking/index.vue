@@ -85,11 +85,13 @@ async function handleDelete(id: number) {
   try {
     // 1. 删除确认
     await message.delConfirm()
-    // 2. 发起删除
-    await deleteMeetingRoomBooking(id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 2. 发起删除
+  await deleteMeetingRoomBooking(id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 提交预定 */
@@ -97,11 +99,13 @@ async function handleSubmit(id: number) {
   try {
     // 1. 操作确认
     await message.confirm('确定提交这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await submitMeetingRoomBooking(id)
-    message.success('提交成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 2. 更新状态并刷新列表
+  await submitMeetingRoomBooking(id)
+  message.success('提交成功')
+  await handleRefresh()
 }
 
 /** 取消预定 */
@@ -109,11 +113,13 @@ async function handleCancel(id: number) {
   try {
     // 1. 操作确认
     await message.confirm('确定取消这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await cancelMeetingRoomBooking(id)
-    message.success('取消成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 2. 更新状态并刷新列表
+  await cancelMeetingRoomBooking(id)
+  message.success('取消成功')
+  await handleRefresh()
 }
 
 /** 开始使用预定 */
@@ -121,11 +127,13 @@ async function handleStart(id: number) {
   try {
     // 1. 操作确认
     await message.confirm('确定开始使用这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await startMeetingRoomBooking(id)
-    message.success('开始使用成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 2. 更新状态并刷新列表
+  await startMeetingRoomBooking(id)
+  message.success('开始使用成功')
+  await handleRefresh()
 }
 
 /** 完成使用预定 */
@@ -133,11 +141,13 @@ async function handleFinish(id: number) {
   try {
     // 1. 操作确认
     await message.confirm('确定完成使用这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await finishMeetingRoomBooking(id)
-    message.success('完成使用成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 2. 更新状态并刷新列表
+  await finishMeetingRoomBooking(id)
+  message.success('完成使用成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

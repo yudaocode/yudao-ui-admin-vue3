@@ -69,10 +69,12 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await deleteTask(id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteTask(id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

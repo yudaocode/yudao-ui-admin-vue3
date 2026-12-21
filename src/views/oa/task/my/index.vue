@@ -64,10 +64,12 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.confirm('确认从“我的任务”中删除该任务吗？该操作不会影响其他接收人。')
-    await deleteReceivedTask(id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteReceivedTask(id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

@@ -199,8 +199,7 @@ function handleCommand(command: string, row: OaFileNodeRespVO) {
       handleForm(command, row)
       break
     case 'recycle':
-      handleRecycle(row)
-      break
+      return handleRecycle(row)
   }
 }
 
@@ -242,11 +241,13 @@ async function handleRecycle(row: OaFileNodeRespVO) {
   try {
     // 移入回收站的二次确认
     await message.delConfirm('是否将“' + row.name + '”移入回收站？')
-    // 发起回收并刷新列表与概览
-    await recycleFileNode(row.id!)
-    message.success('已移入回收站')
-    await handleSuccess()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起回收并刷新列表与概览
+  await recycleFileNode(row.id!)
+  message.success('已移入回收站')
+  await handleSuccess()
 }
 
 /** 恢复节点 */
@@ -261,11 +262,13 @@ async function handleDelete(row: OaFileNodeRespVO) {
   try {
     // 彻底删除的二次确认
     await message.delConfirm('彻底删除“' + row.name + '”及其全部子文件后将无法恢复，是否继续？')
-    // 发起删除并刷新列表与概览
-    await deleteFileNode(row.id!)
-    message.success('删除成功')
-    await handleSuccess()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除并刷新列表与概览
+  await deleteFileNode(row.id!)
+  message.success('删除成功')
+  await handleSuccess()
 }
 
 /** 初始化 */

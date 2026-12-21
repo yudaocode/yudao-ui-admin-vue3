@@ -77,12 +77,14 @@ async function handleSubmit(id: number) {
   try {
     // 提交二次确认
     await message.confirm('确认提交申请？')
-    // 发起审批
-    await submitResignApply(id, {})
-    message.success('提交成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起审批
+  await submitResignApply(id, {})
+  message.success('提交成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

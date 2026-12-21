@@ -64,11 +64,13 @@ async function handleDelete(id: number) {
   try {
     // 1. 删除确认
     await message.delConfirm()
-    // 2. 发起删除
-    await deleteMeetingRoom(id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 2. 发起删除
+  await deleteMeetingRoom(id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

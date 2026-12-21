@@ -224,11 +224,15 @@ async function handleDelete() {
     return
   }
   const id = detail.value.id!
-  await message.confirm(
-    queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
-      ? '确认彻底删除这封邮件？此操作无法恢复。'
-      : '确认将这封邮件移至已删除？'
-  )
+  try {
+    await message.confirm(
+      queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
+        ? '确认彻底删除这封邮件？此操作无法恢复。'
+        : '确认将这封邮件移至已删除？'
+    )
+  } catch {
+    return
+  }
   operating.value = true
   try {
     await deleteMailMessage(id)

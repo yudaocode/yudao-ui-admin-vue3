@@ -76,22 +76,26 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteReceive(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteReceive(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 提交审批 */
 async function handleSubmit(id: number) {
   try {
     await message.confirm('确认提交当前公文？')
-    await submitReceive(id)
-    message.success('提交成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await submitReceive(id)
+  message.success('提交成功')
+  await handleRefresh()
 }
 
 /** 查看审批进度 */
@@ -107,12 +111,14 @@ async function handleCancel(id: number) {
   try {
     // 撤销的二次确认
     await message.confirm('确认撤销审批吗？')
-    // 发起撤销
-    await cancelReceive(id)
-    message.success('撤销成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起撤销
+  await cancelReceive(id)
+  message.success('撤销成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 签收公文 */

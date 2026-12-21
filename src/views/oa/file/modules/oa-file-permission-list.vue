@@ -79,12 +79,15 @@ async function handleDelete(id: number) {
   try {
     // 取消共享的二次确认
     await message.delConfirm('是否取消该共享权限？')
-    // 发起取消共享
-    loading.value = true
+  } catch {
+    return
+  }
+  // 发起取消共享
+  loading.value = true
+  try {
     await deleteFilePermission(id)
     message.success('取消成功')
     await handleSuccess()
-  } catch {
   } finally {
     loading.value = false
   }

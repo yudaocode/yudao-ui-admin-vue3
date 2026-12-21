@@ -46,13 +46,15 @@ async function handleSuccess() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm('删除分类后，原分类下的联系人将变为未分类，是否继续？')
-    // 发起删除
-    await deleteContactCategory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新分类列表并通知父组件
-    await handleRefresh()
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteContactCategory(id)
+  message.success(t('common.delSuccess'))
+  // 刷新分类列表并通知父组件
+  await handleRefresh()
+  emit('success')
 }
 
 /** 供父组件打开弹窗 */

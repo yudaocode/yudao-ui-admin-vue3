@@ -155,17 +155,19 @@ async function submitReply(target?: OaDiscussionReplyRespVO) {
 async function handleDeleteReply(id: number) {
   try {
     await message.delConfirm()
-    await deleteDiscussionReply(id)
-    message.success(t('common.delSuccess'))
-    replyTarget.value = undefined
+  } catch {
+    return
+  }
+  await deleteDiscussionReply(id)
+  message.success(t('common.delSuccess'))
+  replyTarget.value = undefined
+  await getReplyList()
+  // 删除最后一层后返回上一页
+  if (!replyList.value.length && replyQueryParams.pageNo > 1) {
+    replyQueryParams.pageNo--
     await getReplyList()
-    // 删除最后一层后返回上一页
-    if (!replyList.value.length && replyQueryParams.pageNo > 1) {
-      replyQueryParams.pageNo--
-      await getReplyList()
-    }
-    emit('success')
-  } catch {}
+  }
+  emit('success')
 }
 
 /** 初始化回复列表 */

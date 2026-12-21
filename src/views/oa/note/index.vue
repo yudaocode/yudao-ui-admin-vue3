@@ -152,6 +152,10 @@ async function handleDeleteList() {
     } else {
       message.success('删除成功 ' + successCount + ' 条')
     }
+    // 全部失败时保留选中项，不刷新
+    if (!successCount) {
+      return
+    }
     await handleRefresh()
   } finally {
     deleteLoading.value = false
@@ -164,22 +168,26 @@ async function handleDelete(id: number) {
     await message.delConfirm(
       '共享笔记仅退出本人访问，其他接收人仍可查看；非共享笔记将被删除，是否继续？'
     )
-    // 发起删除
-    await deleteNote(id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteNote(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 移除收到的共享笔记 */
 async function handleDeleteReceived(id: number) {
   try {
     await message.delConfirm('确认移除这条共享笔记？笔记正文和其他接收人不受影响。')
-    await deleteReceivedNote(id)
-    message.success('移除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteReceivedNote(id)
+  message.success('移除成功')
+  await handleRefresh()
 }
 
 /** 目录修改成功 */

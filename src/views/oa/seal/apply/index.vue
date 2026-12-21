@@ -91,12 +91,14 @@ async function handleSubmit(id: number) {
   try {
     // 提交的二次确认
     await message.confirm('确认提交用印申请？')
-    // 发起提交
-    await submitSealApply(id)
-    message.success('提交成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起提交
+  await submitSealApply(id)
+  message.success('提交成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 撤销按钮操作 */
@@ -104,24 +106,28 @@ async function handleCancel(id: number) {
   try {
     // 撤销的二次确认
     await message.confirm('确认撤销用印申请？')
-    // 发起撤销
-    await cancelSealApply(id)
-    message.success('撤销成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起撤销
+  await cancelSealApply(id)
+  message.success('撤销成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 删除用印申请 */
 async function handleDelete(id: number) {
   try {
     await message.confirm('确认删除用印申请？')
-    // 发起删除
-    await deleteSealApply(id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSealApply(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

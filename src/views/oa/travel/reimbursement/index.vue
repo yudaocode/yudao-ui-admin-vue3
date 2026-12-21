@@ -84,10 +84,12 @@ function isEditable(row: OaTravelReimbursementRespVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await deleteTravelReimbursement(id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteTravelReimbursement(id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 提交按钮操作 */
@@ -95,12 +97,14 @@ async function handleSubmit(id: number) {
   try {
     // 提交的二次确认
     await message.confirm('确认提交差旅报销申请？')
-    // 发起提交
-    await submitTravelReimbursement(id)
-    message.success('提交成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起提交
+  await submitTravelReimbursement(id)
+  message.success('提交成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 撤回按钮操作 */
@@ -108,12 +112,14 @@ async function handleCancel(id: number) {
   try {
     // 撤回的二次确认
     await message.confirm('确认撤回当前单据？')
-    // 发起撤回
-    await cancelTravelReimbursement(id)
-    message.success('撤回成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起撤回
+  await cancelTravelReimbursement(id)
+  message.success('撤回成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 查看审批进度 */

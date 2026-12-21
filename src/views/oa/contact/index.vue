@@ -147,16 +147,18 @@ async function handleDelete(id: number, received: boolean) {
     await message.delConfirm(
       '确认移除本人持有的联系人？其他持有人不受影响，最后一人移除时才删除正文。'
     )
-    // 发起删除
-    if (received) {
-      await deleteReceivedContact(id)
-    } else {
-      await deleteContact(id)
-    }
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  if (received) {
+    await deleteReceivedContact(id)
+  } else {
+    await deleteContact(id)
+  }
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 打开共享表单 */

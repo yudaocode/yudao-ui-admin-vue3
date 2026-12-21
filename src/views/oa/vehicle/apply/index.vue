@@ -97,12 +97,14 @@ function openReturnForm(applyId: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 删除草稿
-    await deleteVehicleApply(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 删除草稿
+  await deleteVehicleApply(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 提交按钮操作 */
@@ -110,12 +112,14 @@ async function handleSubmit(id: number) {
   try {
     // 操作的二次确认
     await message.confirm('确认提交用车申请？')
-    // 提交申请并发起审批
-    await submitVehicleApply(id)
-    message.success('提交成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 提交申请并发起审批
+  await submitVehicleApply(id)
+  message.success('提交成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 取消按钮操作 */
@@ -123,12 +127,14 @@ async function handleCancel(id: number) {
   try {
     // 操作的二次确认
     await message.confirm('确认取消用车申请？')
-    // 执行业务操作
-    await cancelVehicleApply(id)
-    message.success('取消成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 执行业务操作
+  await cancelVehicleApply(id)
+  message.success('取消成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

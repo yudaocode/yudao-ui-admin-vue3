@@ -74,12 +74,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 删除本人发布的公告
-    await deleteAnnouncement(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 删除本人发布的公告
+  await deleteAnnouncement(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

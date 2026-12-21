@@ -84,12 +84,14 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteVehicleReturn(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteVehicleReturn(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 提交按钮操作 */
@@ -97,12 +99,14 @@ async function handleSubmit(id: number) {
   try {
     // 操作的二次确认
     await message.confirm('确认提交还车申请？')
-    // 提交申请并发起审批
-    await submitVehicleReturn(id)
-    message.success('提交成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 提交申请并发起审批
+  await submitVehicleReturn(id)
+  message.success('提交成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 取消按钮操作 */
@@ -110,12 +114,14 @@ async function handleCancel(id: number) {
   try {
     // 操作的二次确认
     await message.confirm('确认取消还车申请？')
-    // 发起取消
-    await cancelVehicleReturn(id)
-    message.success('取消成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起取消
+  await cancelVehicleReturn(id)
+  message.success('取消成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

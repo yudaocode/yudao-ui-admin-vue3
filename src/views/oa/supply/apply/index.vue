@@ -73,30 +73,36 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await deleteSupplyApply(id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSupplyApply(id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 提交按钮操作 */
 async function handleSubmit(id: number) {
   try {
     await message.confirm('确定提交该领用申请吗？')
-    await submitSupplyApply(id)
-    message.success('提交成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await submitSupplyApply(id)
+  message.success('提交成功')
+  await handleRefresh()
 }
 
 /** 取消按钮操作 */
 async function handleCancel(id: number) {
   try {
     await message.confirm('确定取消该领用申请吗？')
-    await cancelSupplyApply(id)
-    message.success('取消成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelSupplyApply(id)
+  message.success('取消成功')
+  await handleRefresh()
 }
 
 /** 查看审批进度 */
