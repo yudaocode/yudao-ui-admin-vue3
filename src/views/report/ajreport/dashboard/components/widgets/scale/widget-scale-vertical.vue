@@ -237,14 +237,12 @@ function setScale(max) {
   for (let i = 0; i <= max; i++) {
     if (i <= 0 || i >= max) {
       scale.push('-2')
+    } else if ((i - 10) % 20 === 0) {
+      scale.push('-2')
+    } else if ((i - 10) % 4 === 0) {
+      scale.push('-1')
     } else {
-      if ((i - 10) % 20 === 0) {
-        scale.push('-2')
-      } else if ((i - 10) % 4 === 0) {
-        scale.push('-1')
-      } else {
-        scale.push('')
-      }
+      scale.push('')
     }
   }
   return scale
@@ -383,12 +381,10 @@ function setShowValue(inputValue, inputMax) {
   let showValue = inputValue
   if (inputValue > inputMax) {
     showValue = inputMax
+  } else if (inputValue < 0) {
+    showValue = 0
   } else {
-    if (inputValue < 0) {
-      showValue = 0
-    } else {
-      showValue = inputValue
-    }
+    showValue = inputValue
   }
   return showValue
 }

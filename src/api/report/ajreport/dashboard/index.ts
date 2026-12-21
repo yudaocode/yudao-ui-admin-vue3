@@ -70,7 +70,7 @@ export interface AjDashboardGetDataReqVO {
   dataTimeFormat?: string // 数据时间格式，后端不接收
   timeLineFormat?: string // 时间轴格式，后端不接收
   timeUnit?: number // 时间单位，后端不接收
-  times?: number[] // 时间轴的时间区间 [起点, 终点]
+  times?: number[] // 时间轴的时间区间 [起点，终点]
   fieldMapping?: { field: string; alias: string }[] // 字段显示名映射：只在前端使用，不发给服务端
 }
 

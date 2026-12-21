@@ -8,12 +8,9 @@ defineOptions({ name: 'ComponentLinkage' })
 const props = withDefaults(
   defineProps<{
     formData?: any[]
-    // 当前设计器中所有组件的名称
-    layerWidget?: any[]
-    // 当前设计器中所有组件的的数据集配置
-    widgetParamsConfig?: any[]
-    // 当前操作的组件下标
-    widgetIndex?: number
+    layerWidget?: any[] // 当前设计器中所有组件的名称
+    widgetParamsConfig?: any[] // 当前设计器中所有组件的的数据集配置
+    widgetIndex?: number // 当前操作的组件下标
   }>(),
   {
     formData: () => [],

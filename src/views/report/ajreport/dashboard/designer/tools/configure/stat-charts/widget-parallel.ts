@@ -2,6 +2,7 @@
  * 平行坐标 json：每行一条折线，name 为名称，其余键各是一根坐标轴（见 statChartData.ts 的 buildParallelData）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

@@ -2,6 +2,7 @@
  * 关系图 json：数据为「源节点、目标节点、权重、分类」的行，目标为空的行是孤立节点（见 statChartData.ts 的 buildGraphData）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

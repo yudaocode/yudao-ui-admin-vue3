@@ -4,7 +4,7 @@ import type { AjDashboardGetDataReqVO } from '@/api/report/ajreport/dashboard'
 import type { ComponentLinkage, LinkageParam } from '../linkage/linkage-state'
 import type { LinkageMessage, LinkageTargetHandlers } from '../linkage/linkage-logic'
 
-import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { openWindow } from '@/utils/window'

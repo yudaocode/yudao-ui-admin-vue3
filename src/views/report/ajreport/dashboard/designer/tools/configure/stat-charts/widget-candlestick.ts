@@ -2,6 +2,7 @@
  * K 线图 json：数据为「日期、开盘、收盘、最低、最高」的行，按用途读取，缺值的日期留空（见 statChartData.ts）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowDataItems,
   flowPositionItems,

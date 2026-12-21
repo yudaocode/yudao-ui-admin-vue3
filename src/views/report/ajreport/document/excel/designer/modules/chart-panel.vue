@@ -21,8 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   // 设置有修改：完整的新设置
   change: [options: Record<string, any>]
-  // 把表格里当前选中的区域设为数据区域
-  'use-selection': []
+  'use-selection': [] // 把表格里当前选中的区域设为数据区域
   remove: []
 }>()
 

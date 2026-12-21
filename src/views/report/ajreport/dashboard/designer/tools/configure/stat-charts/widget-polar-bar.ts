@@ -2,6 +2,7 @@
  * 极坐标柱 json：数据为「名称、数值」的行（见 statChartData.ts 的 buildPolarBarData）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

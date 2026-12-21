@@ -2,6 +2,7 @@
  * 旭日图 json：与矩形树图同为「路径、数值」的行，路径用 / 分隔各级，整形复用 buildTreemapData（见 flowChartData.ts）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

@@ -2,6 +2,7 @@
  * 树图 json：数据为「节点编号、父节点编号、名称、数值」的行，父节点为空或 0 时为根，建树规则同表格树形行（见 tableTree.ts）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

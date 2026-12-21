@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, shallowRef } from 'vue'
 
 /**
  * 设计器画布上的选中：点选、Ctrl 多选、框选多选、多选后整体拖动，以及 widgets 整体替换后清掉选中。
