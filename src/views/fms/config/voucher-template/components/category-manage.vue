@@ -111,10 +111,12 @@ async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
   }
   try {
     await message.delConfirm('确认删除该模板分类吗？')
-    await deleteVoucherTemplateCategory(props.accountSetId, row.id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteVoucherTemplateCategory(props.accountSetId, row.id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 选择模板分类 */

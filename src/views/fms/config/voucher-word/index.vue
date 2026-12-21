@@ -54,12 +54,14 @@ async function handleDelete(row: FmsVoucherWordRespVO) {
   }
   try {
     await message.confirm(`是否确认删除凭证字“${row.name}”？`)
-    // 发起删除
-    await deleteVoucherWord(accountSetId.value, row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteVoucherWord(accountSetId.value, row.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(accountSetId, handleRefresh)

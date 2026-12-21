@@ -89,29 +89,32 @@ function handleForm(row?: FmsAuxiliaryItemRespVO) {
 
 /** 修改辅助核算项目状态 */
 async function handleStatusChange(row: FmsAuxiliaryItemRespVO) {
+  // 修改状态的二次确认
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    // 修改状态的二次确认
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm(`确认要“${text}”“${row.name}”辅助核算项目吗？`)
     // 发起修改状态
     await updateAuxiliaryItemStatus(row.accountSetId, row.id, row.status)
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 取消后，进行恢复按钮
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 删除项目 */
 async function handleDelete(row: FmsAuxiliaryItemRespVO) {
   try {
     await message.delConfirm(`确认删除辅助核算项目“${row.code} ${row.name}”吗？`)
-    await deleteAuxiliaryItemList(row.accountSetId, [row.id])
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteAuxiliaryItemList(row.accountSetId, [row.id])
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 选中项目 */
@@ -123,11 +126,13 @@ function handleRowCheckboxChange(rows: FmsAuxiliaryItemRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm(`确认删除选中的 ${checkedIds.value.length} 个辅助核算项目吗？`)
-    await deleteAuxiliaryItemList(queryParams.accountSetId, checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteAuxiliaryItemList(queryParams.accountSetId, checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 打开导入弹窗 */
@@ -145,10 +150,13 @@ async function handleExport() {
   }
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     const data = await exportAuxiliaryItem(queryParams)
     download.excel(data, `${props.auxiliaryType.name}.xlsx`)
-  } catch {
   } finally {
     exportLoading.value = false
   }

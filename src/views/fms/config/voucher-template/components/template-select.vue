@@ -62,10 +62,12 @@ async function handleDelete(row: FmsVoucherTemplateRespVO) {
   }
   try {
     await message.delConfirm(`确认删除凭证模板“${row.name}”吗？`)
-    await deleteVoucherTemplate(accountSetId.value, row.id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteVoucherTemplate(accountSetId.value, row.id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 供父组件打开选择器 */

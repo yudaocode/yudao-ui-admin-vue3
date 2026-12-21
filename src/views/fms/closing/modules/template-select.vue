@@ -75,10 +75,12 @@ async function handleDelete(template: FmsClosingTemplateRespVO) {
   }
   try {
     await message.delConfirm(`确认删除结账模板“${template.name}”吗？`)
-    await deleteClosingTemplate(props.accountSetId, template.id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteClosingTemplate(props.accountSetId, template.id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 供父组件打开选择器 */

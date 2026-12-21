@@ -189,10 +189,12 @@ async function handleDelete(row: FmsVoucherRespVO) {
     await message.delConfirm(
       `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`
     )
-    await deleteVoucherList(accountSetId.value, [row.id])
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteVoucherList(accountSetId.value, [row.id])
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 查询全部凭证 */
@@ -257,10 +259,12 @@ async function handleReview(row: FmsVoucherRespVO, status: number) {
     await message.confirm(
       status === FMS_VOUCHER_STATUS.APPROVED ? '确认审核该凭证吗？' : '确认反审核该凭证吗？'
     )
-    await updateVoucherReviewStatus(accountSetId.value, [row.id], status)
-    message.success('操作成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateVoucherReviewStatus(accountSetId.value, [row.id], status)
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 批量审核或反审核凭证 */
@@ -283,14 +287,16 @@ async function handleBatchReview(status: number) {
         ? `确认审核选中的 ${rows.length} 张凭证吗？`
         : `确认反审核选中的 ${rows.length} 张凭证吗？`
     )
-    await updateVoucherReviewStatus(
-      accountSetId.value,
-      rows.map((row) => row.id),
-      status
-    )
-    message.success('操作成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateVoucherReviewStatus(
+    accountSetId.value,
+    rows.map((row) => row.id),
+    status
+  )
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 处理凭证选择变化 */
@@ -310,24 +316,30 @@ async function handleDeleteBatch() {
   }
   try {
     await message.delConfirm(`确认删除选中的 ${rows.length} 张凭证吗？删除后会产生断号`)
-    await deleteVoucherList(
-      accountSetId.value,
-      rows.map((row) => row.id)
-    )
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteVoucherList(
+    accountSetId.value,
+    rows.map((row) => row.id)
+  )
+  selectedRows.value = []
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 导出凭证 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    loading.value = true
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     const ids = selectedRows.value.length ? selectedRows.value.map((row) => row.id) : undefined
     const data = await exportVoucher(buildQueryParams(ids))
     download.excel(data, '凭证列表.xls')
-  } catch {
   } finally {
     loading.value = false
   }

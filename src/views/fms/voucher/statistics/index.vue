@@ -114,13 +114,16 @@ function openDetail(row: FmsVoucherStatisticsRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     const data = await exportVoucherStatistics(queryParams)
     download.excel(
       data,
       buildPeriodFilename('凭证汇总表', queryParams.startMonth, queryParams.endMonth)
     )
-  } catch {
   } finally {
     exportLoading.value = false
   }

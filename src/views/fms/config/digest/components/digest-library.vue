@@ -94,15 +94,17 @@ async function handleDelete(row: FmsDigestRespVO) {
   }
   try {
     await message.confirm(`是否确认删除常用摘要“${row.content}”？`)
-    // 发起删除
-    await deleteDigest(accountSetId.value, row.id)
-    message.success(t('common.delSuccess'))
-    if (formData.value.id === row.id) {
-      resetForm()
-    }
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDigest(accountSetId.value, row.id)
+  message.success(t('common.delSuccess'))
+  if (formData.value.id === row.id) {
+    resetForm()
+  }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 套用常用摘要 */

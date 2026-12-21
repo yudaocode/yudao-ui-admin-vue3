@@ -66,10 +66,12 @@ async function handleDelete(row: FmsSubjectRespVO) {
   }
   try {
     await message.delConfirm(`确认删除科目“${row.code} ${row.name}”吗？`)
-    await deleteSubjectList(accountSetId.value, [row.id])
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSubjectList(accountSetId.value, [row.id])
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 修改科目状态 */
@@ -77,21 +79,22 @@ async function handleStatusChange(row: FmsSubjectRespVO) {
   if (!accountSetId.value || row.status === undefined) {
     return
   }
+  const text = row.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
   try {
-    const text = row.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
     await message.confirm(`确认要${text}“${row.code} ${row.name}”科目吗？`)
     await updateSubjectStatus({
       accountSetId: accountSetId.value,
       ids: [row.id],
       status: row.status
     })
-    await handleRefresh()
   } catch {
     row.status =
       row.status === FMS_SUBJECT_STATUS.ENABLED
         ? FMS_SUBJECT_STATUS.DISABLED
         : FMS_SUBJECT_STATUS.ENABLED
+    return
   }
+  await handleRefresh()
 }
 
 /** 批量修改科目状态 */
@@ -102,7 +105,11 @@ async function handleBatchStatus(status: number) {
   const text = status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
   try {
     await message.confirm(`确认要${text}选中的 ${selectedRows.value.length} 个科目吗？`)
-    batchLoading.value = true
+  } catch {
+    return
+  }
+  batchLoading.value = true
+  try {
     await updateSubjectStatus({
       accountSetId: accountSetId.value,
       ids: selectedRows.value.map((item) => item.id),
@@ -110,7 +117,6 @@ async function handleBatchStatus(status: number) {
     })
     message.success(t('common.updateSuccess'))
     await handleRefresh()
-  } catch {
   } finally {
     batchLoading.value = false
   }
@@ -128,14 +134,18 @@ async function handleDeleteBatch() {
   }
   try {
     await message.delConfirm(`确认删除选中的 ${selectedRows.value.length} 个科目吗？`)
-    batchLoading.value = true
+  } catch {
+    return
+  }
+  batchLoading.value = true
+  try {
     await deleteSubjectList(
       accountSetId.value,
       selectedRows.value.map((item) => item.id)
     )
+    selectedRows.value = []
     message.success(t('common.delSuccess'))
     await handleRefresh()
-  } catch {
   } finally {
     batchLoading.value = false
   }
@@ -171,10 +181,13 @@ async function handleExport() {
   }
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     const data = await exportSubject({ accountSetId: accountSetId.value, type: subjectType.value })
     download.excel(data, '科目设置.xlsx')
-  } catch {
   } finally {
     exportLoading.value = false
   }

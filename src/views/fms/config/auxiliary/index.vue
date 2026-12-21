@@ -66,10 +66,12 @@ async function handleDelete(item: FmsAuxiliaryTypeRespVO) {
   }
   try {
     await message.delConfirm(`确认删除辅助核算类别“${item.name}”吗？`)
-    await deleteAuxiliaryType(accountSetId.value, item.id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteAuxiliaryType(accountSetId.value, item.id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 watch(

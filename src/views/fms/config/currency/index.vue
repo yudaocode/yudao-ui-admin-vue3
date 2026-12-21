@@ -51,12 +51,14 @@ async function handleDelete(row: FmsCurrencyRespVO) {
   }
   try {
     await message.confirm(`是否确认删除币别“${row.name}”？`)
-    // 发起删除
-    await deleteCurrency(accountSetId.value, row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCurrency(accountSetId.value, row.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(accountSetId, () => handleRefresh())

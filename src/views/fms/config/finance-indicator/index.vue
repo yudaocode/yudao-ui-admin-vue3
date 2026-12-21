@@ -49,12 +49,14 @@ async function handleDelete(row: FmsFinanceIndicatorRespVO) {
   }
   try {
     await message.confirm(`是否确认删除财务指标“${row.name}”？`)
-    // 发起删除
-    await deleteFinanceIndicator(accountSetId.value, row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteFinanceIndicator(accountSetId.value, row.id!)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(accountSetId, handleRefresh)
