@@ -109,19 +109,17 @@ const approveReasonForm = reactive({
   attachments: [] as string[],
   nextAssignees: {} as Record<string, number[]>
 })
-const approveReasonRule = computed(() => {
-  return {
-    reason: [
-      {
-        required: reasonRequire.value,
-        message: nodeTypeName.value + '意见不能为空',
-        trigger: 'blur'
-      }
-    ],
-    signPicUrl: [{ required: true, message: '签名不能为空', trigger: 'change' }],
-    nextAssignees: [{ required: true, message: '审批人不能为空', trigger: 'blur' }]
-  }
-})
+const approveReasonRule = computed(() => ({
+  reason: [
+    {
+      required: reasonRequire.value,
+      message: nodeTypeName.value + '意见不能为空',
+      trigger: 'blur'
+    }
+  ],
+  signPicUrl: [{ required: true, message: '签名不能为空', trigger: 'change' }],
+  nextAssignees: [{ required: true, message: '审批人不能为空', trigger: 'blur' }]
+}))
 
 // 拒绝表单
 const rejectFormRef = ref<FormInstance>()

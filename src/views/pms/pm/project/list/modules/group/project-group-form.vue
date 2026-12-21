@@ -19,7 +19,7 @@ const defaultData: PmsProjectGroupSaveReqVO = { name: '' }
 const formData = ref<PmsProjectGroupSaveReqVO>({ ...defaultData })
 const formRules = reactive<FormRules<PmsProjectGroupSaveReqVO>>({
   name: [
-    { required: true, message: '分组名称不能为空', trigger: 'blur' },
+    { required: true, whitespace: true, message: '分组名称不能为空', trigger: 'blur' },
     { max: 20, message: '分组名称不能超过 20 个字符', trigger: 'blur' }
   ]
 })
@@ -80,7 +80,7 @@ defineExpose({ open })
     >
       <ElFormItem label="分组名称" prop="name">
         <ElInput
-          v-model.trim="formData.name"
+          v-model="formData.name"
           maxlength="20"
           placeholder="请输入分组名称"
           show-word-limit

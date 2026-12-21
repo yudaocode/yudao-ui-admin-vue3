@@ -1,11 +1,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { UserProfileUpdateReqVO } from '@/api/system/user/profile'
+
 import { cloneDeep } from '@/utils'
-import {
-  getUserProfile,
-  updateUserProfile,
-  UserProfileUpdateReqVO
-} from '@/api/system/user/profile'
+import { getUserProfile, updateUserProfile } from '@/api/system/user/profile'
 import { useUserStore } from '@/store/modules/user'
 
 defineOptions({ name: 'BasicInfo' })

@@ -25,7 +25,7 @@ const title = computed(() => `${formData.value.id ? '编辑' : '新增'}知识�
 const formLoading = ref(false)
 const formData = ref<KnowledgeGroupFormData>(getDefaultFormData())
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '请输入分组名称', trigger: 'blur' }]
+  name: [{ required: true, whitespace: true, message: '请输入分组名称', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
@@ -102,7 +102,7 @@ defineExpose({ open })
       label-width="90px"
     >
       <ElFormItem label="分组名称" prop="name">
-        <ElInput v-model.trim="formData.name" maxlength="100" placeholder="请输入分组名称" />
+        <ElInput v-model="formData.name" maxlength="100" placeholder="请输入分组名称" />
       </ElFormItem>
     </ElForm>
     <template #footer>

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+import type { ProfileVO } from '@/api/system/user/profile'
+
 import { formatDateTime } from '@/utils/date'
 import { useUserStore } from '@/store/modules/user'
-import { getUserProfile, ProfileVO } from '@/api/system/user/profile'
+import { getUserProfile } from '@/api/system/user/profile'
 
 import UserAvatar from './user-avatar.vue'
 

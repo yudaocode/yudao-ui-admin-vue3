@@ -30,67 +30,42 @@ export interface SimpleFlowNode {
   type: BpmNodeTypeEnum
   name: string
   showText?: string
-  // 孩子节点
-  childNode?: SimpleFlowNode
-  // 条件节点
-  conditionNodes?: SimpleFlowNode[]
-  // 审批类型
-  approveType?: BpmUserTaskApproveTypeEnum
-  // 候选人策略
-  candidateStrategy?: number
-  // 候选人参数
-  candidateParam?: string
-  // 多人审批方式
-  approveMethod?: BpmUserTaskApproveMethodEnum
-  //通过比例
-  approveRatio?: number
-  // 审批按钮设置
-  buttonsSetting?: any[]
-  // 表单权限
-  fieldsPermission?: Array<Record<string, any>>
-  // 审批任务超时处理
-  timeoutHandler?: TimeoutHandler
-  // 审批任务拒绝处理
-  rejectHandler?: RejectHandler
-  // 退回后的审批方式
-  returnApproveMode?: BpmReturnApproveModeEnum
-  // 审批人为空的处理
-  assignEmptyHandler?: AssignEmptyHandler
+  childNode?: SimpleFlowNode // 孩子节点
+  conditionNodes?: SimpleFlowNode[] // 条件节点
+  approveType?: BpmUserTaskApproveTypeEnum // 审批类型
+  candidateStrategy?: number // 候选人策略
+  candidateParam?: string // 候选人参数
+  approveMethod?: BpmUserTaskApproveMethodEnum // 多人审批方式
+  approveRatio?: number // 通过比例
+  buttonsSetting?: any[] // 审批按钮设置
+  fieldsPermission?: Array<Record<string, any>> // 表单权限
+  timeoutHandler?: TimeoutHandler // 审批任务超时处理
+  rejectHandler?: RejectHandler // 审批任务拒绝处理
+  returnApproveMode?: BpmReturnApproveModeEnum // 退回后的审批方式
+  assignEmptyHandler?: AssignEmptyHandler // 审批人为空的处理
   // 审批节点的审批人与发起人相同时，对应的处理类型
   assignStartUserHandlerType?: number
-  // 创建任务监听器
-  taskCreateListener?: ListenerHandler
-  // 创建任务监听器
-  taskAssignListener?: ListenerHandler
-  // 创建任务监听器
-  taskCompleteListener?: ListenerHandler
-  // 条件设置
-  conditionSetting?: ConditionSetting
+  taskCreateListener?: ListenerHandler // 创建任务监听器
+  taskAssignListener?: ListenerHandler // 指派任务监听器
+  taskCompleteListener?: ListenerHandler // 完成任务监听器
+  conditionSetting?: ConditionSetting // 条件设置
   // 活动的状态，用于前端节点状态展示
   activityStatus?: number
-  // 延迟设置
-  delaySetting?: DelaySetting
-  // 路由分支
-  routerGroups?: RouterSetting[]
+  delaySetting?: DelaySetting // 延迟设置
+  routerGroups?: RouterSetting[] // 路由分支
   defaultFlowId?: string
-  // 签名
-  signEnable?: boolean
-  // 审批意见
-  reasonRequire?: boolean
-  // 跳过表达式
-  skipExpression?: string
-  // 触发器设置
-  triggerSetting?: TriggerSetting
-  // 子流程
-  childProcessSetting?: ChildProcessSetting
+  signEnable?: boolean // 签名
+  reasonRequire?: boolean // 审批意见
+  skipExpression?: string // 跳过表达式
+  triggerSetting?: TriggerSetting // 触发器设置
+  childProcessSetting?: ChildProcessSetting // 子流程
 }
 
 /**
  * 审批拒绝结构定义
  */
 export type RejectHandler = {
-  // 审批拒绝类型
-  type: BpmUserTaskRejectHandlerTypeEnum
+  type: BpmUserTaskRejectHandlerTypeEnum // 审批拒绝类型
   // 退回节点 Id
   returnNodeId?: string
 }
@@ -99,12 +74,9 @@ export type RejectHandler = {
  * 审批超时结构定义
  */
 export type TimeoutHandler = {
-  // 是否开启超时处理
-  enable: boolean
-  // 超时执行的动作
-  type?: number
-  // 超时时间设置
-  timeDuration?: string
+  enable: boolean // 是否开启超时处理
+  type?: number // 超时执行的动作
+  timeDuration?: string // 超时时间设置
   // 执行动作是自动提醒, 最大提醒次数
   maxRemindCount?: number
   // 执行动作是自动跳转, 跳转的目标节点 Id
@@ -115,10 +87,8 @@ export type TimeoutHandler = {
  * 审批人为空的结构定义
  */
 export type AssignEmptyHandler = {
-  // 审批人为空的处理类型
-  type: BpmUserTaskAssignEmptyHandlerTypeEnum
-  // 指定用户的编号数组
-  userIds?: number[]
+  type: BpmUserTaskAssignEmptyHandlerTypeEnum // 审批人为空的处理类型
+  userIds?: number[] // 指定用户的编号数组
 }
 
 /**
@@ -166,14 +136,10 @@ export enum TimeUnitType {
  * 条件节点设置结构定义，用于条件节点
  */
 export type ConditionSetting = {
-  // 条件类型
-  conditionType?: BpmSimpleModeConditionTypeEnum
-  // 条件表达式
-  conditionExpression?: string
-  // 条件组
-  conditionGroups?: ConditionGroup
-  // 是否默认的条件
-  defaultFlow?: boolean
+  conditionType?: BpmSimpleModeConditionTypeEnum // 条件类型
+  conditionExpression?: string // 条件表达式
+  conditionGroups?: ConditionGroup // 条件组
+  defaultFlow?: boolean // 是否默认的条件
 }
 
 /**
@@ -198,10 +164,8 @@ export type ConditionRule = {
  * 条件组结构定义
  */
 export type ConditionGroup = {
-  // 条件组的逻辑关系是否为且
-  and: boolean
-  // 条件数组
-  conditions: Condition[]
+  and: boolean // 条件组的逻辑关系是否为且
+  conditions: Condition[] // 条件数组
 }
 export const DEFAULT_CONDITION_GROUP_VALUE = {
   and: true,
@@ -223,8 +187,7 @@ export const DEFAULT_CONDITION_GROUP_VALUE = {
  * 条件结构定义
  */
 export type Condition = {
-  // 条件规则的逻辑关系是否为且
-  and: boolean
+  and: boolean // 条件规则的逻辑关系是否为且
   rules: ConditionRule[]
 }
 
@@ -418,10 +381,8 @@ export const MULTI_LEVEL_DEPT: DictDataVO[] = [
  * 延迟设置
  */
 export type DelaySetting = {
-  // 延迟类型
-  delayType: number
-  // 延迟时间表达式
-  delayTime: string
+  delayType: number // 延迟类型
+  delayTime: string // 延迟时间表达式
 }
 export const DELAY_TYPE = [
   { label: '固定时长', value: BpmDelayTimerTypeEnum.FIXED_TIME_DURATION },
@@ -455,28 +416,20 @@ export type TriggerSetting = {
 export type HttpRequestTriggerSetting = {
   // 请求 URL
   url: string
-  // 请求头参数设置
-  header?: HttpRequestParam[]
-  // 请求体参数设置
-  body?: HttpRequestParam[]
-  // 请求响应设置
-  response?: Record<string, string>[]
+  header?: HttpRequestParam[] // 请求头参数设置
+  body?: HttpRequestParam[] // 请求体参数设置
+  response?: Record<string, string>[] // 请求响应设置
 }
 
 /**
  * 流程表单触发器配置结构定义
  */
 export type FormTriggerSetting = {
-  // 条件类型
-  conditionType?: BpmSimpleModeConditionTypeEnum
-  // 条件表达式
-  conditionExpression?: string
-  // 条件组
-  conditionGroups?: ConditionGroup
-  // 更新表单字段配置
-  updateFormFields?: Record<string, any>
-  // 删除表单字段配置
-  deleteFields?: string[]
+  conditionType?: BpmSimpleModeConditionTypeEnum // 条件类型
+  conditionExpression?: string // 条件表达式
+  conditionGroups?: ConditionGroup // 条件组
+  updateFormFields?: Record<string, any> // 更新表单字段配置
+  deleteFields?: string[] // 删除表单字段配置
 }
 
 export const TRIGGER_TYPES: DictDataVO[] = [

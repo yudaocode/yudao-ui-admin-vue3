@@ -196,7 +196,7 @@ export interface FmsLedgerQuantityGeneralRespVO {
   children?: FmsLedgerQuantityGeneralRespVO[] // 下级科目
 }
 
-/** 查询明细账 */
+/** 查询明细账列表 */
 export const getLedgerDetailList = async (params: FmsLedgerListReqVO) => {
   return await request.get<FmsLedgerDetailRespVO[]>({ url: '/fms/ledger/detail/list', params })
 }
@@ -211,7 +211,7 @@ export const exportLedgerDetail = async (params: FmsLedgerListReqVO) => {
   return await request.download<Blob>({ url: '/fms/ledger/detail/export-excel', params })
 }
 
-/** 查询总账 */
+/** 查询总账列表 */
 export const getLedgerGeneralList = async (params: FmsLedgerListReqVO) => {
   return await request.get<FmsLedgerGeneralRespVO[]>({ url: '/fms/ledger/general/list', params })
 }
@@ -221,7 +221,7 @@ export const exportLedgerGeneral = async (params: FmsLedgerListReqVO) => {
   return await request.download<Blob>({ url: '/fms/ledger/general/export-excel', params })
 }
 
-/** 查询科目余额表 */
+/** 查询科目余额列表 */
 export const getLedgerSubjectBalanceList = async (params: FmsLedgerListReqVO) => {
   return await request.get<FmsLedgerSubjectBalanceRespVO[]>({
     url: '/fms/ledger/subject-balance/list',
@@ -247,7 +247,7 @@ export const exportLedgerMultiColumn = async (params: FmsLedgerListReqVO) => {
   return await request.download<Blob>({ url: '/fms/ledger/multi-column/export-excel', params })
 }
 
-/** 查询核算项目明细账 */
+/** 查询核算项目明细账列表 */
 export const getLedgerAuxiliaryDetailList = async (params: FmsLedgerAuxiliaryListReqVO) => {
   return await request.get<FmsLedgerAuxiliaryDetailRespVO[]>({
     url: '/fms/ledger/auxiliary-detail/list',
@@ -260,7 +260,7 @@ export const exportLedgerAuxiliaryDetail = async (params: FmsLedgerAuxiliaryList
   return await request.download<Blob>({ url: '/fms/ledger/auxiliary-detail/export-excel', params })
 }
 
-/** 查询核算项目余额表 */
+/** 查询核算项目余额列表 */
 export const getLedgerAuxiliaryBalanceList = async (params: FmsLedgerAuxiliaryListReqVO) => {
   return await request.get<FmsLedgerAuxiliaryBalanceRespVO[]>({
     url: '/fms/ledger/auxiliary-balance/list',
@@ -273,7 +273,7 @@ export const exportLedgerAuxiliaryBalance = async (params: FmsLedgerAuxiliaryLis
   return await request.download<Blob>({ url: '/fms/ledger/auxiliary-balance/export-excel', params })
 }
 
-/** 查询数量金额明细账 */
+/** 查询数量金额明细账列表 */
 export const getLedgerQuantityDetailList = async (params: FmsLedgerListReqVO) => {
   return await request.get<FmsLedgerQuantityDetailRespVO[]>({
     url: '/fms/ledger/quantity-detail/list',
@@ -286,7 +286,7 @@ export const exportLedgerQuantityDetail = async (params: FmsLedgerListReqVO) => 
   return await request.download<Blob>({ url: '/fms/ledger/quantity-detail/export-excel', params })
 }
 
-/** 查询数量金额总账 */
+/** 查询数量金额总账列表 */
 export const getLedgerQuantityGeneralList = async (params: FmsLedgerListReqVO) => {
   return await request.get<FmsLedgerQuantityGeneralRespVO[]>({
     url: '/fms/ledger/quantity-general/list',
