@@ -16,7 +16,7 @@ const route = useRoute()
 
 const firmwareId = ref(parseId(route.params.id) as number)
 const firmwareLoading = ref(false)
-const detailData = ref<Partial<IotOtaFirmwareRespVO>>({})
+const detailData = ref<Partial<IotOtaFirmwareRespVO> | null>({})
 const firmwareStatisticsLoading = ref(false)
 const firmwareStatistics = ref<Record<string, number>>({}) // 升级统计，key 为升级记录状态
 

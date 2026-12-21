@@ -65,7 +65,7 @@ export const getDataSourcePage = async (params: AjDataSourcePageReqVO) => {
 
 /** 查询数据源 */
 export const getDataSource = async (id: number) => {
-  return await request.get<AjDataSourceRespVO>({
+  return await request.get<AjDataSourceRespVO | null>({
     url: '/report/aj/data-source/get',
     params: { id }
   })

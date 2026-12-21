@@ -45,7 +45,7 @@ function open(record: HrmSalaryMonthRecordRespVO) {
 /** 查询当前可计薪人数 */
 async function getPayrollEmployeeCount() {
   const readiness = await getSalaryPayrollReadiness(currentRecord.value?.id)
-  payrollEmployeeCount.value = readiness.payrollEmployeeCount || 0
+  payrollEmployeeCount.value = readiness?.payrollEmployeeCount || 0
 }
 
 /** 下载导入模板 */

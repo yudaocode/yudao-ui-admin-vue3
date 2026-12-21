@@ -97,6 +97,10 @@ async function handleCancel(row: BpmProcessInstanceRespVO) {
 async function handleCreate(row?: BpmProcessInstanceRespVO) {
   if (row?.id) {
     const processDefinitionDetail = await getProcessDefinition(row.processDefinitionId)
+    if (!processDefinitionDetail) {
+      message.error('重新发起流程失败，原因：流程定义不存在')
+      return
+    }
     // 如果是【业务表单】，跳转到对应的发起界面
     if (processDefinitionDetail.formType === BpmModelFormType.CUSTOM) {
       await router.push({

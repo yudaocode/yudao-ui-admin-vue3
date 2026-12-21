@@ -84,7 +84,7 @@ export const getSalarySlipSendRecordPage = async (params: HrmSalarySlipSendRecor
 
 /** 获得工资条发放记录详情 */
 export const getSalarySlipSendRecord = async (id: number) => {
-  return await request.get<HrmSalarySlipSendRecordRespVO>({
+  return await request.get<HrmSalarySlipSendRecordRespVO | null>({
     url: '/hrm/salary/slip-send-record/get?id=' + id
   })
 }

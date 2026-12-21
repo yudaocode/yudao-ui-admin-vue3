@@ -113,7 +113,7 @@ export const getLastSalaryMonthRecord = async () => {
 
 /** 获得薪资核算就绪状态 */
 export const getSalaryPayrollReadiness = async (monthRecordId?: number) => {
-  return await request.get<HrmSalaryPayrollReadinessRespVO>({
+  return await request.get<HrmSalaryPayrollReadinessRespVO | null>({
     url: '/hrm/salary/month-record/payroll-readiness',
     params: { monthRecordId }
   })

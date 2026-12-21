@@ -46,7 +46,7 @@ export const getDeviceOpcUaPointPage = async (params: IotDeviceOpcUaPointPageReq
 
 /** 查询设备 OPC UA 点位配置 */
 export const getDeviceOpcUaPoint = async (id: number) => {
-  return await request.get<IotDeviceOpcUaPointRespVO>({
+  return await request.get<IotDeviceOpcUaPointRespVO | null>({
     url: `/iot/device-opc-ua-point/get?id=${id}`
   })
 }

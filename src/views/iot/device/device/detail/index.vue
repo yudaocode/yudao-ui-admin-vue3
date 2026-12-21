@@ -52,7 +52,10 @@ async function getDetail() {
 
 /** 加载产品详情 */
 async function getProductData(id: number) {
-  product.value = await getProduct(id)
+  const data = await getProduct(id)
+  if (data) {
+    product.value = data
+  }
 }
 
 /** 加载物模型列表 */

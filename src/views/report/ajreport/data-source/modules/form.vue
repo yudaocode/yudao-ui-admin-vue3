@@ -210,6 +210,11 @@ async function open(id?: number) {
     if (id) {
       // 修改时，设置数据
       const data = await getDataSource(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
       const savedAuth = data.config ? JSON.parse(data.config).auth : undefined
       formData.value = {
         ...data,

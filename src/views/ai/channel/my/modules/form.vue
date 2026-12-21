@@ -84,6 +84,7 @@ async function open(id?: number) {
       const data = await getChannelMy(id)
       // 已删除或不属于自己的渠道，接口返回空
       if (!data) {
+        message.warning('记录不存在或已删除')
         dialogVisible.value = false
         return
       }

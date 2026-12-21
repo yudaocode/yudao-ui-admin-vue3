@@ -49,7 +49,7 @@ export const getOtaFirmwarePage = async (params: IotOtaFirmwarePageReqVO) => {
 
 /** 查询 OTA 固件 */
 export const getOtaFirmware = async (id: number) => {
-  return await request.get<IotOtaFirmwareRespVO>({ url: `/iot/ota/firmware/get?id=` + id })
+  return await request.get<IotOtaFirmwareRespVO | null>({ url: `/iot/ota/firmware/get?id=` + id })
 }
 
 /** 新增 OTA 固件 */

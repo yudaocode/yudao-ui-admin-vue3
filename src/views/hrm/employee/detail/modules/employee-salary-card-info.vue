@@ -13,7 +13,7 @@ const props = defineProps<{
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 工资卡的加载中
-const salaryCard = ref<HrmEmployeeSalaryCardRespVO>() // 工资卡
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO | null>() // 工资卡
 
 /** 获取工资卡 */
 async function getSalaryCard() {

@@ -107,7 +107,7 @@ export const getSalaryEmployeeInfoStatusCount = async (params: HrmSalaryEmployee
 
 /** 获得员工薪资信息 */
 export const getSalaryEmployeeInfo = async (employeeId: number) => {
-  return await request.get<HrmSalaryEmployeeInfoRespVO>({
+  return await request.get<HrmSalaryEmployeeInfoRespVO | null>({
     url: '/hrm/salary/employee-info/get',
     params: { employeeId }
   })

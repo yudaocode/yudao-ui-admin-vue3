@@ -106,7 +106,7 @@ export const loginOut = () => {
 
 /** 获取用户权限信息 */
 export const getInfo = () => {
-  return request.get<AuthPermissionInfoRespVO>({
+  return request.get<AuthPermissionInfoRespVO | null>({
     url: '/system/auth/get-permission-info',
     headers: {
       isVisitTenant: false

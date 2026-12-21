@@ -64,7 +64,7 @@ async function handleRefresh() {
 /** 加载流程定义 */
 async function getProcessDefinition() {
   const processDefinition = await getProcessDefinitionApi(processDefinitionId)
-  formFields.value = parseFormCreateFields(processDefinition.formFields)
+  formFields.value = parseFormCreateFields(processDefinition?.formFields)
   initFormFieldsParams()
 }
 

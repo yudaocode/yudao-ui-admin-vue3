@@ -34,7 +34,14 @@ provide(IOT_PROVIDE_KEY.PRODUCT, detailData)
 async function getDetail(id: number) {
   loading.value = true
   try {
-    detailData.value = await getProduct(id)
+    const data = await getProduct(id)
+    if (!data) {
+      detailData.value = {} as IotProductRespVO
+      message.warning('产品不存在')
+      delView(unref(currentRoute))
+      return
+    }
+    detailData.value = data
   } finally {
     loading.value = false
   }
@@ -44,7 +51,9 @@ async function getDetail(id: number) {
 async function refreshProductData() {
   const deviceCount = detailData.value.deviceCount
   await getDetail(id)
-  detailData.value.deviceCount = deviceCount
+  if (detailData.value.id) {
+    detailData.value.deviceCount = deviceCount
+  }
 }
 
 /** 查询设备数量 */
@@ -78,7 +87,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ProductDetailsHeader :loading="loading" :product="detailData" @refresh="() => getDetail(id)" />
+  <ProductDetailsHeader
+    v-if="detailData.id"
+    :loading="loading"
+    :product="detailData"
+    @refresh="() => getDetail(id)"
+  />
   <el-col>
     <el-tabs v-model="activeTab">
       <el-tab-pane label="产品信息" name="info">
@@ -88,7 +102,11 @@ onMounted(async () => {
         <IoTProductThingModel ref="thingModelRef" />
       </el-tab-pane>
       <el-tab-pane label="数据解析" lazy name="script">
-        <ProductDetailsScript :product="detailData" @refresh="refreshProductData" />
+        <ProductDetailsScript
+          v-if="detailData.id"
+          :product="detailData"
+          @refresh="refreshProductData"
+        />
       </el-tab-pane>
     </el-tabs>
   </el-col>

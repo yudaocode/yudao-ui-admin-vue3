@@ -98,7 +98,7 @@ export const getInsuranceMonthEmployeeRecordPage = async (
 
 /** 查询员工月度社保详情 */
 export const getInsuranceMonthEmployeeRecord = async (id: number) => {
-  return await request.get<HrmInsuranceMonthEmployeeRecordRespVO>({
+  return await request.get<HrmInsuranceMonthEmployeeRecordRespVO | null>({
     url: '/hrm/insurance/month-employee-record/get?id=' + id
   })
 }

@@ -90,7 +90,10 @@ export const getDashboardPage = async (params: AjReportPageReqVO) => {
 
 /** 查询大屏：基本信息、可见范围，不含设计内容 */
 export const getDashboard = async (id: number) => {
-  return await request.get<AjReportRespVO>({ url: '/report/aj/dashboard/get', params: { id } })
+  return await request.get<AjReportRespVO | null>({
+    url: '/report/aj/dashboard/get',
+    params: { id }
+  })
 }
 
 /** 新增大屏 */

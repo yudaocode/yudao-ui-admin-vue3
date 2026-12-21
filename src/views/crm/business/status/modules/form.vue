@@ -58,7 +58,13 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getBusinessStatus(id)
+      const data = await getBusinessStatus(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
       treeRef.value!.setCheckedKeys(formData.value.deptIds!)
       if (formData.value.statuses.length == 0) {
         handleStatusAdd()

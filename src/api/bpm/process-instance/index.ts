@@ -214,7 +214,7 @@ export const cancelProcessInstanceByAdmin = async (id: string, reason: string) =
 
 /** 查询流程实例 */
 export const getProcessInstance = async (id: string) => {
-  return await request.get<BpmProcessInstanceRespVO>({
+  return await request.get<BpmProcessInstanceRespVO | null>({
     url: '/bpm/process-instance/get?id=' + id
   })
 }

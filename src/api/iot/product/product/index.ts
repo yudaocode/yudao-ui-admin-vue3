@@ -89,7 +89,7 @@ export const getProductPage = async (params: IotProductPageReqVO) => {
 
 /** 查询产品 */
 export const getProduct = async (id: number) => {
-  return await request.get<IotProductRespVO>({ url: `/iot/product/get?id=` + id })
+  return await request.get<IotProductRespVO | null>({ url: `/iot/product/get?id=` + id })
 }
 
 /** 新增产品 */
@@ -144,7 +144,7 @@ export const getSimpleProductList = async (deviceType?: number) => {
 
 /** 按产品标识查询产品 */
 export const getProductByKey = async (productKey: string) => {
-  return await request.get<IotProductRespVO>({
+  return await request.get<IotProductRespVO | null>({
     url: `/iot/product/get-by-key`,
     params: { productKey }
   })

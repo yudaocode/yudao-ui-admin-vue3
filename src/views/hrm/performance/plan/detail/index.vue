@@ -127,6 +127,7 @@ async function getPlan() {
   try {
     const data = await getPerformancePlan(id)
     if (!data) {
+      message.warning('记录不存在或已删除')
       close()
       return
     }

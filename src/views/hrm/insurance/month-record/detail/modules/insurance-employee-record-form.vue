@@ -47,6 +47,11 @@ async function open(row: HrmInsuranceMonthEmployeeRecordRespVO) {
   try {
     // 获取表单数据
     const detail = await getInsuranceMonthEmployeeRecord(row.id)
+    if (!detail) {
+      message.warning('记录不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
     formData.value = { ...detail }
     projectList.value = [
       ...(detail.socialSecurityProjectList || []),

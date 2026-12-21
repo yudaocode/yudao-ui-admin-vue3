@@ -10,7 +10,7 @@ const props = defineProps<{
   monthRecordId?: number
 }>()
 
-const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
+const readiness = ref<HrmSalaryPayrollReadinessRespVO | null>() // 核算准备
 const noSalaryGroupDialogVisible = ref(false) // 未加入薪资组员工弹窗
 const noSalaryDialogVisible = ref(false) // 未设置薪资档案员工弹窗
 

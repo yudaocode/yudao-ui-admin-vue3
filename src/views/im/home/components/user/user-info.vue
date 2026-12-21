@@ -89,7 +89,10 @@ watch(
     if (!id) {
       return
     }
-    const data = (await getSimpleUser(id)) as User
+    const data = await getSimpleUser(id)
+    if (!data) {
+      return
+    }
     full.value = { ...props.user, ...data }
   },
   { immediate: true }

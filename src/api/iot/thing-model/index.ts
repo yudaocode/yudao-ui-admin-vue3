@@ -195,7 +195,7 @@ export const getThingModelList = async (params: IotThingModelListReqVO) => {
 
 /** 查询产品物模型 TSL */
 export const getThingModelTSLByProductId = async (productId: number) => {
-  return await request.get<IotThingModelTSLRespVO>({
+  return await request.get<IotThingModelTSLRespVO | null>({
     url: `/iot/thing-model/get-tsl?productId=${productId}`
   })
 }

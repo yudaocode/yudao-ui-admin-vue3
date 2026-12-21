@@ -28,7 +28,7 @@ function close() {
 async function getRecord() {
   loading.value = true
   try {
-    record.value = await getSalarySlipSendRecord(recordId)
+    record.value = (await getSalarySlipSendRecord(recordId)) ?? {}
   } finally {
     loading.value = false
   }

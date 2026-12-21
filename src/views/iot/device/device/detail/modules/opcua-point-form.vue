@@ -103,7 +103,13 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getDeviceOpcUaPoint(id)
+      const data = await getDeviceOpcUaPoint(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
       // 物模型属性后来改为只读或已删除：加载后立即关闭可写（watch 只在变化时触发，加载前后都不可写时不会触发）
       clearWritableIfNotAllowed()
     } catch (error) {

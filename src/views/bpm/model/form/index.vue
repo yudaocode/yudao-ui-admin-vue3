@@ -124,6 +124,11 @@ async function initData() {
     // 情况一：流程定义场景（恢复）
     const definitionId = route.params.id as string
     const data = await getProcessDefinition(definitionId)
+    if (!data) {
+      message.error('流程定义不存在')
+      handleBack()
+      return
+    }
     // 将 definition => model，最终赋值：modelType => type、modelId => id
     // 流程定义可能没有关联模型，此时 id 保留 undefined
     const { modelType, modelId, ...definitionData } = data

@@ -29,7 +29,7 @@ const emit = defineEmits<{
 
 const drawerVisible = ref(false) // 抽屉的是否展示
 const loading = ref(false) // 详情的加载中
-const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO>() // 员工月度社保详情
+const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO | null>() // 员工月度社保详情
 const projects = computed<DetailProject[]>(() => {
   if (!detail.value) {
     return []

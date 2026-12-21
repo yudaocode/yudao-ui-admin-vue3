@@ -24,7 +24,7 @@ export interface HrmEmployeeSalaryCardSaveReqVO {
 
 /** 查询员工工资卡 */
 export const getEmployeeSalaryCard = async (employeeId: number) => {
-  return await request.get<HrmEmployeeSalaryCardRespVO>({
+  return await request.get<HrmEmployeeSalaryCardRespVO | null>({
     url: '/hrm/employee/salary-card/get',
     params: { employeeId }
   })

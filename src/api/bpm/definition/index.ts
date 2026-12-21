@@ -27,7 +27,7 @@ export interface BpmProcessDefinitionRespVO extends Partial<BpmModelMetaInfoVO> 
 
 /** 查询流程定义 */
 export const getProcessDefinition = async (id?: string, key?: string) => {
-  return await request.get<BpmProcessDefinitionRespVO>({
+  return await request.get<BpmProcessDefinitionRespVO | null>({
     url: '/bpm/process-definition/get',
     params: { id, key }
   })
