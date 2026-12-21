@@ -74,7 +74,11 @@ function bind(row) {
 
 /** 解绑社交账号 */
 async function unbind(row) {
-  await message.confirm(`确定解绑[${row.title}]平台的[${row.openid}]账号吗？`)
+  try {
+    await message.confirm(`确定解绑[${row.title}]平台的[${row.openid}]账号吗？`)
+  } catch {
+    return
+  }
   const res = await unbindSocialUser({ type: row.type, openid: row.openid })
   if (res) {
     row.openid = undefined
