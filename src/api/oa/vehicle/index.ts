@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 车辆 Response VO */
 export interface OaVehicleRespVO {
   id?: number // 编号
   no?: string // 车牌号

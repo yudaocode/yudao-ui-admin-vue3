@@ -1,6 +1,7 @@
 import type { OaSealPageReqVO, OaSealRespVO } from '../index'
 import request from '@/config/axios'
 
+/** 用印申请 Response VO */
 export interface OaSealApplyRespVO {
   id?: number // 编号
   sealId?: number // 印章编号

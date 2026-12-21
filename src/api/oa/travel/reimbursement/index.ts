@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 出差报销 Response VO */
 export interface OaTravelReimbursementRespVO {
   id?: number // 编号
   no?: string // 单据编号
@@ -35,6 +36,7 @@ export interface OaTravelReimbursementSaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** 出差报销明细 */
 export interface TravelReimbursementItemVO {
   expenseType?: number // 费用类型
   expenseTime?: Date // 发生日期

@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 转正申请 Response VO */
 export interface OaRegularApplyRespVO {
   id?: number // 编号
   title?: string // 标题

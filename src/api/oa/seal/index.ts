@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 印章 Response VO */
 export interface OaSealRespVO {
   id?: number // 编号
   deptId?: number // 所属部门编号

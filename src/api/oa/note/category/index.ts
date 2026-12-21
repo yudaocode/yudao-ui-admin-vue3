@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** OA 笔记目录 Response VO */
 export interface OaNoteCategoryRespVO {
   id?: number // 目录编号
   name: string // 目录名称

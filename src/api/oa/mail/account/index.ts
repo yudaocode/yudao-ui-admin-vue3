@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 企业邮箱账号 Response VO */
 export interface OaMailAccountRespVO {
   id?: number // 账号编号
   providerId: number // 服务配置编号
@@ -21,7 +22,7 @@ export interface OaMailAccountSaveReqVO {
   status: number // 状态
 }
 
-/** 查询当前租户启用邮箱及归属人姓名 */
+/** 查询当前租户邮箱地址精简列表 */
 export const getSimpleMailAccountList = () => {
   return request.get<OaMailAccountRespVO[]>({ url: '/oa/mail-account/simple-list' })
 }

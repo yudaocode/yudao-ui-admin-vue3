@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** OA 日程 Response VO */
 export interface OaScheduleRespVO {
   id?: number // 日程编号
   creator?: string // 创建人用户编号

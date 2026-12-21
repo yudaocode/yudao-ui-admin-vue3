@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** OA 讨论回复 Response VO */
 export interface OaDiscussionReplyRespVO {
   id?: number // 回复编号
   discussionId: number // 讨论编号

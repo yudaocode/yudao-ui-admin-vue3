@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 还车申请 Response VO */
 export interface OaVehicleReturnRespVO {
   id?: number // 编号
   no?: string // 还车申请单号（后端生成）

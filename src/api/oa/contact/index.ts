@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** OA 外部联系人 Response VO */
 export interface OaContactRespVO {
   id?: number // 联系人编号
   ownerUserId?: number // 创建人用户编号
@@ -40,6 +41,7 @@ export interface OaContactSaveReqVO {
   remark?: string // 备注
 }
 
+/** OA 联系人共享 Response VO */
 export interface OaContactShareVO {
   creatorName?: string // 实际共享人昵称
   id: number // 共享记录编号

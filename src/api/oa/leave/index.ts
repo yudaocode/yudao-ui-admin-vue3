@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 请假申请 Response VO */
 export interface OaLeaveApplyRespVO {
   id?: number // 编号
   title?: string // 标题

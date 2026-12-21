@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** OA 工作计划 Response VO */
 export interface OaPlanRespVO {
   id?: number // 计划编号
   userId?: number // 用户编号
@@ -33,6 +34,7 @@ export interface OaPlanSaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** OA 工作计划报表 Response VO */
 export interface OaPlanReportRespVO {
   userId: number // 用户编号
   userName: string // 用户昵称

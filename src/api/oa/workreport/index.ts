@@ -1,14 +1,17 @@
 import request from '@/config/axios'
 
+/** 工作汇报已完成工作项 */
 export interface OaWorkReportWorkItemVO {
   content: string // 工作内容
   progress: number // 完成进度
 }
 
+/** 工作汇报工作计划项 */
 export interface OaWorkReportPlanItemVO {
   content: string // 计划内容
 }
 
+/** OA 工作汇报 Response VO */
 export interface OaWorkReportRespVO {
   id?: number // 汇报编号
   no?: string // 汇报单号
@@ -49,6 +52,7 @@ export interface OaWorkReportSaveReqVO {
   remark?: string // 备注
 }
 
+/** 已提交汇报摘要 Response VO */
 export interface OaWorkReportStatisticsReportVO {
   id: number // 汇报编号
   no: string // 汇报单号
@@ -59,6 +63,7 @@ export interface OaWorkReportStatisticsReportVO {
   createTime: Date // 创建时间
 }
 
+/** 员工工作汇报统计 Response VO */
 export interface OaWorkReportUserStatisticsVO {
   userId: number // 员工用户编号
   userName: string // 员工昵称
@@ -71,6 +76,7 @@ export interface OaWorkReportUserStatisticsVO {
   missingPeriodKeys: string[] // 未填周期
 }
 
+/** OA 工作汇报统计 Response VO */
 export interface OaWorkReportStatisticsRespVO {
   userCount: number // 统计人数
   expectedCount: number // 应填数量
@@ -79,6 +85,7 @@ export interface OaWorkReportStatisticsRespVO {
   users: OaWorkReportUserStatisticsVO[] // 员工统计列表
 }
 
+/** OA 工作汇报统计 Request VO */
 export interface OaWorkReportStatisticsReqVO {
   type: number // 汇报类型
   startTime: string // 统计开始时间

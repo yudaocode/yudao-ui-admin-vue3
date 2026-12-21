@@ -18,10 +18,10 @@ const dialogTitle = ref('')
 const formLoading = ref(false)
 const formData = ref<OaContactRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '姓名不能为空', trigger: 'blur' }],
-  mobile: [{ required: true, message: '手机号码不能为空', trigger: 'blur' }],
+  name: [{ required: true, whitespace: true, message: '姓名不能为空', trigger: 'blur' }],
+  mobile: [{ required: true, whitespace: true, message: '手机号码不能为空', trigger: 'blur' }],
   email: [
-    { required: true, message: '邮箱不能为空', trigger: 'blur' },
+    { required: true, whitespace: true, message: '邮箱不能为空', trigger: 'blur' },
     { type: 'email', message: '邮箱格式不正确', trigger: 'blur' }
   ]
 })
@@ -116,7 +116,7 @@ defineExpose({ open })
       <ElRow :gutter="20">
         <ElCol :span="12">
           <ElFormItem label="姓名" prop="name">
-            <ElInput v-model.trim="formData.name" placeholder="请输入姓名" maxlength="50" />
+            <ElInput v-model="formData.name" placeholder="请输入姓名" maxlength="50" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
@@ -138,39 +138,35 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="手机号码" prop="mobile">
-            <ElInput v-model.trim="formData.mobile" placeholder="请输入手机号码" maxlength="20" />
+            <ElInput v-model="formData.mobile" placeholder="请输入手机号码" maxlength="20" />
           </ElFormItem>
         </ElCol>
       </ElRow>
       <ElRow :gutter="20">
         <ElCol :span="12">
           <ElFormItem label="邮箱" prop="email">
-            <ElInput v-model.trim="formData.email" placeholder="请输入邮箱" maxlength="100" />
+            <ElInput v-model="formData.email" placeholder="请输入邮箱" maxlength="100" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="公司电话">
-            <ElInput
-              v-model.trim="formData.companyPhone"
-              placeholder="请输入公司电话"
-              maxlength="30"
-            />
+            <ElInput v-model="formData.companyPhone" placeholder="请输入公司电话" maxlength="30" />
           </ElFormItem>
         </ElCol>
       </ElRow>
       <!-- 扩展信息 -->
       <ElFormItem label="公司名称">
-        <ElInput v-model.trim="formData.companyName" placeholder="请输入公司名称" maxlength="100" />
+        <ElInput v-model="formData.companyName" placeholder="请输入公司名称" maxlength="100" />
       </ElFormItem>
       <ElFormItem label="联系地址">
-        <ElInput v-model.trim="formData.address" placeholder="请输入联系地址" maxlength="255" />
+        <ElInput v-model="formData.address" placeholder="请输入联系地址" maxlength="255" />
       </ElFormItem>
       <ElFormItem label="头像">
         <ImageUpload v-model="formData.avatar" />
       </ElFormItem>
       <ElFormItem label="备注">
         <ElInput
-          v-model.trim="formData.remark"
+          v-model="formData.remark"
           placeholder="请输入备注"
           type="textarea"
           :rows="3"

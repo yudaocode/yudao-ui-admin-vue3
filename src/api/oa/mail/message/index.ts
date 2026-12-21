@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 企业邮箱邮件 Response VO */
 export interface MailMessageVO {
   id?: number // 邮件索引编号
   accountId: number // 邮箱账号编号

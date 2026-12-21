@@ -1,6 +1,7 @@
 import type { OaSupplyIssueRespVO } from '../issue'
 import request from '@/config/axios'
 
+/** 用品领用申请 Response VO */
 export interface OaSupplyApplyRespVO {
   id?: number // 编号
   applyTime?: Date | string // 领用日期

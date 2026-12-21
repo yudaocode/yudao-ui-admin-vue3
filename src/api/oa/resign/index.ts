@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 离职申请 Response VO */
 export interface OaResignApplyRespVO {
   id?: number // 编号
   title?: string // 标题

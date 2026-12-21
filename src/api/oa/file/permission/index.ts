@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 云盘共享权限 Response VO */
 export interface OaFilePermissionRespVO {
   id?: number // 编号
   nodeId: number // 文件节点
@@ -20,7 +21,7 @@ export interface OaFilePermissionSaveReqVO {
   expireTime?: Date | string // 到期时间
 }
 
-/** 查询共享权限 */
+/** 查询文件共享权限列表 */
 export const getFilePermissionList = (nodeId: number) => {
   return request.get<OaFilePermissionRespVO[]>({
     url: '/oa/file-permission/list',

@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 办公用品 Response VO */
 export interface OaSupplyItemRespVO {
   id?: number // 编号
   deptId?: number // 所属部门

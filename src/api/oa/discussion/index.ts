@@ -1,6 +1,7 @@
 import type { OaVoteOptionRespVO, OaVoteOptionSaveReqVO } from './vote'
 import request from '@/config/axios'
 
+/** OA 讨论 Response VO */
 export interface OaDiscussionRespVO {
   id?: number // 讨论编号
   userId?: number // 发布人用户编号

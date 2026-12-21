@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 会议室 Response VO */
 export interface OaMeetingRoomRespVO {
   id?: number // 编号
   name?: string // 名称

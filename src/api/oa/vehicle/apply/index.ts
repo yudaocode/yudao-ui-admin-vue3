@@ -1,6 +1,7 @@
 import type { OaVehiclePageReqVO, OaVehicleRespVO } from '../index'
 import request from '@/config/axios'
 
+/** 用车申请 Response VO */
 export interface OaVehicleApplyRespVO {
   id?: number // 编号
   no?: string // 申请单号

@@ -11,6 +11,7 @@ export interface MailConnectionConfig {
   starttlsEnable: boolean // 是否开启 STARTTLS
 }
 
+/** 邮箱服务配置 Response VO */
 export interface OaMailProviderRespVO {
   id?: number // 服务配置编号
   name: string // 名称

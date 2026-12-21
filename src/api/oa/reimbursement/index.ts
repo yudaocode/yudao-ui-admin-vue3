@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 费用报销 Response VO */
 export interface OaReimbursementRespVO {
   id?: number // 编号
   title?: string // 标题

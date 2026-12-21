@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 加班申请 Response VO */
 export interface OaOvertimeApplyRespVO {
   id?: number // 编号
   title?: string // 标题

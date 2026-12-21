@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 云盘文件 Response VO */
 export interface OaFileNodeRespVO {
   id?: number // 节点编号
   parentId: number // 父目录编号
@@ -26,6 +27,7 @@ export interface OaFileNodeSaveReqVO {
   size?: number // 文件大小
 }
 
+/** 云盘空间 Response VO */
 export interface OaFileStorageRespVO {
   usedSize: number // 已用容量（字节）
   totalSize: number // 总容量（字节）

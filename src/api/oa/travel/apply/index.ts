@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** 出差申请 Response VO */
 export interface OaTravelApplyRespVO {
   id?: number // 编号
   no?: string // 单据编号
@@ -35,6 +36,7 @@ export interface OaTravelApplySaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** 出差申请明细 */
 export interface TravelApplyItemVO {
   departureAreaId?: number // 出发地区编号
   arrivalAreaId?: number // 到达地区编号

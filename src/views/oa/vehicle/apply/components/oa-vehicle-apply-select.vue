@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+
 import { useFormItem } from 'element-plus'
 
 import { getVehicleApply } from '@/api/oa/vehicle/apply'
