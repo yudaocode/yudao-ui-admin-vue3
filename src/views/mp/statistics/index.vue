@@ -7,7 +7,7 @@ import {
   getUserSummary
 } from '@/api/mp/statistics'
 import { formatDate, formatDateTime, addTime, beginOfDay, betweenDay, endOfDay } from '@/utils/date'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 defineOptions({ name: 'MpStatistics' })
 
@@ -282,7 +282,7 @@ async function interfaceSummaryChart() {
   <ContentWrap>
     <ElForm class="-mb-15px" ref="queryForm" :inline="true" label-width="68px">
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
       <ElFormItem label="时间范围" prop="dateRange">
         <ElDatePicker

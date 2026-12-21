@@ -3,7 +3,7 @@
 import type { MpMaterialPageReqVO, MpMaterialRespVO } from '@/api/mp/material'
 
 import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import ImageTable from './modules/image-table.vue'
 import { UploadType } from './modules/upload'
@@ -91,7 +91,7 @@ async function handleDelete(id: number) {
   <ContentWrap>
     <ElForm class="-mb-15px" :inline="true" label-width="68px">
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
     </ElForm>
   </ContentWrap>

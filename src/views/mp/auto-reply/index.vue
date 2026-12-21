@@ -19,7 +19,7 @@ import {
 } from '@/api/mp/auto-reply'
 import { ContentWrap } from '@/components/content-wrap'
 import { AutoReplyMsgType, ReplyType } from '@/utils/constants'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import ReplyForm from './modules/reply-form.vue'
 import ReplyTable from './modules/reply-table.vue'
@@ -203,7 +203,7 @@ function handleCancel() {
   <ContentWrap>
     <ElForm class="-mb-15px" :model="queryParams" :inline="true" label-width="68px">
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
     </ElForm>
   </ContentWrap>

@@ -8,7 +8,7 @@ import {
   syncMessageTemplate
 } from '@/api/mp/message-template'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import MessageTemplateSendForm from './modules/send-form.vue'
 
@@ -94,7 +94,7 @@ async function handleSync() {
       label-width="68px"
     >
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
       <ElFormItem>
         <ElButton

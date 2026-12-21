@@ -6,7 +6,7 @@ import type { NewsItem } from './modules/types'
 
 import { createDraft, deleteDraft, getDraftPage, updateDraft } from '@/api/mp/draft'
 import { submitFreePublish } from '@/api/mp/free-publish'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import DraftTable from './modules/draft-table.vue'
 import NewsForm from './modules/news-form.vue'
@@ -149,7 +149,7 @@ async function handleDelete(item: MpDraftItem) {
       label-width="68px"
     >
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
       <ElFormItem>
         <ElButton

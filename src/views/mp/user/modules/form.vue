@@ -5,10 +5,13 @@ import type { FormInstance } from 'element-plus'
 import type { MpTagSimpleRespVO } from '@/api/mp/tag'
 import type { MpUserUpdateReqVO } from '@/api/mp/user'
 
-import { getSimpleTagList } from '@/api/mp/tag'
 import { getUser, updateUser } from '@/api/mp/user'
+import { MpTagSelect } from '@/views/mp/tag/components'
 
 defineOptions({ name: 'MpUserForm' })
+defineProps<{
+  tagOptions?: MpTagSimpleRespVO[] // 父页面已加载的同公众号标签
+}>()
 const emit = defineEmits<{ success: [] }>()
 
 const { t } = useI18n()
@@ -24,7 +27,7 @@ const formData = ref<Partial<MpUserUpdateReqVO>>({
 })
 const formRules = reactive({})
 const formRef = ref<FormInstance>()
-const tagList = ref<MpTagSimpleRespVO[]>([])
+const accountId = ref<number>() // 粉丝所属公众号的编号
 
 /** 打开表单 */
 async function open(id: number) {
@@ -33,7 +36,9 @@ async function open(id: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getUser(id)
+      const data = await getUser(id)
+      formData.value = data
+      accountId.value = data.accountId
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -41,8 +46,6 @@ async function open(id: number) {
       formLoading.value = false
     }
   }
-  // 加载公众号标签
-  tagList.value = await getSimpleTagList()
 }
 
 /** 提交表单 */
@@ -73,6 +76,7 @@ function resetForm() {
     remark: undefined,
     tagIds: [] as number[]
   }
+  accountId.value = undefined
   formRef.value?.resetFields()
 }
 
@@ -96,14 +100,7 @@ defineExpose({ open })
         <ElInput v-model="formData.remark" placeholder="请输入备注" />
       </ElFormItem>
       <ElFormItem label="标签" prop="tagIds">
-        <ElSelect v-model="formData.tagIds" clearable multiple placeholder="请选择标签">
-          <ElOption
-            v-for="item in tagList"
-            :key="item.tagId"
-            :label="item.name"
-            :value="item.tagId"
-          />
-        </ElSelect>
+        <MpTagSelect v-model="formData.tagIds" :account-id="accountId" :options="tagOptions" />
       </ElFormItem>
     </ElForm>
     <template #footer>

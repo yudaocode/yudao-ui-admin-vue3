@@ -4,7 +4,7 @@ import type { Menu, RawMenu } from './modules/types'
 
 import { deleteMenu, getMenuList, saveMenu } from '@/api/mp/menu'
 import { handleTree } from '@/utils/tree'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import MenuEditor from './modules/editor.vue'
 import MenuPreviewer from './modules/previewer.vue'
@@ -246,7 +246,7 @@ function menuToBackend(menu: any) {
   <ContentWrap>
     <ElForm class="-mb-15px" ref="queryFormRef" :inline="true" label-width="68px">
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
     </ElForm>
   </ContentWrap>

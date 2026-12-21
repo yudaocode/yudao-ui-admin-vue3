@@ -4,7 +4,7 @@ import type { MpTagPageReqVO, MpTagRespVO } from '@/api/mp/tag'
 
 import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import TagForm from './modules/form.vue'
 
@@ -87,7 +87,7 @@ async function handleSync() {
       label-width="68px"
     >
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
       <ElFormItem>
         <ElButton

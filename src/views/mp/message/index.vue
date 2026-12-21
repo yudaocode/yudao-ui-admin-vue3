@@ -7,7 +7,7 @@ import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
 import { getMessagePage } from '@/api/mp/message'
 import { DICT_TYPE, MpMsgType } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 import { WxMsg } from '@/views/mp/components/wx-msg'
 
 import MessageTable from './modules/message-table.vue'
@@ -86,7 +86,7 @@ async function handleSend(userId: number) {
       label-width="68px"
     >
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
       <ElFormItem label="消息类型" prop="type">
         <ElSelect v-model="queryParams.type" placeholder="请选择消息类型" class="!w-240px">

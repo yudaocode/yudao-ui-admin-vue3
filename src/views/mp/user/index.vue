@@ -10,7 +10,7 @@ import { ref } from 'vue'
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUserPage, syncUser } from '@/api/mp/user'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import UserForm from './modules/form.vue'
 
@@ -43,11 +43,19 @@ const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof UserForm>>()
 const tagList = ref<MpTagSimpleRespVO[]>([])
 
-/** 切换公众号 */
+/** 切换公众号，清空旧公众号的粉丝和标签 */
 function onAccountChanged(id: number) {
   queryParams.accountId = id
   queryParams.pageNo = 1
+  list.value = []
   handleRefresh()
+  loadTagList()
+}
+
+/** 加载当前公众号的标签 */
+async function loadTagList() {
+  tagList.value = []
+  tagList.value = await getSimpleTagList(queryParams.accountId)
 }
 
 /** 刷新列表 */
@@ -113,11 +121,6 @@ function handleSelectionChange(val: any[]) {
   }
 }
 
-/** 初始化 */
-onMounted(async () => {
-  tagList.value = await getSimpleTagList()
-})
-
 /** 供父组件打开粉丝选择列表 */
 defineExpose({
   open: (accountId: number) => {
@@ -140,7 +143,7 @@ defineExpose({
       label-width="68px"
     >
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" :modelValue="queryParams.accountId" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
       <ElFormItem label="用户标识" prop="openid">
         <ElInput
@@ -232,5 +235,5 @@ defineExpose({
   </ContentWrap>
 
   <!-- 表单弹窗：修改 -->
-  <UserForm ref="formRef" @success="handleRefresh" />
+  <UserForm ref="formRef" :tag-options="tagList" @success="handleRefresh" />
 </template>

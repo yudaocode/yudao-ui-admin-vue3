@@ -3,7 +3,7 @@
 import type { MpFreePublishItem, MpFreePublishPageReqVO } from '@/api/mp/free-publish'
 
 import { deleteFreePublish, getFreePublishPage } from '@/api/mp/free-publish'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 import { WxNews } from '@/views/mp/components/wx-news'
 
 defineOptions({ name: 'MpFreePublish' })
@@ -67,7 +67,7 @@ async function handleDelete(item: MpFreePublishItem) {
       label-width="68px"
     >
       <ElFormItem label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
+        <MpAccountSelect auto-select @change="onAccountChanged" />
       </ElFormItem>
     </ElForm>
   </ContentWrap>
