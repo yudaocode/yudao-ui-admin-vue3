@@ -4,6 +4,7 @@ import type { SalaryOptionValueVO } from '../config/option'
 import request from '@/config/axios'
 
 // 员工薪资信息 VO
+/** HRM 员工薪资信息 Response VO */
 export interface HrmSalaryEmployeeInfoRespVO {
   id?: number // 员工薪资信息编号
   employeeId?: number // 员工编号
@@ -29,6 +30,7 @@ export interface HrmSalaryEmployeeInfoRespVO {
 }
 
 // 员工薪资信息修改 Request VO
+/** HRM 员工薪资信息修改 Request VO */
 export interface SalaryEmployeeInfoUpdateReqVO {
   id?: number // 调薪记录编号
   employeeId?: number // 员工编号
@@ -41,6 +43,7 @@ export interface SalaryEmployeeInfoUpdateReqVO {
 }
 
 // 员工薪资信息批量更新 Request VO
+/** HRM 批量调薪 Request VO */
 export interface SalaryEmployeeInfoUpdateListReqVO {
   employeeIds: number[] // 员工编号数组
   deptIds: number[] // 部门编号数组
@@ -52,18 +55,20 @@ export interface SalaryEmployeeInfoUpdateListReqVO {
 }
 
 // 员工薪资信息批量更新响应 VO
+/** HRM 批量调薪 Response VO */
 export interface SalaryEmployeeInfoUpdateListRespVO {
   successEmployeeIds: number[] // 成功员工编号数组
   failureEmployeeReasons: Record<number, string> // 失败员工及原因
 }
 
 // 员工薪资导入结果 VO
+/** HRM 员工薪资信息导入 Response VO */
 export interface SalaryEmployeeInfoImportRespVO {
   successJobNumbers: string[] // 导入成功的工号
   failureJobNumbers: Record<string, string> // 导入失败的工号及原因
 }
 
-// 员工薪资导入响应
+/** 员工薪资导入响应 */
 export interface SalaryEmployeeInfoImportResponse {
   code: number // 响应码
   msg: string // 响应消息
@@ -71,6 +76,7 @@ export interface SalaryEmployeeInfoImportResponse {
 }
 
 // 员工状态数量 VO
+/** HRM 员工状态数量 Response VO */
 export interface HrmEmployeeStatusCountRespVO {
   status: number // 状态页签
   count: number // 数量
@@ -89,7 +95,7 @@ export interface HrmSalaryEmployeeInfoPageReqVO extends PageParam {
   statusCategory?: number // 员工状态页签
 }
 
-/** 获得员工薪资信息分页 */
+/** 查询员工薪资信息分页 */
 export const getSalaryEmployeeInfoPage = async (params: HrmSalaryEmployeeInfoPageReqVO) => {
   return await request.get<PageResult<HrmSalaryEmployeeInfoRespVO>>({
     url: '/hrm/salary/employee-info/page',
@@ -105,7 +111,7 @@ export const getSalaryEmployeeInfoStatusCount = async (params: HrmSalaryEmployee
   })
 }
 
-/** 获得员工薪资信息 */
+/** 查询员工薪资信息 */
 export const getSalaryEmployeeInfo = async (employeeId: number) => {
   return await request.get<HrmSalaryEmployeeInfoRespVO | null>({
     url: '/hrm/salary/employee-info/get',
@@ -120,7 +126,7 @@ export const getSalaryAdjustmentMinEffectDate = async () => {
   })
 }
 
-/** 修改员工薪资信息 */
+/** 更新员工薪资信息 */
 export const updateSalaryEmployeeInfo = async (data: SalaryEmployeeInfoUpdateReqVO) => {
   return await request.put<number>({ url: '/hrm/salary/employee-info/update', data })
 }

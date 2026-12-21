@@ -116,7 +116,7 @@ export const getPerformanceAssessmentTemplatePage = async (
 }
 
 /** 查询绩效考核模板精简列表 */
-export const getPerformanceAssessmentTemplateSimpleList = async () => {
+export const getSimplePerformanceAssessmentTemplateList = async () => {
   return await request.get<HrmPerformanceAssessmentTemplateRespVO[]>({
     url: '/hrm/performance/assessment-template/simple-list'
   })

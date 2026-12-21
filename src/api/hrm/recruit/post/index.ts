@@ -97,7 +97,7 @@ export const getRecruitPost = async (id: number) => {
 }
 
 /** 查询招聘职位精简列表 */
-export const getRecruitPostSimpleList = async () => {
+export const getSimpleRecruitPostList = async () => {
   return await request.get<HrmRecruitPostRespVO[]>({ url: '/hrm/recruit/post/simple-list' })
 }
 

@@ -2,7 +2,7 @@
 import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
 import {
   getPerformanceAssessmentTemplate,
-  getPerformanceAssessmentTemplateSimpleList
+  getSimplePerformanceAssessmentTemplateList
 } from '@/api/hrm/performance/config/assessment-template'
 
 defineOptions({ name: 'HrmPerformanceAssessmentTemplateSelect' })
@@ -64,7 +64,7 @@ async function ensureSelectedTemplate() {
 async function getTemplateList() {
   loading.value = true
   try {
-    templateList.value = await getPerformanceAssessmentTemplateSimpleList()
+    templateList.value = await getSimplePerformanceAssessmentTemplateList()
     await ensureSelectedTemplate()
   } finally {
     loading.value = false

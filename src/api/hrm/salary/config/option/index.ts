@@ -69,7 +69,7 @@ export const getSalaryOptionList = async () => {
 }
 
 /** 查询工资表薪资项精简列表 */
-export const getSalaryOptionSimpleList = async (adjustable?: boolean) => {
+export const getSimpleSalaryOptionList = async (adjustable?: boolean) => {
   return await request.get<HrmSalaryOptionRespVO[]>({
     url: '/hrm/salary/option/simple-list',
     params: { adjustable }

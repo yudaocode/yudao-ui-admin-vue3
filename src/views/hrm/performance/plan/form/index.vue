@@ -24,7 +24,7 @@ import {
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent
 } from '@/utils/constants'
-import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
+import { getSimplePerformanceResultTemplateList } from '@/api/hrm/performance/config/result-template'
 import {
   createPerformancePlan,
   getPerformancePlan,
@@ -405,7 +405,7 @@ async function initForm() {
   formLoading.value = true
   try {
     // 1. 加载模板选项
-    resultTemplateList.value = await getPerformanceResultTemplateSimpleList({
+    resultTemplateList.value = await getSimplePerformanceResultTemplateList({
       status: CommonStatusEnum.ENABLE
     })
 

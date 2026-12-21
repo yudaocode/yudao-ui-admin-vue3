@@ -2,6 +2,7 @@ import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import request from '@/config/axios'
 
 // 员工月度社保项目 VO
+/** HRM 员工月度社保项目 Response VO */
 export interface HrmInsuranceMonthEmployeeProjectRespVO {
   schemeProjectId?: number // 来源社保方案项目编号
   type?: number // 项目类型
@@ -14,6 +15,7 @@ export interface HrmInsuranceMonthEmployeeProjectRespVO {
 }
 
 // 员工月度社保 VO
+/** HRM 员工月度社保 Response VO */
 export interface HrmInsuranceMonthEmployeeRecordRespVO {
   id?: number // 员工月度社保记录编号
   monthRecordId?: number // 月度社保表编号
@@ -51,6 +53,7 @@ export interface HrmInsuranceMonthEmployeeRecordRespVO {
 }
 
 // 员工月度社保项目调整 Request VO
+/** HRM 员工月度社保项目调整 Request VO */
 export interface InsuranceMonthEmployeeProjectUpdateReqVO {
   schemeProjectId: number // 社保方案项目编号
   baseAmount?: number // 缴纳基数
@@ -59,6 +62,7 @@ export interface InsuranceMonthEmployeeProjectUpdateReqVO {
 }
 
 // 修改员工月度社保项目 Request VO
+/** HRM 员工月度社保项目修改 Request VO */
 export interface InsuranceMonthEmployeeUpdateReqVO {
   id: number // 员工月度社保记录编号
   schemeId: number // 社保方案编号
@@ -66,11 +70,13 @@ export interface InsuranceMonthEmployeeUpdateReqVO {
 }
 
 // 员工停止参保 Request VO
+/** HRM 员工停止参保 Request VO */
 export interface InsuranceMonthEmployeeStopListReqVO {
   ids: number[] // 员工月度社保记录编号数组
 }
 
 // 添加参保人员 Request VO
+/** HRM 添加参保人员 Request VO */
 export interface InsuranceMonthEmployeeCreateListReqVO {
   monthRecordId: number // 月度社保表编号
   employeeIds: number[] // 员工编号数组
@@ -103,7 +109,7 @@ export const getInsuranceMonthEmployeeRecord = async (id: number) => {
   })
 }
 
-/** 修改员工月度参保项目 */
+/** 更新员工月度参保项目 */
 export const updateInsuranceMonthEmployeeRecord = async (
   data: InsuranceMonthEmployeeUpdateReqVO
 ) => {

@@ -59,6 +59,6 @@ export const getSalaryGroupPage = async (params: HrmSalaryGroupPageReqVO) => {
 }
 
 /** 查询薪资组精简列表 */
-export const getSalaryGroupSimpleList = async () => {
+export const getSimpleSalaryGroupList = async () => {
   return await request.get<HrmSalaryGroupRespVO[]>({ url: '/hrm/salary/group/simple-list' })
 }

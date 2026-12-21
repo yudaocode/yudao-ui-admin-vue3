@@ -2,8 +2,10 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { HrmEmployeeDeptStatisticsRespVO } from '@/api/hrm/employee'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+
 import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
-import { DeptSimpleRespVO, getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleDeptList } from '@/api/system/dept'
 import { handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'HrmDept' })

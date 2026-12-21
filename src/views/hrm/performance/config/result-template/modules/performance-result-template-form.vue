@@ -27,7 +27,7 @@ const formData = ref<HrmPerformanceResultTemplateSaveReqVO>({
   levels: []
 })
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '结果设置名称不能为空', trigger: 'blur' }]
+  name: [{ required: true, whitespace: true, message: '结果设置名称不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>()
@@ -116,11 +116,7 @@ defineExpose({ open })
       <ElRow :gutter="20">
         <ElCol :span="12">
           <ElFormItem label="结果设置名称" prop="name">
-            <ElInput
-              v-model.trim="formData.name"
-              maxlength="255"
-              placeholder="请输入结果设置名称"
-            />
+            <ElInput v-model="formData.name" maxlength="255" placeholder="请输入结果设置名称" />
           </ElFormItem>
         </ElCol>
       </ElRow>

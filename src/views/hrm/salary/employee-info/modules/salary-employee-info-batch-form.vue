@@ -14,7 +14,7 @@ import {
   getSalaryAdjustmentMinEffectDate,
   updateSalaryEmployeeInfoList
 } from '@/api/hrm/salary/employee-info'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' })
@@ -78,7 +78,7 @@ async function open(employeeIds: number[]) {
   formLoading.value = true
   try {
     const [options, adjustmentMinEffectDate] = await Promise.all([
-      getSalaryOptionSimpleList(true),
+      getSimpleSalaryOptionList(true),
       getSalaryAdjustmentMinEffectDate()
     ])
     formData.value.salaryOptions = options

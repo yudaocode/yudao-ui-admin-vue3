@@ -21,7 +21,7 @@ import {
   getSalaryEmployeeInfo,
   updateSalaryEmployeeInfo
 } from '@/api/hrm/salary/employee-info'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 import { SalaryChangeTemplateSelect } from '../config/change-template/components'
@@ -154,7 +154,7 @@ async function submitForm() {
 /** 加载薪资项和调薪模板 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
-    getSalaryOptionSimpleList(true),
+    getSimpleSalaryOptionList(true),
     templateSelectRef.value?.init(),
     getSalaryAdjustmentMinEffectDate()
   ])

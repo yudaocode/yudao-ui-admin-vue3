@@ -2,7 +2,7 @@
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { CircleClose, Search } from '@element-plus/icons-vue'
 
-import { getEmployeeSimpleList } from '@/api/hrm/employee'
+import { getSimpleEmployeeList } from '@/api/hrm/employee'
 
 import HrmEmployeeSelectDialog from './hrm-employee-select-dialog.vue'
 
@@ -69,7 +69,7 @@ async function resolveItems(value: number | number[] | undefined) {
     return
   }
   try {
-    const items = await getEmployeeSimpleList(ids)
+    const items = await getSimpleEmployeeList(ids)
     const itemMap = new Map(items.map((item) => [item.id, item]))
     selectedItems.value = ids
       .map((id) => itemMap.get(id))

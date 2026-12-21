@@ -323,7 +323,7 @@ export const getEmployeeSimplePage = async (params: HrmEmployeePageReqVO) => {
 }
 
 /** 查询指定员工精简列表 */
-export const getEmployeeSimpleList = async (ids: number[]) => {
+export const getSimpleEmployeeList = async (ids: number[]) => {
   return await request.get<HrmEmployeeRespVO[]>({
     url: '/hrm/employee/simple-list',
     params: { ids: ids.join(',') }

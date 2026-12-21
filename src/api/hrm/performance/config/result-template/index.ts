@@ -79,7 +79,7 @@ export const getPerformanceResultTemplatePage = async (
 }
 
 /** 查询绩效结果模板精简列表 */
-export const getPerformanceResultTemplateSimpleList = async (params?: { status?: number }) => {
+export const getSimplePerformanceResultTemplateList = async (params?: { status?: number }) => {
   return await request.get<HrmPerformanceResultTemplateRespVO[]>({
     url: '/hrm/performance/result-template/simple-list',
     params

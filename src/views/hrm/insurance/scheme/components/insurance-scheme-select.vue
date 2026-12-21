@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
-import { getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'
+import { getSimpleInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
 
 defineOptions({ name: 'HrmInsuranceSchemeSelect' })
 
@@ -44,7 +44,7 @@ function handleChange(value: number | undefined) {
 async function getSchemeList() {
   loading.value = true
   try {
-    const data = await getInsuranceSchemeSimpleList()
+    const data = await getSimpleInsuranceSchemeList()
     schemeList.value = data.filter(
       (scheme): scheme is HrmInsuranceSchemeRespVO & { id: number } => scheme.id !== undefined
     )

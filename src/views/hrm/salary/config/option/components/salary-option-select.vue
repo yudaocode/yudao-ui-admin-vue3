@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryOptionSelect' })
@@ -43,7 +43,7 @@ async function init() {
   if (optionList.value.length === 0) {
     loading.value = true
     try {
-      optionList.value = await getSalaryOptionSimpleList(props.adjustable)
+      optionList.value = await getSimpleSalaryOptionList(props.adjustable)
     } finally {
       loading.value = false
     }

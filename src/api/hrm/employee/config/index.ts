@@ -29,7 +29,7 @@ export interface HrmEmployeeArchiveFieldConfigSaveReqVO {
   fields: HrmEmployeeFieldConfigSaveReqVO[] // 字段配置列表
 }
 
-/** 查询新建员工字段配置 */
+/** 查询新建员工字段配置列表 */
 export const getEmployeeCreateFieldConfigList = async (entryStatus: number) => {
   return await request.get<HrmEmployeeFieldConfigRespVO[]>({
     url: '/hrm/employee/config/create-field/list',
@@ -44,7 +44,7 @@ export const saveEmployeeCreateFieldConfig = async (
   return await request.put<boolean>({ url: '/hrm/employee/config/create-field/save', data })
 }
 
-/** 查询员工档案字段配置 */
+/** 查询员工档案字段配置列表 */
 export const getEmployeeArchiveFieldConfigList = async () => {
   return await request.get<HrmEmployeeFieldConfigRespVO[]>({
     url: '/hrm/employee/config/archive-field/list'

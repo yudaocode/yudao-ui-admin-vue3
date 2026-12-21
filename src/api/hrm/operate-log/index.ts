@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** HRM 操作日志分页 Request VO */
 export interface OperateLogVO extends PageParam {
   bizType: number // 业务类型
   bizId: number // 业务编号

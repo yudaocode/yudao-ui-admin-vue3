@@ -1,6 +1,7 @@
 import request from '@/config/axios'
 
 // HRM 员工工资卡 VO
+/** HRM 员工工资卡 Response VO */
 export interface HrmEmployeeSalaryCardRespVO {
   id?: number // 工资卡编号
   employeeId?: number // 员工编号
@@ -13,6 +14,7 @@ export interface HrmEmployeeSalaryCardRespVO {
 }
 
 // HRM 员工工资卡保存 Request VO
+/** HRM 员工工资卡保存 Request VO */
 export interface HrmEmployeeSalaryCardSaveReqVO {
   id?: number // 工资卡编号
   employeeId?: number // 员工编号

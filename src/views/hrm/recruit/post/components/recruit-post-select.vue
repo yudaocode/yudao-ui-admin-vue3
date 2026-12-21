@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
-import { getRecruitPost, getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
+import { getRecruitPost, getSimpleRecruitPostList } from '@/api/hrm/recruit/post'
 
 defineOptions({ name: 'HrmRecruitPostSelect' })
 
@@ -73,7 +73,7 @@ function handleChange(value: number | undefined) {
 async function getPostList() {
   loading.value = true
   try {
-    postList.value = await getRecruitPostSimpleList()
+    postList.value = await getSimpleRecruitPostList()
     await ensureSelectedPost()
   } finally {
     loading.value = false

@@ -2,7 +2,7 @@
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { TableInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
-import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
+import { getSimpleEmployeeList, getEmployeeSimplePage } from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'HrmEmployeeSelectDialog' })
@@ -191,7 +191,7 @@ async function open(selectedIds: number[] = [], selectedDisabledIds: number[] = 
   loading.value = true
   try {
     const selectedRows = enabledSelectedIds.length
-      ? await getEmployeeSimpleList(enabledSelectedIds)
+      ? await getSimpleEmployeeList(enabledSelectedIds)
       : []
     selectedRows.map(convertEmployeeSelectRow).forEach((row) => {
       if (row) {

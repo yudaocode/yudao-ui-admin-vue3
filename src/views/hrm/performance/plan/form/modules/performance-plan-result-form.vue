@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+
 import { PerformanceResultLevelForm } from '../../../config/result-template/components'
 
 defineOptions({ name: 'HrmPerformancePlanResultForm' })

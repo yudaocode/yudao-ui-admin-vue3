@@ -82,6 +82,6 @@ export const getInsuranceSchemeList = async () => {
 }
 
 /** 查询社保方案精简列表 */
-export const getInsuranceSchemeSimpleList = async () => {
+export const getSimpleInsuranceSchemeList = async () => {
   return await request.get<HrmInsuranceSchemeRespVO[]>({ url: '/hrm/insurance/scheme/simple-list' })
 }

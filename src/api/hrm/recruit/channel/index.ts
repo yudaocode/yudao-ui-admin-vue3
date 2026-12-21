@@ -51,7 +51,7 @@ export const getRecruitChannel = async (id: number) => {
 }
 
 /** 查询招聘渠道精简列表 */
-export const getRecruitChannelSimpleList = async () => {
+export const getSimpleRecruitChannelList = async () => {
   return await request.get<HrmRecruitChannelRespVO[]>({
     url: '/hrm/recruit/channel/simple-list'
   })
