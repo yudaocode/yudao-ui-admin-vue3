@@ -4,13 +4,12 @@ import type { FormInstance } from 'element-plus'
 import type { PropType } from 'vue'
 
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
-import type { DeliveryExpressTemplateSimpleRespVO } from '@/api/mall/trade/delivery/express-template'
 
-import { getSimpleDeliveryExpressTemplateList } from '@/api/mall/trade/delivery/express-template'
 import { useValidator } from '@/hooks/web/useValidator'
 import { assignExistingKeys } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { ExpressTemplateSelect } from '@/views/mall/trade/delivery/express-template/components'
 
 defineOptions({ name: 'ProductDeliveryForm' })
 
@@ -35,7 +34,6 @@ const rules = reactive({
   deliveryTypes: [required()],
   deliveryTemplateId: [required()]
 })
-const deliveryTemplateList = ref<DeliveryExpressTemplateSimpleRespVO[]>([])
 
 /** 表单校验 */
 async function validate() {
@@ -63,12 +61,6 @@ watch(
   }
 )
 
-/** 初始化 */
-onMounted(async () => {
-  // 加载运费模版
-  deliveryTemplateList.value = await getSimpleDeliveryExpressTemplateList()
-})
-
 defineExpose({ validate })
 </script>
 
@@ -90,14 +82,7 @@ defineExpose({ validate })
       prop="deliveryTemplateId"
       v-if="formData.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS.type)"
     >
-      <ElSelect placeholder="请选择运费模板" v-model="formData.deliveryTemplateId" class="w-80">
-        <ElOption
-          v-for="item in deliveryTemplateList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id!"
-        />
-      </ElSelect>
+      <ExpressTemplateSelect v-model="formData.deliveryTemplateId" class="w-80" />
     </ElFormItem>
   </ElForm>
 </template>

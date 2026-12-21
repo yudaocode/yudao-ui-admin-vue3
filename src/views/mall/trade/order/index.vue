@@ -2,15 +2,14 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 
-import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage } from '@/api/mall/trade/order'
 import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+import { ExpressSelect } from '@/views/mall/trade/delivery/express/components'
 
 import { OrderDeliveryForm, OrderTableColumn, OrderUpdateRemarkForm } from './components'
 
@@ -31,13 +30,12 @@ const queryParams = ref({
   terminal: undefined, // 订单来源
   type: undefined, // 订单类型
   deliveryType: undefined, // 配送方式
-  logisticsId: undefined, // 快递公司
+  logisticsId: undefined as number | undefined, // 快递公司
   pickUpStoreId: undefined as number[] | undefined, // 自提门店
   pickUpVerifyCode: undefined // 自提核销码
 })
 const queryType = reactive({ queryParam: '' }) // 订单搜索类型 queryParam
 const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([])
-const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
 const deliveryFormRef = ref<InstanceType<typeof OrderDeliveryForm>>()
 const updateRemarkForm = ref<InstanceType<typeof OrderUpdateRemarkForm>>()
 
@@ -133,7 +131,6 @@ watch(
 onMounted(async () => {
   await handleRefresh()
   pickUpStoreList.value = await getSimpleDeliveryPickUpStoreList()
-  deliveryExpressList.value = await getSimpleDeliveryExpressList()
 })
 </script>
 
@@ -221,14 +218,12 @@ onMounted(async () => {
         label="快递公司"
         prop="logisticsId"
       >
-        <ElSelect v-model="queryParams.logisticsId" class="!w-280px" clearable placeholder="全部">
-          <ElOption
-            v-for="item in deliveryExpressList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id!"
-          />
-        </ElSelect>
+        <ExpressSelect
+          v-model="queryParams.logisticsId"
+          class="!w-280px"
+          clearable
+          placeholder="全部"
+        />
       </ElFormItem>
       <ElFormItem
         v-if="queryParams.deliveryType === DeliveryTypeEnum.PICK_UP.type"
