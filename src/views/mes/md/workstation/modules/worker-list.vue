@@ -6,7 +6,6 @@ import type {
   MesMdWorkstationWorkerRespVO,
   MesMdWorkstationWorkerSaveReqVO
 } from '@/api/mes/md/workstation/worker'
-import type { PostSimpleRespVO } from '@/api/system/post'
 
 import {
   createWorkstationWorker,
@@ -14,7 +13,7 @@ import {
   getWorkstationWorkerList,
   updateWorkstationWorker
 } from '@/api/mes/md/workstation/worker'
-import { getSimplePostList } from '@/api/system/post'
+import { PostSelect } from '@/views/system/post/components'
 
 defineOptions({ name: 'WorkstationWorkerList' })
 
@@ -29,7 +28,6 @@ const isDetail = computed(() => props.formType === 'detail')
 
 const loading = ref(false)
 const list = ref<MesMdWorkstationWorkerRespVO[]>([])
-const postList = ref<PostSimpleRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -58,11 +56,9 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 新增或编辑人员 */
-async function handleForm(row?: MesMdWorkstationWorkerRespVO) {
+function handleForm(row?: MesMdWorkstationWorkerRespVO) {
   dialogVisible.value = true
   resetForm()
-  // 加载岗位列表
-  postList.value = await getSimplePostList()
   // 修改时，设置数据
   if (row) {
     formData.value = { ...row }
@@ -169,14 +165,7 @@ watch(
         v-loading="formLoading"
       >
         <ElFormItem label="岗位" prop="postId">
-          <ElSelect v-model="formData.postId" placeholder="请选择岗位" class="!w-1/1">
-            <ElOption
-              v-for="post in postList"
-              :key="post.id"
-              :label="post.name"
-              :value="post.id!"
-            />
-          </ElSelect>
+          <PostSelect v-model="formData.postId" class="!w-1/1" />
         </ElFormItem>
         <ElFormItem label="数量" prop="quantity">
           <ElInputNumber
