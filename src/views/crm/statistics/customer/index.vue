@@ -5,13 +5,12 @@ import type { FormInstance } from 'element-plus'
 import type { CrmStatisticsCustomerReqVO } from '@/api/crm/statistics/customer'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
 
 import CustomerConversionStat from './modules/customer-conversion-stat.vue'
 import CustomerDealCycleByArea from './modules/customer-deal-cycle-by-area.vue'
@@ -35,7 +34,6 @@ const queryParams = reactive<CrmStatisticsCustomerReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
 const userList = ref<UserSimpleRespVO[]>([])
 
 const userListByDeptId = computed(() =>
@@ -96,8 +94,7 @@ watch(activeTab, () => {
 
 /** 初始化 */
 onMounted(async () => {
-  deptList.value = handleTree(await getSimpleDeptList())
-  userList.value = handleTree(await getSimpleUserList())
+  userList.value = await getSimpleUserList()
 })
 </script>
 
@@ -140,15 +137,12 @@ onMounted(async () => {
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="归属部门" prop="deptId">
-        <ElTreeSelect
+        <DeptSelect
           v-model="queryParams.deptId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          class="!w-240px"
-          node-key="id"
+          :clearable="false"
           placeholder="请选择归属部门"
-          @change="((queryParams.userId = undefined), handleQuery())"
+          class="!w-240px"
+          @update:model-value="((queryParams.userId = undefined), handleQuery())"
         />
       </ElFormItem>
       <ElFormItem label="员工" prop="userId">

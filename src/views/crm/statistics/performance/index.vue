@@ -4,11 +4,10 @@ import type { FormInstance } from 'element-plus'
 
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { formatDateTime, beginOfDay, endOfDay } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
 
 import ContractCountPerformance from './modules/contract-count-performance.vue'
 import ContractPricePerformance from './modules/contract-price-performance.vue'
@@ -26,7 +25,6 @@ const queryParams = reactive({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
 const userList = ref<UserSimpleRespVO[]>([])
 
 const userListByDeptId = computed(() =>
@@ -76,8 +74,7 @@ watch(activeTab, () => {
 
 /** 初始化 */
 onMounted(async () => {
-  deptList.value = handleTree(await getSimpleDeptList())
-  userList.value = handleTree(await getSimpleUserList())
+  userList.value = await getSimpleUserList()
 })
 </script>
 
@@ -100,15 +97,12 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="归属部门" prop="deptId">
-        <ElTreeSelect
+        <DeptSelect
           v-model="queryParams.deptId"
-          class="!w-240px"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          node-key="id"
+          :clearable="false"
           placeholder="请选择归属部门"
-          @change="queryParams.userId = undefined"
+          class="!w-240px"
+          @update:model-value="queryParams.userId = undefined"
         />
       </ElFormItem>
       <ElFormItem label="员工" prop="userId">

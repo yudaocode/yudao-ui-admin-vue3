@@ -8,11 +8,10 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { BizTypeEnum } from '@/utils/constants'
 import { getPerformanceTargetSummary } from '@/api/crm/statistics/performance-target'
-import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { formatYuan, yuanFormatter, formatRatioAsPercent } from '@/utils'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'CrmStatisticsPerformanceTarget' })
 
@@ -30,7 +29,6 @@ const bizTypeOptions = [
 const queryFormRef = ref<FormInstance>()
 const loading = ref(false)
 const list = ref<CrmStatisticsPerformanceTargetRespVO[]>([])
-const deptList = ref<Tree[]>([])
 const userList = ref<UserSimpleRespVO[]>([])
 
 const userListByDeptId = computed(() =>
@@ -188,7 +186,6 @@ function getSummaries({ columns, data }: { columns: any[]; data: any[] }) {
 
 /** 初始化 */
 onMounted(async () => {
-  deptList.value = handleTree(await getSimpleDeptList())
   userList.value = await getSimpleUserList()
   await loadData()
 })
@@ -229,15 +226,12 @@ onMounted(async () => {
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="归属部门" prop="deptId">
-        <ElTreeSelect
+        <DeptSelect
           v-model="queryParams.deptId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          class="!w-240px"
-          node-key="id"
+          :clearable="false"
           placeholder="请选择归属部门"
-          @change="handleDeptChange"
+          class="!w-240px"
+          @update:model-value="handleDeptChange"
         />
       </ElFormItem>
       <ElFormItem label="员工" prop="userId">
