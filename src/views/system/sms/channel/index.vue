@@ -63,12 +63,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSmsChannel(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSmsChannel(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的短信渠道编号 */
@@ -80,13 +82,15 @@ function handleRowCheckboxChange(rows: SmsChannelRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteSmsChannelList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteSmsChannelList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

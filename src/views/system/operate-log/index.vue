@@ -67,11 +67,14 @@ function handleDetail(row: OperateLogRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportOperateLog(queryParams)
     download.excel(data, '操作日志.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

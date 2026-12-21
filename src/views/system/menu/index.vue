@@ -187,12 +187,14 @@ function handleForm(id?: number, parentId?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteMenu(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteMenu(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 展开或折叠全部菜单 */
@@ -206,12 +208,14 @@ function handleToggleExpandAll() {
 async function handleRefreshMenuCache() {
   try {
     await message.confirm('即将更新缓存刷新浏览器！', '刷新菜单缓存')
-    // 清空，从而触发刷新
-    wsCache.delete(CACHE_KEY.USER)
-    wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
-    // 刷新浏览器
-    location.reload()
-  } catch {}
+  } catch {
+    return
+  }
+  // 清空，从而触发刷新
+  wsCache.delete(CACHE_KEY.USER)
+  wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
+  // 刷新浏览器
+  location.reload()
 }
 
 /** 开启或关闭菜单 */

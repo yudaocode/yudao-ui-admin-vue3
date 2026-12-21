@@ -54,12 +54,14 @@ async function handleReset() {
 async function handleForceLogout(accessToken: string) {
   try {
     await message.confirm('是否要强制退出用户')
-    // 发起删除
-    await deleteOAuth2Token(accessToken)
-    message.success(t('common.success'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteOAuth2Token(accessToken)
+  message.success(t('common.success'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

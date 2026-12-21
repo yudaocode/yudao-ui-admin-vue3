@@ -88,12 +88,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteUser(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteUser(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的用户编号 */
@@ -105,13 +107,15 @@ function handleRowCheckboxChange(rows: UserRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteUserList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteUserList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导入用户 */
@@ -123,11 +127,14 @@ function handleImport() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportUser(queryParams)
     download.excel(data, '用户数据.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -135,26 +142,26 @@ async function handleExport() {
 
 /** 更新用户状态 */
 async function handleStatusChange(row: UserRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要"' + text + '""' + row.username + '"用户吗?')
     // 发起更新状态
     await updateUserStatus(row.id, row.status)
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 取消或失败时恢复开关状态
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 分发「更多」下拉里的行操作 */
 function handleCommand(command: string, row: UserRespVO) {
   switch (command) {
     case 'handleDelete':
-      handleDelete(row.id)
-      break
+      return handleDelete(row.id)
     case 'handleResetPwd':
       handleResetPwd(row)
       break

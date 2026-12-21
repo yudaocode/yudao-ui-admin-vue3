@@ -88,13 +88,15 @@ function handleFormSuccess() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDictData(id)
-    message.success(t('common.delSuccess'))
-    refreshDictCache()
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDictData(id)
+  message.success(t('common.delSuccess'))
+  refreshDictCache()
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的字典数据编号 */
@@ -106,25 +108,30 @@ function handleRowCheckboxChange(rows: DictDataRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteDictDataList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    refreshDictCache()
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteDictDataList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  refreshDictCache()
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出字典数据 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportDictData(queryParams)
     download.excel(data, '字典数据.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

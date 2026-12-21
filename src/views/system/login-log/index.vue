@@ -62,11 +62,14 @@ function handleDetail(row: LoginLogRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportLoginLog(queryParams)
     download.excel(data, '登录日志.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
