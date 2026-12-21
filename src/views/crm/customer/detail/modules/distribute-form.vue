@@ -2,10 +2,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { UserSimpleRespVO } from '@/api/system/user'
-
 import { distributeCustomer } from '@/api/crm/customer'
-import { getSimpleUserList } from '@/api/system/user'
+import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -13,7 +11,6 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const userOptions = ref<UserSimpleRespVO[]>([])
 const defaultData = {
   id: undefined as number | undefined,
   ownerUserId: undefined as number | undefined
@@ -25,12 +22,10 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(id: number) {
+function open(id: number) {
   dialogVisible.value = true
   resetForm()
   formData.value.id = id
-  // 获得用户列表
-  userOptions.value = await getSimpleUserList()
 }
 
 /** 提交表单 */
@@ -73,14 +68,7 @@ defineExpose({ open })
       label-width="100px"
     >
       <ElFormItem label="负责人" prop="ownerUserId">
-        <ElSelect v-model="formData.ownerUserId" class="w-1/1">
-          <ElOption
-            v-for="item in userOptions"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="formData.ownerUserId" :clearable="false" placeholder="请选择负责人" />
       </ElFormItem>
     </ElForm>
     <template #footer>

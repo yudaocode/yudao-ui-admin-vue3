@@ -5,14 +5,13 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmBusinessRespVO, CrmBusinessSaveReqVO } from '@/api/crm/business'
 import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createBusiness, getBusiness, updateBusiness } from '@/api/crm/business'
 import { getSimpleBusinessStatusTypeList } from '@/api/crm/business/status'
 import { getSimpleCustomerList } from '@/api/crm/customer'
-import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
+import { UserSelect } from '@/views/system/user/components'
 
 import BusinessProductForm from './product-form.vue'
 
@@ -59,7 +58,6 @@ const formRules = reactive<FormRules>({
   discountPercent: [{ required: true, message: '整单折扣不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 const statusTypeList = ref<CrmBusinessStatusRespVO[]>([])
 const customerList = ref<CrmCustomerRespVO[]>([])
 const subTabsName = ref('product') // 子表 tab
@@ -117,7 +115,6 @@ async function open(id?: number, customerId?: number, contactId?: number) {
   }
   customerList.value = await getSimpleCustomerList()
   statusTypeList.value = await getSimpleBusinessStatusTypeList()
-  userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为当前用户
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
@@ -180,14 +177,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="负责人" prop="ownerUserId">
-            <ElSelect v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <ElOption
-                v-for="item in userOptions"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </ElSelect>
+            <UserSelect
+              v-model="formData.ownerUserId"
+              :disabled="!!formData.id"
+              :clearable="false"
+              placeholder="请选择负责人"
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">

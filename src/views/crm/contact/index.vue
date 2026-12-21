@@ -3,13 +3,12 @@
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 
 import type { CrmContactPageReqVO, CrmContactRespVO } from '@/api/crm/contact'
-import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
 import { deleteContact, exportContact, getContactPage } from '@/api/crm/contact'
-import { getSimpleCustomerList } from '@/api/crm/customer'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { CustomerSelect } from '@/views/crm/customer/components'
 
 import { ContactForm } from './components'
 
@@ -36,7 +35,6 @@ const queryParams = reactive<CrmContactPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const activeName = ref('1') // 场景页签
-const customerList = ref<CrmCustomerRespVO[]>([])
 const formRef = ref<InstanceType<typeof ContactForm>>()
 
 /** 刷新列表 */
@@ -119,11 +117,7 @@ function handleTabClick(tab: TabsPaneContext) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  // 加载客户选项
-  customerList.value = await getSimpleCustomerList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -140,22 +134,12 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="客户" prop="customerId">
-        <ElSelect
+        <CustomerSelect
           v-model="queryParams.customerId"
           class="!w-240px"
           clearable
-          lable-key="name"
-          placeholder="请选择客户"
-          value-key="id"
           @keyup.enter="handleQuery"
-        >
-          <ElOption
-            v-for="item in customerList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id!"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="姓名" prop="name">
         <ElInput

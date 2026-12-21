@@ -3,14 +3,13 @@
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 
 import type { CrmContractPageReqVO, CrmContractRespVO } from '@/api/crm/contract'
-import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
 import { deleteContract, exportContract, getContractPage, submitContract } from '@/api/crm/contract'
-import { getSimpleCustomerList } from '@/api/crm/customer'
 import { formatYuan, yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+import { CustomerSelect } from '@/views/crm/customer/components'
 
 import { ContractForm } from './components'
 
@@ -34,7 +33,6 @@ const queryParams = reactive<CrmContractPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const activeName = ref('1') // 场景 tab
-const customerList = ref<CrmCustomerRespVO[]>([])
 const formRef = ref<InstanceType<typeof ContractForm>>()
 
 /** 刷新列表 */
@@ -144,10 +142,7 @@ function handleBusinessDetail(id: number) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  customerList.value = await getSimpleCustomerList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -181,22 +176,12 @@ onMounted(async () => {
           @keyup.enter="handleQuery"
         />
         <ElFormItem label="客户" prop="customerId">
-          <ElSelect
+          <CustomerSelect
             v-model="queryParams.customerId"
             class="!w-240px"
             clearable
-            lable-key="name"
-            placeholder="请选择客户"
-            value-key="id"
             @keyup.enter="handleQuery"
-          >
-            <ElOption
-              v-for="item in customerList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id!"
-            />
-          </ElSelect>
+          />
         </ElFormItem>
       </ElFormItem>
       <ElFormItem>

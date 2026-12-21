@@ -4,7 +4,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmContactRespVO, CrmContactSaveReqVO } from '@/api/crm/contact'
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import {
   createContact,
@@ -13,11 +12,11 @@ import {
   updateContact
 } from '@/api/crm/contact'
 import { getSimpleCustomerList } from '@/api/crm/customer'
-import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { AreaCascader } from '@/views/system/area/components'
+import { UserSelect } from '@/views/system/user/components'
 
 /** 表单数据：customerDefault 表示客户由入口带入、不允许修改 */
 type ContactFormData = Partial<CrmContactSaveReqVO> & { customerDefault?: boolean }
@@ -60,7 +59,6 @@ const formRules = reactive<FormRules<CrmContactSaveReqVO>>({
   email: [{ type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 const customerList = ref<CrmCustomerRespVO[]>([])
 const contactList = ref<CrmContactRespVO[]>([]) // 当前客户的联系人，用于选择直属上级
 
@@ -93,8 +91,6 @@ async function open(id?: number, customerId?: number, businessId?: number) {
   await getContactList()
   // 加载客户选项
   customerList.value = await getSimpleCustomerList()
-  // 加载负责人选项
-  userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为自己
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
@@ -169,14 +165,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="负责人" prop="ownerUserId">
-            <ElSelect v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <ElOption
-                v-for="item in userOptions"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </ElSelect>
+            <UserSelect
+              v-model="formData.ownerUserId"
+              :disabled="!!formData.id"
+              :clearable="false"
+              placeholder="请选择负责人"
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>

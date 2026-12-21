@@ -3,15 +3,14 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmProductSaveReqVO } from '@/api/crm/product'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createProduct, getProduct, updateProduct } from '@/api/crm/product'
 import { getProductCategoryList } from '@/api/crm/product/category'
-import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CrmProductForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -45,7 +44,6 @@ const formRules = reactive<FormRules<CrmProductSaveReqVO>>({
 })
 const formRef = ref<FormInstance>()
 const productCategoryList = ref<any[]>([]) // 产品分类树
-const userList = ref<UserSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -104,8 +102,6 @@ onMounted(async () => {
   // 加载产品分类树
   const data = await getProductCategoryList({})
   productCategoryList.value = handleTree(data, 'id', 'parentId')
-  // 加载负责人选项
-  userList.value = await getSimpleUserList()
 })
 
 /** 供父组件打开表单弹窗 */
@@ -129,19 +125,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="负责人" prop="ownerUserId">
-            <ElSelect
+            <UserSelect
               v-model="formData.ownerUserId"
-              placeholder="请选择负责人"
               :disabled="!!formData.id"
-              class="w-1/1"
-            >
-              <ElOption
-                v-for="user in userList"
-                :key="user.id"
-                :label="user.nickname"
-                :value="user.id"
-              />
-            </ElSelect>
+              :clearable="false"
+              placeholder="请选择负责人"
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

@@ -3,7 +3,6 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmCustomerLimitConfigSaveReqVO } from '@/api/crm/customer/limit-config'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { LimitConfType } from '@/utils/constants'
 import {
@@ -12,8 +11,8 @@ import {
   updateCustomerLimitConfig
 } from '@/api/crm/customer/limit-config'
 import { getSimpleDeptList } from '@/api/system/dept'
-import { getSimpleUserList } from '@/api/system/user'
 import { defaultProps, handleTree } from '@/utils/tree'
+import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -38,7 +37,6 @@ const formRules = reactive<FormRules>({
 })
 const formRef = ref<FormInstance>()
 const deptTree = ref()
-const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(limitConfType: LimitConfType, id?: number) {
@@ -61,8 +59,6 @@ async function open(limitConfType: LimitConfType, id?: number) {
   }
   // 获得部门树
   deptTree.value = handleTree(await getSimpleDeptList())
-  // 获得用户
-  userOptions.value = await getSimpleUserList()
 }
 
 /** 提交表单 */
@@ -111,14 +107,12 @@ defineExpose({ open })
       v-loading="formLoading"
     >
       <ElFormItem label="规则适用人群" prop="userIds">
-        <ElSelect multiple filterable v-model="formData.userIds">
-          <ElOption
-            v-for="item in userOptions"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        <UserSelect
+          v-model="formData.userIds"
+          multiple
+          :clearable="false"
+          placeholder="请选择规则适用人群"
+        />
       </ElFormItem>
       <ElFormItem label="规则适用部门" prop="deptIds">
         <ElTreeSelect

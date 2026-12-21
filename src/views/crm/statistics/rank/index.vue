@@ -4,10 +4,9 @@ import type { FormInstance } from 'element-plus'
 
 import type { CrmStatisticsRankReqVO } from '@/api/crm/statistics/rank'
 
-import { getSimpleDeptList } from '@/api/system/dept'
 import { useUserStore } from '@/store/modules/user'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
 
 import ContactCountRank from './modules/contact-count-rank.vue'
 import ContractCountRank from './modules/contract-count-rank.vue'
@@ -29,7 +28,6 @@ const queryParams = reactive<CrmStatisticsRankReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
 
 const activeTab = ref('contractPriceRank')
 const contractPriceRankRef = ref<InstanceType<typeof ContractPriceRank>>()
@@ -80,11 +78,6 @@ function handleReset() {
 watch(activeTab, () => {
   handleQuery()
 })
-
-/** 初始化 */
-onMounted(async () => {
-  deptList.value = handleTree(await getSimpleDeptList())
-})
 </script>
 
 <template>
@@ -110,12 +103,9 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="归属部门" prop="deptId">
-        <ElTreeSelect
+        <DeptSelect
           v-model="queryParams.deptId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          node-key="id"
+          :clearable="false"
           placeholder="请选择归属部门"
           class="!w-240px"
         />

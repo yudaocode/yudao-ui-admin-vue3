@@ -1,26 +1,21 @@
 <!-- 客户导入窗口 -->
 <script lang="ts" setup>
 import type { CrmCustomerImportRespVO } from '@/api/crm/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { importCustomer, importCustomerTemplate } from '@/api/crm/customer'
-import { getSimpleUserList } from '@/api/system/user'
 import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
 import { getCurrentUserId } from '@/utils/auth'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CrmCustomerImportForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 const ownerUserId = ref<number>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 打开弹窗 */
-async function open() {
+function open() {
   importFormRef.value?.open()
-  ownerUserId.value = undefined
-  // 获得用户列表
-  userOptions.value = await getSimpleUserList()
   ownerUserId.value = getCurrentUserId()
 }
 
@@ -55,14 +50,7 @@ defineExpose({ open })
   >
     <div class="flex items-center my-10px">
       <span class="mr-10px">负责人</span>
-      <ElSelect v-model="ownerUserId" class="!w-240px" clearable>
-        <ElOption
-          v-for="item in userOptions"
-          :key="item.id"
-          :label="item.nickname"
-          :value="item.id"
-        />
-      </ElSelect>
+      <UserSelect v-model="ownerUserId" placeholder="请选择负责人" class="!w-240px" />
     </div>
   </ExcelImportForm>
 </template>

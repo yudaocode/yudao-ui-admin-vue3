@@ -2,10 +2,8 @@
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 
-import type { CrmCustomerRespVO } from '@/api/crm/customer'
 import type { CrmReceivablePlanPageReqVO, CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
-import { getSimpleCustomerList } from '@/api/crm/customer'
 import {
   deleteReceivablePlan,
   exportReceivablePlan,
@@ -15,6 +13,7 @@ import { formatYuan, yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+import { CustomerSelect } from '@/views/crm/customer/components'
 import { ReceivableForm } from '@/views/crm/receivable/components'
 
 import { ReceivablePlanForm } from './components'
@@ -38,7 +37,6 @@ const queryParams = reactive<CrmReceivablePlanPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const activeName = ref('1') // 场景 tab
-const customerList = ref<CrmCustomerRespVO[]>([])
 const formRef = ref<InstanceType<typeof ReceivablePlanForm>>()
 const receivableFormRef = ref<InstanceType<typeof ReceivableForm>>()
 
@@ -127,11 +125,7 @@ async function handleExport() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  // 加载客户选项
-  customerList.value = await getSimpleCustomerList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -148,19 +142,11 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="客户名称" prop="customerId">
-        <ElSelect
+        <CustomerSelect
           v-model="queryParams.customerId"
           class="!w-240px"
-          placeholder="请选择客户"
           @keyup.enter="handleQuery"
-        >
-          <ElOption
-            v-for="item in customerList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="合同编号" prop="contractNo">
         <ElInput

@@ -3,12 +3,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmPermissionSaveReqVO, CrmPermissionUpdateReqVO } from '@/api/crm/permission'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createPermission, updatePermission } from '@/api/crm/permission'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, BizTypeEnum, PermissionLevelEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CrmPermissionForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -28,7 +27,6 @@ const formRules = reactive<FormRules>({
   level: [{ required: true, message: '权限级别不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(type: 'create' | 'update', bizType: number, bizId: number, ids?: number[]) {
@@ -90,12 +88,6 @@ function resetForm(bizType: number, bizId: number) {
   formData.value = { ...formData.value, bizType, bizId }
 }
 
-/** 初始化 */
-onMounted(async () => {
-  // 加载人员选项
-  userOptions.value = await getSimpleUserList()
-})
-
 defineExpose({ open, openUpdateLevel })
 </script>
 
@@ -109,14 +101,7 @@ defineExpose({ open, openUpdateLevel })
       label-width="100px"
     >
       <ElFormItem v-if="formType === 'create'" label="选择人员" prop="userId">
-        <ElSelect v-model="formData.userId">
-          <ElOption
-            v-for="item in userOptions"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="formData.userId" :clearable="false" placeholder="请选择人员" />
       </ElFormItem>
       <ElFormItem label="权限级别" prop="level">
         <ElRadioGroup v-model="formData.level">

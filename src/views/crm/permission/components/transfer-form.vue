@@ -3,16 +3,15 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmCustomerTransferReqVO } from '@/api/crm/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { transferBusiness } from '@/api/crm/business'
 import { transferClue } from '@/api/crm/clue'
 import { transferContact } from '@/api/crm/contact'
 import { transferContract } from '@/api/crm/contract'
 import { transferCustomer } from '@/api/crm/customer'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, BizTypeEnum, PermissionLevelEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CrmTransferForm' })
 
@@ -49,7 +48,6 @@ const formRules = reactive<FormRules>({
   ]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 const oldOwnerHandler = ref(false) // 老负责人的处理方式：false 移除；true 加入团队
 
 /** 打开表单 */
@@ -113,12 +111,6 @@ function resetForm() {
   formData.value = {} as CrmCustomerTransferReqVO
 }
 
-/** 初始化 */
-onMounted(async () => {
-  // 加载负责人选项
-  userOptions.value = await getSimpleUserList()
-})
-
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
@@ -133,14 +125,11 @@ defineExpose({ open })
       label-width="150px"
     >
       <ElFormItem label="选择新负责人" prop="newOwnerUserId">
-        <ElSelect v-model="formData.newOwnerUserId">
-          <ElOption
-            v-for="item in userOptions"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        <UserSelect
+          v-model="formData.newOwnerUserId"
+          :clearable="false"
+          placeholder="请选择新负责人"
+        />
       </ElFormItem>
       <ElFormItem label="老负责人">
         <ElRadioGroup v-model="oldOwnerHandler" @change="handleOwnerChange">

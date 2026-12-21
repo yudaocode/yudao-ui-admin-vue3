@@ -3,14 +3,13 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmClueSaveReqVO } from '@/api/crm/clue'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createClue, getClue, updateClue } from '@/api/crm/clue'
-import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { AreaCascader } from '@/views/system/area/components'
+import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -48,7 +47,6 @@ const formRules = reactive<FormRules<CrmClueSaveReqVO>>({
   ]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -66,8 +64,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载负责人选项
-  userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为自己
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
@@ -146,14 +142,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="负责人" prop="ownerUserId">
-            <ElSelect v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <ElOption
-                v-for="item in userOptions"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </ElSelect>
+            <UserSelect
+              v-model="formData.ownerUserId"
+              :disabled="!!formData.id"
+              :clearable="false"
+              placeholder="请选择负责人"
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>

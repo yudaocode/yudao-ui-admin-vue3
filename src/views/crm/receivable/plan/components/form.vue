@@ -5,7 +5,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmContractRespVO } from '@/api/crm/contract'
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
 import type { CrmReceivablePlanRespVO, CrmReceivablePlanSaveReqVO } from '@/api/crm/receivable/plan'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { cloneDeep } from '@/utils'
 
@@ -16,10 +15,10 @@ import {
   getReceivablePlan,
   updateReceivablePlan
 } from '@/api/crm/receivable/plan'
-import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -38,7 +37,6 @@ const formRules = reactive<FormRules>({
   ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 const customerList = ref<CrmCustomerRespVO[]>([])
 const contractList = ref<CrmContractRespVO[]>([])
 
@@ -68,7 +66,6 @@ async function open(id?: number, customerId?: number, contractId?: number) {
       formLoading.value = false
     }
   }
-  userOptions.value = await getSimpleUserList()
   customerList.value = await getSimpleCustomerList()
   // 新增时默认负责人为当前用户
   if (!formData.value.id) {
@@ -150,14 +147,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="负责人" prop="ownerUserId">
-            <ElSelect v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <ElOption
-                v-for="item in userOptions"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </ElSelect>
+            <UserSelect
+              v-model="formData.ownerUserId"
+              :disabled="!!formData.id"
+              :clearable="false"
+              placeholder="请选择负责人"
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>
