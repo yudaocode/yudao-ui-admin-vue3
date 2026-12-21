@@ -1,7 +1,7 @@
 <!-- 系统菜单树选择器：单选上级菜单，可选「主类目」根节点（id = 0）；placeholder / clearable / disabled 等透传给 el-tree-select -->
 <script lang="ts" setup>
 import { getSimpleMenuList } from '@/api/system/menu'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { defaultProps, findNode, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'MenuSelect' })
 
@@ -41,8 +41,17 @@ async function loadMenuTree() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return findNode<Tree>(menuTree.value, (node: Tree) => node.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(loadMenuTree)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

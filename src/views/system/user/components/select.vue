@@ -104,6 +104,16 @@ function handleChange(val: number | number[] | undefined) {
   emit('change', item)
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue
+  const list = [...allList.value, ...historyList.value]
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => list.find((item) => item.id === id)?.nickname)
+    .filter(Boolean)
+    .join('、')
+}
+
 watch(selectedIds, async () => {
   // 精简列表加载完成后会统一补查
   if (loading.value) {
@@ -114,6 +124,9 @@ watch(selectedIds, async () => {
 
 /** 初始化 */
 onMounted(loadUserList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

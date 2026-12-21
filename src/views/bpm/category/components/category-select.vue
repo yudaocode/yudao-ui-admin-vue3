@@ -25,10 +25,19 @@ const selectValue = computed({
   set: (value) => emit('update:modelValue', value)
 })
 
+/** 格式化选中值 */
+function format(value?: string) {
+  const code = arguments.length > 0 ? value : props.modelValue
+  return list.value.find((item) => item.code === code)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleCategoryList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

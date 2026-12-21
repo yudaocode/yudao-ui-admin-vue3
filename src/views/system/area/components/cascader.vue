@@ -2,7 +2,7 @@
 import type { CascaderNode, CascaderOption } from 'element-plus'
 
 import { getAreaTree } from '@/api/system/area'
-import { defaultProps } from '@/utils/tree'
+import { defaultProps, findPath } from '@/utils/tree'
 
 defineOptions({ name: 'AreaCascader' })
 
@@ -62,8 +62,18 @@ async function loadAreaTree() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  const path = (findPath<Tree>(areaTree.value, (node: Tree) => node.id === id) ?? []) as Tree[]
+  return (props.showAllLevels ? path : path.slice(-1)).map((node) => node.name).join(' / ')
+}
+
 /** 初始化 */
 onMounted(loadAreaTree)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

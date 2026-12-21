@@ -31,11 +31,21 @@ const selectValue = computed({
   set: (val) => emit('update:modelValue', val)
 })
 
+/** 格式化选中值 */
+function format(value?: string) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  const item = list.value.find((option) => option.code === id)
+  return item ? `${item.name}[${item.code}]` : ''
+}
+
 /** 加载数据源列表；已绑定的数据源被关闭时不在下拉中，选择框直接显示其编码 */
 onMounted(async () => {
   list.value = await getSimpleDataSourceList()
   emit('load', list.value)
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

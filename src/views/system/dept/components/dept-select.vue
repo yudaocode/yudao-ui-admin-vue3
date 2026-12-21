@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { getSimpleDeptList } from '@/api/system/dept'
 import { isIdType, parseId } from '@/utils'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { defaultProps, findNode, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'DeptSelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: number | number[]
     multiple?: boolean
@@ -49,8 +49,20 @@ async function loadDeptTree() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => findNode<Tree>(deptTree.value, (node: Tree) => node.id === id)?.name)
+    .filter(Boolean)
+    .join('、')
+}
+
 /** 初始化 */
 onMounted(loadDeptTree)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
