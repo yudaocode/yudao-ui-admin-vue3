@@ -10,8 +10,7 @@ import {
   getCustomerLimitConfig,
   updateCustomerLimitConfig
 } from '@/api/crm/customer/limit-config'
-import { getSimpleDeptList } from '@/api/system/dept'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
@@ -36,7 +35,6 @@ const formRules = reactive<FormRules>({
   maxCount: [{ required: true, message: '数量上限不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const deptTree = ref()
 
 /** 打开表单 */
 async function open(limitConfType: LimitConfType, id?: number) {
@@ -57,8 +55,6 @@ async function open(limitConfType: LimitConfType, id?: number) {
   } else {
     formData.value.type = limitConfType
   }
-  // 获得部门树
-  deptTree.value = handleTree(await getSimpleDeptList())
 }
 
 /** 提交表单 */
@@ -115,14 +111,10 @@ defineExpose({ open })
         />
       </ElFormItem>
       <ElFormItem label="规则适用部门" prop="deptIds">
-        <ElTreeSelect
+        <DeptSelect
           v-model="formData.deptIds"
-          :data="deptTree"
-          :props="defaultProps"
           multiple
-          filterable
-          check-strictly
-          node-key="id"
+          :clearable="false"
           placeholder="请选择规则适用部门"
         />
       </ElFormItem>
