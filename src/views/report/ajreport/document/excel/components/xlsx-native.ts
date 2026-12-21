@@ -578,7 +578,11 @@ const toNativeChart = (
     if (typeof series === 'string') {
       return series
     }
-    return { ...common, ...series, ...placement }
+    return {
+      ...common,
+      ...series,
+      ...placement
+    }
   }
 
   // 3. 数据区域：chartData 须正好是工作表里这块矩形（各列展开行数不同、按模板行配对时对不上）

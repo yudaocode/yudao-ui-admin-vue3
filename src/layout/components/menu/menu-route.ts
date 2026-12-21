@@ -28,7 +28,10 @@ export const findRouteByPath = (
       if (child) {
         return child
       }
-      return { fullPath: resolvedFullPath, route }
+      return {
+        fullPath: resolvedFullPath,
+        route
+      }
     }
     const child = route.children?.length
       ? findRouteByPath(route.children, targetPath, fullPath, preferChild)
@@ -56,7 +59,10 @@ export const getRootMenuRoute = (
       (resolvedFullPath !== '/' && normalizedPath.startsWith(`${resolvedFullPath}/`)) ||
       findRouteByPath(route.children || [], normalizedPath, fullPath)
     ) {
-      return { fullPath: resolvedFullPath, route }
+      return {
+        fullPath: resolvedFullPath,
+        route
+      }
     }
   }
 }

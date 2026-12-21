@@ -206,7 +206,10 @@ function recoverPendingMessage(message: MessageDO): MessageDO {
   }
   const payload = parseMessage<Record<string, unknown>>(message.content)
   if (!payload?._uploadPending) {
-    return { ...message, status: ImMessageStatus.FAILED }
+    return {
+      ...message,
+      status: ImMessageStatus.FAILED
+    }
   }
   return {
     ...message,
@@ -567,7 +570,10 @@ export const useMessageStore = defineStore('imMessageStore', {
     ): Promise<MessagePageResult> {
       const parsed = parseClientConversationId(clientConversationId)
       if (!parsed) {
-        return { messages: [], hasMore: false }
+        return {
+          messages: [],
+          hasMore: false
+        }
       }
       const before = this.messageDOPageCursors[clientConversationId]
       const terminal = await getConversationMessageTerminal(clientConversationId, db)

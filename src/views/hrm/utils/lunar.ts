@@ -9,7 +9,10 @@ export interface HrmLunarDateInfo {
 export function getHrmLunarDateInfo(value: string): HrmLunarDateInfo {
   const [year, month, day] = value.split('-').map(Number)
   if (!year || !month || !day) {
-    return { dayText: '', monthDayText: '' }
+    return {
+      dayText: '',
+      monthDayText: ''
+    }
   }
   try {
     const solarDay = SolarDay.fromYmd(year, month, day)

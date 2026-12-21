@@ -274,7 +274,9 @@ function getItemStyle(index) {
   const maxIndex = rows * cols - 1
 
   if (index > maxIndex) {
-    return { display: 'none' }
+    return {
+      display: 'none'
+    }
   }
 
   return {

@@ -99,14 +99,20 @@ function handleFilterZeroChange() {
 function spanMethod({ column, rowIndex }: SpanMethodProps) {
   const property = column.property
   if (!property || !getRowSpanProperties().includes(property)) {
-    return { rowspan: 1, colspan: 1 }
+    return {
+      rowspan: 1,
+      colspan: 1
+    }
   }
   const row = list.value[rowIndex]
   if (
     rowIndex > 0 &&
     getRowPropertyValue(list.value[rowIndex - 1], property) === getRowPropertyValue(row, property)
   ) {
-    return { rowspan: 0, colspan: 0 }
+    return {
+      rowspan: 0,
+      colspan: 0
+    }
   }
   let rowspan = 1
   for (let index = rowIndex + 1; index < list.value.length; index++) {

@@ -119,11 +119,17 @@ async function handleExport() {
 /** 合并商品维度的重复单元格 */
 function spanMethod({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: number }) {
   if (![0, 5].includes(columnIndex)) {
-    return { rowspan: 1, colspan: 1 }
+    return {
+      rowspan: 1,
+      colspan: 1
+    }
   }
   const row = list.value[rowIndex]
   if (rowIndex > 0 && list.value[rowIndex - 1]?.itemId === row.itemId) {
-    return { rowspan: 0, colspan: 0 }
+    return {
+      rowspan: 0,
+      colspan: 0
+    }
   }
   let rowspan = 1
   for (let index = rowIndex + 1; index < list.value.length; index++) {

@@ -550,28 +550,58 @@ export function nextConditionCaseId(cases: WorkflowConditionCase[]): string {
 /** 新节点的默认配置 */
 export function createWorkflowNodeConfig(type: string): Record<string, any> {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
-    return { modelId: undefined, systemPrompt: '', userPrompt: '' }
+    return {
+      modelId: undefined,
+      systemPrompt: '',
+      userPrompt: ''
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.KNOWLEDGE) {
-    return { knowledgeId: undefined, query: '' }
+    return {
+      knowledgeId: undefined,
+      query: ''
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.CONDITION) {
-    return { cases: [{ id: 'case_1', logic: 'AND', conditions: [createWorkflowCondition()] }] }
+    return {
+      cases: [{ id: 'case_1', logic: 'AND', conditions: [createWorkflowCondition()] }]
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.HTTP) {
-    return { method: 'GET', url: '', params: [], headers: [], bodyType: 'none', body: '' }
+    return {
+      method: 'GET',
+      url: '',
+      params: [],
+      headers: [],
+      bodyType: 'none',
+      body: ''
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.CODE) {
-    return { inputs: [{ name: 'text', value: '' }], code: WORKFLOW_CODE_DEFAULT }
+    return {
+      inputs: [{ name: 'text', value: '' }],
+      code: WORKFLOW_CODE_DEFAULT
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.AGENT) {
-    return { agentId: undefined, prompt: '' }
+    return {
+      agentId: undefined,
+      prompt: ''
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.SEARCH) {
-    return { query: '', count: 5 }
+    return {
+      query: '',
+      count: 5
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.LOOP) {
-    return { mode: 'ARRAY', items: '', maxIterations: 20, outputs: [] }
+    return {
+      mode: 'ARRAY',
+      items: '',
+      maxIterations: 20,
+      outputs: []
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.CONFIRM) {
     return {
@@ -580,13 +610,25 @@ export function createWorkflowNodeConfig(type: string): Record<string, any> {
     }
   }
   if (type === AiWorkflowNodeTypeEnum.IMAGE) {
-    return { modelId: undefined, prompt: '', referenceImageUrls: [] }
+    return {
+      modelId: undefined,
+      prompt: '',
+      referenceImageUrls: []
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.OCR || type === AiWorkflowNodeTypeEnum.ASR) {
-    return { modelId: undefined, fileUrl: '' }
+    return {
+      modelId: undefined,
+      fileUrl: ''
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.SPEECH) {
-    return { modelId: undefined, inputText: '', voice: '', format: '' }
+    return {
+      modelId: undefined,
+      inputText: '',
+      voice: '',
+      format: ''
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.VIDEO) {
     return {
@@ -607,13 +649,23 @@ export function createWorkflowNodeConfig(type: string): Record<string, any> {
     }
   }
   if (type === AiWorkflowNodeTypeEnum.MINDMAP) {
-    return { modelId: undefined, prompt: '' }
+    return {
+      modelId: undefined,
+      prompt: ''
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.MCP) {
-    return { mcpId: undefined, toolName: undefined, arguments: [] }
+    return {
+      mcpId: undefined,
+      toolName: undefined,
+      arguments: []
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.TOOL) {
-    return { toolId: undefined, arguments: [] }
+    return {
+      toolId: undefined,
+      arguments: []
+    }
   }
   if (type === AiWorkflowNodeTypeEnum.INTENT) {
     return {
@@ -624,7 +676,11 @@ export function createWorkflowNodeConfig(type: string): Record<string, any> {
     }
   }
   if (type === AiWorkflowNodeTypeEnum.CHANNEL) {
-    return { channelId: undefined, title: '', content: '' }
+    return {
+      channelId: undefined,
+      title: '',
+      content: ''
+    }
   }
   return {}
 }

@@ -99,7 +99,9 @@ export function buildReasoningSaveData(
   value?: AiReasoningFormValue
 ): Required<Pick<AiModelSaveReqVO, 'reasoningConfig'>> {
   if (!value?.enabled) {
-    return { reasoningConfig: { levels: [] } }
+    return {
+      reasoningConfig: { levels: [] }
+    }
   }
   const levels = getReasoningFormLevels(value).map((level, index) => ({
     level,

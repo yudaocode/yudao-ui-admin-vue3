@@ -177,7 +177,10 @@ async function handleSend() {
     const tasks = targets.map(async (target) => {
       const forwardOk = await forwardToTarget(target)
       if (!forwardOk) {
-        return { target, ok: false }
+        return {
+          target,
+          ok: false
+        }
       }
       const ok = leaveText ? await send(leaveText, { conversation: target }) : true
       return { target, ok }

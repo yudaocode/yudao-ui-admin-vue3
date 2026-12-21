@@ -26,7 +26,9 @@ const parseQueryString = (queryString = ''): Record<string, any> => {
 /** 拆分路由地址的路径、查询参数和 hash */
 export const splitRoutePath = (rawPath: string | null | undefined): ParsedRouteLocation => {
   if (!rawPath) {
-    return { path: '' }
+    return {
+      path: ''
+    }
   }
 
   const hashIndex = rawPath.indexOf('#')
@@ -54,7 +56,9 @@ export const parseExternalRouteLocation = (rawPath: string): ParsedRouteLocation
   try {
     const url = new URL(rawPath)
     if (!url.searchParams.has(ROUTE_IFRAME_QUERY_KEY)) {
-      return { path: rawPath }
+      return {
+        path: rawPath
+      }
     }
     url.searchParams.delete(ROUTE_IFRAME_QUERY_KEY)
     return {
@@ -93,7 +97,9 @@ export const splitDynamicRouteParams = (
   }
   const paramNames = getDynamicPathParamNames(path)
   if (!paramNames.length) {
-    return { query }
+    return {
+      query
+    }
   }
   const nextQuery = { ...query }
   const params: Record<string, any> = {}

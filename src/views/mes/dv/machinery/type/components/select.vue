@@ -44,7 +44,11 @@ function handleChange(val: number | undefined) {
 function markParentsDisabled(nodes: any[]): any[] {
   return nodes.map((node) => {
     if (node.children?.length) {
-      return { ...node, disabled: true, children: markParentsDisabled(node.children) }
+      return {
+        ...node,
+        disabled: true,
+        children: markParentsDisabled(node.children)
+      }
     }
     return node
   })

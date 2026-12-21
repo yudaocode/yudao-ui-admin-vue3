@@ -76,7 +76,10 @@ function loadStoredToken(): { accessToken: string; expiresAt: number } | undefin
   try {
     const stored = JSON.parse(sessionStorage.getItem(storageKey()) || 'null')
     if (stored && typeof stored.accessToken === 'string' && Number(stored.expiresAt) > 0) {
-      return { accessToken: stored.accessToken, expiresAt: Number(stored.expiresAt) }
+      return {
+        accessToken: stored.accessToken,
+        expiresAt: Number(stored.expiresAt)
+      }
     }
   } catch {
     // 内容损坏按没有处理

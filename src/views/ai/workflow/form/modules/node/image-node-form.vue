@@ -143,7 +143,9 @@ onMounted(async () => {
       .filter((model) => isImagePlatform(model.platform as string))
       .map((model) => {
         if (model.platform === AiImagePlatformEnum.MIDJOURNEY) {
-          return { model }
+          return {
+            model
+          }
         }
         const current = getImageModelCapability(model.platform as string, model.model as string)
         return {

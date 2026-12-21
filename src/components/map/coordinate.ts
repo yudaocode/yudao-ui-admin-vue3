@@ -47,7 +47,10 @@ export const toMapCoordinate = (
 /** GCJ02 转 BD09，中国大陆范围外不偏移 */
 export const gcj02ToBd09 = (longitude: number, latitude: number): MapCoordinate => {
   if (isOutsideChina(longitude, latitude)) {
-    return { longitude, latitude }
+    return {
+      longitude,
+      latitude
+    }
   }
   const z = Math.hypot(longitude, latitude) + 2e-5 * Math.sin(latitude * X_PI)
   const theta = Math.atan2(latitude, longitude) + 3e-6 * Math.cos(longitude * X_PI)
@@ -60,7 +63,10 @@ export const gcj02ToBd09 = (longitude: number, latitude: number): MapCoordinate 
 /** BD09 转 GCJ02：先按公式近似反算，再用正算结果迭代校正；中国大陆范围外不偏移 */
 export const bd09ToGcj02 = (longitude: number, latitude: number): MapCoordinate => {
   if (isOutsideChina(longitude, latitude)) {
-    return { longitude, latitude }
+    return {
+      longitude,
+      latitude
+    }
   }
   const x = longitude - 0.0065
   const y = latitude - 0.006

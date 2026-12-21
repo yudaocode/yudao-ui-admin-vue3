@@ -75,7 +75,10 @@ export function getVideoModelCapability(
   // 1. 字节跳动：即梦视频 3.0、方舟 Seedance；数字人口播、动作模仿没有可选参数
   if (platform === AiPlatformEnum.BYTEDANCE) {
     if (!isVideoModelOfType(AiVideoTypeEnum.GENERATE, platform, name)) {
-      return { ...base, promptRequired: false }
+      return {
+        ...base,
+        promptRequired: false
+      }
     }
     return name.startsWith('jimeng_')
       ? getJimengCapability(base, name, mode)
@@ -253,13 +256,27 @@ function getHailuoCapability(
   const capability = { ...base, fields: ['promptExtend'] }
   // S2V-01 主体参考：不支持指定分辨率、时长
   if (name.startsWith('S2V')) {
-    return { ...capability, modes: [REFERENCE], maxReferenceImages: 1 }
+    return {
+      ...capability,
+      modes: [REFERENCE],
+      maxReferenceImages: 1
+    }
   }
   if (name.startsWith('T2V-01')) {
-    return { ...capability, modes: [TEXT], resolutions: ['720P'], durations: [6] }
+    return {
+      ...capability,
+      modes: [TEXT],
+      resolutions: ['720P'],
+      durations: [6]
+    }
   }
   if (name.startsWith('I2V-01')) {
-    return { ...capability, modes: [IMAGE], resolutions: ['720P'], durations: [6] }
+    return {
+      ...capability,
+      modes: [IMAGE],
+      resolutions: ['720P'],
+      durations: [6]
+    }
   }
   let modes = [TEXT, IMAGE]
   if (name.includes('Fast')) {
@@ -338,11 +355,23 @@ function getTongYiWanCapability(base: VideoModelCapability, name: string): Video
   }
   const sizes = WAN_LEGACY_T2V_SIZES[name]
   if (sizes) {
-    return { ...base, modes: [TEXT], sizes, durations, fields: [...fields, 'size'] }
+    return {
+      ...base,
+      modes: [TEXT],
+      sizes,
+      durations,
+      fields: [...fields, 'size']
+    }
   }
   const resolutions = WAN_LEGACY_I2V_RESOLUTIONS[name]
   if (resolutions) {
-    return { ...base, modes: [IMAGE], resolutions, durations, fields }
+    return {
+      ...base,
+      modes: [IMAGE],
+      resolutions,
+      durations,
+      fields
+    }
   }
   return base
 }

@@ -20,7 +20,10 @@ export function getTaskStatusProgress(status?: number) {
 export function getOaPriorityStyle(priority: number) {
   const dict = getDictObj(DICT_TYPE.OA_PRIORITY, priority)
   if (dict?.cssClass && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(dict.cssClass)) {
-    return { backgroundColor: dict.cssClass, color: '#fff' }
+    return {
+      backgroundColor: dict.cssClass,
+      color: '#fff'
+    }
   }
   const color = dict?.colorType || 'primary'
   return {

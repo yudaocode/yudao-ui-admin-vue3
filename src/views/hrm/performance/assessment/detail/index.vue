@@ -179,7 +179,10 @@ function spanScoreCell({
 /** 获得连续相同数据的合并行数 */
 function getRowSpan(rowIndex: number, matcher: (row: PerformanceScoreRow) => boolean) {
   if (rowIndex > 0 && matcher(scoreRows.value[rowIndex - 1])) {
-    return { rowspan: 0, colspan: 0 }
+    return {
+      rowspan: 0,
+      colspan: 0
+    }
   }
   let rowspan = 1
   while (

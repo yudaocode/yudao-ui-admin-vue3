@@ -37,13 +37,22 @@ const open = ref(props.depth < props.expandDepth) // 是否展开子节点
 const primitive = computed(() => {
   const value = props.value
   if (typeof value === 'string') {
-    return { text: JSON.stringify(value), color: 'text-[var(--el-color-success)]' }
+    return {
+      text: JSON.stringify(value),
+      color: 'text-[var(--el-color-success)]'
+    }
   }
   if (typeof value === 'number' || typeof value === 'bigint') {
-    return { text: String(value), color: 'text-[var(--el-color-warning)]' }
+    return {
+      text: String(value),
+      color: 'text-[var(--el-color-warning)]'
+    }
   }
   if (typeof value === 'boolean') {
-    return { text: String(value), color: 'text-[var(--el-color-primary)]' }
+    return {
+      text: String(value),
+      color: 'text-[var(--el-color-primary)]'
+    }
   }
   // null、undefined
   return { text: String(value), color: 'text-[var(--el-color-danger)]' }

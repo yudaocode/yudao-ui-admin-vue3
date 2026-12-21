@@ -211,7 +211,10 @@ function buildRequestData(): AiSandboxConfigSaveReqVO {
   const config = backendConfig!
   if (isDocker.value) {
     const { image, cpus, memoryMb, pidsLimit, networkEnabled } = config
-    return { ...data, backendConfig: { image, cpus, memoryMb, pidsLimit, networkEnabled } }
+    return {
+      ...data,
+      backendConfig: { image, cpus, memoryMb, pidsLimit, networkEnabled }
+    }
   }
   if (isRemote.value) {
     return {

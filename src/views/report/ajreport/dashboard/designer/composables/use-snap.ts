@@ -65,7 +65,10 @@ export const useSnap = (ctx: {
     if (ctx.selectedWidgets.value.length >= 2) {
       // 多选、编组整体拖动：各组件由 useSelection 按同一位移移动，这里不改，避免被点的组件和其他组件错开
       clearSnapLines()
-      return { left: rect.left, top: rect.top }
+      return {
+        left: rect.left,
+        top: rect.top
+      }
     }
     const width = Number(ctx.bigscreenWidth.value) || 0
     const height = Number(ctx.bigscreenHeight.value) || 0

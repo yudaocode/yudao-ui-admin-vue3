@@ -310,7 +310,11 @@ export const useGroupStore = defineStore('imGroupStore', {
             this.groups = visibleGroups.map((group) => {
               const existing = groupMap.get(group.id)
               if (!existing) {
-                return { ...group, activeCallExpired: true, infoLoaded: true }
+                return {
+                  ...group,
+                  activeCallExpired: true,
+                  infoLoaded: true
+                }
               }
               return {
                 ...group,

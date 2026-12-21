@@ -57,7 +57,10 @@ function getTheme() {
 function getErrorPosition(model: monaco.editor.ITextModel, text: string, errorMessage: string) {
   const lineColumn = /line (\d+) column (\d+)/.exec(errorMessage)
   if (lineColumn) {
-    return { lineNumber: Number(lineColumn[1]), column: Number(lineColumn[2]) }
+    return {
+      lineNumber: Number(lineColumn[1]),
+      column: Number(lineColumn[2])
+    }
   }
   const position = /position (\d+)/.exec(errorMessage)
   return model.getPositionAt(position ? Number(position[1]) : text.length)

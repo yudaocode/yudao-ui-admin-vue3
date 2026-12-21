@@ -44,14 +44,20 @@ watch(
 
 const statusInfo = computed(() => {
   if (pending.value) {
-    return { label: '已失效', class: 'text-[var(--el-color-info)]' }
+    return {
+      label: '已失效',
+      class: 'text-[var(--el-color-info)]'
+    }
   }
   // 发起确认的分块只记录决定：允许后的执行过程在续接的回复里
   if (
     props.toolCall.ask?.confirm &&
     props.toolCall.confirmStatus === AiToolConfirmStatusEnum.APPROVED
   ) {
-    return { label: '已允许', class: 'text-[var(--el-color-success)]' }
+    return {
+      label: '已允许',
+      class: 'text-[var(--el-color-success)]'
+    }
   }
   switch (props.toolCall.confirmStatus) {
     case AiToolConfirmStatusEnum.REJECTED:

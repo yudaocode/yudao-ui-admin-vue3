@@ -40,7 +40,10 @@ const preview = computed<{ frontmatter: string | null; body: string }>(() => {
     ? content.value.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
     : null
   if (!match) {
-    return { frontmatter: null, body: content.value }
+    return {
+      frontmatter: null,
+      body: content.value
+    }
   }
   return {
     frontmatter: match[1].replace(/\r\n/g, '\n'),

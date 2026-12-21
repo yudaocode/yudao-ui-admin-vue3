@@ -751,7 +751,10 @@ async function refreshSessionMessages() {
     messageList.value = keepFinishedSubAgents(list).map((item) => {
       const local = locals.get(item.id)
       if (item.status === AiSessionMessageStatusEnum.FAILED && local?.errorMessage) {
-        return { ...item, errorMessage: local.errorMessage }
+        return {
+          ...item,
+          errorMessage: local.errorMessage
+        }
       }
       if (
         item.status === AiSessionMessageStatusEnum.GENERATING &&

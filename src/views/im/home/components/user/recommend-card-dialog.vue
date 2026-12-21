@@ -111,7 +111,10 @@ async function handleSend() {
     const tasks = targets.map(async (conversation) => {
       const cardOk = await sendRaw(ImContentType.CARD, cardContent, { conversation })
       if (!cardOk) {
-        return { conversation, ok: false }
+        return {
+          conversation,
+          ok: false
+        }
       }
       const ok = leaveText ? await send(leaveText, { conversation }) : true
       return { conversation, ok }

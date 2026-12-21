@@ -70,11 +70,18 @@ const disabledModels = computed(() => models.value.filter((item) => item.disable
 /** 构建模型的下拉项：能力标签、不可选原因 */
 function buildModelItem(model: AiModelRespVO): ModelItem {
   if (model.platform === AiImagePlatformEnum.MIDJOURNEY) {
-    return { model, tags: ['五种模式', '按钮动作'] }
+    return {
+      model,
+      tags: ['五种模式', '按钮动作']
+    }
   }
   const capability = getImageModelCapability(model.platform!, model.model!)
   if (!capability) {
-    return { model, disabledReason: DOU_BAO_UNREGISTERED, tags: [] }
+    return {
+      model,
+      disabledReason: DOU_BAO_UNREGISTERED,
+      tags: []
+    }
   }
   const tags: string[] = []
   if (capability.reference.max > 0) {

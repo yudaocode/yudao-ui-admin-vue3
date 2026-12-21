@@ -949,7 +949,10 @@ async function uploadAndSendVideo(file: File) {
   // 2.3 封面上传：等 probe.cover 出来后接力起跑，与视频上传竞速；失败降级 coverUrl 为空
   const coverUploadPromise = probePromise.then(async (probe) => {
     if (!probe.cover) {
-      return { probe, coverUrl: undefined as string | undefined }
+      return {
+        probe,
+        coverUrl: undefined as string | undefined
+      }
     }
     try {
       const coverForm = new FormData()

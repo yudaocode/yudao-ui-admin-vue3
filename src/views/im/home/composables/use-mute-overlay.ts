@@ -69,12 +69,18 @@ export function useMuteOverlay(): ComputedRef<MuteOverlayInfo | null> {
     }
     // 历史退群群：已退群只能查看历史，禁止发送（文本 / 图片 / 文件 / 语音 / 重试共用这一层拦截）
     if (isGroupQuit(group)) {
-      return { text: '你已退出群聊，仅可查看历史消息', icon: 'ant-design:logout-outlined' }
+      return {
+        text: '你已退出群聊，仅可查看历史消息',
+        icon: 'ant-design:logout-outlined'
+      }
     }
     const myId = getCurrentUserId()
     // 群封禁：管理后台操作，所有人不可发送
     if (group.banned) {
-      return { text: '该群已被管理员封禁，无法发送消息', icon: 'ant-design:stop-outlined' }
+      return {
+        text: '该群已被管理员封禁，无法发送消息',
+        icon: 'ant-design:stop-outlined'
+      }
     }
     // 全群禁言：群主走 ownerUserId 比较直接豁免；其它人需要成员列表加载完才能区分管理员 vs 普通成员
     // - 加载完 + 我是管理员 → 豁免
@@ -83,7 +89,10 @@ export function useMuteOverlay(): ComputedRef<MuteOverlayInfo | null> {
     if (group.mutedAll && myId !== group.ownerUserId && group.membersLoaded) {
       const myMember = group.members?.find((m) => m.userId === myId)
       if (myMember?.role !== ImGroupMemberRole.ADMIN) {
-        return { text: '全群禁言中，暂时无法发送消息', icon: 'ant-design:audio-muted-outlined' }
+        return {
+          text: '全群禁言中，暂时无法发送消息',
+          icon: 'ant-design:audio-muted-outlined'
+        }
       }
     }
     // 成员禁言：muteEndTime 在未来才算；用响应式 sharedNow 比对，到期后下一个 tick 就让 overlay 消失
