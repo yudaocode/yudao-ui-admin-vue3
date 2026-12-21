@@ -63,11 +63,14 @@ function handleReset() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportWorkRecordLog(queryParams)
     download.excel(data, '工作记录.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

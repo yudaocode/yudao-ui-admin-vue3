@@ -187,7 +187,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该销售出库单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmProductSalesSaveReqVO
@@ -198,7 +202,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -211,13 +214,16 @@ async function handleStock() {
     // 校验出库数量与拣货数量是否一致
     const quantityMatch = await checkProductSalesQuantity(formData.value.id!)
     if (!quantityMatch) {
-      await message.confirm('出库数量与拣货数量不一致，确认执行拣货？')
+      try {
+        await message.confirm('出库数量与拣货数量不一致，确认执行拣货？')
+      } catch {
+        return
+      }
     }
     await stockProductSales(formData.value.id!)
     message.success('拣货成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -227,7 +233,11 @@ async function handleStock() {
 async function handleShipping() {
   try {
     await message.confirm('确认提交运单信息？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     const data = {
       id: formData.value.id,
       carrier: formData.value.carrier,
@@ -237,7 +247,6 @@ async function handleShipping() {
     message.success('运单信息填写成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -247,12 +256,15 @@ async function handleShipping() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行出库？执行后将扣减库存。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishProductSales(formData.value.id!)
     message.success('出库成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

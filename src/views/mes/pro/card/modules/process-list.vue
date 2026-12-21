@@ -54,12 +54,14 @@ async function getProcessList() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteCardProcess(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getProcessList()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCardProcess(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await getProcessList()
 }
 
 const processDialogVisible = ref(false)

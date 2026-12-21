@@ -43,11 +43,13 @@ async function handleClockIn() {
 async function handleClockOut() {
   try {
     await message.confirm('确认下工当前工作站？')
-    await clockOutWorkRecord()
-    message.success('下工成功')
-    await loadMyWorkstation()
-    emit('change')
-  } catch {}
+  } catch {
+    return
+  }
+  await clockOutWorkRecord()
+  message.success('下工成功')
+  await loadMyWorkstation()
+  emit('change')
 }
 
 /** 初始化 */

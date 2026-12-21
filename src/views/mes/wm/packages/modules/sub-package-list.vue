@@ -46,10 +46,12 @@ async function handleRefresh() {
 async function handleRemoveChild(childId: number) {
   try {
     await message.confirm('确认将该装箱单从子箱列表中移除？')
-    await removeChildPackage(childId)
-    message.success('移除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await removeChildPackage(childId)
+  message.success('移除成功')
+  await handleRefresh()
 }
 
 const dialogRef = ref<InstanceType<typeof WmPackageSelectDialog>>()

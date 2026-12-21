@@ -76,23 +76,28 @@ function handleDetail(row: MesWmSnGroupRespVO) {
 async function handleDelete(uuid: string) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSnBatch(uuid)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSnBatch(uuid)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出 SN 码分组 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportSnGroupExcel(queryParams)
     download.excel(data, 'SN码分组.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -102,10 +107,12 @@ async function handleExport() {
 async function handleExportDetail(uuid: string) {
   try {
     await message.exportConfirm()
-    // 发起导出
-    const data = await exportSnDetailExcel(uuid)
-    download.excel(data, 'SN码明细.xls')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起导出
+  const data = await exportSnDetailExcel(uuid)
+  download.excel(data, 'SN码明细.xls')
 }
 
 /** 初始化 */

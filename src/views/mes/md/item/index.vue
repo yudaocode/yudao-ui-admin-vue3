@@ -75,31 +75,34 @@ function handleForm(type: string, id?: number) {
 
 /** 切换物料状态 */
 async function handleStatusChange(row: MesMdItemRespVO) {
+  // 修改状态的二次确认
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    // 修改状态的二次确认
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要"' + text + '""' + row.name + '"物料吗?')
     // 发起修改状态
     await updateItemStatus(row.id, row.status)
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 取消后，恢复按钮
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 删除物料产品 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteItem(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteItem(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导入物料产品 */
@@ -111,11 +114,14 @@ function handleImport() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportItem(queryParams)
     download.excel(data, '物料产品.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

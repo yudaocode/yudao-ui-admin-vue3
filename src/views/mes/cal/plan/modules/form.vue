@@ -134,23 +134,31 @@ async function submitForm() {
 
 /** 确认计划（先自动保存再确认） */
 async function handleConfirm() {
+  // 1. 先校验并保存表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
   try {
-    // 1. 先校验并保存表单
-    const valid = await formRef.value?.validate(() => undefined)
-    if (!valid) {
-      return
-    }
-    formLoading.value = true
     const data = formData.value as MesCalPlanSaveReqVO
     await updatePlan(data)
-    // 2. 再确认计划
+  } finally {
+    formLoading.value = false
+  }
+  // 2. 再确认计划
+  try {
     await message.confirm('确认该排班计划？确认后将不可修改或删除。')
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await confirmPlan(formData.value.id!)
     message.success('确认成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

@@ -96,19 +96,21 @@ async function handleTeamsSelected(rows: MesCalTeamRespVO[]) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deletePlanTeam(id)
-    message.success('删除成功')
-    // 如果删除的是当前选中的班组，清空成员预览
-    const deletedItem = list.value.find((item) => item.id === id)
-    if (deletedItem && deletedItem.teamId === selectedTeamId.value) {
-      selectedTeamId.value = undefined
-      selectedTeamName.value = ''
-      memberList.value = []
-    }
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePlanTeam(id)
+  message.success('删除成功')
+  // 如果删除的是当前选中的班组，清空成员预览
+  const deletedItem = list.value.find((item) => item.id === id)
+  if (deletedItem && deletedItem.teamId === selectedTeamId.value) {
+    selectedTeamId.value = undefined
+    selectedTeamName.value = ''
+    memberList.value = []
+  }
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(

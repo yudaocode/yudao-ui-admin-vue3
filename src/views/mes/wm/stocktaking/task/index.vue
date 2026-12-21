@@ -74,33 +74,40 @@ function handleForm(type: string, id?: number) {
 async function handleCancel(id: number) {
   try {
     await message.confirm('确认取消该盘点任务？取消后不可恢复。')
-    await cancelStockTaking(id)
-    message.success('取消成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelStockTaking(id)
+  message.success('取消成功')
+  await handleRefresh()
 }
 
 /** 删除盘点任务 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteStockTaking(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteStockTaking(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出盘点任务 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportStockTaking(queryParams)
     download.excel(data, '盘点任务.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

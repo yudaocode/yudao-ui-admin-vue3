@@ -111,9 +111,11 @@ async function setProductMixing(allow: boolean) {
     await ElMessageBox.confirm('确认要重置库区下所有库位的产品混放规则吗？', '提示', {
       type: 'warning'
     })
-    await updateAreaByLocationId(formData.value.id!, allow, undefined)
-    message.success('设置成功')
-  } catch {}
+  } catch {
+    return
+  }
+  await updateAreaByLocationId(formData.value.id!, allow, undefined)
+  message.success('设置成功')
 }
 
 /** 设置批次混放规则 */
@@ -122,9 +124,11 @@ async function setBatchMixing(allow: boolean) {
     await ElMessageBox.confirm('确认要重置库区下所有库位的批次混放规则吗？', '提示', {
       type: 'warning'
     })
-    await updateAreaByLocationId(formData.value.id!, undefined, allow)
-    message.success('设置成功')
-  } catch {}
+  } catch {
+    return
+  }
+  await updateAreaByLocationId(formData.value.id!, undefined, allow)
+  message.success('设置成功')
 }
 
 /** 提交表单 */

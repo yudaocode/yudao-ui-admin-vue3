@@ -136,7 +136,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该销售退货单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmReturnSalesSaveReqVO
@@ -147,7 +151,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -155,18 +158,21 @@ async function handleSubmit() {
 
 /** 执行上架 */
 async function handleStock() {
+  // 校验退货数量与上架明细数量是否一致
+  const quantityMatch = await checkReturnSalesQuantity(formData.value.id!)
   try {
-    // 校验退货数量与上架明细数量是否一致
-    const quantityMatch = await checkReturnSalesQuantity(formData.value.id!)
     await message.confirm(
       quantityMatch ? '确认执行上架？' : '退货数量与上架数量不一致，确认执行上架？'
     )
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await stockReturnSales(formData.value.id!)
     message.success('上架成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -176,12 +182,15 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行退货？执行后将进入待上架状态。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishReturnSales(formData.value.id!)
     message.success('执行退货成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

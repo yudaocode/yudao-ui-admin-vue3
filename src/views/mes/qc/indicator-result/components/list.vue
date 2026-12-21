@@ -56,12 +56,14 @@ function handleForm(id?: number) {
 async function handleDelete(row: MesQcIndicatorResultRespVO) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteIndicatorResult(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteIndicatorResult(row.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(

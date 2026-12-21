@@ -70,40 +70,46 @@ function handleForm(type: string, id?: number) {
 
 /** 修改盘点方案状态 */
 async function handleStatusChange(row: MesWmStockTakingPlanRespVO) {
+  const newStatus =
+    row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  const text = newStatus === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    const newStatus =
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-    const text = newStatus === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm(`确认要${text}”${row.name}”盘点方案吗？`)
     await updateStockTakingPlanStatus(row.id, newStatus)
-    message.success(`${text}成功`)
-    await handleRefresh()
   } catch {
     await handleRefresh()
+    return
   }
+  message.success(`${text}成功`)
+  await handleRefresh()
 }
 
 /** 删除盘点方案 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteStockTakingPlan(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteStockTakingPlan(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出盘点方案 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportStockTakingPlan(queryParams)
     download.excel(data, '盘点方案.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

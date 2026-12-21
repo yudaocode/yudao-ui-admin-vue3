@@ -148,7 +148,11 @@ async function handleFinish() {
   }
   try {
     await message.confirm('是否完成来料检验单编制？【完成后将不能更改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesQcIqcSaveReqVO
@@ -159,7 +163,6 @@ async function handleFinish() {
     message.success('完成成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

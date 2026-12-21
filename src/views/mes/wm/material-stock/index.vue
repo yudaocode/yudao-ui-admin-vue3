@@ -80,15 +80,16 @@ function handleTypeNodeClick(row: any) {
 
 /** 处理冻结状态切换 */
 async function handleFrozenChange(row: MesWmMaterialStockRespVO) {
+  const text = row.frozen ? '冻结' : '解冻'
   try {
-    const text = row.frozen ? '冻结' : '解冻'
     await message.confirm('确认要"' + text + '"该库存记录吗?')
     await updateMaterialStockFrozen({ id: row.id, frozen: row.frozen })
-    message.success(text + '成功')
   } catch {
     // 取消或失败时回滚
     row.frozen = !row.frozen
+    return
   }
+  message.success(text + '成功')
 }
 
 /** 打开库位详情弹窗 */
@@ -105,11 +106,14 @@ function openBatchDetail(batchId: number) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportMaterialStock(queryParams)
     download.excel(data, '库存台账.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

@@ -41,12 +41,14 @@ async function handleRefresh() {
 async function handleDelete(detailId: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteOutsourceReceiptDetail(detailId)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteOutsourceReceiptDetail(detailId)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化：延迟加载，展开时才触发 */

@@ -223,7 +223,11 @@ async function handleConfirm() {
   }
   try {
     await message.confirm('确认要完成工单编制吗？确认后将不能更改。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesProWorkOrderSaveReqVO
@@ -235,7 +239,6 @@ async function handleConfirm() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -245,13 +248,16 @@ async function handleConfirm() {
 async function handleFinish() {
   try {
     await message.confirm('确认要完成该工单吗？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishWorkOrder(formData.value.id!)
     message.success('工单已完成')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

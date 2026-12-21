@@ -127,7 +127,11 @@ async function submitForm() {
 async function handleFinish() {
   try {
     await message.confirm('确认完成该装箱单？完成后将不可编辑。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
       const valid = await formRef.value?.validate(() => undefined)
@@ -141,7 +145,6 @@ async function handleFinish() {
     message.success('完成成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

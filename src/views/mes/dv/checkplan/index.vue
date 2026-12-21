@@ -71,47 +71,56 @@ function handleForm(type: string, id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteCheckPlan(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCheckPlan(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 启用点检保养方案 */
 async function handleEnable(id: number) {
   try {
     await message.confirm('确认启用该点检保养方案？启用后将不可修改或删除。')
-    // 发起启用
-    await enableCheckPlan(id)
-    message.success('启用成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起启用
+  await enableCheckPlan(id)
+  message.success('启用成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 停用点检保养方案 */
 async function handleDisable(id: number) {
   try {
     await message.confirm('确认停用该点检保养方案？')
-    // 发起停用
-    await disableCheckPlan(id)
-    message.success('停用成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起停用
+  await disableCheckPlan(id)
+  message.success('停用成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出点检保养方案 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportCheckPlan(queryParams)
     download.excel(data, '点检保养方案.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

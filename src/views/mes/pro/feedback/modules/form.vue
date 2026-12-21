@@ -259,7 +259,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该报工单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     const data = formData.value as MesProFeedbackSaveReqVO
     alignQuantity(data)
     // 1. 表单有修改时，先保存
@@ -277,7 +281,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -287,7 +290,11 @@ async function handleSubmit() {
 async function handleApprove() {
   try {
     await message.confirm('确认审批通过该报工单？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     const finished = await approveFeedback(formData.value.id!)
     if (finished) {
       message.success('报工单已审批完成')
@@ -297,7 +304,6 @@ async function handleApprove() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -307,13 +313,16 @@ async function handleApprove() {
 async function handleReject() {
   try {
     await message.confirm('确认驳回该报工单？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await rejectFeedback(formData.value.id!)
     message.success('报工单已驳回')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

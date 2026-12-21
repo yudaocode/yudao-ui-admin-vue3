@@ -74,12 +74,14 @@ async function handleDelete(id?: number) {
   const ids = id ? [id] : selectedIds.value
   try {
     await message.delConfirm()
-    // 发起删除
-    await Promise.all(ids.map((id) => deleteBarcode(id)))
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await Promise.all(ids.map((id) => deleteBarcode(id)))
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 多选框选中数据 */
@@ -92,11 +94,14 @@ function handleSelectionChange(selection: MesWmBarcodeRespVO[]) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportBarcode(queryParams)
     download.excel(data, '条码清单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

@@ -88,22 +88,26 @@ function handleAddChild(row: any) {
 async function handleCancel(id: number) {
   try {
     await message.confirm('确认要取消该工单吗？取消后不可恢复。')
-    await cancelWorkOrder(id)
-    message.success('工单已取消')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelWorkOrder(id)
+  message.success('工单已取消')
+  await handleRefresh()
 }
 
 /** 删除生产工单 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteWorkOrder(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteWorkOrder(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 查看工单条码 */
@@ -120,11 +124,14 @@ async function handleBarcode(row: MesProWorkOrderRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportWorkOrder(queryParams)
     download.excel(data, '生产工单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

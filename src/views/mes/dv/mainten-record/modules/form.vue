@@ -129,7 +129,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该保养记录？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as any
@@ -141,7 +145,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

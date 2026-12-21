@@ -134,13 +134,15 @@ function handleCancel(row: any, index: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDefectRecord(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDefectRecord(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
+  emit('refresh')
 }
 
 /** 供父组件打开弹窗 */

@@ -139,7 +139,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该转移单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmTransferSaveReqVO
@@ -150,7 +154,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -160,12 +163,15 @@ async function handleSubmit() {
 async function handleConfirm() {
   try {
     await message.confirm('确认到货后，将进入待上架状态，是否继续？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await confirmTransfer(formData.value.id!)
     message.success('确认成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -175,12 +181,15 @@ async function handleConfirm() {
 async function handleStock() {
   try {
     await message.confirm('确认执行上架？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await stockTransfer(formData.value.id!)
     message.success('上架成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -190,12 +199,15 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行调拨？执行后将更新库存。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishTransfer(formData.value.id!)
     message.success('执行成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

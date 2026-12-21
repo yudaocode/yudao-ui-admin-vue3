@@ -66,13 +66,16 @@ async function open(type: string, id: number) {
 async function handleFinish() {
   try {
     await message.confirm('确认要完成该工单吗？完成后工单下所有任务将标记为已完成。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishWorkOrder(formData.value.id!)
     message.success('工单已完成')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

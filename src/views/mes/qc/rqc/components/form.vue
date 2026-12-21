@@ -147,7 +147,11 @@ async function handleFinish() {
   }
   try {
     await message.confirm('是否完成退货检验单编制？【完成后将不能更改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesQcRqcSaveReqVO
       await updateRqc(data)
@@ -156,7 +160,6 @@ async function handleFinish() {
     message.success('完成成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

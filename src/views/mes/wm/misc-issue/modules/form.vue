@@ -132,7 +132,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该杂项出库单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmMiscIssueSaveReqVO
@@ -142,7 +146,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -152,12 +155,15 @@ async function handleSubmit() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行出库？执行后将更新库存台账。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishMiscIssue(formData.value.id!)
     message.success('出库成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

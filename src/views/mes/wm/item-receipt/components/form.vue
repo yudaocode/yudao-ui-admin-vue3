@@ -147,7 +147,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该采购入库单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmItemReceiptSaveReqVO
@@ -159,7 +163,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -169,13 +172,16 @@ async function handleSubmit() {
 async function handleStock() {
   try {
     await message.confirm('确认执行上架？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await stockItemReceipt(formData.value.id!)
     message.success('上架成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -185,13 +191,16 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行入库？执行后将更新库存台账。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishItemReceipt(formData.value.id!)
     message.success('入库成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

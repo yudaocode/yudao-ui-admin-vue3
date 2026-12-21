@@ -141,7 +141,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该流转卡？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesProCardSaveReqVO
@@ -153,7 +157,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -163,13 +166,16 @@ async function handleSubmit() {
 async function handleFinish() {
   try {
     await message.confirm('确认完成该流转卡？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishCard(formData.value.id!)
     message.success('完成成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

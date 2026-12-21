@@ -177,11 +177,8 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该盘点任务？【提交后将不能修改】')
-  } catch (error) {
-    if (error === 'cancel' || error === 'close') {
-      return
-    }
-    throw error
+  } catch {
+    return
   }
   formLoading.value = true
   try {
@@ -204,12 +201,15 @@ async function handleSubmit() {
 async function handleExecute() {
   try {
     await message.confirm('确认执行盘点操作？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishStockTaking(formData.value.id!)
     message.success('执行盘点成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

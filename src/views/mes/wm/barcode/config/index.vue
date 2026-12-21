@@ -68,12 +68,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteBarcodeConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteBarcodeConfig(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 自动生成开关变更 */
@@ -82,10 +84,11 @@ async function handleAutoGenerateChange(row: MesWmBarcodeConfigRespVO) {
   try {
     await message.confirm(`确认要${text}自动生成吗？`)
     await updateBarcodeConfig(row)
-    message.success(`${text}成功`)
   } catch {
     row.autoGenerateFlag = !row.autoGenerateFlag
+    return
   }
+  message.success(`${text}成功`)
 }
 
 /** 初始化 */

@@ -74,33 +74,40 @@ function handleForm(type: string, id?: number) {
 async function handleCancel(id: number) {
   try {
     await message.confirm('确认取消该产品入库单？取消后不可恢复。')
-    await cancelProductReceipt(id)
-    message.success('取消成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelProductReceipt(id)
+  message.success('取消成功')
+  await handleRefresh()
 }
 
 /** 删除产品入库单 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteProductReceipt(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteProductReceipt(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出产品入库单 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportProductReceipt(queryParams)
     download.excel(data, '产品入库单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

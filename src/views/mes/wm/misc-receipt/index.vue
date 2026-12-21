@@ -73,33 +73,40 @@ function handleForm(type: string, id?: number) {
 async function handleCancel(id: number) {
   try {
     await message.confirm('确认取消该杂项入库单吗？')
-    await cancelMiscReceipt(id)
-    message.success('取消成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelMiscReceipt(id)
+  message.success('取消成功')
+  await handleRefresh()
 }
 
 /** 删除杂项入库 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteMiscReceipt(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteMiscReceipt(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出杂项入库 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportMiscReceipt(queryParams)
     download.excel(data, '杂项入库单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

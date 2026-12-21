@@ -165,7 +165,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该维修工单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as any
@@ -177,7 +181,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -192,7 +195,11 @@ async function handleConfirm() {
   }
   try {
     await message.confirm('确认完成维修？完成后将进入待验收状态')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await confirmRepair({
       id: formData.value.id!,
       finishDate: formData.value.finishDate!
@@ -201,7 +208,6 @@ async function handleConfirm() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -212,13 +218,16 @@ async function handleFinish(result: number) {
   const label = result === MesDvRepairResultEnum.PASS ? '通过' : '不通过'
   try {
     await message.confirm(`确认验收${label}该维修工单？`)
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishRepair(formData.value.id!, result)
     message.success(`验收${label}`)
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

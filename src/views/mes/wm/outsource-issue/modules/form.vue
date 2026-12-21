@@ -147,7 +147,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该外协发料单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmOutsourceIssueSaveReqVO
@@ -159,7 +163,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -167,20 +170,27 @@ async function handleSubmit() {
 
 /** 执行拣货 */
 async function handleStock() {
-  try {
-    // 校验发料数量与拣货数量是否一致
-    const quantityMatch = await checkOutsourceIssueQuantity(formData.value.id!)
-    if (!quantityMatch) {
+  // 校验发料数量与拣货数量是否一致
+  const quantityMatch = await checkOutsourceIssueQuantity(formData.value.id!)
+  if (!quantityMatch) {
+    try {
       await message.confirm('发料数量与拣货数量不一致，确认执行拣货？')
+    } catch {
+      return
     }
+  }
+  try {
     await message.confirm('确认执行拣货？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await stockOutsourceIssue(formData.value.id!)
     message.success('拣货成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -190,13 +200,16 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行领出？执行后将扣减库存，且无法撤销。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishOutsourceIssue(formData.value.id!)
     message.success('领出成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

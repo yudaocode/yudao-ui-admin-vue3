@@ -140,7 +140,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该退货单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmReturnVendorSaveReqVO
@@ -151,7 +155,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -164,13 +167,16 @@ async function handleStock() {
     // 校验退货数量与拣货数量是否一致
     const quantityMatch = await checkReturnVendorQuantity(formData.value.id!)
     if (!quantityMatch) {
-      await message.confirm('退货数量与拣货数量不一致，确认执行拣货？')
+      try {
+        await message.confirm('退货数量与拣货数量不一致，确认执行拣货？')
+      } catch {
+        return
+      }
     }
     await stockReturnVendor(formData.value.id!)
     message.success('拣货成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -180,12 +186,15 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认完成该退货单并执行退货？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishReturnVendor(formData.value.id!)
     message.success('完成成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

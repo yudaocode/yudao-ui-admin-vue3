@@ -70,33 +70,40 @@ function handleForm(type: string, id?: number) {
 async function handleCancel(id: number) {
   try {
     await message.confirm('确认取消该转移单？取消后不可恢复。')
-    await cancelTransfer(id)
-    message.success('取消成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelTransfer(id)
+  message.success('取消成功')
+  await handleRefresh()
 }
 
 /** 删除转移单 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteTransfer(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteTransfer(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出转移单 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportTransfer(queryParams)
     download.excel(data, '转移单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

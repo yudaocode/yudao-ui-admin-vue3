@@ -63,40 +63,46 @@ function handleForm(type: string, id?: number) {
 
 /** 切换工艺路线状态 */
 async function handleStatusChange(row: MesProRouteRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要“' + text + '”“' + row.name + '”工艺路线吗?')
     // 发起状态修改
     await updateRouteStatus(row.id!, row.status!)
-    // 刷新列表
-    await handleRefresh()
   } catch {
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 删除工艺路线 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteRoute(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteRoute(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出工艺路线 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportRoute(queryParams)
     download.excel(data, '工艺路线.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

@@ -140,7 +140,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该退料单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmReturnIssueSaveReqVO
@@ -152,7 +156,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -177,13 +180,16 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认完成该退料单并执行入库吗？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishReturnIssue(formData.value.id!)
     message.success('完成成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
