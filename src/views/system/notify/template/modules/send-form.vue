@@ -2,12 +2,11 @@
 import type { FormInstance } from 'element-plus'
 
 import type { NotifyTemplateSendReqVO } from '@/api/system/notify/template'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { getNotifyTemplate, sendNotify } from '@/api/system/notify/template'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'SystemNotifyTemplateSendForm' })
 
@@ -35,7 +34,6 @@ const formRules = reactive({
   templateParams: {}
 })
 const formRef = ref<FormInstance>()
-const userOption = ref<UserSimpleRespVO[]>([])
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -62,8 +60,6 @@ async function open(id: number) {
   } finally {
     formLoading.value = false
   }
-  // 加载接收人选项
-  userOption.value = await getSimpleUserList()
 }
 
 /** 提交表单 */
@@ -130,15 +126,8 @@ defineExpose({ open })
       <ElFormItem v-show="formData.userType === 1" label="接收人ID" prop="userId">
         <ElInput v-model="formData.userId" style="width: 160px" />
       </ElFormItem>
-      <ElFormItem v-show="formData.userType === 2" label="接收人" prop="userId">
-        <ElSelect v-model="formData.userId" placeholder="请选择接收人">
-          <ElOption
-            v-for="item in userOption"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+      <ElFormItem v-if="formData.userType === 2" label="接收人" prop="userId">
+        <UserSelect v-model="formData.userId" :clearable="false" placeholder="请选择接收人" />
       </ElFormItem>
       <ElFormItem
         v-for="param in formData.params"
