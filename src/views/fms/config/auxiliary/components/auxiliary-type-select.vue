@@ -7,7 +7,7 @@ import { useFmsStore } from '@/views/fms/store/fms'
 
 defineOptions({ name: 'FmsAuxiliaryTypeSelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: number | number[]
     multiple?: boolean
@@ -64,7 +64,19 @@ async function getAuxiliaryTypeList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => auxiliaryTypeList.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、')
+}
+
 watch(accountSetId, getAuxiliaryTypeList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import type {
   FmsSubjectRespVO,
   FmsSubjectSaveReqVO,
@@ -83,7 +82,7 @@ const parentSubject = ref<FmsSubjectRespVO>()
 const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptySubjectUsage())
 const subjectCodeRule = ref('')
 const originalAuxiliaryTypeIds = ref<number[]>([]) // 修改前的辅助核算类别编号数组
-const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([])
+const auxiliaryTypeSelectRef = ref<InstanceType<typeof FmsAuxiliaryTypeSelect>>() // 辅助核算类别选择：用于展示类别名称
 const subjectCandidates = ref<FmsSubjectRespVO[]>([]) // 当前账套同类科目，用于编码识别和重名提示
 
 const categoryOptions = computed(() =>
@@ -299,7 +298,7 @@ function handleAuxiliaryTypeChange(value: number | number[] | undefined) {
 
 /** 获得辅助核算类别名称 */
 function getAuxiliaryTypeName(typeId: number) {
-  return auxiliaryTypes.value.find((item) => item.id === typeId)?.name || '辅助核算项目'
+  return auxiliaryTypeSelectRef.value?.format(typeId) || '辅助核算项目'
 }
 
 /** 根据编码规则生成下级科目编码 */
@@ -465,12 +464,12 @@ defineExpose({ open })
       </ElFormItem>
       <ElFormItem label="辅助核算">
         <FmsAuxiliaryTypeSelect
+          ref="auxiliaryTypeSelectRef"
           v-model="formData.auxiliaryTypeIds"
           :disabled="auxiliaryTypeDisabled"
           multiple
           placeholder="请选择辅助核算"
           @change="handleAuxiliaryTypeChange"
-          @loaded="auxiliaryTypes = $event"
         />
       </ElFormItem>
       <template v-if="auxiliaryMigrationRequired">

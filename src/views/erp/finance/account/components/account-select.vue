@@ -55,12 +55,21 @@ async function loadAccountList() {
   emit('change', account)
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : modelValue.value
+  return accountList.value.find((item) => item.id === id)?.name ?? ''
+}
+
 watch(modelValue, () => {
   modelChanged.value = true
 })
 
 /** 初始化 */
 onMounted(loadAccountList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

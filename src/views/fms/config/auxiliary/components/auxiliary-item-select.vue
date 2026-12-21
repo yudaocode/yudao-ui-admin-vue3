@@ -72,7 +72,22 @@ async function getAuxiliaryItemList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => {
+      const item = auxiliaryItemList.value.find((option) => option.id === id)
+      return item ? `${item.code} ${item.name}` : ''
+    })
+    .filter(Boolean)
+    .join('、')
+}
+
 watch([accountSetId, () => props.auxiliaryTypeId], getAuxiliaryItemList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

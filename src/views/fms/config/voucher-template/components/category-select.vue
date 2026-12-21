@@ -5,7 +5,7 @@ import FmsVoucherTemplateCategoryManage from './category-manage.vue'
 
 defineOptions({ name: 'FmsVoucherTemplateCategorySelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     accountSetId?: number
     categories: FmsVoucherTemplateCategoryRespVO[]
@@ -27,6 +27,15 @@ const emit = defineEmits<{
 }>()
 
 const categoryManageRef = ref<InstanceType<typeof FmsVoucherTemplateCategoryManage>>()
+
+/** 格式化模板分类 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return props.categories.find((item) => item.id === id)?.name ?? ''
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
