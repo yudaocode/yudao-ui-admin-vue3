@@ -3,7 +3,6 @@
 import type { FormInstance } from 'element-plus'
 
 import type { BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { ElMessageBox } from 'element-plus'
 
@@ -12,11 +11,11 @@ import {
   cancelProcessInstanceByAdmin,
   getProcessInstanceManagerPage
 } from '@/api/bpm/process-instance'
-import { getSimpleUserList } from '@/api/system/user'
 import { collectFieldRules, parseFormFields } from '@/components/form-create'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'BpmProcessInstanceReport' })
 
@@ -44,7 +43,6 @@ const queryParams = reactive({
   formFieldsParams: {} as Record<string, any> // 表单字段的查询条件，见 initFormFieldsParams 方法
 })
 const queryFormRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -168,7 +166,6 @@ onMounted(async () => {
   // 加载流程定义，用于 table column 的展示
   await getProcessDefinition()
   await handleRefresh()
-  userList.value = await getSimpleUserList()
 })
 </script>
 
@@ -185,14 +182,7 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="发起人" prop="startUserId">
-        <ElSelect v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px">
-          <ElOption
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="流程名称" prop="name">
         <ElInput

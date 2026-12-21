@@ -2,13 +2,12 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 
-import { getSimpleCategoryList } from '@/api/bpm/category'
-import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 import { getTaskRevisionPage, getTaskTodoPage } from '@/api/bpm/task'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { CategorySelect } from '@/views/bpm/category/components'
+import { ProcessDefinitionSelect } from '@/views/bpm/model/definition/components'
 
 defineOptions({ name: 'BpmTodoTask' })
 
@@ -22,7 +21,6 @@ const revisionQueryParams = reactive<BpmTaskPageReqVO>({ pageNo: 1, pageSize: 10
 const loading = ref(true)
 const total = ref(0)
 const list = ref<BpmTaskRespVO[]>([])
-const processDefinitionList = ref<any[]>([])
 const queryParams = reactive<BpmTaskPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -32,7 +30,6 @@ const queryParams = reactive<BpmTaskPageReqVO>({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const categoryList = ref<BpmCategoryRespVO[]>([])
 const showPopover = ref(false) // 高级筛选是否展示
 
 /** 刷新列表 */
@@ -106,11 +103,7 @@ function handleRevision(row: any) {
 onActivated(handleTabChange)
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  categoryList.value = await getSimpleCategoryList()
-  processDefinitionList.value = await getSimpleProcessDefinitionList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -151,20 +144,12 @@ onMounted(async () => {
         </ElButton>
       </ElFormItem>
       <ElFormItem label="" prop="category" class="absolute right-130px">
-        <ElSelect
+        <CategorySelect
           v-model="queryParams.category"
-          placeholder="请选择流程分类"
           clearable
           class="!w-155px"
           @change="handleQuery"
-        >
-          <ElOption
-            v-for="category in categoryList"
-            :key="category.code"
-            :label="category.name"
-            :value="category.code"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <!-- 高级筛选 -->
       <ElFormItem class="absolute right-0">
@@ -186,20 +171,12 @@ onMounted(async () => {
             label-position="top"
             prop="processDefinitionKey"
           >
-            <ElSelect
+            <ProcessDefinitionSelect
               v-model="queryParams.processDefinitionKey"
-              placeholder="请选择流程定义"
               clearable
-              @change="handleQuery"
               class="!w-390px"
-            >
-              <ElOption
-                v-for="item in processDefinitionList"
-                :key="item.key"
-                :label="item.name"
-                :value="item.key"
-              />
-            </ElSelect>
+              @change="handleQuery"
+            />
           </ElFormItem>
           <ElFormItem label="发起时间" class="font-bold" label-position="top" prop="createTime">
             <ElDatePicker

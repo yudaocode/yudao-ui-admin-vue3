@@ -7,7 +7,6 @@ import type {
   BpmProcessInstancePageReqVO,
   BpmProcessInstanceRespVO
 } from '@/api/bpm/process-instance'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { ElMessageBox } from 'element-plus'
 
@@ -16,10 +15,10 @@ import {
   cancelProcessInstanceByAdmin,
   getProcessInstanceManagerPage
 } from '@/api/bpm/process-instance'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
+import { UserSelect } from '@/views/system/user/components'
 
 // 它和【我的流程】的差异是，该菜单可以看全部的流程实例
 defineOptions({ name: 'BpmProcessInstanceManager' })
@@ -43,7 +42,6 @@ const queryParams = reactive<BpmProcessInstancePageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const categoryList = ref<BpmCategoryRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -102,7 +100,6 @@ onActivated(handleRefresh)
 onMounted(async () => {
   await handleRefresh()
   categoryList.value = await getSimpleCategoryList()
-  userList.value = await getSimpleUserList()
 })
 </script>
 
@@ -119,14 +116,7 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="发起人" prop="startUserId">
-        <ElSelect v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px">
-          <ElOption
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="queryParams.startUserId" placeholder="请选择发起人" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="流程名称" prop="name">
         <ElInput
