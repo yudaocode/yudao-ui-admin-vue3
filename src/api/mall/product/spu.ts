@@ -47,8 +47,8 @@ export interface ProductSkuRespVO {
   barCode?: string // 条形码
   picUrl: string // 图片地址
   stock: number // 库存
-  weight?: number // 商品重量,单位：kg 千克
-  volume?: number // 商品体积,单位：m^3 平米
+  weight?: number // 商品重量，单位：kg 千克
+  volume?: number // 商品体积，单位：m^3 立方米
   firstBrokeragePrice?: number // 一级分销的佣金，单位：分
   secondBrokeragePrice?: number // 二级分销的佣金，单位：分
   properties?: ProductSkuSavePropertyReqVO[] // 属性数组
@@ -94,8 +94,8 @@ export interface ProductSkuSaveReqVO {
   barCode?: string // 条形码
   picUrl: string // 图片地址
   stock: number // 库存
-  weight?: number // 商品重量,单位：kg 千克
-  volume?: number // 商品体积,单位：m^3 平米
+  weight?: number // 商品重量，单位：kg 千克
+  volume?: number // 商品体积，单位：m^3 立方米
   firstBrokeragePrice?: number // 一级分销的佣金，单位：分
   secondBrokeragePrice?: number // 二级分销的佣金，单位：分
   properties?: ProductSkuSavePropertyReqVO[] // 属性数组

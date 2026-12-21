@@ -33,7 +33,7 @@ export const getProductStatisticsAnalyse = async (params: ProductStatisticsReqVO
   })
 }
 
-/** 查询商品统计明细（日期维度） */
+/** 查询商品统计明细列表（日期维度） */
 export const getProductStatisticsList = async (params: ProductStatisticsReqVO) => {
   return await request.get<ProductStatisticsRespVO[]>({ url: '/statistics/product/list', params })
 }

@@ -31,16 +31,16 @@ export interface PayWalletRespVO {
 }
 
 /** 查询用户钱包 */
-export async function getWallet(params: PayWalletUserReqVO) {
+export const getWallet = async (params: PayWalletUserReqVO) => {
   return await request.get<PayWalletRespVO>({ url: '/pay/wallet/get', params })
 }
 
 /** 查询会员钱包分页 */
-export async function getWalletPage(params: PayWalletPageReqVO) {
+export const getWalletPage = async (params: PayWalletPageReqVO) => {
   return await request.get<PageResult<PayWalletRespVO>>({ url: '/pay/wallet/page', params })
 }
 
 /** 更新会员用户余额 */
-export async function updateWalletBalance(data: PayWalletUpdateBalanceReqVO) {
+export const updateWalletBalance = async (data: PayWalletUpdateBalanceReqVO) => {
   return await request.put<boolean>({ url: '/pay/wallet/update-balance', data })
 }

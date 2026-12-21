@@ -12,7 +12,7 @@ export enum CONTROL_TYPE_ENUM {
   HEIGHT
 }
 
-// 定义热区的控制点
+/** 定义热区的控制点 */
 export interface ControlDot {
   position: string
   types: CONTROL_TYPE_ENUM[]

@@ -35,7 +35,7 @@ export interface DiscountActivitySaveReqVO {
   startTime: Date // 开始时间
   endTime: Date // 结束时间
   remark?: string // 备注
-  products: DiscountActivityProductVO[]
+  products: DiscountActivityProductVO[] // 商品列表
 }
 
 /** 查询限时折扣活动分页 */

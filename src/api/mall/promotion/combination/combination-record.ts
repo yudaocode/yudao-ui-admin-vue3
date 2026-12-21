@@ -28,7 +28,7 @@ export interface CombinationRecordPageItemRespVO {
   startTime: Date // 开始时间 (订单付款后开始的时间)
   endTime: Date // 结束时间（成团时间/失败时间）
   headNickname?: string // 团长昵称
-  activity?: CombinationActivityRespVO
+  activity?: CombinationActivityRespVO // 拼团活动
 }
 
 /** 拼团记录信息统计 Response VO */

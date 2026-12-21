@@ -39,16 +39,16 @@ export interface PayTransferRespVO {
 }
 
 /** 查询转账单分页 */
-export async function getTransferPage(params: PayTransferPageReqVO) {
+export const getTransferPage = async (params: PayTransferPageReqVO) => {
   return await request.get<PageResult<PayTransferRespVO>>({ url: '/pay/transfer/page', params })
 }
 
 /** 查询转账单 */
-export async function getTransfer(id: number) {
+export const getTransfer = async (id: number) => {
   return await request.get<PayTransferRespVO>({ url: '/pay/transfer/get?id=' + id })
 }
 
 /** 导出转账单 Excel */
-export async function exportTransfer(params: PayTransferPageReqVO) {
+export const exportTransfer = async (params: PayTransferPageReqVO) => {
   return await request.download<Blob>({ url: '/pay/transfer/export-excel', params })
 }

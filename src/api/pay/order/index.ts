@@ -121,28 +121,28 @@ export interface PayOrderSubmitRespVO {
 }
 
 /** 查询支付订单分页 */
-export async function getOrderPage(params: PayOrderPageReqVO) {
+export const getOrderPage = async (params: PayOrderPageReqVO) => {
   return await request.get<PageResult<PayOrderPageItemRespVO>>({ url: '/pay/order/page', params })
 }
 
 /** 查询支付订单 */
-export async function getOrder(id: number, sync?: boolean) {
+export const getOrder = async (id: number, sync?: boolean) => {
   return await request.get<PayOrderRespVO>({ url: '/pay/order/get', params: { id, sync } })
 }
 
 /** 查询支付订单详情 */
-export async function getOrderDetail(id: number) {
+export const getOrderDetail = async (id: number) => {
   return await request.get<PayOrderDetailsRespVO | null>({
     url: '/pay/order/get-detail?id=' + id
   })
 }
 
 /** 提交支付订单 */
-export async function submitOrder(data: PayOrderSubmitReqVO) {
+export const submitOrder = async (data: PayOrderSubmitReqVO) => {
   return await request.post<PayOrderSubmitRespVO>({ url: '/pay/order/submit', data })
 }
 
 /** 导出支付订单 Excel */
-export async function exportOrder(params: PayOrderExportReqVO) {
+export const exportOrder = async (params: PayOrderExportReqVO) => {
   return await request.download<Blob>({ url: '/pay/order/export-excel', params })
 }

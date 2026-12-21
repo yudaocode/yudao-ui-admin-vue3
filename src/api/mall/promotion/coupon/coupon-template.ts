@@ -76,7 +76,7 @@ export const updateCouponTemplate = async (data: CouponTemplateSaveReqVO) => {
 }
 
 /** 更新优惠券模板状态 */
-export function updateCouponTemplateStatus(id: number, status: [0, 1]) {
+export const updateCouponTemplateStatus = (id: number, status: [0, 1]) => {
   const data = {
     id,
     status
@@ -106,7 +106,7 @@ export const getCouponTemplatePage = async (params: CouponTemplatePageReqVO) => 
 }
 
 /** 查询优惠券模板列表 */
-export function getCouponTemplateList(ids: number[]): Promise<CouponTemplateRespVO[]> {
+export const getCouponTemplateList = (ids: number[]): Promise<CouponTemplateRespVO[]> => {
   return request.get<CouponTemplateRespVO[]>({
     url: `/promotion/coupon-template/list?ids=${ids}`
   })

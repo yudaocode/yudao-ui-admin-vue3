@@ -20,8 +20,7 @@ interface RuleConfig {
   //  rule:(arg: number) => arg > 0.01
   // }
   rule: (arg: any) => boolean
-  // 校验不通过时的消息提示
-  message: string
+  message: string // 校验不通过时的消息提示
 }
 
 /** SKU 编辑行：新增的行尚无编号 */

@@ -5,7 +5,6 @@ import type { FormInstance } from 'element-plus'
 import type { PayDemoWithdrawRespVO } from '@/api/pay/demo/withdraw'
 
 import { getDemoWithdrawPage, transferDemoWithdraw } from '@/api/pay/demo/withdraw'
-import { useMessage } from '@/hooks/web/useMessage'
 import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'

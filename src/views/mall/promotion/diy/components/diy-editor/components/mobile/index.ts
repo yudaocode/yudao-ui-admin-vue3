@@ -21,7 +21,7 @@ const components = {}
 // 组件配置模块
 const componentConfigs = {}
 
-// 组件界面的类型
+/** 组件界面的类型 */
 type ViewType = 'index' | 'property'
 
 /**

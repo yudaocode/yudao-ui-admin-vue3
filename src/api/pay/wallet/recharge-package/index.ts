@@ -27,7 +27,7 @@ export interface WalletRechargePackageRespVO {
 }
 
 /** 查询钱包充值套餐分页 */
-export async function getWalletRechargePackagePage(params: WalletRechargePackagePageReqVO) {
+export const getWalletRechargePackagePage = async (params: WalletRechargePackagePageReqVO) => {
   return await request.get<PageResult<WalletRechargePackageRespVO>>({
     url: '/pay/wallet-recharge-package/page',
     params
@@ -35,23 +35,23 @@ export async function getWalletRechargePackagePage(params: WalletRechargePackage
 }
 
 /** 查询钱包充值套餐 */
-export async function getWalletRechargePackage(id: number) {
+export const getWalletRechargePackage = async (id: number) => {
   return await request.get<WalletRechargePackageRespVO>({
     url: '/pay/wallet-recharge-package/get?id=' + id
   })
 }
 
 /** 新增钱包充值套餐 */
-export async function createWalletRechargePackage(data: WalletRechargePackageSaveReqVO) {
+export const createWalletRechargePackage = async (data: WalletRechargePackageSaveReqVO) => {
   return await request.post<number>({ url: '/pay/wallet-recharge-package/create', data })
 }
 
 /** 更新钱包充值套餐 */
-export async function updateWalletRechargePackage(data: WalletRechargePackageSaveReqVO) {
+export const updateWalletRechargePackage = async (data: WalletRechargePackageSaveReqVO) => {
   return await request.put<boolean>({ url: '/pay/wallet-recharge-package/update', data })
 }
 
 /** 删除钱包充值套餐 */
-export async function deleteWalletRechargePackage(id: number) {
+export const deleteWalletRechargePackage = async (id: number) => {
   return await request.delete<boolean>({ url: '/pay/wallet-recharge-package/delete?id=' + id })
 }

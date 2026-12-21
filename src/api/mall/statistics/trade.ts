@@ -73,7 +73,7 @@ export const getTradeStatisticsAnalyse = (params: TradeTrendReqVO) => {
   })
 }
 
-/** 查询交易状况明细 */
+/** 查询交易状况明细列表 */
 export const getTradeStatisticsList = (params: TradeTrendReqVO) => {
   return request.get<TradeTrendSummaryRespVO[]>({
     url: '/statistics/trade/list',

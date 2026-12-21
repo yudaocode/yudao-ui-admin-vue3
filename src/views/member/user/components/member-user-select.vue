@@ -40,11 +40,11 @@ const selectedIds = computed(() => {
   return Array.isArray(props.modelValue) ? props.modelValue : [props.modelValue]
 })
 
-const displayLabel = computed(() => {
-  return selectedIds.value
+const displayLabel = computed(() =>
+  selectedIds.value
     .map((id) => selectedItems.value.find((item) => item.id === id)?.nickname || `会员 ${id}`)
     .join('、')
-})
+)
 
 const showClear = computed(
   () => props.clearable && !props.disabled && hovering.value && selectedIds.value.length > 0

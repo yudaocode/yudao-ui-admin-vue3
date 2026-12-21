@@ -5,8 +5,7 @@ defineOptions({ name: 'AppLinkInput' })
 // 定义属性
 const props = withDefaults(
   defineProps<{
-    // 当前选中的链接
-    modelValue?: string
+    modelValue?: string // 当前选中的链接
   }>(),
   {
     modelValue: ''

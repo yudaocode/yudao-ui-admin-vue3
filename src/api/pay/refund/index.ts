@@ -38,7 +38,7 @@ export interface PayRefundPageItemRespVO {
   notifyUrl: string // 异步通知地址
   status: number // 退款状态，参见 PayRefundStatusEnum 枚举
   payPrice: number // 支付金额
-  refundPrice: number // 退款金额,单位分
+  refundPrice: number // 退款金额，单位分
   reason: string // 退款原因
   userIp: string // 用户 IP
   channelOrderNo: string // 渠道订单号
@@ -64,7 +64,7 @@ export interface PayRefundDetailsRespVO {
   notifyUrl: string // 异步通知地址
   status: number // 退款状态，参见 PayRefundStatusEnum 枚举
   payPrice: number // 支付金额
-  refundPrice: number // 退款金额,单位分
+  refundPrice: number // 退款金额，单位分
   reason: string // 退款原因
   userIp: string // 用户 IP
   channelOrderNo: string // 渠道订单号
@@ -81,7 +81,7 @@ export interface PayRefundDetailsRespVO {
 }
 
 /** 查询退款订单分页 */
-export async function getRefundPage(params: PayRefundPageReqVO) {
+export const getRefundPage = async (params: PayRefundPageReqVO) => {
   return await request.get<PageResult<PayRefundPageItemRespVO>>({
     url: '/pay/refund/page',
     params
@@ -89,11 +89,11 @@ export async function getRefundPage(params: PayRefundPageReqVO) {
 }
 
 /** 查询退款订单 */
-export async function getRefund(id: number) {
+export const getRefund = async (id: number) => {
   return await request.get<PayRefundDetailsRespVO>({ url: '/pay/refund/get?id=' + id })
 }
 
 /** 导出退款订单 Excel */
-export async function exportRefund(params: PayRefundExportReqVO) {
+export const exportRefund = async (params: PayRefundExportReqVO) => {
   return await request.download<Blob>({ url: '/pay/refund/export-excel', params })
 }

@@ -25,7 +25,7 @@ export interface PayDemoWithdrawRespVO {
 }
 
 /** 查询示例提现单分页 */
-export async function getDemoWithdrawPage(params: PageParam) {
+export const getDemoWithdrawPage = async (params: PageParam) => {
   return await request.get<PageResult<PayDemoWithdrawRespVO>>({
     url: '/pay/demo-withdraw/page',
     params
@@ -33,11 +33,11 @@ export async function getDemoWithdrawPage(params: PageParam) {
 }
 
 /** 新增示例提现单 */
-export async function createDemoWithdraw(data: PayDemoWithdrawCreateReqVO) {
+export const createDemoWithdraw = async (data: PayDemoWithdrawCreateReqVO) => {
   return await request.post<number>({ url: '/pay/demo-withdraw/create', data })
 }
 
 /** 提现单转账 */
-export async function transferDemoWithdraw(id: number) {
+export const transferDemoWithdraw = async (id: number) => {
   return await request.post<number>({ url: '/pay/demo-withdraw/transfer', params: { id } })
 }
