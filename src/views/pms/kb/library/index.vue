@@ -86,31 +86,35 @@ function handleDetail(id: number) {
 async function handleDelete(library: PmsKnowledgeLibraryRespVO) {
   try {
     await message.delConfirm(`确认删除知识库“${library.name}”吗？`)
-    // 发起删除
-    await deleteKnowledgeLibrary(library.id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteKnowledgeLibrary(library.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 退出知识库 */
 async function handleExit(library: PmsKnowledgeLibraryRespVO) {
   try {
     await message.confirm(`确认退出知识库“${library.name}”吗？退出后将无法访问私有内容。`)
-    // 发起退出
-    await exitKnowledgeLibrary(library.id)
-    message.success('已退出知识库')
-    // 刷新分组和列表
-    await getGroupList()
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起退出
+  await exitKnowledgeLibrary(library.id)
+  message.success('已退出知识库')
+  // 刷新分组和列表
+  await getGroupList()
+  await handleRefresh()
 }
 
 /** 修改知识库关注状态 */
 async function handleFavoriteStatusChange(library: PmsKnowledgeLibraryRespVO) {
+  const text = library.favoriteStatus ? '关注' : '取消关注'
   try {
-    const text = library.favoriteStatus ? '关注' : '取消关注'
     await message.confirm(`确认${text}知识库“${library.name}”吗？`)
     // 发起修改关注状态
     if (library.favoriteStatus) {
@@ -121,12 +125,13 @@ async function handleFavoriteStatusChange(library: PmsKnowledgeLibraryRespVO) {
     } else {
       await deleteKnowledgeFavorite(PmsKnowledgeObjectType.LIBRARY, library.id)
     }
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 取消或操作失败后，恢复开关状态
     library.favoriteStatus = !library.favoriteStatus
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 加载知识库分组 */

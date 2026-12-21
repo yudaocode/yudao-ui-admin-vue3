@@ -54,24 +54,28 @@ async function handleReset() {
 async function handleRestore(project: PmsProjectRespVO) {
   try {
     await message.confirm(`确认恢复项目“${project.name}”吗？`)
-    // 发起恢复
-    await restoreProject(project.id)
-    message.success('项目已恢复')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起恢复
+  await restoreProject(project.id)
+  message.success('项目已恢复')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 彻底删除回收站项目 */
 async function handleDelete(project: PmsProjectRespVO) {
   try {
     await message.confirm(`彻底删除后不可恢复，确认删除项目“${project.name}”吗？`)
-    // 发起彻底删除
-    await deleteProject(project.id)
-    message.success('项目已彻底删除')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起彻底删除
+  await deleteProject(project.id)
+  message.success('项目已彻底删除')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

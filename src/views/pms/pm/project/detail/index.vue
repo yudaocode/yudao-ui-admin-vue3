@@ -106,7 +106,7 @@ function handleProjectCommand(command: string) {
   } else if (command === 'config') {
     handleConfig()
   } else if (command === 'exit') {
-    handleExit()
+    return handleExit()
   }
 }
 
@@ -126,11 +126,13 @@ async function handleExit() {
     await message.confirm(
       `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`
     )
-    // 发起退出
-    await exitProject(project.value.id)
-    message.success('已退出项目')
-    close()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起退出
+  await exitProject(project.value.id)
+  message.success('已退出项目')
+  close()
 }
 
 /** 关闭项目详情 */

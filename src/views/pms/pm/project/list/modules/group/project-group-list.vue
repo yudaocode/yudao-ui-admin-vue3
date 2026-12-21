@@ -102,13 +102,15 @@ async function handleSaveSort() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteProjectGroup(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteProjectGroup(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
+  emit('success')
 }
 
 /** 弹窗关闭后销毁拖拽实例 */

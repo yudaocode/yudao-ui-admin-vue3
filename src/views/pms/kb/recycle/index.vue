@@ -31,24 +31,28 @@ async function handleRefresh() {
 async function handleRestore(record: PmsKnowledgeRecycleRespVO) {
   try {
     await message.confirm(`确认恢复“${record.name}”吗？`)
-    // 发起恢复
-    await restoreKnowledgeRecycle(record.id)
-    message.success('恢复成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起恢复
+  await restoreKnowledgeRecycle(record.id)
+  message.success('恢复成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 彻底删除回收站记录 */
 async function handlePermanentDelete(record: PmsKnowledgeRecycleRespVO) {
   try {
     await message.delConfirm(`彻底删除后不可恢复，确认删除“${record.name}”吗？`)
-    // 发起删除
-    await permanentDeleteKnowledgeRecycle(record.id)
-    message.success('彻底删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await permanentDeleteKnowledgeRecycle(record.id)
+  message.success('彻底删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

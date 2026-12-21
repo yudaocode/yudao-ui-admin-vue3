@@ -213,7 +213,7 @@ function handleIterationCommand(command: 'edit' | 'delete') {
     formRef.value?.open(iteration.value.projectId, iteration.value.id)
     return
   }
-  handleDelete()
+  return handleDelete()
 }
 
 /** 完成迭代 */
@@ -223,10 +223,12 @@ async function handleComplete() {
   }
   try {
     await message.confirm(`确认完成迭代“${iteration.value.name}”吗？`)
-    await completeIteration(iteration.value.id!)
-    message.success('迭代已完成')
-    await handleIterationChanged()
-  } catch {}
+  } catch {
+    return
+  }
+  await completeIteration(iteration.value.id!)
+  message.success('迭代已完成')
+  await handleIterationChanged()
 }
 
 /** 删除迭代 */
@@ -236,10 +238,12 @@ async function handleDelete() {
   }
   try {
     await message.delConfirm(`确认删除迭代“${iteration.value.name}”吗？`)
-    await deleteIteration(iteration.value.id!)
-    message.success('删除成功')
-    close()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteIteration(iteration.value.id!)
+  message.success('删除成功')
+  close()
 }
 
 /** 刷新迭代详情和概览 */

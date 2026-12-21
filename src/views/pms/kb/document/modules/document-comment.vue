@@ -111,11 +111,13 @@ async function submitReply() {
 async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
   try {
     await message.delConfirm('确认删除这条评论吗？')
-    // 发起删除
-    await deleteKnowledgeDocumentComment(comment.id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteKnowledgeDocumentComment(comment.id)
+  message.success('删除成功')
+  await getList()
 }
 
 watch(

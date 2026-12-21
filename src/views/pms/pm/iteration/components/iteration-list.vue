@@ -85,11 +85,11 @@ function handleIterationCommand(command: string, iteration: PmsIterationRespVO) 
   if (command === 'start') {
     handleStartForm(iteration)
   } else if (command === 'complete') {
-    handleComplete(iteration)
+    return handleComplete(iteration)
   } else if (command === 'edit') {
     handleForm(iteration.id)
   } else if (command === 'delete') {
-    handleDelete(iteration)
+    return handleDelete(iteration)
   }
 }
 
@@ -112,22 +112,26 @@ function handleStartForm(iteration: PmsIterationRespVO) {
 async function handleComplete(iteration: PmsIterationRespVO) {
   try {
     await message.confirm(`确认完成迭代“${iteration.name}”吗？`)
-    // 发起完成
-    await completeIteration(iteration.id!)
-    message.success('迭代已完成')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起完成
+  await completeIteration(iteration.id!)
+  message.success('迭代已完成')
+  await handleRefresh()
 }
 
 /** 删除迭代 */
 async function handleDelete(iteration: PmsIterationRespVO) {
   try {
     await message.delConfirm(`确认删除迭代“${iteration.name}”吗？`)
-    // 发起删除
-    await deleteIteration(iteration.id!)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteIteration(iteration.id!)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 离开当前页签时收起高级筛选 */

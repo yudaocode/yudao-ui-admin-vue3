@@ -36,12 +36,14 @@ async function handleRefresh() {
 async function handleDelete(member: PmsProjectMemberRespVO) {
   try {
     await message.delConfirm(`确认将“${member.nickname}”移出项目吗？`)
-    // 发起删除
-    await deleteProjectMember(props.project.id, member.userId)
-    message.success('成员已移出项目')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteProjectMember(props.project.id, member.userId)
+  message.success('成员已移出项目')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

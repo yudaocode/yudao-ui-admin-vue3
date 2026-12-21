@@ -90,8 +90,10 @@ async function submitDocumentForm() {
 async function handleDocumentRemove(index: number) {
   try {
     await message.confirm('确定删除该模板文档吗？')
-    formData.value.documents.splice(index, 1)
-  } catch {}
+  } catch {
+    return
+  }
+  formData.value.documents.splice(index, 1)
 }
 
 /** 提交表单 */

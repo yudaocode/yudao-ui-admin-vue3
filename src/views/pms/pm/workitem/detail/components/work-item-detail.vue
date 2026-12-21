@@ -165,10 +165,9 @@ function handleMoreCommand(command: 'edit' | 'archive' | 'recycle') {
     return
   }
   if (command === 'archive') {
-    handleArchive()
-    return
+    return handleArchive()
   }
-  handleRecycle()
+  return handleRecycle()
 }
 
 /** 归档工作项 */
@@ -178,11 +177,13 @@ async function handleArchive() {
   }
   try {
     await message.confirm(`确认归档${workItemTypeName.value}“${workItem.value.name}”吗？`)
-    await archiveWorkItem(workItem.value.id)
-    message.success('归档成功')
-    drawerVisible.value = false
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  await archiveWorkItem(workItem.value.id)
+  message.success('归档成功')
+  drawerVisible.value = false
+  emit('success')
 }
 
 /** 将工作项移入回收站 */
@@ -194,11 +195,13 @@ async function handleRecycle() {
     await message.delConfirm(
       `确认将${workItemTypeName.value}“${workItem.value.name}”移入回收站吗？`
     )
-    await recycleWorkItem(workItem.value.id)
-    message.success('已移入回收站')
-    drawerVisible.value = false
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  await recycleWorkItem(workItem.value.id)
+  message.success('已移入回收站')
+  drawerVisible.value = false
+  emit('success')
 }
 
 /** 供父组件打开详情抽屉 */

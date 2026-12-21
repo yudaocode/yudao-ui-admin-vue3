@@ -67,12 +67,14 @@ async function handleMoreCommand(command: string) {
 async function handleDelete() {
   try {
     await message.delConfirm(`确认删除文档“${props.document.title}”及其子文档吗？`)
-    // 发起删除
-    await deleteKnowledgeDocument(props.document.id)
-    message.success('删除成功')
-    // 通知父组件刷新目录树
-    emit('delete')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteKnowledgeDocument(props.document.id)
+  message.success('删除成功')
+  // 通知父组件刷新目录树
+  emit('delete')
 }
 </script>
 

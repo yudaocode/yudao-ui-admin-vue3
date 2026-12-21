@@ -70,12 +70,14 @@ function openItem(item: PmsKnowledgeInteractionItemRespVO) {
 async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
   try {
     await message.confirm(`确认取消关注“${item.name}”吗？`)
-    // 发起取消关注
-    await deleteKnowledgeFavorite(item.type, item.entityId)
-    message.success('已取消关注')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起取消关注
+  await deleteKnowledgeFavorite(item.type, item.entityId)
+  message.success('已取消关注')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
