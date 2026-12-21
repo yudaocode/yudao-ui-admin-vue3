@@ -5,9 +5,9 @@ import type { FormInstance } from 'element-plus'
 import type { IotAlertConfigSaveReqVO } from '@/api/iot/alert/config'
 
 import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
-import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
 import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { SceneRuleSelect } from '@/views/iot/rule/scene/components'
 import { MailTemplateSelect } from '@/views/system/mail/template/components'
 import { NotifyTemplateSelect } from '@/views/system/notify/template/components'
 import { SmsTemplateSelect } from '@/views/system/sms/template/components'
@@ -56,7 +56,6 @@ const formRules = reactive<Record<string, any>>({
   receiveTypes: [{ required: true, message: '接收类型不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const sceneRuleOptions = ref<any[]>([])
 
 /** 按接收类型同步模板校验规则 */
 function syncTemplateFormRules() {
@@ -116,17 +115,6 @@ async function open(id?: number) {
     } finally {
       formLoading.value = false
     }
-  }
-
-  await loadOptions()
-}
-
-/** 加载场景联动规则选项 */
-async function loadOptions() {
-  try {
-    sceneRuleOptions.value = await getSimpleSceneRuleList()
-  } catch (error) {
-    console.error('加载选项数据失败:', error)
   }
 }
 
@@ -215,19 +203,12 @@ defineExpose({ open })
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="关联场景联动规则" prop="sceneRuleIds">
-        <ElSelect
+        <SceneRuleSelect
           v-model="formData.sceneRuleIds"
           multiple
           placeholder="请选择关联的场景联动规则"
           class="w-full"
-        >
-          <ElOption
-            v-for="scene in sceneRuleOptions"
-            :key="scene.id"
-            :label="scene.name"
-            :value="scene.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="接收的用户" prop="receiveUserIds">
         <UserSelect
