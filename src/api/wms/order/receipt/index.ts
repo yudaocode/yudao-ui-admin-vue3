@@ -76,7 +76,9 @@ export const getReceiptOrderPage = async (params: WmsReceiptOrderPageReqVO) => {
 
 /** 查询入库单 */
 export const getReceiptOrder = async (id: number) => {
-  return await request.get<WmsReceiptOrderRespVO>({ url: '/wms/receipt-order/get?id=' + id })
+  return await request.get<WmsReceiptOrderRespVO | null>({
+    url: '/wms/receipt-order/get?id=' + id
+  })
 }
 
 /** 新增入库单 */

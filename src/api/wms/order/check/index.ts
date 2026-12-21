@@ -71,7 +71,7 @@ export const getCheckOrderPage = async (params: WmsCheckOrderPageReqVO) => {
 
 /** 查询盘库单 */
 export const getCheckOrder = async (id: number) => {
-  return await request.get<WmsCheckOrderRespVO>({ url: '/wms/check-order/get?id=' + id })
+  return await request.get<WmsCheckOrderRespVO | null>({ url: '/wms/check-order/get?id=' + id })
 }
 
 /** 新增盘库单 */

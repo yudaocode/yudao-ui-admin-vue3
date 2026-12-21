@@ -76,7 +76,9 @@ export const getShipmentOrderPage = async (params: WmsShipmentOrderPageReqVO) =>
 
 /** 查询出库单 */
 export const getShipmentOrder = async (id: number) => {
-  return await request.get<WmsShipmentOrderRespVO>({ url: '/wms/shipment-order/get?id=' + id })
+  return await request.get<WmsShipmentOrderRespVO | null>({
+    url: '/wms/shipment-order/get?id=' + id
+  })
 }
 
 /** 新增出库单 */

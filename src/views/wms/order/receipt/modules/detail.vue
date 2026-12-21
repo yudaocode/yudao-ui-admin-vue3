@@ -11,6 +11,8 @@ import { formatQuantity, formatSumPrice, formatSumQuantity, multiplyPrice } from
 
 defineOptions({ name: 'WmsReceiptOrderDetail' })
 
+const message = useMessage()
+
 interface DetailRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number
 }
@@ -46,7 +48,13 @@ async function open(id: number) {
   dialogVisible.value = true
   loading.value = true
   try {
-    detailData.value = await getReceiptOrder(id)
+    const data = await getReceiptOrder(id)
+    if (!data) {
+      message.error('入库单不存在')
+      dialogVisible.value = false
+      return
+    }
+    detailData.value = data
   } finally {
     loading.value = false
   }

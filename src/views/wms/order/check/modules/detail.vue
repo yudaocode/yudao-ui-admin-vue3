@@ -21,6 +21,8 @@ import {
 
 defineOptions({ name: 'WmsCheckOrderDetail' })
 
+const message = useMessage()
+
 const loading = ref(false)
 const dialogVisible = ref(false)
 const detailData = ref<Partial<WmsCheckOrderRespVO>>({})
@@ -100,7 +102,13 @@ async function open(id: number) {
   dialogVisible.value = true
   loading.value = true
   try {
-    detailData.value = await getCheckOrder(id)
+    const data = await getCheckOrder(id)
+    if (!data) {
+      message.error('盘库单不存在')
+      dialogVisible.value = false
+      return
+    }
+    detailData.value = data
   } finally {
     loading.value = false
   }

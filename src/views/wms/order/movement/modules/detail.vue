@@ -11,6 +11,8 @@ import { formatQuantity, formatSumPrice, formatSumQuantity, multiplyPrice } from
 
 defineOptions({ name: 'WmsMovementOrderDetail' })
 
+const message = useMessage()
+
 const loading = ref(false)
 const dialogVisible = ref(false)
 const detailData = ref<Partial<WmsMovementOrderRespVO>>({})
@@ -47,7 +49,13 @@ async function open(id: number) {
   dialogVisible.value = true
   loading.value = true
   try {
-    detailData.value = await getMovementOrder(id)
+    const data = await getMovementOrder(id)
+    if (!data) {
+      message.error('移库单不存在')
+      dialogVisible.value = false
+      return
+    }
+    detailData.value = data
   } finally {
     loading.value = false
   }

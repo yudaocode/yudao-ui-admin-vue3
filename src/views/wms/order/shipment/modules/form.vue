@@ -88,6 +88,11 @@ async function open(id?: number) {
     formLoading.value = true
     try {
       const order = await getShipmentOrder(id)
+      if (!order) {
+        message.error('出库单不存在')
+        dialogVisible.value = false
+        return
+      }
       formData.value = {
         ...order,
         details: normalizeDetails(order.details || [])

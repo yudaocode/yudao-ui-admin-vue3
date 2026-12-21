@@ -13,6 +13,8 @@ import { formatQuantity, formatSumPrice, formatSumQuantity, multiplyPrice } from
 
 defineOptions({ name: 'WmsMovementOrderPrint' })
 
+const message = useMessage()
+
 const printData = ref<Partial<WmsMovementOrderRespVO>>({})
 const printButtonRef = ref<HTMLButtonElement>()
 const tableColumnCount = 5
@@ -57,6 +59,10 @@ async function print(id: number) {
     printData.value = {}
     await nextTick()
     const data = await getMovementOrder(id)
+    if (!data) {
+      message.error('移库单不存在')
+      return
+    }
     printData.value = data
 
     // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码

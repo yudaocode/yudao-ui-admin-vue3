@@ -87,6 +87,11 @@ async function open(id?: number) {
     formLoading.value = true
     try {
       const order = await getMovementOrder(id)
+      if (!order) {
+        message.error('移库单不存在')
+        dialogVisible.value = false
+        return
+      }
       formData.value = { ...order, details: normalizeDetails(order.details || []) }
     } catch (error) {
       dialogVisible.value = false

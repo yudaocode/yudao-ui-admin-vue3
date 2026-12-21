@@ -70,7 +70,9 @@ export const getMovementOrderPage = async (params: WmsMovementOrderPageReqVO) =>
 
 /** 查询移库单 */
 export const getMovementOrder = async (id: number) => {
-  return await request.get<WmsMovementOrderRespVO>({ url: '/wms/movement-order/get?id=' + id })
+  return await request.get<WmsMovementOrderRespVO | null>({
+    url: '/wms/movement-order/get?id=' + id
+  })
 }
 
 /** 新增移库单 */
