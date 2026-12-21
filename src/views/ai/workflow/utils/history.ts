@@ -1,7 +1,7 @@
 /**
  * AI 工作流：画布的撤销、重做。以整张图的快照（序列化后的字符串）为单位，图变化后由编辑器调用 record 记录
  */
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 /** 撤销、重做的配置 */
 export interface WorkflowHistoryOptions {

@@ -23,8 +23,8 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'} Agent`)
+const formLoading = ref(false)
 /** 默认表单数据 */
 function createFormData(): Partial<AiAgentRespVO> {
   return {

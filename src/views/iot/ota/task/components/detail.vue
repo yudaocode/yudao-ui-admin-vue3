@@ -4,7 +4,7 @@ import type { TabsPaneContext } from 'element-plus'
 import type { IotOtaTaskRespVO } from '@/api/iot/ota/task'
 import type { IotOtaTaskRecordPageReqVO, IotOtaTaskRecordRespVO } from '@/api/iot/ota/task/record'
 
-import { computed, reactive, ref } from 'vue'
+import { computed } from 'vue'
 
 import { getOtaTask } from '@/api/iot/ota/task'
 import {

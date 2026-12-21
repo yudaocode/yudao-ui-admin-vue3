@@ -15,8 +15,8 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}技能`)
+const formLoading = ref(false)
 const formData = ref({
   id: undefined as number | undefined,
   name: undefined as string | undefined,

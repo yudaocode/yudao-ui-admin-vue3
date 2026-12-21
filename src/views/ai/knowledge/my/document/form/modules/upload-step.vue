@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import { PropType, ref, computed, inject, getCurrentInstance } from 'vue'
 
-import { useMessage } from '@/hooks/web/useMessage'
+import { PropType, computed, inject, getCurrentInstance } from 'vue'
+
 import { useUpload } from '@/components/upload/use-upload'
 import { isHttpUrl } from '@/utils'
 import { KnowledgeDocumentSourceEnum } from '@/utils/constants'

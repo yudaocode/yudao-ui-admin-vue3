@@ -22,7 +22,6 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 处置；detail - 详情
 const title = computed(() =>
   formType.value === 'create'
@@ -31,6 +30,7 @@ const title = computed(() =>
       ? '处置安灯呼叫'
       : '安灯呼叫详情'
 )
+const formLoading = ref(false)
 const formData = ref<any>({})
 const formRef = ref<FormInstance>()
 const createRules = reactive({

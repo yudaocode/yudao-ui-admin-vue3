@@ -44,8 +44,8 @@ const shadow = ref<IotDeviceShadowRespVO>({
 const shadowEnabled = ref(CommonStatusEnum.ENABLE) // 开关的展示值
 const desiredForm = ref<Record<string, any>>({}) // 期望值表单，只保存用户填写的属性
 
-const writableProperties = computed(() => {
-  return props.thingModelList.filter((item) => {
+const writableProperties = computed(() =>
+  props.thingModelList.filter((item) => {
     if (item.type !== IoTThingModelTypeEnum.PROPERTY) {
       return false
     }
@@ -55,7 +55,7 @@ const writableProperties = computed(() => {
       accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
     )
   })
-}) // 可写属性列表（引导填写 desired）
+) // 可写属性列表（引导填写 desired）
 
 const rawJson = computed(() =>
   JSON.stringify(

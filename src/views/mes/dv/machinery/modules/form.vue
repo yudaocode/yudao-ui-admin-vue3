@@ -28,7 +28,6 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 编辑；detail - 详情
 const isDetail = computed(() => formType.value === 'detail')
 const title = computed(() => {
@@ -39,6 +38,7 @@ const title = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const activeTab = ref('check')
 const defaultData: Partial<MesDvMachineryRespVO> = {
   id: undefined,

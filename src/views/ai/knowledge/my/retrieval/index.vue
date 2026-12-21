@@ -6,7 +6,6 @@ import type {
 } from '@/api/ai/knowledge/chunk'
 import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai/knowledge'
 
-import { useMessage } from '@/hooks/web/useMessage'
 import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai/knowledge/chunk'
 import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai/knowledge'
 import { ModelSelect } from '@/views/ai/model/components'

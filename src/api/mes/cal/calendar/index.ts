@@ -31,7 +31,7 @@ export interface CalCalendarDayVO extends Omit<MesCalCalendarRespVO, 'day'> {
   day: string // yyyy-MM-dd
 }
 
-/** 查询排班日历 */
+/** 查询排班日历列表 */
 export const getCalendarList = async (params: MesCalCalendarListReqVO) => {
   return await request.get<MesCalCalendarRespVO[]>({ url: `/mes/cal/calendar/list`, params })
 }

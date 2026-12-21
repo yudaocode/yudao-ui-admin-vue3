@@ -23,8 +23,8 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}消息渠道`)
+const formLoading = ref(false)
 /** 默认表单数据 */
 // TODO @AI：应该有个变量吧，按照别的模块的风格噢。。。
 function createFormData(): AiChannelSaveReqVO {

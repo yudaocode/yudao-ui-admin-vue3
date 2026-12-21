@@ -34,7 +34,7 @@ export const getRoutePage = async (params: MesProRoutePageReqVO) => {
 }
 
 /** 查询工艺路线精简列表 */
-export const getRouteSimpleList = async () => {
+export const getSimpleRouteList = async () => {
   return await request.get<MesProRouteRespVO[]>({ url: `/mes/pro/route/simple-list` })
 }
 

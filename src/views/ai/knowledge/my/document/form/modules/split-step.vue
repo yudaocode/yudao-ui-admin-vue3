@@ -3,11 +3,10 @@ import type { AiKnowledgeDocumentImportPreviewRespVO } from '@/api/ai/knowledge/
 import type { AiKnowledgeRespVO } from '@/api/ai/knowledge'
 import type { FormInstance } from 'element-plus'
 
-import { computed, getCurrentInstance, inject, onMounted, PropType, ref, watch } from 'vue'
+import { computed, getCurrentInstance, inject, PropType, watch } from 'vue'
 
 import { Icon } from '@/components/icon'
 import { estimateSplitCalls, splitContent } from '@/api/ai/knowledge/chunk'
-import { useMessage } from '@/hooks/web/useMessage'
 import {
   createKnowledgeDocumentList,
   previewKnowledgeDocumentImport,

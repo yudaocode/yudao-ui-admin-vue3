@@ -3,9 +3,6 @@ import type { Ref } from 'vue'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai/creation/drama/storyboard'
 
-import { ref } from 'vue'
-
-import { useMessage } from '@/hooks/web/useMessage'
 import { generateUUID } from '@/utils'
 import {
   analyzeDramaAssetList,

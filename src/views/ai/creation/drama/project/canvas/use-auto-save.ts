@@ -10,7 +10,7 @@
  */
 import type { Ref } from 'vue'
 
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
 
 import { until, useStorage } from '@vueuse/core'
 

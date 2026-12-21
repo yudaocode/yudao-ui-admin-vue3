@@ -44,21 +44,22 @@ export interface MesWmStockTakingTaskLineRespVO {
   remark?: string // 备注
 }
 
+/** 盘点任务行精简信息 */
 export interface StockTakingTaskLineSimpleVO {
-  id: number
-  itemId: number
-  itemCode: string
-  itemName: string
-  specification?: string
-  unitMeasureName?: string
-  batchCode?: string
-  warehouseId: number
-  warehouseName: string
-  locationId?: number
-  locationName?: string
-  areaId?: number
-  areaName?: string
-  quantity: number
+  id: number // 编号
+  itemId: number // 物料编号
+  itemCode: string // 物料编码
+  itemName: string // 物料名称
+  specification?: string // 规格型号
+  unitMeasureName?: string // 计量单位名称
+  batchCode?: string // 批次编码
+  warehouseId: number // 仓库编号
+  warehouseName: string // 仓库名称
+  locationId?: number // 库区编号
+  locationName?: string // 库区名称
+  areaId?: number // 库位编号
+  areaName?: string // 库位名称
+  quantity: number // 账面数量
 }
 
 /** 查询盘点任务行分页 */

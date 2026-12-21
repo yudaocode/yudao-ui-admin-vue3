@@ -3,7 +3,7 @@
 import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { useClipboard } from '@vueuse/core'
 
