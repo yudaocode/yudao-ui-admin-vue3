@@ -54,6 +54,12 @@ function handleChange(val: number | undefined) {
   emit('change', item)
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return allList.value.find((item) => item.id === id)?.name ?? ''
+}
+
 watch(
   () => props.modelValue,
   (val) => {
@@ -76,6 +82,9 @@ onMounted(async () => {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
   }
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

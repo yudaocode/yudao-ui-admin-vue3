@@ -3,7 +3,7 @@
 import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 
 import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { defaultProps, findNode, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false })
 
@@ -36,8 +36,17 @@ async function getCategoryTree() {
   categoryTree.value = handleTree(data, 'id', 'parentId')
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return findNode<WmsItemCategoryRespVO>(categoryTree.value, (node) => node.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(getCategoryTree)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

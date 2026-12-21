@@ -53,11 +53,20 @@ function handleChange(value: number | undefined) {
   )
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return brandList.value.find((item) => item.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   brandList.value = await getSimpleItemBrandList()
   filteredList.value = brandList.value
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

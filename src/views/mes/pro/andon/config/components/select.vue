@@ -50,11 +50,20 @@ function handleChange(val: number | undefined) {
   emit('change', item)
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return allList.value.find((item) => item.id === id)?.reason ?? ''
+}
+
 /** 加载配置列表 */
 onMounted(async () => {
   allList.value = await getAndonConfigList()
   filteredList.value = allList.value
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
