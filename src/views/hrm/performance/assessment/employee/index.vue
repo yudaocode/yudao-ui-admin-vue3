@@ -2,8 +2,7 @@
 <script lang="ts" setup>
 import type {
   HrmPerformanceArchiveEmployeeRespVO,
-  HrmPerformanceAssessmentRespVO,
-  HrmPerformancePlanRespVO
+  HrmPerformanceAssessmentRespVO
 } from '@/api/hrm/performance/assessment'
 import { parseId } from '@/utils'
 
@@ -11,9 +10,9 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE } from '@/utils/constants'
 import {
   deletePerformanceArchiveRecords,
-  getPerformanceArchivePlanSimpleList,
   getPerformanceAssessmentArchivePage
 } from '@/api/hrm/performance/assessment'
+import { PerformanceArchivePlanSelect } from '@/views/hrm/performance/plan/components'
 import { formatHrmPerformanceCycleType } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformanceAssessmentEmployee' })
@@ -27,7 +26,6 @@ const employeeId = parseId(route.params.employeeId) as number // 员工编号
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
 const list = ref<HrmPerformanceAssessmentRespVO[]>([]) // 列表数据
-const planList = ref<HrmPerformancePlanRespVO[]>([]) // 绩效计划列表
 const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
   employeeId,
   employeeName: '',
@@ -70,11 +68,6 @@ async function handleRefresh() {
   } finally {
     loading.value = false
   }
-}
-
-/** 查询归档计划 */
-async function getPlanList() {
-  planList.value = await getPerformanceArchivePlanSimpleList()
 }
 
 /** 搜索 */
@@ -131,7 +124,7 @@ onMounted(() => {
   if (!employeeId) {
     return
   }
-  Promise.all([handleRefresh(), getPlanList()])
+  handleRefresh()
 })
 </script>
 
@@ -177,16 +170,13 @@ onMounted(() => {
   <ContentWrap>
     <ElForm :model="queryParams" :inline="true" label-width="68px">
       <ElFormItem label="考核计划">
-        <ElSelect
+        <PerformanceArchivePlanSelect
           v-model="queryParams.planId"
           class="!w-260px"
           clearable
           filterable
-          placeholder="请选择考核计划"
           @change="handleQuery"
-        >
-          <ElOption v-for="plan in planList" :key="plan.id" :label="plan.name" :value="plan.id" />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
