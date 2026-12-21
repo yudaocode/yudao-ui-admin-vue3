@@ -5,7 +5,7 @@ import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
 import { DICT_TYPE, OaMeetingRoomBookingScope, OaMeetingRoomStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaMeetingRoomForm' })
 
@@ -143,7 +143,7 @@ defineExpose({ open })
       <ElRow :gutter="20">
         <ElCol :span="12">
           <ElFormItem label="负责人" prop="managerUserId">
-            <UserSelectV2 v-model="formData.managerUserId" @change="handleManagerChange" />
+            <UserDialogSelect v-model="formData.managerUserId" @change="handleManagerChange" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
@@ -235,7 +235,7 @@ defineExpose({ open })
             label="指定成员"
             prop="bookingUserIds"
           >
-            <UserSelectV2 v-model="formData.bookingUserIds" :multiple="true" />
+            <UserDialogSelect v-model="formData.bookingUserIds" :multiple="true" />
           </ElFormItem>
         </ElCol>
       </ElRow>

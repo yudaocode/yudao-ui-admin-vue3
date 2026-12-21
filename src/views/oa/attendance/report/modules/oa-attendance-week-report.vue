@@ -9,7 +9,7 @@ import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import { getAttendanceWeekReport } from '@/api/oa/attendance'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import OaAttendanceForm from '../../list/oa-attendance-form.vue'
 
@@ -124,7 +124,7 @@ onMounted(handleRefresh)
         />
       </ElFormItem>
       <ElFormItem label="员工" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-220px" />
+        <UserDialogSelect v-model="queryParams.userId" class="!w-220px" />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handlePreviousWeek">上一周</ElButton>

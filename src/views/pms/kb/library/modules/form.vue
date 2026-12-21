@@ -12,7 +12,7 @@ import {
 } from '@/api/pms/kb/library'
 import { getSimpleKnowledgeLibraryTemplateList } from '@/api/pms/kb/library/template'
 import { getCurrentUserId } from '@/utils/auth'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { KnowledgeMemberForm } from '../components'
 
@@ -340,7 +340,7 @@ defineExpose({ open })
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem v-if="!formData.id" label="初始管理员">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="initialAdminUserIds"
           :disabled-ids="[currentUserId]"
           :multiple="true"
@@ -351,7 +351,7 @@ defineExpose({ open })
         </div>
       </ElFormItem>
       <ElFormItem v-if="!formData.id" label="普通成员">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="initialMemberUserIds"
           :disabled-ids="[currentUserId]"
           :multiple="true"

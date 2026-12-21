@@ -7,7 +7,7 @@ import {
 } from '@/api/pms/kb/library/member'
 import { PmsKnowledgeLibraryMemberLevel } from '@/utils/constants'
 import { DeptSelect } from '@/views/system/dept/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 interface EditableMember extends PmsKnowledgeLibraryMemberRespVO {
   identityType: 'user' | 'dept'
@@ -140,7 +140,7 @@ defineExpose({ open })
               </ElAvatar>
               <span>{{ scope.row.nickname || `用户 ${scope.row.userId}` }}</span>
             </div>
-            <UserSelectV2
+            <UserDialogSelect
               v-else-if="scope.row.identityType === 'user'"
               v-model="scope.row.userId"
               :multiple="false"

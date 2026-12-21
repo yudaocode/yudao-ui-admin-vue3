@@ -11,7 +11,7 @@ import { formatDateTime } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { AndonConfigSelect } from '../../config/components'
 
@@ -192,7 +192,7 @@ defineExpose({ open })
         <ElInput v-else :model-value="formData.workstationName" disabled />
       </ElFormItem>
       <ElFormItem label="发起人" prop="userId">
-        <UserSelectV2 v-if="formType === 'create'" v-model="formData.userId" />
+        <UserDialogSelect v-if="formType === 'create'" v-model="formData.userId" />
         <ElInput v-else :model-value="formData.userNickname" disabled />
       </ElFormItem>
       <ElFormItem label="生产工单" prop="workOrderId">
@@ -250,7 +250,7 @@ defineExpose({ open })
           <ElInput v-else :model-value="formData.handleTime" disabled />
         </ElFormItem>
         <ElFormItem label="处置人">
-          <UserSelectV2 v-if="formType === 'update'" v-model="formData.handlerUserId" />
+          <UserDialogSelect v-if="formType === 'update'" v-model="formData.handlerUserId" />
           <ElInput v-else :model-value="formData.handlerUserNickname" disabled />
         </ElFormItem>
       </template>

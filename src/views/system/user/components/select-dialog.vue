@@ -1,5 +1,5 @@
 <!--
-  系统用户弹窗选择器（V2，支持单选/多选）
+  系统用户选择弹窗（支持单选/多选）
 
   对齐 MdVendorSelectDialog 架构模式 + userSelect 左侧部门树
   搜索字段 & 展示字段：用户名称、用户昵称、部门、手机号码
@@ -17,17 +17,13 @@ import type { TableInstance } from 'element-plus'
 
 import type { UserPageReqVO, UserRespVO } from '@/api/system/user'
 
-import { getUserPage } from '@/api/system/user'
+import { getUserList, getUserPage } from '@/api/system/user'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DeptTreeSelect } from '@/views/system/dept/components'
 
-defineOptions({ name: 'UserSelectDialogV2' })
-
-type UserSelectRow = UserRespVO & {
-  disabled?: boolean
-}
+defineOptions({ name: 'UserSelectDialog' })
 
 const props = withDefaults(
   defineProps<{
@@ -48,7 +44,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
-const list = ref<UserSelectRow[]>([])
+const list = ref<UserRespVO[]>([])
 const total = ref(0)
 const activityId = ref() // 打开弹窗时透传的业务标识，随 selected 事件回传
 const queryParams = reactive<UserPageReqVO>({
@@ -62,11 +58,12 @@ const queryParams = reactive<UserPageReqVO>({
 })
 const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>()
 const tableRef = ref<TableInstance>()
-const selectedRows = ref<UserSelectRow[]>([]) // 多选模式：选中行
+const selectedRows = ref<UserRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
-const currentRadioRow = ref<UserSelectRow>() // 单选模式：选中行对象
+const currentRadioRow = ref<UserRespVO>() // 单选模式：选中行对象
 const preSelectedIds = ref<number[]>([]) // 打开弹窗时传入的已选 ID
 const preDisabledIds = ref<number[]>([]) // 打开弹窗时传入的禁选 ID
+const seenIds = new Set<number>() // 本次打开后在表格中出现过的用户编号
 
 /** 刷新当前页 */
 async function handleRefresh() {
@@ -75,11 +72,11 @@ async function handleRefresh() {
     const data = await getUserPage(queryParams)
     list.value = data.list
     total.value = data.total
-    list.value.forEach((row) => {
-      row.disabled = preDisabledIds.value.includes(row.id)
-    })
+    // 只给首次出现的行恢复预选，翻页回来不覆盖用户的取消或改选
+    const newRows = data.list.filter((row) => !seenIds.has(row.id))
+    newRows.forEach((row) => seenIds.add(row.id))
     await nextTick()
-    applyPreSelection()
+    applyPreSelection(newRows)
   } finally {
     loading.value = false
   }
@@ -108,8 +105,8 @@ async function handleDeptNodeClick(deptId: number | undefined) {
   await handleQuery()
 }
 
-/** 恢复预选状态（当前页可见范围内） */
-function applyPreSelection() {
+/** 恢复预选状态（首次出现的行） */
+function applyPreSelection(rows: UserRespVO[]) {
   if (preSelectedIds.value.length === 0) {
     return
   }
@@ -118,13 +115,16 @@ function applyPreSelection() {
     if (!table) {
       return
     }
-    list.value.forEach((row) => {
+    rows.forEach((row) => {
       if (preSelectedIds.value.includes(row.id)) {
         table.toggleRowSelection(row, true)
       }
     })
   } else {
-    const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
+    if (currentRadioRow.value) {
+      return
+    }
+    const match = rows.find((row) => preSelectedIds.value.includes(row.id))
     if (match) {
       selectedRadioId.value = match.id
       currentRadioRow.value = match
@@ -132,26 +132,40 @@ function applyPreSelection() {
   }
 }
 
-/** 多选：禁选 ID 不可勾选 */
-function selectable(row: UserSelectRow) {
-  return !preDisabledIds.value.includes(row.id)
+/** 禁选或已停用的用户不可新选；已停用但当前选中的用户仍可取消 */
+function isRowDisabled(row: UserRespVO) {
+  if (preDisabledIds.value.includes(row.id)) {
+    return true
+  }
+  if (row.status === CommonStatusEnum.ENABLE) {
+    return false
+  }
+  if (props.multiple) {
+    return !selectedRows.value.some((item) => item.id === row.id)
+  }
+  return selectedRadioId.value !== row.id
+}
+
+/** 多选：禁选行不可勾选 */
+function selectable(row: UserRespVO) {
+  return !isRowDisabled(row)
 }
 
 /** 多选：记录勾选行 */
-function handleSelectionChange(rows: UserSelectRow[]) {
+function handleSelectionChange(rows: UserRespVO[]) {
   if (props.multiple) {
     selectedRows.value = rows
   }
 }
 
 /** 单选：记录选中行 */
-function handleRadioChange(row: UserSelectRow) {
+function handleRadioChange(row: UserRespVO) {
   currentRadioRow.value = row
 }
 
 /** 单击行：单选模式下点击整行即选中，多选不处理（避免和双击冲突） */
-function handleRowClick(row: UserSelectRow) {
-  if (row.disabled) {
+function handleRowClick(row: UserRespVO) {
+  if (isRowDisabled(row)) {
     return
   }
   if (props.multiple) {
@@ -162,8 +176,8 @@ function handleRowClick(row: UserSelectRow) {
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
-function handleRowDblClick(row: UserSelectRow) {
-  if (row.disabled) {
+function handleRowDblClick(row: UserRespVO) {
+  if (isRowDisabled(row)) {
     return
   }
   if (props.multiple) {
@@ -172,17 +186,28 @@ function handleRowDblClick(row: UserSelectRow) {
   }
   selectedRadioId.value = row.id
   currentRadioRow.value = row
-  confirmSelect()
+  return confirmSelect()
 }
 
 /** 确认选择 */
-function confirmSelect() {
+async function confirmSelect() {
   if (props.multiple) {
-    if (selectedRows.value.length === 0) {
+    // 没在表格中出现过的已选用户（其它页、已停用等）原样保留
+    const keptIds = preSelectedIds.value.filter((id) => !seenIds.has(id))
+    if (selectedRows.value.length === 0 && keptIds.length === 0) {
       message.warning('请至少选择一条数据')
       return
     }
-    emit('selected', selectedRows.value, activityId.value)
+    let keptRows: UserRespVO[] = []
+    if (keptIds.length > 0) {
+      loading.value = true
+      try {
+        keptRows = await getUserList(keptIds)
+      } finally {
+        loading.value = false
+      }
+    }
+    emit('selected', [...keptRows, ...selectedRows.value], activityId.value)
   } else {
     if (!currentRadioRow.value) {
       message.warning('请选择一条数据')
@@ -209,6 +234,7 @@ async function open(selectedIds?: number[], disabledIds?: number[], _activityId?
   selectedRows.value = []
   selectedRadioId.value = undefined
   currentRadioRow.value = undefined
+  seenIds.clear()
   preSelectedIds.value = (selectedIds ?? []).filter((id) => !preDisabledIds.value.includes(id))
   // 清空部门树选中，多选模式清空跨页缓存的勾选
   await nextTick()
@@ -323,7 +349,7 @@ defineExpose({ open })
                   v-model="selectedRadioId"
                   :value="row.id"
                   class="radio-no-label"
-                  :disabled="row.disabled"
+                  :disabled="isRowDisabled(row)"
                   @change="handleRadioChange(row)"
                 />
               </template>

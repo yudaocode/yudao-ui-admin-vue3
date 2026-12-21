@@ -11,7 +11,7 @@ import download from '@/utils/download'
 import { dateColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { IqcForm } from './components'
 
@@ -187,7 +187,7 @@ onMounted(handleRefresh)
         />
       </ElFormItem>
       <ElFormItem label="检测人员" prop="inspectorUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.inspectorUserId"
           placeholder="请选择检测人员"
           clearable

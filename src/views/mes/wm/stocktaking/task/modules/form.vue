@@ -25,7 +25,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { StockTakingPlanSelect } from '@/views/mes/wm/stocktaking/plan/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import StockTakingTaskLineList from './line-list.vue'
 import StockTakingTaskResultList from './result-list.vue'
@@ -324,7 +324,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="盘点人" prop="userId">
-            <UserSelectV2 v-model="formData.userId" :disabled="isDetail" />
+            <UserDialogSelect v-model="formData.userId" :disabled="isDetail" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="24">

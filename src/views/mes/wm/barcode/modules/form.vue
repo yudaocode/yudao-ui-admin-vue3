@@ -36,7 +36,7 @@ import {
   WmWarehouseLocationSelect,
   WmWarehouseSelect
 } from '@/views/mes/wm/warehouse/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'BarcodeForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -377,7 +377,7 @@ defineExpose({ open })
         label="人员"
         prop="bizId"
       >
-        <UserSelectV2 v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
+        <UserDialogSelect v-model="formData.bizId" @change="handleBizSelect" class="!w-1/1" />
       </ElFormItem>
       <ElFormItem
         v-else-if="formData.bizType === BarcodeBizTypeEnum.CLIENT"

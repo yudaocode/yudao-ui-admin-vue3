@@ -9,7 +9,7 @@ import {
 } from '@/api/pms/kb/interaction/share'
 import { Qrcode } from '@/components/qrcode'
 import { base64ToFile, downloadFileFromBlobPart } from '@/utils/download'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' })
 
@@ -142,7 +142,11 @@ defineExpose({ open })
         </div>
       </ElFormItem>
       <ElFormItem label="分享给成员">
-        <UserSelectV2 v-model="shareUserIds" :multiple="true" placeholder="请选择内部分享成员" />
+        <UserDialogSelect
+          v-model="shareUserIds"
+          :multiple="true"
+          placeholder="请选择内部分享成员"
+        />
       </ElFormItem>
     </ElForm>
     <template #footer>

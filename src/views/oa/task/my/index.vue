@@ -7,7 +7,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { deleteReceivedTask, getReceivedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { getTaskStatusProgress } from '@/views/oa/utils'
 
 import { OaTaskDetail } from '../components'
@@ -125,7 +125,7 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="发布人" prop="publisherUserId">
-        <UserSelectV2 v-model="queryParams.publisherUserId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.publisherUserId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="发布时间" prop="publishTime">
         <ElDatePicker

@@ -10,7 +10,7 @@ import {
 } from '@/api/oa/meetingroom/booking'
 import { DICT_TYPE, OaMeetingRoomReminderType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { OaMeetingRoomSelectDialog } from '../../room/components'
 
@@ -171,7 +171,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="主持人" prop="moderatorUserId">
-            <UserSelectV2 v-model="formData.moderatorUserId" />
+            <UserDialogSelect v-model="formData.moderatorUserId" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
@@ -188,7 +188,7 @@ defineExpose({ open })
         </ElCol>
       </ElRow>
       <ElFormItem label="参会人员" prop="attendeeUserIds">
-        <UserSelectV2 v-model="formData.attendeeUserIds" :multiple="true" />
+        <UserDialogSelect v-model="formData.attendeeUserIds" :multiple="true" />
       </ElFormItem>
       <ElFormItem label="会议说明" prop="description">
         <ElInput

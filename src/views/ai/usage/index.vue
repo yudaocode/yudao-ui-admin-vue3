@@ -8,7 +8,7 @@ import { parseId } from '@/utils'
 import { AgentSelect } from '@/views/ai/agent/components'
 import { ModelSelect } from '@/views/ai/model/components'
 import { AiModelTypeEnum } from '@/utils/constants'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import UsageDetailTable from './modules/detail-table.vue'
 import UsageSummaryCard from './modules/summary-card.vue'
@@ -105,7 +105,7 @@ onMounted(() => {
         />
       </ElFormItem>
       <ElFormItem label="用户" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.userId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>

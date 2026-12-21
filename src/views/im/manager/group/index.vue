@@ -12,7 +12,7 @@ import {
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import GroupBanForm from './modules/ban-form.vue'
 import GroupDetail from './modules/detail.vue'
@@ -132,7 +132,11 @@ onMounted(handleRefresh)
         />
       </ElFormItem>
       <ElFormItem label="群主" prop="ownerUserId">
-        <UserSelectV2 v-model="queryParams.ownerUserId" placeholder="请选择群主" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.ownerUserId"
+          placeholder="请选择群主"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="群状态" prop="status">
         <ElSelect

@@ -13,7 +13,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { MessageContentPreview } from '../components'
 import PrivateMessageDetail from './modules/detail.vue'
@@ -91,10 +91,14 @@ onMounted(() => {
       label-width="88px"
     >
       <ElFormItem label="发送人" prop="senderId">
-        <UserSelectV2 v-model="queryParams.senderId" placeholder="请选择发送人" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.senderId"
+          placeholder="请选择发送人"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="接收人" prop="receiverId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.receiverId"
           placeholder="请选择接收人"
           class="!w-240px"

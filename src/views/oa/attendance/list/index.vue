@@ -6,7 +6,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { deleteAttendance, getAttendancePage } from '@/api/oa/attendance'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import OaAttendanceForm from './oa-attendance-form.vue'
 
@@ -91,7 +91,7 @@ onMounted(handleRefresh)
       label-width="68px"
     >
       <ElFormItem label="员工" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.userId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="考勤类型" prop="type">
         <ElSelect

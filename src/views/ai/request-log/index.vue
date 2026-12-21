@@ -10,7 +10,7 @@ import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { AgentSelect } from '@/views/ai/agent/components'
 import { ModelSelect } from '@/views/ai/model/components'
 import { formatTokenCount } from '@/views/ai/utils'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import RequestLogDetail from './modules/detail.vue'
 import RequestLogStatistics from './modules/statistics.vue'
@@ -77,7 +77,6 @@ function handleDetail(id: number) {
 /** 初始化 */
 onMounted(() => {
   handleQuery()
-  // DONE @AI：后端拼接好；别前端了；（后端分页、详情已返回 userNickname，不再加载用户列表；用户筛选仍用 UserSelectV2）
 })
 </script>
 
@@ -104,7 +103,7 @@ onMounted(() => {
         />
       </ElFormItem>
       <ElFormItem label="用户" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.userId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="业务类型" prop="bizType">
         <ElSelect

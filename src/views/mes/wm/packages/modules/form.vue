@@ -9,7 +9,7 @@ import { createPackage, finishPackage, getPackage, updatePackage } from '@/api/m
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdUnitMeasureSelect } from '@/views/mes/md/unit-measure/components'
 import { MesAutoCodeRuleCode, MesWmPackageStatusEnum } from '@/utils/constants'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import PackageLineList from './package-line-list.vue'
 import SubPackageList from './sub-package-list.vue'
@@ -198,7 +198,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="检查员" prop="inspectorUserId">
-            <UserSelectV2 v-model="formData.inspectorUserId" :disabled="isHeaderReadonly" />
+            <UserDialogSelect v-model="formData.inspectorUserId" :disabled="isHeaderReadonly" />
           </ElFormItem>
         </ElCol>
       </ElRow>

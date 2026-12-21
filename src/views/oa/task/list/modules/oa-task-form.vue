@@ -7,7 +7,7 @@ import dayjs from 'dayjs'
 import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createTask, getTask, updateTask } from '@/api/oa/task'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaTaskForm' })
 
@@ -143,7 +143,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="接收人" prop="receiverUserIds">
-            <UserSelectV2
+            <UserDialogSelect
               v-model="formData.receiverUserIds"
               multiple
               placeholder="请选择任务接收人"

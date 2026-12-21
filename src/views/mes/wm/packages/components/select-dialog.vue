@@ -17,7 +17,7 @@ import { getPackagePage } from '@/api/mes/wm/packages'
 import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'WmPackageSelectDialog' })
 
@@ -229,7 +229,7 @@ defineExpose({ open })
           <MdClientSelect v-model="queryParams.clientId" class="!w-220px" />
         </ElFormItem>
         <ElFormItem label="检查员">
-          <UserSelectV2 v-model="queryParams.inspectorUserId" class="!w-220px" />
+          <UserDialogSelect v-model="queryParams.inspectorUserId" class="!w-220px" />
         </ElFormItem>
         <ElFormItem>
           <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>

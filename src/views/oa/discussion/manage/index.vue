@@ -8,7 +8,7 @@ import { deleteDiscussion, getDiscussionManagePage } from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import OaDiscussionForm from './modules/oa-discussion-form.vue'
 
@@ -137,7 +137,11 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem v-if="isSuperAdmin" label="发布人" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" placeholder="请选择发布人" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.userId"
+          placeholder="请选择发布人"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>

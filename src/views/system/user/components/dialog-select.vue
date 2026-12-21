@@ -1,5 +1,5 @@
 <!--
-  系统用户选择器 V2：只读输入框 + 点击弹窗选择
+  系统用户弹窗选择器：只读输入框 + 点击弹窗选择
 
   对齐 MdVendorSelect 架构模式
 
@@ -25,9 +25,9 @@ import { CircleClose, Search } from '@element-plus/icons-vue'
 import { getUserList } from '@/api/system/user'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
-import UserSelectDialogV2 from './user-select-dialog-v2.vue'
+import UserSelectDialog from './select-dialog.vue'
 
-defineOptions({ name: 'UserSelectV2', inheritAttrs: false })
+defineOptions({ name: 'UserDialogSelect', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
@@ -56,7 +56,7 @@ const emit = defineEmits<{
 // 手动透传到外层 div，确保父组件传入的 class / style 等生效
 const attrs = useAttrs()
 
-const dialogRef = ref<InstanceType<typeof UserSelectDialogV2>>()
+const dialogRef = ref<InstanceType<typeof UserSelectDialog>>()
 const hovering = ref(false)
 const selectedItems = ref<UserRespVO[]>([]) // 当前选中的用户，用于名称回显
 
@@ -65,7 +65,7 @@ const displayLabel = computed(() =>
 ) // 输入框显示文本：展示用户昵称，保持简洁
 
 const showClear = computed(
-  () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
+  () => props.clearable && !props.disabled && hovering.value && hasValidPresetValue()
 )
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
@@ -86,7 +86,7 @@ async function resolveItemById(id: number | number[] | undefined) {
   try {
     selectedItems.value = await getUserList(ids)
   } catch (e) {
-    console.error('[UserSelectV2] resolveItemById failed:', e)
+    console.error('[UserDialogSelect] resolveItemById failed:', e)
   }
 }
 
@@ -203,7 +203,7 @@ onMounted(selectCurrentUser)
   </div>
   <!-- 弹窗必须放在 div 外部，否则弹窗内的点击事件会冒泡到 div 触发 handleClick -->
   <!-- Dialog append-to-body 即可-->
-  <UserSelectDialogV2
+  <UserSelectDialog
     ref="dialogRef"
     :multiple="multiple"
     :deptId="deptId"

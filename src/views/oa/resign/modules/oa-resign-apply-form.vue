@@ -2,7 +2,7 @@
 import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import type { FormInstance, FormRules } from 'element-plus'
 import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -109,7 +109,7 @@ defineExpose({ open })
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="工作交接人" prop="handoverUserId">
-        <UserSelectV2 v-model="formData.handoverUserId" placeholder="请选择工作交接人" />
+        <UserDialogSelect v-model="formData.handoverUserId" placeholder="请选择工作交接人" />
       </ElFormItem>
       <ElFormItem label="未完成事宜" prop="unfinishedWork">
         <ElInput

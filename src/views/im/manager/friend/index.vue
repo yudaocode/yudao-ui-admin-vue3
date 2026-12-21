@@ -8,7 +8,7 @@ import { getManagerFriendPage } from '@/api/im/manager/friend'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImFriend' })
 
@@ -75,10 +75,10 @@ onMounted(handleRefresh)
       label-width="80px"
     >
       <ElFormItem label="用户" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.userId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="好友" prop="friendUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.friendUserId"
           placeholder="请选择好友"
           class="!w-240px"

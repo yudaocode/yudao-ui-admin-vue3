@@ -16,7 +16,7 @@ import {
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CardProcessList' })
 
@@ -325,7 +325,7 @@ onMounted(getProcessList)
           </ElCol>
           <ElCol :span="12">
             <ElFormItem label="操作人" prop="userId">
-              <UserSelectV2 v-model="processFormData.userId" />
+              <UserDialogSelect v-model="processFormData.userId" />
             </ElFormItem>
           </ElCol>
         </ElRow>

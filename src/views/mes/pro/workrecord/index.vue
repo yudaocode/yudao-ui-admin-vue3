@@ -13,7 +13,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import WorkRecordStatusBar from './modules/status-bar.vue'
 
@@ -95,7 +95,7 @@ onMounted(handleRefresh)
       label-width="100px"
     >
       <ElFormItem label="用户" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" placeholder="请选择用户" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.userId" placeholder="请选择用户" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="工作站" prop="workstationId">
         <MdWorkstationSelect

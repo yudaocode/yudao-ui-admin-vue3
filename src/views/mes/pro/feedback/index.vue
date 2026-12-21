@@ -12,7 +12,7 @@ import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import FeedbackForm from './modules/form.vue'
 
@@ -152,14 +152,18 @@ onMounted(handleRefresh)
         <MdItemSelect v-model="queryParams.itemId" placeholder="请选择产品物料" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="报工人" prop="feedbackUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.feedbackUserId"
           placeholder="请选择报工人"
           class="!w-240px"
         />
       </ElFormItem>
       <ElFormItem label="记录人" prop="creator">
-        <UserSelectV2 v-model="queryParams.creator" placeholder="请选择记录人" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.creator"
+          placeholder="请选择记录人"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">

@@ -2,7 +2,7 @@
 import type { FormInstance } from 'element-plus'
 
 import { sendManagerChannelMessage } from '@/api/im/manager/channel/message'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { ChannelSelect } from '../../components'
 import { MaterialSelect } from '../../material/components'
@@ -106,7 +106,7 @@ defineExpose({ open })
         label="接收用户"
         prop="receiverUserIds"
       >
-        <UserSelectV2
+        <UserDialogSelect
           v-model="formData.receiverUserIds"
           :multiple="true"
           placeholder="请选择接收用户"

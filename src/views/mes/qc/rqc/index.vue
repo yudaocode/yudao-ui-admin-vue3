@@ -10,7 +10,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { RqcForm } from './components'
 
@@ -183,7 +183,7 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="检测人员" prop="inspectorUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.inspectorUserId"
           placeholder="请选择检测人员"
           clearable

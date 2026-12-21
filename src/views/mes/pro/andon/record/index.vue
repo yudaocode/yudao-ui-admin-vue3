@@ -17,7 +17,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { AndonConfigDialog } from '../config/components'
 import AndonRecordForm from './modules/form.vue'
@@ -133,10 +133,10 @@ onMounted(handleRefresh)
         />
       </ElFormItem>
       <ElFormItem label="发起人" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.userId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="处置人" prop="handlerUserId">
-        <UserSelectV2 v-model="queryParams.handlerUserId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.handlerUserId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="处理状态" prop="status">
         <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">

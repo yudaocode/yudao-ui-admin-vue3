@@ -8,7 +8,7 @@ import type { UserRespVO } from '@/api/system/user'
 import { getAccountUserList, updateAccountUserList } from '@/api/fms/config/account-user'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'FmsAccountSetMemberForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -201,7 +201,7 @@ defineExpose({ open })
   <Dialog v-model="addDialogVisible" title="添加成员" width="560px" append-to-body>
     <ElForm ref="addFormRef" :model="addFormData" :rules="addFormRules" label-width="88px">
       <ElFormItem label="选择用户" prop="userIds">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="addFormData.userIds"
           :multiple="true"
           :disabled-ids="memberUserIds"

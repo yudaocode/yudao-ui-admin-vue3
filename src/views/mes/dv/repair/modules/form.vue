@@ -21,7 +21,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import RepairLineList from './line-list.vue'
 
@@ -307,7 +307,11 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8" v-if="showConfirmFields">
           <ElFormItem label="维修人" prop="acceptedUserId">
-            <UserSelectV2 v-model="formData.acceptedUserId" placeholder="请选择维修人" disabled />
+            <UserDialogSelect
+              v-model="formData.acceptedUserId"
+              placeholder="请选择维修人"
+              disabled
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>
@@ -337,7 +341,11 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8" v-if="showDetailFields">
           <ElFormItem label="验收人" prop="confirmUserId">
-            <UserSelectV2 v-model="formData.confirmUserId" placeholder="请选择验收人" disabled />
+            <UserDialogSelect
+              v-model="formData.confirmUserId"
+              placeholder="请选择验收人"
+              disabled
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>

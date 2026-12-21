@@ -4,7 +4,7 @@ import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { parseId } from '@/utils'
 
 import { getResignApply } from '@/api/oa/resign'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -46,7 +46,7 @@ watch(
         <DictTag :type="DICT_TYPE.OA_APPLY_URGENCY" :value="detailData.urgency ?? ''" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="工作交接人">
-        <UserSelectV2 :model-value="detailData.handoverUserId" disabled />
+        <UserDialogSelect :model-value="detailData.handoverUserId" disabled />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="未完成事宜" :span="2">
         <span class="whitespace-pre-wrap break-words">{{ detailData.unfinishedWork }}</span>

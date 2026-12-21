@@ -11,7 +11,7 @@ import { getManagerFriendRequestPage } from '@/api/im/manager/friend/request'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImFriendRequest' })
 
@@ -68,14 +68,18 @@ onMounted(handleRefresh)
       label-width="80px"
     >
       <ElFormItem label="发起方" prop="fromUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.fromUserId"
           placeholder="请选择发起方"
           class="!w-240px"
         />
       </ElFormItem>
       <ElFormItem label="接收方" prop="toUserId">
-        <UserSelectV2 v-model="queryParams.toUserId" placeholder="请选择接收方" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.toUserId"
+          placeholder="请选择接收方"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="处理结果" prop="handleResult">
         <ElSelect

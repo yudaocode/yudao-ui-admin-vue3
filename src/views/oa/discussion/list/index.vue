@@ -7,7 +7,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { getDiscussionPage } from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaDiscussionList' })
 
@@ -108,7 +108,11 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="发布人" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" placeholder="请选择发布人" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.userId"
+          placeholder="请选择发布人"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>

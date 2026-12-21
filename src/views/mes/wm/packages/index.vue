@@ -9,7 +9,7 @@ import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { MdClientSelect } from '@/views/mes/md/client/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import PackageForm from './modules/form.vue'
 
@@ -113,7 +113,7 @@ onMounted(handleRefresh)
         <MdClientSelect v-model="queryParams.clientId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="检查员" prop="inspectorUserId">
-        <UserSelectV2 v-model="queryParams.inspectorUserId" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.inspectorUserId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>

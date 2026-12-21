@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 
 import { formatDate } from '@/utils/date'
 import { getAttendanceMonthReport } from '@/api/oa/attendance'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaAttendanceMonthReport' })
 
@@ -69,7 +69,7 @@ onMounted(handleRefresh)
         />
       </ElFormItem>
       <ElFormItem label="员工" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-220px" />
+        <UserDialogSelect v-model="queryParams.userId" class="!w-220px" />
       </ElFormItem>
       <ElFormItem>
         <ElButton type="primary" @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>

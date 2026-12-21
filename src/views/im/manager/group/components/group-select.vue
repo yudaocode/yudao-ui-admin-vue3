@@ -1,7 +1,7 @@
 <!--
   群选择器：只读输入框 + 点击弹窗选择
 
-  对齐 UserSelectV2 架构模式
+  对齐 UserDialogSelect 架构模式
 
   交互：显示为只读 el-input，点击打开弹窗（单选模式）进行选择
   Props:

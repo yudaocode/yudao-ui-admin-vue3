@@ -18,7 +18,7 @@ import {
   MesDvMaintenRecordStatusEnum,
   MesDvSubjectTypeEnum
 } from '@/utils/constants'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import MaintenRecordLineList from './line-list.vue'
 
@@ -187,7 +187,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="保养人" prop="userId">
-            <UserSelectV2 v-model="formData.userId" placeholder="请选择保养人" />
+            <UserDialogSelect v-model="formData.userId" placeholder="请选择保养人" />
           </ElFormItem>
         </ElCol>
       </ElRow>

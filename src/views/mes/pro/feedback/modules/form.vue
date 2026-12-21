@@ -26,7 +26,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProTaskSelect } from '@/views/mes/pro/task/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import ItemConsumeList from './item-consume-list.vue'
 import ProductProduceList from './product-produce-list.vue'
@@ -533,7 +533,7 @@ defineExpose({ open })
       <ElRow :gutter="20">
         <ElCol :span="8">
           <ElFormItem label="报工人" prop="feedbackUserId">
-            <UserSelectV2
+            <UserDialogSelect
               v-model="formData.feedbackUserId"
               :disabled="isHeaderReadonly"
               placeholder="请选择报工人"
@@ -554,7 +554,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="审核人" prop="approveUserId">
-            <UserSelectV2
+            <UserDialogSelect
               v-model="formData.approveUserId"
               :disabled="isHeaderReadonly"
               placeholder="请选择审核人"

@@ -7,7 +7,7 @@ import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 import { updateProjectMemberList } from '@/api/pms/pm/project/member'
 import { DICT_TYPE, PmsProjectMemberLevel } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsProjectMemberForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -107,7 +107,7 @@ defineExpose({ open })
       label-width="88px"
     >
       <ElFormItem v-if="!currentMember" label="项目成员" prop="userIds">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="formData.userIds"
           :disabled-ids="existingUserIds"
           :multiple="true"

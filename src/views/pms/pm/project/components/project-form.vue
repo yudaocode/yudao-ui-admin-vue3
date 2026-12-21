@@ -6,7 +6,7 @@ import type { PmsProjectSaveReqVO } from '@/api/pms/pm/project'
 
 import { createProject, getProject, updateProject } from '@/api/pms/pm/project'
 import { PmsProjectLevel, PmsProjectType } from '@/utils/constants'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsProjectForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -202,7 +202,7 @@ defineExpose({ open })
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem v-if="!formData.id && !formData.openStatus" label="项目成员" prop="memberUserIds">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="formData.memberUserIds"
           :multiple="true"
           placeholder="请选择项目成员；创建人会自动加入"

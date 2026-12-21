@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { OaNoteRespVO } from '@/api/oa/note'
 import { getNote, updateNoteShare } from '@/api/oa/note'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaNoteShareForm' })
 
@@ -58,7 +58,7 @@ defineExpose({ open })
     <ElForm v-loading="formLoading" label-width="80px">
       <ElFormItem label="笔记标题">{{ title }}</ElFormItem>
       <ElFormItem label="共享给">
-        <UserSelectV2 v-model="receiverUserIds" multiple placeholder="请选择共享接收人" />
+        <UserDialogSelect v-model="receiverUserIds" multiple placeholder="请选择共享接收人" />
       </ElFormItem>
       <div class="text-13px text-gray-500">清空接收人后保存，将取消这篇笔记的全部共享。</div>
     </ElForm>

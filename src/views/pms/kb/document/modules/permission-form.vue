@@ -20,7 +20,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 interface EditableMember extends Omit<PmsKnowledgeContentPermissionMemberRespVO, 'id'> {
   id?: number // 新增的协作者尚无编号
@@ -217,7 +217,7 @@ defineExpose({ open })
         <ElTableColumn label="协作者" min-width="250">
           <template #default="scope">
             <span v-if="scope.row.ownerStatus">{{ scope.row.userName }}</span>
-            <UserSelectV2
+            <UserDialogSelect
               v-else-if="
                 scope.row.identityType === PmsKnowledgeContentIdentityType.USER && libraryOpenStatus
               "

@@ -14,7 +14,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { GroupSelect } from '@/views/im/manager/group/components'
 import { MESSAGE_GROUP_READ_ENABLED, IM_AT_ALL_NICKNAME } from '@/views/im/utils'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { MessageContentPreview } from '../components'
 import GroupMessageDetail from './modules/detail.vue'
@@ -92,7 +92,11 @@ onMounted(() => {
         <GroupSelect v-model="queryParams.groupId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="发送人" prop="senderId">
-        <UserSelectV2 v-model="queryParams.senderId" placeholder="请选择发送人" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.senderId"
+          placeholder="请选择发送人"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="内容类型" prop="type">
         <ElSelect

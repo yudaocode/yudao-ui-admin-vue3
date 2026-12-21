@@ -3,13 +3,12 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { DeptSaveReqVO } from '@/api/system/dept'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createDept, getDept, getSimpleDeptList, updateDept } from '@/api/system/dept'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'SystemDeptForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -40,7 +39,6 @@ const formRules = reactive<FormRules<DeptSaveReqVO>>({
 })
 const formRef = ref<FormInstance>()
 const deptTree = ref<Tree[]>([]) // 上级部门选项
-const userList = ref<UserSimpleRespVO[]>([]) // 负责人选项
 
 /** 打开表单 */
 async function open(id?: number, parentId?: number) {
@@ -55,8 +53,6 @@ async function open(id?: number, parentId?: number) {
       // 新增下级时，预设上级部门
       formData.value.parentId = parentId
     }
-    // 加载负责人选项
-    userList.value = await getSimpleUserList()
     // 加载部门树
     await loadDeptTree()
   } catch (error) {
@@ -144,14 +140,7 @@ defineExpose({ open })
         />
       </ElFormItem>
       <ElFormItem label="负责人" prop="leaderUserId">
-        <ElSelect v-model="formData.leaderUserId" clearable placeholder="请选择负责人">
-          <ElOption
-            v-for="item in userList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="formData.leaderUserId" placeholder="请选择负责人" />
       </ElFormItem>
       <ElFormItem label="联系电话" prop="phone">
         <ElInput v-model="formData.phone" maxlength="11" placeholder="请输入联系电话" />

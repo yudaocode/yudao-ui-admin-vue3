@@ -19,7 +19,7 @@ import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProTaskSelect } from '@/views/mes/pro/task/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 import { QcIndicatorResultList } from '@/views/mes/qc/indicator-result/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import IpqcLineList from './line-list.vue'
 
@@ -383,7 +383,7 @@ defineExpose({ open })
       <ElRow :gutter="16">
         <ElCol :span="8">
           <ElFormItem label="检测人员" prop="inspectorUserId">
-            <UserSelectV2
+            <UserDialogSelect
               v-model="formData.inspectorUserId"
               placeholder="请选择检测人员"
               class="!w-1/1"

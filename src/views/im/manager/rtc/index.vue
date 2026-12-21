@@ -9,7 +9,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { resolveCallDuration } from '@/views/im/utils'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import RtcCallDetail from './modules/detail.vue'
 
@@ -75,7 +75,7 @@ onMounted(handleRefresh)
       label-width="88px"
     >
       <ElFormItem label="发起人" prop="inviterUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.inviterUserId"
           placeholder="请选择发起人"
           class="!w-240px"

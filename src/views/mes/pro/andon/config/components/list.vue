@@ -11,7 +11,7 @@ import {
 import { DICT_TYPE, MesProAndonLevelEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { RoleSelect } from '@/views/system/role/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AndonConfigDialog' })
 
@@ -163,7 +163,7 @@ defineExpose({ open })
       </ElTableColumn>
       <ElTableColumn label="处置人" align="center" width="180">
         <template #default="scope">
-          <UserSelectV2
+          <UserDialogSelect
             v-if="scope.row.editing"
             v-model="scope.row.handlerUserId"
             placeholder="请选择处置人"

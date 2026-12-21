@@ -4,7 +4,7 @@ import type { OaSealRespVO } from '@/api/oa/seal'
 import { DICT_TYPE, OaSealStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createSeal, getSeal, updateSeal } from '@/api/oa/seal'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaSealForm' })
@@ -159,7 +159,7 @@ defineExpose({ open })
       <ElRow :gutter="20">
         <ElCol :span="12">
           <ElFormItem label="保管人" prop="keeperUserId">
-            <UserSelectV2 v-model="formData.keeperUserId" />
+            <UserDialogSelect v-model="formData.keeperUserId" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

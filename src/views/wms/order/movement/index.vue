@@ -19,7 +19,7 @@ import { formatYuan } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime, defaultShortcuts } from '@/utils/date'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   formatQuantity,
@@ -323,10 +323,18 @@ onMounted(handleRefresh)
         </div>
       </ElFormItem>
       <ElFormItem label="创建用户" prop="creator">
-        <UserSelectV2 v-model="queryParams.creator" class="!w-240px" placeholder="请选择创建用户" />
+        <UserDialogSelect
+          v-model="queryParams.creator"
+          class="!w-240px"
+          placeholder="请选择创建用户"
+        />
       </ElFormItem>
       <ElFormItem label="更新用户" prop="updater">
-        <UserSelectV2 v-model="queryParams.updater" class="!w-240px" placeholder="请选择更新用户" />
+        <UserDialogSelect
+          v-model="queryParams.updater"
+          class="!w-240px"
+          placeholder="请选择更新用户"
+        />
       </ElFormItem>
       <ElFormItem label="创建时间" prop="createTime">
         <ElDatePicker

@@ -3,12 +3,11 @@
 import type { FormInstance } from 'element-plus'
 
 import type { OperateLogPageReqVO, OperateLogRespVO } from '@/api/system/operate-log'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { exportOperateLog, getOperateLogPage } from '@/api/system/operate-log'
-import { getSimpleUserList } from '@/api/system/user'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { UserSelect } from '@/views/system/user/components'
 
 import OperateLogDetail from './modules/detail.vue'
 
@@ -31,7 +30,6 @@ const queryParams = reactive<OperateLogPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const userList = ref<UserSimpleRespVO[]>([]) // 操作人选项
 const detailRef = ref<InstanceType<typeof OperateLogDetail>>()
 
 /** 刷新列表 */
@@ -81,11 +79,7 @@ async function handleExport() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleQuery()
-  // 加载操作人选项
-  userList.value = await getSimpleUserList()
-})
+onMounted(handleQuery)
 </script>
 
 <template>
@@ -101,20 +95,7 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="操作人" prop="userId">
-        <ElSelect
-          v-model="queryParams.userId"
-          clearable
-          filterable
-          placeholder="请输入操作人员"
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="queryParams.userId" placeholder="请输入操作人员" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="操作模块" prop="type">
         <ElInput

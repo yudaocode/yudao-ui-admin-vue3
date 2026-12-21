@@ -10,7 +10,7 @@ import {
   startMeetingRoomBooking,
   submitMeetingRoomBooking
 } from '@/api/oa/meetingroom/booking'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -261,7 +261,7 @@ onMounted(handleRefresh)
         />
       </ElFormItem>
       <ElFormItem label="创建人" prop="creator">
-        <UserSelectV2 v-model="queryParams.creator" class="!w-240px" />
+        <UserDialogSelect v-model="queryParams.creator" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="创建时间" prop="createTime">
         <ElDatePicker

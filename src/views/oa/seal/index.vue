@@ -8,7 +8,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { deleteSeal, getSealPage } from '@/api/oa/seal'
 import { DeptSelect } from '@/views/system/dept/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import OaSealDetail from './modules/oa-seal-detail.vue'
 import OaSealForm from './modules/oa-seal-form.vue'
@@ -167,7 +167,7 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="保管人" prop="keeperUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.keeperUserId"
           placeholder="请选择保管人"
           class="!w-240px"

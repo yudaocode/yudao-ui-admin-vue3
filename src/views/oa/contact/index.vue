@@ -18,7 +18,7 @@ import {
 } from '@/api/oa/contact'
 import { getContactCategoryList } from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import OaContactCategorySelect from './modules/oa-contact-category-select.vue'
 import OaContactCategoryList from './modules/oa-contact-category-list.vue'
@@ -494,7 +494,7 @@ onMounted(() => {
   <Dialog v-model="shareDialogVisible" title="共享联系人" width="560px">
     <ElForm v-loading="shareLoading" label-width="100px">
       <ElFormItem label="共享接收人">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="shareUserIds"
           :disabled="shareLoading"
           :clearable="false"

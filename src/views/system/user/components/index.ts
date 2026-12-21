@@ -1,3 +1,3 @@
-export { default as UserSelect } from './user-select.vue'
-export { default as UserSelectV2 } from './user-select-v2.vue'
+export { default as UserSelect } from './select.vue'
+export { default as UserDialogSelect } from './dialog-select.vue'
 export { default as UserSelectModal } from './select-modal.vue'

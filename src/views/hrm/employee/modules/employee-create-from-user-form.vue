@@ -10,7 +10,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createEmployeeList, getBoundUserIdList } from '@/api/hrm/employee'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
 import { HrmEmployeeSelect } from '../components'
@@ -132,7 +132,7 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="从后台用户批量建档" width="96%" top="4vh">
     <div class="mb-16px flex items-center gap-12px">
       <span class="whitespace-nowrap">选择未建档用户</span>
-      <UserSelectV2
+      <UserDialogSelect
         v-model="selectedUserIds"
         multiple
         :disabled-ids="boundUserIds"

@@ -12,7 +12,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { GroupSelect } from '@/views/im/manager/group/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImGroupRequest' })
 
@@ -73,10 +73,14 @@ onMounted(handleRefresh)
         <GroupSelect v-model="queryParams.groupId" placeholder="请选择群" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="申请人" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" placeholder="请选择申请人" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.userId"
+          placeholder="请选择申请人"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="邀请人" prop="inviterUserId">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="queryParams.inviterUserId"
           placeholder="请选择邀请人"
           class="!w-240px"

@@ -17,7 +17,7 @@ import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import MaintenRecordForm from './modules/form.vue'
 
@@ -127,7 +127,11 @@ onMounted(handleRefresh)
         <DvMachinerySelect v-model="queryParams.machineryId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="保养人" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" placeholder="请选择保养人" class="!w-240px" />
+        <UserDialogSelect
+          v-model="queryParams.userId"
+          placeholder="请选择保养人"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="保养时间" prop="maintenTime">
         <ElDatePicker

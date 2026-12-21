@@ -1,6 +1,6 @@
 <!-- 排班日历 - 按个人视图 -->
 <script lang="ts" setup>
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import CalendarDateCell from './date-cell.vue'
 import CalendarLegend from './legend.vue'
@@ -49,7 +49,7 @@ onMounted(async () => {
     <!-- 顶部：人员选择 -->
     <ElForm :inline="true" label-width="80px" class="mb-10px">
       <ElFormItem label="人员">
-        <UserSelectV2
+        <UserDialogSelect
           v-model="userId"
           placeholder="请输入人员姓名搜索"
           class="!w-200px"
