@@ -3,17 +3,16 @@
 import type { FormInstance } from 'element-plus'
 import type { PropType } from 'vue'
 
-import type { ProductBrandSimpleRespVO } from '@/api/mall/product/brand'
 import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
 import { RefreshRight } from '@element-plus/icons-vue'
 
-import { getSimpleBrandList } from '@/api/mall/product/brand'
 import { getCategoryList } from '@/api/mall/product/category'
 import { useValidator } from '@/hooks/web/useValidator'
 import { assignExistingKeys } from '@/utils'
 import { defaultProps, handleTree } from '@/utils/tree'
+import { BrandSelect } from '@/views/mall/product/brand/components'
 
 defineOptions({ name: 'ProductSpuInfoForm' })
 
@@ -54,7 +53,7 @@ const rules = reactive({
   sliderPicUrls: [required()],
   brandId: [required()]
 })
-const brandList = ref<ProductBrandSimpleRespVO[]>([])
+const brandSelectRef = ref<InstanceType<typeof BrandSelect>>()
 const categoryList = ref<ProductCategoryRespVO[]>([]) // 商品分类树
 
 /** 表单校验 */
@@ -76,11 +75,6 @@ async function refreshCategoryList() {
   categoryList.value = handleTree(data, 'id')
 }
 
-/** 加载商品品牌列表 */
-async function refreshBrandList() {
-  brandList.value = await getSimpleBrandList()
-}
-
 watch(
   () => props.propFormData,
   (data) => {
@@ -95,10 +89,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(async () => {
-  await refreshCategoryList()
-  await refreshBrandList()
-})
+onMounted(refreshCategoryList)
 
 defineExpose({ validate })
 </script>
@@ -130,15 +121,8 @@ defineExpose({ validate })
       <ElButton :icon="RefreshRight" @click="refreshCategoryList" class="ml-1" size="small" />
     </ElFormItem>
     <ElFormItem label="商品品牌" prop="brandId">
-      <ElSelect v-model="formData.brandId" class="w-80!" placeholder="请选择商品品牌">
-        <ElOption
-          v-for="item in brandList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id as number"
-        />
-      </ElSelect>
-      <ElButton :icon="RefreshRight" @click="refreshBrandList" class="ml-1" size="small" />
+      <BrandSelect ref="brandSelectRef" v-model="formData.brandId" class="w-80!" />
+      <ElButton :icon="RefreshRight" @click="brandSelectRef?.refresh()" class="ml-1" size="small" />
     </ElFormItem>
     <ElFormItem label="商品关键字" prop="keyword">
       <ElInput v-model="formData.keyword" class="w-80!" placeholder="请输入商品关键字" />
