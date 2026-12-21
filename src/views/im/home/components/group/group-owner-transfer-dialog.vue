@@ -55,8 +55,6 @@ async function handleOk() {
     message.success('群主转让成功')
     emit('reload')
     visible.value = false
-  } catch (error) {
-    console.warn('[IM GroupOwnerTransferDialog] 转让群主失败', error)
   } finally {
     submitting.value = false
   }

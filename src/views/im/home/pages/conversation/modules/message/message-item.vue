@@ -661,9 +661,11 @@ async function handlePin() {
       cancelButtonText: '取消',
       type: 'warning'
     })
-    await apiPinGroupMessage({ id: group.id, messageId })
-    successMessage('已置顶')
-  } catch {}
+  } catch {
+    return
+  }
+  await apiPinGroupMessage({ id: group.id, messageId })
+  successMessage('已置顶')
 }
 
 /** 复制文本消息：解出 content 字段写入剪贴板，提示「内容已复制到剪贴板」 */
@@ -713,8 +715,10 @@ async function handleRecall() {
   const targetMessage = props.message
   try {
     await confirmDialog('确定要撤回这条消息吗？', '撤回消息')
-    await recall(targetMessage)
-  } catch {}
+  } catch {
+    return
+  }
+  await recall(targetMessage)
 }
 
 /**
@@ -822,10 +826,12 @@ async function handleUnmute() {
   }
   try {
     await confirmDialog('确定解除该成员的禁言吗？', '解除禁言')
-    await cancelMuteMember({ id: group.id, userId: senderId })
-    successMessage('已解除禁言')
-    emit('reload')
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelMuteMember({ id: group.id, userId: senderId })
+  successMessage('已解除禁言')
+  emit('reload')
 }
 
 /** 移除群成员 */
@@ -838,10 +844,12 @@ async function handleKick() {
   const name = senderDisplayName.value || '该成员'
   try {
     await confirmDialog(`确定将「${name}」移出群聊吗？`, '移除成员')
-    await removeGroupMember({ groupId: group.id, memberUserIds: [senderId] })
-    successMessage('已移除')
-    emit('reload')
-  } catch {}
+  } catch {
+    return
+  }
+  await removeGroupMember({ groupId: group.id, memberUserIds: [senderId] })
+  successMessage('已移除')
+  emit('reload')
 }
 
 /** 删除消息 */

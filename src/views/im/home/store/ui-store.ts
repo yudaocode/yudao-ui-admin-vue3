@@ -98,14 +98,14 @@ export const useImUiStore = defineStore('imUiStore', () => {
     position: { x: 0, y: 0 },
     items: [] as ContextMenuItem[],
     /** 选中回调：每次 open 时由调用方传入 */
-    onSelect: null as ((item: ContextMenuItem) => void) | null
+    onSelect: null as ((item: ContextMenuItem) => void | Promise<void>) | null
   })
 
   /** 打开右键菜单 */
   function openContextMenu(
     position: { x: number; y: number },
     items: ContextMenuItem[],
-    onSelect: (item: ContextMenuItem) => void
+    onSelect: (item: ContextMenuItem) => void | Promise<void>
   ) {
     contextMenu.position = position
     contextMenu.items = items

@@ -246,12 +246,7 @@ async function handleDeleteFriend() {
   } catch {
     return
   }
-  try {
-    await friendStore.deleteFriend(target.id, clearConversation.value)
-  } catch (error) {
-    console.warn('[IM UserInfo] 删除好友失败', error)
-    return
-  }
+  await friendStore.deleteFriend(target.id, clearConversation.value)
   message.success('已删除好友')
   emit('deleted', target)
 }

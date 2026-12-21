@@ -45,8 +45,9 @@ function handleSelect(item: MenuItem) {
   if (item.disabled) {
     return
   }
-  uiStore.contextMenu.onSelect?.(item)
+  const result = uiStore.contextMenu.onSelect?.(item)
   uiStore.closeContextMenu()
+  return result
 }
 
 /** 关闭菜单：点遮罩 / 在遮罩上再次右键都会触发 */

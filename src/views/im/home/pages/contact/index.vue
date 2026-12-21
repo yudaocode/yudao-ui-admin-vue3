@@ -196,13 +196,8 @@ async function handleDeleteFriend(friend: FriendLite) {
   } catch {
     return
   }
-  try {
-    // friendStore.deleteFriend 内部已经级联清理对应私聊会话
-    await friendStore.deleteFriend(friendId)
-  } catch (error) {
-    console.warn('[IM contact] 删除好友失败', error)
-    return
-  }
+  // friendStore.deleteFriend 内部已经级联清理对应私聊会话
+  await friendStore.deleteFriend(friendId)
   if (selection.value?.type === 'friend' && selection.value.friend.id === friendId) {
     selection.value = null
   }

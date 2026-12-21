@@ -84,24 +84,28 @@ function handleBan(row: ImGroupManagerRespVO) {
 async function handleUnban(row: ImGroupManagerRespVO) {
   try {
     await message.confirm(`确认解封群「${row.name}」吗？`)
-    // 发起解封
-    await unbanManagerGroup(row.id)
-    message.success('解封成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起解封
+  await unbanManagerGroup(row.id)
+  message.success('解封成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 解散群 */
 async function handleDissolve(row: ImGroupManagerRespVO) {
   try {
     await message.confirm(`确认解散群「${row.name}」吗？`)
-    // 发起解散
-    await dissolveManagerGroup(row.id)
-    message.success('解散成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起解散
+  await dissolveManagerGroup(row.id)
+  message.success('解散成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
