@@ -66,12 +66,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deletePerformanceResultTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePerformanceResultTemplate(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 处理表格多选 */
@@ -83,11 +85,13 @@ function handleRowCheckboxChange(rows: HrmPerformanceResultTemplateRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    await deletePerformanceResultTemplateList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deletePerformanceResultTemplateList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

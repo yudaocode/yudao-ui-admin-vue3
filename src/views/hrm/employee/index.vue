@@ -423,12 +423,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteEmployee(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleEmployeeChanged()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteEmployee(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleEmployeeChanged()
 }
 
 /** 表格选择变化操作 */
@@ -455,12 +457,15 @@ async function handleDeleteBatch() {
         type: 'warning'
       }
     )
-    batchDeleteLoading.value = true
+  } catch {
+    return
+  }
+  batchDeleteLoading.value = true
+  try {
     // 发起删除
     await deleteEmployeeList(ids)
     message.success(t('common.delSuccess'))
     await handleEmployeeChanged()
-  } catch {
   } finally {
     batchDeleteLoading.value = false
   }
@@ -479,11 +484,14 @@ const exportLoading = ref(false)
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportEmployee(queryParams)
     download.excel(data, '员工档案.xlsx')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -524,11 +532,13 @@ async function handleSendArchiveFillMessage() {
       '发送填写档案通知',
       { confirmButtonText: '发送', cancelButtonText: '取消', type: 'info' }
     )
-    const result = await sendEmployeeProfileFillMessage([...checkedIds.value])
-    message.success(
-      `通知发送完成：成功 ${result.successCount} 人，跳过 ${result.skippedCount} 人，失败 ${result.failureCount} 人`
-    )
-  } catch {}
+  } catch {
+    return
+  }
+  const result = await sendEmployeeProfileFillMessage([...checkedIds.value])
+  message.success(
+    `通知发送完成：成功 ${result.successCount} 人，跳过 ${result.skippedCount} 人，失败 ${result.failureCount} 人`
+  )
 }
 
 /** 员工是否允许配置参保方案 */

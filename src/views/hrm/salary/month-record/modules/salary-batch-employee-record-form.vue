@@ -91,9 +91,11 @@ async function handleBeforeClose(done: () => void) {
   }
   try {
     await message.confirm('当前修改尚未保存，确定放弃编辑吗？')
-    edited.value = false
-    done()
-  } catch {}
+  } catch {
+    return
+  }
+  edited.value = false
+  done()
 }
 
 /** 放弃编辑 */
@@ -104,9 +106,11 @@ async function handleCancel() {
   }
   try {
     await message.confirm('当前修改尚未保存，确定放弃编辑吗？')
-    edited.value = false
-    dialogVisible.value = false
-  } catch {}
+  } catch {
+    return
+  }
+  edited.value = false
+  dialogVisible.value = false
 }
 
 /** 保存批量编辑 */

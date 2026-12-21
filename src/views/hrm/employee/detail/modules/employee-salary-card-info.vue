@@ -36,11 +36,13 @@ function openForm() {
 async function handleDelete() {
   try {
     await message.delConfirm('确定删除当前员工的工资卡信息吗？')
-    // 发起删除
-    await deleteEmployeeSalaryCard(props.employeeId)
-    message.success('工资卡删除成功')
-    await getSalaryCard()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteEmployeeSalaryCard(props.employeeId)
+  message.success('工资卡删除成功')
+  await getSalaryCard()
 }
 
 /** 初始化 */

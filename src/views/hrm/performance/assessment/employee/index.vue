@@ -113,15 +113,17 @@ async function handleDelete(ids: number[]) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deletePerformanceArchiveRecords(ids)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-    if (!total.value) {
-      close()
-    }
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePerformanceArchiveRecords(ids)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
+  if (!total.value) {
+    close()
+  }
 }
 
 /** 初始化 */

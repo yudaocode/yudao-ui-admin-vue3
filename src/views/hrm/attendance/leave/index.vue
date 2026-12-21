@@ -79,11 +79,14 @@ function handleSortChange(params: { prop: string | null; order: string | null })
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportAttendanceLeave(getQueryParams())
     download.excel(data, '请假记录.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

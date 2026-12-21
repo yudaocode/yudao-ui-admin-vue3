@@ -160,10 +160,12 @@ async function handleCreateNext() {
     await message.confirm(
       '新建下月工资表后，当前工资表将归入历史工资且不可修改。请确认要新建下月工资表吗？'
     )
-    await createNextSalaryMonthRecord()
-    message.success('新建成功')
-    await init()
-  } catch {}
+  } catch {
+    return
+  }
+  await createNextSalaryMonthRecord()
+  message.success('新建成功')
+  await init()
 }
 
 /** 打开发送工资条表单 */
@@ -182,11 +184,13 @@ async function handleDelete() {
     await message.delConfirm(
       '删除当前工资表后，上月工资表将恢复为当前工资表且支持修改。请确认要删除当前工资表吗？'
     )
-    // 发起删除
-    await deleteSalaryMonthRecord(record.value.id)
-    message.success('删除成功')
-    await init()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSalaryMonthRecord(record.value.id)
+  message.success('删除成功')
+  await init()
 }
 
 /** 查询工资项汇总 */

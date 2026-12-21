@@ -76,7 +76,11 @@ async function submitForm(pass: boolean) {
     message.warning('请选择需要退回的评分节点')
     return
   }
-  await message.confirm(`确认${pass ? '通过' : '驳回'}当前${title.value}？`)
+  try {
+    await message.confirm(`确认${pass ? '通过' : '驳回'}当前${title.value}？`)
+  } catch {
+    return
+  }
   // 提交请求
   submitting.value = true
   try {

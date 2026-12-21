@@ -38,12 +38,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteEmployeeContact(id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteEmployeeContact(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

@@ -62,12 +62,14 @@ async function handleDelete(employeeIds: number[]) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deletePerformanceArchiveEmployeeRecords(employeeIds)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePerformanceArchiveEmployeeRecords(employeeIds)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 选择员工 */

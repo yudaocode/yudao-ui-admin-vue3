@@ -242,10 +242,12 @@ async function handleDeleteTemplate(id?: number) {
   }
   try {
     await message.delConfirm()
-    await deleteSalarySlipTemplate(id)
-    message.success(t('common.delSuccess'))
-    await loadTemplates()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSalarySlipTemplate(id)
+  message.success(t('common.delSuccess'))
+  await loadTemplates()
 }
 
 /** 获得本次发放的模板明细 */

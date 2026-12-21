@@ -165,14 +165,16 @@ async function confirmResult(id?: number) {
   }
   try {
     await message.confirm('确认当前绩效结果？确认后将进入后续流程。')
-    await confirmPerformanceAssessmentResult({
-      assessmentId: id,
-      pass: 1,
-      comment: '结果确认'
-    })
-    message.success('绩效结果已确认')
-    await loadData()
-  } catch {}
+  } catch {
+    return
+  }
+  await confirmPerformanceAssessmentResult({
+    assessmentId: id,
+    pass: 1,
+    comment: '结果确认'
+  })
+  message.success('绩效结果已确认')
+  await loadData()
 }
 
 /** 获取任务分页 */

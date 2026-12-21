@@ -71,11 +71,14 @@ function handleReset() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportAttendanceMonthDailyOverview(getQueryParams())
     download.excel(data, '员工月度打卡概况.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

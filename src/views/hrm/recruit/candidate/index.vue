@@ -238,12 +238,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteRecruitCandidate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await refreshList()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteRecruitCandidate(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await refreshList()
 }
 
 const interviewFormRef = ref<InstanceType<typeof RecruitInterviewForm>>()
@@ -596,12 +598,14 @@ async function handleDeleteBatch() {
   }
   try {
     await message.confirm(`确认删除选中的 ${selectedIds.value.length} 位候选人吗？`)
-    const hasSuccess = await executeBatch(selectedIds.value.map((id) => deleteRecruitCandidate(id)))
-    if (!hasSuccess) {
-      return
-    }
-    await handleBatchSuccess()
-  } catch {}
+  } catch {
+    return
+  }
+  const hasSuccess = await executeBatch(selectedIds.value.map((id) => deleteRecruitCandidate(id)))
+  if (!hasSuccess) {
+    return
+  }
+  await handleBatchSuccess()
 }
 
 /** 批量操作 */

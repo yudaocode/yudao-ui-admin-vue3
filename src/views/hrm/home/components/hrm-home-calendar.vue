@@ -91,7 +91,11 @@ function handleItemClick(item: HrmHomeCalendarItemRespVO) {
 
 /** 删除个人备忘 */
 async function handleDeletePersonalNote(id: number) {
-  await message.delConfirm()
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
   await deleteEmployeePersonalNote(id)
   message.success('删除成功')
   await refreshCalendar()

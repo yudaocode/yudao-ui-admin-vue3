@@ -87,12 +87,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteAttendanceClock(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAttendanceClock(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 选中行操作 */
@@ -114,10 +116,15 @@ async function handleDeleteBatch() {
     await message.confirm(
       `确定删除选中的 ${checkedIds.value.length} 条打卡记录吗？删除后会立即影响日/月考勤统计。`
     )
-    // 发起批量删除
-    batchDeleteLoading.value = true
+  } catch {
+    return
+  }
+  // 发起批量删除
+  batchDeleteLoading.value = true
+  try {
     // 发起删除
     await deleteAttendanceClockList(checkedIds.value)
+    checkedIds.value = []
     message.success(t('common.delSuccess'))
     // 刷新列表
     await handleRefresh()
@@ -130,11 +137,14 @@ async function handleDeleteBatch() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportAttendanceClock(queryParams)
     download.excel(data, '打卡记录.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

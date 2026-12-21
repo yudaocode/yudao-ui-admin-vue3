@@ -133,17 +133,19 @@ async function handleSync() {
 async function handleDelete(option: HrmSalaryOptionRespVO) {
   try {
     await message.delConfirm()
-    // 标准薪资项仅停用，企业自定义薪资项直接删除
-    if (option.templateId) {
-      await updateSalaryOptionEnabled(option.id, false)
-    } else {
-      // 发起删除
-      await deleteSalaryOption(option.id)
-    }
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 标准薪资项仅停用，企业自定义薪资项直接删除
+  if (option.templateId) {
+    await updateSalaryOptionEnabled(option.id, false)
+  } else {
+    // 发起删除
+    await deleteSalaryOption(option.id)
+  }
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

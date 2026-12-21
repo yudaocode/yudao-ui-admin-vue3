@@ -60,7 +60,11 @@ async function submitForm() {
       message.warning('暂无可清理候选人')
       return
     }
-    await message.confirm(`确认将 ${ids.length} 位候选人移至已淘汰状态吗？`)
+    try {
+      await message.confirm(`确认将 ${ids.length} 位候选人移至已淘汰状态吗？`)
+    } catch {
+      return
+    }
     // 提交请求
     const hasSuccess = await executeBatch(
       ids.map((id) =>

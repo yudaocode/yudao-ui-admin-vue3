@@ -54,11 +54,13 @@ async function handleCancel(recordId?: number) {
   }
   try {
     await message.confirm('确认取消该待生效的薪资调整吗？')
-    await cancelSalaryChangeRecord(recordId)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
-    emit('change')
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelSalaryChangeRecord(recordId)
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
+  emit('change')
 }
 
 /** 删除薪资调整记录 */
@@ -68,13 +70,15 @@ async function handleDelete(recordId?: number) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSalaryChangeRecord(recordId)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-    emit('change')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSalaryChangeRecord(recordId)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
+  emit('change')
 }
 
 /** 初始化 */

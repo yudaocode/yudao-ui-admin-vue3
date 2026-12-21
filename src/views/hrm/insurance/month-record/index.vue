@@ -57,7 +57,7 @@ function handleCreate() {
     firstMonthFormRef.value?.open()
     return
   }
-  handleCreateNext()
+  return handleCreateNext()
 }
 
 /** 首月社保表创建成功 */
@@ -70,7 +70,11 @@ function handleCreateFirstSuccess(year: number) {
 async function handleCreateNext() {
   try {
     await message.confirm('新建次月社保后，本月数据将不可修改。请确认要新建次月社保吗？')
-    createLoading.value = true
+  } catch {
+    return
+  }
+  createLoading.value = true
+  try {
     const id = await createNextInsuranceMonthRecord()
     message.success('新建成功')
     handleDetail(id)
@@ -86,12 +90,14 @@ async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
   }
   try {
     await message.delConfirm(`确认删除“${row.title}”吗？`)
-    // 发起删除
-    await deleteInsuranceMonthRecord(row.id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteInsuranceMonthRecord(row.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 是否为可删除的最近社保表 */

@@ -80,20 +80,22 @@ async function handleBatchRemark(clear: boolean) {
     } else {
       const result = await message.prompt('请输入备注', '编辑备注')
       remark = result.value
-      if (remark.length > 500) {
-        message.warning('备注不能超过 500 个字符')
-        return
-      }
     }
-    const success = await executeBatch(
-      selectedRows.value
-        .filter((item): item is HrmSalarySlipRespVO & { id: number } => !!item.id)
-        .map((item) => updateSalarySlipRemark({ id: item.id, remark }))
-    )
-    if (success) {
-      await handleRefresh()
-    }
-  } catch {}
+  } catch {
+    return
+  }
+  if (remark.length > 500) {
+    message.warning('备注不能超过 500 个字符')
+    return
+  }
+  const success = await executeBatch(
+    selectedRows.value
+      .filter((item): item is HrmSalarySlipRespVO & { id: number } => !!item.id)
+      .map((item) => updateSalarySlipRemark({ id: item.id, remark }))
+  )
+  if (success) {
+    await handleRefresh()
+  }
 }
 
 /** 初始化 */

@@ -62,19 +62,20 @@ async function handleStatusChange(row: HrmRecruitChannelRespVO) {
   if (!row.id || row.status === undefined) {
     return
   }
+  // 修改状态的二次确认
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    // 修改状态的二次确认
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要' + text + '招聘渠道"' + row.name + '"吗？')
     // 发起修改状态
     await updateRecruitChannelStatus({ id: row.id, status: row.status })
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 取消后，恢复状态开关
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  // 刷新列表
+  await handleRefresh()
 }
 
 const deleteFormRef = ref<InstanceType<typeof RecruitChannelDeleteForm>>() // 删除表单 Ref

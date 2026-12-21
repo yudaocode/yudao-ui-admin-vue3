@@ -206,13 +206,15 @@ function handleEmployeeSelectionChange(rows: HrmPerformanceAssessmentRespVO[]) {
 async function handleRemoveEmployees() {
   try {
     await message.confirm(`确认移除选中的 ${selectedEmployeeIds.value.length} 名参评员工？`)
-    await removePerformancePlanEmployees({
-      planId: id,
-      employeeIds: selectedEmployeeIds.value
-    })
-    message.success('参评员工移除成功')
-    await getData()
-  } catch {}
+  } catch {
+    return
+  }
+  await removePerformancePlanEmployees({
+    planId: id,
+    employeeIds: selectedEmployeeIds.value
+  })
+  message.success('参评员工移除成功')
+  await getData()
 }
 
 /** 执行计划生命周期操作 */
@@ -226,35 +228,39 @@ async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' |
   }[action]
   try {
     await message.confirm(`确认${actionName}？`)
-    if (action === 'start') {
-      await startPerformancePlan(id)
-    } else if (action === 'open') {
-      await openPerformancePlanScoring(id)
-    } else if (action === 'interview') {
-      await startPerformancePlanInterview(id)
-    } else if (action === 'archive') {
-      await archivePerformancePlan(id)
-    } else {
-      await terminatePerformancePlan(id)
-    }
-    message.success(t('common.updateSuccess'))
-    if (action === 'terminate') {
-      close()
-      return
-    }
-    await getData()
-  } catch {}
+  } catch {
+    return
+  }
+  if (action === 'start') {
+    await startPerformancePlan(id)
+  } else if (action === 'open') {
+    await openPerformancePlanScoring(id)
+  } else if (action === 'interview') {
+    await startPerformancePlanInterview(id)
+  } else if (action === 'archive') {
+    await archivePerformancePlan(id)
+  } else {
+    await terminatePerformancePlan(id)
+  }
+  message.success(t('common.updateSuccess'))
+  if (action === 'terminate') {
+    close()
+    return
+  }
+  await getData()
 }
 
 /** 删除绩效计划 */
 async function handleDelete() {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deletePerformancePlan(id)
-    message.success(t('common.delSuccess'))
-    close()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePerformancePlan(id)
+  message.success(t('common.delSuccess'))
+  close()
 }
 
 /** 初始化 */

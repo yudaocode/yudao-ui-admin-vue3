@@ -71,10 +71,12 @@ async function handleDeleteRecord(id?: number) {
   }
   try {
     await message.delConfirm('删除后，本次发放的工资条将同时删除，是否继续？')
-    await deleteSalarySlipSendRecord(id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSalarySlipSendRecord(id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

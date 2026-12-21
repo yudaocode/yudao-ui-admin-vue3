@@ -133,29 +133,33 @@ async function handleAction(
   }[action]
   try {
     await message.confirm(`确认${actionName}“${plan.name}”？`)
-    if (action === 'score') {
-      await openPerformancePlanScoring(plan.id!)
-    } else if (action === 'interview') {
-      await startPerformancePlanInterview(plan.id!)
-    } else if (action === 'archive') {
-      await archivePerformancePlan(plan.id!)
-    } else {
-      await terminatePerformancePlan(plan.id!)
-    }
-    message.success(t('common.updateSuccess'))
-    await refresh()
-  } catch {}
+  } catch {
+    return
+  }
+  if (action === 'score') {
+    await openPerformancePlanScoring(plan.id!)
+  } else if (action === 'interview') {
+    await startPerformancePlanInterview(plan.id!)
+  } else if (action === 'archive') {
+    await archivePerformancePlan(plan.id!)
+  } else {
+    await terminatePerformancePlan(plan.id!)
+  }
+  message.success(t('common.updateSuccess'))
+  await refresh()
 }
 
 /** 删除绩效计划 */
 async function handleDelete(plan: HrmPerformancePlanRespVO) {
   try {
     await message.delConfirm(`确认删除绩效计划“${plan.name}”？`)
-    // 发起删除
-    await deletePerformancePlan(plan.id!)
-    message.success(t('common.delSuccess'))
-    await refresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePerformancePlan(plan.id!)
+  message.success(t('common.delSuccess'))
+  await refresh()
 }
 
 /** 初始化 */

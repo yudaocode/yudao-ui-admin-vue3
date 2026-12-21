@@ -115,6 +115,13 @@ async function submitForm() {
   if (!valid) {
     return
   }
+  if (formData.value.id) {
+    try {
+      await message.confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？')
+    } catch {
+      return
+    }
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -122,7 +129,6 @@ async function submitForm() {
       await createInsuranceScheme(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await message.confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？')
       await updateInsuranceScheme(formData.value)
       message.success(t('common.updateSuccess'))
     }

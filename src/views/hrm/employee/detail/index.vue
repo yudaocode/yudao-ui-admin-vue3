@@ -207,7 +207,11 @@ async function handleCancelQuit() {
 
 /** 删除员工档案 */
 async function handleDelete() {
-  await message.delConfirm(`确认删除员工“${employee.value.name}”的档案吗？`)
+  try {
+    await message.delConfirm(`确认删除员工“${employee.value.name}”的档案吗？`)
+  } catch {
+    return
+  }
   // 发起删除
   await deleteEmployee(employeeId)
   message.success('删除成功')
@@ -221,7 +225,7 @@ function handleMoreCommand(command: string) {
   } else if (command === 'cancelQuit') {
     handleCancelQuit()
   } else if (command === 'delete') {
-    handleDelete()
+    return handleDelete()
   }
 }
 

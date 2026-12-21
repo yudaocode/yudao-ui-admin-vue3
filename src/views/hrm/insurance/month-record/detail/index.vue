@@ -128,7 +128,11 @@ async function handleStop(ids: number[]) {
   if (!editable.value || ids.length === 0) {
     return
   }
-  await message.confirm(`确认停止选中的 ${ids.length} 名员工参保吗？`)
+  try {
+    await message.confirm(`确认停止选中的 ${ids.length} 名员工参保吗？`)
+  } catch {
+    return
+  }
   await stopInsuranceMonthEmployeeRecordList({ ids })
   message.success('停止参保成功')
   await refreshData()
