@@ -1,12 +1,7 @@
 <!-- AI 工作流：Vue Flow 图编辑器。节点配置保存在 data.config，条件分支、意图识别的出边用 sourceHandle 区分出口 -->
 <script setup lang="ts">
 import type { Connection, EdgeMouseEvent, GraphNode, NodeMouseEvent } from '@vue-flow/core'
-import type { AiAgentRespVO } from '@/api/ai/agent'
-import type { AiChannelRespVO } from '@/api/ai/channel'
-import type { AiKnowledgeRespVO } from '@/api/ai/knowledge'
-import type { AiMcpRespVO } from '@/api/ai/mcp'
-import type { AiModelRespVO } from '@/api/ai/model'
-import type { AiToolRespVO } from '@/api/ai/tool'
+import type { AiWorkflowResourceNames } from '@/api/ai/workflow'
 import type {
   WorkflowGraph,
   WorkflowGraphError,
@@ -22,13 +17,7 @@ import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import { onClickOutside, useClipboard, useEventListener, watchDebounced } from '@vueuse/core'
 
-import { getSimpleAgentList } from '@/api/ai/agent'
-import { getSimpleChannelList } from '@/api/ai/channel'
-import { getSimpleKnowledgeList } from '@/api/ai/knowledge'
-import { getSimpleMcpList } from '@/api/ai/mcp'
-import { getSimpleModelList } from '@/api/ai/model'
-import { getSimpleToolList } from '@/api/ai/tool'
-import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import {
   AiWorkflowNodeTypeLabels,
   WORKFLOW_ADDABLE_NODE_TYPES,
@@ -56,7 +45,6 @@ import {
   nextWorkflowNodeId,
   normalizeEdgeIds,
   sortParentNodesFirst,
-  summarizeWorkflowExtraNode,
   summarizeWorkflowNode,
   useWorkflowHistory
 } from '@/views/ai/workflow/utils'
@@ -92,6 +80,7 @@ defineOptions({ name: 'AiWorkflowGraphEditor' })
 
 const props = defineProps<{
   graph?: any // 存量图；不是 Vue Flow 图时使用默认图
+  resourceNames?: AiWorkflowResourceNames // 存量图引用资源的名称，与 graph 对应；只在创建时读取
   fullscreen?: boolean // 设计页是否全屏，由设计页控制
 }>()
 
@@ -200,51 +189,16 @@ const runStatusMap = ref<Record<string, number>>({}) // 最近一次运行中各
 const selectedNode = computed(() => (selectedId.value ? findNode(selectedId.value) : undefined)) // 选中的节点；已删除时为空
 const selectedMeta = computed(() => getWorkflowNodeMeta(selectedNode.value?.type)) // 选中节点的展示信息：配置面板标题的颜色、图标、说明
 
-const SUMMARY_MODEL_TYPES = [
-  AiModelTypeEnum.CHAT,
-  AiModelTypeEnum.IMAGE,
-  AiModelTypeEnum.VOICE,
-  AiModelTypeEnum.VIDEO,
-  AiModelTypeEnum.MUSIC,
-  AiModelTypeEnum.OCR,
-  AiModelTypeEnum.ASR
-] // 节点卡片摘要中需要模型名称的模型类型：对话（大模型、思维导图）、图片及多媒体节点
+const resourceNames = ref<AiWorkflowResourceNames>({ ...props.resourceNames }) // 节点卡片摘要用到的资源名称：初始为存量图的，配置面板选择资源后补充；只用于展示，不写入图
 
-/** 模型、知识库、Agent、MCP、工具、消息渠道名称，用于节点卡片摘要 */
-const modelNames = ref(new Map<number, string>())
-const knowledgeNames = ref(new Map<number, string>())
-const agentNames = ref(new Map<number, string>())
-const mcpNames = ref(new Map<number, string>())
-const toolNames = ref(new Map<number, string>())
-const channelNames = ref(new Map<number, string>())
+/** 配置面板选择资源后，记下名称用于节点卡片摘要 */
+function setResourceName(kind: keyof AiWorkflowResourceNames, id: number, name: string) {
+  resourceNames.value[kind] = { ...resourceNames.value[kind], [id]: name }
+}
 
 /** 节点卡片摘要：选择了模型、知识库、Agent、MCP、工具、消息渠道的节点显示其名称，其它节点按配置生成 */
 function summaryOf(type: string, config: Record<string, any>) {
-  return [
-    AiWorkflowNodeTypeEnum.LLM,
-    AiWorkflowNodeTypeEnum.KNOWLEDGE,
-    AiWorkflowNodeTypeEnum.AGENT,
-    AiWorkflowNodeTypeEnum.IMAGE,
-    AiWorkflowNodeTypeEnum.OCR,
-    AiWorkflowNodeTypeEnum.ASR,
-    AiWorkflowNodeTypeEnum.SPEECH,
-    AiWorkflowNodeTypeEnum.VIDEO,
-    AiWorkflowNodeTypeEnum.MUSIC,
-    AiWorkflowNodeTypeEnum.MINDMAP,
-    AiWorkflowNodeTypeEnum.MCP,
-    AiWorkflowNodeTypeEnum.TOOL,
-    AiWorkflowNodeTypeEnum.INTENT,
-    AiWorkflowNodeTypeEnum.CHANNEL
-  ].includes(type)
-    ? summarizeWorkflowExtraNode(type, config, {
-        models: modelNames.value,
-        knowledges: knowledgeNames.value,
-        agents: agentNames.value,
-        mcps: mcpNames.value,
-        tools: toolNames.value,
-        channels: channelNames.value
-      })
-    : summarizeWorkflowNode(type, config)
+  return summarizeWorkflowNode(type, config, resourceNames.value)
 }
 
 /** 沿连线逆向可达的节点编号，不含自身 */
@@ -1015,26 +969,6 @@ function handlePaneClick() {
   contextMenu.value = undefined
 }
 
-/** 加载节点卡片摘要用到的模型、知识库、Agent、MCP、工具、消息渠道名称 */
-async function getSummaryNames() {
-  const [modelLists, knowledges, agents, mcps, tools, channels] = await Promise.all([
-    Promise.all(
-      SUMMARY_MODEL_TYPES.map((type) => getSimpleModelList(type).catch((): AiModelRespVO[] => []))
-    ),
-    getSimpleKnowledgeList().catch((): AiKnowledgeRespVO[] => []),
-    getSimpleAgentList().catch((): AiAgentRespVO[] => []),
-    getSimpleMcpList().catch((): AiMcpRespVO[] => []),
-    getSimpleToolList().catch((): AiToolRespVO[] => []),
-    getSimpleChannelList().catch((): AiChannelRespVO[] => [])
-  ])
-  modelNames.value = new Map(modelLists.flat().map((item) => [item.id, item.name]))
-  knowledgeNames.value = new Map(knowledges.map((item) => [item.id, item.name]))
-  agentNames.value = new Map(agents.map((item) => [item.id, item.name]))
-  mcpNames.value = new Map(mcps.map((item) => [item.id, item.name]))
-  toolNames.value = new Map(tools.map((item) => [item.id, item.name]))
-  channelNames.value = new Map(channels.map((item) => [item.id, item.name]))
-}
-
 /** 节点卡片的操作：从连接点插入节点、单节点试跑 */
 provide(WORKFLOW_NODE_CARD_ACTIONS_KEY, {
   openInsert,
@@ -1072,9 +1006,6 @@ onEdgesChange(() => {
 
 onClickOutside(insertLibraryRef, () => (insertState.value = undefined))
 useEventListener(window, 'keydown', handleKeydown)
-
-/** 初始化 */
-onMounted(getSummaryNames)
 
 /** 供设计页读取图、标记校验错误、定位节点、回显运行状态 */
 defineExpose({ getData, markErrors, selectNode, setRunStatus })
@@ -1288,12 +1219,14 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`llm-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <KnowledgeNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.KNOWLEDGE"
           :key="`knowledge-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('knowledges', id, name)"
         />
         <ConditionNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.CONDITION"
@@ -1320,6 +1253,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`agent-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('agents', id, name)"
         />
         <!-- 联网搜索、循环、人工确认、生图 -->
         <SearchNodeForm
@@ -1345,6 +1279,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`image-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <!-- 文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图 -->
         <FileRecognizeNodeForm
@@ -1356,30 +1291,35 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           v-model:config="selectedNode.data.config"
           :type="selectedNode.type"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <SpeechNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.SPEECH"
           :key="`speech-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <VideoNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.VIDEO"
           :key="`video-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <MusicNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.MUSIC"
           :key="`music-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <MindMapNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.MINDMAP"
           :key="`mindmap-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <!-- MCP 调用、工具执行、意图识别、渠道消息 -->
         <McpNodeForm
@@ -1387,12 +1327,14 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`mcp-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('mcps', id, name)"
         />
         <ToolNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.TOOL"
           :key="`tool-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('tools', id, name)"
         />
         <IntentNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.INTENT"
@@ -1406,6 +1348,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`channel-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('channels', id, name)"
         />
         <div
           v-if="selectedNode.parentNode"

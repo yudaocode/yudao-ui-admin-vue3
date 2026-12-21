@@ -12,7 +12,21 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择知识库后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
+
+const knowledgeSelectRef = ref<InstanceType<typeof KnowledgeSelect>>()
+
+/** 选择知识库：回传名称 */
+function handleKnowledgeChange(id?: number) {
+  const name = knowledgeSelectRef.value?.format(id)
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
 
 /** 点击变量：追加到查询内容 */
 function handleInsert(reference: string) {
@@ -23,7 +37,12 @@ function handleInsert(reference: string) {
 <template>
   <ElForm label-position="top" size="default">
     <ElFormItem label="知识库" required>
-      <KnowledgeSelect v-model="config.knowledgeId" class="w-full" />
+      <KnowledgeSelect
+        ref="knowledgeSelectRef"
+        v-model="config.knowledgeId"
+        class="w-full"
+        @change="handleKnowledgeChange"
+      />
     </ElFormItem>
     <ElFormItem label="查询内容" required>
       <ElInput

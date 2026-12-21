@@ -15,6 +15,10 @@ const props = defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择模型后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const meta = computed(() =>
@@ -44,6 +48,14 @@ const idReference = computed(() => `{{ 节点编号.${meta.value.idField} }}`) /
 const models = ref<AiModelRespVO[]>([])
 const modelLoading = ref(false)
 
+/** 选择模型：回传名称 */
+function handleModelChange(id?: number) {
+  const name = models.value.find((item) => item.id === id)?.name
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
+
 /** 点击变量：追加到文件地址 */
 function handleInsert(reference: string) {
   config.value.fileUrl = (config.value.fileUrl || '') + reference
@@ -69,6 +81,7 @@ onMounted(async () => {
         :placeholder="`请选择${meta.modelLabel}`"
         filterable
         :loading="modelLoading"
+        @change="handleModelChange"
       >
         <ElOption v-for="model in models" :key="model.id" :label="model.name" :value="model.id!">
           <span>{{ model.name }}</span>

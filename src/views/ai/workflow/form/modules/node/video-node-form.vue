@@ -27,6 +27,10 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择模型后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.VIDEO]
@@ -122,12 +126,13 @@ function handleTypeChange() {
   handleModelChange()
 }
 
-/** 切换模型：生成方式、参数重置为模型的默认值，与视频创作页一致 */
+/** 切换模型：回传名称；生成方式、参数重置为模型的默认值，与视频创作页一致 */
 function handleModelChange() {
   if (!selectedModel.value) {
     pruneConfig()
     return
   }
+  emit('resource-name', selectedModel.value.id, selectedModel.value.name)
   if (isGenerate.value && !capability.value.modes.includes(config.value.mode)) {
     config.value.mode = capability.value.modes[0]
   }

@@ -12,9 +12,22 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择模型后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>()
 const focusedField = ref<'systemPrompt' | 'userPrompt'>('userPrompt')
+
+/** 选择模型：回传名称 */
+function handleModelChange(id?: number) {
+  const name = modelSelectRef.value?.format(id)
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
 
 /** 点击变量：追加到最近聚焦的提示词 */
 function handleInsert(reference: string) {
@@ -27,10 +40,12 @@ function handleInsert(reference: string) {
   <ElForm label-position="top" size="default">
     <ElFormItem label="对话模型" required>
       <ModelSelect
+        ref="modelSelectRef"
         v-model="config.modelId"
         class="w-full"
         :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
+        @change="handleModelChange"
       />
     </ElFormItem>
     <ElFormItem label="系统提示词">

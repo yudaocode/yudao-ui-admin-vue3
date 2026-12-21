@@ -15,6 +15,10 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择模型后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.SPEECH]
@@ -27,12 +31,13 @@ const speedFixed = computed(
   () => !!currentModel.value && currentModel.value.minSpeed === currentModel.value.maxSpeed
 ) // 模型不支持调节语速：不传语速
 
-/** 切换模型：音色、格式不在新模型的可选范围时换为默认值；语速超出范围时取最近的边界，不支持调节时去掉 */
+/** 切换模型：回传名称；音色、格式不在新模型的可选范围时换为默认值；语速超出范围时取最近的边界，不支持调节时去掉 */
 function handleModelChange() {
   const model = currentModel.value
   if (!model) {
     return
   }
+  emit('resource-name', model.id, model.name)
   if (!model.voices.some((item) => item.value === config.value.voice)) {
     config.value.voice = model.voices[0]?.value || ''
   }

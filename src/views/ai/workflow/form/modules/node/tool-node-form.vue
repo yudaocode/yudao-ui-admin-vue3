@@ -17,6 +17,10 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择工具后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.TOOL]
@@ -27,8 +31,11 @@ const focusedIndex = ref<number>() // 最近聚焦的入参下标，用于插入
 const selectedTool = computed(() => tools.value.find((tool) => tool.id === config.value.toolId))
 const schemaArguments = computed(() => getWorkflowSchemaArguments(selectedTool.value?.inputSchema)) // 选中工具的入参结构
 
-/** 切换工具：按入参结构重建入参，保留同名入参已填写的值 */
+/** 切换工具：回传名称，按入参结构重建入参，保留同名入参已填写的值 */
 function handleToolChange() {
+  if (selectedTool.value) {
+    emit('resource-name', selectedTool.value.id, selectedTool.value.name)
+  }
   const current: WorkflowNameValue[] = config.value.arguments || []
   config.value.arguments = schemaArguments.value.map((item) => ({
     name: item.name,

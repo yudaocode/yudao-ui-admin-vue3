@@ -11,7 +11,21 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择 Agent 后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
+
+const agentSelectRef = ref<InstanceType<typeof AgentSelect>>()
+
+/** 选择 Agent：回传名称 */
+function handleAgentChange(id?: number) {
+  const name = agentSelectRef.value?.format(id)
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
 
 /** 点击变量：追加到输入提示 */
 function handleInsert(reference: string) {
@@ -22,7 +36,12 @@ function handleInsert(reference: string) {
 <template>
   <ElForm label-position="top" size="default">
     <ElFormItem label="Agent" required>
-      <AgentSelect v-model="config.agentId" :admin="false" />
+      <AgentSelect
+        ref="agentSelectRef"
+        v-model="config.agentId"
+        :admin="false"
+        @change="handleAgentChange"
+      />
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         列出你可用的 Agent（启用，且已公开或由你创建）；运行时按发起用户再次校验
       </div>

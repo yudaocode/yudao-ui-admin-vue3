@@ -17,6 +17,10 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择 MCP 服务后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.MCP]
@@ -40,8 +44,12 @@ function resetArguments() {
   focusedIndex.value = undefined
 }
 
-/** 切换 MCP 服务：清空工具与入参 */
-function handleMcpChange() {
+/** 切换 MCP 服务：回传名称，清空工具与入参 */
+function handleMcpChange(id?: number) {
+  const name = mcps.value.find((mcp) => mcp.id === id)?.name
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
   config.value.toolName = undefined
   config.value.arguments = []
   focusedIndex.value = undefined

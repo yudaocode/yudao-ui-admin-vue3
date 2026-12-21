@@ -17,14 +17,27 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择模型后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.MUSIC]
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>()
 
 const isCustom = computed(() => config.value.generateMode === AiMusicGenerateModeEnum.CUSTOM)
 
 type FocusedField = 'prompt' | 'title' | 'tags' | 'lyric'
 const focused = ref<FocusedField>() // 最近编辑的输入框
+
+/** 选择模型：回传名称 */
+function handleModelChange(id?: number) {
+  const name = modelSelectRef.value?.format(id)
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
 
 /** 点击变量：追加到最近编辑的输入框；没有时按模式追加到歌曲描述或歌词 */
 function handleInsert(reference: string) {
@@ -42,11 +55,13 @@ function handleInsert(reference: string) {
     <ElFormItem label="音乐模型" required>
       <!-- 音乐只支持 Suno（中转） -->
       <ModelSelect
+        ref="modelSelectRef"
         v-model="config.modelId"
         class="w-full"
         :type="AiModelTypeEnum.MUSIC"
         :platform="AiPlatformEnum.SUNO"
         placeholder="请选择音乐模型"
+        @change="handleModelChange"
       />
     </ElFormItem>
     <ElFormItem label="生成模式">

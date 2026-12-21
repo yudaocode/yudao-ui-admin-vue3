@@ -1,11 +1,11 @@
 <!-- AI 工作流：版本弹窗。左侧版本列表，右侧只读预览发布时的画布快照，可把版本恢复为草稿 -->
 <script setup lang="ts">
-import type { AiWorkflowVersionRespVO } from '@/api/ai/workflow'
+import type { AiWorkflowResourceNames, AiWorkflowVersionRespVO } from '@/api/ai/workflow'
 import type { WorkflowGraph } from '@/views/ai/workflow/utils'
 
 import { getWorkflowVersionList, restoreWorkflowVersion } from '@/api/ai/workflow'
 import { formatDateTime } from '@/utils/date'
-import { parseWorkflowRunGraph } from '@/views/ai/workflow/utils'
+import { parseWorkflowRunGraph, pickWorkflowResourceNames } from '@/views/ai/workflow/utils'
 
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue'
 
@@ -26,6 +26,7 @@ const list = ref<AiWorkflowVersionRespVO[]>([]) // 版本列表，含图
 const currentId = ref<number>() // 正在预览的版本编号
 const current = ref<AiWorkflowVersionRespVO>() // 正在预览的版本
 const graph = ref<WorkflowGraph>() // 正在预览的画布快照
+const resourceNames = ref<AiWorkflowResourceNames>() // 正在预览的画布快照引用资源的名称
 let pendingList: Promise<AiWorkflowVersionRespVO[]> | undefined // 进行中的版本列表请求：重新打开弹窗时丢弃，未返回的列表不再回写
 
 const title = computed(() => (workflowName.value ? `版本：${workflowName.value}` : '版本'))
@@ -45,6 +46,7 @@ async function open(options: {
   currentId.value = undefined
   current.value = undefined
   graph.value = undefined
+  resourceNames.value = undefined
   loading.value = true
   const request = (pendingList = getWorkflowVersionList(options.workflowId))
   try {
@@ -73,6 +75,7 @@ function handleSelect(version: AiWorkflowVersionRespVO) {
   currentId.value = version.id
   current.value = version
   graph.value = parseWorkflowRunGraph(version.graph)
+  resourceNames.value = pickWorkflowResourceNames(version)
 }
 
 /** 恢复为草稿：用版本的图覆盖草稿，线上版本不变 */
@@ -163,7 +166,13 @@ defineExpose({ open })
           </template>
         </div>
         <div class="min-h-0 flex-1">
-          <WorkflowRunGraphViewer v-if="graph" :key="currentId" :graph="graph" :status-map="{}" />
+          <WorkflowRunGraphViewer
+            v-if="graph"
+            :key="currentId"
+            :graph="graph"
+            :resource-names="resourceNames"
+            :status-map="{}"
+          />
         </div>
       </div>
     </div>

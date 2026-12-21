@@ -15,12 +15,24 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择消息渠道后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.CHANNEL]
 const channels = ref<AiChannelRespVO[]>([])
 const loading = ref(false)
 const focusedField = ref<'title' | 'content'>('content')
+
+/** 选择消息渠道：回传名称 */
+function handleChannelChange(id?: number) {
+  const name = channels.value.find((channel) => channel.id === id)?.name
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
 
 /** 点击变量：追加到最近聚焦的标题或内容 */
 function handleInsert(reference: string) {
@@ -52,6 +64,7 @@ onMounted(getChannelList)
         filterable
         :loading="loading"
         data-testid="workflow-channel-select"
+        @change="handleChannelChange"
       >
         <ElOption
           v-for="channel in channels"
