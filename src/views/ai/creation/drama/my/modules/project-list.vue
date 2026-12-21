@@ -54,10 +54,12 @@ function handleReset() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm('删除后剧本、资产、分镜一并删除，是否继续？')
-    await deleteDramaProjectMy(id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaProjectMy(id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 defineExpose({ handleRefresh })

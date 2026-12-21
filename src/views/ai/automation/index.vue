@@ -71,12 +71,14 @@ function handleForm(id?: number) {
 async function handleDelete(row: AiAutomationRespVO) {
   try {
     await message.delConfirm(`是否确认删除任务【${row.name}】？执行日志会一起删除。`)
-    // 发起删除
-    await deleteAutomation(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAutomation(row.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 启用、暂停定时任务 */
@@ -89,20 +91,20 @@ async function handleStatusChange(row: AiAutomationRespVO) {
         : `确认要暂停任务【${row.name}】吗？暂停后不再定时执行，仍可以手动执行一次。`
     )
     await updateAutomationStatus(row.id, row.status)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
   } catch {
     // 取消或失败后，恢复开关
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 执行「更多」下拉中的操作 */
 function handleCommand(command: string | number | object, row: AiAutomationRespVO) {
   switch (command) {
     case 'handleExecute':
-      handleExecute(row)
-      break
+      return handleExecute(row)
     case 'handleLog':
       handleLog(row)
       break

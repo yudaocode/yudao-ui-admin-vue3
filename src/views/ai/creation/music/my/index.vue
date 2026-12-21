@@ -96,8 +96,8 @@ function openEdit(item: AiMusicRespVO) {
 
 /** 删除 */
 async function handleDelete(item: AiMusicRespVO) {
+  const title = getMusicTitle(item.title)
   try {
-    const title = getMusicTitle(item.title)
     await message.delConfirm(`确认删除作品《${title}》？删除后不可恢复。`)
   } catch {
     return

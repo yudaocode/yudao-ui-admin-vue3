@@ -179,7 +179,7 @@ async function handleGenerateDetail(command: string) {
 
 /** 更多：生成镜头设计 */
 function handleMoreCommand(command: string) {
-  handleGenerateDetail(command)
+  return handleGenerateDetail(command)
 }
 
 /** 批量：批量关键帧、批量生成视频（未生成、已失败的镜头） */
@@ -208,20 +208,24 @@ async function handleBatchCommand(command: string) {
 async function handleDeleteMotion(id: number) {
   try {
     await message.delConfirm('删除后，已选用它的镜头仍保留视频地址，是否继续？')
-    await deleteDramaMotionReference(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaMotionReference(id)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 /** 删除音频 */
 async function handleDeleteAudio(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaAudio(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaAudio(id)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 /** 初始化 */

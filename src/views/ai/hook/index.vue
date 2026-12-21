@@ -79,22 +79,25 @@ async function handleStatusChange(row: AiHookRespVO) {
         : `确认要停用 Hook【${row.name}】吗？停用后 Agent 下拉不再显示，已选用的 Agent 不再执行，重新开启即恢复。`
     )
     await updateHookStatus(row.id, row.status)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
   } catch {
     // 取消或失败后，恢复开关
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 删除 Hook：仍被 Agent 选用时由后端拒绝 */
 async function handleDelete(row: AiHookRespVO) {
   try {
     await message.delConfirm()
-    await deleteHook(row.id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteHook(row.id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

@@ -99,21 +99,25 @@ async function handleRebuildIndex(row: AiKnowledgeRespVO) {
     await message.confirm(
       `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`
     )
-    await rebuildKnowledgeIndex(row.id!)
-    message.success('已开始后台重建，可在列表查看状态')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await rebuildKnowledgeIndex(row.id!)
+  message.success('已开始后台重建，可在列表查看状态')
+  await handleRefresh()
 }
 
 /** 删除按钮操作 */
 async function handleDelete(row: AiKnowledgeRespVO) {
+  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
   try {
-    const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
     await message.delConfirm(`${agentTip}是否确认删除该知识库？`)
-    await deleteKnowledgeMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeMy(row.id!)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 打开知识库市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */

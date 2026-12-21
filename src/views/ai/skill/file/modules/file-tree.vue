@@ -178,12 +178,14 @@ async function handleDelete() {
   const label = isDirectory(node) ? '目录' : '文件'
   try {
     await message.delConfirm(`是否确认删除${label}"${node.name}"？（目录将递归删除其全部内容）`)
-    // 发起删除
-    await deleteSkillFile(node.id)
-    message.success(t('common.delSuccess'))
-    // 刷新文件树
-    await loadTree()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSkillFile(node.id)
+  message.success(t('common.delSuccess'))
+  // 刷新文件树
+  await loadTree()
 }
 
 /** 初始化 */

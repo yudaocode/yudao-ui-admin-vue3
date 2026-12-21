@@ -165,11 +165,13 @@ async function handleDelete() {
   const storyboardId = props.storyboard.id
   try {
     await message.delConfirm('删除镜头会一并删除其关键帧，是否继续？')
-    await deleteDramaStoryboard(storyboardId)
-    drafts.delete(storyboardId)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaStoryboard(storyboardId)
+  drafts.delete(storyboardId)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 /** 更多操作：提交记录、配音、导入视频、素材成片 */

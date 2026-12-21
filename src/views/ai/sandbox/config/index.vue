@@ -84,22 +84,25 @@ async function handleStatusChange(row: AiSandboxConfigRespVO) {
         : `确认要停用沙箱配置【${row.name}】吗？停用后 Agent 下拉不再显示；已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收，会话与文件保留，重新开启即恢复。`
     )
     await updateSandboxConfigStatus(row.id!, row.status)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
   } catch {
     // 取消或失败后，恢复开关
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 删除按钮操作：仍被 Agent 绑定、或仍有未回收的容器时由后端拒绝 */
 async function handleDelete(row: AiSandboxConfigRespVO) {
   try {
     await message.delConfirm()
-    await deleteSandboxConfig(row.id!)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSandboxConfig(row.id!)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 查看容器：切到沙箱实例页签，按该配置筛选 */

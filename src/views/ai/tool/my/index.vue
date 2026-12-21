@@ -62,10 +62,12 @@ function handleForm(id?: number) {
 async function handleDelete(row: AiToolRespVO) {
   try {
     await message.delConfirm(`是否确认删除工具【${row.name}】？`)
-    await deleteToolMy(row.id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteToolMy(row.id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 打开工具市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */

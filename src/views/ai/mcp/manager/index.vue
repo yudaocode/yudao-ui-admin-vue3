@@ -64,10 +64,12 @@ async function handlePublicStatus(row: AiMcpRespVO) {
     await message.confirm(
       `确认要将MCP【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await updateMcpPublicStatus(row.id!, publicStatus)
-    message.success('操作成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateMcpPublicStatus(row.id!, publicStatus)
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

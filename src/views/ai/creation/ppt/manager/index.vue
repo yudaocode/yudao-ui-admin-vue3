@@ -71,12 +71,14 @@ function openOutline(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm('确定删除该 PPT 吗？只删除记录，图片文件不随之删除。')
-    // 发起删除
-    await deletePpt(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePpt(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出：文件名取标题 */

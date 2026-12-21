@@ -147,12 +147,14 @@ async function handlePublicStatus(row: AiWorkflowRespVO, publicStatus: boolean) 
 async function handleDelete(row: AiWorkflowRespVO) {
   try {
     await message.delConfirm(`是否确认删除工作流【${row.name}】？`)
-    // 发起删除
-    await deleteWorkflow(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteWorkflow(row.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 打开工作流广场：独立隐藏路由，经浏览器后退或侧边菜单返回 */

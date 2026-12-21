@@ -155,10 +155,12 @@ async function handleSelectCandidate(appearance: AiDramaAppearanceRespVO, index:
 async function handleDeleteCandidate(appearance: AiDramaAppearanceRespVO, index: number) {
   try {
     await message.delConfirm('删除这张候选图后，可通过「撤销」恢复，是否继续？')
-    await deleteDramaAppearanceCandidate(appearance.id, index)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaAppearanceCandidate(appearance.id, index)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 /** 撤销上次的候选图变更：恢复为上一版候选图 */
@@ -184,10 +186,12 @@ async function handleGenerateImage(id: number) {
 async function handleDeleteAppearance(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaAppearance(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaAppearance(id)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 // ========== 样音 ==========
@@ -215,10 +219,12 @@ async function handleSelectAudio(id: number) {
 async function handleDeleteAudio(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaAudio(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaAudio(id)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 /** 供父组件打开抽屉 */

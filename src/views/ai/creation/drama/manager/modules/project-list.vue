@@ -63,10 +63,12 @@ async function handlePublicStatus(row: AiDramaProjectRespVO) {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(`确认要将该项目设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await updateDramaProjectPublicStatus({ id: row.id, publicStatus })
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateDramaProjectPublicStatus({ id: row.id, publicStatus })
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

@@ -83,22 +83,25 @@ async function handleStatusChange(row: AiChannelRespVO) {
   try {
     await message.confirm(`确认要${enable ? '启用' : '停用'}渠道【${row.name}】吗？`)
     await updateChannelStatusMy(row.id!, row.status)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
   } catch {
     // 取消或失败后，恢复开关
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 删除按钮操作 */
 async function handleDelete(row: AiChannelRespVO) {
   try {
     await message.delConfirm(`是否确认删除渠道【${row.name}】？`)
-    await deleteChannelMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteChannelMy(row.id!)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

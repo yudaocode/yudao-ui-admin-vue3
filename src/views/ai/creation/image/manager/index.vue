@@ -60,10 +60,12 @@ async function handlePublicStatus(row: AiImageRespVO) {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(`确认要将该图片设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await updateImage({ id: row.id, publicStatus })
-    message.success('操作成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateImage({ id: row.id, publicStatus })
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

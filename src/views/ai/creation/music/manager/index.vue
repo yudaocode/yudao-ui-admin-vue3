@@ -60,10 +60,12 @@ async function handlePublicStatus(row: AiMusicRespVO) {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(`确认要将该音乐设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await updateMusic({ id: row.id, publicStatus })
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateMusic({ id: row.id, publicStatus })
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 const audioRef = ref<HTMLAudioElement>()

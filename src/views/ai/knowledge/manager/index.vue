@@ -59,10 +59,12 @@ async function handlePublicStatus(row: AiKnowledgeRespVO) {
     await message.confirm(
       `确认要将知识库【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await updateKnowledgePublicStatus(row.id!, publicStatus)
-    message.success('操作成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateKnowledgePublicStatus(row.id!, publicStatus)
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

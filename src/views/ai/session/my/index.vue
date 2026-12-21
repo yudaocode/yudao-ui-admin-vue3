@@ -245,7 +245,7 @@ function handleMenuCommand(command: string) {
   } else if (command === 'pin' && activeSession.value) {
     handleSessionPin(activeSession.value)
   } else if (command === 'delete' && activeSession.value) {
-    handleSessionDelete(activeSession.value)
+    return handleSessionDelete(activeSession.value)
   }
 }
 
@@ -253,13 +253,15 @@ function handleMenuCommand(command: string) {
 async function handleSessionDelete(session: AiSessionRespVO) {
   try {
     await message.delConfirm(`确认删除会话「${session.title}」？`)
-    await deleteSessionMy(session.id)
-    if (session.id === activeSessionId.value) {
-      resetSession()
-    }
-    message.success(t('common.delSuccess'))
-    await getSessionList()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSessionMy(session.id)
+  if (session.id === activeSessionId.value) {
+    resetSession()
+  }
+  message.success(t('common.delSuccess'))
+  await getSessionList()
 }
 
 // ==================== 输入区：模型、思考档位、联网、附件 ====================

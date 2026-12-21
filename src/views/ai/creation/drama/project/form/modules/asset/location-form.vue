@@ -52,11 +52,13 @@ function open(location?: AiDramaLocationRespVO) {
 async function handleDeleteCandidate(index: number) {
   try {
     await message.delConfirm('删除这张候选图后，可通过「撤销」恢复，是否继续？')
-    await deleteDramaLocationCandidate(formData.id!, index)
-    formData.selectedIndex = undefined
-    message.success('删除成功')
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaLocationCandidate(formData.id!, index)
+  formData.selectedIndex = undefined
+  message.success('删除成功')
+  emit('success')
 }
 
 /** 提交表单 */

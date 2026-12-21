@@ -68,12 +68,14 @@ function handleDetail(row: AiAgentMemoryRespVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm('删除后将根据历史对话重新生成该记忆，是否确认删除？')
-    // 发起删除
-    await deleteMemory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteMemory(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的记忆编号 */
@@ -85,13 +87,15 @@ function handleRowCheckboxChange(rows: AiAgentMemoryRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？')
-    // 发起批量删除
-    await deleteMemoryList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteMemoryList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

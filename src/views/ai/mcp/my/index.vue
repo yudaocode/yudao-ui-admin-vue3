@@ -61,13 +61,15 @@ function handleForm(id?: number) {
 
 /** 删除按钮操作 */
 async function handleDelete(row: AiMcpRespVO) {
+  const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
   try {
-    const agentTip = row.agentNames?.length ? `被 Agent【${row.agentNames.join('、')}】引用，` : ''
     await message.delConfirm(`${agentTip}是否确认删除该 MCP？`)
-    await deleteMcpMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteMcpMy(row.id!)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 打开 MCP 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */

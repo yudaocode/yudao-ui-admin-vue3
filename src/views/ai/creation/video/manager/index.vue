@@ -59,10 +59,12 @@ async function handlePublicStatus(row: AiVideoRespVO) {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(`确认要将该视频设为【${publicStatus ? '公开' : '不公开'}】吗？`)
-    await updateVideo({ id: row.id, publicStatus })
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateVideo({ id: row.id, publicStatus })
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

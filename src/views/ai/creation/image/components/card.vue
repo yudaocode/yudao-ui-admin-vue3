@@ -90,7 +90,7 @@ function handleCommand(command: 'delete' | AiImageMidjourneyButton) {
     emit('delete', props.image)
     return
   }
-  handleAction(command)
+  return handleAction(command)
 }
 
 /** 执行 Midjourney 按钮：局部重绘打开蒙版弹窗，其它直接提交 */

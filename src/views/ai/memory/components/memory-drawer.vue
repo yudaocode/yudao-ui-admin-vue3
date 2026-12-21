@@ -59,10 +59,12 @@ async function handleSave() {
 async function handleClear() {
   try {
     await message.confirm('清空后，已有对话不会再被归档为记忆，确认清空？')
-    await clearMemoryMy(props.agentId!)
-    message.success('已清空')
-    await getMemory()
-  } catch {}
+  } catch {
+    return
+  }
+  await clearMemoryMy(props.agentId!)
+  message.success('已清空')
+  await getMemory()
 }
 
 /** 供父组件打开抽屉 */

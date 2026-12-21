@@ -56,10 +56,12 @@ async function handlePublicStatus(row: AiAgentRespVO) {
     await message.confirm(
       `确认要将 Agent「${row.name}」设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await updateAgentPublicStatus(row.id!, publicStatus)
-    message.success('操作成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateAgentPublicStatus(row.id!, publicStatus)
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

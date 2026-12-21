@@ -90,10 +90,12 @@ async function handleDelete(row: AiKnowledgeDocumentRespVO) {
     await message.delConfirm(
       `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`
     )
-    await deleteKnowledgeDocument(row.id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocument(row.id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 跳转到导入文档页面 */
@@ -140,41 +142,43 @@ function handleCommand(command: string, row: AiKnowledgeDocumentRespVO) {
       openImages(row)
       break
     case 'reparse':
-      handleReparse(row)
-      break
+      return handleReparse(row)
     case 'rechunk':
-      handleRechunk(row)
-      break
+      return handleRechunk(row)
   }
 }
 
 /** 重新解析 */
 async function handleReparse(row: AiKnowledgeDocumentRespVO) {
+  const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
   try {
-    const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
     await message.confirm(
       `${tip}将按知识库当前的解析设置重新读取原文，分段规则不变；分段、索引和已提取图片按新结果更新。确认重新解析【${row.name}】吗？`
     )
-    await reprocessKnowledgeDocumentList([row.id])
-    message.success('已开始重新解析')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await reprocessKnowledgeDocumentList([row.id])
+  message.success('已开始重新解析')
+  await handleRefresh()
 }
 
 /** 重新分段 */
 async function handleRechunk(row: AiKnowledgeDocumentRespVO) {
+  const smartTip =
+    row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
+      ? '智能分段会重新调用分段模型（会产生模型费用）。'
+      : ''
   try {
-    const smartTip =
-      row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
-        ? '智能分段会重新调用分段模型（会产生模型费用）。'
-        : ''
     await message.confirm(
       `将按该文档保存的分段规则、Token 上限和分段重叠重建正文分段，原件与图片仍可预览。${smartTip}确认重新分段【${row.name}】吗？`
     )
-    await rechunkKnowledgeDocument(row.id)
-    message.success('已开始重新分段')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await rechunkKnowledgeDocument(row.id)
+  message.success('已开始重新分段')
+  await handleRefresh()
 }
 
 /** 批量重新处理：处理中的文档由后端自动跳过 */
@@ -183,10 +187,12 @@ async function handleBatchReprocess() {
     await message.confirm(
       `确认重新处理选中的 ${selectedIds.value.length} 份文档吗？处理中的文档将自动跳过。`
     )
-    await reprocessKnowledgeDocumentList(selectedIds.value)
-    message.success('已开始重新处理')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await reprocessKnowledgeDocumentList(selectedIds.value)
+  message.success('已开始重新处理')
+  await handleRefresh()
 }
 
 /** 记录勾选的文档编号 */
@@ -200,10 +206,13 @@ async function handleDeleteBatch() {
     await message.delConfirm(
       `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`
     )
-    await deleteKnowledgeDocumentList(selectedIds.value)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocumentList(selectedIds.value)
+  selectedIds.value = []
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

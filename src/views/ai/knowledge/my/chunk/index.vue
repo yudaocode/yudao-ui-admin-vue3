@@ -75,25 +75,28 @@ function handleForm(type: string, id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await deleteKnowledgeChunk(id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeChunk(id)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 修改状态操作 */
 async function handleStatusChange(row: AiKnowledgeChunkRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
     await message.confirm('确认要"' + text + '"该分段吗?停用的分段不参与召回。')
     await updateKnowledgeChunkStatus({ id: row.id as number, status: row.status as number })
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
   } catch {
     // 取消后，进行恢复按钮
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 返回文档列表 */

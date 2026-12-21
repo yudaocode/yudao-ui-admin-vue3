@@ -90,11 +90,13 @@ function startChat(row: AiAgentRespVO) {
 async function handleDelete(row: AiAgentRespVO) {
   try {
     await message.delConfirm('确定删除此 Agent？已有会话、消息和长期记忆会保留。')
-    // 发起删除
-    await deleteAgentMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAgentMy(row.id!)
+  message.success(t('common.delSuccess'))
+  await handleRefresh()
 }
 
 /** 打开 Agent 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */

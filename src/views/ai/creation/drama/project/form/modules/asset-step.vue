@@ -122,10 +122,12 @@ function getSelectedAudio(character: AiDramaCharacterRespVO) {
 async function handleDeleteCharacter(id: number) {
   try {
     await message.delConfirm('删除角色会一并删除其形象与样音，是否继续？')
-    await deleteDramaCharacter(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaCharacter(id)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 // ========== 场景 ==========
@@ -134,10 +136,12 @@ async function handleDeleteCharacter(id: number) {
 async function handleDeleteLocation(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaLocation(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaLocation(id)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 // ========== 道具 ==========
@@ -146,10 +150,12 @@ async function handleDeleteLocation(id: number) {
 async function handleDeleteProp(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaVisualAsset(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaVisualAsset(id)
+  message.success(t('common.delSuccess'))
+  emit('refresh')
 }
 
 /** 初始化 */

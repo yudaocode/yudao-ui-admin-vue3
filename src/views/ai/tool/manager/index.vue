@@ -64,10 +64,12 @@ async function handlePublicStatus(row: AiToolRespVO) {
     await message.confirm(
       `确认要将工具【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await updateToolPublicStatus(row.id, publicStatus)
-    message.success('操作成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateToolPublicStatus(row.id, publicStatus)
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

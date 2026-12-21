@@ -95,21 +95,23 @@ function handleTest(row: AiModelProviderRespVO) {
 async function handleDelete(row: AiModelProviderRespVO) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteModelProvider(row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    const oldSelectedId = selectedId.value
-    if (row.id === oldSelectedId) {
-      const visibleList = filteredList.value
-      const index = visibleList.findIndex((item) => item.id === row.id)
-      selectedId.value = (visibleList[index + 1] ?? visibleList[index - 1])?.id
-    }
-    await handleRefresh()
-    if (selectedId.value !== oldSelectedId) {
-      emitChange()
-    }
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteModelProvider(row.id!)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  const oldSelectedId = selectedId.value
+  if (row.id === oldSelectedId) {
+    const visibleList = filteredList.value
+    const index = visibleList.findIndex((item) => item.id === row.id)
+    selectedId.value = (visibleList[index + 1] ?? visibleList[index - 1])?.id
+  }
+  await handleRefresh()
+  if (selectedId.value !== oldSelectedId) {
+    emitChange()
+  }
 }
 
 /** 初始化：默认选中第一个 */
