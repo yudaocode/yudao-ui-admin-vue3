@@ -86,12 +86,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteApp(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteApp(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 更新支付应用状态 */
@@ -100,12 +102,13 @@ async function handleStatusChange(row: PayAppRespVO) {
   try {
     await message.confirm('确认要"' + text + '""' + row.name + '"应用吗?')
     await updateAppStatus({ id: row.id, status: row.status })
-    message.success(text + '成功')
   } catch {
     // 取消或失败时，还原开关状态
     row.status =
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success(text + '成功')
 }
 
 /** 判断支付应用是否已配置该渠道 */

@@ -70,11 +70,14 @@ function handleDetail(id: number) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportTransfer(queryParams)
     download.excel(data, '转账单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

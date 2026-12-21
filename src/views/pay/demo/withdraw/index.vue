@@ -57,7 +57,11 @@ function handleForm() {
 async function handleTransfer(id: number) {
   try {
     await message.confirm('确认要执行转账操作吗?')
-    loading.value = true
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     // 发起转账
     const payTransferId = await transferDemoWithdraw(id)
     message.success('转账提交成功，转账单号：' + payTransferId)

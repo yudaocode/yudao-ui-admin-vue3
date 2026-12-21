@@ -51,12 +51,14 @@ async function handleRefund(row: PayDemoOrderRespVO) {
   const id = row.id
   try {
     await message.confirm('是否确认退款编号为"' + id + '"的示例订单?')
-    // 发起退款
-    await refundDemoOrder(id)
-    // 刷新列表
-    await handleRefresh()
-    message.success('发起退款成功！')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起退款
+  await refundDemoOrder(id)
+  // 刷新列表
+  await handleRefresh()
+  message.success('发起退款成功！')
 }
 
 // ========== 发起订单弹窗 ==========
