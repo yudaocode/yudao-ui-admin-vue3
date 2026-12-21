@@ -133,27 +133,28 @@ function addNewObject() {
 }
 
 /** 移除消息或信号 */
-function removeObject(type, row) {
-  ElMessageBox.confirm(`确认移除该${type === 'message' ? '消息' : '信号'}吗？`, '提示', {
-    confirmButtonText: '确 认',
-    cancelButtonText: '取 消'
-  })
-    .then(() => {
-      // 从 rootElements 中移除
-      const targetType = type === 'message' ? 'bpmn:Message' : 'bpmn:Signal'
-      const elementIndex = rootElements.value.findIndex(
-        (el) => el.$type === targetType && el.id === row.id
-      )
-      if (elementIndex !== -1) {
-        rootElements.value.splice(elementIndex, 1)
-      }
-      // 触发建模器更新以保存更改
-      saveChanges()
-      // 刷新列表
-      initDataList()
-      message.success('移除成功')
+async function removeObject(type, row) {
+  try {
+    await ElMessageBox.confirm(`确认移除该${type === 'message' ? '消息' : '信号'}吗？`, '提示', {
+      confirmButtonText: '确 认',
+      cancelButtonText: '取 消'
     })
-    .catch(() => console.info('操作取消'))
+  } catch {
+    return
+  }
+  // 从 rootElements 中移除
+  const targetType = type === 'message' ? 'bpmn:Message' : 'bpmn:Signal'
+  const elementIndex = rootElements.value.findIndex(
+    (el) => el.$type === targetType && el.id === row.id
+  )
+  if (elementIndex !== -1) {
+    rootElements.value.splice(elementIndex, 1)
+  }
+  // 触发建模器更新以保存更改
+  saveChanges()
+  // 刷新列表
+  initDataList()
+  message.success('移除成功')
 }
 
 /** 触发建模器更新以保存更改 */

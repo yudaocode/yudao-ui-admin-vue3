@@ -126,39 +126,41 @@ async function saveListenerFiled() {
 }
 
 /** 移除监听器字段 */
-function removeListenerField(index) {
+async function removeListenerField(index) {
   // debugger
-  ElMessageBox.confirm('确认移除该字段吗？', '提示', {
-    confirmButtonText: '确 认',
-    cancelButtonText: '取 消'
-  })
-    .then(() => {
-      fieldsListOfListener.value.splice(index, 1)
-      listenerForm.value.fields.splice(index, 1)
+  try {
+    await ElMessageBox.confirm('确认移除该字段吗？', '提示', {
+      confirmButtonText: '确 认',
+      cancelButtonText: '取 消'
     })
-    .catch(() => console.info('操作取消'))
+  } catch {
+    return
+  }
+  fieldsListOfListener.value.splice(index, 1)
+  listenerForm.value.fields.splice(index, 1)
 }
 
 /** 移除监听器 */
-function removeListener(index) {
-  ElMessageBox.confirm('确认移除该监听器吗？', '提示', {
-    confirmButtonText: '确 认',
-    cancelButtonText: '取 消'
-  })
-    .then(() => {
-      const instances = bpmnInstances()
-      if (!instances || !instances.bpmnElement) {
-        return
-      }
-
-      bpmnElementListeners.value.splice(index, 1)
-      elementListenersList.value.splice(index, 1)
-      updateElementExtensions(
-        instances.bpmnElement,
-        otherExtensionList.value.concat(bpmnElementListeners.value)
-      )
+async function removeListener(index) {
+  try {
+    await ElMessageBox.confirm('确认移除该监听器吗？', '提示', {
+      confirmButtonText: '确 认',
+      cancelButtonText: '取 消'
     })
-    .catch(() => console.info('操作取消'))
+  } catch {
+    return
+  }
+  const instances = bpmnInstances()
+  if (!instances || !instances.bpmnElement) {
+    return
+  }
+
+  bpmnElementListeners.value.splice(index, 1)
+  elementListenersList.value.splice(index, 1)
+  updateElementExtensions(
+    instances.bpmnElement,
+    otherExtensionList.value.concat(bpmnElementListeners.value)
+  )
 }
 
 /** 保存监听器配置 */

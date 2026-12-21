@@ -120,17 +120,14 @@ function handleModelCommand(command: string, row: any) {
       handleDefinitionList(row)
       break
     case 'handleDelete':
-      handleDelete(row)
-      break
+      return handleDelete(row)
     case 'handleExport':
       handleExport(row)
       break
     case 'handleChangeState':
-      handleChangeState(row)
-      break
+      return handleChangeState(row)
     case 'handleClean':
-      handleClean(row)
-      break
+      return handleClean(row)
     case 'handleReport':
       router.push({
         name: 'BpmProcessInstanceReport',
@@ -171,53 +168,61 @@ async function handleCategoryCommand(command: string, row: any) {
 async function handleDelete(row: any) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteModel(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteModel(row.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  emit('success')
 }
 
 /** 清理流程模型 */
 async function handleClean(row: any) {
   try {
     await message.confirm('是否确认清理流程名字为"' + row.name + '"的数据项?')
-    // 发起清理
-    await cleanModel(row.id)
-    message.success('清理成功')
-    // 刷新列表
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起清理
+  await cleanModel(row.id)
+  message.success('清理成功')
+  // 刷新列表
+  emit('success')
 }
 
 /** 启用或停用流程模型 */
 async function handleChangeState(row: any) {
   const state = row.processDefinition.suspensionState
   const newState = state === 1 ? 2 : 1
+  const id = row.id
+  const statusState = state === 1 ? '停用' : '启用'
+  const content = '是否确认' + statusState + '流程名字为"' + row.name + '"的数据项?'
   try {
-    const id = row.id
-    const statusState = state === 1 ? '停用' : '启用'
-    const content = '是否确认' + statusState + '流程名字为"' + row.name + '"的数据项?'
     await message.confirm(content)
-    // 发起修改状态
-    await updateModelState(id, newState)
-    message.success(statusState + '成功')
-    // 刷新列表
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起修改状态
+  await updateModelState(id, newState)
+  message.success(statusState + '成功')
+  // 刷新列表
+  emit('success')
 }
 
 /** 发布流程 */
 async function handleDeploy(row: any) {
   try {
     await message.confirm('是否确认发布该流程？')
-    // 发起部署
-    await deployModel(row.id)
-    message.success(t('发布成功'))
-    // 刷新列表
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起部署
+  await deployModel(row.id)
+  message.success(t('发布成功'))
+  // 刷新列表
+  emit('success')
 }
 
 /** 跳转到指定流程定义列表 */
@@ -332,17 +337,19 @@ async function handleRenameConfirm() {
 
 /** 删除分类 */
 async function handleDeleteCategory() {
+  if (props.categoryInfo.modelList.length > 0) {
+    return message.warning('该分类下仍有流程定义,不允许删除')
+  }
   try {
-    if (props.categoryInfo.modelList.length > 0) {
-      return message.warning('该分类下仍有流程定义,不允许删除')
-    }
     await message.confirm('确认删除分类吗?')
-    // 发起删除
-    await deleteCategory(props.categoryInfo.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCategory(props.categoryInfo.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  emit('success')
 }
 
 /** 新增、编辑或复制流程模型 */

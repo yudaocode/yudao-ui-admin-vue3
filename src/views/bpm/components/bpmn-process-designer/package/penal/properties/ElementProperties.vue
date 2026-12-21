@@ -66,23 +66,24 @@ function openAttributesForm(attr, index) {
 }
 
 /** 移除扩展属性 */
-function removeAttributes(attr, index) {
+async function removeAttributes(attr, index) {
   console.log(attr, 'attr')
-  ElMessageBox.confirm('确认移除该属性吗？', '提示', {
-    confirmButtonText: '确 认',
-    cancelButtonText: '取 消'
-  })
-    .then(() => {
-      elementPropertyList.value.splice(index, 1)
-      bpmnElementPropertyList.value.splice(index, 1)
-      // 新建一个属性字段的保存列表
-      const propertiesObject = bpmnInstances().moddle.create(`${prefix}:Properties`, {
-        values: bpmnElementPropertyList.value
-      })
-      updateElementExtensions(propertiesObject)
-      resetAttributesList()
+  try {
+    await ElMessageBox.confirm('确认移除该属性吗？', '提示', {
+      confirmButtonText: '确 认',
+      cancelButtonText: '取 消'
     })
-    .catch(() => console.info('操作取消'))
+  } catch {
+    return
+  }
+  elementPropertyList.value.splice(index, 1)
+  bpmnElementPropertyList.value.splice(index, 1)
+  // 新建一个属性字段的保存列表
+  const propertiesObject = bpmnInstances().moddle.create(`${prefix}:Properties`, {
+    values: bpmnElementPropertyList.value
+  })
+  updateElementExtensions(propertiesObject)
+  resetAttributesList()
 }
 
 /** 保存扩展属性 */

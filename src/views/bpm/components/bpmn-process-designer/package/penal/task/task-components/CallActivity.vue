@@ -84,14 +84,16 @@ function openVariableForm(type, data, index) {
 async function removeVariable(type, index) {
   try {
     await message.delConfirm()
-    if (type === 'in') {
-      inVariableList.value.splice(index, 1)
-    }
-    if (type === 'out') {
-      outVariableList.value.splice(index, 1)
-    }
-    updateElementExtensions()
-  } catch {}
+  } catch {
+    return
+  }
+  if (type === 'in') {
+    inVariableList.value.splice(index, 1)
+  }
+  if (type === 'out') {
+    outVariableList.value.splice(index, 1)
+  }
+  updateElementExtensions()
 }
 
 /** 保存传入或传出参数 */

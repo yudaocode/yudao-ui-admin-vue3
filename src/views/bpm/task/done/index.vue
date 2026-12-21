@@ -73,10 +73,12 @@ function handleDetail(row: any) {
 async function handleWithdraw(row: BpmTaskRespVO) {
   try {
     await message.confirm('确定要撤回该任务吗？')
-    await withdrawTask(row.id)
-    message.success('撤回成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await withdrawTask(row.id)
+  message.success('撤回成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

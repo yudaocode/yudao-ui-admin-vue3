@@ -444,7 +444,7 @@ function processRestart() {
 }
 
 /** 对齐选中的元素 */
-function elementsAlign(align) {
+async function elementsAlign(align) {
   const Align = bpmnModeler.get('alignElements')
   const Selection = bpmnModeler.get('selection')
   const SelectedElements = Selection.get()
@@ -453,13 +453,16 @@ function elementsAlign(align) {
     // alert('请按住 Ctrl 键选择多个元素对齐
     return
   }
-  ElMessageBox.confirm('自动对齐可能造成图形变形，是否继续？', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
-    Align.trigger(SelectedElements, align)
-  })
+  try {
+    await ElMessageBox.confirm('自动对齐可能造成图形变形，是否继续？', '警告', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+  } catch {
+    return
+  }
+  Align.trigger(SelectedElements, align)
 }
 
 /*-----------------------------    方法结束     ---------------------------------*/
