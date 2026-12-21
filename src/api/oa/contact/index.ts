@@ -25,7 +25,7 @@ export interface OaContactRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 外部联系人新增/修改 Request VO
+/** OA 外部联系人新增/修改 Request VO */
 export interface OaContactSaveReqVO {
   id?: number // 联系人编号
   categoryId?: number // 分类编号
@@ -85,7 +85,7 @@ export const createContact = (data: OaContactSaveReqVO) => {
   return request.post<number>({ url: '/oa/contact/create', data })
 }
 
-/** 修改联系人 */
+/** 更新联系人 */
 export const updateContact = (data: OaContactSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/contact/update', data })
 }

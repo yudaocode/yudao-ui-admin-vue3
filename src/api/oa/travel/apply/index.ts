@@ -22,7 +22,7 @@ export interface OaTravelApplyRespVO {
   fileUrls: string[] // 附件地址列表
 }
 
-// 出差申请新增/修改 Request VO
+/** 出差申请新增/修改 Request VO */
 export interface OaTravelApplySaveReqVO {
   id?: number // 编号
   reason?: string // 出差事由
@@ -53,7 +53,7 @@ export interface OaTravelApplyPageReqVO extends PageParam {
   reimburseStatus?: boolean // 报销状态
 }
 
-/** 获得本人出差申请分页 */
+/** 查询本人出差申请分页 */
 export const getTravelApplyPage = (params: OaTravelApplyPageReqVO) => {
   return request.get<PageResult<OaTravelApplyRespVO>>({ url: '/oa/travel-apply/page', params })
 }
@@ -63,17 +63,17 @@ export const getApprovedTravelApplyList = () => {
   return request.get<OaTravelApplyRespVO[]>({ url: '/oa/travel-apply/approved-list' })
 }
 
-/** 获得出差申请详情 */
+/** 查询出差申请详情 */
 export const getTravelApply = (id: number) => {
   return request.get<OaTravelApplyRespVO>({ url: '/oa/travel-apply/get', params: { id } })
 }
 
-/** 创建出差申请草稿 */
+/** 新增出差申请草稿 */
 export const createTravelApply = (data: OaTravelApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/travel-apply/create', data })
 }
 
-/** 修改出差申请草稿 */
+/** 更新出差申请草稿 */
 export const updateTravelApply = (data: OaTravelApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/travel-apply/update', data })
 }

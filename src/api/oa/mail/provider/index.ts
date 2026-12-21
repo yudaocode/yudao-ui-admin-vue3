@@ -19,7 +19,7 @@ export interface OaMailProviderRespVO {
   status: number // 状态
 }
 
-// 企业邮箱服务配置新增/修改 Request VO
+/** 企业邮箱服务配置新增/修改 Request VO */
 export interface OaMailProviderSaveReqVO {
   id?: number // 服务配置编号
   name: string // 名称
@@ -40,7 +40,7 @@ export const getMailProvider = (id: number) =>
 export const createMailProvider = (data: OaMailProviderSaveReqVO) =>
   request.post<number>({ url: '/oa/mail-provider/create', data })
 
-/** 修改服务配置 */
+/** 更新服务配置 */
 export const updateMailProvider = (data: OaMailProviderSaveReqVO) =>
   request.put<boolean>({ url: '/oa/mail-provider/update', data })
 

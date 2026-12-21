@@ -32,14 +32,14 @@ export interface HrmPerformanceResultTemplateRespVO {
   updateTime?: Date // 更新时间
 }
 
-/** 创建绩效结果模板 */
+/** 新增绩效结果模板 */
 export const createPerformanceResultTemplate = async (
   data: HrmPerformanceResultTemplateSaveReqVO
 ) => {
   return await request.post<number>({ url: '/hrm/performance/result-template/create', data })
 }
 
-/** 修改绩效结果模板 */
+/** 更新绩效结果模板 */
 export const updatePerformanceResultTemplate = async (
   data: HrmPerformanceResultTemplateSaveReqVO
 ) => {
@@ -68,7 +68,7 @@ export const getPerformanceResultTemplate = async (id: number) => {
   })
 }
 
-/** 获得绩效结果模板分页 */
+/** 查询绩效结果模板分页 */
 export const getPerformanceResultTemplatePage = async (
   params: HrmPerformanceResultTemplatePageReqVO
 ) => {
@@ -78,7 +78,7 @@ export const getPerformanceResultTemplatePage = async (
   })
 }
 
-/** 获得绩效结果模板精简列表 */
+/** 查询绩效结果模板精简列表 */
 export const getPerformanceResultTemplateSimpleList = async (params?: { status?: number }) => {
   return await request.get<HrmPerformanceResultTemplateRespVO[]>({
     url: '/hrm/performance/result-template/simple-list',

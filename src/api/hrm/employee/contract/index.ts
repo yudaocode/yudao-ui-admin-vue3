@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工合同 VO
+/** HRM 员工合同 VO */
 export interface HrmEmployeeContractRespVO {
   id?: number // 合同编号
   employeeId?: number // 员工编号
@@ -19,7 +19,7 @@ export interface HrmEmployeeContractRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 员工合同保存 Request VO
+/** HRM 员工合同保存 Request VO */
 export interface HrmEmployeeContractSaveReqVO {
   id?: number // 合同编号
   employeeId?: number // 员工编号
@@ -50,7 +50,7 @@ export const createEmployeeContract = async (data: HrmEmployeeContractSaveReqVO)
   return await request.post<number>({ url: '/hrm/employee/contract/create', data })
 }
 
-/** 修改员工合同 */
+/** 更新员工合同 */
 export const updateEmployeeContract = async (data: HrmEmployeeContractSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/contract/update', data })
 }

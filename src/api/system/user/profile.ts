@@ -38,7 +38,7 @@ export const getUserProfile = () => {
   return request.get<ProfileVO>({ url: '/system/user/profile/get' })
 }
 
-/** 修改用户个人信息 */
+/** 更新用户个人信息 */
 export const updateUserProfile = (data: UserProfileUpdateReqVO) => {
   return request.put<boolean>({ url: '/system/user/profile/update', data })
 }

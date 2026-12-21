@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工参保信息 VO
+/** HRM 员工参保信息 VO */
 export interface HrmInsuranceEmployeeInfoRespVO {
   id?: number // 员工参保信息编号
   employeeId?: number // 员工编号
@@ -14,7 +14,7 @@ export interface HrmInsuranceEmployeeInfoRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 员工参保信息保存 Request VO
+/** HRM 员工参保信息保存 Request VO */
 export interface HrmInsuranceEmployeeInfoSaveReqVO {
   id?: number // 员工参保信息编号
   employeeId?: number // 员工编号

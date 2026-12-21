@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 工资条薪资项 VO
+/** 工资条薪资项 VO */
 export interface HrmSalarySlipOptionRespVO {
   name?: string // 工资项名称
   type?: number // 工资项类型
@@ -11,7 +11,7 @@ export interface HrmSalarySlipOptionRespVO {
   children?: HrmSalarySlipOptionRespVO[] // 子工资条项
 }
 
-// 工资条 VO
+/** 工资条 VO */
 export interface HrmSalarySlipRespVO {
   id?: number // 工资条编号
   sendRecordId?: number // 工资条发放记录编号
@@ -32,7 +32,7 @@ export interface HrmSalarySlipRespVO {
   createTime?: Date // 创建时间
 }
 
-// 工资条备注修改 Request VO
+/** 工资条备注修改 Request VO */
 export interface SalarySlipRemarkReqVO {
   id: number // 工资条编号
   remark?: string // 备注
@@ -49,7 +49,7 @@ export interface HrmSalarySlipPageReqVO extends PageParam {
   remark?: string // 备注
 }
 
-/** 获得工资条分页 */
+/** 查询工资条分页 */
 export const getSalarySlipPage = async (params: HrmSalarySlipPageReqVO) => {
   return await request.get<PageResult<HrmSalarySlipRespVO>>({
     url: '/hrm/salary/slip/page',

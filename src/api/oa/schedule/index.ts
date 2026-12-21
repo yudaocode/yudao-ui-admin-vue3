@@ -23,7 +23,7 @@ export interface OaScheduleRespVO {
   }[] // 参与人阅读信息，仅详情返回
 }
 
-// OA 日程新增/修改 Request VO
+/** OA 日程新增/修改 Request VO */
 export interface OaScheduleSaveReqVO {
   id?: number // 日程编号
   type: number // 日程类型
@@ -77,7 +77,7 @@ export const createSchedule = (data: OaScheduleSaveReqVO) => {
   return request.post<number>({ url: '/oa/schedule/create', data })
 }
 
-/** 修改日程 */
+/** 更新日程 */
 export const updateSchedule = (data: OaScheduleSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/schedule/update', data })
 }

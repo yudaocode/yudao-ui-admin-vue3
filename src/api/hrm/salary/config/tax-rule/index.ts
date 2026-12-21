@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 计税规则 VO
+/** 计税规则 VO */
 export interface HrmSalaryTaxRuleRespVO {
   id?: number // 计税规则编号
   name: string // 计税规则名称
@@ -13,7 +13,7 @@ export interface HrmSalaryTaxRuleRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 计税规则保存 Request VO
+/** HRM 计税规则保存 Request VO */
 export interface HrmSalaryTaxRuleSaveReqVO {
   id?: number // 计税规则编号
   name: string // 计税规则名称
@@ -24,12 +24,12 @@ export interface HrmSalaryTaxRuleSaveReqVO {
   cycleType?: number // 计税周期类型
 }
 
-/** 创建计税规则 */
+/** 新增计税规则 */
 export const createSalaryTaxRule = async (data: HrmSalaryTaxRuleSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/tax-rule/create', data })
 }
 
-/** 修改计税规则 */
+/** 更新计税规则 */
 export const updateSalaryTaxRule = async (data: HrmSalaryTaxRuleSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/tax-rule/update', data })
 }
@@ -44,7 +44,7 @@ export const getSalaryTaxRule = async (id: number) => {
   return await request.get<HrmSalaryTaxRuleRespVO>({ url: '/hrm/salary/tax-rule/get?id=' + id })
 }
 
-/** 获得计税规则列表 */
+/** 查询计税规则列表 */
 export const getSalaryTaxRuleList = async () => {
   return await request.get<HrmSalaryTaxRuleRespVO[]>({ url: '/hrm/salary/tax-rule/list' })
 }

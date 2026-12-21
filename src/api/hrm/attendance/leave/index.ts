@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 考勤请假 VO
+/** HRM 考勤请假 VO */
 export interface HrmAttendanceLeaveRespVO {
   id?: number // 请假记录编号
   employeeId?: number // 员工编号
@@ -22,7 +22,7 @@ export interface HrmAttendanceLeaveRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 请假记录分页 Request VO
+/** HRM 请假记录分页 Request VO */
 export interface HrmAttendanceLeavePageReqVO extends PageParam {
   employeeId?: number // 员工编号
   deptIds?: number[] // 部门编号数组
@@ -33,7 +33,7 @@ export interface HrmAttendanceLeavePageReqVO extends PageParam {
   sortingFields?: { field: string; order: string }[] // 排序字段
 }
 
-/** 获得请假分页 */
+/** 查询请假分页 */
 export const getAttendanceLeavePage = async (params: HrmAttendanceLeavePageReqVO) => {
   return await request.get<PageResult<HrmAttendanceLeaveRespVO>>({
     url: '/hrm/attendance/leave/page',

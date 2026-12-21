@@ -19,7 +19,7 @@ export interface OaAnnouncementRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 公告新增/修改 Request VO
+/** OA 公告新增/修改 Request VO */
 export interface OaAnnouncementSaveReqVO {
   id?: number // 公告编号
   type: number // 公告类型
@@ -65,7 +65,7 @@ export const createAnnouncement = (data: OaAnnouncementSaveReqVO) => {
   return request.post<number>({ url: '/oa/announcement/create', data })
 }
 
-/** 修改公告 */
+/** 更新公告 */
 export const updateAnnouncement = (data: OaAnnouncementSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/announcement/update', data })
 }

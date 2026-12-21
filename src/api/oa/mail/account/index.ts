@@ -10,7 +10,7 @@ export interface OaMailAccountRespVO {
   status: number // 状态
 }
 
-// 企业邮箱账号新增/修改 Request VO
+/** 企业邮箱账号新增/修改 Request VO */
 export interface OaMailAccountSaveReqVO {
   id?: number // 账号编号
   providerId: number | undefined // 服务配置编号
@@ -41,7 +41,7 @@ export const createMailAccount = (data: OaMailAccountSaveReqVO) => {
   return request.post<number>({ url: '/oa/mail-account/create', data })
 }
 
-/** 修改本人账号 */
+/** 更新本人账号 */
 export const updateMailAccount = (data: OaMailAccountSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/mail-account/update', data })
 }

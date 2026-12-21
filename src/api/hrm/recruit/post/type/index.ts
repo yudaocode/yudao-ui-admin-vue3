@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 招聘职位类型 VO
+/** 招聘职位类型 VO */
 export interface HrmRecruitPostTypeRespVO {
   id: number // 职位类型编号
   name: string // 类型名称

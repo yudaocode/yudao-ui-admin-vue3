@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工档案 VO
+/** HRM 员工档案 VO */
 export interface HrmEmployeeRespVO {
   id?: number // 员工编号
   name: string // 员工姓名
@@ -51,7 +51,7 @@ export interface HrmEmployeeRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 员工确认入职 Request VO
+/** HRM 员工确认入职 Request VO */
 export interface HrmEmployeeConfirmEntryReqVO {
   id?: number // 员工编号
   name: string // 员工姓名
@@ -90,7 +90,7 @@ export interface HrmEmployeeConfirmEntryReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工档案新增/修改 Request VO
+/** HRM 员工档案新增/修改 Request VO */
 export interface HrmEmployeeSaveReqVO {
   id?: number // 员工编号
   name: string // 员工姓名
@@ -129,13 +129,13 @@ export interface HrmEmployeeSaveReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工状态数量 VO
+/** HRM 员工状态数量 VO */
 export interface HrmEmployeeStatusCountRespVO {
   status: number // 状态页签
   count: number // 数量
 }
 
-// HRM 员工部门统计 VO
+/** HRM 员工部门统计 VO */
 export interface HrmEmployeeDeptStatisticsRespVO {
   deptId: number // 部门编号
   activeCount: number // 在职员工人数
@@ -143,12 +143,12 @@ export interface HrmEmployeeDeptStatisticsRespVO {
   nonFullTimeCount: number // 非全职员工人数
 }
 
-// HRM 员工再入职 Request VO
+/** HRM 员工再入职 Request VO */
 export interface HrmEmployeeRehireReqVO extends HrmEmployeeRespVO {
   employeeId?: number // 员工编号
 }
 
-// HRM 员工转正 Request VO
+/** HRM 员工转正 Request VO */
 export interface HrmEmployeeRegularReqVO {
   employeeId?: number // 员工编号
   reason?: number // 异动原因
@@ -161,7 +161,7 @@ export interface HrmEmployeeRegularReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工调岗 Request VO
+/** HRM 员工调岗 Request VO */
 export interface HrmEmployeeTransferReqVO {
   employeeId?: number // 员工编号
   reason?: number // 异动原因
@@ -174,7 +174,7 @@ export interface HrmEmployeeTransferReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工晋升 Request VO
+/** HRM 员工晋升 Request VO */
 export interface HrmEmployeePromoteReqVO {
   employeeId?: number // 员工编号
   reason?: number // 异动原因
@@ -187,7 +187,7 @@ export interface HrmEmployeePromoteReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工降级 Request VO
+/** HRM 员工降级 Request VO */
 export interface HrmEmployeeDemoteReqVO {
   employeeId?: number // 员工编号
   reason?: number // 异动原因
@@ -200,7 +200,7 @@ export interface HrmEmployeeDemoteReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工转为全职 Request VO
+/** HRM 员工转为全职 Request VO */
 export interface HrmEmployeeConvertToFullTimeReqVO {
   employeeId?: number // 员工编号
   reason?: number // 异动原因
@@ -214,7 +214,7 @@ export interface HrmEmployeeConvertToFullTimeReqVO {
   remark?: string // 备注
 }
 
-// HRM 从后台用户批量创建员工 Request VO
+/** HRM 从后台用户批量创建员工 Request VO */
 export interface HrmEmployeeCreateFromUserReqVO {
   userId: number // 后台用户编号
   jobNumber: string // 工号
@@ -232,14 +232,14 @@ export interface HrmEmployeeCreateFromUserReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工通知发送结果 Response VO
+/** HRM 员工通知发送结果 Response VO */
 export interface HrmEmployeeNotifyRespVO {
   successCount: number // 发送成功数量
   skippedCount: number // 无后台账号跳过数量
   failureCount: number // 发送失败数量
 }
 
-// HRM 员工导入结果 VO
+/** HRM 员工导入结果 VO */
 export interface HrmEmployeeImportRespVO {
   createJobNumbers: string[] // 新增成功的工号
   updateJobNumbers: string[] // 更新成功的工号
@@ -254,7 +254,7 @@ export interface HrmEmployeeImportResponse {
   data: HrmEmployeeImportRespVO // 导入结果
 }
 
-// HRM 员工离职 Request VO
+/** HRM 员工离职 Request VO */
 export interface HrmEmployeeQuitReqVO {
   employeeId?: number // 员工编号
   planQuitTime?: Date // 计划离职时间
@@ -265,13 +265,13 @@ export interface HrmEmployeeQuitReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工取消离职 Request VO
+/** HRM 员工取消离职 Request VO */
 export interface HrmEmployeeCancelQuitReqVO {
   employeeId: number // 员工编号
   reason: string // 取消原因
 }
 
-// HRM 员工档案分页 Request VO
+/** HRM 员工档案分页 Request VO */
 export interface HrmEmployeePageReqVO extends PageParam {
   ids?: number[] // 员工编号列表
   search?: string // 员工姓名、工号或手机号，模糊匹配
@@ -368,7 +368,7 @@ export const sendEmployeeProfileFillMessage = async (employeeIds: number[]) => {
   })
 }
 
-/** 修改员工档案 */
+/** 更新员工档案 */
 export const updateEmployee = async (data: HrmEmployeeSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/update', data })
 }

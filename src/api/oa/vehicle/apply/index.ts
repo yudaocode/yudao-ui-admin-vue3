@@ -24,7 +24,7 @@ export interface OaVehicleApplyRespVO {
   createTime?: Date // 创建时间
 }
 
-// 用车申请新增/修改 Request VO
+/** 用车申请新增/修改 Request VO */
 export interface OaVehicleApplySaveReqVO {
   id?: number // 编号
   vehicleId?: number // 车辆编号
@@ -68,7 +68,7 @@ export const createVehicleApply = (data: OaVehicleApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/vehicle-apply/create', data })
 }
 
-/** 修改用车申请草稿 */
+/** 更新用车申请草稿 */
 export const updateVehicleApply = (data: OaVehicleApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/vehicle-apply/update', data })
 }

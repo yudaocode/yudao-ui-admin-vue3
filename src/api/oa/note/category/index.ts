@@ -7,7 +7,7 @@ export interface OaNoteCategoryRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 笔记目录新增/修改 Request VO
+/** OA 笔记目录新增/修改 Request VO */
 export interface OaNoteCategorySaveReqVO {
   id?: number // 目录编号
   name: string // 目录名称
@@ -34,7 +34,7 @@ export const createNoteCategory = (data: OaNoteCategorySaveReqVO) => {
   return request.post<number>({ url: '/oa/note-category/create', data })
 }
 
-/** 修改笔记目录 */
+/** 更新笔记目录 */
 export const updateNoteCategory = (data: OaNoteCategorySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/note-category/update', data })
 }

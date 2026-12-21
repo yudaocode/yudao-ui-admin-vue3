@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工联系人 VO
+/** HRM 员工联系人 VO */
 export interface HrmEmployeeContactRespVO {
   id?: number // 联系人编号
   employeeId?: number // 员工编号
@@ -14,7 +14,7 @@ export interface HrmEmployeeContactRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 员工联系人保存 Request VO
+/** HRM 员工联系人保存 Request VO */
 export interface HrmEmployeeContactSaveReqVO {
   id?: number // 联系人编号
   employeeId?: number // 员工编号
@@ -40,7 +40,7 @@ export const createEmployeeContact = async (data: HrmEmployeeContactSaveReqVO) =
   return await request.post<number>({ url: '/hrm/employee/contact/create', data })
 }
 
-/** 修改员工联系人 */
+/** 更新员工联系人 */
 export const updateEmployeeContact = async (data: HrmEmployeeContactSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/contact/update', data })
 }

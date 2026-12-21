@@ -37,7 +37,7 @@ export interface OaSealApplyRespVO {
   createTime?: Date // 创建时间
 }
 
-// 用印申请新增/修改 Request VO
+/** 用印申请新增/修改 Request VO */
 export interface OaSealApplySaveReqVO {
   id?: number // 编号
   sealId?: number // 印章编号
@@ -92,7 +92,7 @@ export const createSealApply = (data: OaSealApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/seal-apply/create', data })
 }
 
-/** 修改用印申请 */
+/** 更新用印申请 */
 export const updateSealApply = (data: OaSealApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/seal-apply/update', data })
 }

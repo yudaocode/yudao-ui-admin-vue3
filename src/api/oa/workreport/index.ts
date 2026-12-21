@@ -33,7 +33,7 @@ export interface OaWorkReportRespVO {
   updateTime?: Date // 更新时间
 }
 
-// OA 工作汇报新增/修改 Request VO
+/** OA 工作汇报新增/修改 Request VO */
 export interface OaWorkReportSaveReqVO {
   id?: number // 汇报编号
   type: number // 汇报类型
@@ -115,7 +115,7 @@ export const createWorkReport = (data: OaWorkReportSaveReqVO) => {
   return request.post<number>({ url: '/oa/work-report/create', data })
 }
 
-/** 修改工作汇报草稿 */
+/** 更新工作汇报草稿 */
 export const updateWorkReport = (data: OaWorkReportSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/work-report/update', data })
 }

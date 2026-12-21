@@ -20,7 +20,7 @@ export interface OaReimbursementRespVO {
   startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
 }
 
-// 费用报销新增/修改 Request VO
+/** 费用报销新增/修改 Request VO */
 export interface OaReimbursementSaveReqVO {
   id?: number // 编号
   title?: string // 标题
@@ -47,7 +47,7 @@ export interface OaReimbursementPageReqVO extends PageParam {
   status?: number // 审批状态
 }
 
-/** 创建费用报销草稿 */
+/** 新增费用报销草稿 */
 export const createReimbursement = (data: OaReimbursementSaveReqVO) => {
   return request.post<number>({ url: '/oa/reimbursement/create', data })
 }
@@ -62,7 +62,7 @@ export const getReimbursement = (id: number) => {
   return request.get<OaReimbursementRespVO>({ url: '/oa/reimbursement/get', params: { id } })
 }
 
-/** 修改费用报销草稿 */
+/** 更新费用报销草稿 */
 export const updateReimbursement = (data: OaReimbursementSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/reimbursement/update', data })
 }

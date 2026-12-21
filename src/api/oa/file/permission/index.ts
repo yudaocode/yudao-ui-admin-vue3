@@ -10,7 +10,7 @@ export interface OaFilePermissionRespVO {
   expireTime?: Date | string // 到期时间
 }
 
-// 云盘共享权限 Request VO
+/** 云盘共享权限 Request VO */
 export interface OaFilePermissionSaveReqVO {
   nodeId: number // 文件节点
   subjectType: number // 主体类型

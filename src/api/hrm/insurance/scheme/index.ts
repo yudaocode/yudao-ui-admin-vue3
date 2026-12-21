@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 社保方案项目 VO
+/** 社保方案项目 VO */
 export interface HrmInsuranceSchemeProjectRespVO {
   id?: number // 社保方案项目编号
   schemeId?: number // 社保方案编号
@@ -14,7 +14,7 @@ export interface HrmInsuranceSchemeProjectRespVO {
   createTime?: Date // 创建时间
 }
 
-// 社保方案 VO
+/** 社保方案 VO */
 export interface HrmInsuranceSchemeRespVO {
   id?: number // 社保方案编号
   name: string // 方案名称
@@ -34,7 +34,7 @@ export interface HrmInsuranceSchemeRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 社保方案项目保存 Request VO
+/** HRM 社保方案项目保存 Request VO */
 export interface HrmInsuranceSchemeProjectSaveReqVO {
   id?: number // 社保方案项目编号
   type?: number // 项目类型
@@ -46,7 +46,7 @@ export interface HrmInsuranceSchemeProjectSaveReqVO {
   personalAmount?: number // 个人缴纳金额
 }
 
-// HRM 社保方案保存 Request VO
+/** HRM 社保方案保存 Request VO */
 export interface HrmInsuranceSchemeSaveReqVO {
   id?: number // 社保方案编号
   name: string // 方案名称
@@ -56,12 +56,12 @@ export interface HrmInsuranceSchemeSaveReqVO {
   projectList?: HrmInsuranceSchemeProjectSaveReqVO[] // 社保项目列表
 }
 
-/** 创建社保方案 */
+/** 新增社保方案 */
 export const createInsuranceScheme = async (data: HrmInsuranceSchemeSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/insurance/scheme/create', data })
 }
 
-/** 修改社保方案 */
+/** 更新社保方案 */
 export const updateInsuranceScheme = async (data: HrmInsuranceSchemeSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/insurance/scheme/update', data })
 }

@@ -19,7 +19,7 @@ export interface HrmOperateLogRespVO {
   createTime: Date // 操作时间
 }
 
-/** 获得操作日志 */
+/** 查询操作日志分页 */
 export const getOperateLogPage = async (params: OperateLogVO) => {
   return await request.get<PageResult<HrmOperateLogRespVO>>({
     url: '/hrm/operate-log/page',

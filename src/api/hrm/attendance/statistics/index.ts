@@ -2,7 +2,7 @@ import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import request from '@/config/axios'
 
-// HRM 月度考勤汇总 VO
+/** HRM 月度考勤汇总 VO */
 export interface HrmAttendanceMonthRecordRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
@@ -35,14 +35,14 @@ export interface HrmAttendanceMonthRecordRespVO {
   fullAttendance: boolean // 是否全勤
 }
 
-// HRM 每日打卡概况 VO
+/** HRM 每日打卡概况 VO */
 export interface HrmAttendanceDailyOverviewRespVO {
   clocks: HrmAttendanceClockRespVO[] // 打卡记录
   attendanceResult?: string // 考勤结果
   overviews: HrmAttendanceDailyOverviewItemVO[] // 打卡概况展示项
 }
 
-// HRM 每日打卡概况展示项 VO
+/** HRM 每日打卡概况展示项 VO */
 export interface HrmAttendanceDailyOverviewItemVO {
   type?: string // 打卡类型
   time?: string // 打卡时间
@@ -50,7 +50,7 @@ export interface HrmAttendanceDailyOverviewItemVO {
   text?: string // 考勤结果
 }
 
-// HRM 月度每日考勤概览 VO
+/** HRM 月度每日考勤概览 VO */
 export interface HrmAttendanceMonthDailyOverviewRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
@@ -63,7 +63,7 @@ export interface HrmAttendanceMonthDailyOverviewRespVO {
   dailyClockMap: Record<string, HrmAttendanceDailyOverviewRespVO> // 每日打卡概况
 }
 
-// HRM 每日考勤明细 VO
+/** HRM 每日考勤明细 VO */
 export interface HrmAttendanceDailyDetailRespVO {
   employeeId: number // 员工编号
   employeeName?: string // 员工姓名
@@ -91,14 +91,14 @@ export interface HrmAttendanceDailyDetailRespVO {
   clockList: HrmAttendanceClockRespVO[] // 打卡记录
 }
 
-// HRM 月度考勤详情 VO
+/** HRM 月度考勤详情 VO */
 export interface HrmAttendanceMonthDetailRespVO {
   summary: HrmAttendanceMonthRecordRespVO // 月度汇总
   dailyDetails: HrmAttendanceDailyDetailRespVO[] // 每日明细
   leaves: HrmAttendanceLeaveRespVO[] // 请假记录
 }
 
-// HRM 员工月度考勤汇总分页 Request VO
+/** HRM 员工月度考勤汇总分页 Request VO */
 export interface HrmAttendanceMonthRecordPageReqVO extends PageParam {
   search?: string // 员工姓名或工号，模糊匹配
   employeeId?: number // 员工编号

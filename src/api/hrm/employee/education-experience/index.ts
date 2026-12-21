@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工教育经历 VO
+/** HRM 员工教育经历 VO */
 export interface HrmEmployeeEducationExperienceRespVO {
   id?: number // 教育经历编号
   employeeId?: number // 员工编号
@@ -15,7 +15,7 @@ export interface HrmEmployeeEducationExperienceRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 员工教育经历保存 Request VO
+/** HRM 员工教育经历保存 Request VO */
 export interface HrmEmployeeEducationExperienceSaveReqVO {
   id?: number // 教育经历编号
   employeeId?: number // 员工编号
@@ -44,7 +44,7 @@ export const createEmployeeEducationExperience = async (
   return await request.post<number>({ url: '/hrm/employee/education-experience/create', data })
 }
 
-/** 修改员工教育经历 */
+/** 更新员工教育经历 */
 export const updateEmployeeEducationExperience = async (
   data: HrmEmployeeEducationExperienceSaveReqVO
 ) => {

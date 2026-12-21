@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 工资表薪资项 VO
+/** 工资表薪资项 VO */
 export interface HrmSalaryOptionRespVO {
   id: number // 薪资项编号
   code: number // 薪资项编码
@@ -18,14 +18,14 @@ export interface HrmSalaryOptionRespVO {
   createTime: Date // 创建时间
 }
 
-// 工资表薪资项新增 VO
+/** 工资表薪资项新增 VO */
 export interface SalaryOptionSaveReqVO {
   parentCode?: number // 父薪资项编码
   name: string // 薪资项名称
   remark?: string // 备注
 }
 
-// 薪资项值 VO
+/** 薪资项值 VO */
 export interface SalaryOptionValueVO {
   code?: number // 薪资项编码
   name?: string // 薪资项名称
@@ -63,12 +63,12 @@ export const syncSalaryOption = async () => {
   return await request.put<boolean>({ url: '/hrm/salary/option/sync' })
 }
 
-/** 获得工资表薪资项列表 */
+/** 查询工资表薪资项列表 */
 export const getSalaryOptionList = async () => {
   return await request.get<HrmSalaryOptionRespVO[]>({ url: '/hrm/salary/option/list' })
 }
 
-/** 获得工资表薪资项精简列表 */
+/** 查询工资表薪资项精简列表 */
 export const getSalaryOptionSimpleList = async (adjustable?: boolean) => {
   return await request.get<HrmSalaryOptionRespVO[]>({
     url: '/hrm/salary/option/simple-list',

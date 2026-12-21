@@ -20,7 +20,7 @@ export interface OaSupplyItemRespVO {
   createTime?: Date // 创建时间
 }
 
-// 办公用品新增/修改 Request VO
+/** 办公用品新增/修改 Request VO */
 export interface OaSupplyItemSaveReqVO {
   id?: number // 编号
   deptId?: number // 所属部门
@@ -68,7 +68,7 @@ export const createSupplyItem = (data: OaSupplyItemSaveReqVO) => {
   return request.post<number>({ url: '/oa/supply-item/create', data })
 }
 
-/** 修改办公用品 */
+/** 更新办公用品 */
 export const updateSupplyItem = (data: OaSupplyItemSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/supply-item/update', data })
 }

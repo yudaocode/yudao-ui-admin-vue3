@@ -1,7 +1,7 @@
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import request from '@/config/axios'
 
-// 招聘候选人 VO
+/** 招聘候选人 VO */
 export interface HrmRecruitCandidateRespVO {
   id?: number // 候选人编号
   name: string // 候选人姓名
@@ -45,7 +45,7 @@ export interface HrmRecruitCandidateRespVO {
   updateTime?: Date // 更新时间
 }
 
-// HRM 招聘候选人新增/修改 Request VO
+/** HRM 招聘候选人新增/修改 Request VO */
 export interface HrmRecruitCandidateSaveReqVO {
   id?: number // 候选人编号
   name: string // 候选人姓名
@@ -63,38 +63,38 @@ export interface HrmRecruitCandidateSaveReqVO {
   resumeUrls: string[] // 简历附件地址数组
 }
 
-// 招聘候选人状态统计 VO
+/** 招聘候选人状态统计 VO */
 export interface HrmRecruitStatusCountRespVO {
   status: number // 候选人状态
   count: number // 候选人数量
 }
 
-// 招聘候选人状态修改 VO
+/** 招聘候选人状态修改 VO */
 export interface HrmRecruitCandidateUpdateStatusReqVO {
   id: number // 候选人编号
   status: number // 候选人状态
 }
 
-// 招聘候选人职位修改 VO
+/** 招聘候选人职位修改 VO */
 export interface HrmRecruitCandidateUpdatePostReqVO {
   id: number // 候选人编号
   postId: number // 应聘职位编号
 }
 
-// 招聘候选人渠道修改 VO
+/** 招聘候选人渠道修改 VO */
 export interface HrmRecruitCandidateUpdateChannelReqVO {
   id: number // 候选人编号
   channelId: number // 招聘渠道编号
 }
 
-// 招聘候选人淘汰 VO
+/** 招聘候选人淘汰 VO */
 export interface HrmRecruitCandidateUpdateEliminateReqVO {
   id: number // 候选人编号
   eliminate: string // 淘汰原因
   remark?: string // 备注
 }
 
-// 招聘候选人转员工 Request VO
+/** 招聘候选人转员工 Request VO */
 export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeRespVO {
   candidateId: number // 候选人编号
 }
@@ -156,7 +156,7 @@ export const createRecruitCandidate = async (data: HrmRecruitCandidateSaveReqVO)
   return await request.post<number>({ url: '/hrm/recruit/candidate/create', data })
 }
 
-/** 修改招聘候选人 */
+/** 更新招聘候选人 */
 export const updateRecruitCandidate = async (data: HrmRecruitCandidateSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/candidate/update', data })
 }

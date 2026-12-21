@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 招聘面试 VO
+/** 招聘面试 VO */
 export interface HrmRecruitInterviewRespVO {
   id?: number // 面试编号
   candidateId?: number // 候选人编号
@@ -19,7 +19,7 @@ export interface HrmRecruitInterviewRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 招聘面试新增/修改 Request VO
+/** HRM 招聘面试新增/修改 Request VO */
 export interface HrmRecruitInterviewSaveReqVO {
   id?: number // 面试编号
   candidateId?: number // 候选人编号
@@ -32,7 +32,7 @@ export interface HrmRecruitInterviewSaveReqVO {
   remark?: string // 备注
 }
 
-// 招聘面试结果修改 Request VO
+/** 招聘面试结果修改 Request VO */
 export interface HrmRecruitInterviewResultReqVO {
   id: number // 面试编号
   result: number // 面试结果
@@ -59,7 +59,7 @@ export const createRecruitInterview = async (data: HrmRecruitInterviewSaveReqVO)
   return await request.post<number>({ url: '/hrm/recruit/interview/create', data })
 }
 
-/** 修改招聘面试 */
+/** 更新招聘面试 */
 export const updateRecruitInterview = async (data: HrmRecruitInterviewSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/interview/update', data })
 }

@@ -1,12 +1,12 @@
 import request from '@/config/axios'
 
-// 标准参保类型 VO
+/** 标准参保类型 VO */
 export interface HrmInsuranceStandardTypeRespVO {
   code: string // 参保方案编码
   name: string // 参保方案名称
 }
 
-// 标准参保项目 VO
+/** 标准参保项目 VO */
 export interface HrmInsuranceStandardProjectRespVO {
   type: number // 项目类型
   name: string // 项目名称

@@ -10,7 +10,7 @@ export interface OaVoteOptionRespVO {
   voterUserNames?: string[] // 投票人用户昵称列表
 }
 
-// OA 投票选项新增/修改 Request VO
+/** OA 投票选项新增/修改 Request VO */
 export interface OaVoteOptionSaveReqVO {
   title: string // 选项标题
   color?: string // 选项颜色

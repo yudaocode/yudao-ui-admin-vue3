@@ -19,7 +19,7 @@ export interface OaPlanRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 工作计划新增/修改 Request VO
+/** OA 工作计划新增/修改 Request VO */
 export interface OaPlanSaveReqVO {
   id?: number // 计划编号
   type: number // 计划类型
@@ -85,7 +85,7 @@ export const createPlan = (data: OaPlanSaveReqVO) => {
   return request.post<number>({ url: '/oa/plan/create', data })
 }
 
-/** 修改工作计划 */
+/** 更新工作计划 */
 export const updatePlan = (data: OaPlanSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/plan/update', data })
 }

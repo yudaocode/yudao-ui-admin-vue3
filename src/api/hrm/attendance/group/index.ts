@@ -47,7 +47,7 @@ export interface HrmAttendanceDeductRule {
   misscardDeductMoney: number // 缺卡扣款金额
 }
 
-// HRM 考勤组 VO
+/** HRM 考勤组 VO */
 export interface HrmAttendanceGroupRespVO {
   id?: number // 考勤组编号
   name: string // 考勤组名称
@@ -67,7 +67,7 @@ export interface HrmAttendanceGroupRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 考勤组保存 Request VO
+/** HRM 考勤组保存 Request VO */
 export interface HrmAttendanceGroupSaveReqVO {
   id?: number // 考勤组编号
   name: string // 考勤组名称
@@ -89,7 +89,7 @@ export interface HrmAttendanceGroupPageReqVO extends PageParam {
   defaultStatus?: boolean // 是否默认考勤组
 }
 
-/** 获得考勤组分页 */
+/** 查询考勤组分页 */
 export const getAttendanceGroupPage = async (params: HrmAttendanceGroupPageReqVO) => {
   return await request.get<PageResult<HrmAttendanceGroupRespVO>>({
     url: '/hrm/attendance/group/page',
@@ -111,12 +111,12 @@ export const getMyAttendanceGroup = async (employeeId: number) => {
   })
 }
 
-/** 创建考勤组 */
+/** 新增考勤组 */
 export const createAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/attendance/group/create', data })
 }
 
-/** 修改考勤组 */
+/** 更新考勤组 */
 export const updateAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/attendance/group/update', data })
 }

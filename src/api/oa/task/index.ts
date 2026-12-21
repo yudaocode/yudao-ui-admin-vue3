@@ -41,7 +41,7 @@ export interface OaTaskRespVO {
   updateTime?: Date // 修改时间
 }
 
-// OA 任务新增/修改 Request VO
+/** OA 任务新增/修改 Request VO */
 export interface OaTaskSaveReqVO {
   id?: number // 任务编号
   type: number // 任务类型
@@ -99,7 +99,7 @@ export const createTask = (data: OaTaskSaveReqVO) => {
   return request.post<number>({ url: '/oa/task/create', data })
 }
 
-/** 修改任务 */
+/** 更新任务 */
 export const updateTask = (data: OaTaskSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/task/update', data })
 }

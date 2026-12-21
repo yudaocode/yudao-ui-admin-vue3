@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 月度社保表 VO
+/** 月度社保表 VO */
 export interface HrmInsuranceMonthRecordRespVO {
   id?: number // 月度社保表编号
   title?: string // 标题
@@ -16,7 +16,7 @@ export interface HrmInsuranceMonthRecordRespVO {
   createTime?: Date // 创建时间
 }
 
-// 月度社保表创建 Request VO
+/** 月度社保表创建 Request VO */
 export interface InsuranceMonthRecordCreateReqVO {
   year: number // 年份
   month: number // 月份

@@ -26,7 +26,7 @@ export interface MesCalCalendarTeamShiftItemRespVO {
   sort?: number // 排序
 }
 
-// 排班日历 - 日历天 VO（前端将 day 归一化为 yyyy-MM-dd 后的结构）
+/** 排班日历 - 日历天 VO（前端将 day 归一化为 yyyy-MM-dd 后的结构） */
 export interface CalCalendarDayVO extends Omit<MesCalCalendarRespVO, 'day'> {
   day: string // yyyy-MM-dd
 }

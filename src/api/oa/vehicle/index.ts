@@ -21,7 +21,7 @@ export interface OaVehicleRespVO {
   createTime?: Date // 创建时间
 }
 
-// 车辆新增/修改 Request VO
+/** 车辆新增/修改 Request VO */
 export interface OaVehicleSaveReqVO {
   id?: number // 编号
   no?: string // 车牌号
@@ -70,7 +70,7 @@ export const createVehicle = (data: OaVehicleSaveReqVO) => {
   return request.post<number>({ url: '/oa/vehicle/create', data })
 }
 
-/** 修改车辆 */
+/** 更新车辆 */
 export const updateVehicle = (data: OaVehicleSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/vehicle/update', data })
 }

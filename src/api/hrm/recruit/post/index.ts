@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 招聘职位 VO
+/** 招聘职位 VO */
 export interface HrmRecruitPostRespVO {
   id?: number // 招聘职位编号
   postName: string // 职位名称
@@ -34,7 +34,7 @@ export interface HrmRecruitPostRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 招聘职位新增/修改 Request VO
+/** HRM 招聘职位新增/修改 Request VO */
 export interface HrmRecruitPostSaveReqVO {
   id?: number // 招聘职位编号
   postName: string // 职位名称
@@ -58,13 +58,13 @@ export interface HrmRecruitPostSaveReqVO {
   postTypeId?: number // 职位类型编号
 }
 
-// 招聘职位状态统计 VO
+/** 招聘职位状态统计 VO */
 export interface HrmRecruitStatusCountRespVO {
   status: number // 职位状态
   count: number // 职位数量
 }
 
-// 招聘职位状态修改 VO
+/** 招聘职位状态修改 VO */
 export interface HrmRecruitPostStatusReqVO {
   id: number // 招聘职位编号
   status: number // 职位状态
@@ -96,7 +96,7 @@ export const getRecruitPost = async (id: number) => {
   return await request.get<HrmRecruitPostRespVO>({ url: '/hrm/recruit/post/get?id=' + id })
 }
 
-/** 获得招聘职位精简列表 */
+/** 查询招聘职位精简列表 */
 export const getRecruitPostSimpleList = async () => {
   return await request.get<HrmRecruitPostRespVO[]>({ url: '/hrm/recruit/post/simple-list' })
 }
@@ -114,7 +114,7 @@ export const createRecruitPost = async (data: HrmRecruitPostSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/recruit/post/create', data })
 }
 
-/** 修改招聘职位 */
+/** 更新招聘职位 */
 export const updateRecruitPost = async (data: HrmRecruitPostSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/post/update', data })
 }

@@ -15,7 +15,7 @@ export interface OaOfficialDocTemplateRespVO {
   createTime?: Date // 创建时间
 }
 
-// 套红模板新增/修改 Request VO
+/** 套红模板新增/修改 Request VO */
 export interface OaOfficialDocTemplateSaveReqVO {
   id?: number // 编号
   name?: string // 模板名称
@@ -56,7 +56,7 @@ export const createTemplate = (data: OaOfficialDocTemplateSaveReqVO) => {
   return request.post<number>({ url: '/oa/officialdoc-template/create', data })
 }
 
-/** 修改套红模板 */
+/** 更新套红模板 */
 export const updateTemplate = (data: OaOfficialDocTemplateSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/officialdoc-template/update', data })
 }

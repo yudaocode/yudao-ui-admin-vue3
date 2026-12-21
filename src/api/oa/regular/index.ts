@@ -21,7 +21,7 @@ export interface OaRegularApplyRespVO {
   startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
 }
 
-// 转正申请新增/修改 Request VO
+/** 转正申请新增/修改 Request VO */
 export interface OaRegularApplySaveReqVO {
   id?: number // 编号
   title?: string // 标题
@@ -42,7 +42,7 @@ export interface OaRegularApplyPageReqVO extends PageParam {
   status?: number // 审批状态
 }
 
-/** 创建转正申请草稿 */
+/** 新增转正申请草稿 */
 export const createRegularApply = (data: OaRegularApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/regular-apply/create', data })
 }
@@ -57,7 +57,7 @@ export const getRegularApply = (id: number) => {
   return request.get<OaRegularApplyRespVO>({ url: '/oa/regular-apply/get', params: { id } })
 }
 
-/** 修改转正申请草稿 */
+/** 更新转正申请草稿 */
 export const updateRegularApply = (data: OaRegularApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/regular-apply/update', data })
 }

@@ -22,7 +22,7 @@ export interface OaMeetingRoomRespVO {
   createTime?: Date // 创建时间
 }
 
-// 会议室新增/修改 Request VO
+/** 会议室新增/修改 Request VO */
 export interface OaMeetingRoomSaveReqVO {
   id?: number // 编号
   name?: string // 名称
@@ -66,7 +66,7 @@ export const createMeetingRoom = (data: OaMeetingRoomSaveReqVO) => {
   return request.post<number>({ url: '/oa/meeting-room/create', data })
 }
 
-/** 修改会议室 */
+/** 更新会议室 */
 export const updateMeetingRoom = (data: OaMeetingRoomSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/meeting-room/update', data })
 }

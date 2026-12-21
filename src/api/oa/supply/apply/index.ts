@@ -20,7 +20,7 @@ export interface OaSupplyApplyRespVO {
   items?: OaSupplyIssueRespVO[] // 领用明细
 }
 
-// 用品领用申请新增/修改 Request VO
+/** 用品领用申请新增/修改 Request VO */
 export interface OaSupplyApplySaveReqVO {
   id?: number // 编号
   applyTime?: Date | string // 领用日期
@@ -58,7 +58,7 @@ export const createSupplyApply = (data: OaSupplyApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/supply-apply/create', data })
 }
 
-/** 修改领用申请 */
+/** 更新领用申请 */
 export const updateSupplyApply = (data: OaSupplyApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/supply-apply/update', data })
 }

@@ -6,7 +6,7 @@ export interface OaMailFolderRespVO {
   unreadCount: number // 未读数量
 }
 
-/** 获得文件夹列表 */
+/** 查询文件夹列表 */
 export const getMailFolderList = (accountId: number) => {
   return request.get<OaMailFolderRespVO[]>({ url: '/oa/mail-folder/list', params: { accountId } })
 }

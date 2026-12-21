@@ -23,7 +23,7 @@ export interface OaTravelReimbursementRespVO {
   fileUrls: string[] // 附件地址列表
 }
 
-// 出差报销新增/修改 Request VO
+/** 出差报销新增/修改 Request VO */
 export interface OaTravelReimbursementSaveReqVO {
   id?: number // 编号
   reason?: string // 出差事由
@@ -53,7 +53,7 @@ export interface OaTravelReimbursementPageReqVO extends PageParam {
   payStatus?: boolean // 支付状态
 }
 
-/** 获得本人出差报销分页 */
+/** 查询本人出差报销分页 */
 export const getTravelReimbursementPage = (params: OaTravelReimbursementPageReqVO) => {
   return request.get<PageResult<OaTravelReimbursementRespVO>>({
     url: '/oa/travel-reimbursement/page',
@@ -61,7 +61,7 @@ export const getTravelReimbursementPage = (params: OaTravelReimbursementPageReqV
   })
 }
 
-/** 获得出差报销详情 */
+/** 查询出差报销详情 */
 export const getTravelReimbursement = (id: number) => {
   return request.get<OaTravelReimbursementRespVO>({
     url: '/oa/travel-reimbursement/get',
@@ -69,12 +69,12 @@ export const getTravelReimbursement = (id: number) => {
   })
 }
 
-/** 创建出差报销草稿 */
+/** 新增出差报销草稿 */
 export const createTravelReimbursement = (data: OaTravelReimbursementSaveReqVO) => {
   return request.post<number>({ url: '/oa/travel-reimbursement/create', data })
 }
 
-/** 修改出差报销草稿 */
+/** 更新出差报销草稿 */
 export const updateTravelReimbursement = (data: OaTravelReimbursementSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/travel-reimbursement/update', data })
 }

@@ -1,12 +1,12 @@
 import request from '@/config/axios'
 
-// HRM 调薪项 VO
+/** HRM 调薪项 VO */
 export interface HrmSalaryChangeOptionVO {
   name: string // 薪资项名称
   code: number // 薪资项编码
 }
 
-// HRM 调薪模板 VO
+/** HRM 调薪模板 VO */
 export interface HrmSalaryChangeTemplateRespVO {
   id?: number // 调薪模板编号
   name: string // 模板名称
@@ -15,7 +15,7 @@ export interface HrmSalaryChangeTemplateRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 调薪模板新增/修改 Request VO
+/** HRM 调薪模板新增/修改 Request VO */
 export interface HrmSalaryChangeTemplateSaveReqVO {
   id?: number // 调薪模板编号
   name: string // 模板名称
@@ -23,7 +23,7 @@ export interface HrmSalaryChangeTemplateSaveReqVO {
   options: HrmSalaryChangeOptionVO[] // 调薪项配置
 }
 
-/** 获得调薪模板列表 */
+/** 查询调薪模板列表 */
 export const getSalaryChangeTemplateList = async () => {
   return await request.get<HrmSalaryChangeTemplateRespVO[]>({
     url: '/hrm/salary/change-template/list'
@@ -37,12 +37,12 @@ export const getSalaryChangeTemplate = async (id: number) => {
   })
 }
 
-/** 创建调薪模板 */
+/** 新增调薪模板 */
 export const createSalaryChangeTemplate = async (data: HrmSalaryChangeTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/change-template/create', data })
 }
 
-/** 修改调薪模板 */
+/** 更新调薪模板 */
 export const updateSalaryChangeTemplate = async (data: HrmSalaryChangeTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/change-template/update', data })
 }

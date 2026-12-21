@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工证书 VO
+/** HRM 员工证书 VO */
 export interface HrmEmployeeCertificateRespVO {
   id?: number // 证书编号
   employeeId?: number // 员工编号
@@ -16,7 +16,7 @@ export interface HrmEmployeeCertificateRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 员工证书保存 Request VO
+/** HRM 员工证书保存 Request VO */
 export interface HrmEmployeeCertificateSaveReqVO {
   id?: number // 证书编号
   employeeId?: number // 员工编号
@@ -44,7 +44,7 @@ export const createEmployeeCertificate = async (data: HrmEmployeeCertificateSave
   return await request.post<number>({ url: '/hrm/employee/certificate/create', data })
 }
 
-/** 修改员工证书 */
+/** 更新员工证书 */
 export const updateEmployeeCertificate = async (data: HrmEmployeeCertificateSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/certificate/update', data })
 }

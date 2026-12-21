@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 员工端社保项目 VO
+/** 员工端社保项目 VO */
 export interface InsuranceSchemeProjectVO {
   schemeProjectId?: number // 社保项目编号
   type?: number // 社保项目类型
@@ -12,7 +12,7 @@ export interface InsuranceSchemeProjectVO {
   personalAmount?: number // 个人缴纳金额
 }
 
-// 员工端社保记录 VO
+/** 员工端社保记录 VO */
 export interface HrmPortalInsuranceRecordRespVO {
   id: number // 员工月度社保记录编号
   monthRecordId?: number // 月度社保表编号
@@ -32,12 +32,12 @@ export interface HrmPortalInsuranceRecordRespVO {
   projects?: InsuranceSchemeProjectVO[] // 社保项目列表，仅详情返回
 }
 
-// 员工端社保记录列表 Request VO
+/** 员工端社保记录列表 Request VO */
 export interface InsuranceRecordListReqVO {
   year?: number // 年份
 }
 
-/** 获得我的社保记录列表 */
+/** 查询我的社保记录列表 */
 export const getInsuranceRecordList = async (params?: InsuranceRecordListReqVO) => {
   return await request.get<HrmPortalInsuranceRecordRespVO[]>({
     url: '/hrm/portal/insurance/record/list',
@@ -45,7 +45,7 @@ export const getInsuranceRecordList = async (params?: InsuranceRecordListReqVO) 
   })
 }
 
-/** 获得我的社保记录详情 */
+/** 查询我的社保记录详情 */
 export const getInsuranceRecord = async (id: number) => {
   return await request.get<HrmPortalInsuranceRecordRespVO>({
     url: '/hrm/portal/insurance/record/get',

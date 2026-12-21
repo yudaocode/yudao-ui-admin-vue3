@@ -1,7 +1,7 @@
 import type { SalaryOptionValueVO } from '../../config/option'
 import request from '@/config/axios'
 
-// 员工月度工资 VO
+/** 员工月度工资 VO */
 export interface HrmSalaryMonthEmployeeRecordRespVO {
   id?: number // 员工月度工资记录编号
   monthRecordId?: number // 月度工资表编号
@@ -23,13 +23,13 @@ export interface HrmSalaryMonthEmployeeRecordRespVO {
   optionValues?: SalaryOptionValueVO[] // 工资项值
 }
 
-// HRM 员工工资项修改 Request VO
+/** HRM 员工工资项修改 Request VO */
 export interface HrmSalaryMonthEmployeeRecordUpdateReqVO {
   id?: number // 员工月度工资记录编号
   optionValues?: SalaryOptionValueVO[] // 工资项值
 }
 
-// 绩效系数查询 Request VO
+/** 绩效系数查询 Request VO */
 export interface PerformanceCoefficientReqVO {
   year: number // 年份
   month: number // 月份
@@ -63,7 +63,7 @@ export const updateSalaryMonthEmployeeRecordList = async (
   })
 }
 
-/** 获得员工月度工资分页 */
+/** 查询员工月度工资分页 */
 export const getSalaryMonthEmployeeRecordPage = async (
   params: HrmSalaryMonthEmployeeRecordPageReqVO
 ) => {
@@ -83,7 +83,7 @@ export const getSalaryEmployeeMonthRecordPage = async (
   })
 }
 
-/** 获得员工月度工资列表 */
+/** 查询员工月度工资列表 */
 export const getSalaryMonthEmployeeRecordList = async (params: {
   monthRecordId: number
   employeeId?: number

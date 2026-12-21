@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 员工端工资条薪资项 VO
+/** 员工端工资条薪资项 VO */
 export interface HrmSalarySlipOptionRespVO {
   name: string // 薪资项名称
   type?: number // 薪资项类型
@@ -11,7 +11,7 @@ export interface HrmSalarySlipOptionRespVO {
   children?: HrmSalarySlipOptionRespVO[] // 子薪资项
 }
 
-// 员工端工资条 VO
+/** 员工端工资条 VO */
 export interface HrmPortalSalarySlipRespVO {
   id: number // 工资条编号
   sendRecordId?: number // 工资条批次编号
@@ -26,7 +26,7 @@ export interface HrmPortalSalarySlipRespVO {
   options: HrmSalarySlipOptionRespVO[] // 薪资项列表
 }
 
-// 员工端工资条列表 Request VO
+/** 员工端工资条列表 Request VO */
 export interface SalarySlipListReqVO {
   startMonth?: string // 开始月份
   endMonth?: string // 结束月份
@@ -34,13 +34,13 @@ export interface SalarySlipListReqVO {
   order?: number // 排序方式
 }
 
-// 员工端未读工资条概况 VO
+/** 员工端未读工资条概况 VO */
 export interface HrmPortalSalarySlipUnreadSummaryRespVO {
   unreadCount: number // 未读工资条数量
   reminder?: string // 最新未读工资条提醒
 }
 
-/** 获得我的工资条列表 */
+/** 查询我的工资条列表 */
 export const getSalarySlipList = async (params?: SalarySlipListReqVO) => {
   return await request.get<HrmPortalSalarySlipRespVO[]>({
     url: '/hrm/portal/salary/slip/list',

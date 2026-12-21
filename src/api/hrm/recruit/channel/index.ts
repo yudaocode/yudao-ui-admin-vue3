@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 招聘渠道 VO
+/** 招聘渠道 VO */
 export interface HrmRecruitChannelRespVO {
   id?: number // 招聘渠道编号
   systemFlag?: boolean // 是否系统内置
@@ -11,7 +11,7 @@ export interface HrmRecruitChannelRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 招聘渠道新增/修改 Request VO
+/** HRM 招聘渠道新增/修改 Request VO */
 export interface HrmRecruitChannelSaveReqVO {
   id?: number // 招聘渠道编号
   name: string // 渠道名称
@@ -19,13 +19,13 @@ export interface HrmRecruitChannelSaveReqVO {
   remark?: string // 备注
 }
 
-// 招聘渠道状态修改 VO
+/** 招聘渠道状态修改 VO */
 export interface HrmRecruitChannelStatusReqVO {
   id: number // 招聘渠道编号
   status: number // 状态
 }
 
-// 招聘渠道删除 VO
+/** 招聘渠道删除 VO */
 export interface HrmRecruitChannelDeleteReqVO {
   id: number // 待删除招聘渠道编号
   transferChannelId: number // 承接招聘渠道编号
@@ -62,7 +62,7 @@ export const createRecruitChannel = async (data: HrmRecruitChannelSaveReqVO) => 
   return await request.post<number>({ url: '/hrm/recruit/channel/create', data })
 }
 
-/** 修改招聘渠道 */
+/** 更新招聘渠道 */
 export const updateRecruitChannel = async (data: HrmRecruitChannelSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/channel/update', data })
 }

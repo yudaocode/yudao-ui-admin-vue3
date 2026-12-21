@@ -90,7 +90,7 @@ export const getGroup = (id: number | string) => {
   return request.get<ImGroupRespVO>({ url: '/im/group/get', params: { id } })
 }
 
-/** 创建群 */
+/** 新增群 */
 export const createGroup = (data: ImGroupCreateReqVO) => {
   return request.post<ImGroupRespVO>({ url: '/im/group/create', data })
 }

@@ -15,7 +15,7 @@ export interface OaAttendanceRespVO {
   createTime: Date | string // 创建时间
 }
 
-// OA 考勤修改 Request VO
+/** OA 考勤修改 Request VO */
 export interface OaAttendanceUpdateReqVO {
   id: number // 考勤编号
   status: number // 考勤状态
@@ -86,7 +86,7 @@ export const clockAttendance = () => {
   return request.post<number>({ url: '/oa/attendance/clock' })
 }
 
-/** 修改考勤记录 */
+/** 更新考勤记录 */
 export const updateAttendance = (data: OaAttendanceUpdateReqVO) => {
   return request.put<boolean>({ url: '/oa/attendance/update', data })
 }

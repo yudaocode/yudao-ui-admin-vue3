@@ -52,7 +52,7 @@ export interface MesQcIndicatorResultRespVO {
   items?: MesQcIndicatorResultItemRespVO[] // 检验结果明细列表
 }
 
-// MES 检验结果明细 VO
+/** MES 检验结果明细 VO */
 export interface QcIndicatorResultDetailVO {
   id: number // 编号
   resultId: number // 关联检验结果ID

@@ -54,7 +54,7 @@ export const createDictType = async (data: DictTypeSaveReqVO) => {
   return await request.post<number>({ url: '/system/dict-type/create', data })
 }
 
-/** 修改字典类型 */
+/** 更新字典类型 */
 export const updateDictType = async (data: DictTypeSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/dict-type/update', data })
 }
