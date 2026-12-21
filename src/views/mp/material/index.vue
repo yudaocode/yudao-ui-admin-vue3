@@ -75,7 +75,11 @@ function onTabChange() {
 
 /** 删除素材 */
 async function handleDelete(id: number) {
-  await message.confirm('此操作将永久删除该文件, 是否继续?')
+  try {
+    await message.confirm('此操作将永久删除该文件, 是否继续?')
+  } catch {
+    return
+  }
   await deletePermanentMaterial(id)
   message.alertSuccess('删除成功')
 }

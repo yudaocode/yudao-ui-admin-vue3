@@ -52,12 +52,12 @@ function moveUpNews(index: number) {
 async function removeNews(index: number) {
   try {
     await message.confirm('确定删除该图文吗?')
-    newsList.value.splice(index, 1)
-    if (activeNewsIndex.value === index) {
-      activeNewsIndex.value = 0
-    }
   } catch {
-    // empty
+    return
+  }
+  newsList.value.splice(index, 1)
+  if (activeNewsIndex.value === index) {
+    activeNewsIndex.value = 0
   }
 }
 

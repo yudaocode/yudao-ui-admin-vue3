@@ -92,10 +92,12 @@ function handleForm(id: number) {
 async function handleSync() {
   try {
     await message.confirm('是否确认同步粉丝？')
-    await syncUser(queryParams.accountId)
-    message.success('开始从微信公众号同步粉丝信息，同步需要一段时间，建议稍后再查询')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await syncUser(queryParams.accountId)
+  message.success('开始从微信公众号同步粉丝信息，同步需要一段时间，建议稍后再查询')
+  await handleRefresh()
 }
 
 /** 通知弹窗调用方当前勾选与查询条件 */

@@ -47,8 +47,10 @@ function onAccountChanged(id: number) {
 async function onBeforeDialogClose(onDone: () => void) {
   try {
     await message.confirm('修改内容可能还未保存，确定关闭吗?')
-    onDone()
-  } catch {}
+  } catch {
+    return
+  }
+  onDone()
 }
 
 /** 刷新列表 */
@@ -112,10 +114,12 @@ async function handlePublish(item: MpDraftItem) {
     '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。'
   try {
     await message.confirm(content)
-    await submitFreePublish(accountId.value, mediaId)
-    message.notifySuccess('发布成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await submitFreePublish(accountId.value, mediaId)
+  message.notifySuccess('发布成功')
+  await handleRefresh()
 }
 
 /** 删除草稿 */
@@ -123,10 +127,12 @@ async function handleDelete(item: MpDraftItem) {
   const mediaId = item.mediaId
   try {
     await message.confirm('此操作将永久删除该草稿, 是否继续?')
-    await deleteDraft(accountId.value, mediaId)
-    message.notifySuccess('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDraft(accountId.value, mediaId)
+  message.notifySuccess('删除成功')
+  await handleRefresh()
 }
 </script>
 

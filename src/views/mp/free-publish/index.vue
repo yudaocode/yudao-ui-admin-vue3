@@ -43,12 +43,14 @@ async function handleRefresh() {
 async function handleDelete(item: MpFreePublishItem) {
   try {
     await message.delConfirm('删除后用户将无法访问此页面，确定删除？')
-    // 发起删除
-    await deleteFreePublish(queryParams.accountId, item.articleId)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteFreePublish(queryParams.accountId, item.articleId)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 </script>
 

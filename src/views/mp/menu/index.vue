@@ -143,28 +143,33 @@ function subMenuClicked(child: Menu, x: number, y: number) {
 async function onDeleteMenu() {
   try {
     await message.confirm('确定要删除吗?')
-    if (tempSelfObj.value.grand === Level.Parent) {
-      // 一级菜单的删除方法
-      menuList.value.splice(tempSelfObj.value.x, 1)
-    } else if (tempSelfObj.value.grand === Level.Child) {
-      // 二级菜单的删除方法
-      menuList.value[tempSelfObj.value.x].children?.splice(tempSelfObj.value.y, 1)
-    }
-    // 提示
-    message.notifySuccess('删除成功')
-
-    // 处理菜单的选中
-    activeMenu.value = {}
-    showRightPanel.value = false
-    activeIndex.value = MENU_NOT_SELECTED
-  } catch {}
+  } catch {
+    return
+  }
+  if (tempSelfObj.value.grand === Level.Parent) {
+    // 一级菜单的删除方法
+    menuList.value.splice(tempSelfObj.value.x, 1)
+  } else if (tempSelfObj.value.grand === Level.Child) {
+    // 二级菜单的删除方法
+    menuList.value[tempSelfObj.value.x].children?.splice(tempSelfObj.value.y, 1)
+  }
+  // 提示
+  message.notifySuccess('删除成功')
+  // 处理菜单的选中
+  activeMenu.value = {}
+  showRightPanel.value = false
+  activeIndex.value = MENU_NOT_SELECTED
 }
 
 /** 保存并发布公众号菜单 */
 async function onSave() {
   try {
     await message.confirm('确定要保存吗?')
-    loading.value = true
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     await saveMenu(accountId.value, menuListToBackend())
     handleRefresh()
     message.notifySuccess('发布成功')
@@ -177,7 +182,11 @@ async function onSave() {
 async function onClear() {
   try {
     await message.confirm('确定要删除吗?')
-    loading.value = true
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     await deleteMenu(accountId.value)
     handleQuery()
     message.notifySuccess('清空成功')

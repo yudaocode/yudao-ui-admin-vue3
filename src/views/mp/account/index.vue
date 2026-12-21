@@ -64,34 +64,40 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteAccount(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAccount(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 生成公众号二维码 */
 async function handleGenerateQrCode(row: MpAccountRespVO) {
   try {
     await message.confirm('是否确认生成公众号账号编号为"' + row.name + '"的二维码?')
-    // 发起生成二维码
-    await generateAccountQrCode(row.id)
-    message.success('生成二维码成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起生成二维码
+  await generateAccountQrCode(row.id)
+  message.success('生成二维码成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 清空公众号 API 配额 */
 async function handleCleanQuota(row: MpAccountRespVO) {
   try {
     await message.confirm('是否确认清空生成公众号账号编号为"' + row.name + '"的 API 配额?')
-    // 发起清空 API 配额
-    await clearAccountQuota(row.id)
-    message.success('清空 API 配额成功')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起清空 API 配额
+  await clearAccountQuota(row.id)
+  message.success('清空 API 配额成功')
 }
 
 /** 初始化 */

@@ -53,19 +53,25 @@ function handleSend(row: MpMessageTemplateRespVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteMessageTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteMessageTemplate(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 同步公众号模板 */
 async function handleSync() {
   try {
     await message.confirm('是否确认同步消息模板？')
-    syncLoading.value = true
+  } catch {
+    return
+  }
+  syncLoading.value = true
+  try {
     await syncMessageTemplate(queryParams.accountId)
     message.success('同步消息模板成功')
     await handleRefresh()

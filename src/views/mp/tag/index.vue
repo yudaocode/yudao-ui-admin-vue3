@@ -51,22 +51,26 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteTag(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteTag(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 同步公众号标签 */
 async function handleSync() {
   try {
     await message.confirm('是否确认同步标签？')
-    await syncTag(queryParams.accountId)
-    message.success('同步标签成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await syncTag(queryParams.accountId)
+  message.success('同步标签成功')
+  await handleRefresh()
 }
 </script>
 

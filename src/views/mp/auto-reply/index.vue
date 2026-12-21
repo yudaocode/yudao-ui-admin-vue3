@@ -133,7 +133,11 @@ async function handleUpdate(id: number) {
 
 /** 删除自动回复 */
 async function handleDelete(id: number) {
-  await message.confirm('是否确认删除此数据?')
+  try {
+    await message.confirm('是否确认删除此数据?')
+  } catch {
+    return
+  }
   await deleteAutoReply(id)
   await handleRefresh()
   message.success('删除成功')
