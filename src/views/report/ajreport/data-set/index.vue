@@ -81,8 +81,7 @@ function handleCommand(command: string, row: AjDataSetRespVO) {
       copyFormRef.value?.open(row)
       break
     case 'delete':
-      handleDelete(row.id!)
-      break
+      return handleDelete(row.id!)
   }
 }
 
@@ -90,12 +89,14 @@ function handleCommand(command: string, row: AjDataSetRespVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDataSet(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDataSet(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 const checkedIds = ref<number[]>([])
@@ -108,13 +109,15 @@ function handleRowCheckboxChange(rows: AjDataSetRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteDataSetList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteDataSetList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 const importLoading = ref(false)

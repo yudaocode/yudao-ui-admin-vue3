@@ -97,8 +97,7 @@ function handleCommand(command: string, row: AjReportRespVO) {
       handleShare(row)
       break
     case 'delete':
-      handleDelete(row)
-      break
+      return handleDelete(row)
   }
 }
 
@@ -119,15 +118,17 @@ async function handleDelete(row: AjReportRespVO) {
     await message.delConfirm(
       `是否确认删除大屏「${row.name}」？删除会同时撤销该大屏的全部分享，分享链接将无法访问。`
     )
-    // 发起删除
-    await deleteDashboard(row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表：删除当前页最后一张卡片时，回到上一页
-    if (list.value.length === 1 && queryParams.pageNo && queryParams.pageNo > 1) {
-      queryParams.pageNo--
-    }
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDashboard(row.id!)
+  message.success(t('common.delSuccess'))
+  // 刷新列表：删除当前页最后一张卡片时，回到上一页
+  if (list.value.length === 1 && queryParams.pageNo && queryParams.pageNo > 1) {
+    queryParams.pageNo--
+  }
+  await handleRefresh()
 }
 
 /** 初始化 */

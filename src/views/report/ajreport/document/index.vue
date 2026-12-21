@@ -117,8 +117,7 @@ function handleCommand(command: string, row: AjReportRespVO) {
       copyFormRef.value?.open(row)
       break
     case 'delete':
-      handleDelete(row.id!)
-      break
+      return handleDelete(row.id!)
   }
 }
 
@@ -129,12 +128,14 @@ async function handleDelete(id: number) {
     await message.delConfirm(
       '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
     )
-    // 发起删除
-    await deleteDocument(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDocument(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 const canDelete = computed(() => checkPermi([AJ_PERMISSION.DOCUMENT.delete]))
@@ -161,13 +162,15 @@ async function handleDeleteBatch() {
     await message.delConfirm(
       '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
     )
-    // 发起批量删除
-    await deleteDocumentList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteDocumentList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

@@ -57,12 +57,14 @@ function openFrame(type: 'design' | 'preview', name?: string) {
 async function handleDelete(row: UReport2FileRespVO) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteUReportFile(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteUReportFile(row.id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

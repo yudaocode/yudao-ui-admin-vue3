@@ -76,12 +76,14 @@ async function handleDelay(row: AjShareRespVO, days: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteShare(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteShare(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 更多操作 */
@@ -97,8 +99,7 @@ function handleCommand(command: string, row: AjShareRespVO) {
       handleDelay(row, 30)
       break
     case 'delete':
-      handleDelete(row.id!)
-      break
+      return handleDelete(row.id!)
   }
 }
 
@@ -112,13 +113,15 @@ function handleRowCheckboxChange(rows: AjShareRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteShareList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteShareList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

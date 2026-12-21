@@ -648,10 +648,12 @@ onBeforeRouteUpdate(async (to, from) => {
   if (to.query.id === from.query.id || !dirty.value) {
     return true
   }
-  return await message.confirm('当前模板有未保存的修改，切换后将丢失，确定切换吗？').then(
-    () => true,
-    () => false
-  )
+  try {
+    await message.confirm('当前模板有未保存的修改，切换后将丢失，确定切换吗？')
+    return true
+  } catch {
+    return false
+  }
 })
 
 /** 卸载 */

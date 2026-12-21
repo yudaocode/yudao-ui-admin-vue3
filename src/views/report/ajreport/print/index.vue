@@ -74,10 +74,12 @@ function handleCopy(row: AjReportRespVO) {
 async function handleDelete(row: AjReportRespVO) {
   try {
     await message.delConfirm(`是否确认删除打印模板「${row.name}」？`)
-    await deletePrint(row.id!)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deletePrint(row.id!)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 const shareFormRef = ref<InstanceType<typeof ShareForm>>()
@@ -118,8 +120,7 @@ function handleCommand(command: string, row: AjReportRespVO) {
       handleCopy(row)
       break
     case 'delete':
-      handleDelete(row)
-      break
+      return handleDelete(row)
   }
 }
 

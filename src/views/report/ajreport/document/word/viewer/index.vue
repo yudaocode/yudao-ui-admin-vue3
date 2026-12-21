@@ -323,11 +323,15 @@ async function handleExport(mode: string) {
       const snapshot = current.snapshot
       const runtime = await loadUniverDocsRuntime()
       const report = runtime.io.inspectDocx(snapshot)
-      await message.confirm(
-        `浏览器处理只把当前预览（${(report.snapshotByteSize / 1024).toFixed(1)} KiB，表格 ${report.tableCount}、图片 ${report.imageCount}、页眉 ${report.headerCount}、页脚 ${report.footerCount}）编码成 docx，不重新取数；` +
-          '复杂样式、多组页眉页脚、浮动对象的保真度不如服务端，要保真请用服务端处理。继续吗？',
-        '浏览器处理导出'
-      )
+      try {
+        await message.confirm(
+          `浏览器处理只把当前预览（${(report.snapshotByteSize / 1024).toFixed(1)} KiB，表格 ${report.tableCount}、图片 ${report.imageCount}、页眉 ${report.headerCount}、页脚 ${report.footerCount}）编码成 docx，不重新取数；` +
+            '复杂样式、多组页眉页脚、浮动对象的保真度不如服务端，要保真请用服务端处理。继续吗？',
+          '浏览器处理导出'
+        )
+      } catch {
+        return
+      }
       // 确认期间离开页面（换页、分享失效）时不下载；预览已换版时不编码旧快照
       if (unmounted) {
         return
@@ -344,10 +348,7 @@ async function handleExport(mode: string) {
     }
     download.file(blob, exportFileName('.docx'), DOCX_MIME_TYPE)
   } catch (error: any) {
-    // 取消确认时不提示；管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
-    if (error === 'cancel' || error === 'close') {
-      return
-    }
+    // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
     if (error instanceof Error && (props.shareToken || !(error as any).isAxiosError)) {
       const tip = mode === IO_MODE.BROWSER ? '；可以改用服务端处理再试' : ''
       message.error(`导出失败：${error.message}${tip}`)
