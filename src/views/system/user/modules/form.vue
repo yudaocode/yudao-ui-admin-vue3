@@ -2,15 +2,13 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { PostSimpleRespVO } from '@/api/system/post'
 import type { UserSaveReqVO } from '@/api/system/user'
 
-import { getSimpleDeptList } from '@/api/system/dept'
-import { getSimplePostList } from '@/api/system/post'
 import { createUser, getUser, updateUser } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
+import { PostSelect } from '@/views/system/post/components'
 
 defineOptions({ name: 'SystemUserForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -42,8 +40,6 @@ const formRules = reactive<FormRules<UserSaveReqVO>>({
   ]
 })
 const formRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
-const postList = ref<PostSimpleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData(): Partial<UserSaveReqVO> {
@@ -82,10 +78,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载部门树
-  deptList.value = handleTree(await getSimpleDeptList())
-  // 加载岗位选项
-  postList.value = await getSimplePostList()
 }
 
 /** 提交表单 */
@@ -141,14 +133,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="归属部门" prop="deptId">
-            <ElTreeSelect
-              v-model="formData.deptId"
-              :data="deptList"
-              :props="defaultProps"
-              check-strictly
-              node-key="id"
-              placeholder="请选择归属部门"
-            />
+            <DeptSelect v-model="formData.deptId" :clearable="false" placeholder="请选择归属部门" />
           </ElFormItem>
         </ElCol>
       </ElRow>
@@ -196,14 +181,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="岗位">
-            <ElSelect v-model="formData.postIds" multiple placeholder="请选择">
-              <ElOption
-                v-for="item in postList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </ElSelect>
+            <PostSelect v-model="formData.postIds" multiple placeholder="请选择" />
           </ElFormItem>
         </ElCol>
       </ElRow>
