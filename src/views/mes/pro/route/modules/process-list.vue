@@ -4,7 +4,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
 
-import { getSimpleProcessList } from '@/api/mes/pro/process'
 import {
   createRouteProcess,
   deleteRouteProcess,
@@ -13,6 +12,7 @@ import {
 } from '@/api/mes/pro/route/process'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
 
 defineOptions({ name: 'RouteProcessList' })
 
@@ -27,7 +27,6 @@ const isEditable = computed(() => ['create', 'update'].includes(props.formType))
 
 const loading = ref(false)
 const list = ref<MesProRouteProcessRespVO[]>([])
-const processList = ref<any[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -52,11 +51,6 @@ const formRules = reactive<FormRules>({
   checkFlag: [{ required: true, message: '是否需要质检确认不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-
-/** 加载工序列表 */
-async function loadProcessList() {
-  processList.value = await getSimpleProcessList()
-}
 
 /** 新增或编辑工序 */
 function handleForm(type: string, row?: MesProRouteProcessRespVO) {
@@ -128,9 +122,6 @@ watch(
   },
   { immediate: true }
 )
-
-/** 初始化 */
-onMounted(loadProcessList)
 </script>
 
 <template>
@@ -202,14 +193,7 @@ onMounted(loadProcessList)
           </ElCol>
           <ElCol :span="12">
             <ElFormItem label="工序" prop="processId">
-              <ElSelect v-model="formData.processId" placeholder="请选择工序" filterable>
-                <ElOption
-                  v-for="item in processList"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id"
-                />
-              </ElSelect>
+              <ProProcessSelect v-model="formData.processId" :clearable="false" />
             </ElFormItem>
           </ElCol>
         </ElRow>

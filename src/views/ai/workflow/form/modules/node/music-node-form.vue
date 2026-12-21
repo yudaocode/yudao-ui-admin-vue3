@@ -1,14 +1,12 @@
 <!-- AI 工作流：生成音乐节点配置。参数与音乐创作页的灵感模式、自定义模式一致，运行时按创作页的请求校验 -->
 <script setup lang="ts">
-import type { AiModelRespVO } from '@/api/ai/model'
-
-import { getSimpleModelList } from '@/api/ai/model'
 import {
   AiModelTypeEnum,
   AiMusicGenerateModeEnum,
   AiPlatformEnum,
   AiWorkflowNodeTypeEnum
 } from '@/utils/constants'
+import { ModelSelect } from '@/views/ai/model/components'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
 
 import NodeReferenceTags from './node-reference-tags.vue'
@@ -22,9 +20,6 @@ defineProps<{
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.MUSIC]
-
-const models = ref<AiModelRespVO[]>([])
-const modelLoading = ref(false)
 
 const isCustom = computed(() => config.value.generateMode === AiMusicGenerateModeEnum.CUSTOM)
 
@@ -40,31 +35,19 @@ function handleInsert(reference: string) {
   }
   config.value[key] = (config.value[key] || '') + reference
 }
-
-/** 初始化 */
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    // 音乐只支持 Suno（中转），与音乐创作页一致
-    models.value = await getSimpleModelList(AiModelTypeEnum.MUSIC, AiPlatformEnum.SUNO)
-  } finally {
-    modelLoading.value = false
-  }
-})
 </script>
 
 <template>
   <ElForm label-position="top" size="default">
     <ElFormItem label="音乐模型" required>
-      <ElSelect
+      <!-- 音乐只支持 Suno（中转） -->
+      <ModelSelect
         v-model="config.modelId"
         class="w-full"
+        :type="AiModelTypeEnum.MUSIC"
+        :platform="AiPlatformEnum.SUNO"
         placeholder="请选择音乐模型"
-        filterable
-        :loading="modelLoading"
-      >
-        <ElOption v-for="model in models" :key="model.id" :label="model.name" :value="model.id!" />
-      </ElSelect>
+      />
     </ElFormItem>
     <ElFormItem label="生成模式">
       <ElRadioGroup v-model="config.generateMode">

@@ -3,11 +3,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesMdWorkshopRespVO, MesMdWorkshopSaveReqVO } from '@/api/mes/md/workstation/workshop'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWorkshop, getWorkshop, updateWorkshop } from '@/api/mes/md/workstation/workshop'
-import { getSimpleUserList } from '@/api/system/user'
 import {
   DICT_TYPE,
   CommonStatusEnum,
@@ -16,6 +14,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'WorkshopForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -35,7 +34,6 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
-const userList = ref<UserSimpleRespVO[]>([])
 const defaultData: Partial<MesMdWorkshopRespVO> = {
   id: undefined,
   code: undefined,
@@ -74,8 +72,6 @@ async function open(type: string, id?: number) {
   dialogVisible.value = true
   formType.value = type
   resetForm()
-  // 加载用户列表
-  userList.value = await getSimpleUserList()
   if (!id) {
     return
   }
@@ -177,19 +173,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="负责人" prop="chargeUserId">
-            <ElSelect
-              v-model="formData.chargeUserId"
-              placeholder="请选择负责人"
-              clearable
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="user in userList"
-                :key="user.id"
-                :label="user.nickname"
-                :value="user.id"
-              />
-            </ElSelect>
+            <UserSelect v-model="formData.chargeUserId" placeholder="请选择负责人" />
           </ElFormItem>
         </ElCol>
       </ElRow>

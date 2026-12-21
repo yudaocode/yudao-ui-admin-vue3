@@ -3,14 +3,13 @@
 import type { FormInstance } from 'element-plus'
 
 import type { MesDvMachineryPageReqVO, MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
-import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 
 import { deleteMachinery, exportMachinery, getMachineryPage } from '@/api/mes/dv/machinery'
-import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
 import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { MdWorkshopSelect } from '@/views/mes/md/workstation/workshop/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import MachineryForm from './modules/form.vue'
@@ -39,7 +38,6 @@ const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof MachineryForm>>()
 const importFormRef = ref<InstanceType<typeof MachineryImportForm>>()
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
-const workshopList = ref<MesMdWorkshopRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -124,11 +122,7 @@ async function handleExport() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  // 加载车间列表
-  workshopList.value = await getSimpleWorkshopList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -170,19 +164,12 @@ onMounted(async () => {
             />
           </ElFormItem>
           <ElFormItem label="所属车间" prop="workshopId">
-            <ElSelect
+            <MdWorkshopSelect
               v-model="queryParams.workshopId"
               placeholder="请选择所属车间"
               clearable
               class="!w-240px"
-            >
-              <ElOption
-                v-for="item in workshopList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
           <ElFormItem label="设备状态" prop="status">
             <ElSelect

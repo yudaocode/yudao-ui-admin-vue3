@@ -2,7 +2,6 @@
 <script setup lang="ts">
 import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai/sandbox'
 import type { FormInstance } from 'element-plus'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { getIntDictOptions } from '@/utils/dict'
 import {
@@ -19,7 +18,7 @@ import {
   testSandboxConfig,
   updateSandboxConfig
 } from '@/api/ai/sandbox'
-import { getSimpleUserList } from '@/api/system/user'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AiSandboxForm' })
 
@@ -138,7 +137,6 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([]) // 可选用户：本租户
 const testLoading = ref(false)
 const testResult = ref<AiSandboxConfigTestRespVO>()
 let loadedCredential: { password?: string; privateKey?: string } | undefined // 编辑时回显的口令、私钥
@@ -174,7 +172,6 @@ async function open(id?: number) {
   resetForm()
   formLoading.value = true
   try {
-    userList.value = await getSimpleUserList()
     // 修改时，设置数据
     if (id) {
       formData.value.id = id
@@ -554,21 +551,11 @@ defineExpose({ open })
         />
       </ElFormItem>
       <ElFormItem label="可用用户" prop="userIds">
-        <ElSelect
+        <UserSelect
           v-model="formData.userIds"
           multiple
-          filterable
-          clearable
           placeholder="请选择本租户的用户；为空表示不授权任何用户"
-          class="!w-1/1"
-        >
-          <ElOption
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElRadioGroup v-model="formData.status">

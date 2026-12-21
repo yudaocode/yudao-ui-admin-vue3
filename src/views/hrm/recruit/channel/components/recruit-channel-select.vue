@@ -84,8 +84,12 @@ async function getChannelList() {
 
 watch(
   () => props.modelValue,
-  () => {
-    ensureSelectedChannel()
+  async () => {
+    // 列表加载完成后会统一补查
+    if (loading.value) {
+      return
+    }
+    await ensureSelectedChannel()
   }
 )
 

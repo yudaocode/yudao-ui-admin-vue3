@@ -3,14 +3,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesMdWorkstationRespVO, MesMdWorkstationSaveReqVO } from '@/api/mes/md/workstation'
-import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
-import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
-import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWorkstation, getWorkstation, updateWorkstation } from '@/api/mes/md/workstation'
-import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
-import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 import {
   DICT_TYPE,
   CommonStatusEnum,
@@ -21,7 +16,11 @@ import { getIntDictOptions } from '@/utils/dict'
 import { MdWorkshopSelect } from '@/views/mes/md/workstation/workshop/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
-import { WmWarehouseSelect } from '@/views/mes/wm/warehouse/components'
+import {
+  WmWarehouseAreaSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseSelect
+} from '@/views/mes/wm/warehouse/components'
 
 import WorkstationMachineList from './machine-list.vue'
 import WorkstationToolList from './tool-list.vue'
@@ -39,8 +38,6 @@ const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail')
 const activeTab = ref('machine')
-const locationList = ref<MesWmWarehouseLocationRespVO[]>([]) // 库区下拉列表
-const areaList = ref<MesWmWarehouseAreaRespVO[]>([]) // 库位下拉列表
 const defaultData: Partial<MesMdWorkstationRespVO> = {
   id: undefined,
   code: undefined,
@@ -80,36 +77,15 @@ async function generateCode() {
   formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.MD_WORKSTATION_CODE)
 }
 
-/** 加载库区列表 */
-async function loadLocationList(warehouseId?: number) {
-  if (!warehouseId) {
-    locationList.value = []
-    return
-  }
-  locationList.value = await getSimpleWarehouseLocationList(warehouseId)
-}
-
-/** 加载库位列表 */
-async function loadAreaList(locationId?: number) {
-  if (!locationId) {
-    areaList.value = []
-    return
-  }
-  areaList.value = await getSimpleWarehouseAreaList(locationId)
-}
-
 /** 仓库选择变化：重置库区和库位 */
-async function handleWarehouseSelectChange(item: MesWmWarehouseRespVO | undefined) {
+function handleWarehouseSelectChange() {
   formData.value.locationId = undefined
   formData.value.areaId = undefined
-  areaList.value = []
-  await loadLocationList(item?.id)
 }
 
 /** 库区改变时，重置库位 */
-async function handleLocationChange(locationId?: number) {
+function handleLocationChange() {
   formData.value.areaId = undefined
-  await loadAreaList(locationId)
 }
 
 /** 打开表单 */
@@ -125,9 +101,6 @@ async function open(type: string, id?: number) {
   formLoading.value = true
   try {
     formData.value = await getWorkstation(id)
-    // 修改时会回显仓库和库区，所以需要加载对应的列表
-    await loadLocationList(formData.value.warehouseId)
-    await loadAreaList(formData.value.locationId)
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -165,8 +138,6 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   formData.value = { ...defaultData }
-  locationList.value = []
-  areaList.value = []
   formRef.value?.resetFields()
 }
 
@@ -235,39 +206,23 @@ defineExpose({ open })
       <ElRow>
         <ElCol :span="8">
           <ElFormItem label="库区" prop="locationId">
-            <ElSelect
+            <WmWarehouseLocationSelect
               v-model="formData.locationId"
+              :warehouse-id="formData.warehouseId"
               placeholder="请选择库区"
-              clearable
-              class="!w-1/1"
               :disabled="!formData.warehouseId"
               @change="handleLocationChange"
-            >
-              <ElOption
-                v-for="location in locationList"
-                :key="location.id"
-                :label="location.name"
-                :value="location.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="库位" prop="areaId">
-            <ElSelect
+            <WmWarehouseAreaSelect
               v-model="formData.areaId"
+              :location-id="formData.locationId"
               placeholder="请选择库位"
-              clearable
-              class="!w-1/1"
               :disabled="!formData.locationId"
-            >
-              <ElOption
-                v-for="area in areaList"
-                :key="area.id"
-                :label="area.name"
-                :value="area.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">

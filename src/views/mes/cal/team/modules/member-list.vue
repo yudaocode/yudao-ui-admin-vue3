@@ -3,14 +3,13 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesCalTeamMemberRespVO, MesCalTeamMemberSaveReqVO } from '@/api/mes/cal/team/member'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import {
   createTeamMember,
   deleteTeamMember,
   getTeamMemberListByTeam
 } from '@/api/mes/cal/team/member'
-import { getSimpleUserList } from '@/api/system/user'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CalTeamMemberList' })
 
@@ -53,7 +52,6 @@ async function handleDelete(id: number) {
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
 const formData = ref({
   teamId: undefined as number | undefined,
   userId: undefined as number | undefined,
@@ -64,11 +62,10 @@ const formRules = reactive<FormRules>({
 })
 
 /** 添加班组成员 */
-async function handleForm() {
+function handleForm() {
   dialogVisible.value = true
   formData.value = { teamId: props.teamId, userId: undefined, remark: undefined }
   formRef.value?.resetFields()
-  userList.value = await getSimpleUserList()
 }
 
 /** 提交表单 */
@@ -138,14 +135,7 @@ watch(
         v-loading="formLoading"
       >
         <ElFormItem label="用户" prop="userId">
-          <ElSelect v-model="formData.userId" placeholder="请选择用户" filterable class="!w-1/1">
-            <ElOption
-              v-for="user in userList"
-              :key="user.id"
-              :label="user.nickname"
-              :value="user.id"
-            />
-          </ElSelect>
+          <UserSelect v-model="formData.userId" :clearable="false" />
         </ElFormItem>
         <ElFormItem label="备注" prop="remark">
           <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />

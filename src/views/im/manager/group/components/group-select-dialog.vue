@@ -1,7 +1,7 @@
 <!--
   群弹窗选择器（支持单选/多选）
 
-  对齐 UserSelectDialogV2 架构模式
+  对齐 UserSelectDialog 架构模式
   搜索字段 & 展示字段：群名称、群主、成员数、群状态
 
   Props:

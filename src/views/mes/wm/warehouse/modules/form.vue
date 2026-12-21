@@ -3,13 +3,12 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesWmWarehouseRespVO, MesWmWarehouseSaveReqVO } from '@/api/mes/wm/warehouse'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/mes/wm/warehouse'
-import { getSimpleUserList } from '@/api/system/user'
 import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'WarehouseForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -29,7 +28,6 @@ const dialogTitle = computed(() => {
 const formLoading = ref(false)
 const formType = ref('') // create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail') // 详情模式只读
-const userList = ref<UserSimpleRespVO[]>([])
 const defaultData: Partial<MesWmWarehouseRespVO> = {
   id: undefined,
   code: undefined,
@@ -54,8 +52,6 @@ async function open(type: string, id?: number) {
   dialogVisible.value = true
   formType.value = type
   resetForm()
-  // 加载用户列表
-  userList.value = await getSimpleUserList()
   if (id) {
     formLoading.value = true
     try {
@@ -147,19 +143,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="负责人" prop="chargeUserId">
-            <ElSelect
-              v-model="formData.chargeUserId"
-              placeholder="请选择负责人"
-              clearable
-              class="!w-1/1"
-            >
-              <ElOption
-                v-for="user in userList"
-                :key="user.id"
-                :label="user.nickname"
-                :value="user.id"
-              />
-            </ElSelect>
+            <UserSelect v-model="formData.chargeUserId" placeholder="请选择负责人" />
           </ElFormItem>
         </ElCol>
       </ElRow>

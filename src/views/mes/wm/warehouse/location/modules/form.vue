@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 import type {
   MesWmWarehouseLocationRespVO,
   MesWmWarehouseLocationSaveReqVO
@@ -11,7 +10,6 @@ import type {
 import { ElMessageBox } from 'element-plus'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { getSimpleWarehouseList } from '@/api/mes/wm/warehouse'
 import {
   createWarehouseLocation,
   getWarehouseLocation,
@@ -20,6 +18,7 @@ import {
 } from '@/api/mes/wm/warehouse/location'
 import { BarcodeBizTypeEnum, MesAutoCodeRuleCode } from '@/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+import { WmWarehouseSelect } from '@/views/mes/wm/warehouse/components'
 
 defineOptions({ name: 'LocationForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -39,7 +38,6 @@ const dialogTitle = computed(() => {
 const formLoading = ref(false)
 const formType = ref('') // create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail') // 详情模式只读
-const warehouseList = ref<MesWmWarehouseRespVO[]>([])
 const defaultData: Partial<MesWmWarehouseLocationRespVO> = {
   id: undefined,
   code: undefined,
@@ -64,7 +62,6 @@ async function open(type: string, id?: number, defaultWarehouseId?: number) {
   dialogVisible.value = true
   formType.value = type
   resetForm()
-  warehouseList.value = await getSimpleWarehouseList()
   // 修改或详情：加载库区数据
   if (id) {
     formLoading.value = true
@@ -194,14 +191,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="所属仓库" prop="warehouseId">
-            <ElSelect v-model="formData.warehouseId" placeholder="请选择仓库" class="!w-1/1">
-              <ElOption
-                v-for="warehouse in warehouseList"
-                :key="warehouse.id"
-                :label="warehouse.name"
-                :value="warehouse.id"
-              />
-            </ElSelect>
+            <WmWarehouseSelect v-model="formData.warehouseId" :clearable="false" />
           </ElFormItem>
         </ElCol>
       </ElRow>
