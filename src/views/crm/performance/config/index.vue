@@ -3,15 +3,13 @@
 import type { FormInstance } from 'element-plus'
 
 import type { CrmPerformanceConfigRespVO } from '@/api/crm/performance/config'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { PerformanceConfigObjectTypeEnum, BizTypeEnum } from '@/utils/constants'
 import { deletePerformanceConfig, getPerformanceConfigPage } from '@/api/crm/performance/config'
-import { getSimpleDeptList } from '@/api/system/dept'
-import { getSimpleUserList } from '@/api/system/user'
 import { yuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelect } from '@/views/system/user/components'
 
 import PerformanceConfigForm from './modules/form.vue'
 
@@ -47,8 +45,6 @@ const loading = ref(false)
 const total = ref(0)
 const list = ref<CrmPerformanceConfigRespVO[]>([])
 const queryFormRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
@@ -127,11 +123,7 @@ function getObjectTypeLabel(value: number) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  deptList.value = handleTree(await getSimpleDeptList())
-  userList.value = await getSimpleUserList()
-  await handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -190,16 +182,10 @@ onMounted(async () => {
         label="部门"
         prop="objectId"
       >
-        <ElTreeSelect
+        <DeptSelect
           v-model="queryParams.objectId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          clearable
           class="!w-240px"
-          node-key="id"
-          placeholder="请选择部门"
-          @change="handleQuery"
+          @update:model-value="handleQuery"
         />
       </ElFormItem>
       <ElFormItem
@@ -207,21 +193,12 @@ onMounted(async () => {
         label="员工"
         prop="objectId"
       >
-        <ElSelect
+        <UserSelect
           v-model="queryParams.objectId"
-          clearable
-          filterable
           class="!w-240px"
           placeholder="请选择员工"
           @change="handleQuery"
-        >
-          <ElOption
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery">

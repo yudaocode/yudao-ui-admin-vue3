@@ -3,7 +3,6 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmPerformanceConfigSaveReqVO } from '@/api/crm/performance/config'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { PerformanceConfigObjectTypeEnum, BizTypeEnum } from '@/utils/constants'
 import {
@@ -11,10 +10,9 @@ import {
   getPerformanceConfig,
   updatePerformanceConfig
 } from '@/api/crm/performance/config'
-import { getSimpleDeptList } from '@/api/system/dept'
-import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan } from '@/utils'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CrmPerformanceConfigForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -56,8 +54,6 @@ const formRules = reactive<FormRules>({
   objectId: [{ required: true, message: '目标对象不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 
 const yearTargetPrice = computed(() =>
   monthFields.reduce((sum, item) => sum + Number(formData.value[item.prop] || 0), 0)
@@ -92,12 +88,11 @@ async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
   formData.value.id = id
+  if (!id) {
+    return
+  }
   formLoading.value = true
   try {
-    await loadOptions()
-    if (!id) {
-      return
-    }
     const data = await getPerformanceConfig(id)
     formData.value = {
       ...data,
@@ -143,16 +138,6 @@ async function submitForm() {
 /** 对象类型变化时重置目标对象 */
 function handleObjectTypeChange() {
   formData.value.objectId = undefined
-}
-
-/** 加载部门树和员工选项 */
-async function loadOptions() {
-  if (!deptList.value.length) {
-    deptList.value = handleTree(await getSimpleDeptList())
-  }
-  if (!userList.value.length) {
-    userList.value = await getSimpleUserList()
-  }
 }
 
 /** 重置表单 */
@@ -211,30 +196,18 @@ defineExpose({ open })
         </ElCol>
       </ElRow>
       <ElFormItem label="目标对象" prop="objectId">
-        <ElTreeSelect
+        <DeptSelect
           v-if="formData.objectType === PerformanceConfigObjectTypeEnum.DEPT"
           v-model="formData.objectId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
+          :clearable="false"
           class="!w-100%"
-          node-key="id"
-          placeholder="请选择部门"
         />
-        <ElSelect
+        <UserSelect
           v-else
           v-model="formData.objectId"
-          class="!w-100%"
-          filterable
+          :clearable="false"
           placeholder="请选择员工"
-        >
-          <ElOption
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElDivider />
       <ElRow :gutter="16">
