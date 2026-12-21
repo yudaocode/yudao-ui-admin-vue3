@@ -1,6 +1,7 @@
 <!-- 代码编辑器（CodeMirror 5）：高度跟随父容器；AJ 报表的 SQL 补全用 AjMonacoEditor -->
 <script lang="ts" setup>
 import type { CodeEditorProps, CodeEditorValidation } from './types'
+
 import CodeMirrorEditor from './code-mirror.vue'
 import { MODE } from './types'
 

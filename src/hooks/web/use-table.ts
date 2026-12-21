@@ -28,10 +28,8 @@ interface UseTableConfig<T = any> {
   getListApi: (option: any) => Promise<T>
   delListApi?: (option: any) => Promise<T>
   exportListApi?: (option: any) => Promise<T>
-  // 返回数据格式配置
-  response?: ResponseType
-  // 默认传递的参数
-  defaultParams?: Recordable
+  response?: ResponseType // 返回数据格式配置
+  defaultParams?: Recordable // 默认传递的参数
   props?: TableProps
 }
 

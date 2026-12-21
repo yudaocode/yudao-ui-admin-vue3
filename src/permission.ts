@@ -203,12 +203,10 @@ router.beforeEach(async (to, from, next) => {
         next()
       }
     }
+  } else if (whiteList.some((path) => to.path === path || to.path.startsWith(`${path}/`))) {
+    next()
   } else {
-    if (whiteList.some((path) => to.path === path || to.path.startsWith(`${path}/`))) {
-      next()
-    } else {
-      next(`/login?redirect=${encodeURIComponent(to.fullPath)}`) // 否则全部重定向到登录页
-    }
+    next(`/login?redirect=${encodeURIComponent(to.fullPath)}`) // 否则全部重定向到登录页
   }
 })
 

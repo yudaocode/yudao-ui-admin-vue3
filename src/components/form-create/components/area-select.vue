@@ -1,6 +1,7 @@
 <!-- 省市区选择器 (Element Plus 版本 - Vue3) -->
 <script lang="ts" setup>
 import type { AreaNodeRespVO } from '@/api/system/area'
+
 import { onMounted, ref, watch } from 'vue'
 
 import { getAreaTree } from '@/api/system/area'

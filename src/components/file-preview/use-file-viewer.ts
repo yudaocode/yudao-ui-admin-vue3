@@ -262,7 +262,7 @@ export function useFileViewer(
     }
   })
 
-  onMounted(() => loadPreview())
+  onMounted(loadPreview)
 
   /** 卸载时销毁 viewer，不保留文档 */
   onBeforeUnmount(() => {

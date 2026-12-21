@@ -149,16 +149,14 @@ function count(timestamp: number) {
         state.localDuration as number
       )
     }
+  } else if (unref(getCountDown)) {
+    state.printVal =
+      state.localStartVal -
+      (state.localStartVal - endVal) * (progress / (state.localDuration as number))
   } else {
-    if (unref(getCountDown)) {
-      state.printVal =
-        state.localStartVal -
-        (state.localStartVal - endVal) * (progress / (state.localDuration as number))
-    } else {
-      state.printVal =
-        state.localStartVal +
-        (endVal - state.localStartVal) * (progress / (state.localDuration as number))
-    }
+    state.printVal =
+      state.localStartVal +
+      (endVal - state.localStartVal) * (progress / (state.localDuration as number))
   }
   if (unref(getCountDown)) {
     state.printVal = state.printVal < endVal ? endVal : state.printVal

@@ -1,6 +1,7 @@
 <!-- 只读的 JSON 树：对象、数组可以折叠，展开层数由 expandDepth / expanded 控制 -->
 <script lang="ts" setup>
 import type { JsonViewerProps } from './types'
+
 import JsonViewerNode from './json-viewer-node.vue'
 
 defineOptions({ name: 'JsonViewer' })
