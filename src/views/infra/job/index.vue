@@ -82,12 +82,14 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteJob(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteJob(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的定时任务编号 */
@@ -99,24 +101,29 @@ function handleRowCheckboxChange(rows: JobRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteJobList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteJobList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出定时任务 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportJob(queryParams)
     download.excel(data, '定时任务.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -126,11 +133,14 @@ async function handleExport() {
 async function handleSyncJob() {
   try {
     await message.confirm('确认要同步所有任务到调度器?', t('common.reminder'))
-    syncLoading.value = true
+  } catch {
+    return
+  }
+  syncLoading.value = true
+  try {
     await syncJob()
     message.success('同步成功')
     await handleRefresh()
-  } catch {
   } finally {
     syncLoading.value = false
   }
@@ -138,27 +148,28 @@ async function handleSyncJob() {
 
 /** 开启或暂停定时任务 */
 async function handleChangeStatus(row: JobRespVO) {
+  const text = row.status === InfraJobStatusEnum.STOP ? '开启' : '关闭'
   try {
-    const text = row.status === InfraJobStatusEnum.STOP ? '开启' : '关闭'
     await message.confirm(
       '确认要' + text + '定时任务编号为"' + row.id + '"的数据项?',
       t('common.reminder')
     )
-    const status =
-      row.status === InfraJobStatusEnum.STOP ? InfraJobStatusEnum.NORMAL : InfraJobStatusEnum.STOP
-    await updateJobStatus(row.id, status)
-    message.success(text + '成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  const status =
+    row.status === InfraJobStatusEnum.STOP ? InfraJobStatusEnum.NORMAL : InfraJobStatusEnum.STOP
+  await updateJobStatus(row.id, status)
+  message.success(text + '成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 处理「更多」下拉的操作 */
 function handleCommand(command: string, row: JobRespVO) {
   switch (command) {
     case 'handleRun':
-      handleRun(row)
-      break
+      return handleRun(row)
     case 'handleDetail':
       handleDetail(row.id)
       break
@@ -174,12 +185,14 @@ function handleCommand(command: string, row: JobRespVO) {
 async function handleRun(row: JobRespVO) {
   try {
     await message.confirm('确认要立即执行一次' + row.name + '?', t('common.reminder'))
-    // 发起执行
-    await triggerJob(row.id)
-    message.success('执行成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起执行
+  await triggerJob(row.id)
+  message.success('执行成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 跳转定时任务日志，带任务编号时只看该任务 */

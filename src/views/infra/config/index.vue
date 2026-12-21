@@ -66,12 +66,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteConfig(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的参数配置编号 */
@@ -83,24 +85,29 @@ function handleRowCheckboxChange(rows: ConfigRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteConfigList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteConfigList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出参数配置 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportConfig(queryParams)
     download.excel(data, '参数配置.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

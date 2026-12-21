@@ -70,11 +70,14 @@ function handleDetail(row: ApiErrorLogRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportApiErrorLog(queryParams)
     download.excel(data, '异常日志.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -82,15 +85,17 @@ async function handleExport() {
 
 /** 标记 API 错误日志为已处理或已忽略 */
 async function handleProcess(id: number, processStatus: number) {
+  const type = processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'
   try {
-    const type = processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'
     await message.confirm('确认标记为' + type + '?')
-    // 发起更新
-    await updateApiErrorLogStatus(id, processStatus)
-    await message.success(type)
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起更新
+  await updateApiErrorLogStatus(id, processStatus)
+  await message.success(type)
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */

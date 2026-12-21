@@ -74,12 +74,14 @@ function handleEdit(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteCodegenTable(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCodegenTable(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的代码生成表编号 */
@@ -91,13 +93,15 @@ function handleRowCheckboxChange(rows: CodegenTableRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteCodegenTableList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteCodegenTableList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导入数据库表 */
@@ -114,9 +118,11 @@ function handlePreview(row: CodegenTableRespVO) {
 async function handleSync(row: CodegenTableRespVO) {
   try {
     await message.confirm('确认要强制同步' + row.tableName + '表结构吗?', t('common.reminder'))
-    await syncCodegenFromDB(row.id)
-    message.success('同步成功')
-  } catch {}
+  } catch {
+    return
+  }
+  await syncCodegenFromDB(row.id)
+  message.success('同步成功')
 }
 
 /** 下载生成代码 */

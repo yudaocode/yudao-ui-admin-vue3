@@ -70,12 +70,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteFileConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteFileConfig(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的文件配置编号 */
@@ -87,32 +89,38 @@ function handleRowCheckboxChange(rows: FileConfigRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteFileConfigList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteFileConfigList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 设为主配置 */
 async function handleMaster(id: number) {
   try {
     await message.confirm('是否确认修改配置编号为"' + id + '"的数据项为主配置?')
-    await updateFileConfigMaster(id)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await updateFileConfigMaster(id)
+  message.success(t('common.updateSuccess'))
+  await handleRefresh()
 }
 
 /** 测试文件配置，上传成功后可访问测试文件 */
 async function handleTest(id: number) {
+  const response = await testFileConfig(id)
   try {
-    const response = await testFileConfig(id)
     await message.confirm('是否要访问该文件？', '测试上传成功')
-    openWindow(response)
-  } catch {}
+  } catch {
+    return
+  }
+  openWindow(response)
 }
 
 /** 初始化 */

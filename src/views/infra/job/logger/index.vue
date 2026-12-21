@@ -67,11 +67,14 @@ function handleDetail(id: number) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportJobLog(queryParams)
     download.excel(data, '定时任务执行日志.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

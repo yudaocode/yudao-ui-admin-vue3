@@ -67,11 +67,14 @@ function handleDetail(row: ApiAccessLogRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportApiAccessLog(queryParams)
     download.excel(data, 'API 访问日志.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

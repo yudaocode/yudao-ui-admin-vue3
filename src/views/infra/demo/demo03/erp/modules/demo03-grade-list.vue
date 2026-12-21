@@ -56,12 +56,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDemo03Grade(id)
-    message.success(t('common.delSuccess'))
-    // 刷新子表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDemo03Grade(id)
+  message.success(t('common.delSuccess'))
+  // 刷新子表
+  await handleRefresh()
 }
 
 /** 记录勾选的学生班级编号 */
@@ -73,13 +75,15 @@ function handleRowCheckboxChange(rows: Demo03Grade[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteDemo03GradeList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新子表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteDemo03GradeList(checkedIds.value)
+  checkedIds.value = []
+  message.success(t('common.delSuccess'))
+  // 刷新子表
+  await handleRefresh()
 }
 
 watch(
