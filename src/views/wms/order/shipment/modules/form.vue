@@ -303,7 +303,11 @@ async function handleComplete() {
   }
   try {
     await message.confirm('确认完成出库？完成后将更新库存。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     const data = buildSubmitData()
     if (JSON.stringify(data) !== originalFormData.value) {
       await updateShipmentOrder(data)
@@ -312,7 +316,6 @@ async function handleComplete() {
     message.success('出库成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -322,12 +325,15 @@ async function handleComplete() {
 async function handleCancel() {
   try {
     await message.confirm('确认作废该出库单？作废后不可恢复。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await cancelShipmentOrder(formData.value.id!)
     message.success('作废成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

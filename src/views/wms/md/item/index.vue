@@ -94,23 +94,28 @@ function handleForm(id?: number) {
 async function handleDelete(id: number, name?: string) {
   try {
     await message.confirm('确认删除商品【' + name + '】吗？')
-    // 发起删除
-    await deleteItem(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteItem(id)
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出商品 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportItem(queryParams)
     download.excel(data, '商品.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }

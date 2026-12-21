@@ -226,7 +226,11 @@ async function handleImportAllInventory() {
     return
   }
   if (formData.value.details?.length) {
-    await message.confirm('导入仓库库存会覆盖当前盘库明细，是否继续？')
+    try {
+      await message.confirm('导入仓库库存会覆盖当前盘库明细，是否继续？')
+    } catch {
+      return
+    }
   }
   formLoading.value = true
   try {
@@ -448,7 +452,11 @@ async function handleComplete() {
   }
   try {
     await message.confirm('确认完成盘库？完成后将更新库存。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     const data = buildSubmitData()
     if (JSON.stringify(data) !== originalFormData.value) {
       await updateCheckOrder(data)
@@ -457,8 +465,6 @@ async function handleComplete() {
     message.success('盘库成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
-    // 用户点击确认框取消按钮、或网络异常时跳过
   } finally {
     formLoading.value = false
   }
@@ -468,13 +474,15 @@ async function handleComplete() {
 async function handleCancel() {
   try {
     await message.confirm('确认作废该盘库单？作废后不可恢复。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await cancelCheckOrder(formData.value.id!)
     message.success('作废成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
-    // 用户点击确认框取消按钮、或网络异常时跳过
   } finally {
     formLoading.value = false
   }
