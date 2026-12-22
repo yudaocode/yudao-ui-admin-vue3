@@ -37,10 +37,16 @@ const defaultData: Partial<MenuSaveReqVO> = {
 }
 const formData = ref<Partial<MenuSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<MenuSaveReqVO>>({
-  name: [{ required: true, message: '菜单名称不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '菜单名称不能为空', trigger: 'blur' },
+    { max: 50, message: '菜单名称长度不能超过 50 个字符', trigger: 'blur' }
+  ],
   type: [{ required: true, message: '菜单类型不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '菜单顺序不能为空', trigger: 'blur' }],
-  path: [{ required: true, message: '路由地址不能为空', trigger: 'blur' }],
+  path: [
+    { required: true, message: '路由地址不能为空', trigger: 'blur' },
+    { max: 200, message: '路由地址长度不能超过 200 个字符', trigger: 'blur' }
+  ],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()

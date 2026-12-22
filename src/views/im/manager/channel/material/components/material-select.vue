@@ -39,7 +39,7 @@ defineExpose({ format })
 </script>
 
 <template>
-  <ElSelect v-model="materialId" :disabled="!channelId" class="!w-full">
+  <ElSelect v-model="materialId" :disabled="!channelId" class="!w-full" placeholder="请选择素材">
     <ElOption v-for="m in materialList" :key="m.id" :label="m.title" :value="m.id" />
   </ElSelect>
 </template>

@@ -20,7 +20,6 @@ const emit = defineEmits<{ import: [] }>()
 const formLoading = ref(false)
 const formData = ref<any[]>([])
 const formRules = reactive<FormRules>({
-  inId: [{ required: true, message: '出库编号不能为空', trigger: 'blur' }],
   warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
   productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
   count: [

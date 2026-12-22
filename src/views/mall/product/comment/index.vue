@@ -112,6 +112,7 @@ onMounted(handleRefresh)
         <ElInput
           v-model="queryParams.spuName"
           placeholder="请输入商品名称"
+          clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
@@ -120,6 +121,7 @@ onMounted(handleRefresh)
         <ElInput
           v-model="queryParams.userNickname"
           placeholder="请输入用户名称"
+          clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
@@ -128,6 +130,7 @@ onMounted(handleRefresh)
         <ElInput
           v-model="queryParams.orderId"
           placeholder="请输入订单编号"
+          clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />

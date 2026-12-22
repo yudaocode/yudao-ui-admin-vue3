@@ -78,7 +78,7 @@ function handleSelect(checkedUsers: UserRespVO[]) {
 }
 
 /** 移除店员 */
-async function handleDelete(id: number) {
+async function handleRemove(id: number) {
   const index = formData.value.verifyUsers.findIndex((item) => item.id === id)
   formData.value.verifyUsers.splice(index, 1)
 }
@@ -139,7 +139,7 @@ defineExpose({ open })
                     v-hasPermi="['trade:delivery:pick-up-store:delete']"
                     link
                     type="danger"
-                    @click="handleDelete(scope.row.id)"
+                    @click="handleRemove(scope.row.id)"
                   >
                     删除
                   </ElButton>

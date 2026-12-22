@@ -35,9 +35,9 @@ defineExpose({ open })
       <ElDescriptionsItem label="用户昵称" min-width="120">
         {{ detailData.nickname }}
       </ElDescriptionsItem>
-      <ElDescriptions label="用户头像" min-width="120">
+      <ElDescriptionsItem label="用户头像" min-width="120">
         <ElImage :src="detailData.avatar" class="h-30px w-30px" />
-      </ElDescriptions>
+      </ElDescriptionsItem>
       <ElDescriptionsItem label="社交 token" min-width="120">
         {{ detailData.token }}
       </ElDescriptionsItem>

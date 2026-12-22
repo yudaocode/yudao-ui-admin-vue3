@@ -23,8 +23,6 @@ import { GroupAvatar } from '../../../../components/group'
 
 defineOptions({ name: 'ImConversationItem' })
 
-/** 周中文名（dayjs 的 day() 返回 0-6，0=周日）；项目没全局装 dayjs/locale/zh-cn，本地映射避免引副作用 */
-
 const props = defineProps<{
   conversation: Conversation
 }>()

@@ -6,6 +6,3 @@ export interface ContextMenuSchema {
   label: string
   command?: (item: ContextMenuSchema) => void
 }
-
-/** 兼容旧版小写类型名 */
-export type contextMenuSchema = ContextMenuSchema

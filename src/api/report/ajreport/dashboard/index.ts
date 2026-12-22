@@ -65,11 +65,6 @@ export interface AjDashboardGetDataReqVO {
   reportCode?: string // 当前大屏编码：登录态取数必带，匿名分享不带
   contextData?: Record<string, any> // 查询参数
   chartProperties?: Record<string, string> // 图表属性：字段名 -> 属性，例如 xAxis-day
-  timeLineFiled?: string // 时间轴字段，后端不接收
-  particles?: string // 时间粒度，后端不接收
-  dataTimeFormat?: string // 数据时间格式，后端不接收
-  timeLineFormat?: string // 时间轴格式，后端不接收
-  timeUnit?: number // 时间单位，后端不接收
   times?: number[] // 时间轴的时间区间 [起点，终点]
   fieldMapping?: { field: string; alias: string }[] // 字段显示名映射：只在前端使用，不发给服务端
 }

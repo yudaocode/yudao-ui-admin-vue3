@@ -87,7 +87,10 @@ async function deleteSpu(spuId: number) {
   } catch {
     return
   }
-  const index = spuData.value.findIndex((item) => item.id == spuId)
+  const index = spuData.value.findIndex((item) => item.id === spuId)
+  if (index === -1) {
+    return
+  }
   spuData.value.splice(index, 1)
   emits('delete', spuId)
 }

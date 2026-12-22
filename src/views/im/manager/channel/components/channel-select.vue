@@ -36,7 +36,7 @@ defineExpose({ format })
 </script>
 
 <template>
-  <ElSelect v-model="channelId" class="!w-full">
+  <ElSelect v-model="channelId" class="!w-full" placeholder="请选择频道">
     <ElOption v-for="c in channelList" :key="c.id" :label="c.name" :value="c.id" />
   </ElSelect>
 </template>

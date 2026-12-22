@@ -252,7 +252,6 @@ watch(activeTab, async (tab) => {
   }
 })
 
-/** 系统指令的 AI 生成、AI 优化：复用草稿接口，只取其中的系统指令；替换前留一份备份用于撤销 */
 const promptLoading = ref(false) // 生成中
 const promptBackup = ref<string>() // 替换前的系统指令；undefined 表示没有可撤销的内容
 let promptController: AbortController | undefined // 进行中请求的取消控制器
@@ -283,7 +282,7 @@ async function generatePrompt(optimize: boolean) {
       return
     }
   }
-  // 提交请求
+  // 提交请求：复用草稿接口，只取其中的系统指令
   const controller = new AbortController()
   promptController = controller
   promptLoading.value = true

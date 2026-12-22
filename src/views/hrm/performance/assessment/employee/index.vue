@@ -167,7 +167,7 @@ onMounted(() => {
   </ContentWrap>
 
   <ContentWrap>
-    <ElForm :model="queryParams" :inline="true" label-width="68px">
+    <ElForm class="-mb-15px" :model="queryParams" :inline="true" label-width="68px">
       <ElFormItem label="考核计划">
         <PerformanceArchivePlanSelect
           v-model="queryParams.planId"
@@ -182,7 +182,9 @@ onMounted(() => {
         <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
       </ElFormItem>
     </ElForm>
+  </ContentWrap>
 
+  <ContentWrap>
     <ElTable v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <ElTableColumn type="selection" width="46" />
       <ElTableColumn label="考核方案名称" prop="name" min-width="180" show-overflow-tooltip>

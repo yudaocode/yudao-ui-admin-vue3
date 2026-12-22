@@ -62,9 +62,9 @@ function handleEnabledChange(enabled: string | number | boolean) {
           data-testid="workflow-structured-output-schema"
         />
         <div class="mt-4px flex items-start justify-between gap-8px">
-          <span class="text-12px leading-22px text-[var(--el-color-danger)]">{{
-            schemaError
-          }}</span>
+          <span class="text-12px leading-22px text-[var(--el-color-danger)]">
+            {{ schemaError }}
+          </span>
           <ElButton
             link
             type="primary"

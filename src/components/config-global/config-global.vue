@@ -27,11 +27,6 @@ const props = defineProps({
 
 provide('configGlobal', props)
 
-/** 初始化 */
-onMounted(() => {
-  appStore.setCssVarTheme()
-})
-
 const { width } = useWindowSize()
 
 watch(
@@ -66,6 +61,11 @@ watch(
 const localeStore = useLocaleStore()
 
 const currentLocale = computed(() => localeStore.currentLocale)
+
+/** 初始化 */
+onMounted(() => {
+  appStore.setCssVarTheme()
+})
 </script>
 
 <template>
