@@ -96,7 +96,7 @@ defineExpose({
       />
       <ElTooltip
         class="item"
-        content="自定义表单的提交路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/create.vue"
+        content="自定义表单的提交路径，使用 Vue 的路由地址，例如说：/bpm/oa/leave/create"
         effect="light"
         placement="top"
       >
