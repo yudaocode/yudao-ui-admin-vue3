@@ -12,9 +12,9 @@ export interface OaVehicleRespVO {
   brandModel?: string // 品牌型号
   seatCount?: number // 座位数
   barePrice?: number // 裸车价格（元）
-  compulsoryInsuranceExpireTime?: Date | string // 交强险到期时间
-  commercialInsuranceExpireTime?: Date | string // 商业险到期时间
-  inspectionExpireTime?: Date | string // 年检到期时间
+  compulsoryInsuranceExpireTime?: Date // 交强险到期时间
+  commercialInsuranceExpireTime?: Date // 商业险到期时间
+  inspectionExpireTime?: Date // 年检到期时间
   picUrl?: string // 车辆照片 URL
   status?: number // 车辆台账状态，字典 oa_vehicle_status
   sort?: number // 显示顺序

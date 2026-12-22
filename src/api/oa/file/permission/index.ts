@@ -8,7 +8,7 @@ export interface OaFilePermissionRespVO {
   subjectId?: number // 主体编号
   level: number // 权限级别
   inherit: boolean // 是否继承
-  expireTime?: Date | string // 到期时间
+  expireTime?: Date // 到期时间
 }
 
 /** 云盘共享权限 Request VO */

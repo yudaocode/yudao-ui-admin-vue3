@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import type { OaAttendanceRespVO, OaAttendanceUpdateReqVO } from '@/api/oa/attendance'
 import type { FormInstance, FormRules } from 'element-plus'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/utils/constants'
@@ -17,14 +17,12 @@ const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaAttendanceRespVO>({
+const detailData = ref<OaAttendanceRespVO>() // 考勤详情，用于展示只读项和过滤可选状态
+const defaultData: OaAttendanceUpdateReqVO = {
   id: 0,
-  userId: 0,
-  type: OA_ATTENDANCE_TYPE.CLOCK_IN,
-  status: OA_ATTENDANCE_STATUS.NORMAL,
-  attendanceTime: '',
-  createTime: ''
-})
+  status: OA_ATTENDANCE_STATUS.NORMAL
+}
+const formData = ref<OaAttendanceUpdateReqVO>({ ...defaultData })
 const formRules = reactive<FormRules>({
   status: [{ required: true, message: '考勤状态不能为空', trigger: 'change' }]
 })
@@ -37,11 +35,11 @@ const statusOptions = computed(() => {
       [OA_ATTENDANCE_TYPE.CLOCK_OUT]: [OA_ATTENDANCE_STATUS.NORMAL, OA_ATTENDANCE_STATUS.EARLY],
       [OA_ATTENDANCE_TYPE.LEAVE]: [OA_ATTENDANCE_STATUS.LEAVE],
       [OA_ATTENDANCE_TYPE.TRAVEL]: [OA_ATTENDANCE_STATUS.TRAVEL]
-    }[formData.value.type] ?? []
+    }[detailData.value?.type ?? OA_ATTENDANCE_TYPE.CLOCK_IN] ?? []
   return getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS).filter((item) =>
     allowedStatusValues.includes(item.value)
   )
-}) // 根据考勤类型过滤可选状态
+}) // 根据考勤类型过滤可选状态，详情加载前按上班打卡处理
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -50,7 +48,9 @@ async function open(id: number) {
   // 修改时，设置数据
   formLoading.value = true
   try {
-    formData.value = await getAttendance(id)
+    const data = await getAttendance(id)
+    detailData.value = data
+    formData.value = { id: data.id, status: data.status, remark: data.remark }
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -81,14 +81,8 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = {
-    id: 0,
-    userId: 0,
-    type: OA_ATTENDANCE_TYPE.CLOCK_IN,
-    status: OA_ATTENDANCE_STATUS.NORMAL,
-    attendanceTime: '',
-    createTime: ''
-  }
+  detailData.value = undefined
+  formData.value = { ...defaultData }
   formRef.value?.resetFields()
 }
 
@@ -106,16 +100,16 @@ defineExpose({ open })
       label-width="80px"
     >
       <ElFormItem label="员工">
-        <ElInput :model-value="formData.userName" disabled />
+        <ElInput :model-value="detailData?.userName" disabled />
       </ElFormItem>
       <ElFormItem label="考勤类型">
         <ElInput
-          :model-value="getDictLabel(DICT_TYPE.OA_ATTENDANCE_TYPE, formData.type)"
+          :model-value="getDictLabel(DICT_TYPE.OA_ATTENDANCE_TYPE, detailData?.type)"
           disabled
         />
       </ElFormItem>
       <ElFormItem label="考勤时间">
-        <ElInput :model-value="formatDateTime(formData.attendanceTime)" disabled />
+        <ElInput :model-value="formatDateTime(detailData?.attendanceTime)" disabled />
       </ElFormItem>
       <ElFormItem label="考勤状态" prop="status">
         <ElSelect v-model="formData.status" placeholder="请选择考勤状态" class="!w-1/1">
