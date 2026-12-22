@@ -41,6 +41,7 @@ const conversationStore = useConversationStore()
 const friendStore = useFriendStore()
 const groupStore = useGroupStore()
 const message = useMessage()
+const { t } = useI18n()
 
 const displayName = computed(() => (props.friend ? getFriendDisplayName(props.friend) : '')) // tile 标签 / 后续聊天界面用的展示名：备注优先
 
@@ -76,7 +77,7 @@ async function handleSaveDisplayName() {
   }
   await friendStore.setFriendDisplayName(props.friend.friendUserId, editDisplayName.value)
   displayNamePopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
 }
 
 /**

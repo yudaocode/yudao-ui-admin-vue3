@@ -20,6 +20,7 @@ defineOptions({ name: 'SalesNoticeForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 const router = useRouter()
 
 const dialogVisible = ref(false)
@@ -106,14 +107,14 @@ async function submitForm() {
     const data = formData.value as MesWmSalesNoticeSaveReqVO
     if (formType.value === 'create') {
       const res = await createSalesNotice(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesWmSalesNoticeStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateSalesNotice(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

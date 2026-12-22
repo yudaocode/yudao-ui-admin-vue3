@@ -42,6 +42,7 @@ const DATA_SET_TEST_PERMISSIONS = [AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PE
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
+const { t } = useI18n()
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5]
 
@@ -586,7 +587,7 @@ async function handleSave() {
     // 保存期间没有新修改，才清除未保存标记
     if (!editedWhileSaving) {
       dirty.value = false
-      message.success('保存成功')
+      message.success(t('common.saveSuccess'))
     } else {
       message.warning('已保存开始保存时的内容；保存期间的修改尚未保存')
     }

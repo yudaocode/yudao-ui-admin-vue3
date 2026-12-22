@@ -15,6 +15,7 @@ import OaTaskForm from './modules/oa-task-form.vue'
 defineOptions({ name: 'OaTaskList' })
 
 const message = useMessage()
+const { t } = useI18n()
 const loading = ref(true)
 const list = ref<OaTaskRespVO[]>([])
 const total = ref(0)
@@ -73,7 +74,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteTask(id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleRefresh()
 }
 
@@ -82,7 +83,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【协作】日程、任务、计划与汇报"
     url="https://doc.iocoder.cn/oa/collaboration/work/"
   />
@@ -162,7 +163,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="类型" prop="type" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_TASK_TYPE" :value="scope.row.type ?? ''" />
+          <DictTag :type="DICT_TYPE.OA_TASK_TYPE" :value="scope.row.type ?? ''" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="接收人" min-width="160" show-overflow-tooltip>
@@ -177,7 +178,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="总体状态" width="105">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.OA_TASK_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="进度" min-width="150">

@@ -91,6 +91,7 @@ const AmountInput = defineComponent({
 })
 
 const message = useMessage()
+const { t } = useI18n()
 const fmsStore = useFmsStore()
 const loading = ref(false)
 const saving = ref(false)
@@ -399,7 +400,7 @@ async function handleSave() {
   saving.value = true
   try {
     await saveInitialBalance(accountSetId.value, balances)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     await loadPage()
   } finally {
     saving.value = false
@@ -475,7 +476,7 @@ onBeforeRouteLeave(async () => {
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】币别、科目、辅助核算、初始余额"
     url="https://doc.iocoder.cn/fms/config/accounting/"
   />

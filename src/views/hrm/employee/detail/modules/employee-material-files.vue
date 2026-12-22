@@ -14,6 +14,7 @@ const emit = defineEmits<{
 }>() // 定义 success 事件，用于操作成功后的回调
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const canUpdate = checkPermi(['hrm:employee:update']) // 是否可编辑材料附件
 const fileTypes = ['png', 'jpg', 'jpeg', 'pdf', 'doc', 'docx', 'xls', 'xlsx'] // 支持的文件类型
 const loading = ref(false) // 列表的加载中
@@ -60,7 +61,7 @@ async function saveFiles() {
       type: selectedType.value,
       fileUrls: dialogFileUrls.value
     })
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     await getFileList()
     // 发送操作成功的事件

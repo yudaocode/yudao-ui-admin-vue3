@@ -26,6 +26,7 @@ const props = withDefaults(
 const emit = defineEmits<{ changed: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 const loginUser = computed(() => useUserStore().getUser)
 const loginUserId = computed(() => loginUser.value.id)
 
@@ -144,7 +145,7 @@ async function submitEdit(comment: PmsWorkItemCommentRespVO) {
 /** 删除评论 */
 async function handleDelete(comment: PmsWorkItemCommentRespVO) {
   await deleteWorkItemComment(comment.id!)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await loadCommentList()
   emit('changed')
 }

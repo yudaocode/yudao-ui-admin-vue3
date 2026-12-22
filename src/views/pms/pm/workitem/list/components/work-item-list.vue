@@ -68,6 +68,7 @@ type BoardColumn = PmsWorkItemBoardRespVO & {
 
 const route = useRoute()
 const message = useMessage()
+const { t } = useI18n()
 
 const loading = ref(true)
 const boardSaving = ref(false)
@@ -277,7 +278,7 @@ async function handleDelete(workItem: PmsWorkItemRespVO) {
   }
   // 发起删除
   await deleteWorkItem(workItem.id!)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleDataChanged()
 }
 

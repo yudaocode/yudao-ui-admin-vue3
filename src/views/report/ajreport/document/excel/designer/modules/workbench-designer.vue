@@ -50,6 +50,7 @@ defineOptions({ name: 'AjExcelWorkbenchDesigner' })
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
+const { t } = useI18n()
 
 const hasDesignPermission = checkPermi([AJ_PERMISSION.DOCUMENT.design])
 const reportCode = route.query.reportCode as string | undefined
@@ -344,7 +345,7 @@ async function save() {
     debug.lastPayload = payload
     // 版本号或报表编号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖、不更新本地版本号
     excelVersion = await designDocument(payload)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
   } finally {
     saving.value = false
   }

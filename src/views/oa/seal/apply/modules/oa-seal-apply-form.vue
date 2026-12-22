@@ -65,7 +65,7 @@ async function submitForm() {
     } else {
       await updateSealApply(formData.value)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -51,6 +51,7 @@ defineOptions({ name: 'AjExcelDesigner' })
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
+const { t } = useI18n()
 
 const designerMode: 'workbench' | 'classic' =
   route.query.designer === 'classic' ? 'classic' : 'workbench' // 用哪个设计器：打开时决定，切换时整页重新打开
@@ -329,7 +330,7 @@ async function save() {
     }
     // 版本号或报表编号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖；需刷新后再改
     excelVersion = await designDocument(data)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
   } finally {
     saving.value = false
   }

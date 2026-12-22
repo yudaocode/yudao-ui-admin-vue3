@@ -19,6 +19,7 @@ import OaSupplyApplyDetail from './modules/oa-supply-apply-detail.vue'
 defineOptions({ name: 'OaSupplyApply' })
 
 const message = useMessage()
+const { t } = useI18n()
 const router = useRouter()
 const loading = ref(true)
 const list = ref<OaSupplyApplyRespVO[]>([])
@@ -77,7 +78,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteSupplyApply(id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleRefresh()
 }
 
@@ -118,7 +119,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【行政】办公用品、用印管理"
     url="https://doc.iocoder.cn/oa/administration/supply-seal/"
   />

@@ -12,6 +12,7 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const visible = ref(false)
 const loading = ref(false)
@@ -48,7 +49,7 @@ async function handleSave() {
   saving.value = true
   try {
     await updateMemoryMy({ agentId: props.agentId!, content: content.value })
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     await getMemory()
   } finally {
     saving.value = false

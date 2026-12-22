@@ -26,6 +26,7 @@ defineOptions({ name: 'OaMailInbox' })
 
 const router = useRouter()
 const message = useMessage()
+const { t } = useI18n()
 const loading = ref(false)
 const detailLoading = ref(false)
 const syncing = ref(false)
@@ -208,7 +209,7 @@ async function handleRead() {
     if (row) {
       row.readStatus = current.readStatus
     }
-    message.success('修改成功')
+    message.success(t('common.updateSuccess'))
     folders.value = await getMailFolderList(current.accountId)
     if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.UNREAD || filter.value === 'unread') {
       await handleRefresh()
@@ -236,7 +237,7 @@ async function handleDelete() {
   operating.value = true
   try {
     await deleteMailMessage(id)
-    message.success('删除成功')
+    message.success(t('common.delSuccess'))
     await handleSync()
   } finally {
     operating.value = false
@@ -275,7 +276,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
+  <DocAlert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
   <div
     class="h-[calc(100vh-150px)] min-h-580px overflow-x-auto rounded border border-solid border-[var(--el-border-color-light)] bg-[var(--el-bg-color)]"
   >

@@ -13,6 +13,7 @@ const emit = defineEmits<{
 }>() // 定义 success 事件，用于操作成功后的回调
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
@@ -82,7 +83,7 @@ async function submitForm() {
     } else {
       await createEmployeeTrainingExperience(formData.value)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -93,10 +94,10 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = {
     sort: 1
   }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

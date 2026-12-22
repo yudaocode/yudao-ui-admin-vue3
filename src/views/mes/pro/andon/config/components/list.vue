@@ -73,16 +73,14 @@ async function handleSave(row: any) {
     message.warning('处置角色和处置人至少填一个')
     return
   }
-  try {
-    if (row.isNew) {
-      await createAndonConfig(row)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateAndonConfig(row)
-      message.success(t('common.updateSuccess'))
-    }
-    await handleRefresh()
-  } catch {}
+  if (row.isNew) {
+    await createAndonConfig(row)
+    message.success(t('common.createSuccess'))
+  } else {
+    await updateAndonConfig(row)
+    message.success(t('common.updateSuccess'))
+  }
+  await handleRefresh()
 }
 
 /** 取消编辑 */

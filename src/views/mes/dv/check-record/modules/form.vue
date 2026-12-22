@@ -25,6 +25,7 @@ defineOptions({ name: 'CheckRecordForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / detail
@@ -96,14 +97,14 @@ async function submitForm() {
     const data = formData.value as any
     if (formType.value === 'create') {
       const res = await createCheckRecord(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesDvCheckRecordStatusEnum.DRAFT
       formType.value = 'update'
     } else {
       await updateCheckRecord(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

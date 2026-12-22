@@ -16,6 +16,7 @@ type EmployeeCreateFieldConfigVO = HrmEmployeeFieldConfigRespVO & {
 }
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const loading = ref(true) // 列表的加载中
 const list = ref<EmployeeCreateFieldConfigVO[]>([]) // 列表的数据
 
@@ -54,7 +55,7 @@ async function submitForm() {
     entryStatus: HrmEmployeeEntryStatus.PENDING_ENTRY,
     fields: getVisibleFields('pendingEntryVisible')
   })
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   await handleRefresh()
 }
 

@@ -19,6 +19,7 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const isEditable = computed(() => ['create', 'update'].includes(props.formType))
 
@@ -44,7 +45,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteTeamMember(id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 刷新列表
   await handleRefresh()
 }

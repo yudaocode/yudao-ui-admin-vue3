@@ -28,6 +28,7 @@ import { formatFmsAmount } from '@/views/fms/utils'
 defineOptions({ name: 'FmsCashFlowStatement' })
 
 const message = useMessage()
+const { t } = useI18n()
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
@@ -110,7 +111,7 @@ async function saveStatementAdjustment() {
   submitting.value = true
   try {
     await updateCashFlowStatement({ ...queryParams, items })
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     statementAdjustmentMode.value = false
     await handleRefresh()
   } finally {
@@ -158,7 +159,7 @@ async function saveAdjustment(next = false) {
       accountSetId: accountSetId.value,
       items
     })
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     adjustmentMode.value = false
     statementAdjustmentMode.value = next
     await handleRefresh()
@@ -248,7 +249,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
 </script>
 
 <template>
-  <doc-alert title="【报表】财务报表" url="https://doc.iocoder.cn/fms/report/" />
+  <DocAlert title="【报表】财务报表" url="https://doc.iocoder.cn/fms/report/" />
   <!-- 工具栏 -->
   <ContentWrap>
     <ElForm v-if="statementAdjustmentMode || adjustmentMode" class="-mb-15px" :inline="true">

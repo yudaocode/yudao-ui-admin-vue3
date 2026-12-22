@@ -107,17 +107,15 @@ async function handleSave(row: any) {
     message.warning('缺陷等级不能为空')
     return
   }
-  try {
-    if (row.isNew) {
-      await createDefectRecord(row)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateDefectRecord(row)
-      message.success(t('common.updateSuccess'))
-    }
-    await handleRefresh()
-    emit('refresh')
-  } catch {}
+  if (row.isNew) {
+    await createDefectRecord(row)
+    message.success(t('common.createSuccess'))
+  } else {
+    await updateDefectRecord(row)
+    message.success(t('common.updateSuccess'))
+  }
+  await handleRefresh()
+  emit('refresh')
 }
 
 /** 取消编辑 */

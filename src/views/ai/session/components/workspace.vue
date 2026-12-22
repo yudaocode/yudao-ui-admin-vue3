@@ -45,6 +45,7 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const loading = ref(false)
 const workspace = ref<AiSessionWorkspaceRespVO>()
@@ -309,7 +310,7 @@ async function handleDelete(paths: string[]) {
     return
   }
   await deleteSessionWorkspaceFileListMy({ sessionId: props.sessionId, paths })
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await refresh()
 }
 
@@ -374,7 +375,7 @@ defineExpose({ refresh })
       <span class="flex-shrink-0 text-14px font-600 text-[var(--el-text-color-primary)]">
         工作空间
       </span>
-      <dict-tag
+      <DictTag
         v-if="workspace?.backendType"
         :type="DICT_TYPE.AI_SANDBOX_BACKEND_TYPE"
         :value="workspace.backendType"

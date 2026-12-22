@@ -11,6 +11,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 defineOptions({ name: 'AiAgent' })
 
 const message = useMessage()
+const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiAgentRespVO[]>([])
@@ -60,7 +61,7 @@ async function handlePublicStatus(row: AiAgentRespVO) {
     return
   }
   await updateAgentPublicStatus(row.id!, publicStatus)
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await handleRefresh()
 }
 

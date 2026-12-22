@@ -13,6 +13,7 @@ import { ToolPreview } from '../components'
 defineOptions({ name: 'AiToolManager' })
 
 const message = useMessage()
+const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiToolRespVO[]>([])
@@ -68,7 +69,7 @@ async function handlePublicStatus(row: AiToolRespVO) {
     return
   }
   await updateToolPublicStatus(row.id, publicStatus)
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await handleRefresh()
 }
 

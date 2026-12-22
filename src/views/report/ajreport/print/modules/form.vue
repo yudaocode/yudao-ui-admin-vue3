@@ -11,6 +11,7 @@ defineOptions({ name: 'ReportAjPrintForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const isUpdate = ref(false) // 打开时按入口编号确定，详情未返回或加载失败时仍按编辑处理
@@ -75,7 +76,7 @@ async function submitForm() {
       // 版式内容不回传
       const { id, code, name, remark, version } = data
       await updatePrint({ id, code, name, remark, version })
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     } else {
       await createPrint(data)
       message.success('新增成功，可在列表点「设计」编辑版式')

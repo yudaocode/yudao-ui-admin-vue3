@@ -11,6 +11,7 @@ import { getSkillPage, updateSkillPublicStatus } from '@/api/ai/skill'
 defineOptions({ name: 'AiSkill' })
 
 const message = useMessage()
+const { t } = useI18n()
 const { push } = useRouter()
 
 const loading = ref(true)
@@ -69,7 +70,7 @@ async function handlePublicStatus(row: AiSkillRespVO) {
     return
   }
   await updateSkillPublicStatus(row.id!, publicStatus)
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await handleRefresh()
 }
 

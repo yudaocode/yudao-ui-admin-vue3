@@ -23,6 +23,7 @@ defineOptions({ name: 'TransferForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -113,13 +114,13 @@ async function submitForm() {
     const data = formData.value as MesWmTransferSaveReqVO
     if (formType.value === 'create') {
       const id = await createTransfer(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
       formData.value.id = id
       formData.value.status = MesWmTransferStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateTransfer(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

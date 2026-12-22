@@ -15,6 +15,7 @@ defineOptions({ name: 'CalTeamForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
@@ -87,10 +88,10 @@ async function submitForm() {
     const data = formData.value as MesCalTeamSaveReqVO
     if (formType.value === 'create') {
       await createTeam(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
     } else {
       await updateTeam(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
     // 发送操作成功的事件

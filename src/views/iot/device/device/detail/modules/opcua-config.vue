@@ -29,14 +29,15 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
-const opcUaConfig = ref<IotDeviceOpcUaConfigRespVO>({} as IotDeviceOpcUaConfigRespVO)
+const opcUaConfig = ref<IotDeviceOpcUaConfigRespVO>()
 const configFormRef = ref<InstanceType<typeof DeviceOpcUaConfigForm>>()
 
 /** 是否为不受支持的历史配置：匿名认证、None 安全策略或非 SignAndEncrypt 模式 */
 const isUnsupportedConfig = computed(
   () =>
-    !!opcUaConfig.value.id &&
+    !!opcUaConfig.value?.id &&
     (opcUaConfig.value.authType !== OpcUaAuthTypeEnum.USERNAME ||
       opcUaConfig.value.securityPolicy === 'None' ||
       opcUaConfig.value.securityMode !== OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT)
@@ -73,8 +74,7 @@ function isNamespaceIndexBased(nodeId?: string) {
 
 /** 加载连接配置 */
 async function getOpcUaConfig() {
-  opcUaConfig.value =
-    (await getDeviceOpcUaConfig(props.device.id)) || ({} as IotDeviceOpcUaConfigRespVO)
+  opcUaConfig.value = await getDeviceOpcUaConfig(props.device.id)
 }
 
 /** 编辑连接配置 */
@@ -121,7 +121,7 @@ async function handleDeletePoint(row: IotDeviceOpcUaPointRespVO) {
   }
   // 发起删除
   await deleteDeviceOpcUaPoint(row.id!)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 刷新列表
   await getPointPage()
 }
@@ -156,26 +156,26 @@ onMounted(async () => {
       <!-- 详情展示 -->
       <ElDescriptions :column="3" border direction="horizontal">
         <ElDescriptionsItem label="端点地址" :span="3">
-          {{ opcUaConfig.endpointUrl }}
+          {{ opcUaConfig?.endpointUrl }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="安全策略">
-          {{ opcUaConfig.securityPolicy }}
+          {{ opcUaConfig?.securityPolicy }}
         </ElDescriptionsItem>
-        <ElDescriptionsItem label="安全模式">{{ opcUaConfig.securityMode }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="安全模式">{{ opcUaConfig?.securityMode }}</ElDescriptionsItem>
         <ElDescriptionsItem label="认证方式">
-          {{ formatOption(OpcUaAuthTypeOptions, opcUaConfig.authType) }}
+          {{ formatOption(OpcUaAuthTypeOptions, opcUaConfig?.authType) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="凭据别名">
-          {{ opcUaConfig.credentialAlias }}
+          {{ opcUaConfig?.credentialAlias }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="请求超时">
-          {{ opcUaConfig.timeout ? `${opcUaConfig.timeout} ms` : '' }}
+          {{ opcUaConfig?.timeout ? `${opcUaConfig?.timeout} ms` : '' }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="重试间隔">
-          {{ opcUaConfig.retryInterval ? `${opcUaConfig.retryInterval} ms` : '' }}
+          {{ opcUaConfig?.retryInterval ? `${opcUaConfig?.retryInterval} ms` : '' }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="状态">
-          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="opcUaConfig.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="opcUaConfig?.status ?? ''" />
         </ElDescriptionsItem>
       </ElDescriptions>
     </ContentWrap>

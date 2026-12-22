@@ -52,6 +52,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
+const { t } = useI18n()
 const dialogVisible = ref(false)
 const submitting = ref(false)
 const formRef = ref<FormInstance>()
@@ -152,7 +153,7 @@ async function submitForm() {
     // 提交请求
     if (data.id) {
       await updateClosingScheme(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     } else {
       await createClosingScheme(data)
       message.success('创建成功')
@@ -175,7 +176,7 @@ async function handleDelete() {
     return
   }
   await deleteClosingScheme(props.accountSetId, formData.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   dialogVisible.value = false
   emit('success')
 }

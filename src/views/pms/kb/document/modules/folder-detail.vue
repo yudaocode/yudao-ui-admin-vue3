@@ -25,6 +25,7 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const canManage = computed(() => props.folder.currentUserLevel === PmsKnowledgeContentLevel.MANAGE) // 是否可管理文件夹协作权限
 
@@ -50,7 +51,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteKnowledgeFolder(props.folder.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 通知父组件刷新目录树
   emit('delete')
 }

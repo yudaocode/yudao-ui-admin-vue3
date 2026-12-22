@@ -13,6 +13,7 @@ import { KnowledgeForm } from '../components'
 defineOptions({ name: 'AiKnowledge' })
 
 const message = useMessage()
+const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiKnowledgeRespVO[]>([])
@@ -63,7 +64,7 @@ async function handlePublicStatus(row: AiKnowledgeRespVO) {
     return
   }
   await updateKnowledgePublicStatus(row.id!, publicStatus)
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await handleRefresh()
 }
 

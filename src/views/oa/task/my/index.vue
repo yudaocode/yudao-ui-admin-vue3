@@ -15,6 +15,7 @@ import { OaTaskDetail } from '../components'
 defineOptions({ name: 'OaTaskMy' })
 
 const message = useMessage()
+const { t } = useI18n()
 const loading = ref(true)
 const list = ref<OaTaskRespVO[]>([])
 const total = ref(0)
@@ -68,7 +69,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteReceivedTask(id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleRefresh()
 }
 
@@ -77,7 +78,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【协作】日程、任务、计划与汇报"
     url="https://doc.iocoder.cn/oa/collaboration/work/"
   />
@@ -157,14 +158,14 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="类型" prop="type" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_TASK_TYPE" :value="scope.row.type ?? ''" />
+          <DictTag :type="DICT_TYPE.OA_TASK_TYPE" :value="scope.row.type ?? ''" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="发布人" prop="publisherUserName" width="110" />
       <ElTableColumn label="发布部门" prop="publisherDeptName" width="120" />
       <ElTableColumn label="我的状态" width="105">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="scope.row.receiverStatus" />
+          <DictTag :type="DICT_TYPE.OA_TASK_STATUS" :value="scope.row.receiverStatus" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="进度" min-width="150">

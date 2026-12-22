@@ -9,6 +9,7 @@ defineOptions({ name: 'PmsWorkItemLabelList' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -48,7 +49,7 @@ async function handleDelete(label: PmsWorkItemLabelRespVO) {
     return
   }
   await deleteWorkItemLabel(label.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleRefresh()
   emit('success')
 }

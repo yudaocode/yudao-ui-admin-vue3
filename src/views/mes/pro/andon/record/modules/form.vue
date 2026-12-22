@@ -115,7 +115,7 @@ async function handleSave() {
       remark: formData.value.remark,
       status: MesProAndonStatusEnum.ACTIVE
     })
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

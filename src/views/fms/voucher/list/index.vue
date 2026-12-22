@@ -36,6 +36,7 @@ import FmsVoucherTidyForm from './modules/tidy-form.vue'
 defineOptions({ name: 'FmsVoucherList' })
 
 const message = useMessage()
+const { t } = useI18n()
 const router = useRouter()
 const fmsStore = useFmsStore()
 const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS)
@@ -193,7 +194,7 @@ async function handleDelete(row: FmsVoucherRespVO) {
     return
   }
   await deleteVoucherList(accountSetId.value, [row.id])
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleRefresh()
 }
 
@@ -263,7 +264,7 @@ async function handleReview(row: FmsVoucherRespVO, status: number) {
     return
   }
   await updateVoucherReviewStatus(accountSetId.value, [row.id], status)
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await handleRefresh()
 }
 
@@ -295,7 +296,7 @@ async function handleBatchReview(status: number) {
     rows.map((row) => row.id),
     status
   )
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await handleRefresh()
 }
 
@@ -324,7 +325,7 @@ async function handleDeleteBatch() {
     rows.map((row) => row.id)
   )
   selectedRows.value = []
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleRefresh()
 }
 
@@ -350,7 +351,7 @@ onMounted(init)
 </script>
 
 <template>
-  <doc-alert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
+  <DocAlert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
   <!-- 搜索 -->
   <ContentWrap>
     <ElForm

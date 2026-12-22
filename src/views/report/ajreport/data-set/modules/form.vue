@@ -51,6 +51,7 @@ defineOptions({ name: 'ReportAjDataSetForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 /** 参数行：key 仅用于前端，nameLocked 表示分页参数名不可改 */
 type ParamRow = AjDataSetParam & { nameLocked?: boolean }
@@ -648,10 +649,10 @@ async function submitForm() {
     }
     if (isUpdate.value) {
       await updateDataSet(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     } else {
       await createDataSet(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
     }
     dialogVisible.value = false
     emit('success')

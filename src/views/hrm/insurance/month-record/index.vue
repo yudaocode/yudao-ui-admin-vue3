@@ -15,6 +15,7 @@ import InsuranceFirstMonthForm from './modules/insurance-first-month-form.vue'
 defineOptions({ name: 'HrmInsuranceMonthRecord' })
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const { push } = useRouter() // 路由操作
 
 const loading = ref(true) // 列表的加载中
@@ -95,7 +96,7 @@ async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
   }
   // 发起删除
   await deleteInsuranceMonthRecord(row.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 刷新列表
   await handleRefresh()
 }
@@ -112,7 +113,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
+  <DocAlert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
 
   <ContentWrap>
     <div class="mb-16px flex items-center justify-between">

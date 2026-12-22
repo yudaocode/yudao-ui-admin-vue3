@@ -52,6 +52,7 @@ const emit = defineEmits<{ success: [] }>()
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 const router = useRouter()
 const message = useMessage()
+const { t } = useI18n()
 
 const userId = getCurrentUserId()
 const formLoading = ref(false)
@@ -459,7 +460,7 @@ async function handleCopy() {
     await copyTask(data)
     copyFormRef.value?.resetFields()
     popOverVisible.value.copy = false
-    message.success('操作成功')
+    message.success(t('common.operationSuccess'))
   } finally {
     formLoading.value = false
   }
@@ -509,7 +510,7 @@ async function handleTransfer() {
     await transferTask(data)
     transferFormRef.value?.resetFields()
     popOverVisible.value.transfer = false
-    message.success('操作成功')
+    message.success(t('common.operationSuccess'))
     // 2. 加载最新数据
     reload()
   } finally {
@@ -536,7 +537,7 @@ async function handleDelegate() {
     await delegateTask(data)
     popOverVisible.value.delegate = false
     delegateFormRef.value?.resetFields()
-    message.success('操作成功')
+    message.success(t('common.operationSuccess'))
     // 2. 加载最新数据
     reload()
   } finally {
@@ -561,7 +562,7 @@ async function handleAddSign(type: string) {
       userIds: addSignForm.addSignUserIds!
     }
     await createSignTask(data)
-    message.success('操作成功')
+    message.success(t('common.operationSuccess'))
     addSignFormRef.value?.resetFields()
     popOverVisible.value.addSign = false
     // 2 加载最新数据
@@ -590,7 +591,7 @@ async function handleReturn() {
     await returnTask(data)
     popOverVisible.value.return = false
     returnFormRef.value?.resetFields()
-    message.success('操作成功')
+    message.success(t('common.operationSuccess'))
     // 2 重新加载数据
     reload()
   } finally {
@@ -610,7 +611,7 @@ async function handleCancel() {
     // 1.2 提交取消
     await cancelProcessInstanceByStartUser(props.processInstance.id, cancelForm.cancelReason)
     popOverVisible.value.cancel = false
-    message.success('操作成功')
+    message.success(t('common.operationSuccess'))
     cancelFormRef.value?.resetFields()
     // 2 重新加载数据
     reload()

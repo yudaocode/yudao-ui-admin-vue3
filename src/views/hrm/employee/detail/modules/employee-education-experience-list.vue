@@ -17,6 +17,7 @@ const props = defineProps<{
 }>()
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const loading = ref(true) // 列表的加载中
 const list = ref<HrmEmployeeEducationExperienceRespVO[]>([]) // 列表的数据
 
@@ -49,7 +50,7 @@ async function handleDelete(id?: number) {
   }
   // 发起删除
   await deleteEmployeeEducationExperience(id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 刷新列表
   await handleRefresh()
 }
@@ -69,7 +70,7 @@ onMounted(handleRefresh)
   <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
     <ElTableColumn label="学历" prop="education" min-width="100">
       <template #default="{ row }">
-        <dict-tag
+        <DictTag
           v-if="row.education != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
           :value="row.education"
@@ -97,7 +98,7 @@ onMounted(handleRefresh)
     </ElTableColumn>
     <ElTableColumn label="第一学历" prop="firstDegree" width="100">
       <template #default="{ row }">
-        <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.firstDegree" />
+        <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.firstDegree" />
       </template>
     </ElTableColumn>
     <ElTableColumn label="操作" fixed="right" width="120">

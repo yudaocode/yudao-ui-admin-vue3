@@ -66,11 +66,9 @@ async function handleSelected(rows: MesWmPackageRespVO[]) {
   if (!rows || rows.length === 0) {
     return
   }
-  try {
-    await addChildPackage(props.packageId, rows[0].id)
-    message.success(t('common.createSuccess'))
-    await handleRefresh()
-  } catch {}
+  await addChildPackage(props.packageId, rows[0].id)
+  message.success(t('common.createSuccess'))
+  await handleRefresh()
 }
 
 /** 初始化 */

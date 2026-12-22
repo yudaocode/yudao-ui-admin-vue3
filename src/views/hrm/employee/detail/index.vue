@@ -35,13 +35,14 @@ import EmployeeSalarySocialSecurity from './modules/employee-salary-social-secur
 defineOptions({ name: 'HrmEmployeeDetail' })
 
 const message = useMessage()
+const { t } = useI18n()
 const route = useRoute()
 const { currentRoute, push } = useRouter()
 const { delView } = useTagsViewStore()
 
 const employeeId = parseId(route.params.id) as number
 const detailLoading = ref(true)
-const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO)
+const employee = ref<HrmEmployeeRespVO>()
 const logList = ref<HrmOperateLogRespVO[]>([])
 const activeTab = ref('post')
 const changeableEntryStatuses: number[] = [
@@ -55,7 +56,7 @@ const changeActionOptions = computed(() => {
     { label: '晋升', changeType: HrmEmployeeChangeType.PROMOTION, icon: 'ep:top' },
     { label: '降级', changeType: HrmEmployeeChangeType.DEMOTION, icon: 'ep:bottom' }
   ]
-  if (employee.value.status === HrmEmployeeStatus.PROBATION) {
+  if (employee.value?.status === HrmEmployeeStatus.PROBATION) {
     actions.unshift({
       label: '办理转正',
       changeType: HrmEmployeeChangeType.REGULAR,
@@ -63,8 +64,8 @@ const changeActionOptions = computed(() => {
     })
   }
   if (
-    employee.value.status === HrmEmployeeStatus.INTERN ||
-    employee.value.status === HrmEmployeeStatus.PART_TIME
+    employee.value?.status === HrmEmployeeStatus.INTERN ||
+    employee.value?.status === HrmEmployeeStatus.PART_TIME
   ) {
     actions.push({
       label: '转为全职',
@@ -78,19 +79,19 @@ const changeActionOptions = computed(() => {
 const moreActionOptions = computed(() => {
   const actions: Array<{ label: string; command: string; icon: string }> = []
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
     checkPermi(['hrm:employee:update'])
   ) {
     actions.push({ label: '设置离职', command: 'quit', icon: 'ep:remove' })
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
     checkPermi(['hrm:employee:update'])
   ) {
     actions.push({ label: '取消离职', command: 'cancelQuit', icon: 'ep:refresh-left' })
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
     checkPermi(['hrm:employee:update'])
   ) {
     actions.push({ label: '修改离职信息', command: 'quit', icon: 'ep:edit' })
@@ -155,25 +156,29 @@ const fullTimeFormRef = ref<InstanceType<typeof EmployeeFullTimeForm>>()
 
 /** 打开员工异动表单 */
 function openChangeAction(command: string | number | object) {
+  const currentEmployee = employee.value
+  if (!currentEmployee) {
+    return
+  }
   const changeType = Number(command)
   if (changeType === HrmEmployeeChangeType.REGULAR) {
-    regularFormRef.value?.open(employee.value)
+    regularFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.TRANSFER) {
-    transferFormRef.value?.open(employee.value)
+    transferFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.PROMOTION) {
-    promoteFormRef.value?.open(employee.value)
+    promoteFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.DEMOTION) {
-    demoteFormRef.value?.open(employee.value)
+    demoteFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.FULL_TIME) {
-    fullTimeFormRef.value?.open(employee.value)
+    fullTimeFormRef.value?.open(currentEmployee)
   }
 }
 
@@ -181,14 +186,17 @@ const quitFormRef = ref<InstanceType<typeof EmployeeQuitForm>>()
 
 /** 打开员工离职表单 */
 function openQuit() {
-  quitFormRef.value?.open(employee.value)
+  if (employee.value) {
+    quitFormRef.value?.open(employee.value)
+  }
 }
 
 /** 取消离职 */
 async function handleCancelQuit() {
+  let cancelReason: string
   try {
     const { value } = await ElMessageBox.prompt(
-      `请输入取消员工“${employee.value.name}”离职安排的原因`,
+      `请输入取消员工“${employee.value?.name}”离职安排的原因`,
       '取消离职',
       {
         inputValidator: (reason: string) => {
@@ -199,22 +207,25 @@ async function handleCancelQuit() {
         }
       }
     )
-    await cancelEmployeeQuit({ employeeId, reason: value })
-    message.success('已取消离职')
-    await handleEmployeeQuitSuccess()
-  } catch {}
+    cancelReason = value
+  } catch {
+    return
+  }
+  await cancelEmployeeQuit({ employeeId, reason: cancelReason })
+  message.success('已取消离职')
+  await handleEmployeeQuitSuccess()
 }
 
 /** 删除员工档案 */
 async function handleDelete() {
   try {
-    await message.delConfirm(`确认删除员工“${employee.value.name}”的档案吗？`)
+    await message.delConfirm(`确认删除员工“${employee.value?.name}”的档案吗？`)
   } catch {
     return
   }
   // 发起删除
   await deleteEmployee(employeeId)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   close()
 }
 
@@ -223,7 +234,7 @@ function handleMoreCommand(command: string) {
   if (command === 'quit') {
     openQuit()
   } else if (command === 'cancelQuit') {
-    handleCancelQuit()
+    return handleCancelQuit()
   } else if (command === 'delete') {
     return handleDelete()
   }
@@ -253,18 +264,18 @@ onMounted(async () => {
 </script>
 
 <template>
-  <EmployeeDetailsHeader :employee="employee" :loading="detailLoading">
+  <EmployeeDetailsHeader :employee="employee || {}" :loading="detailLoading">
     <ElSpace wrap>
       <ElButton
         v-hasPermi="['hrm:employee:update']"
-        :disabled="!employee.id"
+        :disabled="!employee?.id"
         type="primary"
         @click="openEmployeeForm"
       >
         <Icon icon="ep:edit" class="mr-5px" />编辑
       </ElButton>
       <ElButton
-        v-if="employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY"
+        v-if="employee?.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY"
         v-hasPermi="['hrm:employee:update']"
         type="success"
         plain
@@ -273,7 +284,7 @@ onMounted(async () => {
         <Icon icon="ep:circle-check" class="mr-5px" />确认入职
       </ElButton>
       <ElButton
-        v-if="employee.entryStatus === HrmEmployeeEntryStatus.LEFT"
+        v-if="employee?.entryStatus === HrmEmployeeEntryStatus.LEFT"
         v-hasPermi="['hrm:employee:update']"
         type="warning"
         plain
@@ -282,7 +293,7 @@ onMounted(async () => {
         <Icon icon="ep:refresh" class="mr-5px" />办理再入职
       </ElButton>
       <ElDropdown
-        v-if="changeableEntryStatuses.includes(employee.entryStatus || 0)"
+        v-if="changeableEntryStatuses.includes(employee?.entryStatus || 0)"
         v-hasPermi="['hrm:employee:update']"
         trigger="click"
         @command="openChangeAction"
@@ -325,6 +336,7 @@ onMounted(async () => {
     <ElTabs v-model="activeTab">
       <ElTabPane label="岗位信息" name="post">
         <EmployeePostInfo
+          v-if="employee"
           ref="postInfoRef"
           :employee="employee"
           :employee-id="employeeId"
@@ -333,7 +345,7 @@ onMounted(async () => {
         />
       </ElTabPane>
       <ElTabPane label="基本信息" name="basic" lazy>
-        <EmployeeBasicInfo :employee="employee" :employee-id="employeeId" />
+        <EmployeeBasicInfo v-if="employee" :employee="employee" :employee-id="employeeId" />
       </ElTabPane>
       <ElTabPane label="员工合同" name="contract" lazy>
         <ContentWrap title="合同信息">

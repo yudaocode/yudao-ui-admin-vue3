@@ -18,6 +18,7 @@ const emit = defineEmits<{
   close: []
 }>()
 const message = useMessage()
+const { t } = useI18n()
 const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
 const formRef = ref<FormInstance>()
@@ -85,7 +86,7 @@ async function handleSaveDraft() {
     fileList.value = []
     formData.value.attachmentParts = undefined
     formData.value = await getMailMessageCompose(draftId, 'draft')
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
   } finally {
     formLoading.value = false
   }
@@ -104,7 +105,7 @@ async function handleDelete() {
   formLoading.value = true
   try {
     await deleteMailMessage(formData.value.draftId)
-    message.success('删除成功')
+    message.success(t('common.delSuccess'))
     emit('success')
   } finally {
     formLoading.value = false

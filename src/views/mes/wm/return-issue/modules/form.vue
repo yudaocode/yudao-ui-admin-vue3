@@ -29,6 +29,7 @@ defineOptions({ name: 'ReturnIssueForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / stock / finish / detail
@@ -113,14 +114,14 @@ async function submitForm() {
     const data = formData.value as MesWmReturnIssueSaveReqVO
     if (formType.value === 'create') {
       const res = await createReturnIssue(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesWmReturnIssueStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateReturnIssue(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)
@@ -163,14 +164,13 @@ async function handleSubmit() {
 
 /** 入库上架 */
 async function handleStock() {
+  formLoading.value = true
   try {
-    formLoading.value = true
     await stockReturnIssue(formData.value.id!)
     message.success('入库上架成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }

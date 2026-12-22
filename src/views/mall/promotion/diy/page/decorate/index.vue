@@ -14,6 +14,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 defineOptions({ name: 'DiyPageDecorate' })
 
 const message = useMessage()
+const { t } = useI18n()
 const { currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 const route = useRoute()
@@ -42,7 +43,7 @@ async function submitForm() {
   const loadingInstance = ElLoading.service({ text: '保存中...' })
   try {
     await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateRequestVO)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
   } finally {
     loadingInstance.close()
   }

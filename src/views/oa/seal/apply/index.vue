@@ -21,6 +21,7 @@ import OaSealApplyDetail from './modules/oa-seal-apply-detail.vue'
 defineOptions({ name: 'OaSealApply' })
 
 const message = useMessage()
+const { t } = useI18n()
 const router = useRouter()
 
 const loading = ref(false)
@@ -125,7 +126,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteSealApply(id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 刷新列表
   await handleRefresh()
 }
@@ -135,7 +136,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【行政】办公用品、用印管理"
     url="https://doc.iocoder.cn/oa/administration/supply-seal/"
   />

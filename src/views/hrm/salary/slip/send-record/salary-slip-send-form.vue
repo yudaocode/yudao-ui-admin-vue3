@@ -214,25 +214,28 @@ async function handleSaveAsTemplate() {
   if (!sendTemplate.value) {
     return
   }
+  let name: string
   try {
     const result = await message.prompt('请输入新模板名称', '另存为模板')
-    const name = result.value.trim()
-    if (!name) {
-      message.warning('模板名称不能为空')
-      return
-    }
-    if (name.length > 64) {
-      message.warning('模板名称不能超过 64 个字符')
-      return
-    }
-    const id = await createSalarySlipTemplate({
-      name,
-      hideEmpty: Boolean(sendTemplate.value.hideEmpty),
-      options: getTemplateOptions()
-    })
-    message.success(t('common.createSuccess'))
-    await loadTemplates(id)
-  } catch {}
+    name = result.value.trim()
+  } catch {
+    return
+  }
+  if (!name) {
+    message.warning('模板名称不能为空')
+    return
+  }
+  if (name.length > 64) {
+    message.warning('模板名称不能超过 64 个字符')
+    return
+  }
+  const id = await createSalarySlipTemplate({
+    name,
+    hideEmpty: Boolean(sendTemplate.value.hideEmpty),
+    options: getTemplateOptions()
+  })
+  message.success(t('common.createSuccess'))
+  await loadTemplates(id)
 }
 
 /** 删除工资条模板 */

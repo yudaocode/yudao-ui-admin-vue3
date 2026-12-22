@@ -12,6 +12,7 @@ defineOptions({ name: 'AiDramaStoryboardForm' })
 defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ success: [id: number] }>()
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -43,7 +44,7 @@ async function submitForm() {
     } else {
       id = await createDramaStoryboard(data)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     emit('success', id)
   } finally {

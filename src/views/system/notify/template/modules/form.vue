@@ -16,6 +16,7 @@ defineOptions({ name: 'SystemNotifyTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}站内信模板`)
@@ -72,10 +73,10 @@ async function submitForm() {
     const data = formData.value as NotifyTemplateSaveReqVO
     if (data.id) {
       await updateNotifyTemplate(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     } else {
       await createNotifyTemplate(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
     }
     dialogVisible.value = false
     // 发送操作成功的事件

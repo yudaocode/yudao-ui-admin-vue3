@@ -22,6 +22,7 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 const { push } = useRouter()
 
 const loading = ref(true)
@@ -130,7 +131,7 @@ async function handleDelete(iteration: PmsIterationRespVO) {
   }
   // 发起删除
   await deleteIteration(iteration.id!)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleRefresh()
 }
 

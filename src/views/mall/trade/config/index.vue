@@ -13,6 +13,7 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'TradeConfig' })
 
 const message = useMessage()
+const { t } = useI18n()
 
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
@@ -74,7 +75,7 @@ async function submitForm() {
     data.deliveryExpressFreePrice = yuanToFen(data.deliveryExpressFreePrice)
     data.brokerageWithdrawMinPrice = yuanToFen(data.brokerageWithdrawMinPrice)
     await updateConfig(data)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
   } finally {
     formLoading.value = false
   }

@@ -16,6 +16,7 @@ defineOptions({ name: 'PmsKnowledgeDocumentComment' })
 const props = defineProps<{ documentId: number }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const loginUserId = computed(() => useUserStore().getUser.id)
 const loading = ref(false)
@@ -116,7 +117,7 @@ async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
   }
   // 发起删除
   await deleteKnowledgeDocumentComment(comment.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await getList()
 }
 

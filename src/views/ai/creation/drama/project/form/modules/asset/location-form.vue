@@ -19,6 +19,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formRef = ref<FormInstance>()
@@ -57,7 +58,7 @@ async function handleDeleteCandidate(index: number) {
   }
   await deleteDramaLocationCandidate(formData.id!, index)
   formData.selectedIndex = undefined
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   emit('success')
 }
 
@@ -74,7 +75,7 @@ async function submitForm() {
   } else {
     await createDramaLocation({ ...formData, projectId: props.projectId })
   }
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   dialogVisible.value = false
   emit('success')
 }

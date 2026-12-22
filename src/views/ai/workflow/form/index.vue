@@ -38,6 +38,7 @@ const route = useRoute()
 const appStore = useAppStore()
 const { delView } = useTagsViewStore()
 const message = useMessage()
+const { t } = useI18n()
 
 const basicInfoRef = ref<InstanceType<typeof BasicInfo>>()
 const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>()
@@ -367,7 +368,7 @@ async function handleSave() {
   if (!(await saveWorkflow())) {
     return
   }
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   if (created) {
     skipLeaveConfirm = true
     delView(unref(router.currentRoute))

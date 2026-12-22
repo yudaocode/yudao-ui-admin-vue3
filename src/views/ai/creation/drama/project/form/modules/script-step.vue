@@ -25,6 +25,7 @@ defineOptions({ name: 'AiDramaScriptStep' })
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: []; next: [step: number] }>()
 const message = useMessage()
+const { t } = useI18n()
 
 const formData = ref({
   title: '',
@@ -116,7 +117,7 @@ async function handleSave() {
   saving.value = true
   try {
     await save()
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     emit('refresh')
   } finally {
     saving.value = false

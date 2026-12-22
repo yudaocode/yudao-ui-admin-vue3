@@ -54,6 +54,7 @@ defineOptions({ name: 'PmsKnowledgeLibraryDetail' })
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
+const { t } = useI18n()
 
 const libraryId = computed(() => parseId(route.params.libraryId) as number)
 const loading = ref(false)
@@ -247,7 +248,7 @@ async function deleteFolder(folder: PmsKnowledgeFolderRespVO) {
     return
   }
   await deleteKnowledgeFolder(folder.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await getTree()
 }
 
@@ -259,7 +260,7 @@ async function deleteDocument(document: PmsKnowledgeDocumentRespVO) {
     return
   }
   await deleteKnowledgeDocument(document.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await getTree()
 }
 

@@ -8,6 +8,7 @@ import {
 defineOptions({ name: 'HrmEmployeeArchiveFieldConfig' })
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const loading = ref(true) // 列表的加载中
 const list = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 列表的数据
 
@@ -41,7 +42,7 @@ async function submitForm() {
   await saveEmployeeArchiveFieldConfig({
     fields: list.value.map(({ name, visible, editable }) => ({ name, visible, editable }))
   })
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   await handleRefresh()
 }
 

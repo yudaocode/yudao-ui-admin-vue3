@@ -28,6 +28,7 @@ type StartUserSelectTask = {
 defineOptions({ name: 'BpmOALeaveCreate' })
 
 const message = useMessage()
+const { t } = useI18n()
 const { delView } = useTagsViewStore()
 const { push, back, currentRoute } = useRouter()
 const { query } = useRoute()
@@ -116,7 +117,7 @@ async function submitUpdateForm() {
       }
     })
     await updateLeave(data as BpmOALeaveUpdateReqVO)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     // 2. 关闭编辑页，返回详情（流程详情不缓存，返回后重新加载）
     delView(unref(currentRoute))
     back()

@@ -14,6 +14,7 @@ import { McpPreview } from '../components'
 defineOptions({ name: 'AiMcp' })
 
 const message = useMessage()
+const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiMcpRespVO[]>([])
@@ -68,7 +69,7 @@ async function handlePublicStatus(row: AiMcpRespVO) {
     return
   }
   await updateMcpPublicStatus(row.id!, publicStatus)
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await handleRefresh()
 }
 

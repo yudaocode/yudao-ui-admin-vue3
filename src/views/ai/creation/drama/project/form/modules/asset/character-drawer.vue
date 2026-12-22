@@ -100,7 +100,7 @@ async function handleSave() {
     } else {
       characterId.value = await createDramaCharacter(data)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     emit('refresh')
   } finally {
     saving.value = false
@@ -137,7 +137,7 @@ async function handleCreateAppearance() {
 /** 保存形象设定 */
 async function handleSaveAppearance(appearance: AiDramaAppearanceRespVO) {
   await updateDramaAppearance({ id: appearance.id, ...appearanceForms[appearance.id] })
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('refresh')
 }
 
@@ -205,7 +205,7 @@ async function handleUploadAudio() {
     fileUrl: uploadAudioUrl.value
   })
   uploadAudioUrl.value = ''
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('refresh')
 }
 

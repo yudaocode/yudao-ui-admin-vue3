@@ -17,6 +17,7 @@ const emit = defineEmits<{
 }>() // 定义组件事件
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
 const formRef = ref<FormInstance>() // 表单 Ref
@@ -76,7 +77,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     await updateEmployee(formData.value)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

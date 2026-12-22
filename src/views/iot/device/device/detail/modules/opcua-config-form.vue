@@ -30,6 +30,7 @@ const SECURITY_NONE = 'None'
 const DEFAULT_SECURITY_POLICY = 'Basic256Sha256'
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -135,7 +136,7 @@ async function submitForm() {
       endpointUrl: formData.value.endpointUrl.trim()
     }
     await saveDeviceOpcUaConfig(data)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     emit('success')
   } finally {

@@ -33,6 +33,7 @@ defineOptions({ name: 'OutsourceIssueForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 const dialogVisible = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / stock / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
@@ -120,14 +121,14 @@ async function submitForm() {
     const data = formData.value as MesWmOutsourceIssueSaveReqVO
     if (formType.value === 'create') {
       const res = await createOutsourceIssue(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesWmOutsourceIssueStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateOutsourceIssue(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

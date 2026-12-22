@@ -21,6 +21,7 @@ defineOptions({ name: 'AiDramaIdeaStep' })
 const props = defineProps<{ detail?: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: []; next: [step: number]; created: [id: number] }>()
 const message = useMessage()
+const { t } = useI18n()
 
 const formRef = ref<FormInstance>()
 const project = props.detail?.project
@@ -109,7 +110,7 @@ async function handleSave() {
       return
     }
     if (project) {
-      message.success('保存成功')
+      message.success(t('common.saveSuccess'))
       emit('refresh')
     } else {
       message.success('创建成功')

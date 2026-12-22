@@ -17,6 +17,7 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 const loading = ref(false)
 const formData = ref<Partial<MesMdItemBatchConfigRespVO>>({
   itemId: props.itemId,
@@ -77,7 +78,7 @@ async function handleSave() {
   try {
     formData.value.itemId = props.itemId
     await saveBatchConfig(formData.value as MesMdItemBatchConfigSaveReqVO)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
   } finally {
     loading.value = false
   }

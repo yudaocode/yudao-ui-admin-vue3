@@ -13,6 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formRef = ref<FormInstance>()
@@ -51,7 +52,7 @@ async function submitForm() {
   } else {
     await createDramaVisualAsset({ ...data, projectId: props.projectId })
   }
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   dialogVisible.value = false
   emit('success')
 }

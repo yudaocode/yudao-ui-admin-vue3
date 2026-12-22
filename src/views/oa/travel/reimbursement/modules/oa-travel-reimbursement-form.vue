@@ -131,7 +131,7 @@ async function submitForm() {
     } else {
       formData.value.id = await createTravelReimbursement(formData.value)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     emit('success')
   } finally {

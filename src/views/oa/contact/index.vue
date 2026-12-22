@@ -32,6 +32,7 @@ const alphabetOptions = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
   .map((value) => ({ label: value, value })) // 姓名拼音首字母选项
 
 const message = useMessage()
+const { t } = useI18n()
 const currentUserId = useUserStore().getUser.id
 const loading = ref(true)
 const list = ref<OaContactRespVO[]>([])
@@ -156,7 +157,7 @@ async function handleDelete(id: number, received: boolean) {
   } else {
     await deleteContact(id)
   }
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 刷新列表
   await handleRefresh()
 }
@@ -231,7 +232,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【协作】公告、讨论、通讯录与笔记"
     url="https://doc.iocoder.cn/oa/collaboration/communication/"
   />
@@ -371,7 +372,7 @@ onMounted(() => {
           </ElTableColumn>
           <ElTableColumn label="性别" width="80" align="center">
             <template #default="{ row }">
-              <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="row.sex" />
+              <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="row.sex" />
             </template>
           </ElTableColumn>
           <ElTableColumn label="分类" width="120">

@@ -26,6 +26,7 @@ const props = defineProps<{
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -97,7 +98,7 @@ async function submitForm() {
     // 提交请求
     formData.value.deviceId = props.deviceId
     await saveDeviceModbusConfig(formData.value)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     emit('success')
   } finally {

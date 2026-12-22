@@ -15,6 +15,7 @@ defineOptions({ name: 'RouteForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / detail
@@ -79,13 +80,13 @@ async function submitForm() {
     const data = { ...formData.value } as MesProRouteSaveReqVO
     if (formType.value === 'create') {
       const res = await createRoute(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formType.value = 'update'
     } else {
       await updateRoute(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     // 发送操作成功的事件
     emit('success')

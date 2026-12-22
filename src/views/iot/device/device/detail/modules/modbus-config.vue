@@ -25,10 +25,11 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const isClient = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_CLIENT)
 const isServer = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER)
-const modbusConfig = ref<IotDeviceModbusConfigRespVO>({} as IotDeviceModbusConfigRespVO)
+const modbusConfig = ref<IotDeviceModbusConfigRespVO>()
 const configFormRef = ref<InstanceType<typeof DeviceModbusConfigForm>>()
 
 const pointLoading = ref(false)
@@ -92,7 +93,7 @@ async function handleDeletePoint(id: number, name: string) {
   }
   // 发起删除
   await deleteDeviceModbusPoint(id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   // 刷新列表
   await getPointPage()
 }
@@ -131,32 +132,35 @@ onMounted(async () => {
       <ElDescriptions :column="3" border direction="horizontal">
         <!-- Client 模式专有字段 -->
         <template v-if="isClient">
-          <ElDescriptionsItem label="IP 地址">{{ modbusConfig.ip }}</ElDescriptionsItem>
-          <ElDescriptionsItem label="端口">{{ modbusConfig.port }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="IP 地址">{{ modbusConfig?.ip }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="端口">{{ modbusConfig?.port }}</ElDescriptionsItem>
         </template>
         <!-- 公共字段 -->
-        <ElDescriptionsItem label="从站地址">{{ modbusConfig.slaveId }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="从站地址">{{ modbusConfig?.slaveId }}</ElDescriptionsItem>
         <!-- Client 模式专有字段 -->
         <template v-if="isClient">
           <ElDescriptionsItem label="连接超时">
-            {{ modbusConfig.timeout ? `${modbusConfig.timeout} ms` : '' }}
+            {{ modbusConfig?.timeout ? `${modbusConfig?.timeout} ms` : '' }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="重试间隔">
-            {{ modbusConfig.retryInterval ? `${modbusConfig.retryInterval} ms` : '' }}
+            {{ modbusConfig?.retryInterval ? `${modbusConfig?.retryInterval} ms` : '' }}
           </ElDescriptionsItem>
         </template>
         <!-- Server 模式专有字段 -->
         <template v-if="isServer">
           <ElDescriptionsItem label="工作模式">
-            <DictTag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig.mode!" />
+            <DictTag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig?.mode ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="帧格式">
-            <DictTag :type="DICT_TYPE.IOT_MODBUS_FRAME_FORMAT" :value="modbusConfig.frameFormat!" />
+            <DictTag
+              :type="DICT_TYPE.IOT_MODBUS_FRAME_FORMAT"
+              :value="modbusConfig?.frameFormat ?? ''"
+            />
           </ElDescriptionsItem>
         </template>
         <!-- 公共字段 -->
         <ElDescriptionsItem label="状态">
-          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="modbusConfig.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="modbusConfig?.status ?? ''" />
         </ElDescriptionsItem>
       </ElDescriptions>
     </ContentWrap>

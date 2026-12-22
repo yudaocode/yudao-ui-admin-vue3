@@ -107,7 +107,7 @@ async function submitForm() {
       await updateWorkReport(data)
     }
     dialogVisible.value = false
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     emit('success')
   } finally {
     formLoading.value = false

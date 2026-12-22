@@ -51,6 +51,7 @@ const emit = defineEmits<{
 const conversationStore = useConversationStore()
 const groupStore = useGroupStore()
 const message = useMessage()
+const { t } = useI18n()
 
 const visible = computed({
   get: () => props.modelValue,
@@ -176,7 +177,7 @@ async function saveName() {
   }
   await updateGroup({ id: props.group.id, name: trimmed })
   namePopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -187,7 +188,7 @@ async function saveNotice() {
   }
   await updateGroup({ id: props.group.id, notice: editNotice.value })
   noticePopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -197,7 +198,7 @@ async function handleJoinApprovalChange(value: boolean | string | number) {
     return
   }
   await updateGroup({ id: props.group.id, joinApproval: !!value })
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -211,7 +212,7 @@ async function saveGroupRemark() {
     groupRemark: editGroupRemark.value.trim()
   })
   groupRemarkPopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -225,7 +226,7 @@ async function saveRemark() {
     displayUserName: editRemark.value
   })
   remarkPopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 

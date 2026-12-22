@@ -29,6 +29,7 @@ defineOptions({ name: 'RepairForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 const dialogVisible = ref(false)
 const formType = ref<string>('create') // 表单类型：create / update / confirm / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
@@ -138,14 +139,14 @@ async function submitForm() {
     const data = formData.value as any
     if (formType.value === 'create') {
       const res = await createRepair(data)
-      message.success('新增成功')
+      message.success(t('common.createSuccess'))
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesDvRepairStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateRepair(data)
-      message.success('修改成功')
+      message.success(t('common.updateSuccess'))
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)
@@ -204,7 +205,7 @@ async function handleConfirm() {
       id: formData.value.id!,
       finishDate: formData.value.finishDate!
     })
-    message.success('操作成功')
+    message.success(t('common.operationSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

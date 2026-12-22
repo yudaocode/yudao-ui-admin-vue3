@@ -48,6 +48,7 @@ const fileCategoryIcons: Record<number, string> = {
 }
 
 const message = useMessage() // 消息提示
+const { t } = useI18n()
 const userStore = useUserStore() // 当前用户
 const loading = ref(false) // 列表加载中
 const list = ref<OaFileNodeRespVO[]>([]) // 文件列表
@@ -267,7 +268,7 @@ async function handleDelete(row: OaFileNodeRespVO) {
   }
   // 发起删除并刷新列表与概览
   await deleteFileNode(row.id!)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await handleSuccess()
 }
 
@@ -276,7 +277,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【办公】企业云盘" url="https://doc.iocoder.cn/oa/file/" />
+  <DocAlert title="【办公】企业云盘" url="https://doc.iocoder.cn/oa/file/" />
   <!-- 云盘概览，独立于列表筛选 -->
   <OaFileStorage ref="storageRef" />
   <div class="flex items-start gap-20px">

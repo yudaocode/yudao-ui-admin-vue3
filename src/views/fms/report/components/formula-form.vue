@@ -41,6 +41,7 @@ interface SummaryMethodProps {
 }
 
 const message = useMessage()
+const { t } = useI18n()
 const fmsStore = useFmsStore()
 
 const dialogVisible = ref(false)
@@ -151,7 +152,7 @@ async function submitForm() {
     } else {
       await updateCashFlowAdjustmentFormula(data)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     emit('success')
   } finally {

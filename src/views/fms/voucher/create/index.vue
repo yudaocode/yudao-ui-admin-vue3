@@ -113,6 +113,7 @@ interface VoucherFormData {
 }
 
 const message = useMessage()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const fmsStore = useFmsStore()
@@ -1005,7 +1006,7 @@ async function submitForm(saveAndCreate: boolean) {
     const voucherId = payload.id
       ? (await updateVoucher(payload), payload.id)
       : await createVoucher(payload)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
 
     // 根据保存方式进入空白凭证或回显当前凭证
     if (saveAndCreate) {
@@ -1036,7 +1037,7 @@ async function handleReview(status: number) {
     return
   }
   await updateVoucherReviewStatus(accountSetId.value, [formData.id], status)
-  message.success('操作成功')
+  message.success(t('common.operationSuccess'))
   await loadDetail(formData.id)
 }
 
@@ -1051,7 +1052,7 @@ async function handleDelete() {
     return
   }
   await deleteVoucherList(accountSetId.value, [formData.id])
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await resetForm()
 }
 
@@ -1139,7 +1140,7 @@ onBeforeUnmount(removePageShortcutListener)
 </script>
 
 <template>
-  <doc-alert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
+  <DocAlert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
 
   <!-- 凭证操作 -->
   <ContentWrap>
