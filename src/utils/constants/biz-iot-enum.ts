@@ -316,6 +316,12 @@ export enum SerializeTypeEnum {
   BINARY = 'binary'
 }
 
+/** IoT 产品数据解析脚本方向枚举 */
+export enum IotProductScriptDirectionEnum {
+  DECODE = 'decode', // 上行解码
+  ENCODE = 'encode' // 下行编码
+}
+
 // ========== IoT 数据流转 ==========
 
 /** 数据流转目的类型 */

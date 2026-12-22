@@ -53,6 +53,12 @@ export interface PayAppPageItemRespVO {
   channelCodes?: string[] // 已配置的支付渠道编码
 }
 
+/** 支付应用精简 Response VO */
+export interface PayAppSimpleRespVO {
+  id: number // 应用编号
+  name: string // 应用名
+}
+
 /** 查询支付应用分页 */
 export const getAppPage = async (params: PayAppPageReqVO) => {
   return await request.get<PageResult<PayAppPageItemRespVO>>({ url: '/pay/app/page', params })
@@ -86,4 +92,9 @@ export const deleteApp = async (id: number) => {
 /** 查询支付应用列表 */
 export const getAppList = async () => {
   return await request.get<PayAppRespVO[]>({ url: '/pay/app/list' })
+}
+
+/** 查询支付应用精简列表 */
+export const getSimpleAppList = async () => {
+  return await request.get<PayAppSimpleRespVO[]>({ url: '/pay/app/simple-list' })
 }

@@ -1,8 +1,8 @@
 <!-- 支付应用选择框 -->
 <script lang="ts" setup>
-import type { PayAppRespVO } from '@/api/pay/app'
+import type { PayAppSimpleRespVO } from '@/api/pay/app'
 
-import { getAppList } from '@/api/pay/app'
+import { getSimpleAppList } from '@/api/pay/app'
 
 defineOptions({ name: 'PayAppSelect' })
 
@@ -19,11 +19,11 @@ const appId = computed({
     emit('update:modelValue', value)
   }
 })
-const appOptions = ref<PayAppRespVO[]>([])
+const appOptions = ref<PayAppSimpleRespVO[]>([])
 
 /** 加载支付应用列表：由父页在自身列表加载成功后调用，失败时向调用方抛出 */
 async function loadAppList() {
-  appOptions.value = await getAppList()
+  appOptions.value = await getSimpleAppList()
 }
 
 /** 格式化选中值 */

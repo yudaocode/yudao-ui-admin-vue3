@@ -55,7 +55,7 @@ export interface IotProductScriptUpdateReqVO {
 export interface IotProductScriptDebugReqVO {
   id: number // 产品编号
   scriptContent: string // 数据解析脚本（JS ES5）
-  direction: string // 方向：decode 上行解码，encode 下行编码
+  direction: string // 方向，参见 IotProductScriptDirectionEnum 枚举
   inputHex?: string // 上行原始字节的 HEX（decode 时必填，允许空格）
   message?: {
     method: string // 请求方法，参见 IotDeviceMessageMethodEnum 枚举；只支持 thing.property.set、thing.service.invoke

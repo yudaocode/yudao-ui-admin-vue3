@@ -9,6 +9,7 @@ import type {
 import { debugProductScript, updateProductScript } from '@/api/iot/product/product'
 import { CodeEditor, MODE } from '@/components/code-editor'
 import { JsonViewer } from '@/components/json-viewer'
+import { IotProductScriptDirectionEnum } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
 import {
   getScriptShortHash,
@@ -105,7 +106,7 @@ async function handleRestore() {
 
 // ========== 调试 ==========
 
-const debugDirection = ref<'decode' | 'encode'>('decode')
+const debugDirection = ref<IotProductScriptDirectionEnum>(IotProductScriptDirectionEnum.DECODE)
 const debugInputHex = ref('') // 上行解码的输入 HEX
 const debugInputJson = ref(
   JSON.stringify({ method: 'thing.property.set', requestId: 'debug-1', params: {} }, null, 2)
@@ -113,7 +114,9 @@ const debugInputJson = ref(
 const debugMessageError = ref('') // 下行编码输入消息的 JSON 校验错误
 const debugging = ref(false)
 const debugResult = ref<IotProductScriptDebugRespVO>()
-const debugResultDirection = ref<'decode' | 'encode'>('decode') // 调试结果对应的方向
+const debugResultDirection = ref<IotProductScriptDirectionEnum>(
+  IotProductScriptDirectionEnum.DECODE
+) // 调试结果对应的方向
 
 /** 调试：执行当前编辑内容，不保存，也不发送给设备 */
 async function handleDebug() {
@@ -127,7 +130,7 @@ async function handleDebug() {
     scriptContent: editorContent.value,
     direction
   }
-  if (direction === 'decode') {
+  if (direction === IotProductScriptDirectionEnum.DECODE) {
     if (!parseHex(debugInputHex.value)) {
       message.warning('请输入合法的 HEX（偶数位十六进制字符，允许空格）')
       return
@@ -235,11 +238,14 @@ async function handleDebug() {
         <ElForm label-width="80px">
           <ElFormItem label="方向">
             <ElRadioGroup v-model="debugDirection">
-              <ElRadioButton value="decode">上行解码</ElRadioButton>
-              <ElRadioButton value="encode">下行编码</ElRadioButton>
+              <ElRadioButton :value="IotProductScriptDirectionEnum.DECODE">上行解码</ElRadioButton>
+              <ElRadioButton :value="IotProductScriptDirectionEnum.ENCODE">下行编码</ElRadioButton>
             </ElRadioGroup>
           </ElFormItem>
-          <ElFormItem v-if="debugDirection === 'decode'" label="输入 HEX">
+          <ElFormItem
+            v-if="debugDirection === IotProductScriptDirectionEnum.DECODE"
+            label="输入 HEX"
+          >
             <ElInput
               v-model="debugInputHex"
               type="textarea"
@@ -292,7 +298,11 @@ async function handleDebug() {
                 第 {{ debugResult.error.line }} 行
               </ElDescriptionsItem>
             </template>
-            <template v-if="debugResultDirection === 'encode' && debugResult.success">
+            <template
+              v-if="
+                debugResultDirection === IotProductScriptDirectionEnum.ENCODE && debugResult.success
+              "
+            >
               <ElDescriptionsItem label="下发方式">
                 {{ debugResult.standard ? '按标准消息下发' : '下发脚本输出的字节' }}
               </ElDescriptionsItem>
@@ -301,7 +311,11 @@ async function handleDebug() {
               </ElDescriptionsItem>
             </template>
           </ElDescriptions>
-          <template v-if="debugResultDirection === 'decode' && debugResult.success">
+          <template
+            v-if="
+              debugResultDirection === IotProductScriptDirectionEnum.DECODE && debugResult.success
+            "
+          >
             <div class="text-sm text-gray-600 mt-3 mb-1">解析消息</div>
             <JsonViewer
               v-if="debugResult.message"
