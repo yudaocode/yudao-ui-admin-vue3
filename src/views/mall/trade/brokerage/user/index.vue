@@ -37,6 +37,14 @@ const listDialogRef = ref<InstanceType<typeof BrokerageUserListDialog>>()
 const orderDialogRef = ref<InstanceType<typeof BrokerageOrderListDialog>>()
 const updateFormRef = ref<InstanceType<typeof BrokerageUserUpdateForm>>()
 const createFormRef = ref<InstanceType<typeof BrokerageUserCreateForm>>()
+const canOpenUserList = computed(
+  () =>
+    checkPermi(['trade:brokerage-user:user-query']) && checkPermi(['trade:brokerage-user:query'])
+)
+const canOpenOrderList = computed(
+  () =>
+    checkPermi(['trade:brokerage-user:order-query']) && checkPermi(['trade:brokerage-record:query'])
+)
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -275,12 +283,12 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" fixed="right" label="操作" width="150px">
         <template #default="scope">
           <ElDropdown
-            v-hasPermi="[
-              'trade:brokerage-user:user-query',
-              'trade:brokerage-user:order-query',
-              'trade:brokerage-user:update-bind-user',
-              'trade:brokerage-user:clear-bind-user'
-            ]"
+            v-if="
+              canOpenUserList ||
+              canOpenOrderList ||
+              checkPermi(['trade:brokerage-user:update-bind-user']) ||
+              (scope.row.bindUserId && checkPermi(['trade:brokerage-user:clear-bind-user']))
+            "
             @command="(command) => handleCommand(command, scope.row)"
           >
             <ElButton link type="primary">
@@ -289,16 +297,10 @@ onMounted(handleRefresh)
             </ElButton>
             <template #dropdown>
               <ElDropdownMenu>
-                <ElDropdownItem
-                  v-if="checkPermi(['trade:brokerage-user:user-query'])"
-                  command="openBrokerageUserTable"
-                >
+                <ElDropdownItem v-if="canOpenUserList" command="openBrokerageUserTable">
                   推广人
                 </ElDropdownItem>
-                <ElDropdownItem
-                  v-if="checkPermi(['trade:brokerage-user:order-query'])"
-                  command="openBrokerageOrderTable"
-                >
+                <ElDropdownItem v-if="canOpenOrderList" command="openBrokerageOrderTable">
                   推广订单
                 </ElDropdownItem>
                 <ElDropdownItem
