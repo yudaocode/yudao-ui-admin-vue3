@@ -28,7 +28,7 @@ const modules = import.meta.glob<{ default: Component }>([
 
 /**
  * 按视图路径（相对 src/views，可带前导 /、可带扩展名）查找组件模块的键：
- * 先精确匹配 .vue、.tsx 文件，未命中再按原有的包含规则匹配。
+ * 先精确匹配 .vue、.tsx 文件，再精确匹配同名目录的 index.vue，未命中再按原有的包含规则匹配。
  * 精确优先，避免 oa/leave/index 这类路径先命中后缀相同的 bpm/oa/leave/index.vue
  */
 const resolveViewModuleKey = (
@@ -39,7 +39,8 @@ const resolveViewModuleKey = (
   const exactKey = [
     `../views/${normalizedPath}`,
     `../views/${normalizedPath}.vue`,
-    `../views/${normalizedPath}.tsx`
+    `../views/${normalizedPath}.tsx`,
+    `../views/${normalizedPath.replace(/\.vue$/, '')}/index.vue` // 兼容省略 index 的页面目录
   ].find((key) => key in modules)
   return exactKey ?? modulesKeys.find((key) => key.includes(viewPath))
 }
