@@ -11,6 +11,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import {
+  averageWeights,
   getQuotaWeightTotal,
   isCompletionRateQuota,
   isHundred,
@@ -44,9 +45,10 @@ const showDimensions = computed(() => props.showDimensions) // 是否展示维�
 const dimensionFormRef = ref<InstanceType<typeof PerformanceAssessmentDimensionForm>>() // 维度表单 Ref
 const currentDimensionIndex = ref<number>() // 当前维度下标
 const dimensionWeightTotal = computed(() =>
-  (model.value.dimensions || []).reduce(
-    (total, dimension) => total + Number(dimension.weight || 0),
-    0
+  Number(
+    (model.value.dimensions || [])
+      .reduce((total, dimension) => total + Number(dimension.weight || 0), 0)
+      .toFixed(2)
   )
 )
 
@@ -84,6 +86,24 @@ function handleDimensionConfirm(dimension: HrmPerformanceAssessmentTemplateDimen
 /** 删除考核维度 */
 function removeDimension(index: number) {
   model.value.dimensions?.splice(index, 1)
+}
+
+/** 平均分配维度权重 */
+function averageDimensionWeight() {
+  const dimensions = model.value.dimensions || []
+  const weights = averageWeights(dimensions.length)
+  dimensions.forEach((dimension, index) => {
+    dimension.weight = weights[index]
+  })
+}
+
+/** 平均分配指标权重 */
+function averageQuotaWeight(dimension: HrmPerformanceAssessmentTemplateDimension) {
+  const quotas = dimension.quotas || []
+  const weights = averageWeights(quotas.length)
+  quotas.forEach((quota, index) => {
+    quota.weight = weights[index]
+  })
 }
 
 /** 添加考核指标 */
@@ -190,9 +210,17 @@ defineExpose({ validate })
           </span>
         </span>
       </div>
-      <ElButton :disabled="disabled" type="primary" @click="openDimensionForm()">
-        <Icon icon="ep:plus" class="mr-5px" /> 新增考核维度
-      </ElButton>
+      <div>
+        <ElButton
+          :disabled="disabled || !model.dimensions?.length"
+          @click="averageDimensionWeight"
+        >
+          平均分配
+        </ElButton>
+        <ElButton :disabled="disabled" type="primary" @click="openDimensionForm()">
+          <Icon icon="ep:plus" class="mr-5px" /> 新增考核维度
+        </ElButton>
+      </div>
     </div>
 
     <ElEmpty v-if="!model.dimensions?.length" :image-size="80" description="暂无考核维度" />
@@ -251,9 +279,17 @@ defineExpose({ validate })
               {{ getQuotaWeightTotal(dimension) }}%
             </span>
           </span>
-          <ElButton :disabled="disabled" @click="addQuota(dimensionIndex)">
-            <Icon icon="ep:plus" class="mr-5px" /> 新增指标项
-          </ElButton>
+          <div>
+            <ElButton
+              :disabled="disabled || !dimension.quotas?.length"
+              @click="averageQuotaWeight(dimension)"
+            >
+              平均分配
+            </ElButton>
+            <ElButton :disabled="disabled" @click="addQuota(dimensionIndex)">
+              <Icon icon="ep:plus" class="mr-5px" /> 新增指标项
+            </ElButton>
+          </div>
         </div>
         <ElTable :data="dimension.quotas" border empty-text="暂无考核指标">
           <ElTableColumn label="指标名称" min-width="150">

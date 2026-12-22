@@ -6,7 +6,7 @@ import {
   fillPerformanceAssessmentQuota,
   getPerformanceAssessment
 } from '@/api/hrm/portal/performance/assessment'
-import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils'
+import { averageWeights, isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })
 
@@ -102,6 +102,24 @@ function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1)
   }
+}
+
+/** 平均分配新增指标权重：预置指标权重固定，新增指标均分剩余权重 */
+function averageQuotaWeight(group: DimensionGroup) {
+  const customQuotas = group.quotas.filter((quota) => !quota.preset)
+  const presetWeight = group.quotas
+    .filter((quota) => quota.preset)
+    .reduce((total, quota) => total + Number(quota.weight || 0), 0)
+  const remainingWeight = Number((100 - presetWeight).toFixed(2))
+  // 每项至少 0.01%
+  if (Math.round(remainingWeight * 100) < customQuotas.length) {
+    message.warning(`${group.name}扣除预置指标后的剩余权重不足，无法平均分配`)
+    return
+  }
+  const weights = averageWeights(customQuotas.length, remainingWeight)
+  customQuotas.forEach((quota, index) => {
+    quota.weight = weights[index]
+  })
 }
 
 /** 校验绩效指标 */
@@ -245,6 +263,16 @@ defineExpose({ open })
             >
               指标权重 {{ weightTotal(group) }}%
             </span>
+            <ElButton
+              v-if="group.allowEdit"
+              :disabled="
+                detail.stageType !== HrmPerformanceStageType.FILL_QUOTA ||
+                group.quotas.every((quota) => quota.preset)
+              "
+              @click="averageQuotaWeight(group)"
+            >
+              平均分配
+            </ElButton>
             <ElButton
               v-if="group.allowEdit"
               :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
