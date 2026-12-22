@@ -39,6 +39,11 @@ function shouldShowIdentifierSelect(row: any) {
   ].includes(row.method)
 }
 
+/** 获取标识符留空时的提示：留空表示转发全部 */
+function getIdentifierPlaceholder(row: any) {
+  return row.method === IotDeviceMessageMethodEnum.EVENT_POST.method ? '全部事件' : '全部属性'
+}
+
 /** 获取物模型选项 */
 function getThingModelOptions(row: any) {
   if (!row.productId || !shouldShowIdentifierSelect(row)) {
@@ -244,7 +249,7 @@ defineExpose({ validate, getData, setData })
             <ElSelect
               v-if="shouldShowIdentifierSelect(row)"
               v-model="row.identifier"
-              placeholder="请选择标识符"
+              :placeholder="getIdentifierPlaceholder(row)"
               clearable
               filterable
               style="width: 100%"

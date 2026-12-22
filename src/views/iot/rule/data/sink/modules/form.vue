@@ -9,6 +9,7 @@ import { DICT_TYPE, CommonStatusEnum, IotDataSinkTypeEnum } from '@/utils/consta
 import { getIntDictOptions } from '@/utils/dict'
 
 import DatabaseConfigForm from './config/database-config-form.vue'
+import DeviceConfigForm from './config/device-config-form.vue'
 import HttpConfigForm from './config/http-config-form.vue'
 import KafkaMQConfigForm from './config/kafka-mq-config-form.vue'
 import MqttConfigForm from './config/mqtt-config-form.vue'
@@ -16,6 +17,7 @@ import RabbitMQConfigForm from './config/rabbit-mq-config-form.vue'
 import RedisStreamConfigForm from './config/redis-stream-config-form.vue'
 import RocketMQConfigForm from './config/rocket-mq-config-form.vue'
 import TcpConfigForm from './config/tcp-config-form.vue'
+import TopicConfigForm from './config/topic-config-form.vue'
 import WebSocketConfigForm from './config/websocket-config-form.vue'
 
 defineOptions({ name: 'IoTDataSinkForm' })
@@ -81,6 +83,18 @@ const formRules = reactive({
   'config.database': [
     { required: true, message: '数据库索引不能为空', trigger: 'blur' },
     { type: 'number', min: 0, message: '数据库索引必须是非负整数', trigger: 'blur' }
+  ],
+  // 转发到设备、转发到 Topic 配置（productId 共用）
+  'config.productId': [{ required: true, message: '产品不能为空', trigger: 'change' }],
+  'config.deviceId': [{ required: true, message: '目标设备不能为空', trigger: 'change' }],
+  'config.topicSuffix': [
+    { required: true, message: 'Topic 后缀不能为空', trigger: 'blur' },
+    { max: 128, message: 'Topic 后缀长度不能超过 128 个字符', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*$/,
+      message: 'Topic 后缀只允许字母、数字、下划线、中划线、点，多级之间使用 / 分隔',
+      trigger: 'blur'
+    }
   ]
 })
 const formRef = ref<FormInstance>()
@@ -200,6 +214,14 @@ defineExpose({ open })
       />
       <RedisStreamConfigForm
         v-if="IotDataSinkTypeEnum.REDIS_STREAM === formData.type"
+        v-model="formData.config"
+      />
+      <DeviceConfigForm
+        v-if="IotDataSinkTypeEnum.DEVICE === formData.type"
+        v-model="formData.config"
+      />
+      <TopicConfigForm
+        v-if="IotDataSinkTypeEnum.TOPIC === formData.type"
         v-model="formData.config"
       />
       <ElFormItem label="目的状态" prop="status">

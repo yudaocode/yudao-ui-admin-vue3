@@ -55,6 +55,18 @@ export interface IotDataSinkMqttConfig extends IotAbstractDataSinkConfig {
   topic?: string // 主题
 }
 
+/** IoT 数据目的「转发到设备」配置 */
+export interface IotDataSinkDeviceConfig extends IotAbstractDataSinkConfig {
+  productId?: number // 目标产品编号
+  deviceId?: number // 目标设备编号
+}
+
+/** IoT 数据目的「转发到 Topic」配置 */
+export interface IotDataSinkTopicConfig extends IotAbstractDataSinkConfig {
+  productId?: number // Topic 所属产品编号
+  topicSuffix?: string // Topic 后缀，完整 Topic 为 /broadcast/{productId}/{topicSuffix}
+}
+
 /** IoT 数据目的 Database 配置 */
 export interface IotDataSinkDatabaseConfig extends IotAbstractDataSinkConfig {
   jdbcUrl?: string // JDBC 连接地址
@@ -109,6 +121,7 @@ export interface IotDataSinkRedisConfig extends IotAbstractDataSinkConfig {
 /** IoT 数据目的配置，按 type 对应具体实现 */
 export type IotDataSinkConfig =
   | IotDataSinkDatabaseConfig
+  | IotDataSinkDeviceConfig
   | IotDataSinkHttpConfig
   | IotDataSinkKafkaConfig
   | IotDataSinkMqttConfig
@@ -116,6 +129,7 @@ export type IotDataSinkConfig =
   | IotDataSinkRedisConfig
   | IotDataSinkRocketMQConfig
   | IotDataSinkTcpConfig
+  | IotDataSinkTopicConfig
   | IotDataSinkWebSocketConfig
 
 /** IoT 数据流转目的分页 Request VO */
