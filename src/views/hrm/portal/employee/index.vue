@@ -16,7 +16,7 @@ const router = useRouter() // 路由
 const accessible = ref(false) // 是否允许访问员工端
 const loading = ref(false) // 页面加载中
 const activeTab = ref('base') // 当前页签
-const employee = ref<HrmPortalEmployeeRespVO>({} as HrmPortalEmployeeRespVO) // 当前员工档案
+const employee = ref<Partial<HrmPortalEmployeeRespVO>>({}) // 当前员工档案
 const fieldConfigList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段配置
 const baseInfoRef = ref<InstanceType<typeof EmployeeBaseInfo>>() // 基本信息 Ref
 const postInfoRef = ref<InstanceType<typeof EmployeePostInfo>>() // 岗位信息 Ref
@@ -63,7 +63,7 @@ onActivated(async () => {
 </script>
 
 <template>
-  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
+  <DocAlert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
 
   <template v-if="accessible">
     <ContentWrap>

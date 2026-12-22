@@ -85,7 +85,7 @@ onMounted(handleQuery)
 </script>
 
 <template>
-  <doc-alert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
+  <DocAlert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
 
   <!-- 搜索 -->
   <ContentWrap>
@@ -181,7 +181,7 @@ onMounted(handleQuery)
       <ElTableColumn label="用户编号" align="center" prop="userId" />
       <ElTableColumn label="用户类型" align="center" prop="userType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
+          <DictTag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="应用名" align="center" prop="applicationName" width="150" />
@@ -204,7 +204,7 @@ onMounted(handleQuery)
       <ElTableColumn label="操作名" align="center" prop="operateName" width="180" />
       <ElTableColumn label="操作类型" align="center" prop="operateType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="scope.row.operateType" />
+          <DictTag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="scope.row.operateType" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="操作" align="center" fixed="right" width="60">

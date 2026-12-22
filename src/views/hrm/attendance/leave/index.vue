@@ -110,7 +110,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
+  <DocAlert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
@@ -205,7 +205,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="岗位" align="center" prop="postName" min-width="120" />
       <ElTableColumn label="请假类型" align="center" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -231,7 +231,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="备注" align="center" prop="remark" min-width="140" />
       <ElTableColumn label="审批状态" align="center" width="110">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
             :value="scope.row.approvalStatus"
           />

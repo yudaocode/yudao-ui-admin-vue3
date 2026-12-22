@@ -103,7 +103,7 @@ onMounted(handleQuery)
 </script>
 
 <template>
-  <doc-alert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
+  <DocAlert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
 
   <!-- 搜索 -->
   <ContentWrap>
@@ -196,7 +196,7 @@ onMounted(handleQuery)
       <ElTableColumn label="用户编号" align="center" prop="userId" />
       <ElTableColumn label="用户类型" align="center" prop="userType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
+          <DictTag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="应用名" align="center" prop="applicationName" width="200" />
@@ -212,7 +212,7 @@ onMounted(handleQuery)
       <ElTableColumn label="异常名" align="center" prop="exceptionName" width="180" />
       <ElTableColumn label="处理状态" align="center" prop="processStatus">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             :type="DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS"
             :value="scope.row.processStatus"
           />

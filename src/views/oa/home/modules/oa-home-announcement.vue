@@ -58,7 +58,7 @@ onMounted(getList)
       <ElTableColumn label="发布部门" min-width="130" prop="publisherDeptName" />
       <ElTableColumn align="center" label="优先级" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority ?? ''" />
+          <DictTag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority ?? ''" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="标题" min-width="240">

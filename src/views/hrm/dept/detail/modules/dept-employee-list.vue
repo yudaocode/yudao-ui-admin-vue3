@@ -111,7 +111,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="聘用形式" align="center" prop="type" width="110">
         <template #default="{ row }">
-          <dict-tag v-if="row.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="row.type" />
+          <DictTag v-if="row.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn

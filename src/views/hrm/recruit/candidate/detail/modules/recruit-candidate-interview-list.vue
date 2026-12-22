@@ -17,7 +17,7 @@ defineProps<{
       <ElTableColumn align="center" label="面试轮次" prop="stageNumber" width="100" />
       <ElTableColumn align="center" label="面试方式" prop="type" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="主面试官" min-width="120" prop="interviewEmployeeName" />
@@ -36,7 +36,7 @@ defineProps<{
       <ElTableColumn align="center" label="面试地址" min-width="160" prop="address" />
       <ElTableColumn align="center" label="面试结果" prop="result" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT" :value="scope.row.result" />
+          <DictTag :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT" :value="scope.row.result" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="面试评价" min-width="180" prop="evaluate" />

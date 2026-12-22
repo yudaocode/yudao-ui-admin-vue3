@@ -46,7 +46,7 @@ onMounted(getList)
     <ElTable :data="list" :show-overflow-tooltip="true">
       <ElTableColumn align="center" label="类型" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_PLAN_TYPE" :value="scope.row.type ?? ''" />
+          <DictTag :type="DICT_TYPE.OA_PLAN_TYPE" :value="scope.row.type ?? ''" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="计划标题" min-width="260">
@@ -58,7 +58,7 @@ onMounted(getList)
       </ElTableColumn>
       <ElTableColumn align="center" label="状态" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_PLAN_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.OA_PLAN_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn

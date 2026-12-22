@@ -224,7 +224,7 @@ defineExpose({ open })
             {{ detail.name }}
           </div>
         </div>
-        <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="detail.stageType ?? 0" />
+        <DictTag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="detail.stageType ?? 0" />
       </div>
 
       <ElAlert

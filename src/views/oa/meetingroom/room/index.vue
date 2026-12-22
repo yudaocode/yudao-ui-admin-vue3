@@ -78,7 +78,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【行政】会议室、车辆管理"
     url="https://doc.iocoder.cn/oa/administration/meeting-vehicle/"
   />

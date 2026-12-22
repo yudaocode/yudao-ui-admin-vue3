@@ -57,7 +57,7 @@ defineExpose({ open })
         {{ detailData.duration + ' 毫秒' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务状态">
-        <dict-tag
+        <DictTag
           v-if="detailData.status !== undefined"
           :type="DICT_TYPE.INFRA_JOB_LOG_STATUS"
           :value="detailData.status"

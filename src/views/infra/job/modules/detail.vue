@@ -44,7 +44,7 @@ defineExpose({ open })
         {{ detailData.name }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务状态">
-        <dict-tag
+        <DictTag
           v-if="detailData.status !== undefined"
           :type="DICT_TYPE.INFRA_JOB_STATUS"
           :value="detailData.status"

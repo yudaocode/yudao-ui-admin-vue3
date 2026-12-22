@@ -6,7 +6,7 @@ import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const { product } = defineProps<{
-  product: CrmProductRespVO
+  product: Partial<CrmProductRespVO>
 }>()
 
 const activeNames = ref(['basicInfo'])
@@ -26,7 +26,7 @@ const activeNames = ref(['basicInfo'])
           <ElDescriptionsItem label="产品描述">{{ product.description }}</ElDescriptionsItem>
           <ElDescriptionsItem label="产品类型">{{ product.categoryName }}</ElDescriptionsItem>
           <ElDescriptionsItem label="是否上下架">
-            <DictTag :type="DICT_TYPE.CRM_PRODUCT_STATUS" :value="product.status" />
+            <DictTag :type="DICT_TYPE.CRM_PRODUCT_STATUS" :value="product.status ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="单位">
             <DictTag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="product.unit ?? ''" />

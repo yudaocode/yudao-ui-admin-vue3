@@ -44,21 +44,21 @@ defineExpose({ refreshChangeRecordList, refreshQuitInfo })
         {{ employee.leaderEmployeeName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="入职状态">
-        <dict-tag
+        <DictTag
           v-if="employee.entryStatus != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
           :value="employee.entryStatus"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="员工状态">
-        <dict-tag
+        <DictTag
           v-if="employee.status != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="employee.status"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="聘用形式">
-        <dict-tag
+        <DictTag
           v-if="employee.type != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="employee.type"

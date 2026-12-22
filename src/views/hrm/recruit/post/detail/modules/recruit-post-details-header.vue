@@ -6,7 +6,7 @@ import { formatRecruitPostProgress } from '@/views/hrm/utils'
 defineOptions({ name: 'HrmRecruitPostDetailsHeader' })
 
 defineProps<{
-  post: HrmRecruitPostRespVO
+  post: Partial<HrmRecruitPostRespVO>
   loading: boolean
 }>()
 </script>
@@ -17,7 +17,7 @@ defineProps<{
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-10px">
           <span class="break-all text-xl font-bold">{{ post.postName }}</span>
-          <dict-tag
+          <DictTag
             v-if="post.status != null"
             :type="DICT_TYPE.HRM_RECRUIT_POST_STATUS"
             :value="post.status"
@@ -35,7 +35,7 @@ defineProps<{
       <ElDescriptions :column="5" direction="vertical">
         <ElDescriptionsItem label="用人部门">{{ post.deptName }}</ElDescriptionsItem>
         <ElDescriptionsItem label="工作性质">
-          <dict-tag
+          <DictTag
             v-if="post.jobNature != null"
             :type="DICT_TYPE.HRM_RECRUIT_JOB_NATURE"
             :value="post.jobNature"

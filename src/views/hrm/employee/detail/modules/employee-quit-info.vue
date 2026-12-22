@@ -63,7 +63,7 @@ defineExpose({ getQuitInfo })
         {{ formatEmployeeQuitReason(quitInfo.reason) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="原员工状态">
-        <dict-tag
+        <DictTag
           v-if="quitInfo.oldEmployeeStatus != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="quitInfo.oldEmployeeStatus"

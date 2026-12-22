@@ -25,12 +25,12 @@ const emit = defineEmits<{
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-10px">
             <span class="break-all text-xl font-bold">{{ plan.name }}</span>
-            <dict-tag
+            <DictTag
               v-if="plan.status != null"
               :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
               :value="plan.status"
             />
-            <dict-tag
+            <DictTag
               v-if="plan.stageType != null"
               :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
               :value="plan.stageType"

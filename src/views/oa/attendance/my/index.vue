@@ -94,7 +94,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【流程】考勤、请假、加班、转正与离职"
     url="https://doc.iocoder.cn/oa/attendance-application/"
   />

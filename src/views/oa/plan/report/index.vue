@@ -152,7 +152,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【协作】日程、任务、计划与汇报"
     url="https://doc.iocoder.cn/oa/collaboration/work/"
   />
@@ -238,7 +238,7 @@ onMounted(() => {
       </ElTableColumn>
       <ElTableColumn label="状态" width="90">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.planId"
             :type="DICT_TYPE.OA_PLAN_STATUS"
             :value="scope.row.status"

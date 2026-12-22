@@ -25,7 +25,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <doc-alert title="服务监控" url="https://doc.iocoder.cn/server-monitor/" />
+  <DocAlert title="服务监控" url="https://doc.iocoder.cn/server-monitor/" />
 
   <ContentWrap :bodyStyle="{ padding: '0px' }" class="!mb-0">
     <IFrame v-if="!loading" v-loading="loading" :src="src" />

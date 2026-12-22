@@ -161,7 +161,7 @@ watch(accountSetId, init, { immediate: true })
 </script>
 
 <template>
-  <doc-alert title="【结账】期末结账" url="https://doc.iocoder.cn/fms/closing/" />
+  <DocAlert title="【结账】期末结账" url="https://doc.iocoder.cn/fms/closing/" />
   <!-- 会计期间 -->
   <ContentWrap>
     <ElForm class="-mb-15px" :inline="true" label-width="68px">

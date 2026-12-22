@@ -84,7 +84,7 @@ defineExpose({ open })
               {{ formatHrmDate(assessment.endTime) }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="当前阶段">
-              <dict-tag
+              <DictTag
                 :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
                 :value="assessment.stageType ?? 0"
               />
@@ -132,7 +132,7 @@ defineExpose({ open })
               {{ assessment.targetConfirmationComment }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="申诉状态">
-              <dict-tag
+              <DictTag
                 :type="DICT_TYPE.HRM_PERFORMANCE_APPEAL_STATUS"
                 :value="assessment.appealStatus ?? 0"
               />

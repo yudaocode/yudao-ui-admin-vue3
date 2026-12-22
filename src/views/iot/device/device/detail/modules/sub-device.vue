@@ -172,7 +172,7 @@ onMounted(loadSubDeviceList)
       <ElTableColumn label="产品名称" align="center" prop="productName" />
       <ElTableColumn label="设备状态" align="center" prop="state">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="row.state" />
+          <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="row.state" />
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -246,7 +246,7 @@ onMounted(loadSubDeviceList)
         <ElTableColumn label="产品名称" align="center" prop="productName" />
         <ElTableColumn label="设备状态" align="center" prop="state">
           <template #default="{ row }">
-            <dict-tag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="row.state" />
+            <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="row.state" />
           </template>
         </ElTableColumn>
       </ElTable>

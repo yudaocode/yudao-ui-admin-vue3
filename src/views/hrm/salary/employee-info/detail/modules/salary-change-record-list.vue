@@ -97,7 +97,7 @@ defineExpose({ handleRefresh })
       </ElTableColumn>
       <ElTableColumn align="center" label="调整原因" prop="changeReason" width="120">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.changeReason != null"
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="scope.row.changeReason"
@@ -127,7 +127,7 @@ defineExpose({ handleRefresh })
       </ElTableColumn>
       <ElTableColumn align="center" label="状态" prop="status" width="110">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.status != null"
             :type="DICT_TYPE.HRM_SALARY_CHANGE_RECORD_STATUS"
             :value="scope.row.status"

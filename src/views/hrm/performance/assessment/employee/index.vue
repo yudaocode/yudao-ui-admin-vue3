@@ -129,7 +129,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【绩效】绩效考核、绩效档案"
     url="https://doc.iocoder.cn/hrm/performance/assessment/"
   />
@@ -158,7 +158,7 @@ onMounted(() => {
       <ElDescriptionsItem label="职位">{{ employee.postName }}</ElDescriptionsItem>
       <ElDescriptionsItem label="工号">{{ employee.jobNumber }}</ElDescriptionsItem>
       <ElDescriptionsItem label="聘用形式">
-        <dict-tag
+        <DictTag
           v-if="employee.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="employee.employeeType"

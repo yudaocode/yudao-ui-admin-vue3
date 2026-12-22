@@ -7,7 +7,7 @@ import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'CrmClueDetailsInfo' })
 const { clue } = defineProps<{
-  clue: CrmClueRespVO // 线索明细
+  clue: Partial<CrmClueRespVO> // 线索明细
 }>()
 
 const activeNames = ref(['basicInfo', 'systemInfo'])
@@ -25,7 +25,7 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ clue.name }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="客户来源">
-            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="手机">{{ clue.mobile }}</ElDescriptionsItem>
           <ElDescriptionsItem label="电话">{{ clue.telephone }}</ElDescriptionsItem>
@@ -36,10 +36,10 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
           <ElDescriptionsItem label="QQ">{{ clue.qq }}</ElDescriptionsItem>
           <ElDescriptionsItem label="微信">{{ clue.wechat }}</ElDescriptionsItem>
           <ElDescriptionsItem label="客户行业">
-            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="clue.industryId" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="clue.industryId ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="客户级别">
-            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="clue.level" />
+            <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="clue.level ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="下次联系时间">
             {{ formatDateTime(clue.contactNextTime) }}

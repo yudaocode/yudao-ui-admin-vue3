@@ -178,7 +178,7 @@ onMounted(getParameterData)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】账套管理、财务参数、财务指标"
     url="https://doc.iocoder.cn/fms/config/account-set/"
   />

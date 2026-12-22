@@ -118,7 +118,7 @@ onMounted(handleQuery)
 </script>
 
 <template>
-  <doc-alert title="配置中心" url="https://doc.iocoder.cn/config-center/" />
+  <DocAlert title="配置中心" url="https://doc.iocoder.cn/config-center/" />
 
   <!-- 搜索 -->
   <ContentWrap>
@@ -212,12 +212,12 @@ onMounted(handleQuery)
       <ElTableColumn label="参数键值" align="center" prop="value" />
       <ElTableColumn label="是否可见" align="center" prop="visible">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.visible" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.visible" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="系统内置" align="center" prop="type">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_CONFIG_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.INFRA_CONFIG_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />

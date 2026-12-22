@@ -167,7 +167,7 @@ onMounted(refresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【绩效】绩效模板、绩效计划"
     url="https://doc.iocoder.cn/hrm/performance/template-plan/"
   />
@@ -249,12 +249,12 @@ onMounted(refresh)
       </ElTableColumn>
       <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="阶段" align="center" prop="stageType" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="scope.row.stageType" />
+          <DictTag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="scope.row.stageType" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="阶段人数" min-width="260">

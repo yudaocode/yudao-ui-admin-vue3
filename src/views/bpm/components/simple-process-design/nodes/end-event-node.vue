@@ -82,7 +82,7 @@ function nodeClick() {
         />
         <ElTableColumn align="center" label="审批状态" prop="status" min-width="90">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
+            <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.status" />
           </template>
         </ElTableColumn>
 

@@ -41,17 +41,21 @@ async function handleCancel(id?: number) {
   if (!id) {
     return
   }
+  let reason: string
   try {
     const { value } = await message.prompt('请输入取消原因', '取消请假申请')
-    if (!value.trim()) {
-      message.warning('请输入取消原因')
-      return
-    }
-    await cancelMyAttendanceLeave(id, value)
-    message.success('请假申请已取消')
-    await handleRefresh()
-    emit('changed')
-  } catch {}
+    reason = value
+  } catch {
+    return
+  }
+  if (!reason.trim()) {
+    message.warning('请输入取消原因')
+    return
+  }
+  await cancelMyAttendanceLeave(id, reason)
+  message.success('请假申请已取消')
+  await handleRefresh()
+  emit('changed')
 }
 
 /** 打开流程详情 */
@@ -75,7 +79,7 @@ defineExpose({ refresh: handleRefresh, openCreate })
   <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
     <ElTableColumn label="请假类型" align="center" width="110">
       <template #default="scope">
-        <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
+        <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
       </template>
     </ElTableColumn>
     <ElTableColumn label="开始时间" align="center" width="170">
@@ -90,7 +94,7 @@ defineExpose({ refresh: handleRefresh, openCreate })
     <ElTableColumn label="请假事由" align="center" prop="reason" min-width="160" />
     <ElTableColumn label="审批状态" align="center" width="110">
       <template #default="scope">
-        <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.approvalStatus" />
+        <DictTag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.approvalStatus" />
       </template>
     </ElTableColumn>
     <ElTableColumn label="操作" align="center" width="150" fixed="right">

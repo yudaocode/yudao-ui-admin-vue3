@@ -26,7 +26,7 @@ async function submitForm() {
 </script>
 
 <template>
-  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
+  <DocAlert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
 
   <ContentWrap>
     <div class="relative">

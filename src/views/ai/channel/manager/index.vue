@@ -138,7 +138,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="渠道名称" align="center" prop="name" min-width="140" />
       <ElTableColumn label="渠道类型" align="center" prop="type" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_CHANNEL_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.AI_CHANNEL_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="所属用户" align="center" min-width="110">

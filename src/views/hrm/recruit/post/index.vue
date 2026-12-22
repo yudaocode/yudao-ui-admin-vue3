@@ -167,7 +167,7 @@ onMounted(refreshList)
 </script>
 
 <template>
-  <doc-alert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
+  <DocAlert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -260,7 +260,7 @@ onMounted(refreshList)
       <ElTableColumn align="center" label="用人部门" prop="deptName" width="120" />
       <ElTableColumn align="center" label="工作性质" prop="jobNature" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_JOB_NATURE" :value="scope.row.jobNature" />
+          <DictTag :type="DICT_TYPE.HRM_RECRUIT_JOB_NATURE" :value="scope.row.jobNature" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="工作城市" prop="areaName" width="200">
@@ -275,12 +275,12 @@ onMounted(refreshList)
       </ElTableColumn>
       <ElTableColumn align="center" label="工作经验" prop="workTime" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_WORK_TIME" :value="scope.row.workTime" />
+          <DictTag :type="DICT_TYPE.HRM_RECRUIT_WORK_TIME" :value="scope.row.workTime" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="学历要求" prop="educationRequire" width="120">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             :type="DICT_TYPE.HRM_RECRUIT_POST_EDUCATION"
             :value="scope.row.educationRequire"
           />
@@ -294,7 +294,7 @@ onMounted(refreshList)
       </ElTableColumn>
       <ElTableColumn align="center" label="紧急程度" prop="emergencyLevel" width="100">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             :type="DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL"
             :value="scope.row.emergencyLevel"
           />
@@ -312,7 +312,7 @@ onMounted(refreshList)
       </ElTableColumn>
       <ElTableColumn align="center" label="状态" prop="status" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_POST_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.HRM_RECRUIT_POST_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" fixed="right" label="操作" width="160">

@@ -51,14 +51,10 @@ defineExpose({ open })
         {{ announcement?.publisherDeptName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="公告类型">
-        <dict-tag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="announcement?.type ?? ''" />
+        <DictTag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="announcement?.type ?? ''" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="优先级">
-        <dict-tag
-          v-if="announcement"
-          :type="DICT_TYPE.OA_PRIORITY"
-          :value="announcement.priority"
-        />
+        <DictTag v-if="announcement" :type="DICT_TYPE.OA_PRIORITY" :value="announcement.priority" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="公告内容">
         <div class="min-h-120px" v-dompurify-html="announcement?.content || ''"></div>

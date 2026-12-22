@@ -40,14 +40,14 @@ onMounted(getSalaryInfo)
         {{ formatHrmDate(salaryInfo.effectTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="调整类型">
-        <dict-tag
+        <DictTag
           v-if="salaryInfo.changeType != null"
           :type="DICT_TYPE.HRM_SALARY_CHANGE_TYPE"
           :value="salaryInfo.changeType"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="调整原因">
-        <dict-tag
+        <DictTag
           v-if="salaryInfo.changeReason != null"
           :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
           :value="salaryInfo.changeReason"

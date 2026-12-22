@@ -301,7 +301,7 @@ defineExpose({ open })
         <ElTableColumn align="center" label="手机号" min-width="130" prop="mobile" />
         <ElTableColumn align="center" label="入职状态" min-width="100" prop="entryStatus">
           <template #default="{ row }">
-            <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS" :value="row.entryStatus" />
+            <DictTag :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS" :value="row.entryStatus" />
           </template>
         </ElTableColumn>
       </ElTable>

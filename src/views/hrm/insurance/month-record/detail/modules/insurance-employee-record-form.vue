@@ -149,14 +149,14 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="状态">
-            <dict-tag :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS" :value="formData.status ?? ''" />
+            <DictTag :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS" :value="formData.status ?? ''" />
           </ElFormItem>
         </ElCol>
       </ElRow>
       <ElTable :data="projectList" border>
         <ElTableColumn label="类型" width="130">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE" :value="scope.row.type" />
+            <DictTag :type="DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE" :value="scope.row.type" />
           </template>
         </ElTableColumn>
         <ElTableColumn label="项目名称" min-width="150" prop="name" />

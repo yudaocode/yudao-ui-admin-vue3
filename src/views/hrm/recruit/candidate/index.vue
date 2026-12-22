@@ -653,7 +653,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <doc-alert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
+  <DocAlert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -938,7 +938,7 @@ onMounted(() => {
       <ElTableColumn align="center" label="用人部门" min-width="130" prop="deptName" />
       <ElTableColumn align="center" label="候选人状态" prop="status" width="190">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS" :value="scope.row.status" />
           <span
             v-if="
               scope.row.status === HrmRecruitCandidateStatus.INTERVIEW &&
@@ -955,7 +955,7 @@ onMounted(() => {
       <ElTableColumn align="center" label="手机号码" prop="mobile" width="130" />
       <ElTableColumn align="center" label="性别" prop="sex" width="80">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
+          <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="年龄" prop="age" width="80" />
@@ -968,10 +968,7 @@ onMounted(() => {
       </ElTableColumn>
       <ElTableColumn align="center" label="学历" prop="education" width="90">
         <template #default="scope">
-          <dict-tag
-            :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
-            :value="scope.row.education"
-          />
+          <DictTag :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION" :value="scope.row.education" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="毕业院校" min-width="140" prop="graduateSchool" />
@@ -988,7 +985,7 @@ onMounted(() => {
       <ElTableColumn align="center" label="主面试官" min-width="120" prop="interviewEmployeeName" />
       <ElTableColumn align="center" label="面试方式" prop="interviewType" width="110">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.interviewType != null"
             :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
             :value="scope.row.interviewType"

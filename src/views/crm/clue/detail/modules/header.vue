@@ -7,7 +7,7 @@ import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'CrmClueDetailsHeader' })
 defineProps<{
-  clue: CrmClueRespVO // 线索信息
+  clue: Partial<CrmClueRespVO> // 线索信息
   loading: boolean // 加载中
 }>()
 </script>
@@ -32,7 +32,7 @@ defineProps<{
   <ContentWrap class="mt-10px">
     <ElDescriptions :column="5" direction="vertical">
       <ElDescriptionsItem label="线索来源">
-        <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source" />
+        <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="clue.source ?? ''" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="手机"> {{ clue.mobile }} </ElDescriptionsItem>
       <ElDescriptionsItem label="负责人">

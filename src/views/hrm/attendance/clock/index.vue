@@ -9,7 +9,7 @@ const activeTab = ref('overview') // 当前页签
 </script>
 
 <template>
-  <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
+  <DocAlert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
   <ElTabs v-model="activeTab">
     <ElTabPane label="打卡概况" name="overview" lazy>

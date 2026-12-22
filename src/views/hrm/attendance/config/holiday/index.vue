@@ -83,7 +83,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
+  <DocAlert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -143,7 +143,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="日期类型" align="center" prop="type" width="140">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn

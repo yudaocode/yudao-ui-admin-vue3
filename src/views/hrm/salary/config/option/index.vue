@@ -153,7 +153,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
     url="https://doc.iocoder.cn/hrm/salary/config/"
   />
@@ -191,7 +191,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn align="center" label="加减类型" prop="type" width="100">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="!isCategory(scope.row) && scope.row.type !== HrmSalaryOptionType.CALCULATED"
             :type="DICT_TYPE.HRM_SALARY_OPTION_TYPE"
             :value="scope.row.type"
@@ -200,7 +200,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn align="center" label="计税" prop="taxEnabled" width="90">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="!isCategory(scope.row)"
             :type="DICT_TYPE.HRM_SALARY_YES_NO"
             :value="scope.row.taxEnabled ? 1 : 0"

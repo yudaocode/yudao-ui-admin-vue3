@@ -110,7 +110,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
+  <DocAlert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
   <!-- 搜索 -->
   <ContentWrap>
     <ElForm
@@ -169,7 +169,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="状态" width="100">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="操作" width="300">

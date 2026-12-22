@@ -22,7 +22,7 @@ import {
 defineOptions({ name: 'HrmPortalEmployeeBaseInfo' })
 
 const props = defineProps<{
-  employee: HrmPortalEmployeeRespVO
+  employee: Partial<HrmPortalEmployeeRespVO>
   fieldConfigList: HrmEmployeeFieldConfigRespVO[]
 }>()
 const emit = defineEmits<{
@@ -103,7 +103,7 @@ defineExpose({ getList })
           {{ employee.name }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('sex')" label="性别">
-          <dict-tag
+          <DictTag
             v-if="employee.sex != null"
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="employee.sex"
@@ -125,7 +125,7 @@ defineExpose({ getList })
           {{ employee.nativePlace }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('highestEducation')" label="最高学历">
-          <dict-tag
+          <DictTag
             v-if="employee.highestEducation != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
             :value="employee.highestEducation"
@@ -158,7 +158,7 @@ defineExpose({ getList })
       <ElTable v-if="educationExperienceList.length" :data="educationExperienceList" border>
         <ElTableColumn label="学历" width="110">
           <template #default="{ row }">
-            <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION" :value="row.education" />
+            <DictTag :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION" :value="row.education" />
           </template>
         </ElTableColumn>
         <ElTableColumn label="毕业院校" prop="graduateSchool" min-width="160" />

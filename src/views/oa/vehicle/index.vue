@@ -84,7 +84,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【行政】会议室、车辆管理"
     url="https://doc.iocoder.cn/oa/administration/meeting-vehicle/"
   />
@@ -209,7 +209,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="车辆名称" prop="name" min-width="160" show-overflow-tooltip />
       <ElTableColumn label="状态" prop="status" width="100">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.OA_VEHICLE_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.OA_VEHICLE_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="车辆照片" prop="picUrl" width="100">
@@ -227,7 +227,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="车型" prop="type" min-width="100" show-overflow-tooltip />
       <ElTableColumn label="分类" prop="category" min-width="120">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.OA_VEHICLE_CATEGORY" :value="row.category" />
+          <DictTag :type="DICT_TYPE.OA_VEHICLE_CATEGORY" :value="row.category" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="品牌型号" prop="brandModel" min-width="130" show-overflow-tooltip />

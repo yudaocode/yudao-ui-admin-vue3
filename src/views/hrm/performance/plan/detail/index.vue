@@ -465,17 +465,17 @@ onMounted(() => {
             <ElTableColumn label="部门" prop="deptName" min-width="130" show-overflow-tooltip />
             <ElTableColumn align="center" label="聘用形式" width="100">
               <template #default="scope">
-                <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="scope.row.employeeType" />
+                <DictTag :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="scope.row.employeeType" />
               </template>
             </ElTableColumn>
             <ElTableColumn align="center" label="员工状态" width="100">
               <template #default="scope">
-                <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_STATUS" :value="scope.row.employeeStatus" />
+                <DictTag :type="DICT_TYPE.HRM_EMPLOYEE_STATUS" :value="scope.row.employeeStatus" />
               </template>
             </ElTableColumn>
             <ElTableColumn align="center" label="阶段" width="120">
               <template #default="scope">
-                <dict-tag
+                <DictTag
                   :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
                   :value="scope.row.stageType"
                 />

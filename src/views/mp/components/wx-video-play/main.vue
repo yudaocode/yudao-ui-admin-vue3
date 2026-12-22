@@ -41,7 +41,7 @@ function playVideo() {
 
     <!-- 弹窗播放 -->
     <ElDialog v-model="dialogVideo" title="视频播放" append-to-body>
-      <video-player
+      <VideoPlayer
         v-if="dialogVideo"
         class="video-player vjs-big-play-centered"
         :src="props.url"

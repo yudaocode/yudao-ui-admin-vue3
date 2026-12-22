@@ -7,7 +7,7 @@ import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'CrmCustomerDetailsHeader' })
 defineProps<{
-  customer: CrmCustomerRespVO // 客户信息
+  customer: Partial<CrmCustomerRespVO> // 客户信息
   loading: boolean // 加载中
 }>()
 </script>
@@ -32,7 +32,7 @@ defineProps<{
   <ContentWrap class="mt-10px">
     <ElDescriptions :column="5" direction="vertical">
       <ElDescriptionsItem label="客户级别">
-        <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="customer.level" />
+        <DictTag :type="DICT_TYPE.CRM_CUSTOMER_LEVEL" :value="customer.level ?? ''" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="成交状态">
         {{ customer.dealStatus ? '已成交' : '未成交' }}

@@ -6,7 +6,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'HrmRecruitCandidateDetailsHeader' })
 
 defineProps<{
-  candidate: HrmRecruitCandidateRespVO
+  candidate: Partial<HrmRecruitCandidateRespVO>
   loading: boolean
 }>()
 </script>
@@ -17,7 +17,7 @@ defineProps<{
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-10px">
           <span class="break-all text-xl font-bold">{{ candidate.name }}</span>
-          <dict-tag
+          <DictTag
             v-if="candidate.status != null"
             :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
             :value="candidate.status"

@@ -38,10 +38,10 @@ defineExpose({ open })
       </ElDescriptionsItem>
       <ElDescriptionsItem label="笔记目录">{{ note.categoryName }}</ElDescriptionsItem>
       <ElDescriptionsItem label="笔记类型">
-        <dict-tag :type="DICT_TYPE.OA_NOTE_TYPE" :value="note.type" />
+        <DictTag :type="DICT_TYPE.OA_NOTE_TYPE" :value="note.type" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="优先级">
-        <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="note.priority" />
+        <DictTag :type="DICT_TYPE.OA_PRIORITY" :value="note.priority" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="共享给">
         {{ note.receiverUserNames?.join('、') }}

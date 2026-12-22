@@ -19,7 +19,7 @@ defineProps<{
     <ElTableColumn label="岗位" min-width="130" prop="postName" />
     <ElTableColumn align="center" label="员工状态" width="100">
       <template #default="scope">
-        <dict-tag
+        <DictTag
           v-if="scope.row.status != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="scope.row.status"

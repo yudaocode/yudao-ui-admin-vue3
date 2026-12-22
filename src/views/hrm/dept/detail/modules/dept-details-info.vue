@@ -6,7 +6,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'HrmDeptDetailsInfo' })
 
 defineProps<{
-  dept: DeptRespVO
+  dept: Partial<DeptRespVO>
   parentDeptName?: string
   leaderUserName?: string
 }>()
@@ -29,7 +29,7 @@ const activeNames = ref(['basicInfo']) // 默认展开基本信息
           <ElDescriptionsItem label="联系电话">{{ dept.phone }}</ElDescriptionsItem>
           <ElDescriptionsItem label="邮箱">{{ dept.email }}</ElDescriptionsItem>
           <ElDescriptionsItem label="状态">
-            <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="dept.status" />
+            <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="dept.status ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="创建时间">
             {{ formatDateTime(dept.createTime) }}

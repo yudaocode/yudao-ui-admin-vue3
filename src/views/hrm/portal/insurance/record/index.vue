@@ -76,7 +76,7 @@ onActivated(async () => {
 </script>
 
 <template>
-  <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
+  <DocAlert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
 
   <div v-if="accessible" v-loading="loading">
     <ContentWrap>
@@ -116,7 +116,7 @@ onActivated(async () => {
         </ElTableColumn>
         <ElTableColumn label="方案类型" width="100" align="center">
           <template #default="scope">
-            <dict-tag
+            <DictTag
               v-if="scope.row.schemeType"
               :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
               :value="scope.row.schemeType"

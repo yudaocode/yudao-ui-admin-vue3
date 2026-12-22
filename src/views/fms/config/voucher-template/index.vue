@@ -119,7 +119,7 @@ onActivated(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】凭证字、常用摘要、凭证模板"
     url="https://doc.iocoder.cn/fms/config/voucher/"
   />

@@ -63,10 +63,10 @@ defineExpose({ open })
         <ElDescriptionsItem label="日程标题">{{ detail.title }}</ElDescriptionsItem>
         <ElDescriptionsItem label="创建人">{{ detail.creatorName }}</ElDescriptionsItem>
         <ElDescriptionsItem label="日程类型">
-          <dict-tag :type="DICT_TYPE.OA_SCHEDULE_TYPE" :value="detail.type" />
+          <DictTag :type="DICT_TYPE.OA_SCHEDULE_TYPE" :value="detail.type" />
         </ElDescriptionsItem>
         <ElDescriptionsItem label="优先级">
-          <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="detail.priority" />
+          <DictTag :type="DICT_TYPE.OA_PRIORITY" :value="detail.priority" />
         </ElDescriptionsItem>
         <ElDescriptionsItem label="开始时间">
           {{ formatDateTime(detail.startTime) }}
@@ -75,7 +75,7 @@ defineExpose({ open })
           {{ formatDateTime(detail.endTime) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="日程提醒">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detail.remind" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detail.remind" />
         </ElDescriptionsItem>
         <ElDescriptionsItem label="日程描述">
           <div class="whitespace-pre-wrap break-words">{{ detail.description }}</div>

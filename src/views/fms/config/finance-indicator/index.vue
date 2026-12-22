@@ -68,7 +68,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】账套管理、财务参数、财务指标"
     url="https://doc.iocoder.cn/fms/config/account-set/"
   />
@@ -96,14 +96,14 @@ onMounted(handleRefresh)
       <ElTableColumn label="编码" prop="code" min-width="140" />
       <ElTableColumn label="取数报表" align="center" width="140">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.FMS_FINANCE_INDICATOR_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.FMS_FINANCE_INDICATOR_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="公式" prop="formula" min-width="280" show-overflow-tooltip />
       <ElTableColumn label="排序" prop="sort" width="90" />
       <ElTableColumn label="状态" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="操作" align="center" fixed="right" width="160">

@@ -210,7 +210,7 @@ onUnmounted(() => clearInterval(timer))
 </script>
 
 <template>
-  <doc-alert title="WebSocket 实时通信" url="https://doc.iocoder.cn/websocket/" />
+  <DocAlert title="WebSocket 实时通信" url="https://doc.iocoder.cn/websocket/" />
 
   <!-- 状态栏 -->
   <ElCard shadow="never" class="mb-12px">

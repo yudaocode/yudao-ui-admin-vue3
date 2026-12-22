@@ -3,11 +3,11 @@
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import type { FormInstance } from 'element-plus'
 import {
-  cancelReceive,
-  claimReceive,
-  deleteReceive,
-  getReceivePage,
-  submitReceive
+  cancelOfficialDocReceive,
+  claimOfficialDocReceive,
+  deleteOfficialDocReceive,
+  getOfficialDocReceivePage,
+  submitOfficialDocReceive
 } from '@/api/oa/officialdoc/receive'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -40,7 +40,7 @@ const queryFormRef = ref<FormInstance>() // 搜索表单
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getReceivePage(queryParams)
+    const data = await getOfficialDocReceivePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -80,7 +80,7 @@ async function handleDelete(id: number) {
     return
   }
   // 发起删除
-  await deleteReceive(id)
+  await deleteOfficialDocReceive(id)
   message.success(t('common.delSuccess'))
   // 刷新列表
   await handleRefresh()
@@ -93,7 +93,7 @@ async function handleSubmit(id: number) {
   } catch {
     return
   }
-  await submitReceive(id)
+  await submitOfficialDocReceive(id)
   message.success('提交成功')
   await handleRefresh()
 }
@@ -115,7 +115,7 @@ async function handleCancel(id: number) {
     return
   }
   // 发起撤销
-  await cancelReceive(id)
+  await cancelOfficialDocReceive(id)
   message.success('撤销成功')
   // 刷新列表
   await handleRefresh()
@@ -123,7 +123,7 @@ async function handleCancel(id: number) {
 
 /** 签收公文 */
 async function handleClaim(id: number) {
-  await claimReceive(id)
+  await claimOfficialDocReceive(id)
   message.success('签收成功')
   await handleRefresh()
 }
@@ -133,7 +133,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【流程】公文管理" url="https://doc.iocoder.cn/oa/official-doc/" />
+  <DocAlert title="【流程】公文管理" url="https://doc.iocoder.cn/oa/official-doc/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
     <ElForm

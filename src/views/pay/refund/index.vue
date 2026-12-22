@@ -93,7 +93,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <doc-alert title="支付宝、微信退款接入" url="https://doc.iocoder.cn/pay/refund-demo/" />
+  <DocAlert title="支付宝、微信退款接入" url="https://doc.iocoder.cn/pay/refund-demo/" />
 
   <!-- 搜索 -->
   <ContentWrap>

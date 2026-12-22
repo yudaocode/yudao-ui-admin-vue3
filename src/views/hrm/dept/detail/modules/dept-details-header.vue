@@ -5,7 +5,7 @@ import { DICT_TYPE } from '@/utils/constants'
 defineOptions({ name: 'HrmDeptDetailsHeader' })
 
 defineProps<{
-  dept: DeptRespVO
+  dept: Partial<DeptRespVO>
   parentDeptName?: string
   leaderUserName?: string
   statistics: {
@@ -23,7 +23,7 @@ defineProps<{
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-10px">
           <span class="break-all text-xl font-bold">{{ dept.name }}</span>
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="dept.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="dept.status ?? ''" />
         </div>
         <div class="mt-6px text-sm text-[var(--el-text-color-secondary)]">
           部门编号：{{ dept.id }}

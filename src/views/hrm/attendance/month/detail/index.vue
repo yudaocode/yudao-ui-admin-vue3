@@ -130,7 +130,7 @@ onMounted(getDetail)
         {{ formatHrmDateTime(detail?.summary.entryTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="员工状态">
-        <dict-tag
+        <DictTag
           v-if="detail?.summary.employeeStatus !== undefined"
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="detail.summary.employeeStatus"
@@ -224,11 +224,11 @@ onMounted(getDetail)
                 :key="clock.id || String(clock.clockTime)"
                 class="mb-4px flex items-center justify-between gap-6px text-12px"
               >
-                <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE" :value="clock.type" />
+                <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE" :value="clock.type" />
                 <span class="flex-1 text-right">
                   {{ formatDate(clock.clockTime, 'HH:mm') }}
                 </span>
-                <dict-tag
+                <DictTag
                   :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
                   :value="clock.status ?? ''"
                 />
@@ -261,7 +261,7 @@ onMounted(getDetail)
     <ElTable :data="filteredLeaveList" :show-overflow-tooltip="true">
       <ElTableColumn label="类型" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="开始时间" width="180">

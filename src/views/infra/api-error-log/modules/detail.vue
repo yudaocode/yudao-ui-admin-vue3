@@ -34,7 +34,7 @@ defineExpose({ open })
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户编号">
         {{ detailData.userId }}
-        <dict-tag
+        <DictTag
           v-if="detailData.userType !== undefined"
           :type="DICT_TYPE.USER_TYPE"
           :value="detailData.userType"
@@ -67,7 +67,7 @@ defineExpose({ open })
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理状态">
-        <dict-tag
+        <DictTag
           v-if="detailData.processStatus !== undefined"
           :type="DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS"
           :value="detailData.processStatus"

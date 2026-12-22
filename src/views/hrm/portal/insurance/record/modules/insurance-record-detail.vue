@@ -79,7 +79,7 @@ defineExpose({ open })
       <ElDescriptions :column="2" border class="mb-16px">
         <ElDescriptionsItem label="参保方案">{{ record?.schemeName }}</ElDescriptionsItem>
         <ElDescriptionsItem label="方案类型">
-          <dict-tag
+          <DictTag
             v-if="record?.schemeType"
             :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
             :value="record.schemeType"

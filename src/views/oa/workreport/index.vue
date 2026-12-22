@@ -143,7 +143,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【协作】日程、任务、计划与汇报"
     url="https://doc.iocoder.cn/oa/collaboration/work/"
   />
@@ -271,12 +271,12 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="状态" prop="status" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="汇报类型" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_WORK_REPORT_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.OA_WORK_REPORT_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn

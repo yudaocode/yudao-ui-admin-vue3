@@ -105,7 +105,7 @@ onMounted(() => {
         class="min-h-34px flex items-center gap-10px"
       >
         <span class="w-56px text-13px text-[var(--el-text-color-regular)]">
-          <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="item.status ?? ''" />
+          <DictTag :type="DICT_TYPE.OA_TASK_STATUS" :value="item.status ?? ''" />
         </span>
         <ElProgress
           class="flex-1"

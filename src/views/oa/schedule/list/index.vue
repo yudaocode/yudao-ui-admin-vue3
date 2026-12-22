@@ -88,7 +88,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【协作】日程、任务、计划与汇报"
     url="https://doc.iocoder.cn/oa/collaboration/work/"
   />
@@ -176,12 +176,12 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="类型" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_SCHEDULE_TYPE" :value="scope.row.type ?? ''" />
+          <DictTag :type="DICT_TYPE.OA_SCHEDULE_TYPE" :value="scope.row.type ?? ''" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="优先级" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
+          <DictTag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -209,7 +209,7 @@ onMounted(handleRefresh)
       />
       <ElTableColumn label="提醒" width="70">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.remind" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.remind" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="操作" align="center" width="140" fixed="right">

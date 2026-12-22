@@ -24,14 +24,14 @@ defineProps<{
           {{ formatHrmDate(salaryEmployee.effectTime) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="调整原因">
-          <dict-tag
+          <DictTag
             v-if="salaryEmployee.changeReason != null"
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="salaryEmployee.changeReason"
           />
         </ElDescriptionsItem>
         <ElDescriptionsItem label="档案状态">
-          <dict-tag
+          <DictTag
             v-if="salaryEmployee.changeType != null"
             :type="DICT_TYPE.HRM_SALARY_CHANGE_TYPE"
             :value="salaryEmployee.changeType"

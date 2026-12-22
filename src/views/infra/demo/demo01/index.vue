@@ -210,7 +210,7 @@ onMounted(handleQuery)
       <ElTableColumn label="名字" align="center" prop="name" />
       <ElTableColumn label="性别" align="center" prop="sex">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
+          <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
         </template>
       </ElTableColumn>
       <ElTableColumn

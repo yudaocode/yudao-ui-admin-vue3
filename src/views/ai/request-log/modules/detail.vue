@@ -15,7 +15,7 @@ const { copy } = useClipboard({ legacy: true })
 
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
-const detailData = ref({} as AiRequestLogRespVO)
+const detailData = ref<Partial<AiRequestLogRespVO>>({})
 
 const metadataText = computed(() => {
   const metadata = detailData.value.responseMetadata
@@ -25,7 +25,7 @@ const metadataText = computed(() => {
 /** 打开弹窗 */
 async function open(id: number) {
   dialogVisible.value = true
-  detailData.value = {} as AiRequestLogRespVO
+  detailData.value = {}
   detailLoading.value = true
   try {
     detailData.value = await getRequestLog(id)
@@ -51,7 +51,7 @@ defineExpose({ open })
         {{ detailData.id }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="状态" min-width="120">
-        <DictTag :type="DICT_TYPE.AI_REQUEST_LOG_STATUS" :value="detailData.status" />
+        <DictTag :type="DICT_TYPE.AI_REQUEST_LOG_STATUS" :value="detailData.status ?? ''" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请求编号" :span="2">
         <span class="break-all font-mono">{{ detailData.requestId }}</span>
@@ -60,13 +60,13 @@ defineExpose({ open })
           link
           type="primary"
           class="ml-8px"
-          @click="copyRequestId(detailData.requestId)"
+          @click="copyRequestId(detailData.requestId ?? '')"
         >
           <Icon icon="ep:copy-document" class="mr-3px" /> 复制
         </ElButton>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="业务类型">
-        <DictTag :type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" :value="detailData.bizType" />
+        <DictTag :type="DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE" :value="detailData.bizType ?? ''" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="业务编号">
         {{ detailData.bizId }}
@@ -77,7 +77,7 @@ defineExpose({ open })
         {{ detailData.userId }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="模型平台">
-        <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
+        <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform ?? ''" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="模型编号">
         {{ detailData.modelId }}

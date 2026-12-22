@@ -157,12 +157,12 @@ defineExpose({ open })
       </ElTableColumn>
       <ElTableColumn label="状态" width="90" align="center">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="权限级别" width="130" align="center">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.founder"
             :type="DICT_TYPE.FMS_ACCOUNT_USER_LEVEL"
             :value="scope.row.level"

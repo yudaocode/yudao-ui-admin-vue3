@@ -69,10 +69,10 @@ defineExpose({ open })
           <ElDescriptionsItem label="发布人">{{ task.publisherUserName }}</ElDescriptionsItem>
           <ElDescriptionsItem label="发布部门">{{ task.publisherDeptName }}</ElDescriptionsItem>
           <ElDescriptionsItem label="任务类型">
-            <dict-tag :type="DICT_TYPE.OA_TASK_TYPE" :value="task.type ?? ''" />
+            <DictTag :type="DICT_TYPE.OA_TASK_TYPE" :value="task.type ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="总体状态">
-            <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="task.status ?? ''" />
+            <DictTag :type="DICT_TYPE.OA_TASK_STATUS" :value="task.status ?? ''" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="开始时间">
             {{ formatDateTime(task.startTime) }}
@@ -81,10 +81,10 @@ defineExpose({ open })
             {{ formatDateTime(task.endTime) }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="是否置顶">
-            <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="task.top ?? false" />
+            <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="task.top ?? false" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="是否取消">
-            <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="task.canceled ?? false" />
+            <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="task.canceled ?? false" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="任务描述" :span="2">
             <div class="whitespace-pre-wrap">{{ task.description }}</div>
@@ -111,7 +111,7 @@ defineExpose({ open })
           <ElTableColumn label="部门" prop="deptName" min-width="120" />
           <ElTableColumn label="状态" prop="status" width="110">
             <template #default="scope">
-              <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="scope.row.status" />
+              <DictTag :type="DICT_TYPE.OA_TASK_STATUS" :value="scope.row.status" />
             </template>
           </ElTableColumn>
           <ElTableColumn label="进度" prop="status" min-width="180">
@@ -151,7 +151,7 @@ defineExpose({ open })
           <ElTableColumn label="反馈人" prop="userName" width="120" />
           <ElTableColumn label="任务状态" prop="status" width="110">
             <template #default="scope">
-              <dict-tag
+              <DictTag
                 v-if="scope.row.status"
                 :type="DICT_TYPE.OA_TASK_STATUS"
                 :value="scope.row.status"

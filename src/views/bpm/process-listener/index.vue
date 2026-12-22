@@ -143,10 +143,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="事件" align="center" prop="event" />
       <ElTableColumn label="值类型" align="center" prop="valueType">
         <template #default="scope">
-          <dict-tag
-            :type="DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE"
-            :value="scope.row.valueType"
-          />
+          <DictTag :type="DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE" :value="scope.row.valueType" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="值" align="center" prop="value" />

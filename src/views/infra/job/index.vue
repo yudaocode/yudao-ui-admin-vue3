@@ -205,9 +205,9 @@ onMounted(handleQuery)
 </script>
 
 <template>
-  <doc-alert title="定时任务" url="https://doc.iocoder.cn/job/" />
-  <doc-alert title="异步任务" url="https://doc.iocoder.cn/async-task/" />
-  <doc-alert title="消息队列" url="https://doc.iocoder.cn/message-queue/" />
+  <DocAlert title="定时任务" url="https://doc.iocoder.cn/job/" />
+  <DocAlert title="异步任务" url="https://doc.iocoder.cn/async-task/" />
+  <DocAlert title="消息队列" url="https://doc.iocoder.cn/message-queue/" />
 
   <!-- 搜索 -->
   <ContentWrap>
@@ -299,7 +299,7 @@ onMounted(handleQuery)
       <ElTableColumn label="任务名称" align="center" prop="name" />
       <ElTableColumn label="任务状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="处理器的名字" align="center" prop="handlerName" />

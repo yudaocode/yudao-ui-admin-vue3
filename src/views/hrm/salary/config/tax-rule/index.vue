@@ -51,7 +51,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
     url="https://doc.iocoder.cn/hrm/salary/config/"
   />
@@ -80,7 +80,7 @@ onMounted(handleRefresh)
       />
       <ElTableColumn label="个税类型" align="center" prop="type" width="140">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_SALARY_TAX_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.HRM_SALARY_TAX_TYPE" :value="scope.row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="计税周期" align="center" prop="cycleType" min-width="360">

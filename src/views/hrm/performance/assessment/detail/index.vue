@@ -212,7 +212,7 @@ onMounted(getDetail)
         <div class="min-w-0">
           <div class="flex items-center gap-8px">
             <span class="truncate text-20px font-600">{{ detail.name }}</span>
-            <dict-tag
+            <DictTag
               v-if="detail.status != null"
               :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
               :value="detail.status"
@@ -248,14 +248,14 @@ onMounted(getDetail)
       <ElDescriptionsItem label="部门">{{ detail.deptName }}</ElDescriptionsItem>
       <ElDescriptionsItem label="职位">{{ detail.postName }}</ElDescriptionsItem>
       <ElDescriptionsItem label="聘用形式">
-        <dict-tag
+        <DictTag
           v-if="detail.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="detail.employeeType"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="当前阶段">
-        <dict-tag
+        <DictTag
           v-if="detail.stageType != null"
           :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
           :value="detail.stageType"
@@ -283,7 +283,7 @@ onMounted(getDetail)
         <ElStep v-for="stage in stageList" :key="stage.id" :title="stage.name ?? ''">
           <template #description>
             <div class="mt-4px">{{ stage.handlerName || '系统' }}</div>
-            <dict-tag
+            <DictTag
               class="mt-4px"
               :type="DICT_TYPE.HRM_PERFORMANCE_ASSESSMENT_STAGE_STATUS"
               :value="stage.status ?? 0"

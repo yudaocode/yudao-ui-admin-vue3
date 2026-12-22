@@ -7,7 +7,7 @@ import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils
 defineOptions({ name: 'HrmRecruitPostDetailsInfo' })
 
 defineProps<{
-  post: HrmRecruitPostRespVO
+  post: Partial<HrmRecruitPostRespVO>
 }>()
 
 const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠面板
@@ -24,7 +24,7 @@ const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠�
           <ElDescriptionsItem label="职位名称">{{ post.postName }}</ElDescriptionsItem>
           <ElDescriptionsItem label="用人部门">{{ post.deptName }}</ElDescriptionsItem>
           <ElDescriptionsItem label="工作性质">
-            <dict-tag
+            <DictTag
               v-if="post.jobNature != null"
               :type="DICT_TYPE.HRM_RECRUIT_JOB_NATURE"
               :value="post.jobNature"
@@ -37,14 +37,14 @@ const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠�
           </ElDescriptionsItem>
           <ElDescriptionsItem label="招聘原因" :span="2">{{ post.reason }}</ElDescriptionsItem>
           <ElDescriptionsItem label="工作经验">
-            <dict-tag
+            <DictTag
               v-if="post.workTime != null"
               :type="DICT_TYPE.HRM_RECRUIT_WORK_TIME"
               :value="post.workTime"
             />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="学历要求">
-            <dict-tag
+            <DictTag
               v-if="post.educationRequire != null"
               :type="DICT_TYPE.HRM_RECRUIT_POST_EDUCATION"
               :value="post.educationRequire"
@@ -60,7 +60,7 @@ const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠�
             {{ formatDateTime(post.latestEntryTime) }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="紧急程度">
-            <dict-tag
+            <DictTag
               v-if="post.emergencyLevel != null"
               :type="DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL"
               :value="post.emergencyLevel"
@@ -74,7 +74,7 @@ const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠�
             {{ post.interviewEmployeeNames?.join('、') }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="状态">
-            <dict-tag
+            <DictTag
               v-if="post.status != null"
               :type="DICT_TYPE.HRM_RECRUIT_POST_STATUS"
               :value="post.status"

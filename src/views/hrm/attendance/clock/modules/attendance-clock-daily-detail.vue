@@ -55,7 +55,7 @@ defineExpose({ open })
       <ElTable :data="detailData?.clockList || []" class="mt-16px">
         <ElTableColumn label="打卡类型" prop="type" width="110">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE" :value="scope.row.type" />
+            <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE" :value="scope.row.type" />
           </template>
         </ElTableColumn>
         <ElTableColumn
@@ -72,7 +72,7 @@ defineExpose({ open })
         />
         <ElTableColumn label="状态" prop="status" width="90">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS" :value="scope.row.status" />
+            <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS" :value="scope.row.status" />
           </template>
         </ElTableColumn>
         <ElTableColumn label="地点" prop="address" min-width="140" show-overflow-tooltip />

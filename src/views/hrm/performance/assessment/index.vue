@@ -82,7 +82,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【绩效】绩效考核、绩效档案"
     url="https://doc.iocoder.cn/hrm/performance/assessment/"
   />
@@ -141,7 +141,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="手机号" prop="mobile" width="130" />
       <ElTableColumn label="员工状态" align="center" width="100">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.employeeStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="scope.row.employeeStatus"

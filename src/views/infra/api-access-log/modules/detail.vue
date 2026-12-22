@@ -34,7 +34,7 @@ defineExpose({ open })
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户信息">
         {{ detailData.userId }}
-        <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
+        <DictTag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户 IP">
         {{ detailData.userIp }}
@@ -68,7 +68,7 @@ defineExpose({ open })
         {{ detailData.operateName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="操作名">
-        <dict-tag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="detailData.operateType" />
+        <DictTag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="detailData.operateType" />
       </ElDescriptionsItem>
     </ElDescriptions>
   </Dialog>

@@ -44,7 +44,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="原因" prop="changeReason" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON" :value="scope.row.changeReason" />
+          <DictTag :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON" :value="scope.row.changeReason" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="调整前" align="right" prop="beforeTotal" width="120">
@@ -61,7 +61,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="状态" prop="status" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_SALARY_CHANGE_RECORD_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.HRM_SALARY_CHANGE_RECORD_STATUS" :value="scope.row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="备注" prop="remark" min-width="160" />

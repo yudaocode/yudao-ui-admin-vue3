@@ -63,7 +63,7 @@ onMounted(getReasonList)
 </script>
 
 <template>
-  <doc-alert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
+  <DocAlert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
 
   <ContentWrap title="原因列表">
     <!-- 操作栏 -->

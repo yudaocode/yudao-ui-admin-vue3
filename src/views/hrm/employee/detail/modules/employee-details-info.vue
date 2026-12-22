@@ -23,7 +23,7 @@ const activeNames = ref(['basicInfo', 'systemInfo']) // 默认展开的折叠面
           <ElDescriptionsItem label="员工姓名">{{ employee.name }}</ElDescriptionsItem>
           <ElDescriptionsItem label="手机号">{{ employee.mobile }}</ElDescriptionsItem>
           <ElDescriptionsItem label="性别">
-            <dict-tag
+            <DictTag
               v-if="employee.sex != null"
               :type="DICT_TYPE.SYSTEM_USER_SEX"
               :value="employee.sex"
@@ -42,7 +42,7 @@ const activeNames = ref(['basicInfo', 'systemInfo']) // 默认展开的折叠面
             {{ formatHrmDateTime(employee.birthday) }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="最高学历">
-            <dict-tag
+            <DictTag
               v-if="employee.highestEducation != null"
               :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
               :value="employee.highestEducation"

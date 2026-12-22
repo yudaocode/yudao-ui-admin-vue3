@@ -381,6 +381,7 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
   }
   // 取消离职
   if (command === 'cancel-quit') {
+    let cancelReason: string
     try {
       const { value } = await ElMessageBox.prompt(
         `请输入取消员工“${employee.name}”离职安排的原因`,
@@ -394,10 +395,13 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
           }
         }
       )
-      await cancelEmployeeQuit({ employeeId: employee.id, reason: value })
-      message.success('已取消离职')
-      await handleEmployeeChanged()
-    } catch {}
+      cancelReason = value
+    } catch {
+      return
+    }
+    await cancelEmployeeQuit({ employeeId: employee.id, reason: cancelReason })
+    message.success('已取消离职')
+    await handleEmployeeChanged()
     return
   }
   // 删除员工
@@ -571,7 +575,7 @@ watch(
 </script>
 
 <template>
-  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
+  <DocAlert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
 
   <ContentWrap>
     <ElAlert
@@ -810,7 +814,7 @@ watch(
       </ElTableColumn>
       <ElTableColumn label="性别" align="center" prop="sex" width="80">
         <template #default="{ row }">
-          <dict-tag v-if="row.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="row.sex" />
+          <DictTag v-if="row.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="row.sex" />
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -826,12 +830,12 @@ watch(
       <ElTableColumn label="直属上级" align="center" prop="leaderEmployeeName" min-width="120" />
       <ElTableColumn label="聘用形式" align="center" prop="type" width="100">
         <template #default="{ row }">
-          <dict-tag v-if="row.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="row.type" />
+          <DictTag v-if="row.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="员工状态" align="center" prop="status" width="100">
         <template #default="{ row }">
-          <dict-tag
+          <DictTag
             v-if="row.status != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="row.status"
@@ -840,7 +844,7 @@ watch(
       </ElTableColumn>
       <ElTableColumn label="入职状态" align="center" prop="entryStatus" width="100">
         <template #default="{ row }">
-          <dict-tag
+          <DictTag
             v-if="row.entryStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
             :value="row.entryStatus"

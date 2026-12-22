@@ -6,7 +6,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'HrmRecruitCandidateDetailsInfo' })
 
 defineProps<{
-  candidate: HrmRecruitCandidateRespVO
+  candidate: Partial<HrmRecruitCandidateRespVO>
 }>()
 
 const activeNames = ref(['candidateInfo', 'recruitInfo']) // 默认展开的折叠面板
@@ -21,7 +21,7 @@ const activeNames = ref(['candidateInfo', 'recruitInfo']) // 默认展开的折�
           <ElDescriptionsItem label="候选人姓名">{{ candidate.name }}</ElDescriptionsItem>
           <ElDescriptionsItem label="手机号码">{{ candidate.mobile }}</ElDescriptionsItem>
           <ElDescriptionsItem label="性别">
-            <dict-tag
+            <DictTag
               v-if="candidate.sex != null"
               :type="DICT_TYPE.SYSTEM_USER_SEX"
               :value="candidate.sex"
@@ -33,7 +33,7 @@ const activeNames = ref(['candidateInfo', 'recruitInfo']) // 默认展开的折�
             {{ candidate.workTime != null ? `${candidate.workTime} 年` : '' }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="学历">
-            <dict-tag
+            <DictTag
               v-if="candidate.education != null"
               :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
               :value="candidate.education"
@@ -58,7 +58,7 @@ const activeNames = ref(['candidateInfo', 'recruitInfo']) // 默认展开的折�
           </ElDescriptionsItem>
           <ElDescriptionsItem label="招聘渠道">{{ candidate.channelName }}</ElDescriptionsItem>
           <ElDescriptionsItem label="候选人状态">
-            <dict-tag
+            <DictTag
               v-if="candidate.status != null"
               :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
               :value="candidate.status"

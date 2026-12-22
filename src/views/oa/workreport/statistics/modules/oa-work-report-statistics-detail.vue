@@ -94,7 +94,7 @@ defineExpose({ open })
           </ElTableColumn>
           <ElTableColumn label="状态" width="100">
             <template #default="scope">
-              <dict-tag :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="scope.row.status" />
+              <DictTag :type="DICT_TYPE.OA_WORK_REPORT_STATUS" :value="scope.row.status" />
             </template>
           </ElTableColumn>
           <ElTableColumn

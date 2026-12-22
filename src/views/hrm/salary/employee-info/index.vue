@@ -142,7 +142,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
     url="https://doc.iocoder.cn/hrm/salary/config/"
   />
@@ -250,7 +250,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="岗位" prop="postName" min-width="140" />
       <ElTableColumn align="center" label="员工状态" width="100">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.status != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="scope.row.status"
@@ -280,7 +280,7 @@ onMounted(handleRefresh)
       />
       <ElTableColumn align="center" label="调薪原因" prop="changeReason" width="120">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.changeReason != null"
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="scope.row.changeReason"

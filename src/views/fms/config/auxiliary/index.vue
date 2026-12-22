@@ -87,7 +87,7 @@ watch(
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】币别、科目、辅助核算、初始余额"
     url="https://doc.iocoder.cn/fms/config/accounting/"
   />

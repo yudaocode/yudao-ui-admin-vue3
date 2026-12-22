@@ -164,7 +164,7 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
         />
         <ElTableColumn align="center" label="审批状态" prop="status" min-width="90">
           <template #default="scope">
-            <dict-tag :type="DICT_TYPE.BPM_TASK_STATUS" :value="scope.row.status" />
+            <DictTag :type="DICT_TYPE.BPM_TASK_STATUS" :value="scope.row.status" />
           </template>
         </ElTableColumn>
         <ElTableColumn align="center" label="审批建议" prop="reason" min-width="120" />

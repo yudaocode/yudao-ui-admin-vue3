@@ -1,9 +1,9 @@
 <!-- 我的工资条列表页 -->
 <script lang="ts" setup>
 import type {
+  HrmPortalSalarySlipListReqVO,
   HrmPortalSalarySlipRespVO,
-  HrmSalarySlipOptionRespVO,
-  SalarySlipListReqVO
+  HrmSalarySlipOptionRespVO
 } from '@/api/hrm/portal/salary/slip'
 import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
 import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
@@ -25,7 +25,7 @@ const hasFilter = computed(
 async function loadSlips() {
   loading.value = true
   try {
-    const params: SalarySlipListReqVO = {}
+    const params: HrmPortalSalarySlipListReqVO = {}
     if (monthRange.value.length === 2) {
       params.startMonth = monthRange.value[0]
       params.endMonth = monthRange.value[1]
@@ -88,7 +88,7 @@ onActivated(async () => {
 </script>
 
 <template>
-  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
+  <DocAlert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
 
   <div v-if="accessible" v-loading="loading">
     <ContentWrap>

@@ -36,7 +36,7 @@ defineExpose({ open })
         </div>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="性别">
-        <dict-tag
+        <DictTag
           v-if="detailData.sex != null"
           :type="DICT_TYPE.SYSTEM_USER_SEX"
           :value="detailData.sex"

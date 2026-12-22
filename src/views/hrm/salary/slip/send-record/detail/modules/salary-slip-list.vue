@@ -186,7 +186,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="手机号" prop="mobile" width="130" />
       <ElTableColumn label="查看状态" align="center" prop="readStatus" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS" :value="scope.row.readStatus" />
+          <DictTag :type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS" :value="scope.row.readStatus" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="实发工资" align="right" prop="realPaySalary" width="130">

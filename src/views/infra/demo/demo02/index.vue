@@ -108,7 +108,7 @@ onMounted(handleQuery)
 </script>
 
 <template>
-  <doc-alert title="代码生成（树表）" url="https://doc.iocoder.cn/new-feature/tree/" />
+  <DocAlert title="代码生成（树表）" url="https://doc.iocoder.cn/new-feature/tree/" />
 
   <!-- 搜索 -->
   <ContentWrap>

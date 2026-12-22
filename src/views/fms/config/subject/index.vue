@@ -218,7 +218,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】币别、科目、辅助核算、初始余额"
     url="https://doc.iocoder.cn/fms/config/accounting/"
   />
@@ -315,7 +315,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="名称" min-width="190" prop="name" show-overflow-tooltip />
       <ElTableColumn label="类别" min-width="120">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             :type="DICT_TYPE.FMS_SUBJECT_CATEGORY"
             :value="`${scope.row.type}-${scope.row.category}`"
           />
@@ -323,7 +323,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn align="center" label="余额方向" width="90">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             :type="DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION"
             :value="scope.row.balanceDirection"
           />
@@ -341,7 +341,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn align="center" label="现金项" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.cash" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.cash" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="状态" width="100">

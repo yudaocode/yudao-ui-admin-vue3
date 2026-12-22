@@ -103,7 +103,7 @@ onActivated(async () => {
 </script>
 
 <template>
-  <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
+  <DocAlert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
   <div v-if="accessible">
     <ContentWrap title="考勤报表">

@@ -128,7 +128,7 @@ onMounted(handleQuery)
 </script>
 
 <template>
-  <doc-alert title="上传下载" url="https://doc.iocoder.cn/file/" />
+  <DocAlert title="上传下载" url="https://doc.iocoder.cn/file/" />
 
   <!-- 搜索 -->
   <ContentWrap>
@@ -206,13 +206,13 @@ onMounted(handleQuery)
       <ElTableColumn label="配置名" align="center" prop="name" />
       <ElTableColumn label="存储器" align="center" prop="storage">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_FILE_STORAGE" :value="scope.row.storage" />
+          <DictTag :type="DICT_TYPE.INFRA_FILE_STORAGE" :value="scope.row.storage" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="备注" align="center" prop="remark" />
       <ElTableColumn label="主配置" align="center" prop="primary">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
         </template>
       </ElTableColumn>
       <ElTableColumn

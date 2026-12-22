@@ -122,7 +122,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【协作】公告、讨论、通讯录与笔记"
     url="https://doc.iocoder.cn/oa/collaboration/communication/"
   />
@@ -224,12 +224,12 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="类型" prop="type" width="90">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="scope.row.type ?? ''" />
+          <DictTag :type="DICT_TYPE.OA_ANNOUNCEMENT_TYPE" :value="scope.row.type ?? ''" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="优先级" prop="priority" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
+          <DictTag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="发布人" prop="publisherUserName" min-width="120" show-overflow-tooltip>
