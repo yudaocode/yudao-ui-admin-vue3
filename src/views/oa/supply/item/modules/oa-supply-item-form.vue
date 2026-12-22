@@ -17,7 +17,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaSupplyItemRespVO>({})
+const formData = ref<Partial<OaSupplyItemRespVO>>({})
 const formRules = reactive<FormRules>({
   stockQuantity: [{ required: true, message: '库存数量不能为空', trigger: 'change' }],
   minStockQuantity: [{ required: true, message: '最低库存预警不能为空', trigger: 'change' }],

@@ -3,7 +3,7 @@ import type { FormInstance } from 'element-plus'
 
 import type { CodegenColumnRespVO, CodegenTableRespVO } from '@/api/infra/codegen'
 
-import { createEmptyCodegenTableRespVO, getCodegenTableList } from '@/api/infra/codegen'
+import { createEmptyCodegenTable, getCodegenTableList } from '@/api/infra/codegen'
 import { useValidator } from '@/hooks/web/useValidator'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -17,7 +17,7 @@ const props = defineProps<{
 }>()
 
 const formRef = ref<FormInstance>()
-const formData = ref<CodegenTableRespVO>(createEmptyCodegenTableRespVO())
+const formData = ref<CodegenTableRespVO>(createEmptyCodegenTable())
 const { required } = useValidator()
 const rules = reactive({
   templateType: [required()],

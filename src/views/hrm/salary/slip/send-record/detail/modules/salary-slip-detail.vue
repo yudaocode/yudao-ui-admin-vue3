@@ -7,7 +7,7 @@ defineOptions({ name: 'HrmSalarySlipDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 详情的加载中
-const detail = ref<HrmSalarySlipRespVO>({}) // 工资条明细
+const detail = ref<Partial<HrmSalarySlipRespVO>>({}) // 工资条明细
 
 /** 获得工资条项行键 */
 function getOptionRowKey(option: HrmSalarySlipOptionRespVO) {

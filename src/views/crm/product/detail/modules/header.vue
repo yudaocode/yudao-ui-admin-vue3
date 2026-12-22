@@ -6,7 +6,7 @@ import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { ProductForm } from '@/views/crm/product/components'
 
-const { product } = defineProps<{ product: CrmProductRespVO }>()
+const { product } = defineProps<{ product: Partial<CrmProductRespVO> }>()
 const emit = defineEmits<{ refresh: [] }>()
 
 const formRef = ref<InstanceType<typeof ProductForm>>()

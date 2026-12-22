@@ -16,7 +16,7 @@ const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const comment = ref('') // 处理意见
 
 /** 打开弹窗 */

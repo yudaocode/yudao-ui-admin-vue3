@@ -67,12 +67,6 @@ export interface BpmModeUpdateBpmnReqVO {
   bpmnXml: string // BPMN XML
 }
 
-/** 仿钉钉流程设计模型更新 Request VO */
-export interface BpmSimpleModelUpdateReqVO {
-  id: string // 流程模型编号
-  simpleModel: Record<string, any> // 仿钉钉流程设计模型对象
-}
-
 /** 查询流程模型列表 */
 export const getModelList = async (name: string | undefined) => {
   return await request.get<BpmModelRespVO[]>({ url: '/bpm/model/list', params: { name } })
@@ -158,13 +152,5 @@ export const cleanModel = async (id: string) => {
 export const getSimpleModel = async (id: string) => {
   return await request.get<Record<string, any>>({
     url: '/bpm/model/simple/get?id=' + id
-  })
-}
-
-/** 更新仿钉钉流程设计模型 */
-export const updateSimpleModel = async (data: BpmSimpleModelUpdateReqVO) => {
-  return await request.post<boolean>({
-    url: '/bpm/model/simple/update',
-    data: data
   })
 }

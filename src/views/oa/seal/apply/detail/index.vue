@@ -17,7 +17,7 @@ defineOptions({ name: 'OaSealApplyDetail' })
 const props = defineProps<{ id?: number | string }>() // 用印申请编号，BPM 通过业务编号传入
 const route = useRoute() // 路由参数
 const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<OaSealApplyRespVO>({}) // 详情数据
+const detailData = ref<Partial<OaSealApplyRespVO>>({}) // 详情数据
 
 /** 查询详情 */
 async function getInfo() {

@@ -3,10 +3,14 @@ import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import type { FormInstance, FormRules } from 'element-plus'
 
-import { createSend, getSend, updateSend } from '@/api/oa/officialdoc/send'
+import {
+  createOfficialDocSend,
+  getOfficialDocSend,
+  updateOfficialDocSend
+} from '@/api/oa/officialdoc/send'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { getTemplate } from '@/api/oa/officialdoc/template'
+import { getOfficialDocTemplate } from '@/api/oa/officialdoc/template'
 import { formatDateTime } from '@/utils/date'
 import { useUserStore } from '@/store/modules/user'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -64,9 +68,9 @@ async function open(id?: number) {
     // 修改时，设置数据
     if (id) {
       formData.value.id = id
-      formData.value = await getSend(id)
+      formData.value = await getOfficialDocSend(id)
       if (formData.value.templateId) {
-        selectedTemplate.value = await getTemplate(formData.value.templateId)
+        selectedTemplate.value = await getOfficialDocTemplate(formData.value.templateId)
       }
     }
   } catch (error) {
@@ -89,11 +93,11 @@ async function submitForm() {
   try {
     // 1. 保存表单
     if (!formData.value.id) {
-      formData.value.id = await createSend(formData.value)
+      formData.value.id = await createOfficialDocSend(formData.value)
     } else {
-      await updateSend(formData.value)
+      await updateOfficialDocSend(formData.value)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -132,7 +136,7 @@ async function handleTemplateChange() {
   }
   formLoading.value = true
   try {
-    const template = await getTemplate(templateId)
+    const template = await getOfficialDocTemplate(templateId)
     selectedTemplate.value = template
     formData.value.noPrefix = template.noPrefix
   } finally {

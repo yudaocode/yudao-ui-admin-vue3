@@ -70,14 +70,17 @@ export const useUserStore = defineStore('admin-user', {
         return null
       }
       const epoch = getSessionEpoch()
-      let userInfo = wsCache.get(CACHE_KEY.USER)
-      if (!userInfo) {
+      const cachedUserInfo = wsCache.get(CACHE_KEY.USER)
+      let userInfo
+      if (!cachedUserInfo) {
         userInfo = await getInfo()
       } else {
         // 特殊：在有缓存的情况下，进行加载。但是即使加载失败，也不影响后续的操作，保证可以进入系统
         try {
           userInfo = await getInfo()
-        } catch (error) {}
+        } catch {
+          userInfo = cachedUserInfo
+        }
       }
       // 加载期间已登出（可能已有其他用户登录）：丢弃旧结果，不写入状态与缓存
       if (!isCurrentSession(epoch)) {

@@ -17,8 +17,8 @@ export interface HrmInsuranceMonthEmployeeProjectRespVO {
 // 员工月度社保 VO
 /** HRM 员工月度社保 Response VO */
 export interface HrmInsuranceMonthEmployeeRecordRespVO {
-  id?: number // 员工月度社保记录编号
-  monthRecordId?: number // 月度社保表编号
+  id?: number // 记录编号
+  monthRecordId?: number // 社保表编号
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
@@ -37,9 +37,9 @@ export interface HrmInsuranceMonthEmployeeRecordRespVO {
   areaId?: number // 参保地区编号
   areaName?: string // 参保地区
   houseType?: string // 户籍类型
-  schemeType?: number // 方案类型
-  socialSecurityNumber?: string // 社保账号
-  accumulationFundNumber?: string // 公积金账号
+  schemeType?: number // 社保方案类型，参见 HrmInsuranceSchemeTypeEnum 枚举
+  socialSecurityNumber?: string // 个人社保号
+  accumulationFundNumber?: string // 个人公积金号
   year?: number // 年份
   month?: number // 月份
   personalInsuranceAmount?: number // 个人社保金额
@@ -63,7 +63,7 @@ export interface InsuranceMonthEmployeeProjectUpdateReqVO {
 
 // 修改员工月度社保项目 Request VO
 /** HRM 员工月度社保项目修改 Request VO */
-export interface InsuranceMonthEmployeeUpdateReqVO {
+export interface HrmInsuranceMonthEmployeeRecordUpdateReqVO {
   id: number // 员工月度社保记录编号
   schemeId: number // 社保方案编号
   projects: InsuranceMonthEmployeeProjectUpdateReqVO[] // 社保项目数组
@@ -71,13 +71,13 @@ export interface InsuranceMonthEmployeeUpdateReqVO {
 
 // 员工停止参保 Request VO
 /** HRM 员工停止参保 Request VO */
-export interface InsuranceMonthEmployeeStopListReqVO {
+export interface HrmInsuranceMonthEmployeeRecordStopListReqVO {
   ids: number[] // 员工月度社保记录编号数组
 }
 
 // 添加参保人员 Request VO
 /** HRM 添加参保人员 Request VO */
-export interface InsuranceMonthEmployeeCreateListReqVO {
+export interface HrmInsuranceMonthEmployeeRecordCreateListReqVO {
   monthRecordId: number // 月度社保表编号
   employeeIds: number[] // 员工编号数组
 }
@@ -111,7 +111,7 @@ export const getInsuranceMonthEmployeeRecord = async (id: number) => {
 
 /** 更新员工月度参保项目 */
 export const updateInsuranceMonthEmployeeRecord = async (
-  data: InsuranceMonthEmployeeUpdateReqVO
+  data: HrmInsuranceMonthEmployeeRecordUpdateReqVO
 ) => {
   return await request.put<boolean>({
     url: '/hrm/insurance/month-employee-record/update',
@@ -121,7 +121,7 @@ export const updateInsuranceMonthEmployeeRecord = async (
 
 /** 停止员工月度参保 */
 export const stopInsuranceMonthEmployeeRecordList = async (
-  data: InsuranceMonthEmployeeStopListReqVO
+  data: HrmInsuranceMonthEmployeeRecordStopListReqVO
 ) => {
   return await request.put<boolean>({
     url: '/hrm/insurance/month-employee-record/stop-list',
@@ -131,7 +131,7 @@ export const stopInsuranceMonthEmployeeRecordList = async (
 
 /** 添加月度参保人员 */
 export const createInsuranceMonthEmployeeRecordList = async (
-  data: InsuranceMonthEmployeeCreateListReqVO
+  data: HrmInsuranceMonthEmployeeRecordCreateListReqVO
 ) => {
   return await request.post<boolean>({
     url: '/hrm/insurance/month-employee-record/create-list',

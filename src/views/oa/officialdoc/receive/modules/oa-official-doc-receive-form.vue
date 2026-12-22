@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import type { FormInstance, FormRules } from 'element-plus'
-import { createReceive, getReceive, updateReceive } from '@/api/oa/officialdoc/receive'
+import {
+  createOfficialDocReceive,
+  getOfficialDocReceive,
+  updateOfficialDocReceive
+} from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -60,7 +64,7 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getReceive(id)
+      formData.value = await getOfficialDocReceive(id)
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -82,10 +86,10 @@ async function submitForm() {
   try {
     const data = formData.value
     if (!formData.value.id) {
-      await createReceive(data)
+      await createOfficialDocReceive(data)
       message.success(t('common.createSuccess'))
     } else {
-      await updateReceive(data)
+      await updateOfficialDocReceive(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

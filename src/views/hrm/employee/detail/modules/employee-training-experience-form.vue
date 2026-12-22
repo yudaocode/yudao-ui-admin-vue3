@@ -16,7 +16,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<HrmEmployeeTrainingExperienceRespVO>({}) // 表单数据
+const formData = ref<Partial<HrmEmployeeTrainingExperienceRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   course: [{ required: true, message: '培训课程不能为空', trigger: 'blur' }],
   startTime: [

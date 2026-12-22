@@ -31,7 +31,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<HrmEmployeeTransferReqVO>({})
+const formData = ref<Partial<HrmEmployeeTransferReqVO>>({})
 const formRules: FormRules = {
   reason: [{ required: true, message: '请选择异动原因', trigger: 'change' }],
   effectTime: [{ required: true, message: '请选择生效日期', trigger: 'change' }]

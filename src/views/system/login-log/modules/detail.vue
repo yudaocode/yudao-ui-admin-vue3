@@ -7,7 +7,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'SystemLoginLogDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref({} as LoginLogRespVO)
+const detailData = ref<LoginLogRespVO>()
 
 /** 打开弹窗 */
 function open(data: LoginLogRespVO) {
@@ -22,7 +22,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="登录日志详情" width="800">
-    <ElDescriptions :column="1" border>
+    <ElDescriptions v-if="detailData" :column="1" border>
       <ElDescriptionsItem label="日志编号" min-width="120">
         {{ detailData.id }}
       </ElDescriptionsItem>

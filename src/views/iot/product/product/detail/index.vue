@@ -24,7 +24,7 @@ const message = useMessage()
 
 const id = parseId(route.params.id) as number
 const loading = ref(true)
-const detailData = ref<IotProductRespVO>({} as IotProductRespVO)
+const detailData = ref<IotProductRespVO>()
 const activeTab = ref('info') // 当前标签页，默认 info
 
 /** 提供产品信息给产品详情页的所有子组件 */
@@ -36,7 +36,7 @@ async function getDetail(id: number) {
   try {
     const data = await getProduct(id)
     if (!data) {
-      detailData.value = {} as IotProductRespVO
+      detailData.value = undefined
       message.warning('产品不存在')
       delView(unref(currentRoute))
       return
@@ -49,9 +49,9 @@ async function getDetail(id: number) {
 
 /** 刷新产品详情（保留已查询的设备数量），用于数据解析脚本保存、启停后 */
 async function refreshProductData() {
-  const deviceCount = detailData.value.deviceCount
+  const deviceCount = detailData.value?.deviceCount
   await getDetail(id)
-  if (detailData.value.id) {
+  if (detailData.value?.id) {
     detailData.value.deviceCount = deviceCount
   }
 }
@@ -80,7 +80,7 @@ onMounted(async () => {
     activeTab.value = tab as string
   }
   // 查询设备数量
-  if (detailData.value.id) {
+  if (detailData.value?.id) {
     detailData.value.deviceCount = await loadDeviceCount(detailData.value.id)
   }
 })
@@ -88,7 +88,7 @@ onMounted(async () => {
 
 <template>
   <ProductDetailsHeader
-    v-if="detailData.id"
+    v-if="detailData?.id"
     :loading="loading"
     :product="detailData"
     @refresh="() => getDetail(id)"
@@ -96,14 +96,14 @@ onMounted(async () => {
   <ElCol>
     <ElTabs v-model="activeTab">
       <ElTabPane label="产品信息" name="info">
-        <ProductDetailsInfo v-if="activeTab === 'info'" :product="detailData" />
+        <ProductDetailsInfo v-if="activeTab === 'info' && detailData" :product="detailData" />
       </ElTabPane>
       <ElTabPane label="物模型（功能定义）" lazy name="thingModel">
-        <IoTProductThingModel ref="thingModelRef" />
+        <IoTProductThingModel v-if="detailData" ref="thingModelRef" />
       </ElTabPane>
       <ElTabPane label="数据解析" lazy name="script">
         <ProductDetailsScript
-          v-if="detailData.id"
+          v-if="detailData?.id"
           :product="detailData"
           @refresh="refreshProductData"
         />

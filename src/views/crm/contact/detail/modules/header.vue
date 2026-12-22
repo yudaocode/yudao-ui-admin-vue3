@@ -4,7 +4,7 @@ import type { CrmContactRespVO } from '@/api/crm/contact'
 
 import { formatDateTime } from '@/utils/date'
 
-const { contact } = defineProps<{ contact: CrmContactRespVO }>()
+const { contact } = defineProps<{ contact: Partial<CrmContactRespVO> }>()
 </script>
 
 <template>

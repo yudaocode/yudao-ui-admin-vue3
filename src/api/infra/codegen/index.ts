@@ -131,7 +131,7 @@ export interface DatabaseTableRespVO {
 }
 
 /** 创建空的代码生成表定义，用于编辑页加载前的占位 */
-export const createEmptyCodegenTableRespVO = (): CodegenTableRespVO => ({
+export const createEmptyCodegenTable = (): CodegenTableRespVO => ({
   id: 0,
   dataSourceConfigId: 0,
   scene: 0,

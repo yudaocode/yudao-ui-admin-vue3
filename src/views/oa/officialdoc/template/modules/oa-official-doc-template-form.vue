@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import type { FormInstance, FormRules } from 'element-plus'
-import { createTemplate, getTemplate, updateTemplate } from '@/api/oa/officialdoc/template'
+import {
+  createOfficialDocTemplate,
+  getOfficialDocTemplate,
+  updateOfficialDocTemplate
+} from '@/api/oa/officialdoc/template'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, OaOfficialDocSeparatorType } from '@/utils/constants'
 
@@ -49,7 +53,7 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getTemplate(id)
+      formData.value = await getOfficialDocTemplate(id)
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -70,10 +74,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (!formData.value.id) {
-      await createTemplate(formData.value)
+      await createOfficialDocTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await updateTemplate(formData.value)
+      await updateOfficialDocTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

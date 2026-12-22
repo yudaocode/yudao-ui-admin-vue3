@@ -19,21 +19,21 @@ export interface HrmSalaryOptionRespVO {
 }
 
 /** 工资表薪资项新增 VO */
-export interface SalaryOptionSaveReqVO {
+export interface HrmSalaryOptionSaveReqVO {
   parentCode?: number // 父薪资项编码
   name: string // 薪资项名称
   remark?: string // 备注
 }
 
 /** 薪资项值 VO */
-export interface SalaryOptionValueVO {
+export interface HrmSalaryOptionValueVO {
   code?: number // 薪资项编码
   name?: string // 薪资项名称
   value?: number // 薪资项金额
 }
 
 /** 新增工资表薪资项 */
-export const createSalaryOption = async (data: SalaryOptionSaveReqVO) => {
+export const createSalaryOption = async (data: HrmSalaryOptionSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/option/create', data })
 }
 

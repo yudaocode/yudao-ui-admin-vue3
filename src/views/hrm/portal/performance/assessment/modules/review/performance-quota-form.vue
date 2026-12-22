@@ -27,7 +27,7 @@ const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const dimensionGroups = computed<DimensionGroup[]>(() => {
   const groups = new Map<string, DimensionGroup>()
   for (const dimension of detail.value.dimensions || []) {

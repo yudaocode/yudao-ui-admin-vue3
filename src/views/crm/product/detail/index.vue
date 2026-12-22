@@ -22,7 +22,7 @@ const { currentRoute } = useRouter()
 
 const id = parseId(route.params.id) as number
 const loading = ref(true)
-const detailData = ref<CrmProductRespVO>({} as CrmProductRespVO)
+const detailData = ref<Partial<CrmProductRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 
 /** 加载产品详情 */

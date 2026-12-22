@@ -37,7 +37,7 @@ const WALLET_INIT_DATA = {
 } as PayWalletRespVO
 
 const loading = ref(true)
-const detailData = ref<MemberUserRespVO>({} as MemberUserRespVO)
+const detailData = ref<Partial<MemberUserRespVO>>({})
 const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA)
 const formRef = ref<InstanceType<typeof UserForm>>()
 

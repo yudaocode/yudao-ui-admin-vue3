@@ -25,7 +25,7 @@ const { currentRoute } = useRouter()
 
 const receivableId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmReceivableRespVO>({} as CrmReceivableRespVO)
+const detailData = ref<Partial<CrmReceivableRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表，提供写权限判断
 const formRef = ref<InstanceType<typeof ReceivableForm>>()
@@ -107,5 +107,5 @@ onMounted(async () => {
   </ElCol>
 
   <!-- 表单弹窗 -->
-  <ReceivableForm ref="formRef" @success="getDetail(detailData.id)" />
+  <ReceivableForm ref="formRef" @success="getDetail(receivableId)" />
 </template>

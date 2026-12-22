@@ -1,6 +1,6 @@
 <!-- 设备选择器组件 -->
 <script setup lang="ts">
-import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { DEVICE_SELECTOR_OPTIONS, DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'DeviceSelector' })
@@ -32,7 +32,7 @@ async function getDeviceList() {
 
   try {
     deviceLoading.value = true
-    const data = await getDeviceListByProductId(props.productId)
+    const data = await getSimpleDeviceList(undefined, props.productId)
     deviceList.value = [DEVICE_SELECTOR_OPTIONS.ALL_DEVICES, ...(data || [])]
   } catch (error) {
     console.error('获取设备列表失败:', error)

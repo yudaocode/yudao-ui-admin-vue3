@@ -22,7 +22,7 @@ const { currentRoute, push } = useRouter()
 const { delView } = useTagsViewStore()
 const postId = parseId(route.params.id) as number
 const loading = ref(true)
-const post = ref<HrmRecruitPostRespVO>({} as HrmRecruitPostRespVO)
+const post = ref<Partial<HrmRecruitPostRespVO>>({})
 
 /** 关闭窗口 */
 function close() {

@@ -2,7 +2,7 @@
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { parseId } from '@/utils'
 
-import { getSimpleTemplateList } from '@/api/oa/officialdoc/template'
+import { getSimpleOfficialDocTemplateList } from '@/api/oa/officialdoc/template'
 
 defineOptions({ name: 'OaOfficialDocTemplateSelect' })
 
@@ -40,7 +40,7 @@ function handleChange(value: unknown) {
 async function getList() {
   loading.value = true
   try {
-    templates.value = await getSimpleTemplateList()
+    templates.value = await getSimpleOfficialDocTemplateList()
   } finally {
     loading.value = false
   }

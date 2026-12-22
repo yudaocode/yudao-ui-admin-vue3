@@ -248,7 +248,9 @@ export function formatHrmYesNo(value?: boolean | null): string {
 }
 
 /** 格式化招聘职位薪资范围 */
-export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
+export function formatRecruitPostSalary(
+  post: Pick<HrmRecruitPostRespVO, 'minSalary' | 'maxSalary' | 'salaryUnit'>
+): string {
   if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) {
     return '面议'
   }
@@ -266,7 +268,9 @@ export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
 }
 
 /** 格式化招聘职位年龄要求 */
-export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
+export function formatRecruitPostAge(
+  post: Pick<HrmRecruitPostRespVO, 'minAge' | 'maxAge'>
+): string {
   if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) {
     return '不限'
   }
@@ -292,7 +296,9 @@ export function formatRecruitPostSchedule(post: HrmRecruitPostRespVO): string {
 }
 
 /** 格式化招聘职位进度 */
-export function formatRecruitPostProgress(post: HrmRecruitPostRespVO): string {
+export function formatRecruitPostProgress(
+  post: Pick<HrmRecruitPostRespVO, 'hasEntryNum' | 'recruitNum' | 'recruitSchedule'>
+): string {
   const joinedCount = post.hasEntryNum ?? 0
   const recruitCount = post.recruitNum ?? 0
   if (!recruitCount) {

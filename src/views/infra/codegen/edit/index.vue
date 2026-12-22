@@ -3,7 +3,7 @@
 import type { CodegenDetailRespVO, CodegenUpdateReqVO } from '@/api/infra/codegen'
 
 import {
-  createEmptyCodegenTableRespVO,
+  createEmptyCodegenTable,
   getCodegenDetail,
   updateCodegenTable
 } from '@/api/infra/codegen'
@@ -27,7 +27,7 @@ const activeName = ref('colum')
 const basicInfoRef = ref<InstanceType<typeof BasicInfoForm>>()
 const generateInfoRef = ref<InstanceType<typeof GenerateInfoForm>>()
 const formData = ref<CodegenDetailRespVO>({
-  table: createEmptyCodegenTableRespVO(),
+  table: createEmptyCodegenTable(),
   columns: []
 })
 

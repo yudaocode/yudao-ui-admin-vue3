@@ -30,7 +30,6 @@ const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // 表单类型：create / update / confirm / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isConfirm = computed(() => formType.value === 'confirm') // 是否为完成维修模式
@@ -68,6 +67,7 @@ const title = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesDvRepairRespVO> = {
   id: undefined,
   code: '',

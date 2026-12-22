@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 /** 用户个人中心信息 Response VO */
-export interface ProfileVO {
+export interface UserProfileRespVO {
   id: number // 用户编号
   username: string // 用户账号
   nickname: string // 用户昵称
@@ -37,7 +37,7 @@ export interface UserProfileUpdateReqVO {
 
 /** 查询用户个人信息 */
 export const getUserProfile = () => {
-  return request.get<ProfileVO>({ url: '/system/user/profile/get' })
+  return request.get<UserProfileRespVO>({ url: '/system/user/profile/get' })
 }
 
 /** 更新用户个人信息 */

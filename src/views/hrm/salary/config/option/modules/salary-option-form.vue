@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmSalaryOptionRespVO, SalaryOptionSaveReqVO } from '@/api/hrm/salary/config/option'
+import type {
+  HrmSalaryOptionRespVO,
+  HrmSalaryOptionSaveReqVO
+} from '@/api/hrm/salary/config/option'
 import { createSalaryOption, getSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
@@ -22,7 +25,7 @@ const categoryList = computed(() =>
       item.parentCode === HrmSalaryOptionCategoryCode.ROOT && !item.systemFlag && item.enabled
   )
 ) // 可新增薪资项的分类列表
-const formData = ref<SalaryOptionSaveReqVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryOptionSaveReqVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   parentCode: [{ required: true, message: '工资项分类不能为空', trigger: 'change' }],
   name: [{ required: true, message: '工资项名称不能为空', trigger: 'blur' }]
@@ -30,7 +33,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单引用
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): SalaryOptionSaveReqVO {
+function createDefaultFormData(): HrmSalaryOptionSaveReqVO {
   return {
     parentCode: undefined,
     name: '',

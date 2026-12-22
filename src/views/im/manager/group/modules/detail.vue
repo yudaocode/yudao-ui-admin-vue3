@@ -8,7 +8,7 @@ import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 defineOptions({ name: 'ImGroupDetail' })
 
 const drawerVisible = ref(false)
-const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO)
+const detailData = ref<ImGroupManagerRespVO>()
 const loading = ref(false)
 const memberList = ref<ImGroupMemberManagerRespVO[]>([]) // 群成员列表（含已退群）
 const activeOnly = ref(true) // 仅展示当前群内的成员
@@ -39,7 +39,7 @@ defineExpose({ open })
 <template>
   <ElDrawer v-model="drawerVisible" title="群详情" size="900px" :destroy-on-close="true">
     <!-- 群基本信息 -->
-    <ElDescriptions :column="2" border>
+    <ElDescriptions v-if="detailData" :column="2" border>
       <ElDescriptionsItem label="群编号">{{ detailData.id }}</ElDescriptionsItem>
       <ElDescriptionsItem label="群名称">{{ detailData.name }}</ElDescriptionsItem>
       <ElDescriptionsItem label="头像">

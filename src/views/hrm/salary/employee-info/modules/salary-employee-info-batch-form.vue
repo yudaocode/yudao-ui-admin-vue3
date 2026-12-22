@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { SalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
 import dayjs from 'dayjs'
 
 import {
@@ -27,7 +27,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const minEffectDate = ref<string>()
-const formData = ref<SalaryEmployeeInfoUpdateListReqVO>(createDefaultFormData())
+const formData = ref<HrmSalaryEmployeeInfoUpdateListReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   employeeIds: [
     {
@@ -48,7 +48,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoUpdateListReqVO {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateListReqVO {
   return {
     employeeIds: [],
     deptIds: [],

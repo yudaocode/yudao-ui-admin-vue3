@@ -7,7 +7,7 @@ export interface HrmInsuranceMonthRecordRespVO {
   year?: number // 年份
   month?: number // 月份
   insuredEmployeeCount?: number // 参保人数
-  stoppedEmployeeCount?: number // 停止参保人数
+  stoppedEmployeeCount?: number // 停保人数
   status?: number // 状态
   personalInsuranceAmount?: number // 个人社保金额
   personalProvidentFundAmount?: number // 个人公积金金额
@@ -17,13 +17,13 @@ export interface HrmInsuranceMonthRecordRespVO {
 }
 
 /** 月度社保表创建 Request VO */
-export interface InsuranceMonthRecordCreateReqVO {
+export interface HrmInsuranceMonthRecordCreateReqVO {
   year: number // 年份
   month: number // 月份
 }
 
 /** 创建首月社保表 */
-export const createFirstInsuranceMonthRecord = async (data: InsuranceMonthRecordCreateReqVO) => {
+export const createFirstInsuranceMonthRecord = async (data: HrmInsuranceMonthRecordCreateReqVO) => {
   return await request.post<number>({ url: '/hrm/insurance/month-record/create-first', data })
 }
 

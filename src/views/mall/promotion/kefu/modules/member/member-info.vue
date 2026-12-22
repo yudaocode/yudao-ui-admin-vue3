@@ -24,9 +24,6 @@ const productBrowsingHistoryRef = ref<InstanceType<typeof ProductBrowsingHistory
 const orderBrowsingHistoryRef = ref<InstanceType<typeof OrderBrowsingHistory>>()
 /** tab 切换 */
 async function handleClick(tab: string) {
-  if (isEmpty(conversation)) {
-    return
-  }
   activeTab.value = tab
   await nextTick()
   await getHistoryList()
@@ -34,10 +31,13 @@ async function handleClick(tab: string) {
 
 /** 获得历史数据 */
 async function getHistoryList() {
+  if (!conversation.value) {
+    return
+  }
   switch (activeTab.value) {
     case '会员信息':
-      await getUserData()
-      await getUserWallet()
+      await getUserData(conversation.value.userId)
+      await getUserWallet(conversation.value.userId)
       break
     case '最近浏览':
       await productBrowsingHistoryRef.value?.getHistoryList(conversation.value)
@@ -66,7 +66,7 @@ async function loadMore() {
   }
 }
 
-const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
+const conversation = ref<KeFuConversationRespVO>()
 /** 浏览历史初始化 */
 async function initHistory(val: KeFuConversationRespVO) {
   activeTab.value = '会员信息'
@@ -92,21 +92,21 @@ const WALLET_INIT_DATA = {
 } as PayWalletRespVO
 const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA)
 /** 查询用户钱包信息 */
-async function getUserWallet() {
-  if (!conversation.value.userId) {
+async function getUserWallet(userId: number) {
+  if (!userId) {
     wallet.value = WALLET_INIT_DATA
     return
   }
-  wallet.value = (await getWallet({ userId: conversation.value.userId })) || WALLET_INIT_DATA
+  wallet.value = (await getWallet({ userId })) || WALLET_INIT_DATA
 }
 
 const loading = ref(true)
 const user = ref<MemberUserRespVO | null>(null)
 /** 获得用户 */
-async function getUserData() {
+async function getUserData(userId: number) {
   loading.value = true
   try {
-    user.value = await getUser(conversation.value.userId)
+    user.value = await getUser(userId)
   } finally {
     loading.value = false
   }

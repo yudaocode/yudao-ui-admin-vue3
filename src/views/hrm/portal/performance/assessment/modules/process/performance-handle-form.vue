@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type {
-  PerformanceHandleStageReqVO,
+  HrmPortalPerformanceHandleStageReqVO,
   HrmPerformanceAssessmentRespVO
 } from '@/api/hrm/portal/performance/assessment'
 import { getFileNameFromUrl } from '@/utils/file'
@@ -30,7 +30,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const reviewStageIds = ref<number[]>([]) // 评分阶段编号
 const comment = ref('') // 处理意见
 const title = computed(() => (props.mode === 'appeal' ? '绩效申诉确认' : '绩效结果审核')) // 弹窗标题
@@ -84,7 +84,7 @@ async function submitForm(pass: boolean) {
   // 提交请求
   submitting.value = true
   try {
-    const data: PerformanceHandleStageReqVO = {
+    const data: HrmPortalPerformanceHandleStageReqVO = {
       assessmentId: detail.value.id,
       stageId: detail.value.currentStage.id,
       pass: pass ? HrmPerformanceConfirmationResult.PASS : HrmPerformanceConfirmationResult.REJECT,

@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
 
-import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { createOtaTask } from '@/api/iot/ota/task'
 import { IoTOtaTaskDeviceScopeEnum } from '@/utils/constants'
 
@@ -41,7 +41,7 @@ async function open() {
   dialogVisible.value = true
   resetForm()
   // 加载设备列表
-  devices.value = (await getDeviceListByProductId(props.productId)) || []
+  devices.value = (await getSimpleDeviceList(undefined, props.productId)) || []
 }
 
 /** 提交表单 */

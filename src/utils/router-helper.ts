@@ -4,10 +4,9 @@ import type { Component } from 'vue'
 import { defineComponent, h } from 'vue'
 import { createRouter, createWebHashHistory, RouteRecordRaw, RouterView } from 'vue-router'
 
-import { omit } from 'lodash-es'
+import { cloneDeep, omit } from 'lodash-es'
 
 import { BACKEND_TITLE_SOURCE } from '@/utils/route-title'
-import { cloneDeep } from '@/utils'
 import {
   getDynamicPathParamNames,
   getExternalRoutePath,

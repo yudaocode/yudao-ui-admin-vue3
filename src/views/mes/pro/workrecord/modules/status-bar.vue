@@ -29,14 +29,12 @@ async function handleClockIn() {
   if (!selectedWorkstationId.value) {
     return
   }
-  try {
-    await clockInWorkRecord(selectedWorkstationId.value)
-    message.success('上工成功')
-    clockInPopoverVisible.value = false
-    selectedWorkstationId.value = undefined
-    await loadMyWorkstation()
-    emit('change')
-  } catch {}
+  await clockInWorkRecord(selectedWorkstationId.value)
+  message.success('上工成功')
+  clockInPopoverVisible.value = false
+  selectedWorkstationId.value = undefined
+  await loadMyWorkstation()
+  emit('change')
 }
 
 /** 下工 */

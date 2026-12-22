@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { SalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
-import type { HrmSalaryOptionRespVO, SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryOptionRespVO, HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type {
   HrmSalaryChangeOptionVO,
   HrmSalaryChangeTemplateRespVO
@@ -41,11 +41,11 @@ const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([])
 const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([])
 const selectedTemplateId = ref<number>()
 const minEffectDate = ref<string>()
-let salaryDraftMap = new Map<number, SalaryOptionValueVO>() // 正式工资草稿
-let probationDraftMap = new Map<number, SalaryOptionValueVO>() // 试用期工资草稿
+let salaryDraftMap = new Map<number, HrmSalaryOptionValueVO>() // 正式工资草稿
+let probationDraftMap = new Map<number, HrmSalaryOptionValueVO>() // 试用期工资草稿
 const beforeTotal = ref(0) // 调整前正式工资
 const probationBeforeTotal = ref(0) // 调整前试用期工资
-const formData = ref<SalaryEmployeeInfoUpdateReqVO>({
+const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>({
   employeeId: undefined,
   recordType: HrmSalaryRecordType.FIXED,
   changeReason: HrmSalaryChangeReason.ENTRY_SALARY,
@@ -167,7 +167,7 @@ async function loadSimpleData() {
 }
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoUpdateReqVO {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
     recordType: HrmSalaryRecordType.FIXED,
@@ -227,8 +227,8 @@ function selectDefaultTemplate() {
 
 /** 重置薪资项草稿 */
 function resetDraftMaps(
-  salaryOptions: SalaryOptionValueVO[] = [],
-  probationSalaryOptions: SalaryOptionValueVO[] = []
+  salaryOptions: HrmSalaryOptionValueVO[] = [],
+  probationSalaryOptions: HrmSalaryOptionValueVO[] = []
 ) {
   salaryDraftMap = new Map(
     salaryOptions
@@ -269,7 +269,7 @@ function getSelectedOptionDefinitions(): HrmSalaryChangeOptionVO[] {
 }
 
 /** 构建已选模板的薪资项 */
-function buildSelectedOptions(draftMap: Map<number, SalaryOptionValueVO>) {
+function buildSelectedOptions(draftMap: Map<number, HrmSalaryOptionValueVO>) {
   return getSelectedOptionDefinitions()
     .filter((item) => item.code !== undefined)
     .map((item) => {

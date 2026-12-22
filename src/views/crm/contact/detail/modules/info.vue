@@ -6,7 +6,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const { contact } = defineProps<{
-  contact: CrmContactRespVO
+  contact: Partial<CrmContactRespVO>
 }>()
 
 const activeNames = ref(['basicInfo', 'systemInfo'])

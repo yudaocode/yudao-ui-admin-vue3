@@ -93,15 +93,19 @@ function handleProductChange() {
 
 /** 处理告警记录 */
 async function handleProcess(row: IotAlertRecordRespVO) {
+  let processRemark: string
   try {
-    const { value: processRemark } = await ElMessageBox.prompt('请输入处理原因', '处理告警记录', {
+    const { value } = await ElMessageBox.prompt('请输入处理原因', '处理告警记录', {
       confirmButtonText: '确定',
       cancelButtonText: '取消'
     })
-    await processAlertRecord(row.id, processRemark)
-    message.success('处理成功')
-    await handleRefresh()
-  } catch (error) {}
+    processRemark = value
+  } catch {
+    return
+  }
+  await processAlertRecord(row.id, processRemark)
+  message.success('处理成功')
+  await handleRefresh()
 }
 
 /** 初始化 */

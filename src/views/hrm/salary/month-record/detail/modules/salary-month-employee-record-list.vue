@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { getSalaryMonthOptionSummary } from '@/api/hrm/salary/month-record'
@@ -17,7 +17,7 @@ const props = defineProps<{
 const loading = ref(false)
 const total = ref(0)
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([])
-const summaryList = ref<SalaryOptionValueVO[]>([])
+const summaryList = ref<HrmSalaryOptionValueVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

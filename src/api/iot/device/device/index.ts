@@ -208,14 +208,6 @@ export const getDeviceLocationList = async () => {
   return await request.get<IotDeviceRespVO[]>({ url: `/iot/device/location-list` })
 }
 
-/** 按产品查询设备精简列表 */
-export const getDeviceListByProductId = async (productId: number) => {
-  return await request.get<IotDeviceRespVO[]>({
-    url: `/iot/device/simple-list?`,
-    params: { productId }
-  })
-}
-
 /** 下载设备导入模板 */
 export const importDeviceTemplate = async () => {
   return await request.download({ url: `/iot/device/get-import-template` })

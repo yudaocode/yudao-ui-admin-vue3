@@ -33,8 +33,8 @@ const { currentRoute } = router
 
 const id = parseId(route.params.id) as number
 const loading = ref(true)
-const product = ref<IotProductRespVO>({} as IotProductRespVO)
-const detailData = ref<IotDeviceRespVO>({} as IotDeviceRespVO)
+const product = ref<IotProductRespVO>()
+const detailData = ref<IotDeviceRespVO>()
 const activeTab = ref('info')
 const thingModelList = ref<IotThingModelRespVO[]>([])
 
@@ -85,6 +85,7 @@ onMounted(async () => {
 
 <template>
   <DeviceDetailsHeader
+    v-if="detailData && product"
     :loading="loading"
     :product="product"
     :device="detailData"
@@ -93,11 +94,15 @@ onMounted(async () => {
   <ElCol>
     <ElTabs v-model="activeTab">
       <ElTabPane label="设备信息" name="info">
-        <DeviceDetailsInfo v-if="activeTab === 'info'" :product="product" :device="detailData" />
+        <DeviceDetailsInfo
+          v-if="activeTab === 'info' && detailData && product"
+          :product="product"
+          :device="detailData"
+        />
       </ElTabPane>
       <ElTabPane label="物模型数据" name="model">
         <DeviceDetailsThingModel
-          v-if="activeTab === 'model'"
+          v-if="activeTab === 'model' && detailData"
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
@@ -105,23 +110,26 @@ onMounted(async () => {
       <ElTabPane
         label="子设备管理"
         name="subDevice"
-        v-if="product.deviceType === DeviceTypeEnum.GATEWAY"
+        v-if="product?.deviceType === DeviceTypeEnum.GATEWAY"
       >
-        <DeviceDetailsSubDevice v-if="activeTab === 'subDevice'" :gateway-id="detailData.id" />
+        <DeviceDetailsSubDevice
+          v-if="activeTab === 'subDevice' && detailData"
+          :gateway-id="detailData.id"
+        />
       </ElTabPane>
       <ElTabPane label="设备消息" name="log">
-        <DeviceDetailsMessage v-if="activeTab === 'log'" :device-id="detailData.id" />
+        <DeviceDetailsMessage v-if="activeTab === 'log' && detailData" :device-id="detailData.id" />
       </ElTabPane>
       <ElTabPane label="设备影子" name="shadow" v-if="checkPermi(['iot:device:shadow-query'])">
         <DeviceDetailsShadow
-          v-if="activeTab === 'shadow'"
+          v-if="activeTab === 'shadow' && detailData"
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
       </ElTabPane>
       <ElTabPane label="模拟设备" name="simulator">
         <DeviceDetailsSimulator
-          v-if="activeTab === 'simulator'"
+          v-if="activeTab === 'simulator' && detailData && product"
           :product="product"
           :device="detailData"
           :thing-model-list="thingModelList"
@@ -129,7 +137,7 @@ onMounted(async () => {
       </ElTabPane>
       <ElTabPane label="设备配置" name="config">
         <DeviceDetailConfig
-          v-if="activeTab === 'config'"
+          v-if="activeTab === 'config' && detailData"
           :device="detailData"
           @success="getDetail"
         />
@@ -139,12 +147,12 @@ onMounted(async () => {
         name="modbus"
         v-if="
           [ProtocolTypeEnum.MODBUS_TCP_CLIENT, ProtocolTypeEnum.MODBUS_TCP_SERVER].includes(
-            product.protocolType as ProtocolTypeEnum
+            product?.protocolType as ProtocolTypeEnum
           )
         "
       >
         <DeviceModbusConfig
-          v-if="activeTab === 'modbus'"
+          v-if="activeTab === 'modbus' && detailData && product"
           :device="detailData"
           :product="product"
           :thing-model-list="thingModelList"
@@ -153,10 +161,10 @@ onMounted(async () => {
       <ElTabPane
         label="OPC UA 配置"
         name="opcua"
-        v-if="product.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT"
+        v-if="product?.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT"
       >
         <DeviceOpcUaConfig
-          v-if="activeTab === 'opcua'"
+          v-if="activeTab === 'opcua' && detailData"
           :device="detailData"
           :thing-model-list="thingModelList"
         />

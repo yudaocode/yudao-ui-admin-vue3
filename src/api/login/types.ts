@@ -1,4 +1,4 @@
-export type UserLoginVO = {
+export type AuthLoginReqVO = {
   username: string
   password: string
   captchaVerification: string
@@ -27,7 +27,7 @@ export type UserVO = {
   loginDate: Date
 }
 
-export type RegisterVO = {
+export type AuthRegisterReqVO = {
   username: string
   password: string
   captchaVerification: string

@@ -5,7 +5,7 @@ import type { CrmBusinessRespVO } from '@/api/crm/business'
 import { formatYuan } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
-const { business } = defineProps<{ business: CrmBusinessRespVO }>()
+const { business } = defineProps<{ business: Partial<CrmBusinessRespVO> }>()
 </script>
 
 <template>

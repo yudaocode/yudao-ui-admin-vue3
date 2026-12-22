@@ -5,10 +5,10 @@ import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 
 import { parseId } from '@/utils'
 import { useUserStore } from '@/store/modules/user'
-import { getSend } from '@/api/oa/officialdoc/send'
+import { getOfficialDocSend } from '@/api/oa/officialdoc/send'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { getTemplate } from '@/api/oa/officialdoc/template'
+import { getOfficialDocTemplate } from '@/api/oa/officialdoc/template'
 
 import OaOfficialDocSendForm from '../oa-official-doc-send-form.vue'
 import { OaOfficialDocPreview } from '../../components'
@@ -20,7 +20,7 @@ const userStore = useUserStore()
 const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>()
 const route = useRoute()
 const loading = ref(false)
-const detail = ref<OaOfficialDocSendRespVO>({})
+const detail = ref<Partial<OaOfficialDocSendRespVO>>({})
 const template = ref<OaOfficialDocTemplateRespVO>() // 套红模板
 
 /** 查询详情 */
@@ -31,9 +31,9 @@ async function getInfo() {
   }
   loading.value = true
   try {
-    detail.value = await getSend(id)
+    detail.value = await getOfficialDocSend(id)
     template.value = detail.value.templateId
-      ? await getTemplate(detail.value.templateId)
+      ? await getOfficialDocTemplate(detail.value.templateId)
       : undefined
   } finally {
     loading.value = false

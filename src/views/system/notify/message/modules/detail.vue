@@ -7,7 +7,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'SystemNotifyMessageDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref({} as NotifyMessageRespVO)
+const detailData = ref<NotifyMessageRespVO>()
 
 /** 打开弹窗 */
 function open(data: NotifyMessageRespVO) {
@@ -22,7 +22,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="站内信详情">
-    <ElDescriptions :column="1" border>
+    <ElDescriptions v-if="detailData" :column="1" border>
       <ElDescriptionsItem label="编号" min-width="120">
         {{ detailData.id }}
       </ElDescriptionsItem>

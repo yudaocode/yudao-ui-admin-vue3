@@ -10,7 +10,7 @@ import { MessageContentPreview } from '../../components'
 defineOptions({ name: 'ImPrivateMessageDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref<ImPrivateMessageManagerRespVO>({} as ImPrivateMessageManagerRespVO)
+const detailData = ref<ImPrivateMessageManagerRespVO>()
 
 /** 打开详情 */
 function open(row: ImPrivateMessageManagerRespVO) {
@@ -24,7 +24,7 @@ defineExpose({ open })
 
 <template>
   <ElDialog v-model="dialogVisible" title="私聊消息详情" width="700">
-    <ElDescriptions :column="2" border>
+    <ElDescriptions v-if="detailData" :column="2" border>
       <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
       <ElDescriptionsItem label="客户端编号">
         {{ detailData.clientMessageId }}

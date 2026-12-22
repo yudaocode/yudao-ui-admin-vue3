@@ -31,7 +31,7 @@ const id = parseId(route.params.id) as number
 
 const recordLoading = ref(true)
 const loading = ref(true)
-const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({})
+const monthRecord = ref<Partial<HrmInsuranceMonthRecordRespVO>>({})
 const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])
 const total = ref(0)
 const selectedRecords = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])

@@ -65,10 +65,10 @@ const subTabsName = ref('product') // 子表 tab
 const productFormRef = ref<InstanceType<typeof ContractProductForm>>()
 
 const getContactOptions = computed(() =>
-  contactList.value.filter((item) => item.customerId == formData.value.customerId)
+  contactList.value.filter((item) => item.customerId === formData.value.customerId)
 ) // 当前客户的联系人选项
 const getBusinessOptions = computed(() =>
-  businessList.value.filter((item) => item.customerId == formData.value.customerId)
+  businessList.value.filter((item) => item.customerId === formData.value.customerId)
 ) // 当前客户的商机选项
 
 watch(

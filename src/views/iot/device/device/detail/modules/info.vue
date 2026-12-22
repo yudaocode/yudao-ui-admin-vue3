@@ -21,7 +21,7 @@ const { t } = useI18n()
 
 const authDialogVisible = ref(false)
 const authPasswordVisible = ref(false)
-const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO)
+const authInfo = ref<Partial<IotDeviceAuthInfoRespVO>>({})
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>()
 
 const hasLocation = computed(() => device.longitude != null && device.latitude != null)
@@ -32,7 +32,7 @@ function openMapDialog() {
 }
 
 /** 复制到剪贴板 */
-async function copyToClipboard(text: string) {
+async function copyToClipboard(text?: string) {
   const { copy, copied, isSupported } = useClipboard({ legacy: true, source: text })
   if (!isSupported) {
     message.error(t('common.copyError'))

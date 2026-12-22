@@ -18,7 +18,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<HrmEmployeeEducationExperienceRespVO>({}) // 表单数据
+const formData = ref<Partial<HrmEmployeeEducationExperienceRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   education: [{ required: true, message: '学历不能为空', trigger: 'change' }],
   graduateSchool: [{ required: true, message: '毕业院校不能为空', trigger: 'blur' }],

@@ -9,12 +9,12 @@ import { resolveCallDuration } from '@/views/im/utils'
 defineOptions({ name: 'ImRtcCallDetail' })
 
 const drawerVisible = ref(false)
-const detailData = ref<ImRtcCallManagerRespVO>({} as ImRtcCallManagerRespVO)
+const detailData = ref<ImRtcCallManagerRespVO>()
 const loading = ref(false)
 const participants = ref<ImRtcParticipantManagerRespVO[]>([])
 
 const duration = computed(() =>
-  resolveCallDuration(detailData.value.acceptTime, detailData.value.endTime)
+  resolveCallDuration(detailData.value?.acceptTime, detailData.value?.endTime)
 ) // 通话时长（接通到结束）；未接通为空
 
 /** 打开详情，加载参与者列表 */
@@ -36,7 +36,7 @@ defineExpose({ open })
 <template>
   <ElDrawer v-model="drawerVisible" title="通话记录详情" size="900px" :destroy-on-close="true">
     <!-- 基础信息 -->
-    <ElDescriptions :column="2" border>
+    <ElDescriptions v-if="detailData" :column="2" border>
       <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
       <ElDescriptionsItem label="业务通话编号">{{ detailData.room }}</ElDescriptionsItem>
       <ElDescriptionsItem label="发起人">

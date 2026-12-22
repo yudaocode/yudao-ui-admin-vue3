@@ -23,7 +23,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<HrmEmployeeQuitReqVO>({}) // 表单数据
+const formData = ref<Partial<HrmEmployeeQuitReqVO>>({}) // 表单数据
 const formRules: FormRules = {
   planQuitTime: [
     { required: true, message: '请选择计划离职时间', trigger: 'change' },

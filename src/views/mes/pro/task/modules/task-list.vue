@@ -37,7 +37,7 @@ const title = computed(() => {
 const formLoading = ref(false)
 const formType = ref('')
 const isDetail = computed(() => formType.value === 'detail')
-const formData = ref<MesProTaskSaveReqVO>({})
+const formData = ref<Partial<MesProTaskSaveReqVO>>({})
 const formRules = reactive<FormRules>({
   workstationId: [{ required: true, message: '工作站不能为空', trigger: 'change' }],
   quantity: [

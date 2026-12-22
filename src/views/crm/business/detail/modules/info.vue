@@ -6,7 +6,7 @@ import { formatYuan } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
 const { business } = defineProps<{
-  business: CrmBusinessRespVO
+  business: Partial<CrmBusinessRespVO>
 }>()
 
 const activeNames = ref(['basicInfo', 'systemInfo'])

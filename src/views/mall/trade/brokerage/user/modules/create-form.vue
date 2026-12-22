@@ -64,11 +64,11 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = {
     userId: undefined,
     bindUserId: undefined
   }
+  formRef.value?.resetFields()
 
   userInfo.bindUser = undefined
   userInfo.user = undefined
@@ -80,7 +80,7 @@ async function handleGetUser(id: any, userType: string) {
     message.warning(`请先输入${userType}编号后重试！！！`)
     return
   }
-  if (userType === '推广员' && formData.value.bindUserId == formData.value.userId) {
+  if (userType === '推广员' && formData.value.bindUserId === formData.value.userId) {
     message.error('不能绑定自己为推广人')
     return
   }

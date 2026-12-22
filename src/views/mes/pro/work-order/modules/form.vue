@@ -43,7 +43,7 @@ const isDetail = computed(() => ['detail', 'confirm', 'finish'].includes(formTyp
 const isHeaderReadonly = computed(() => ['confirm', 'finish', 'detail'].includes(formType.value))
 const title = computed(() => {
   if (['create', 'update'].includes(formType.value) && formData.value.parentId) {
-    return formType.value === 'create' ? '新增子工单' : '编辑子工单'
+    return `${formType.value === 'create' ? '新增' : '编辑'}子工单`
   }
   const titles: Record<string, string> = {
     create: '新增工单',

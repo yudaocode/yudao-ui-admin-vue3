@@ -11,7 +11,7 @@ defineOptions({ name: 'SystemMailLogDetail' })
 
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
-const detailData = ref({} as MailLogRespVO)
+const detailData = ref<Partial<MailLogRespVO>>({})
 const accountList = ref<MailAccountSimpleRespVO[]>([])
 
 /** 打开弹窗 */
@@ -19,7 +19,7 @@ async function open(id: number) {
   dialogVisible.value = true
   detailLoading.value = true
   try {
-    detailData.value = {} as MailLogRespVO
+    detailData.value = {}
     detailData.value = await getMailLog(id)
     // 加载邮箱账号选项
     accountList.value = await getSimpleMailAccountList()
@@ -92,7 +92,11 @@ defineExpose({ open })
         {{ formatDateTime(detailData.createTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发送状态">
-        <DictTag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="detailData.sendStatus" />
+        <DictTag
+          v-if="detailData.sendStatus !== undefined"
+          :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS"
+          :value="detailData.sendStatus"
+        />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发送时间">
         {{ formatDateTime(detailData.sendTime) }}

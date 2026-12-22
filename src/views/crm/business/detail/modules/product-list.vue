@@ -6,7 +6,7 @@ import { formatPercent, formatYuan, yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const { business } = defineProps<{
-  business: CrmBusinessRespVO
+  business: Partial<CrmBusinessRespVO>
 }>()
 </script>
 

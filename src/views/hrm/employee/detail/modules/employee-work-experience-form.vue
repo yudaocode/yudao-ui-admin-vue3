@@ -16,7 +16,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<HrmEmployeeWorkExperienceRespVO>({}) // 表单数据
+const formData = ref<Partial<HrmEmployeeWorkExperienceRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   workUnit: [{ required: true, message: '工作单位不能为空', trigger: 'blur' }],
   postName: [{ required: true, message: '职务不能为空', trigger: 'blur' }],

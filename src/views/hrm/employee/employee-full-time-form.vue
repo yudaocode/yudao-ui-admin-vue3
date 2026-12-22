@@ -23,7 +23,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<HrmEmployeeConvertToFullTimeReqVO>({})
+const formData = ref<Partial<HrmEmployeeConvertToFullTimeReqVO>>({})
 const formRules: FormRules = {
   reason: [{ required: true, message: '请选择异动原因', trigger: 'change' }],
   probation: [{ required: true, message: '请设置试用期', trigger: 'change' }],

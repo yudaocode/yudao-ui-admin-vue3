@@ -26,7 +26,7 @@ const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const stageComment = ref('') // 阶段评语
 const scorePreview = ref<PerformanceScorePreviewVO>() // 分数预览
 let cancelPreview: (() => void) | undefined // 取消进行中的试算回调
@@ -164,14 +164,19 @@ async function rejectPreviousStage() {
   if (!detail.value.id || !stage?.id) {
     return
   }
+  let reason: string | undefined
   try {
     const { value } = await message.prompt('请输入驳回原因', '驳回上一评分阶段')
-    const reason = value?.trim()
-    if (!reason) {
-      message.warning('驳回原因不能为空')
-      return
-    }
-    submitting.value = true
+    reason = value?.trim()
+  } catch {
+    return
+  }
+  if (!reason) {
+    message.warning('驳回原因不能为空')
+    return
+  }
+  submitting.value = true
+  try {
     await rejectPerformanceAssessmentReviewStage({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
@@ -181,7 +186,6 @@ async function rejectPreviousStage() {
     drawerVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     submitting.value = false
   }

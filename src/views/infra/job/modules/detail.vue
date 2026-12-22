@@ -9,7 +9,7 @@ defineOptions({ name: 'InfraJobDetail' })
 
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
-const detailData = ref({} as JobRespVO)
+const detailData = ref<Partial<JobRespVO>>({})
 const nextTimes = ref<Date[]>([])
 
 /** 打开弹窗 */
@@ -44,7 +44,11 @@ defineExpose({ open })
         {{ detailData.name }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务状态">
-        <dict-tag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="detailData.status" />
+        <dict-tag
+          v-if="detailData.status !== undefined"
+          :type="DICT_TYPE.INFRA_JOB_STATUS"
+          :value="detailData.status"
+        />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理器的名字">
         {{ detailData.handlerName }}

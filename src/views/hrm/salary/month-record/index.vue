@@ -1,6 +1,6 @@
 <!-- 月度工资表页 -->
 <script lang="ts" setup>
-import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import {
@@ -32,14 +32,15 @@ import SalarySlipSendForm from '../slip/send-record/salary-slip-send-form.vue'
 defineOptions({ name: 'HrmSalaryMonthRecord' })
 
 const message = useMessage()
+const { t } = useI18n()
 const pageLoading = ref(false)
 const createLoading = ref(false)
-const record = ref<HrmSalaryMonthRecordRespVO>({}) // 工资表
+const record = ref<Partial<HrmSalaryMonthRecordRespVO>>({}) // 工资表
 const loading = ref(false) // 员工工资加载中
 const total = ref(0)
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([])
 const employeeChangeCount = ref<Record<number, number>>({})
-const summaryList = ref<SalaryOptionValueVO[]>([])
+const summaryList = ref<HrmSalaryOptionValueVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -189,7 +190,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteSalaryMonthRecord(record.value.id)
-  message.success('删除成功')
+  message.success(t('common.delSuccess'))
   await init()
 }
 
@@ -244,7 +245,7 @@ onMounted(init)
 </script>
 
 <template>
-  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
+  <DocAlert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
 
   <ContentWrap v-loading="pageLoading">
     <template v-if="record.id">

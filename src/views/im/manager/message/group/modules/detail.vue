@@ -10,7 +10,7 @@ import { MessageContentPreview } from '../../components'
 defineOptions({ name: 'ImGroupMessageDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref<ImGroupMessageManagerRespVO>({} as ImGroupMessageManagerRespVO)
+const detailData = ref<ImGroupMessageManagerRespVO>()
 
 /** 打开详情 */
 function open(row: ImGroupMessageManagerRespVO) {
@@ -24,7 +24,7 @@ defineExpose({ open })
 
 <template>
   <ElDialog v-model="dialogVisible" title="群聊消息详情" width="700">
-    <ElDescriptions :column="2" border>
+    <ElDescriptions v-if="detailData" :column="2" border>
       <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
       <ElDescriptionsItem label="客户端编号">
         {{ detailData.clientMessageId }}

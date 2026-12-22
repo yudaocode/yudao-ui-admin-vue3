@@ -13,21 +13,21 @@ export interface HrmSalarySlipOptionRespVO {
 
 /** 员工端工资条 VO */
 export interface HrmPortalSalarySlipRespVO {
-  id: number // 工资条编号
-  sendRecordId?: number // 工资条批次编号
-  monthEmployeeRecordId?: number // 员工月度工资记录编号
+  id: number // 编号
+  sendRecordId?: number // 工资条记录编号
+  monthEmployeeRecordId?: number // 员工工资记录编号
   employeeId: number // 员工编号
   year: number // 年份
   month: number // 月份
-  readStatus?: number // 阅读状态
+  readStatus?: number // 已读状态
   realPaySalary?: number // 实发工资
   remark?: string // 备注
   createTime?: Date // 创建时间
-  options: HrmSalarySlipOptionRespVO[] // 薪资项列表
+  options: HrmSalarySlipOptionRespVO[] // 选项列表
 }
 
 /** 员工端工资条列表 Request VO */
-export interface SalarySlipListReqVO {
+export interface HrmPortalSalarySlipListReqVO {
   startMonth?: string // 开始月份
   endMonth?: string // 结束月份
   orderType?: number // 排序字段类型
@@ -41,7 +41,7 @@ export interface HrmPortalSalarySlipUnreadSummaryRespVO {
 }
 
 /** 查询我的工资条列表 */
-export const getSalarySlipList = async (params?: SalarySlipListReqVO) => {
+export const getSalarySlipList = async (params?: HrmPortalSalarySlipListReqVO) => {
   return await request.get<HrmPortalSalarySlipRespVO[]>({
     url: '/hrm/portal/salary/slip/list',
     params

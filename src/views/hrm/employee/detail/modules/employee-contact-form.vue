@@ -13,7 +13,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<HrmEmployeeContactRespVO>({}) // 表单数据
+const formData = ref<Partial<HrmEmployeeContactRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '联系人不能为空', trigger: 'blur' }]
 }) // 表单校验规则

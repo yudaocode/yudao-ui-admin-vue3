@@ -1,5 +1,5 @@
 import type { TenantRespVO } from '@/api/system/tenant'
-import type { RegisterVO, TokenType, UserLoginVO } from './types'
+import type { AuthLoginReqVO, AuthRegisterReqVO, TokenType } from './types'
 import request from '@/config/axios'
 
 /** 登录用户的菜单信息 Response VO */
@@ -40,7 +40,7 @@ export interface AuthQrcodeCreateRespVO {
 }
 
 export interface AuthQrcodePollRespVO {
-  status: number // 状态，参见 AuthQrcodeStatusEnum 枚举
+  status: number // 扫码状态，参见 AuthQrcodeStatusEnum 枚举
   login?: TokenType
 }
 
@@ -55,7 +55,7 @@ export interface AuthSmsLoginReqVO {
 }
 
 /** 登录 */
-export const login = (data: UserLoginVO) => {
+export const login = (data: AuthLoginReqVO) => {
   return request.post<TokenType>({
     url: '/system/auth/login',
     data,
@@ -83,7 +83,7 @@ export const pollQrcode = (data: { qrcodeId: string; secret: string }) => {
 }
 
 /** 注册 */
-export const register = (data: RegisterVO) => {
+export const register = (data: AuthRegisterReqVO) => {
   return request.post<TokenType>({ url: '/system/auth/register', data })
 }
 

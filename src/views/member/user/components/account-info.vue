@@ -5,9 +5,12 @@ import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
 import { DescriptionsItemLabel } from '@/components/descriptions'
 import { formatFenToYuan } from '@/utils'
 
-withDefaults(defineProps<{ user: MemberUserRespVO; wallet: PayWalletRespVO; column?: number }>(), {
-  column: 2
-})
+withDefaults(
+  defineProps<{ user: Partial<MemberUserRespVO>; wallet: PayWalletRespVO; column?: number }>(),
+  {
+    column: 2
+  }
+)
 </script>
 
 <template>

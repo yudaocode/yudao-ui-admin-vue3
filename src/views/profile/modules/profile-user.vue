@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ProfileVO } from '@/api/system/user/profile'
+import type { UserProfileRespVO } from '@/api/system/user/profile'
 
 import { formatDateTime } from '@/utils/date'
 import { useUserStore } from '@/store/modules/user'
@@ -11,7 +11,7 @@ defineOptions({ name: 'ProfileUser' })
 
 const { t } = useI18n()
 const userStore = useUserStore()
-const userInfo = ref<Partial<ProfileVO>>({})
+const userInfo = ref<Partial<UserProfileRespVO>>({})
 
 /** 加载个人资料 */
 async function getUserInfo() {

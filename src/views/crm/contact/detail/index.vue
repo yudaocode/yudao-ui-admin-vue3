@@ -26,7 +26,7 @@ const { params } = useRoute()
 
 const contactId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmContactRespVO>({} as CrmContactRespVO)
+const detailData = ref<Partial<CrmContactRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>()
 const formRef = ref<InstanceType<typeof ContactForm>>()
@@ -62,7 +62,7 @@ function handleEdit() {
 
 /** 转移联系人 */
 function handleTransfer() {
-  transferFormRef.value?.open(detailData.value.id)
+  transferFormRef.value?.open(contactId.value)
 }
 
 /** 关闭当前标签页 */

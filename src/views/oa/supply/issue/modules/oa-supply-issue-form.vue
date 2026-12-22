@@ -12,7 +12,7 @@ const emit = defineEmits<{
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单提交中，禁用提交按钮
-const item = ref<OaSupplyIssueRespVO>({}) // 申请明细
+const item = ref<Partial<OaSupplyIssueRespVO>>({}) // 申请明细
 const formData = ref<Partial<OaSupplyIssueReqVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   issuedQuantity: [{ required: true, message: '实发数量不能为空', trigger: 'blur' }]

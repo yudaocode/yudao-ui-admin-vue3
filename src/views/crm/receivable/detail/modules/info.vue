@@ -7,7 +7,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 
 const { receivable } = defineProps<{
-  receivable: CrmReceivableRespVO
+  receivable: Partial<CrmReceivableRespVO>
 }>()
 
 const activeNames = ref(['basicInfo', 'systemInfo'])

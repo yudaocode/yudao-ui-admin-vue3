@@ -7,7 +7,7 @@ import { openSafeUrl } from '@/utils/url'
 defineOptions({ name: 'HrmRecruitCandidateMaterialFiles' })
 
 defineProps<{
-  candidate: HrmRecruitCandidateRespVO
+  candidate: Partial<HrmRecruitCandidateRespVO>
 }>()
 
 /** 下载材料附件 */

@@ -7,7 +7,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'ApiErrorLogDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref({} as ApiErrorLogRespVO)
+const detailData = ref<Partial<ApiErrorLogRespVO>>({})
 
 /** 打开弹窗 */
 function open(data: ApiErrorLogRespVO) {
@@ -34,7 +34,11 @@ defineExpose({ open })
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户编号">
         {{ detailData.userId }}
-        <dict-tag :type="DICT_TYPE.USER_TYPE" :value="detailData.userType" />
+        <dict-tag
+          v-if="detailData.userType !== undefined"
+          :type="DICT_TYPE.USER_TYPE"
+          :value="detailData.userType"
+        />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户 IP">
         {{ detailData.userIp }}
@@ -64,6 +68,7 @@ defineExpose({ open })
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理状态">
         <dict-tag
+          v-if="detailData.processStatus !== undefined"
           :type="DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS"
           :value="detailData.processStatus"
         />

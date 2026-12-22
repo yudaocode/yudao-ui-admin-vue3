@@ -55,7 +55,10 @@ async function handleRefresh() {
 async function loadGanttPreview() {
   try {
     ganttTasks.value = await getGanttTaskList(queryParams)
-  } catch {}
+  } catch {
+    // 甘特图仅作预览，加载失败时清空，避免展示与当前筛选不符的旧数据
+    ganttTasks.value = []
+  }
 }
 
 /** 搜索列表 */

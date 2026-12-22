@@ -40,7 +40,7 @@ const title = computed(() => {
   }
 })
 const formLoading = ref(false)
-const formData = ref<CrmCustomerTransferReqVO>({} as CrmCustomerTransferReqVO)
+const formData = ref<Partial<CrmCustomerTransferReqVO>>({})
 const formRules = reactive<FormRules>({
   newOwnerUserId: [{ required: true, message: '新负责人不能为空', trigger: 'change' }],
   oldOwnerPermissionLevel: [
@@ -72,11 +72,14 @@ async function submitForm() {
   if (!valid) {
     return
   }
+  const { id, newOwnerUserId } = formData.value
+  if (id === undefined || newOwnerUserId === undefined) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value
-    await transfer(unref(data))
+    await transfer({ ...formData.value, id, newOwnerUserId })
     message.success(title.value + '成功')
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -107,8 +110,8 @@ async function transfer(data: CrmCustomerTransferReqVO) {
 
 /** 重置表单 */
 function resetForm() {
+  formData.value = {}
   formRef.value?.resetFields()
-  formData.value = {} as CrmCustomerTransferReqVO
 }
 
 /** 供父组件打开表单弹窗 */

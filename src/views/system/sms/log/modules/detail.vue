@@ -9,7 +9,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'SystemSmsLogDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref<SmsLogRespVO>({} as SmsLogRespVO) // 直接使用列表行数据
+const detailData = ref<SmsLogRespVO>() // 直接使用列表行数据
 const channelList = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 打开弹窗 */
@@ -26,12 +26,12 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情" width="800">
-    <ElDescriptions :column="1" border>
+    <ElDescriptions v-if="detailData" :column="1" border>
       <ElDescriptionsItem label="日志主键" min-width="120">
         {{ detailData.id }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="短信渠道">
-        {{ channelList.find((channel) => channel.id === detailData.channelId)?.signature }}
+        {{ channelList.find((channel) => channel.id === detailData?.channelId)?.signature }}
         <DictTag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="detailData.channelCode" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="短信模板">

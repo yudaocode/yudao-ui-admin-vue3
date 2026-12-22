@@ -72,7 +72,7 @@ const getConversationDisplayText = computed(
 
 const showRightMenu = ref(false)
 const rightMenuStyle = ref<any>({})
-const rightClickConversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
+const rightClickConversation = ref<KeFuConversationRespVO>()
 
 /** 打开右键菜单 */
 function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
@@ -92,6 +92,9 @@ function closeRightMenu() {
 
 /** 置顶会话 */
 async function handleUpdateConversationPinned(adminPinned: boolean) {
+  if (!rightClickConversation.value) {
+    return
+  }
   // 1. 会话置顶/取消置顶
   await updateConversationPinned({
     id: rightClickConversation.value.id,
@@ -105,6 +108,9 @@ async function handleUpdateConversationPinned(adminPinned: boolean) {
 
 /** 删除会话 */
 async function handleDeleteConversation() {
+  if (!rightClickConversation.value) {
+    return
+  }
   // 1. 删除会话
   try {
     await message.confirm('您确定要删除该会话吗？')
@@ -187,7 +193,7 @@ defineExpose({ calculationLastMessageTime })
     <!-- 右键，进行操作（类似微信） -->
     <ul v-show="showRightMenu" :style="rightMenuStyle" class="right-menu-ul">
       <li
-        v-show="!rightClickConversation.adminPinned"
+        v-show="!rightClickConversation?.adminPinned"
         class="flex items-center"
         @click.stop="handleUpdateConversationPinned(true)"
       >
@@ -195,7 +201,7 @@ defineExpose({ calculationLastMessageTime })
         置顶会话
       </li>
       <li
-        v-show="rightClickConversation.adminPinned"
+        v-show="rightClickConversation?.adminPinned"
         class="flex items-center"
         @click.stop="handleUpdateConversationPinned(false)"
       >

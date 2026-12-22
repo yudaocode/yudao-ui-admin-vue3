@@ -9,7 +9,7 @@ defineOptions({ name: 'JobLogDetail' })
 
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
-const detailData = ref({} as JobLogRespVO)
+const detailData = ref<Partial<JobLogRespVO>>({})
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -57,7 +57,11 @@ defineExpose({ open })
         {{ detailData.duration + ' 毫秒' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务状态">
-        <dict-tag :type="DICT_TYPE.INFRA_JOB_LOG_STATUS" :value="detailData.status" />
+        <dict-tag
+          v-if="detailData.status !== undefined"
+          :type="DICT_TYPE.INFRA_JOB_LOG_STATUS"
+          :value="detailData.status"
+        />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="执行结果">
         {{ detailData.result }}

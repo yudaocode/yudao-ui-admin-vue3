@@ -5,7 +5,7 @@ import type { CrmReceivableRespVO } from '@/api/crm/receivable'
 import { formatYuan } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
-const { receivable } = defineProps<{ receivable: CrmReceivableRespVO }>()
+const { receivable } = defineProps<{ receivable: Partial<CrmReceivableRespVO> }>()
 </script>
 
 <template>

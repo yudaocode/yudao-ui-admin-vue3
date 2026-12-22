@@ -13,9 +13,9 @@ export interface HrmSalarySlipOptionRespVO {
 
 /** 工资条 VO */
 export interface HrmSalarySlipRespVO {
-  id?: number // 工资条编号
-  sendRecordId?: number // 工资条发放记录编号
-  monthEmployeeRecordId?: number // 员工月度工资记录编号
+  id?: number // 编号
+  sendRecordId?: number // 工资条记录编号
+  monthEmployeeRecordId?: number // 员工工资记录编号
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
@@ -25,15 +25,15 @@ export interface HrmSalarySlipRespVO {
   postName?: string // 岗位名称
   year?: number // 年份
   month?: number // 月份
-  readStatus?: number // 查看状态
+  readStatus?: number // 已读状态
   realPaySalary?: number // 实发工资
   remark?: string // 备注
-  options?: HrmSalarySlipOptionRespVO[] // 工资条项
+  options?: HrmSalarySlipOptionRespVO[] // 选项列表
   createTime?: Date // 创建时间
 }
 
 /** 工资条备注修改 Request VO */
-export interface SalarySlipRemarkReqVO {
+export interface HrmSalarySlipRemarkReqVO {
   id: number // 工资条编号
   remark?: string // 备注
 }
@@ -63,6 +63,6 @@ export const getSalarySlip = async (id: number) => {
 }
 
 /** 修改工资条备注 */
-export const updateSalarySlipRemark = async (data: SalarySlipRemarkReqVO) => {
+export const updateSalarySlipRemark = async (data: HrmSalarySlipRemarkReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/slip/remark', data })
 }

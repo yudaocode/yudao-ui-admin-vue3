@@ -81,8 +81,8 @@ async function handleDelete(id: number) {
 }
 
 const dialogVisible = ref(false)
+const title = computed(() => `${dialogFormType.value === 'update' ? '编辑' : '新增'}盘点结果`)
 const formLoading = ref(false)
-const title = computed(() => (dialogFormType.value === 'update' ? '编辑盘点结果' : '新增盘点结果'))
 const dialogFormType = ref('') // 表单的类型：create - 新增；update - 修改
 const taskLineList = ref<MesWmStockTakingTaskLineRespVO[]>([])
 const defaultData: Partial<MesWmStockTakingTaskResultRespVO> = {

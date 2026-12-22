@@ -8,7 +8,7 @@ defineOptions({ name: 'OaSealDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<OaSealRespVO>({}) // 详情数据
+const detailData = ref<Partial<OaSealRespVO>>({}) // 详情数据
 
 /** 打开弹窗 */
 async function open(id: number) {

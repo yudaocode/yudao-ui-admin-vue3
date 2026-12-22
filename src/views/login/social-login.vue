@@ -110,13 +110,11 @@ clearSocialCallback(router.options.history)
 
 /** 尝试登录: 当账号已经绑定，socialLogin会直接获得token */
 async function tryLogin() {
-  try {
-    const res = await socialLogin(socialType, socialCode, socialState)
-    authUtil.setToken(res)
+  const res = await socialLogin(socialType, socialCode, socialState)
+  authUtil.setToken(res)
 
-    // redirect 可能带 query、hash，所以使用字符串跳转；只接受站内绝对路径
-    router.push(resolveLoginRedirect(socialRedirect))
-  } catch (err) {}
+  // redirect 可能带 query、hash，所以使用字符串跳转；只接受站内绝对路径
+  router.push(resolveLoginRedirect(socialRedirect))
 }
 
 /** 登录 */
@@ -188,14 +186,14 @@ async function handleLogin(params) {
 }
 
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
   // 缺少回调参数（例如说，清理地址栏后刷新、直接访问），无法社交登录，退回登录页，并保留 redirect
   if (!socialType || !socialCode || !socialState) {
     router.replace({ path: '/login', query: socialRedirect ? { redirect: socialRedirect } : {} })
     return
   }
   getCookie()
-  tryLogin()
+  await tryLogin()
 })
 </script>
 

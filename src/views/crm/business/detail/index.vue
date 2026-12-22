@@ -29,7 +29,7 @@ const { currentRoute } = useRouter()
 
 const businessId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmBusinessRespVO>({} as CrmBusinessRespVO)
+const detailData = ref<Partial<CrmBusinessRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表，提供权限判断
 const formRef = ref<InstanceType<typeof BusinessForm>>()
@@ -71,7 +71,7 @@ function handleStatusForm() {
 
 /** 转移商机 */
 function handleTransfer() {
-  transferFormRef.value?.open(detailData.value.id)
+  transferFormRef.value?.open(businessId.value)
 }
 
 /** 关闭当前标签页 */

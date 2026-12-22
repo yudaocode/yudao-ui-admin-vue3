@@ -29,7 +29,7 @@ const { currentRoute } = useRouter()
 
 const contractId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmContractRespVO>({} as CrmContractRespVO)
+const detailData = ref<CrmContractRespVO>()
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表，提供权限判断
 const formRef = ref<InstanceType<typeof ContractForm>>()
@@ -61,7 +61,7 @@ async function getOperateLog(contractId: number) {
 
 /** 编辑合同 */
 function handleEdit() {
-  formRef.value?.open(detailData.value.id)
+  formRef.value?.open(contractId.value)
 }
 
 /** 从回款计划创建回款 */
@@ -71,7 +71,7 @@ function handleCreateReceivable(planData: any) {
 
 /** 转移合同 */
 function handleTransfer() {
-  transferFormRef.value?.open(detailData.value.id)
+  transferFormRef.value?.open(contractId.value)
 }
 
 /** 关闭当前标签页 */
@@ -93,7 +93,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ContractDetailsHeader v-loading="loading" :contract="detailData">
+  <ContractDetailsHeader v-if="detailData" v-loading="loading" :contract="detailData">
     <ElButton
       v-if="permissionListRef?.validateWrite"
       v-hasPermi="['crm:contract:update']"
@@ -113,30 +113,30 @@ onMounted(async () => {
   <ElCol>
     <ElTabs>
       <ElTabPane label="跟进记录">
-        <FollowUpList :biz-id="detailData.id" :biz-type="BizTypeEnum.CRM_CONTRACT" />
+        <FollowUpList :biz-id="contractId" :biz-type="BizTypeEnum.CRM_CONTRACT" />
       </ElTabPane>
       <ElTabPane label="基本信息">
-        <ContractDetailsInfo :contract="detailData" />
+        <ContractDetailsInfo v-if="detailData" :contract="detailData" />
       </ElTabPane>
       <ElTabPane label="产品">
-        <ContractProductList :contract="detailData" />
+        <ContractProductList v-if="detailData" :contract="detailData" />
       </ElTabPane>
       <ElTabPane label="回款">
         <ReceivablePlanList
-          :contract-id="detailData.id!"
-          :customer-id="detailData.customerId"
+          :contract-id="detailData?.id"
+          :customer-id="detailData?.customerId"
           @create-receivable="handleCreateReceivable"
         />
         <ReceivableList
           ref="receivableListRef"
-          :contract-id="detailData.id!"
-          :customer-id="detailData.customerId"
+          :contract-id="detailData?.id"
+          :customer-id="detailData?.customerId"
         />
       </ElTabPane>
       <ElTabPane label="团队成员">
         <PermissionList
           ref="permissionListRef"
-          :biz-id="detailData.id!"
+          :biz-id="detailData?.id"
           :biz-type="BizTypeEnum.CRM_CONTRACT"
           :show-action="true"
           @quit-team="handleClose"

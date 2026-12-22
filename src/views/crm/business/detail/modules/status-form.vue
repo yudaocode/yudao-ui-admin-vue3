@@ -36,7 +36,7 @@ const formRef = ref<FormInstance>()
 const statusList = ref<CrmBusinessStatusStatusRespVO[]>([])
 
 /** 打开表单，回显商机当前阶段并加载该状态组的阶段 */
-async function open(business: CrmBusinessRespVO) {
+async function open(business: Partial<CrmBusinessRespVO>) {
   dialogVisible.value = true
   resetForm()
   formData.value = {
@@ -44,6 +44,9 @@ async function open(business: CrmBusinessRespVO) {
     statusId: business.statusId,
     endStatus: business.endStatus,
     status: business.endStatus != null ? -business.endStatus : business.statusId
+  }
+  if (business.statusTypeId === undefined) {
+    return
   }
   formLoading.value = true
   try {

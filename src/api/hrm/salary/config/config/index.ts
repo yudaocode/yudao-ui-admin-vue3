@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 /** 计薪配置创建 Request VO */
-export interface SalaryConfigCreateReqVO {
+export interface HrmSalaryConfigCreateReqVO {
   cycleStartDay: number // 计薪周期开始日
   socialSecurityMonthType: number // 社保对应月份类型
   startYear: number // 工资开始年份
@@ -9,7 +9,7 @@ export interface SalaryConfigCreateReqVO {
 }
 
 /** 计薪配置更新 Request VO */
-export interface SalaryConfigUpdateReqVO {
+export interface HrmSalaryConfigUpdateReqVO {
   socialSecurityMonthType: number // 社保对应月份类型
 }
 
@@ -25,12 +25,12 @@ export interface HrmSalaryConfigRespVO {
 }
 
 /** 新增计薪配置 */
-export const createSalaryConfig = async (data: SalaryConfigCreateReqVO) => {
+export const createSalaryConfig = async (data: HrmSalaryConfigCreateReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/config/create', data })
 }
 
 /** 更新对应社保自然月 */
-export const updateSalaryConfig = async (data: SalaryConfigUpdateReqVO) => {
+export const updateSalaryConfig = async (data: HrmSalaryConfigUpdateReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/config/update', data })
 }
 

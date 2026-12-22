@@ -25,7 +25,7 @@ const { params } = useRoute()
 
 const clueId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmClueRespVO>({} as CrmClueRespVO)
+const detailData = ref<Partial<CrmClueRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>()
 const formRef = ref<InstanceType<typeof ClueForm>>()

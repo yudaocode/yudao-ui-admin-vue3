@@ -7,7 +7,7 @@ import { formatDateRangeText } from '@/utils/date'
 defineOptions({ name: 'ApiAccessLogDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref({} as ApiAccessLogRespVO)
+const detailData = ref<ApiAccessLogRespVO>()
 
 /** 打开弹窗 */
 function open(data: ApiAccessLogRespVO) {
@@ -22,7 +22,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :max-height="500" :scroll="true" title="详情" width="800">
-    <ElDescriptions :column="1" border>
+    <ElDescriptions v-if="detailData" :column="1" border>
       <ElDescriptionsItem label="日志主键" min-width="120">
         {{ detailData.id }}
       </ElDescriptionsItem>

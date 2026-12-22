@@ -5,7 +5,7 @@ import { DescriptionsItemLabel } from '@/components/descriptions'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
-withDefaults(defineProps<{ user: MemberUserRespVO; mode?: string }>(), {
+withDefaults(defineProps<{ user: Partial<MemberUserRespVO>; mode?: string }>(), {
   mode: 'member'
 })
 </script>
