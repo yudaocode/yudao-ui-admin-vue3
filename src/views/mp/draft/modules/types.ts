@@ -10,12 +10,8 @@ function createEmptyNewsItem(): NewsItem {
     thumbMediaId: '',
     author: '',
     digest: '',
-    // 三个开关沿用原有的空串初值，保持新建草稿的提交内容不变
-    showCoverPic: '' as unknown as number,
     content: '',
     contentSourceUrl: '',
-    needOpenComment: '' as unknown as number,
-    onlyFansCanComment: '' as unknown as number,
     thumbUrl: ''
   }
 }

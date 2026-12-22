@@ -111,8 +111,8 @@ async function getRetrievalResult() {
       rerankModelId: rerankModelId.value
     })
     searched.value = true
-  } catch (error) {
-    console.error(error)
+  } catch {
+    searched.value = false
   } finally {
     loading.value = false
   }

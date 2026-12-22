@@ -7,7 +7,11 @@ import type {
 } from '@/api/fms/config/auxiliary/item'
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 
-import { createAuxiliaryItem, updateAuxiliaryItem } from '@/api/fms/config/auxiliary/item'
+import {
+  createAuxiliaryItem,
+  getAuxiliaryItem,
+  updateAuxiliaryItem
+} from '@/api/fms/config/auxiliary/item'
 import { FMS_AUXILIARY_TYPE } from '@/utils/constants'
 import { useFmsStore } from '@/views/fms/store/fms'
 
@@ -41,7 +45,7 @@ const isInventory = computed(
 )
 
 /** 打开表单 */
-function open(auxiliaryType: FmsAuxiliaryTypeRespVO, row?: FmsAuxiliaryItemRespVO) {
+async function open(auxiliaryType: FmsAuxiliaryTypeRespVO, row?: FmsAuxiliaryItemRespVO) {
   const accountSetId = fmsStore.getAccountSetId
   if (!accountSetId) {
     return
@@ -51,7 +55,22 @@ function open(auxiliaryType: FmsAuxiliaryTypeRespVO, row?: FmsAuxiliaryItemRespV
   resetForm(accountSetId, auxiliaryType.id)
   // 修改时，设置数据
   if (row) {
-    formData.value = { ...row }
+    formData.value.id = row.id
+    formLoading.value = true
+    try {
+      const data = await getAuxiliaryItem(accountSetId, row.id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
+    } finally {
+      formLoading.value = false
+    }
   }
   nextTick(() => formRef.value?.clearValidate())
 }

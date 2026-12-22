@@ -48,6 +48,14 @@ export const getAuxiliaryItemPage = async (params: FmsAuxiliaryItemPageReqVO) =>
   })
 }
 
+/** 查询辅助核算项目 */
+export const getAuxiliaryItem = async (accountSetId: number, id: number) => {
+  return await request.get<FmsAuxiliaryItemRespVO>({
+    url: '/fms/config/auxiliary-item/get',
+    params: { accountSetId, id }
+  })
+}
+
 /** 查询辅助核算项目精简列表 */
 export const getSimpleAuxiliaryItemList = async (accountSetId: number, auxiliaryTypeId: number) => {
   return await request.get<FmsAuxiliaryItemRespVO[]>({
