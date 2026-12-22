@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 流程表达式分页查询 Request VO */
 export interface BpmProcessExpressionPageReqVO extends PageParam {
   name?: string // 表达式名字
-  status?: number // 表达式状态
+  status?: number // 表达式状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -11,7 +11,7 @@ export interface BpmProcessExpressionPageReqVO extends PageParam {
 export interface BpmProcessExpressionSaveReqVO {
   id?: number // 编号
   name: string // 表达式名字
-  status: number // 表达式状态
+  status: number // 表达式状态，参见 CommonStatusEnum 枚举
   expression: string // 表达式
 }
 
@@ -19,7 +19,7 @@ export interface BpmProcessExpressionSaveReqVO {
 export interface BpmProcessExpressionRespVO {
   id: number // 编号
   name: string // 表达式名字
-  status: number // 表达式状态
+  status: number // 表达式状态，参见 CommonStatusEnum 枚举
   expression: string // 表达式
   createTime?: Date // 创建时间
 }

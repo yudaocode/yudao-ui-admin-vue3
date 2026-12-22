@@ -9,10 +9,10 @@ export interface AjPrintRespVO {
   id: number // 编号
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
-  content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板
+  content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板；分页列表不返回
   setCode?: string // 关联的数据集编码：只在保存设计时修改
   remark?: string // 备注
-  version?: number // 版本号（乐观锁）
+  version?: number // 版本号
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间
 }
@@ -22,10 +22,10 @@ export interface AjPrintSaveReqVO {
   id?: number // 编号
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
-  content?: string // 模板内容 JSON：新增时必填；修改时不使用，版式在保存设计的接口里改
+  content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板；新增时必填，修改时不使用
   setCode?: string // 关联的数据集编码：新增时为空不关联；修改时不使用
   remark?: string // 备注
-  version?: number // 版本号（乐观锁）：修改时必填
+  version?: number // 版本号，修改时必填，取自详情
 }
 
 /** 打印模板保存设计 Request VO */
@@ -47,7 +47,7 @@ export interface AjPrintCopyReqVO {
 export interface AjPrintDataReqVO {
   id: number // 模板编号
   version: number // 打开时的版本号：模板已被修改时拒绝，提示重新打开
-  setParam?: string // 查询参数 JSON：{ 数据集编码: { 参数名: 值 } }
+  setParam?: string // 查询参数 JSON：按数据集编码分组，每组是参数名到参数值的映射
 }
 
 /** 查询打印模板分页：与大屏、文档共用列表的查询条件、返回字段；备注在 description */

@@ -13,8 +13,8 @@ export interface OaFilePermissionRespVO {
 
 /** 云盘共享权限 Request VO */
 export interface OaFilePermissionSaveReqVO {
-  nodeId: number // 文件节点
-  subjectType: number // 主体类型
+  nodeId: number // 节点编号
+  subjectType: number // 共享主体，参见 OaFileSubjectTypeEnum 枚举
   subjectId?: number // 主体编号
   level: number // 权限级别
   inherit: boolean // 是否继承

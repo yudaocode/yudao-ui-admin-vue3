@@ -4,14 +4,14 @@ import request from '@/config/axios'
 export interface OaReimbursementRespVO {
   id?: number // 编号
   title?: string // 标题
-  urgency?: number // 紧急程度
+  urgency?: number // 紧急程度，字典 oa_apply_urgency
   reason?: string // 申请原因
-  witnessUserId?: number // 证明人
+  witnessUserId?: number // 证明人用户编号
   customerName?: string // 相关客户
-  paymentMethod?: number // 报销方式
+  paymentMethod?: number // 报销方式，字典 oa_reimbursement_payment_method
   invoiceCount?: number // 票据总数
-  totalPrice?: number // 报销总金额
-  status?: number // 审批状态
+  totalPrice?: number // 报销总金额（元）
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   items?: Item[] // 报销明细
   fileUrls: string[] // 附件地址列表
@@ -23,13 +23,13 @@ export interface OaReimbursementRespVO {
 
 /** 费用报销新增/修改 Request VO */
 export interface OaReimbursementSaveReqVO {
-  id?: number // 编号
+  id?: number // 申请编号
   title?: string // 标题
-  urgency?: number // 紧急程度
+  urgency?: number // 紧急程度，字典 oa_apply_urgency
   reason?: string // 申请原因
-  witnessUserId?: number // 证明人
+  witnessUserId?: number // 证明人用户编号
   customerName?: string // 相关客户
-  paymentMethod?: number // 报销方式
+  paymentMethod?: number // 报销方式，字典 oa_reimbursement_payment_method
   items?: Item[] // 报销明细
   fileUrls: string[] // 附件地址列表
 }

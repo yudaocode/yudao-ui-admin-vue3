@@ -53,12 +53,9 @@ export interface AjReportCopyReqVO {
   code: string // 新报表编码
 }
 
-/**
- * 按编码查询报表：只返回 id、code、name、type、status；打印模板、无权限、不可见均按不存在拒绝
- *
- * silent 为 true 时以 SilentRequestError 拒绝，由调用方提示
- */
+/** 按编码查询报表：只返回 id、code、name、type、status */
 export const getReportByCode = async (code: string, silent = false) => {
+  // 打印模板、无权限、不可见均按不存在拒绝；silent 为 true 时以 SilentRequestError 拒绝，由调用方提示
   return await request.get<AjReportRespVO>({
     url: '/report/aj/report/get-by-code',
     params: { code },

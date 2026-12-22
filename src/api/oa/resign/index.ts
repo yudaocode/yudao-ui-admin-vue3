@@ -4,13 +4,13 @@ import request from '@/config/axios'
 export interface OaResignApplyRespVO {
   id?: number // 编号
   title?: string // 标题
-  urgency?: number // 紧急程度
+  urgency?: number // 紧急程度，字典 oa_apply_urgency
   reason?: string // 申请原因
-  handoverUserId?: number // 工作交接人
+  handoverUserId?: number // 工作交接人用户编号
   unfinishedWork?: string // 未完成事宜
   hasPendingReimbursement?: boolean // 是否有费用报销未完成
   suggestion?: string // 申请人意见建议
-  status?: number // 审批状态
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   creator?: string // 申请人编号
   creatorName?: string // 申请人昵称
@@ -20,11 +20,11 @@ export interface OaResignApplyRespVO {
 
 /** 离职申请新增/修改 Request VO */
 export interface OaResignApplySaveReqVO {
-  id?: number // 编号
+  id?: number // 申请编号
   title?: string // 标题
-  urgency?: number // 紧急程度
+  urgency?: number // 紧急程度，字典 oa_apply_urgency
   reason?: string // 申请原因
-  handoverUserId?: number // 工作交接人
+  handoverUserId?: number // 工作交接人用户编号
   unfinishedWork?: string // 未完成事宜
   hasPendingReimbursement?: boolean // 是否有费用报销未完成
 }

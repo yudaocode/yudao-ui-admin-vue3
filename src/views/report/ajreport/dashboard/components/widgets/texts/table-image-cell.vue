@@ -10,8 +10,7 @@ defineOptions({ name: 'TableImageCell' })
 const props = withDefaults(
   defineProps<{
     value?: any
-    // 列名，作为图片的替代文字
-    alt?: string
+    alt?: string // 列名，作为图片的替代文字
   }>(),
   {
     alt: ''

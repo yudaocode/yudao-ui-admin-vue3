@@ -35,7 +35,7 @@ export interface AiRequestLogRespVO {
   inputTokens?: number | null // 输入 Token，未知为 null
   outputTokens?: number | null // 输出 Token，未知为 null
   totalTokens?: number | null // 合计 Token，未知为 null
-  responseMetadata?: Record<string, any> | null // 响应元数据（JSON 对象）
+  responseMetadata?: Record<string, any> | null // 响应元数据快照
   createTime: Date // 创建时间
 }
 
@@ -45,9 +45,9 @@ export interface AiRequestLogStatisticsRespVO {
   successCount: number // 成功数
   failCount: number // 失败数
   cancelCount: number // 取消数
-  inputTokens?: number | null // 已知输入 Token 合计
-  outputTokens?: number | null // 已知输出 Token 合计
-  totalTokens?: number | null // 完整用量的合计 Token
+  inputTokens?: number | null // 已知输入 Token 合计，没有任何已知值时为空
+  outputTokens?: number | null // 已知输出 Token 合计，没有任何已知值时为空
+  totalTokens?: number | null // 完整用量记录的合计 Token，没有完整用量记录时为空
   knownUsageCount: number // 完整用量条数
   unknownUsageCount: number // 用量未知条数
 }

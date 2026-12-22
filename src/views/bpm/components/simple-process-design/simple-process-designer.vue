@@ -28,8 +28,7 @@ const emits = defineEmits<{
 const props = withDefaults(
   defineProps<{
     modelName?: string
-    // 流程表单 ID
-    modelFormId?: number
+    modelFormId?: number // 流程表单 ID
     modelFormType?: number // 表单类型
     startUserIds?: unknown[] // 可发起流程的人员编号
     startDeptIds?: unknown[] // 可发起流程的部门编号

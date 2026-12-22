@@ -25,12 +25,9 @@ defineOptions({ name: 'AjUniverSheet' })
 const emit = defineEmits<{
   ready: []
   error: [error: Error]
-  // 选区变化（设计器）
-  selection: [cell: UniverCellInfo]
-  // 外部元素拖放到单元格上（设计器的字段拖入）
-  drop: [cell: { row: number; column: number; sheetId: string }]
-  // 点击了图表（设计器）
-  'chart-click': [chartId: string]
+  selection: [cell: UniverCellInfo] // 选区变化（设计器）
+  drop: [cell: { row: number; column: number; sheetId: string }] // 外部元素拖放到单元格上（设计器的字段拖入）
+  'chart-click': [chartId: string] // 点击了图表（设计器）
 }>()
 
 const containerRef = ref<HTMLElement>()

@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface BpmUserGroupPageReqVO extends PageParam {
   id?: number // 编号
   name?: string // 组名
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -14,7 +14,7 @@ export interface BpmUserGroupSaveReqVO {
   name: string // 组名
   description: string // 描述
   userIds: number[] // 成员编号数组
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 用户组 Response VO */
@@ -23,7 +23,7 @@ export interface BpmUserGroupRespVO {
   name: string // 组名
   description: string // 描述
   userIds: number[] // 成员编号数组
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
 }
 

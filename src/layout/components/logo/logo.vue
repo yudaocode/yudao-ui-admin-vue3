@@ -9,8 +9,7 @@ defineOptions({ name: 'Logo' })
 
 const props = withDefaults(
   defineProps<{
-    // 紧凑模式：只显示图片、隐藏标题；默认 false，标题按布局与折叠规则显示
-    compact?: boolean
+    compact?: boolean // 紧凑模式：只显示图片、隐藏标题；默认 false，标题按布局与折叠规则显示
   }>(),
   { compact: false }
 )

@@ -6,13 +6,13 @@ export interface AjShareRespVO {
   code: string // 分享编码
   validDays: number // 有效天数：0 永久，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
   expireTime?: Date // 过期时间：永久有效时为空
-  url: string // 应用内路径：展示、复制前用 resolveShareUrl 补全
+  url: string // 分享链接：应用内路径，前端按当前站点和部署路径补全为完整地址
   reportCode: string // 报表编码
   reportName: string // 报表名称
   reportType?: string // 报表类型：打印模板为 print
   passwordEnabled: boolean // 是否设置了分享码
   createTime?: Date // 创建时间
-  updateTime?: Date // 创建或最近一次延期的时间
+  updateTime?: Date // 更新时间（创建或最近一次延期）
 }
 
 /** 分享分页 Request VO */
@@ -28,14 +28,14 @@ export interface AjShareCreateReqVO {
   reportCode: string // 报表编码
   validDays: number // 有效天数：0 永久，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
   passwordEnabled: boolean // 是否设置分享码
-  password?: string // 自定义分享码：4 ~ 10 位字母或数字，不填时随机生成 4 位
+  password?: string // 自定义分享码：开启分享码时生效，4 ~ 10 位字母或数字，区分大小写；不填时随机生成 4 位
 }
 
 /** 分享创建 Response VO */
 export interface AjShareCreateRespVO {
   code: string // 分享编码
-  url: string // 应用内路径：展示、复制前用 resolveShareUrl 补全
-  password?: string // 分享码：只在创建时返回一次，可能为空
+  url: string // 分享链接：应用内路径，前端按当前站点和部署路径补全为完整地址
+  password?: string // 分享码：只在创建时返回一次，没有设置时为空
   expireTime?: Date // 过期时间：永久有效时为空
 }
 

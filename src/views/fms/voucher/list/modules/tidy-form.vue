@@ -60,7 +60,6 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm(accountSetId = 0, month = '', words: FmsVoucherWordRespVO[] = []) {
-  formRef.value?.resetFields()
   formData.value = {
     accountSetId,
     month,
@@ -68,6 +67,7 @@ function resetForm(accountSetId = 0, month = '', words: FmsVoucherWordRespVO[] =
     startNumber: 1,
     type: FMS_VOUCHER_TIDY_TYPE.FILL_GAPS
   }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

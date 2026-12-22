@@ -68,8 +68,7 @@ export interface FriendNotificationPayload {
   displayName?: string
   silent?: boolean
   pinned?: boolean
-  // FRIEND_DELETE：是否级联清理本端相关数据（如私聊会话）
-  clear?: boolean
+  clear?: boolean // FRIEND_DELETE：是否级联清理本端相关数据（如私聊会话）
 }
 
 /**

@@ -8,7 +8,7 @@ export interface OaVehicleRespVO {
   deptId?: number // 所属部门编号
   deptName?: string // 所属部门名称
   type?: string // 车型
-  category?: string // 车辆分类
+  category?: string // 车辆分类，字典 oa_vehicle_category
   brandModel?: string // 品牌型号
   seatCount?: number // 座位数
   barePrice?: number // 裸车价格（元）
@@ -16,7 +16,7 @@ export interface OaVehicleRespVO {
   commercialInsuranceExpireTime?: Date | string // 商业险到期时间
   inspectionExpireTime?: Date | string // 年检到期时间
   picUrl?: string // 车辆照片 URL
-  status?: number // 车辆信息管理状态
+  status?: number // 车辆台账状态，字典 oa_vehicle_status
   sort?: number // 显示顺序
   remark?: string // 备注
   createTime?: Date // 创建时间
@@ -29,7 +29,7 @@ export interface OaVehicleSaveReqVO {
   name?: string // 车辆名称
   deptId?: number // 所属部门编号
   type?: string // 车型
-  category?: string // 车辆分类
+  category?: string // 车辆分类，字典 oa_vehicle_category
   brandModel?: string // 品牌型号
   seatCount?: number // 座位数
   barePrice?: number // 裸车价格（元）
@@ -37,7 +37,7 @@ export interface OaVehicleSaveReqVO {
   commercialInsuranceExpireTime?: Date | string // 商业险到期时间
   inspectionExpireTime?: Date | string // 年检到期时间
   picUrl?: string // 车辆照片 URL
-  status?: number // 车辆信息管理状态
+  status?: number // 车辆状态，参见 OaVehicleStatusEnum 枚举
   sort?: number // 显示顺序
   remark?: string // 备注
 }

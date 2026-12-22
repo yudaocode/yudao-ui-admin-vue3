@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 请假申请分页查询 Request VO */
 export interface BpmOALeavePageReqVO extends PageParam {
-  status?: number // 审批结果
+  status?: number // 状态，参见 BpmProcessInstanceStatusEnum 枚举
   type?: number // 请假类型
   reason?: string // 原因，模糊匹配
   createTime?: string[] // 申请时间
@@ -14,7 +14,7 @@ export interface BpmOALeaveCreateReqVO {
   endTime: Date // 请假的结束时间
   type: number // 请假类型
   reason: string // 原因
-  startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
+  startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人 Map
 }
 
 /** 请假申请更新 Request VO：只传业务编号和修改了的字段，流程信息由后端从请假申请中读取 */

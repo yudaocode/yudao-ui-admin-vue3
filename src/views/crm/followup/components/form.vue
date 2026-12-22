@@ -110,7 +110,6 @@ function handleAddBusiness(_businessIds: number[], newBusinesses: CrmBusinessRes
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = {
     bizId: undefined,
     bizType: undefined,
@@ -122,6 +121,7 @@ function resetForm() {
     businesses: [],
     contacts: []
   }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

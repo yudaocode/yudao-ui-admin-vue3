@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface OaRegularApplyRespVO {
   id?: number // 编号
   title?: string // 标题
-  urgency?: number // 紧急程度
+  urgency?: number // 紧急程度，字典 oa_apply_urgency
   startTime?: Date // 开始时间
   endTime?: Date // 结束时间
   days?: number // 天数
@@ -14,7 +14,7 @@ export interface OaRegularApplyRespVO {
   deficiency?: string // 目前不足
   improvement?: string // 工作改进
   suggestion?: string // 产品意见建议
-  status?: number // 审批状态
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   creator?: string // 申请人编号
   creatorName?: string // 申请人昵称
@@ -24,9 +24,9 @@ export interface OaRegularApplyRespVO {
 
 /** 转正申请新增/修改 Request VO */
 export interface OaRegularApplySaveReqVO {
-  id?: number // 编号
+  id?: number // 申请编号
   title?: string // 标题
-  urgency?: number // 紧急程度
+  urgency?: number // 紧急程度，字典 oa_apply_urgency
   startTime?: Date // 开始时间
   endTime?: Date // 结束时间
   experience?: string // 试用期心得

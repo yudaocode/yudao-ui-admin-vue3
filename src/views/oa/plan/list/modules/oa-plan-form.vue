@@ -115,8 +115,8 @@ function handlePlanTypeChange(type: number) {
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = createDefaultFormData()
+  formRef.value?.resetFields()
   handlePlanTypeChange(formData.value.type)
 }
 

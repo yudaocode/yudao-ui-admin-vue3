@@ -76,8 +76,8 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm(accountSetId = 0, month = '', words: FmsVoucherWordRespVO[] = []) {
-  formRef.value?.resetFields()
   formData.value = createDefault(accountSetId, month, words)
+  formRef.value?.resetFields()
 }
 
 /** 创建默认凭证移动参数 */

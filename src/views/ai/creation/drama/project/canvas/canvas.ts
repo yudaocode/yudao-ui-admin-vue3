@@ -26,12 +26,11 @@ export interface DramaCanvasData {
   width?: number // 分组的宽、高
   height?: number
   directorSourceId?: string // 预演：复制来源的节点，用于复制 3D 导演工程
-  // 关联的业务数据：剧本、角色（及形象）、场景、道具、分镜
   business?: {
     id: number
     type: 'script' | 'character' | 'location' | 'prop' | 'storyboard'
     appearanceId?: number
-  }
+  } // 关联的业务数据：剧本、角色（及形象）、场景、道具、分镜
 }
 
 export interface DramaCanvasNode {

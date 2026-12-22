@@ -46,8 +46,7 @@ const props = withDefaults(
   defineProps<{
     shareToken?: string
     reportCode?: string
-    // 内嵌在宿主页里：拉伸铺满按容器尺寸缩放（根节点本来就占满父容器）
-    embedded?: boolean
+    embedded?: boolean // 内嵌在宿主页里：拉伸铺满按容器尺寸缩放（根节点本来就占满父容器）
   }>(),
   {
     shareToken: '',

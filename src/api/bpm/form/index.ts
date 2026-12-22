@@ -8,20 +8,20 @@ export interface BpmFormPageReqVO extends PageParam {
 /** 动态表单新增/修改 Request VO */
 export interface BpmFormSaveReqVO {
   id?: number // 表单编号
-  name: string // 表单名
+  name: string // 表单名称
   conf: string // 表单的配置，JSON 字符串
   fields: string[] // 表单项的数组，JSON 字符串的数组
-  status: number // 表单状态
+  status: number // 表单状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
 }
 
 /** 动态表单 Response VO */
 export interface BpmFormRespVO {
   id: number // 表单编号
-  name: string // 表单名
+  name: string // 表单名称
   conf: string // 表单的配置，JSON 字符串
   fields: string[] // 表单项的数组，JSON 字符串的数组
-  status: number // 表单状态
+  status: number // 表单状态，参见 CommonStatusEnum 枚举
   remark: string // 备注
   createTime: Date // 创建时间
 }

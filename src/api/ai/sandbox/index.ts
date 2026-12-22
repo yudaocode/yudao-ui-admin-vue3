@@ -27,8 +27,8 @@ export interface AiSandboxBackendConfig {
 export interface AiSandboxConfigSaveReqVO {
   id?: number // 编号
   name: string // 配置名称
-  backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum 枚举
-  backendConfig?: AiSandboxBackendConfig // 后端参数：Docker 的镜像与资源限制，远程 Runner 的 SSH 连接
+  backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum 枚举；创建后不能修改
+  backendConfig?: AiSandboxBackendConfig // 后端参数：Docker 的镜像与资源限制；远程 Runner 的 SSH 连接
   workspaceRoot: string // 工作目录根
   idleTimeoutSeconds?: number // 闲置回收时间，单位：秒
   reuseEnabled?: boolean // 是否复用容器：同一用户、同一 Agent 的会话共用实例，各用会话子目录
@@ -45,11 +45,11 @@ export interface AiSandboxConfigRespVO {
   id: number // 编号
   name: string // 配置名称
   backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum 枚举
-  backendConfig?: AiSandboxBackendConfig // 后端参数：Docker 的镜像与资源限制，远程 Runner 的 SSH 连接
+  backendConfig?: AiSandboxBackendConfig // 后端参数：Docker 的镜像与资源限制；远程 Runner 的 SSH 连接
   workspaceRoot?: string // 工作目录根
   idleTimeoutSeconds?: number // 闲置回收时间，单位：秒
-  reuseEnabled?: boolean // 是否复用容器
-  userIds?: number[] // 允许使用的用户编号
+  reuseEnabled?: boolean // 是否跨会话复用容器
+  userIds?: number[] // 允许使用的用户编号；为空表示不授权任何用户
   status: number // 状态，参见 CommonStatusEnum 枚举
   shellEnabled?: boolean // 是否提供命令执行工具（Bash、BashOutput、KillShell）
   readEnabled?: boolean // 是否提供文件读取工具（Read）

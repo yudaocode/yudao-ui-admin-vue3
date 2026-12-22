@@ -58,7 +58,7 @@ const formRules = reactive({
 })
 const formRef = ref<FormInstance>()
 
-// 思考配置：档位行只在表单内编辑，提交时转换成 reasoningConfig
+/** 思考配置：档位行只在表单内编辑，提交时转换成 reasoningConfig */
 interface ReasoningRow extends AiReasoningFormRow {
   key: number // 行标识
 }

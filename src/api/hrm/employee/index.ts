@@ -247,7 +247,7 @@ export interface HrmEmployeeImportRespVO {
   failureJobNumbers: Record<string, string> // 导入失败的工号及原因
 }
 
-// HRM 员工导入响应
+/** HRM 员工导入响应 */
 export interface HrmEmployeeImportResponse {
   code: number // 响应码
   msg: string // 响应消息

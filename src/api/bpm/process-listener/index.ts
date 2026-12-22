@@ -5,7 +5,7 @@ export interface BpmProcessListenerPageReqVO extends PageParam {
   name?: string // 监听器名字
   type?: string // 监听器类型
   event?: string // 监听事件
-  status?: number // 监听器状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 流程监听器新增/修改 Request VO */
@@ -13,7 +13,7 @@ export interface BpmProcessListenerSaveReqVO {
   id?: number // 编号
   name: string // 监听器名字
   type: string // 监听器类型
-  status: number // 监听器状态
+  status: number // 监听器状态，参见 CommonStatusEnum 枚举
   event: string // 监听事件
   valueType: string // 监听器值类型
   value: string // 监听器值
@@ -24,7 +24,7 @@ export interface BpmProcessListenerRespVO {
   id: number // 编号
   name: string // 监听器名字
   type: string // 监听器类型
-  status: number // 监听器状态
+  status: number // 监听器状态，参见 CommonStatusEnum 枚举
   event: string // 监听事件
   valueType: string // 监听器值类型
   value: string // 监听器值

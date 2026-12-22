@@ -15,8 +15,8 @@ export interface OaVehicleApplyRespVO {
   endLocation?: string // 预计回车地点
   reason?: string // 用车事由
   passenger?: string // 随行人
-  status?: number // 审批状态
-  returnStatus?: number // 还车状态
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
+  returnStatus?: number // 还车状态，字典 oa_vehicle_return_status
   processInstanceId?: string // 流程实例编号
   remark?: string // 备注
   fileUrls: string[] // 附件地址列表

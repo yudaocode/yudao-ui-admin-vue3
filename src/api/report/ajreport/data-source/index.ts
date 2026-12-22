@@ -5,15 +5,15 @@ import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 /** 数据源 Response VO */
 export interface AjDataSourceRespVO {
   id?: number // 编号，精简列表不返回
-  code: string // 数据源编码，唯一，创建后不可改；数据集通过 sourceCode 引用
+  code: string // 数据源编码
   name: string // 数据源名称
   description?: string // 数据源描述
-  type: string // 数据源类型，取值见 type-list 的 type，创建后不可改
+  type: string // 数据源类型，参见 AjDataSourceTypeEnum 枚举
   config?: string // 连接配置 JSON 字符串，分页不返回
   status?: number // 状态，参见 CommonStatusEnum 枚举
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间
-  version?: number // 乐观锁版本号，修改时必须带回
+  version?: number // 版本号，修改时带回
 }
 
 /** 数据源新增/修改 Request VO */
@@ -43,7 +43,7 @@ export interface AjDataSourceTestReqVO {
 
 /** 数据源类型的连接表单 Response VO：前端只按 type 取 fields；类型下拉、名称、排序、启用取宿主字典 report_aj_data_source_type */
 export interface AjDataSourceTypeRespVO {
-  type: string // 类型，参见 AjDataSourceTypeEnum 枚举
+  type: string // 数据源类型，参见 AjDataSourceTypeEnum 枚举
   fields: {
     name: string // 在 config 里的键名
     label: string // 显示名
@@ -108,10 +108,7 @@ export const testDataSourceConnection = async (data: AjDataSourceTestReqVO) => {
   })
 }
 
-/**
- * 查询各数据源类型的连接表单定义：返回后端枚举的全部类型，不读字典
- * 只供新增/修改弹窗按 type 取动态连接字段；类型下拉、列表名称、搜索下拉直接用宿主字典 DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE
- */
+/** 查询各数据源类型的连接表单定义：返回后端枚举的全部类型，不读字典 */
 export const getDataSourceTypeList = async () => {
   return await request.get<AjDataSourceTypeRespVO[]>({ url: '/report/aj/data-source/type-list' })
 }

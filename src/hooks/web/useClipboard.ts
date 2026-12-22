@@ -4,8 +4,7 @@ import { getCurrentScope, onScopeDispose, ref } from 'vue'
 // 只有真正写入成功才更新 text、copied；业务页面原有的 @vueuse/core useClipboard 不受影响
 
 interface UseClipboardOptions {
-  // 复制成功后 copied 保持为 true 的毫秒数
-  copiedDuring?: number
+  copiedDuring?: number // 复制成功后 copied 保持为 true 的毫秒数
 }
 
 const hasClipboardApi = (): boolean => {

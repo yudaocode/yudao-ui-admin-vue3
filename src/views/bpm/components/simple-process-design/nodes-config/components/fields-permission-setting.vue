@@ -8,10 +8,8 @@ defineOptions({ name: 'FieldsPermissionSetting' })
 
 const props = withDefaults(
   defineProps<{
-    // 标题，为空时不展示
-    title?: string
-    // 是否允许「可编辑」。例如说：抄送节点仅能查看
-    writable?: boolean
+    title?: string // 标题，为空时不展示
+    writable?: boolean // 是否允许「可编辑」。例如说：抄送节点仅能查看
   }>(),
   {
     title: '',

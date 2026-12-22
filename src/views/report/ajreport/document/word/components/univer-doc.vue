@@ -20,8 +20,7 @@ defineOptions({ name: 'AjUniverDoc' })
 const emit = defineEmits<{
   ready: []
   error: [error: Error]
-  // 光标、选区变化（设计器）
-  selection: [selection: AjWordSelection]
+  selection: [selection: AjWordSelection] // 光标、选区变化（设计器）
 }>()
 
 const containerRef = ref<HTMLElement>()

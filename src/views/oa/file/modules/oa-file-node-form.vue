@@ -102,13 +102,13 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = {
     id: undefined,
     name: '',
     parentId: OA_FILE_PARENT_ID_ROOT,
     type: OA_FILE_NODE_TYPE.FOLDER
   }
+  formRef.value?.resetFields()
   directoryList.value = []
 }
 

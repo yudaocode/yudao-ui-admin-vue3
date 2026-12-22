@@ -60,7 +60,7 @@ export interface HrmAttendanceMonthDailyOverviewRespVO {
   postName?: string // 职位名称
   year: number // 年份
   month: number // 月份
-  dailyClockMap: Record<string, HrmAttendanceDailyOverviewRespVO> // 每日打卡概况
+  dailyClockMap: Record<string, HrmAttendanceDailyOverviewRespVO> // 每日打卡概况，Key 为日期 YYYY-MM-DD
 }
 
 /** HRM 每日考勤明细 VO */

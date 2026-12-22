@@ -43,14 +43,12 @@ export interface SimpleFlowNode {
   rejectHandler?: RejectHandler // 审批任务拒绝处理
   returnApproveMode?: BpmReturnApproveModeEnum // 退回后的审批方式
   assignEmptyHandler?: AssignEmptyHandler // 审批人为空的处理
-  // 审批节点的审批人与发起人相同时，对应的处理类型
-  assignStartUserHandlerType?: number
+  assignStartUserHandlerType?: number // 审批节点的审批人与发起人相同时，对应的处理类型
   taskCreateListener?: ListenerHandler // 创建任务监听器
   taskAssignListener?: ListenerHandler // 指派任务监听器
   taskCompleteListener?: ListenerHandler // 完成任务监听器
   conditionSetting?: ConditionSetting // 条件设置
-  // 活动的状态，用于前端节点状态展示
-  activityStatus?: number
+  activityStatus?: number // 活动的状态，用于前端节点状态展示
   delaySetting?: DelaySetting // 延迟设置
   routerGroups?: RouterSetting[] // 路由分支
   defaultFlowId?: string
@@ -66,8 +64,7 @@ export interface SimpleFlowNode {
  */
 export type RejectHandler = {
   type: BpmUserTaskRejectHandlerTypeEnum // 审批拒绝类型
-  // 退回节点 Id
-  returnNodeId?: string
+  returnNodeId?: string // 退回节点 Id
 }
 
 /**
@@ -77,10 +74,8 @@ export type TimeoutHandler = {
   enable: boolean // 是否开启超时处理
   type?: number // 超时执行的动作
   timeDuration?: string // 超时时间设置
-  // 执行动作是自动提醒, 最大提醒次数
-  maxRemindCount?: number
-  // 执行动作是自动跳转, 跳转的目标节点 Id
-  jumpNodeId?: string
+  maxRemindCount?: number // 执行动作是自动提醒, 最大提醒次数
+  jumpNodeId?: string // 执行动作是自动跳转, 跳转的目标节点 Id
 }
 
 /**
@@ -414,8 +409,7 @@ export type TriggerSetting = {
  * HTTP 请求触发器结构定义
  */
 export type HttpRequestTriggerSetting = {
-  // 请求 URL
-  url: string
+  url: string // 请求 URL
   header?: HttpRequestParam[] // 请求头参数设置
   body?: HttpRequestParam[] // 请求体参数设置
   response?: Record<string, string>[] // 请求响应设置

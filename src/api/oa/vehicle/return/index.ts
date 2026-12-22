@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** 还车申请 Response VO */
 export interface OaVehicleReturnRespVO {
   id?: number // 编号
-  no?: string // 还车申请单号（后端生成）
+  no?: string // 还车申请单号
   applyId?: number // 用车申请编号
   vehicleId?: number // 车辆编号
   userId?: number // 申请人编号
@@ -14,7 +14,7 @@ export interface OaVehicleReturnRespVO {
   passenger?: string // 随行人
   actualReturnTime?: Date | string // 实际回车时间
   returnLocation?: string // 实际回车地点
-  status?: number // 审批状态
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   remark?: string // 还车说明
   fileUrls: string[] // 附件地址列表

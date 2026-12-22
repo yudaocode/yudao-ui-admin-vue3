@@ -18,7 +18,7 @@ export interface OaContactRespVO {
   avatar?: string // 头像地址
   remark?: string // 备注
   shares?: OaContactShareVO[] // 共享记录列表
-  share?: OaContactShareVO // 我共享的列表中当前行的接收关系
+  share?: OaContactShareVO // 当前行的共享关系，仅我共享的列表返回
   sharerName?: string // 分享给当前用户的共享人昵称
   handleStatus?: boolean // 当前接收人的处理状态
   sharedCategoryId?: number // 当前接收人的分类编号

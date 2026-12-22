@@ -18,7 +18,7 @@ export interface CrmReceivableRespVO {
   planId?: number // 回款计划编号
   returnType?: number // 回款方式
   price: number // 回款金额
-  returnTime: Date // 计划回款日期
+  returnTime: Date // 回款日期
   customerId: number // 客户编号
   customerName: string // 客户名字
   contractId: number // 合同编号

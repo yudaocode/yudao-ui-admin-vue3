@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 考勤地点配置
+/** HRM 考勤地点配置 */
 export interface HrmAttendancePoint {
   name: string // 地点名称
   address?: string // 定位地址
@@ -9,13 +9,13 @@ export interface HrmAttendancePoint {
   radius?: number // 有效打卡半径（米）
 }
 
-// HRM 考勤 WiFi 配置
+/** HRM 考勤 WiFi 配置 */
 export interface HrmAttendanceWifi {
   ssid: string // WiFi 名称
   mac?: string // MAC 地址
 }
 
-// HRM 考勤班次配置
+/** HRM 考勤班次配置 */
 export interface HrmAttendanceShift {
   weeks: number[] // 工作日数组
   startTime: string // 上班时间
@@ -29,13 +29,13 @@ export interface HrmAttendanceShift {
   excludeRestTime: boolean // 休息时间是否不计入工作时长
 }
 
-// HRM 考勤特殊日期配置
+/** HRM 考勤特殊日期配置 */
 export interface HrmAttendanceSpecialDate {
   type?: number // 日期类型
   date?: Date // 特殊日期
 }
 
-// HRM 考勤扣款规则
+/** HRM 考勤扣款规则 */
 export interface HrmAttendanceDeductRule {
   lateMethod: number // 迟到扣款方式
   lateDeductMoney: number // 迟到扣款金额

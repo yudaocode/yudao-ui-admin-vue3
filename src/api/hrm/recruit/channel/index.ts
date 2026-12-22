@@ -22,7 +22,7 @@ export interface HrmRecruitChannelSaveReqVO {
 /** 招聘渠道状态修改 VO */
 export interface HrmRecruitChannelStatusReqVO {
   id: number // 招聘渠道编号
-  status: number // 状态
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 招聘渠道删除 VO */

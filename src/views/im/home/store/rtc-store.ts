@@ -19,7 +19,7 @@ type GroupActiveCallCache = ImRtcGroupCallRespVO & {
   participantsLoaded?: boolean // 是否已拉取完整参与者列表
 }
 
-// RTC_CALL 通话信令载荷；按 status 区分子类型语义
+/** RTC_CALL 通话信令载荷；按 status 区分子类型语义 */
 export interface ImRtcCallNotification {
   status: ImRtcParticipantStatusValue
   room: string
@@ -32,15 +32,14 @@ export interface ImRtcCallNotification {
   inviterUserId?: number
   inviterNickname?: string
   inviterAvatar?: string
-  // INVITE 专属：本次被邀请人列表；包含收件人自身，前端来电小条按需过滤展示「邀请的其他人」
-  inviteeIds?: number[]
+  inviteeIds?: number[] // INVITE 专属：本次被邀请人列表；包含收件人自身，前端来电小条按需过滤展示「邀请的其他人」
   // REJECT 专属：操作者展示信息（其它子类型走 RTC_CALL_END）
   operatorUserId?: number
   operatorNickname?: string
   operatorAvatar?: string
 }
 
-// RTC_PARTICIPANT_CONNECTED 通话参与者加入载荷（LiveKit webhook 转推）
+/** RTC_PARTICIPANT_CONNECTED 通话参与者加入载荷（LiveKit webhook 转推） */
 export interface ImRtcParticipantConnectedNotification {
   room: string
   userId: number
@@ -50,7 +49,7 @@ export interface ImRtcParticipantConnectedNotification {
   inviterUserId?: number
 }
 
-// RTC_PARTICIPANT_DISCONNECTED 通话参与者离开载荷（LiveKit webhook 转推）
+/** RTC_PARTICIPANT_DISCONNECTED 通话参与者离开载荷（LiveKit webhook 转推） */
 export interface ImRtcParticipantDisconnectedNotification {
   room: string
   userId: number
@@ -58,7 +57,7 @@ export interface ImRtcParticipantDisconnectedNotification {
   groupId?: number
 }
 
-// RTC_CALL_END 通话结束载荷（入消息流；私聊渲染消息气泡，群聊渲染系统提示行）
+/** RTC_CALL_END 通话结束载荷（入消息流；私聊渲染消息气泡，群聊渲染系统提示行） */
 export interface ImRtcCallEndNotification {
   room: string
   conversationType: number

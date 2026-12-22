@@ -16,7 +16,7 @@ export interface AjDocumentDesignRespVO {
   reportName?: string // 报表名称
   reportType?: string // 报表类型：excel、word、pdf
   setCodes?: string[] // 数据集编码
-  setParam?: string // 查询参数 JSON：{ 数据集编码: { 参数名: 值 } }；预览返回本次实际使用的参数
+  setParam?: string // 查询参数 JSON：按数据集编码分组，每组是参数名到参数值的映射；预览返回本次实际使用的参数
   content?: string // Univer 快照 JSON
   version?: number // 版本号：始终返回，0 是合法值；保存设计时带回
   createTime?: Date // 创建时间
@@ -101,12 +101,10 @@ export const getDocumentDesign = async (reportCode: string) => {
   })
 }
 
-/**
- * 保存数据报表设计：返回新的版本号
- * 设计器保存后继续编辑，下次保存要带这个版本号做并发校验；不重新加载，避免重建画布、丢失撤销记录和选区，
- * 也避免静默读到别人随后保存的版本、绕过冲突提示
- */
+/** 保存数据报表设计：返回新的版本号 */
 export const designDocument = async (data: AjDocumentDesignReqVO) => {
+  // 设计器保存后继续编辑，下次保存要带这个版本号做并发校验；不重新加载，避免重建画布、丢失撤销记录和选区，
+  // 也避免静默读到别人随后保存的版本、绕过冲突提示
   return await request.put<number>({ url: '/report/aj/document/design', data })
 }
 

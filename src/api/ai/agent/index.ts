@@ -70,7 +70,7 @@ export interface AiAgentSaveReqVO {
   compactionEnabled?: boolean // 是否启用上下文压缩
   compactionConfig?: AiAgentCompactionConfig // 上下文压缩参数，为空或缺省的项沿用全局配置
   agentMode?: number // Agent 类型，参见 AiAgentModeEnum 枚举
-  a2aConfig?: AiAgentA2aConfig // 远端 A2A 连接配置
+  a2aConfig?: AiAgentA2aConfig // 远端 A2A 的连接配置；Agent 类型为远端 A2A 时必填
 }
 
 /** AI Agent Response VO */
@@ -100,7 +100,7 @@ export interface AiAgentRespVO {
   toolEnabled?: boolean // 是否启用工具
   toolIds?: number[] // 工具编号集合
   workflowEnabled?: boolean // 是否启用工作流
-  workflowIds?: number[] // 工作流编号集合
+  workflowIds?: number[] // 工作流编号集合：已发布的工作流挂载为可调用的工具
   knowledgeEnabled?: boolean // 是否启用知识库
   knowledgeBaseIds?: number[] // 知识库编号集合
   webSearchEnabled?: boolean // 是否启用联网搜索
@@ -109,19 +109,19 @@ export interface AiAgentRespVO {
   subAgentIds?: number[] // 子 Agent 编号集合
   sandboxConfigId?: number // 沙箱配置编号，为空表示不使用沙箱
   sensitiveFilterEnabled?: boolean // 是否开启敏感词过滤
-  sensitiveWordConfigId?: number // 敏感词配置编号
+  sensitiveWordConfigId?: number // 敏感词配置编号；开启敏感词过滤时必填
   hookIds?: number[] // Hook 编号数组，按选择顺序执行
   version?: string // 版本号
   maxIterations?: number // 最大迭代轮数：一条回复里工具循环的轮数上限
   showToolProcess?: boolean // 是否在对话里展示工具调用的入参与结果
   toolChoiceStrategy?: number // 工具选择策略，参见 AiToolChoiceStrategyEnum 枚举
-  toolChoiceName?: string // 指定的工具名称
+  toolChoiceName?: string // 指定的工具名称；工具选择策略为「指定工具」时必填
   taskEnabled?: boolean // 是否启用任务（todo_write）
   askQuestionEnabled?: boolean // 是否启用向用户提问（ask_question）
   compactionEnabled?: boolean // 是否启用上下文压缩
   compactionConfig?: AiAgentCompactionConfig // 上下文压缩参数，为空或缺省的项沿用全局配置
   agentMode?: number // Agent 类型，参见 AiAgentModeEnum 枚举
-  a2aConfig?: AiAgentA2aConfig // 远端 A2A 连接配置，只在详情里返回给创建者
+  a2aConfig?: AiAgentA2aConfig // 远端 A2A 的连接配置；只在详情里返回
   status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
   updateTime: Date // 更新时间
@@ -174,12 +174,10 @@ export const deleteAgentMy = async (id: number) => {
   return await request.delete<boolean>({ url: '/ai/agent/delete-my?id=' + id })
 }
 
-/**
- * 根据描述生成 Agent 草稿：整份一次返回，只用于填充未保存的表单，不落库；
- * 带 systemPrompt 时在现有系统指令的基础上优化；
- * signal 用于关闭弹窗时丢弃进行中的请求，取消不弹出错误提示
- */
+/** 根据描述生成 Agent 草稿 */
 export const generateAgentDraft = async (data: AiAgentDraftGenerateReqVO, signal?: AbortSignal) => {
+  // 整份一次返回，只用于填充未保存的表单，不落库；带 systemPrompt 时在现有系统指令的基础上优化
+  // signal 用于关闭弹窗时丢弃进行中的请求，取消不弹出错误提示
   return await request.post<AiAgentDraftRespVO>({
     url: '/ai/agent/generate-draft',
     data,

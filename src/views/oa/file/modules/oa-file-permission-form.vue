@@ -72,7 +72,6 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm(nodeId: number) {
-  formRef.value?.resetFields()
   formData.value = {
     id: undefined,
     nodeId,
@@ -82,6 +81,7 @@ function resetForm(nodeId: number) {
     inherit: true,
     expireTime: undefined
   }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

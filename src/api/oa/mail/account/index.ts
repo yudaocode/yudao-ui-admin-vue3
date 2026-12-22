@@ -17,7 +17,7 @@ export interface OaMailAccountSaveReqVO {
   providerId: number | undefined // 服务配置编号
   mail: string // 邮箱地址
   username: string // 登录用户名
-  password?: string // 密码或授权码，修改时留空表示不变
+  password?: string // 密码或授权码，新增时必填，修改时留空表示不变
   defaultStatus: boolean // 是否默认发件账号
   status: number // 状态
 }

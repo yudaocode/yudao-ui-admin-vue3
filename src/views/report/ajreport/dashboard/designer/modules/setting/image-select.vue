@@ -8,9 +8,7 @@ defineOptions({ name: 'ImageSelect' })
 const props = withDefaults(
   defineProps<{
     value?: string
-    // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
-    // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
-    multiple?: boolean
+    multiple?: boolean // 多图位（如轮播图）时为 true：可勾选多张，提交时按勾选顺序发出 select-multiple，由表单从当前图片位起依次填入；为 false 时只选一张
   }>(),
   {
     value: '',

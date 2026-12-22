@@ -51,8 +51,7 @@ import TipSegments from './tip-segments.vue'
 defineOptions({ name: 'ImMessageHistory' })
 
 const emit = defineEmits<{
-  // 历史消息行上的"定位"按钮：通知父组件 MessagePanel 滚到对应消息位置 + 关掉自己
-  locate: [messageId: number]
+  locate: [messageId: number] // 历史消息行上的"定位"按钮：通知父组件 MessagePanel 滚到对应消息位置 + 关掉自己
 }>()
 
 const userStore = useUserStore()

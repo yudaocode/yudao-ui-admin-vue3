@@ -24,7 +24,7 @@ const { start, done } = useNProgress()
 
 const { loadStart, loadDone } = usePageLoading()
 
-// 首次加载的结果：成功；失败（已清理登录状态）；过期（加载期间已登出，结果作废，未改动任何状态）
+/** 首次加载的结果：成功；失败（已清理登录状态）；过期（加载期间已登出，结果作废，未改动任何状态） */
 type BootstrapResult = 'success' | 'failed' | 'stale'
 
 // 正在进行的首次加载（用户信息、生成菜单路由、注册动态路由）及其所属会话。

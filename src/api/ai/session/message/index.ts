@@ -304,8 +304,11 @@ export const sendSessionMessageStream = async (
 }
 
 /**
- * 回答提问：可逐题跳过；登记回答并投递续接任务，返回续接的助手消息编号，流式结果走续传接口；
- * 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
+ * 回答提问
+ *
+ * @param data 回答内容，可逐题跳过
+ * @param silent 为 true 时请求错误不弹提示，由调用方处理
+ * @returns 续接的助手消息编号，按它续传接收流式结果；重复提交返回原来的编号
  */
 export const answerSessionMessage = async (data: AiSessionMessageAnswerReqVO, silent = false) => {
   return await request.post<number>({ url: '/ai/session/message/answer', data, silent })

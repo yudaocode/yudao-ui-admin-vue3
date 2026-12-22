@@ -27,9 +27,7 @@ const emits = defineEmits<{
 
 const props = withDefaults(
   defineProps<{
-    // 默认不需要（不需要的情况下只返回 spu，需要的情况下返回 选中的 spu 和 sku 列表）
-    // 其它活动需要选择商品和商品属性导入此组件即可，需添加组件属性 :isSelectSku='true'
-    isSelectSku?: boolean // 是否需要选择 sku 属性
+    isSelectSku?: boolean // 是否同时选择 SKU：默认只返回 SPU，开启后返回选中的 SPU 和 SKU 列表
     radio?: boolean // 是否单选 sku
   }>(),
   {
