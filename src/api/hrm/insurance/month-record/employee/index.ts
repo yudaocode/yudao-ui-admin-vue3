@@ -66,20 +66,20 @@ export interface InsuranceMonthEmployeeProjectUpdateReqVO {
 export interface HrmInsuranceMonthEmployeeRecordUpdateReqVO {
   id: number // 员工月度社保记录编号
   schemeId: number // 社保方案编号
-  projects: InsuranceMonthEmployeeProjectUpdateReqVO[] // 社保项目数组
+  projects: InsuranceMonthEmployeeProjectUpdateReqVO[] // 社保项目列表
 }
 
 // 员工停止参保 Request VO
 /** HRM 员工停止参保 Request VO */
 export interface HrmInsuranceMonthEmployeeRecordStopListReqVO {
-  ids: number[] // 员工月度社保记录编号数组
+  ids: number[] // 员工月度社保记录编号列表
 }
 
 // 添加参保人员 Request VO
 /** HRM 添加参保人员 Request VO */
 export interface HrmInsuranceMonthEmployeeRecordCreateListReqVO {
   monthRecordId: number // 月度社保表编号
-  employeeIds: number[] // 员工编号数组
+  employeeIds: number[] // 员工编号列表
 }
 
 /** HRM 员工月度社保分页 Request VO */

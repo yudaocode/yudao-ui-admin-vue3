@@ -237,7 +237,7 @@ function openSchemeFromTemplate(template?: FmsClosingTemplateRespVO) {
 
 /** 打开凭证 */
 function openVoucher(voucherId: number) {
-  router.push({ path: '/fms/voucher/create', query: { id: voucherId } })
+  router.push({ name: 'FmsVoucherCreate', query: { id: voucherId } })
 }
 
 watch(() => props.accountSetId, init, { immediate: true })

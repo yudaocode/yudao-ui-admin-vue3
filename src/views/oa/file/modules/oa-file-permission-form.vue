@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
+import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file/permission'
 import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { saveFilePermission } from '@/api/oa/file/permission'
@@ -18,7 +18,7 @@ const { t } = useI18n()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaFilePermissionRespVO>({
+const formData = ref<OaFilePermissionSaveReqVO & { id?: number }>({
   id: undefined,
   nodeId: 0,
   subjectType: OA_FILE_SUBJECT_TYPE.USER,
@@ -62,7 +62,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     await saveFilePermission(formData.value)
-    message.success(t(formData.value.id ? 'common.updateSuccess' : 'common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

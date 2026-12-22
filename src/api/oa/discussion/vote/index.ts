@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** OA 投票选项 Response VO */
 export interface OaVoteOptionRespVO {
-  id?: number // 投票选项编号
+  id: number // 投票选项编号
   title: string // 选项标题
   color?: string // 选项颜色
   sort: number // 显示顺序

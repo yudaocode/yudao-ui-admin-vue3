@@ -75,7 +75,7 @@ export const getRqcPage = async (params: MesQcRqcPageReqVO) => {
 
 /** 查询退货检验单 */
 export const getRqc = async (id: number) => {
-  return await request.get<MesQcRqcRespVO>({ url: `/mes/qc/rqc/get?id=` + id })
+  return await request.get<MesQcRqcRespVO | null>({ url: `/mes/qc/rqc/get?id=` + id })
 }
 
 /** 新增退货检验单 */

@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** HRM 员工合同 VO */
 export interface HrmEmployeeContractRespVO {
-  id?: number // 合同编号
+  id: number // 合同编号
   employeeId?: number // 员工编号
   no?: string // 合同编码
   type?: number // 合同类型

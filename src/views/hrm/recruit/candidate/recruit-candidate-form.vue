@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateSaveReqVO } from '@/api/hrm/recruit/candidate'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
 import {
@@ -17,13 +17,12 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<HrmRecruitCandidateRespVO>({
+const formData = ref<HrmRecruitCandidateSaveReqVO>({
   id: undefined,
   name: '',
   mobile: '',
@@ -89,11 +88,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createRecruitCandidate(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRecruitCandidate(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

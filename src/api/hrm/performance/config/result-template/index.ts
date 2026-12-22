@@ -61,7 +61,7 @@ export const deletePerformanceResultTemplateList = async (ids: number[]) => {
   })
 }
 
-/** 获得绩效结果模板详情 */
+/** 查询绩效结果模板 */
 export const getPerformanceResultTemplate = async (id: number) => {
   return await request.get<HrmPerformanceResultTemplateRespVO>({
     url: '/hrm/performance/result-template/get?id=' + id

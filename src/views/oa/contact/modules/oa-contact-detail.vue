@@ -7,7 +7,7 @@ defineOptions({ name: 'OaContactDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 详情加载中
-const detailData = ref<OaContactRespVO>({ name: '' }) // 联系人详情
+const detailData = ref<Partial<OaContactRespVO>>({ name: '' }) // 联系人详情
 
 /** 打开详情 */
 async function open(id: number) {

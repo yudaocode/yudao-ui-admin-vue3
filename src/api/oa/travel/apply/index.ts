@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 出差申请 Response VO */
 export interface OaTravelApplyRespVO {
-  id?: number // 编号
+  id: number // 编号
   no?: string // 单据编号
   reason?: string // 出差事由
   startTime?: Date // 开始日期
@@ -42,7 +42,7 @@ export interface TravelApplyItemVO {
   arrivalAreaId?: number // 到达地区编号
   startTime?: Date // 开始日期
   endTime?: Date // 结束日期
-  transportType?: number // 交通方式
+  transportType?: number // 交通方式，字典 oa_transport_type
   remark?: string // 备注
 }
 

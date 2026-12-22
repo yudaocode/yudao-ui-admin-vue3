@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
+import type {
+  HrmRecruitInterviewRespVO,
+  HrmRecruitInterviewSaveReqVO
+} from '@/api/hrm/recruit/interview'
 import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitInterviewType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createRecruitInterview, updateRecruitInterview } from '@/api/hrm/recruit/interview'
@@ -14,7 +17,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 const { executeBatch } = useBatchOperation()
 
 type FormType = 'create' | 'update' | 'batch'
@@ -24,7 +26,7 @@ const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref<FormType>('create') // 表单的类型：create - 新增；update - 修改；batch - 批量新增
 const candidateIds = ref<number[]>([])
-const formData = ref<HrmRecruitInterviewRespVO>({
+const formData = ref<HrmRecruitInterviewSaveReqVO>({
   id: undefined,
   candidateId: 0,
   type: HrmRecruitInterviewType.VIDEO,
@@ -75,7 +77,7 @@ async function submitForm() {
   try {
     if (formType.value === 'update') {
       await updateRecruitInterview(formData.value)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     } else if (formType.value === 'batch') {
       const hasSuccess = await executeBatch(
         candidateIds.value.map((candidateId) =>
@@ -90,7 +92,7 @@ async function submitForm() {
         ...formData.value,
         candidateId: candidateIds.value[0]
       })
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
     }
     dialogVisible.value = false
     // 发送操作成功的事件

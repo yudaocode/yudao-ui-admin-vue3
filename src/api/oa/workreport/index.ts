@@ -13,7 +13,7 @@ export interface OaWorkReportPlanItemVO {
 
 /** OA 工作汇报 Response VO */
 export interface OaWorkReportRespVO {
-  id?: number // 汇报编号
+  id: number // 汇报编号
   no?: string // 汇报单号
   type: number // 汇报类型
   status?: number // 汇报状态

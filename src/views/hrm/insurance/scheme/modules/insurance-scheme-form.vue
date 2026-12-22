@@ -61,7 +61,22 @@ const formRules = reactive<FormRules>({
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
   areaId: [{ required: true, message: '参保城市不能为空', trigger: 'change' }],
   type: [{ required: true, message: '方案类型不能为空', trigger: 'change' }],
-  projectList: [{ validator: validateProjectList, trigger: 'change' }]
+  projectList: [
+    {
+      validator: (_rule, value: HrmInsuranceSchemeProjectSaveReqVO[] | undefined, callback) => {
+        if (!value?.some((project) => isSocialProject(project.type))) {
+          callback(new Error('请至少添加一个社保项目'))
+          return
+        }
+        if (value.some((project) => !project.name?.trim())) {
+          callback(new Error('参保项目名称不能为空'))
+          return
+        }
+        callback()
+      },
+      trigger: 'change'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
 const projectDropdownRefs = ref<Partial<Record<ProjectSectionKey, DropdownInstance>>>({})
@@ -127,11 +142,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createInsuranceScheme(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateInsuranceScheme(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -267,23 +281,6 @@ function resetStandardProjectValues() {
     project.corporateAmount = 0
     project.personalAmount = 0
   })
-}
-
-/** 校验参保项目 */
-function validateProjectList(
-  _rule: unknown,
-  value: HrmInsuranceSchemeProjectSaveReqVO[] | undefined,
-  callback: (error?: Error) => void
-) {
-  if (!value?.some((project) => isSocialProject(project.type))) {
-    callback(new Error('请至少添加一个社保项目'))
-    return
-  }
-  if (value.some((project) => !project.name?.trim())) {
-    callback(new Error('参保项目名称不能为空'))
-    return
-  }
-  callback()
 }
 
 /** 计算项目缴纳金额 */

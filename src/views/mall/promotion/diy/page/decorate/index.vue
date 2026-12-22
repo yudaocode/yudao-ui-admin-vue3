@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type {
   DiyPagePropertyRespVO,
-  DiyPagePropertyUpdateRequestVO
+  DiyPagePropertyUpdateReqVO
 } from '@/api/mall/promotion/diy/page'
 
 import { ElLoading } from 'element-plus'
@@ -42,7 +42,7 @@ async function submitForm() {
   // 提交请求：用全屏遮罩代替卸载编辑器，保留当前选中的组件
   const loadingInstance = ElLoading.service({ text: '保存中...' })
   try {
-    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateRequestVO)
+    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateReqVO)
     message.success(t('common.saveSuccess'))
   } finally {
     loadingInstance.close()

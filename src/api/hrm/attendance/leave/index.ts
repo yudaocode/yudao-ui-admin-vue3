@@ -41,12 +41,12 @@ export const getAttendanceLeavePage = async (params: HrmAttendanceLeavePageReqVO
   })
 }
 
-/** 导出请假 */
+/** 导出请假记录 Excel */
 export const exportAttendanceLeave = async (params: HrmAttendanceLeavePageReqVO) => {
   return await request.download({ url: '/hrm/attendance/leave/export-excel', params })
 }
 
-/** 获得请假详情 */
+/** 查询请假记录 */
 export const getAttendanceLeave = async (id: number) => {
   return await request.get<HrmAttendanceLeaveRespVO>({
     url: '/hrm/attendance/leave/get?id=' + id

@@ -19,7 +19,7 @@ export interface AfterSalePageReqVO extends PageParam {
 }
 
 /** 交易售后分页的每一条记录 Response VO */
-export interface AfterSaleRespPageItemVO {
+export interface AfterSalePageItemRespVO {
   no: string // 售后流水号
   status: number // 售后状态
   type: number // 售后类型
@@ -115,7 +115,7 @@ export interface AfterSaleRefuseReqVO {
 
 /** 查询售后订单分页 */
 export const getAfterSalePage = async (params: AfterSalePageReqVO) => {
-  return await request.get<PageResult<AfterSaleRespPageItemVO>>({
+  return await request.get<PageResult<AfterSalePageItemRespVO>>({
     url: '/trade/after-sale/page',
     params
   })

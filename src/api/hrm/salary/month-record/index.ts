@@ -40,21 +40,21 @@ export interface SalaryPayrollReadinessEmployeeVO {
 // 薪资核算就绪状态 VO
 /** HRM 薪资核算准备 Response VO */
 export interface HrmSalaryPayrollReadinessRespVO {
-  monthRecordId?: number // 月度工资表编号
-  title?: string // 工资表标题
+  monthRecordId?: number // 工资表编号
+  title?: string // 标题
   year?: number // 年份
   month?: number // 月份
-  startTime?: Date // 计薪开始时间
-  endTime?: Date // 计薪结束时间
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   socialSecurityYearMonth?: string // 社保年月
-  payrollEmployeeCount?: number // 计薪人数
-  salaryEmployeeCount?: number // 已定薪人数
-  noSalaryEmployeeCount?: number // 未定薪人数
-  noSalaryGroupEmployeeCount?: number // 未分配薪资组人数
-  changeEmployeeCount?: number // 异动人数
-  changeTypeCountMap?: Record<number, number> // 异动类型数量
-  noSalaryEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未定薪员工
-  noSalaryGroupEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未分配薪资组员工
+  payrollEmployeeCount?: number // 计薪员工人数
+  salaryEmployeeCount?: number // 已定薪员工人数
+  noSalaryEmployeeCount?: number // 未定薪员工人数
+  noSalaryGroupEmployeeCount?: number // 未分配薪资组员工人数
+  changeEmployeeCount?: number // 异动员工人数
+  changeTypeCountMap?: Record<number, number> // 变更类型数量映射
+  noSalaryEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未定薪员工列表
+  noSalaryGroupEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未分配薪资组员工列表
 }
 
 /** HRM 员工工资列表 Request VO */
@@ -64,14 +64,14 @@ export interface HrmSalaryMonthEmployeeRecordListReqVO {
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
   deptId?: number // 部门编号
-  employeeChangeType?: number // 员工异动类型
+  employeeChangeType?: number // 员工异动类型，参见 HrmSalaryEmployeeChangeTypeEnum 枚举
 }
 
 /** HRM 月度工资表分页 Request VO */
 export interface HrmSalaryMonthRecordPageReqVO extends PageParam {
   year?: number // 年份
   month?: number // 月份
-  status?: number // 核算状态
+  status?: number // 核算状态，参见 HrmSalaryMonthRecordStatusEnum 枚举
 }
 
 /** 创建下月工资表 */

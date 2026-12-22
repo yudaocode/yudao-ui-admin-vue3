@@ -18,7 +18,6 @@ import OqcLineList from './line-list.vue'
 defineOptions({ name: 'OqcForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -99,7 +98,13 @@ async function open(type: string, id?: number, data?: Partial<MesQcOqcRespVO>) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getOqc(id)
+      const detail = await getOqc(id)
+      if (!detail) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = detail
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -127,11 +132,10 @@ async function submitForm() {
     const data = formData.value as MesQcOqcSaveReqVO
     if (formType.value === 'create') {
       await createOqc(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateOqc(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

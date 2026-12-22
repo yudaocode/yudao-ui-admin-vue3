@@ -13,7 +13,7 @@ defineOptions({ name: 'OaResignApplyDetail' })
 const props = defineProps<{ id?: number | string }>() // 离职申请编号，BPM 通过业务编号传入
 const route = useRoute()
 const detailLoading = ref(false)
-const detailData = ref<OaResignApplyRespVO>({ hasPendingReimbursement: false })
+const detailData = ref<Partial<OaResignApplyRespVO>>({ hasPendingReimbursement: false })
 
 /** 查询详情 */
 async function getInfo() {

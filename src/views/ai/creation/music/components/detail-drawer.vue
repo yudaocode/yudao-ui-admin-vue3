@@ -103,7 +103,7 @@ defineExpose({ open })
             <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
               {{ detailData.tags || detailData.prompt || '' }}
             </div>
-            <div class="mt-8px text-13px">{{ detailData.userNickname || '' }}</div>
+            <div class="mt-8px text-13px">{{ detailData.userNickname }}</div>
             <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
               {{ formatDate(detailData.createTime, 'YYYY-MM-DD HH:mm') }} · {{ detailData.model }} ·
               {{ formatSeconds(detailData.duration) }}

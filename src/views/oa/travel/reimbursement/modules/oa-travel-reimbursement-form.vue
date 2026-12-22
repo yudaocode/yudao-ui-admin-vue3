@@ -2,6 +2,7 @@
 import type { FormInstance, TableColumnCtx } from 'element-plus'
 import type {
   OaTravelReimbursementRespVO,
+  OaTravelReimbursementSaveReqVO,
   TravelReimbursementItemVO
 } from '@/api/oa/travel/reimbursement'
 import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
@@ -30,7 +31,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaTravelReimbursementRespVO>({
+const formData = ref<OaTravelReimbursementSaveReqVO & Partial<OaTravelReimbursementRespVO>>({
   status: BpmProcessInstanceStatus.NOT_START,
   items: [],
   fileUrls: []
@@ -100,7 +101,6 @@ async function open(type: string, id?: number) {
   formLoading.value = true
   try {
     formData.value = await getTravelReimbursement(id)
-    // TODO DONE @AI：详情直接回填，明细由接口保证，附件空值由上传组件处理。
   } catch (error) {
     dialogVisible.value = false
     throw error

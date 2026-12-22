@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 
-import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
+import type { AfterSalePageReqVO, AfterSalePageItemRespVO } from '@/api/mall/trade/after-sale'
 
 import { getAfterSalePage } from '@/api/mall/trade/after-sale'
 import { createImageViewer } from '@/components/image-viewer'
@@ -17,7 +17,7 @@ const { push } = useRouter()
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<AfterSaleRespPageItemVO[]>([])
+const list = ref<AfterSalePageItemRespVO[]>([])
 const statusTabs = ref([
   {
     label: '全部',
@@ -46,7 +46,7 @@ async function handleRefresh() {
     const queryData = data.status === '0' ? (({ status: _status, ...rest }) => rest)(data) : data
     // 执行查询
     const res = await getAfterSalePage(queryData as AfterSalePageReqVO)
-    list.value = res.list as AfterSaleRespPageItemVO[]
+    list.value = res.list as AfterSalePageItemRespVO[]
     total.value = res.total
   } finally {
     loading.value = false

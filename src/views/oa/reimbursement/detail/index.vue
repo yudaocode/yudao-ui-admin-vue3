@@ -13,7 +13,7 @@ defineOptions({ name: 'OaReimbursementDetail' })
 const props = defineProps<{ id?: number | string }>() // 费用报销编号，BPM 通过业务编号传入
 const route = useRoute()
 const detailLoading = ref(false)
-const detailData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
+const detailData = ref<Partial<OaReimbursementRespVO>>({ items: [], fileUrls: [] })
 
 /** 查询详情 */
 async function getInfo() {

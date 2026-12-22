@@ -19,7 +19,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaSealRespVO>({ picUrl: '' })
+const formData = ref<Partial<OaSealRespVO>>({ picUrl: '' })
 const formRules = reactive<FormRules>({
   deptId: [{ required: true, message: '所属部门不能为空', trigger: 'change' }],
   name: [{ required: true, message: '印章名称不能为空', trigger: 'blur' }],
@@ -63,11 +63,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createSeal(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSeal(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

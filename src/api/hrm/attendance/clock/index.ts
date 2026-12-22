@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** HRM 考勤打卡 VO */
 export interface HrmAttendanceClockRespVO {
-  id?: number // 打卡记录编号
+  id: number // 打卡记录编号
   employeeId?: number // 打卡员工编号
   clockTime?: Date | number // 打卡时间
   type: number // 打卡类型
@@ -70,7 +70,7 @@ export const getAttendanceClockPage = async (params: HrmAttendanceClockPageReqVO
   })
 }
 
-/** 获得考勤打卡详情 */
+/** 查询打卡记录 */
 export const getAttendanceClock = async (id: number) => {
   return await request.get<HrmAttendanceClockRespVO>({
     url: '/hrm/attendance/clock/get?id=' + id
@@ -88,7 +88,7 @@ export const getAttendanceClockShift = async (params: {
   })
 }
 
-/** 导出考勤打卡 */
+/** 导出打卡记录 Excel */
 export const exportAttendanceClock = async (params: HrmAttendanceClockPageReqVO) => {
   return await request.download({ url: '/hrm/attendance/clock/export-excel', params })
 }

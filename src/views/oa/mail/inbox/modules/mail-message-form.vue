@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, UploadUserFile } from 'element-plus'
-import type { MailMessageVO } from '@/api/oa/mail/message'
+import type { OaMailMessageComposeRespVO } from '@/api/oa/mail/message'
 import {
   deleteMailMessage,
   getMailMessageCompose,
@@ -12,7 +12,7 @@ import { MailAddressSelect } from '../../account/components'
 
 defineOptions({ name: 'OaMailMessageForm' })
 
-const props = defineProps<{ data: MailMessageVO }>()
+const props = defineProps<{ data: OaMailMessageComposeRespVO }>()
 const emit = defineEmits<{
   success: []
   close: []
@@ -22,7 +22,7 @@ const { t } = useI18n()
 const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
 const formRef = ref<FormInstance>()
-const formData = ref<MailMessageVO>({ ...props.data })
+const formData = ref<OaMailMessageComposeRespVO>({ ...props.data })
 const wordCount = computed(() => {
   const text = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
     .textContent
@@ -105,7 +105,7 @@ async function handleDelete() {
   formLoading.value = true
   try {
     await deleteMailMessage(formData.value.draftId)
-    message.success(t('common.delSuccess'))
+    message.success('删除成功')
     emit('success')
   } finally {
     formLoading.value = false

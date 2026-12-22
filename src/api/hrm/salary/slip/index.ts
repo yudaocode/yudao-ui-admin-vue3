@@ -57,7 +57,7 @@ export const getSalarySlipPage = async (params: HrmSalarySlipPageReqVO) => {
   })
 }
 
-/** 获得工资条详情 */
+/** 查询工资条 */
 export const getSalarySlip = async (id: number) => {
   return await request.get<HrmSalarySlipRespVO>({ url: '/hrm/salary/slip/get?id=' + id })
 }

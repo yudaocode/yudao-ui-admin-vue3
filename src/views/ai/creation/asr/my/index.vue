@@ -13,6 +13,7 @@ import { useUpload } from '@/components/upload/use-upload'
 import { DICT_TYPE, AiAsrStatusEnum, AiModelTypeEnum } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate, formatMsDuration } from '@/utils/date'
+import { downloadFileFromBlobPart } from '@/utils/download'
 import { convertToWav, getAsrMaxSeconds, startWavRecorder, WavRecorder } from '@/views/ai/utils'
 
 import AsrHistoryDrawer from './modules/history-drawer.vue'
@@ -281,12 +282,10 @@ async function handleCopy() {
 /** 下载识别结果为 TXT */
 function handleDownload() {
   const name = (audioName.value || record.value?.fileName || 'asr').replace(/\.[^.]+$/, '')
-  const href = URL.createObjectURL(new Blob([text.value], { type: 'text/plain;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = href
-  link.download = `${name}.txt`
-  link.click()
-  URL.revokeObjectURL(href)
+  downloadFileFromBlobPart({
+    fileName: `${name}.txt`,
+    source: new Blob([text.value], { type: 'text/plain;charset=utf-8' })
+  })
 }
 
 // ========== 识别记录 ==========

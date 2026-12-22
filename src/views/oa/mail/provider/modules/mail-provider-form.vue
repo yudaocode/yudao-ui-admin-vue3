@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
-import type { FormInstance } from 'element-plus'
+import type { OaMailProviderSaveReqVO } from '@/api/oa/mail/provider'
+import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import { isServerHost } from '@/utils/validator'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -22,7 +22,7 @@ const protocols = [
   { key: 'imap' as const, label: 'IMAP 收信配置' },
   { key: 'smtp' as const, label: 'SMTP 发信配置' }
 ] // 协议分组
-const formData = ref<OaMailProviderRespVO>({
+const formData = ref<OaMailProviderSaveReqVO>({
   name: '',
   imap: {
     host: '',
@@ -38,7 +38,12 @@ const formData = ref<OaMailProviderRespVO>({
   },
   status: CommonStatusEnum.ENABLE
 })
-const formRules = reactive({ name: [{ required: true, message: '请输入名称', trigger: 'blur' }] })
+const formRules = reactive<FormRules>({
+  name: [
+    { required: true, message: '请输入名称', trigger: 'blur' },
+    { max: 255, message: '名称长度不能超过 255 个字符', trigger: 'blur' }
+  ]
+})
 const hostRules = [
   { required: true, message: '请输入服务器域名', trigger: 'blur' },
   {
@@ -88,11 +93,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createMailProvider(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateMailProvider(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

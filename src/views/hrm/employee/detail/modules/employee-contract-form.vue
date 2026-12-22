@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
+import type {
+  HrmEmployeeContractRespVO,
+  HrmEmployeeContractSaveReqVO
+} from '@/api/hrm/employee/contract'
 import { createEmployeeContract, updateEmployeeContract } from '@/api/hrm/employee/contract'
 import {
   HrmEmployeeContractStatus,
@@ -21,7 +24,7 @@ const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<HrmEmployeeContractRespVO & { fileUrls: string[] }>({ fileUrls: [] }) // 表单数据
+const formData = ref<HrmEmployeeContractSaveReqVO & { fileUrls: string[] }>({ fileUrls: [] }) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '合同类型不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],

@@ -7,7 +7,9 @@ import { syncProductPropertyTable, updateProductStatus } from '@/api/iot/product
 import { ProductForm } from '@/views/iot/product/product/components'
 import { ProductStatusEnum } from '@/utils/constants'
 
-const { product } = defineProps<{ product: IotProductRespVO }>()
+const { product } = defineProps<{
+  product: IotProductRespVO & { deviceCount?: number } // 产品信息，设备数量未查询到时为空
+}>()
 const emit = defineEmits<{ refresh: [] }>()
 
 const message = useMessage()

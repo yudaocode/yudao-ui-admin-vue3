@@ -31,22 +31,29 @@ const formData = ref<OaMailAccountSaveReqVO>({
 const formRules = reactive<FormRules>({
   mail: [
     { required: true, message: '请输入邮箱地址', trigger: 'blur' },
-    { type: 'email', message: '请输入正确邮箱地址', trigger: 'blur' }
+    { type: 'email', message: '请输入正确邮箱地址', trigger: 'blur' },
+    { max: 255, message: '邮箱地址长度不能超过 255 个字符', trigger: 'blur' }
   ],
   providerId: [{ required: true, message: '请选择邮箱服务', trigger: 'change' }],
-  username: [{ required: true, message: '请输入登录名', trigger: 'blur' }],
-  password: [{ validator: validatePassword, trigger: 'blur' }]
+  username: [
+    { required: true, message: '请输入登录名', trigger: 'blur' },
+    { max: 255, message: '登录名长度不能超过 255 个字符', trigger: 'blur' }
+  ],
+  password: [
+    {
+      validator: (_rule, value: string, callback) => {
+        // 新增时必填，修改时允许留空
+        if (!formData.value.id && !value?.trim()) {
+          callback(new Error('请输入授权码或密码'))
+          return
+        }
+        callback()
+      },
+      trigger: 'blur'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
-
-/** 校验新增账号的授权码或密码，修改时允许留空 */
-function validatePassword(_rule: unknown, value: string, callback: (error?: Error) => void) {
-  if (!formData.value.id && !value?.trim()) {
-    callback(new Error('请输入授权码或密码'))
-    return
-  }
-  callback()
-}
 
 /** 打开弹窗 */
 async function open(id?: number) {
@@ -87,11 +94,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createMailAccount(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateMailAccount(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     formData.value.password = ''
     dialogVisible.value = false
     // 发送操作成功的事件

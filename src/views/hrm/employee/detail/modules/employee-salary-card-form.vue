@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
+import type { HrmEmployeeSalaryCardSaveReqVO } from '@/api/hrm/employee/salary-card'
 import { getEmployeeSalaryCard, saveEmployeeSalaryCard } from '@/api/hrm/employee/salary-card'
 import { AreaCascader } from '@/views/system/area/components'
 
@@ -13,14 +13,19 @@ const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<HrmEmployeeSalaryCardRespVO>(createDefaultFormData())
+const formData = ref<HrmEmployeeSalaryCardSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
-  bankCardNumber: [{ required: true, message: '银行卡号不能为空', trigger: 'blur' }]
+  bankCardNumber: [
+    { required: true, message: '银行卡号不能为空', trigger: 'blur' },
+    { max: 64, message: '银行卡号不能超过 64 个字符', trigger: 'blur' }
+  ],
+  bankName: [{ max: 64, message: '银行名称不能超过 64 个字符', trigger: 'blur' }],
+  bankBranchName: [{ max: 128, message: '开户支行名称不能超过 128 个字符', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): HrmEmployeeSalaryCardRespVO {
+function createDefaultFormData(): HrmEmployeeSalaryCardSaveReqVO {
   return {
     id: undefined,
     employeeId: undefined,

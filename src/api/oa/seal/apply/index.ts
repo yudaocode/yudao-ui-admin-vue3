@@ -3,8 +3,8 @@ import request from '@/config/axios'
 
 /** 用印申请 Response VO */
 export interface OaSealApplyRespVO {
-  id?: number // 编号
-  sealId?: number // 印章编号
+  id: number // 编号
+  sealId: number // 印章编号
   reason?: string // 用印事由
   type?: number // 用印类型，字典 oa_seal_apply_type
   mode?: number // 用印方式，字典 oa_seal_use_mode

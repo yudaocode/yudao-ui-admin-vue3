@@ -1,9 +1,5 @@
 import type { AssessmentConfigVO } from '@/api/hrm/performance/config/assessment-template'
 import type { HrmPerformanceResultTemplateLevel } from '@/api/hrm/performance/config/result-template'
-import type {
-  PerformanceLevelCountVO,
-  PerformanceStageCountVO
-} from '@/api/hrm/performance/assessment'
 import request from '@/config/axios'
 
 /** 绩效计划处理节点 VO */
@@ -41,7 +37,7 @@ export interface PerformanceResultConfigVO {
 
 /** 绩效计划 VO */
 export interface HrmPerformancePlanRespVO {
-  id?: number // 编号
+  id: number // 编号
   name: string // 计划名称
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
@@ -110,6 +106,18 @@ export interface HrmPerformancePlanSaveReqVO {
   paidForMonth?: string // 计薪月份
 }
 
+/** 绩效阶段统计 VO */
+export interface HrmPerformancePlanStageCountRespVO {
+  stageType?: number // 阶段状态
+  count?: number // 员工数量
+}
+
+/** 绩效等级统计 VO */
+export interface HrmPerformancePlanResultLevelCountRespVO {
+  levelName?: string // 结果等级
+  count?: number // 员工数量
+}
+
 /** HRM 绩效计划分页 Request VO */
 export interface HrmPerformancePlanPageReqVO extends PageParam {
   name?: string // 绩效计划名称
@@ -132,7 +140,7 @@ export const deletePerformancePlan = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/performance/plan/delete?id=' + id })
 }
 
-/** 获得绩效计划详情 */
+/** 查询绩效计划 */
 export const getPerformancePlan = async (id: number) => {
   return await request.get<HrmPerformancePlanRespVO>({ url: '/hrm/performance/plan/get?id=' + id })
 }
@@ -180,14 +188,14 @@ export const getPerformancePlanStatusCount = async (params: HrmPerformancePlanPa
 
 /** 获得绩效计划阶段统计 */
 export const getPerformancePlanStageCount = async (planId: number) => {
-  return await request.get<PerformanceStageCountVO[]>({
+  return await request.get<HrmPerformancePlanStageCountRespVO[]>({
     url: '/hrm/performance/plan/stage-count?planId=' + planId
   })
 }
 
 /** 获得绩效计划等级统计 */
 export const getPerformancePlanLevelCount = async (planId: number) => {
-  return await request.get<PerformanceLevelCountVO[]>({
+  return await request.get<HrmPerformancePlanResultLevelCountRespVO[]>({
     url: '/hrm/performance/plan/level-count?planId=' + planId
   })
 }

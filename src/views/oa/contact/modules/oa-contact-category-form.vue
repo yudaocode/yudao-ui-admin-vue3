@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
+import type { OaContactCategorySaveReqVO } from '@/api/oa/contact/category'
 import {
   createContactCategory,
   getContactCategory,
@@ -17,7 +17,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaContactCategoryRespVO>({
+const formData = ref<OaContactCategorySaveReqVO>({
   id: undefined,
   name: '',
   sort: 0
@@ -63,11 +63,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createContactCategory(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateContactCategory(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

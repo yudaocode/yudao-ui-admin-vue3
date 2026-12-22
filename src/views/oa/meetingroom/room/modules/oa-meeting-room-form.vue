@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { UserRespVO } from '@/api/system/user'
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomSaveReqVO } from '@/api/oa/meetingroom/room'
 import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
 import { DICT_TYPE, OaMeetingRoomBookingScope, OaMeetingRoomStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -18,7 +18,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaMeetingRoomRespVO>({
+const formData = ref<OaMeetingRoomSaveReqVO & { managerPhone?: string }>({
   equipments: [],
   bookingUserIds: [],
   fileUrls: []
@@ -74,11 +74,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createMeetingRoom(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateMeetingRoom(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

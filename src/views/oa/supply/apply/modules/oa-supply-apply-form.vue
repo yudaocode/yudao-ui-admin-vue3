@@ -19,7 +19,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaSupplyApplyRespVO>({ items: [], fileUrls: [] })
+const formData = ref<Omit<OaSupplyApplyRespVO, 'id'> & { id?: number }>({ items: [], fileUrls: [] })
 const formRules = reactive({
   applyTime: [{ required: true, message: '领用日期不能为空', trigger: 'change' }],
   useType: [{ required: true, message: '使用类型不能为空', trigger: 'change' }],

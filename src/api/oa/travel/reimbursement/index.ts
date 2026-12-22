@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 出差报销 Response VO */
 export interface OaTravelReimbursementRespVO {
-  id?: number // 编号
+  id: number // 编号
   no?: string // 单据编号
   reason?: string // 出差事由
   startTime?: Date // 开始日期
@@ -38,11 +38,11 @@ export interface OaTravelReimbursementSaveReqVO {
 
 /** 出差报销明细 */
 export interface TravelReimbursementItemVO {
-  expenseType?: number // 费用类型
+  expenseType?: number // 费用类型，字典 oa_expense_type
   expenseTime?: Date // 发生日期
   departureCity?: string // 出发地
   arrivalCity?: string // 到达地
-  price?: number // 金额
+  price?: number // 金额（元）
   description?: string // 费用说明
 }
 

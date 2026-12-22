@@ -1,3 +1,4 @@
+import type { ThingModelDataSpecs, ThingModelPropertyDataSpecs } from '@/api/iot/thing-model'
 import request from '@/config/axios'
 
 /** IoT 设备分页 Request VO */
@@ -78,7 +79,7 @@ export interface IotDeviceAuthInfoRespVO {
 /** IoT 设备属性 Response VO */
 export interface IotDevicePropertyRespVO {
   identifier: string // 属性标识符
-  value: any // 属性值
+  value: unknown // 属性值
   updateTime: number // 更新时间
 }
 
@@ -86,8 +87,8 @@ export interface IotDevicePropertyRespVO {
 export interface IotDevicePropertyDetailRespVO extends IotDevicePropertyRespVO {
   name: string // 属性名称
   dataType: string // 数据类型，参见 IotDataSpecsDataTypeEnum 枚举
-  dataSpecs?: any // 数据定义
-  dataSpecsList?: any[] // 数据定义列表
+  dataSpecs?: ThingModelDataSpecs // 数据定义
+  dataSpecsList?: ThingModelPropertyDataSpecs[] // 数据定义列表
 }
 
 /** IoT 设备属性历史数据 Request VO */
@@ -120,15 +121,15 @@ export interface IotDeviceMessageRespVO {
   identifier?: string // 标识符
   requestId?: string // 请求编号
   method: string // 请求方法，参见 IotDeviceMessageMethodEnum 枚举
-  params?: any // 请求参数
-  data?: any // 响应结果
+  params?: unknown // 请求参数
+  data?: unknown // 响应结果
   code?: number // 响应错误码
   msg?: string // 响应提示
   raw?: string // 与设备实际收发的原始字节（Base64）；为空表示没有原始帧
 }
 
 /** IoT 设备消息对 Response VO */
-export interface IotDeviceMessageRespPairVO {
+export interface IotDeviceMessagePairRespVO {
   request: IotDeviceMessageRespVO // 请求消息
   reply?: IotDeviceMessageRespVO // 响应消息
 }
@@ -137,7 +138,7 @@ export interface IotDeviceMessageRespPairVO {
 export interface IotDeviceMessageSendReqVO {
   deviceId: number // 设备编号
   method: string // 请求方法，参见 IotDeviceMessageMethodEnum 枚举
-  params?: any // 请求参数
+  params?: unknown // 请求参数
 }
 
 /** IoT 设备导入 Response VO */
@@ -259,7 +260,7 @@ export const getDeviceMessagePage = async (params: IotDeviceMessagePageReqVO) =>
 
 /** 查询设备消息对分页 */
 export const getDeviceMessagePairPage = async (params: IotDeviceMessagePageReqVO) => {
-  return await request.get<PageResult<IotDeviceMessageRespPairVO>>({
+  return await request.get<PageResult<IotDeviceMessagePairRespVO>>({
     url: `/iot/device/message/pair-page`,
     params
   })

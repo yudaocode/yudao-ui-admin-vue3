@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** OA 日程 Response VO */
 export interface OaScheduleRespVO {
-  id?: number // 日程编号
+  id: number // 日程编号
   creator?: string // 创建人用户编号
   creatorName?: string // 创建人用户昵称
   creatorDeptName?: string // 发布人部门名称
@@ -59,7 +59,7 @@ export const getMySchedulePage = (params: OaSchedulePageReqVO) => {
 }
 
 /** 查询共享给我的日程分页 */
-export const getReceivedSchedulePage = (params: PageParam) => {
+export const getReceivedSchedulePage = (params: OaSchedulePageReqVO) => {
   return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/received-page', params })
 }
 

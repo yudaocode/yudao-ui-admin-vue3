@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaNoteRespVO } from '@/api/oa/note'
+import type { OaNoteSaveReqVO } from '@/api/oa/note'
 
 import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -12,32 +12,35 @@ defineOptions({ name: 'OaNoteForm' })
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaNoteRespVO>(createDefaultFormData())
+const formData = ref<OaNoteSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '笔记类型不能为空', trigger: 'change' }],
   priority: [{ required: true, message: '优先级不能为空', trigger: 'change' }],
   title: [{ required: true, message: '笔记标题不能为空', trigger: 'blur' }],
-  content: [{ required: true, validator: validateContent, trigger: 'blur' }]
+  content: [
+    {
+      required: true,
+      validator: async () => {
+        // 空段落标签不算有效内容，仅含图片、视频时视为非空
+        const body = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
+        const text = (body.textContent || '').trim()
+        if (!text && !body.querySelector('img, video')) {
+          throw new Error('笔记内容不能为空')
+        }
+        if (text.length < 10) {
+          throw new Error('笔记内容不能少于 10 个字')
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
-
-/** 校验笔记正文，空段落标签不算有效内容，仅含图片、视频时视为非空 */
-async function validateContent() {
-  const body = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
-  const text = (body.textContent || '').trim()
-  if (!text && !body.querySelector('img, video')) {
-    throw new Error('笔记内容不能为空')
-  }
-  if (text.length < 10) {
-    throw new Error('笔记内容不能少于 10 个字')
-  }
-}
 
 /** 打开弹窗 */
 async function open(id?: number, categoryId?: number) {
@@ -78,11 +81,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createNote(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateNote(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -98,7 +100,7 @@ function resetForm() {
 }
 
 /** 创建笔记默认表单数据 */
-function createDefaultFormData(): OaNoteRespVO {
+function createDefaultFormData(): OaNoteSaveReqVO {
   return {
     type: OA_NOTE_TYPE.MINE,
     priority: OA_PRIORITY.NORMAL,

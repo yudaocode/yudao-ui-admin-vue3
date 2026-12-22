@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import type { OaScheduleSaveReqVO } from '@/api/oa/schedule'
 import { DICT_TYPE, OA_PRIORITY, OA_SCHEDULE_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createSchedule, getSchedule, updateSchedule } from '@/api/oa/schedule'
@@ -10,13 +10,12 @@ defineOptions({ name: 'OaScheduleForm' })
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaScheduleRespVO>(createDefaultFormData())
+const formData = ref<OaScheduleSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '日程类型不能为空', trigger: 'change' }],
   priority: [{ required: true, message: '优先级不能为空', trigger: 'change' }],
@@ -68,11 +67,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createSchedule(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSchedule(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -88,7 +86,7 @@ function resetForm() {
 }
 
 /** 创建日程默认表单数据 */
-function createDefaultFormData(): OaScheduleRespVO {
+function createDefaultFormData(): OaScheduleSaveReqVO {
   return {
     type: OA_SCHEDULE_TYPE.REMINDER,
     priority: OA_PRIORITY.NORMAL,

@@ -38,9 +38,9 @@ const formRules: FormRules = {
 /** 打开弹窗 */
 async function open(assessmentId: number) {
   dialogVisible.value = true
-  formLoading.value = true
   resetForm()
   formData.value.assessmentId = assessmentId
+  formLoading.value = true
   try {
     // 获取表单数据
     const assessment = await getPerformanceAssessment(assessmentId)

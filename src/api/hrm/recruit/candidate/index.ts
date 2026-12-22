@@ -1,9 +1,9 @@
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
 import request from '@/config/axios'
 
 /** 招聘候选人 VO */
 export interface HrmRecruitCandidateRespVO {
-  id?: number // 候选人编号
+  id: number // 候选人编号
   name: string // 候选人姓名
   mobile: string // 手机号码
   sex?: number // 性别
@@ -65,8 +65,8 @@ export interface HrmRecruitCandidateSaveReqVO {
 
 /** 招聘候选人状态统计 VO */
 export interface HrmRecruitStatusCountRespVO {
-  status: number // 候选人状态
-  count: number // 候选人数量
+  status: number // 状态
+  count: number // 数量
 }
 
 /** 招聘候选人状态修改 VO */
@@ -95,7 +95,7 @@ export interface HrmRecruitCandidateUpdateEliminateReqVO {
 }
 
 /** 招聘候选人转员工 Request VO */
-export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeRespVO {
+export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeSaveReqVO {
   candidateId: number // 候选人编号
 }
 

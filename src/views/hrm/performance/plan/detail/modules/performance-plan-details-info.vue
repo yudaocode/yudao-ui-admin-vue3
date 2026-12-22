@@ -12,7 +12,7 @@ import {
 defineOptions({ name: 'HrmPerformancePlanDetailsInfo' })
 
 defineProps<{
-  plan: HrmPerformancePlanRespVO
+  plan: Partial<HrmPerformancePlanRespVO>
 }>()
 
 const activeNames = ref(['basicInfo', 'reviewStages']) // 默认展开的折叠面板

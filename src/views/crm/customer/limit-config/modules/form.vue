@@ -15,7 +15,6 @@ import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -45,7 +44,13 @@ async function open(limitConfType: LimitConfType, id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getCustomerLimitConfig(id)
+      const data = await getCustomerLimitConfig(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -70,11 +75,10 @@ async function submitForm() {
     const data = formData.value as CrmCustomerLimitConfigSaveReqVO
     if (!formData.value.id) {
       await createCustomerLimitConfig(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateCustomerLimitConfig(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

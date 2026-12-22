@@ -84,20 +84,11 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn label="可见范围" prop="startUserIds" min-width="100">
         <template #default="{ row }">
-          <ElText v-if="!row.startUsers?.length"> 全部可见 </ElText>
-          <ElText v-else-if="row.startUsers.length === 1">
-            {{ row.startUsers[0].nickname }}
+          <ElText v-if="row.startUserIds?.length">{{ row.startUserIds.length }} 人可见</ElText>
+          <ElText v-else-if="row.startDeptIds?.length">
+            {{ row.startDeptIds.length }} 个部门可见
           </ElText>
-          <ElText v-else>
-            <ElTooltip
-              class="box-item"
-              effect="dark"
-              placement="top"
-              :content="row.startUsers.map((user: any) => user.nickname).join('、')"
-            >
-              {{ row.startUsers[0].nickname }}等 {{ row.startUsers.length }} 人可见
-            </ElTooltip>
-          </ElText>
+          <ElText v-else>全部可见</ElText>
         </template>
       </ElTableColumn>
       <ElTableColumn label="流程类型" prop="modelType" min-width="120">

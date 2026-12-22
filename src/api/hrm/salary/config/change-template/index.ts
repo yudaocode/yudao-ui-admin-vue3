@@ -8,7 +8,7 @@ export interface HrmSalaryChangeOptionVO {
 
 /** HRM 调薪模板 VO */
 export interface HrmSalaryChangeTemplateRespVO {
-  id?: number // 调薪模板编号
+  id: number // 调薪模板编号
   name: string // 模板名称
   defaultStatus: boolean // 是否默认模板
   options: HrmSalaryChangeOptionVO[] // 调薪项配置
@@ -30,7 +30,7 @@ export const getSalaryChangeTemplateList = async () => {
   })
 }
 
-/** 获得调薪模板 */
+/** 查询调薪模板 */
 export const getSalaryChangeTemplate = async (id: number) => {
   return await request.get<HrmSalaryChangeTemplateRespVO>({
     url: '/hrm/salary/change-template/get?id=' + id

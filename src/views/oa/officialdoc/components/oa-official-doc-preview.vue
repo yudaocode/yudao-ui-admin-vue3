@@ -7,7 +7,7 @@ import { OaOfficialDocSeparatorType } from '@/utils/constants'
 defineOptions({ name: 'OaOfficialDocPreview' })
 
 defineProps<{
-  document: OaOfficialDocSendRespVO
+  document: Partial<OaOfficialDocSendRespVO>
   template?: OaOfficialDocTemplateRespVO
 }>()
 </script>

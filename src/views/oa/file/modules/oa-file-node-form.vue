@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaFileNodeRespVO } from '@/api/oa/file/node'
+import type { OaFileNodeRespVO, OaFileNodeSaveReqVO } from '@/api/oa/file/node'
 import {
   copyFileNode,
   createFileNode,
@@ -17,14 +17,13 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于操作成功后的回调
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）目录加载；2）提交的按钮禁用
 const formType = ref('') // 表单类型：create - 新建文件夹；rename - 重命名；move - 移动；copy - 复制
-const formData = ref<OaFileNodeRespVO>({
+const formData = ref<OaFileNodeSaveReqVO & { id?: number }>({
   id: undefined,
   name: '',
   parentId: OA_FILE_PARENT_ID_ROOT,
@@ -81,7 +80,7 @@ async function submitForm() {
   try {
     if (formType.value === 'create') {
       await createFileNode(formData.value)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
     } else if (formType.value === 'move') {
       await updateFileNodeParent(formData.value.id!, formData.value.parentId)
       message.success('移动成功')

@@ -10,7 +10,7 @@ defineOptions({ name: 'OaMeetingRoomBookingBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const route = useRoute() // 路由
 const detailLoading = ref(false) // 详情加载中
-const detailData = ref<OaMeetingRoomBookingRespVO>({
+const detailData = ref<Partial<OaMeetingRoomBookingRespVO>>({
   attendeeUserIds: [],
   fileUrls: []
 }) // 预定详情

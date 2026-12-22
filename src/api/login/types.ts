@@ -7,7 +7,7 @@ export type AuthLoginReqVO = {
   socialState?: string
 }
 
-export type TokenType = {
+export type AuthLoginRespVO = {
   accessToken: string // 访问令牌
   refreshToken: string // 刷新令牌
   userId: number // 用户编号

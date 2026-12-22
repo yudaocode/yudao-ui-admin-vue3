@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import type { OaAnnouncementSaveReqVO } from '@/api/oa/announcement'
 import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createAnnouncement, getAnnouncement, updateAnnouncement } from '@/api/oa/announcement'
@@ -13,7 +13,7 @@ const { t } = useI18n() // 国际化
 const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaAnnouncementRespVO>({
+const formData = ref<OaAnnouncementSaveReqVO>({
   type: OA_ANNOUNCEMENT_TYPE.ANNOUNCEMENT,
   priority: OA_PRIORITY.NORMAL,
   title: '',
@@ -68,11 +68,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createAnnouncement(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAnnouncement(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

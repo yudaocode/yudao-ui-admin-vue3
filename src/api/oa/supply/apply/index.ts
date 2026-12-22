@@ -3,7 +3,7 @@ import request from '@/config/axios'
 
 /** 用品领用申请 Response VO */
 export interface OaSupplyApplyRespVO {
-  id?: number // 编号
+  id: number // 编号
   applyTime?: Date | string // 领用日期
   useType?: number // 使用类型，字典 oa_supply_use_type
   pickupMethod?: number // 领取方式，字典 oa_supply_pickup_method

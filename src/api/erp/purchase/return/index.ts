@@ -124,7 +124,7 @@ export const updatePurchaseReturnStatus = async (id: number, status: number) => 
   })
 }
 
-/** 删除采购退货 */
+/** 批量删除采购退货 */
 export const deletePurchaseReturn = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/purchase-return/delete`,

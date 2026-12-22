@@ -84,11 +84,6 @@ export function isVueFlowGraph(graph: any): boolean {
   )
 }
 
-/** 是否为空图：没有任何节点 */
-export function isEmptyGraph(graph: any): boolean {
-  return !Array.isArray(graph?.nodes) || graph.nodes.length === 0
-}
-
 /** 解析存量 graph 字符串；为空或格式错误时返回 undefined */
 export function parseWorkflowGraph(graph?: string): any {
   if (!graph) {
@@ -178,18 +173,6 @@ export function normalizeEdgeIds<T extends { id?: string }>(edges: T[]): (T & { 
     used.add(id)
     return { ...edge, id }
   })
-}
-
-/** 生成新的模板节点编号：template_N，N 取当前最大值 + 1 */
-export function nextTemplateNodeId(ids: string[]): string {
-  let max = 0
-  ids.forEach((id) => {
-    const match = /^template_(\d+)$/.exec(id)
-    if (match) {
-      max = Math.max(max, Number(match[1]))
-    }
-  })
-  return `template_${max + 1}`
 }
 
 export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/ // 开始节点的参数名：字母、数字、下划线、中划线（引用表达式的字段规则）

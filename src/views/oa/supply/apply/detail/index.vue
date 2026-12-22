@@ -10,7 +10,7 @@ defineOptions({ name: 'OaSupplyApplyBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const route = useRoute() // 路由
 const detailLoading = ref(false) // 详情加载中
-const detailData = ref<OaSupplyApplyRespVO>({ items: [], fileUrls: [] }) // 申请详情
+const detailData = ref<Partial<OaSupplyApplyRespVO>>({ items: [], fileUrls: [] }) // 申请详情
 
 /** 获得申请详情 */
 async function getInfo() {

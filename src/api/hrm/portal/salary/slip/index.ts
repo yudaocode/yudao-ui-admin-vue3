@@ -4,11 +4,11 @@ import request from '@/config/axios'
 export interface HrmSalarySlipOptionRespVO {
   name: string // 薪资项名称
   type?: number // 薪资项类型
-  code?: number // 薪资项编码
-  value?: number // 薪资项金额
+  code?: number // 编码
+  value?: number // 值
   remark?: string // 备注
   sort?: number // 排序
-  children?: HrmSalarySlipOptionRespVO[] // 子薪资项
+  children?: HrmSalarySlipOptionRespVO[] // 子工资条项
 }
 
 /** 员工端工资条 VO */
@@ -28,10 +28,10 @@ export interface HrmPortalSalarySlipRespVO {
 
 /** 员工端工资条列表 Request VO */
 export interface HrmPortalSalarySlipListReqVO {
-  startMonth?: string // 开始月份
-  endMonth?: string // 结束月份
-  orderType?: number // 排序字段类型
-  order?: number // 排序方式
+  startMonth?: string // 开始月份，格式 YYYY-MM
+  endMonth?: string // 结束月份，格式 YYYY-MM
+  orderType?: number // 排序类型
+  order?: number // 排序方向
 }
 
 /** 员工端未读工资条概况 VO */

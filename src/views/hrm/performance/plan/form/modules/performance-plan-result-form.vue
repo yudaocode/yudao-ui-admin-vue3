@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 
 import { PerformanceResultLevelForm } from '../../../config/result-template/components'
 
@@ -11,7 +11,7 @@ const props = defineProps<{
   resultTemplateList: HrmPerformanceResultTemplateRespVO[]
 }>()
 
-const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true }) // 绩效计划表单数据
 const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>()
 const resultLevels = computed({
   get: () => model.value.resultConfig?.levels || [],

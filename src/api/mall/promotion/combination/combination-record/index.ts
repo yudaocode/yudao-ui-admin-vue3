@@ -2,7 +2,7 @@ import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination
 import request from '@/config/axios'
 
 /** 拼团记录分页 Request VO */
-export interface CombinationRecordReqPageVO extends PageParam {
+export interface CombinationRecordPageReqVO extends PageParam {
   status?: number // 活动状态
   headId?: number // 团长编号
   createTime?: string[] // 创建时间
@@ -32,14 +32,14 @@ export interface CombinationRecordPageItemRespVO {
 }
 
 /** 拼团记录信息统计 Response VO */
-export interface CombinationRecordSummaryVO {
+export interface CombinationRecordSummaryRespVO {
   userCount: number // 所有拼团记录
   successCount: number // 成团记录
   virtualGroupCount: number // 虚拟成团记录
 }
 
 /** 查询拼团记录分页 */
-export const getCombinationRecordPage = async (params: CombinationRecordReqPageVO) => {
+export const getCombinationRecordPage = async (params: CombinationRecordPageReqVO) => {
   return await request.get<PageResult<CombinationRecordPageItemRespVO>>({
     url: '/promotion/combination-record/page',
     params
@@ -48,7 +48,7 @@ export const getCombinationRecordPage = async (params: CombinationRecordReqPageV
 
 /** 查询拼团记录概要 */
 export const getCombinationRecordSummary = async () => {
-  return await request.get<CombinationRecordSummaryVO>({
+  return await request.get<CombinationRecordSummaryRespVO>({
     url: '/promotion/combination-record/get-summary'
   })
 }

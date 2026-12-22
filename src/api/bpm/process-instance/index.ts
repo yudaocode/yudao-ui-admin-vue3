@@ -37,11 +37,17 @@ export interface BpmProcessInstancePageReqVO extends PageParam {
   formFieldsParams?: string // 动态表单字段查询 JSON 字符串
 }
 
+/** 流程摘要项 */
+export interface BpmProcessInstanceSummary {
+  key: string // 表单字段标题
+  value: string // 表单字段值
+}
+
 /** 流程实例 Response VO */
 export interface BpmProcessInstanceRespVO {
   id: string // 流程实例的编号
   name: string // 流程名称
-  summary?: { key: string; value: string }[] // 流程摘要
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
   category: string // 流程分类
   categoryName?: string // 流程分类名称
   status: number // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
@@ -54,7 +60,6 @@ export interface BpmProcessInstanceRespVO {
   processDefinitionId: string // 流程定义的编号
   processDefinition?: BpmProcessDefinitionRespVO // 流程定义
   tasks: BpmProcessInstanceTask[] // 当前审批中的任务
-  createTime: string // 创建时间，仅任务列表的 processInstance 返回
 }
 
 /** 流程实例创建 Request VO */
@@ -86,7 +91,7 @@ export interface BpmApprovalDetailActivityNodeTask {
   assigneeUser: UserSimpleBaseVO // 任务分配人
   revisionTargetNode?: string // 退回修改的目标节点
   revisionTargetNodeName?: string // 退回修改的目标节点名称
-  revisionAssigneeUser?: UserSimpleBaseVO // 退回修改的修改人
+  revisionAssigneeUser?: UserSimpleBaseVO // 退回修改的处理人
   status: number // 任务状态，参见 BpmTaskStatusEnum 枚举
   reason: string // 审批意见
   attachments?: string[] // 审批附件
@@ -97,8 +102,8 @@ export interface BpmApprovalDetailActivityNodeTask {
 export interface BpmApprovalDetailActivityNode {
   id: string // 节点编号
   name: string // 节点名称
-  nodeType: number // 节点类型，参见 BpmNodeTypeEnum 枚举
-  candidateStrategy?: number // 候选人策略，参见 BpmCandidateStrategyEnum 枚举
+  nodeType: number // 节点类型，参见 BpmSimpleModelNodeTypeEnum 枚举
+  candidateStrategy?: number // 候选人策略，参见 BpmTaskCandidateStrategyEnum 枚举
   candidateUserIds?: number[] // 候选人编号数组
   status: number // 节点状态，参见 BpmTaskStatusEnum 枚举
   startTime?: Date // 开始时间
@@ -167,7 +172,7 @@ export interface BpmProcessInstanceCopyRespVO {
   reason?: string // 抄送意见
   createUser?: UserSimpleBaseVO // 抄送人
   createTime: Date // 抄送时间
-  summary?: { key: string; value: string }[] // 流程摘要
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
 }
 
 /** 查询我的流程实例分页 */

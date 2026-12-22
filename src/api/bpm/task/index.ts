@@ -1,4 +1,4 @@
-import type { UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import type { BpmProcessInstanceSummary, UserSimpleBaseVO } from '@/api/bpm/process-instance'
 import request from '@/config/axios'
 
 /** 流程任务分页查询 Request VO */
@@ -16,7 +16,7 @@ export interface BpmTaskProcessInstance {
   name: string // 流程实例名称
   createTime: Date // 提交时间
   processDefinitionId: string // 流程定义的编号
-  summary?: { key: string; value: string }[] // 流程摘要
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
   startUser?: UserSimpleBaseVO // 发起人的用户信息
 }
 
@@ -37,9 +37,7 @@ export interface BpmTaskRespVO {
   reason?: string // 审批理由
   signPicUrl?: string // 签名
   attachments?: string[] // 审批附件
-  owner?: number // 负责人的用户编号
   ownerUser?: UserSimpleBaseVO // 负责人的用户信息
-  assignee?: number // 分配人的用户编号
   assigneeUser?: UserSimpleBaseVO // 审核的用户信息
   taskDefinitionKey: string // 任务定义的标识
   processInstanceId: string // 所属流程实例编号

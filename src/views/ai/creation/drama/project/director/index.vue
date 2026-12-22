@@ -20,6 +20,7 @@ import { until } from '@vueuse/core'
 import { updateFile } from '@/api/infra/file'
 import { getDramaDirector, saveDramaDirector } from '@/api/ai/creation/drama/canvas'
 import { createDramaMotionReference } from '@/api/ai/creation/drama/asset'
+import { downloadFileFromBlobPart } from '@/utils/download'
 
 import {
   battleDirector,
@@ -615,22 +616,12 @@ function filename() {
   return title.value.replace(/[\\/:*?"<>|]/g, '-').slice(0, 80)
 }
 
-/** 下载到本地：工程文件、当前帧、白模视频 */
-function saveBlob(blob: Blob, name: string) {
-  const href = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = href
-  link.download = name
-  link.click()
-  URL.revokeObjectURL(href)
-}
-
 /** 下载工程文件 */
 function downloadDocument() {
-  return saveBlob(
-    new Blob([JSON.stringify(doc.value, null, 2)], { type: 'application/json' }),
-    `${filename()}-导演工程.json`
-  )
+  downloadFileFromBlobPart({
+    fileName: `${filename()}-导演工程.json`,
+    source: new Blob([JSON.stringify(doc.value, null, 2)], { type: 'application/json' })
+  })
 }
 
 /** 导入工程文件 */
@@ -738,10 +729,11 @@ async function handleExportFrame() {
   exporting.value = true
   try {
     const { exportDirectorFrame } = await import('./director-export')
-    saveBlob(
-      await exportDirectorFrame(doc.value, frame.value),
-      `${filename()}-第${frame.value}帧.png`
-    )
+    const blob = await exportDirectorFrame(doc.value, frame.value)
+    downloadFileFromBlobPart({
+      fileName: `${filename()}-第${frame.value}帧.png`,
+      source: blob
+    })
   } catch (e) {
     message.error(e instanceof Error ? e.message : '导出失败')
   } finally {
@@ -751,7 +743,10 @@ async function handleExportFrame() {
 
 /** 下载预演视频 */
 function handleDownloadVideo() {
-  return saveBlob(videoBlob.value!, `${filename()}-白模预演.mp4`)
+  downloadFileFromBlobPart({
+    fileName: `${filename()}-白模预演.mp4`,
+    source: videoBlob.value!
+  })
 }
 
 /** 上传白模视频，加入项目的动作参考 */

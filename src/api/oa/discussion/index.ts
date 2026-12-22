@@ -3,7 +3,7 @@ import request from '@/config/axios'
 
 /** OA 讨论 Response VO */
 export interface OaDiscussionRespVO {
-  id?: number // 讨论编号
+  id: number // 讨论编号
   userId?: number // 发布人用户编号
   userName?: string // 发布人用户昵称
   type: number // 讨论类型
@@ -25,7 +25,7 @@ export interface OaDiscussionRespVO {
 /** OA 讨论新增/修改 Request VO */
 export interface OaDiscussionSaveReqVO {
   id?: number // 讨论编号
-  type: number // 讨论类型
+  type: number // 讨论类型，参见 OaDiscussionTypeEnum 枚举
   title: string // 标题
   content?: string // 内容
   fileUrls: string[] // 附件地址列表
@@ -39,7 +39,7 @@ export interface OaDiscussionSaveReqVO {
 export interface OaDiscussionPageReqVO extends PageParam {
   sortingFields?: { field: string; order: string }[] // 排序字段
   title?: string // 标题
-  type?: number // 讨论类型
+  type?: number // 讨论类型，参见 OaDiscussionTypeEnum 枚举
   userId?: number // 发布人用户编号
   createTime?: string[] // 创建时间范围
 }

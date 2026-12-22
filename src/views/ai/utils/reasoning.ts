@@ -37,7 +37,7 @@ export interface AiReasoningFormValue {
 }
 
 /** 解析思考参数 JSON 文本；不是 JSON 对象时返回 undefined */
-export function parseReasoningOptions(text?: string): Record<string, unknown> | undefined {
+function parseReasoningOptions(text?: string): Record<string, unknown> | undefined {
   try {
     const value = JSON.parse(text ?? '')
     if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
@@ -50,7 +50,7 @@ export function parseReasoningOptions(text?: string): Record<string, unknown> | 
 }
 
 /** 获得表单中的档位值列表（去掉首尾空格） */
-export function getReasoningFormLevels(value?: AiReasoningFormValue) {
+function getReasoningFormLevels(value?: AiReasoningFormValue) {
   return (value?.rows ?? []).map((row) => row.level.trim())
 }
 

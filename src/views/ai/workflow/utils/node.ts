@@ -743,7 +743,7 @@ export function pickWorkflowResourceNames(data: AiWorkflowResourceNames): AiWork
 }
 
 /** 节点卡片上的配置摘要；names 中查不到的资源显示类型 + 编号 */
-export function summarizeWorkflowExtraNode(
+function summarizeWorkflowExtraNode(
   type: string,
   config: Record<string, any>,
   names?: AiWorkflowResourceNames

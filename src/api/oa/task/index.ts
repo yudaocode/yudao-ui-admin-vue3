@@ -22,7 +22,7 @@ export interface OaTaskLogRespVO {
 
 /** OA 任务 Response VO */
 export interface OaTaskRespVO {
-  id?: number // 任务编号
+  id: number // 任务编号
   publisherUserId?: number // 发布人用户编号
   publisherUserName?: string // 发布人昵称
   publisherDeptName?: string // 发布人部门名称
@@ -36,7 +36,6 @@ export interface OaTaskRespVO {
   endTime: Date | number // 结束时间
   top?: boolean // 是否置顶
   canceled?: boolean // 是否取消
-  receiverUserIds: number[] // 接收人用户编号列表
   receivers?: OaTaskReceiverRespVO[] // 接收人列表
   logs?: OaTaskLogRespVO[] // 反馈日志列表
   publishTime?: Date // 发布时间
@@ -47,8 +46,8 @@ export interface OaTaskRespVO {
 /** OA 任务新增/修改 Request VO */
 export interface OaTaskSaveReqVO {
   id?: number // 任务编号
-  type: number // 任务类型
-  status?: number // 总体状态
+  type: number // 任务类型，参见 OaTaskTypeEnum 枚举
+  status?: number // 任务状态，参见 OaTaskStatusEnum 枚举
   title: string // 标题
   description: string // 任务描述
   comment?: string // 任务评价
@@ -63,7 +62,7 @@ export interface OaTaskSaveReqVO {
 export interface OaTaskFeedbackReqVO {
   taskId: number // 任务编号
   publisher: boolean // 是否从发布管理反馈
-  status: number // 任务状态
+  status: number // 任务状态，参见 OaTaskStatusEnum 枚举
   content?: string // 反馈内容
 }
 
@@ -77,8 +76,8 @@ export interface OaTaskRankingRespVO {
 /** OA 任务分页 Request VO */
 export interface OaTaskPageReqVO extends PageParam {
   title?: string // 标题
-  type?: number // 任务类型
-  status?: number // 任务状态
+  type?: number // 任务类型，参见 OaTaskTypeEnum 枚举
+  status?: number // 任务状态，参见 OaTaskStatusEnum 枚举
   canceled?: boolean // 是否取消
   publisherUserId?: number // 发布人用户编号
   publishTime?: string[] // 发布时间范围

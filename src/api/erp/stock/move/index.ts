@@ -120,7 +120,7 @@ export const updateStockMoveStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除库存调拨单 */
+/** 批量删除库存调拨单 */
 export const deleteStockMove = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/stock-move/delete`,

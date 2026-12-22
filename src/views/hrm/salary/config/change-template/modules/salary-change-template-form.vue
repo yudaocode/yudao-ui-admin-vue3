@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateSaveReqVO } from '@/api/hrm/salary/config/change-template'
 import {
   createSalaryChangeTemplate,
   getSalaryChangeTemplate,
@@ -20,7 +20,7 @@ const { t } = useI18n()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<HrmSalaryChangeTemplateRespVO>(createDefaultFormData())
+const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }],
   options: [{ required: true, message: '调薪项配置不能为空', trigger: 'change' }]
@@ -63,11 +63,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createSalaryChangeTemplate(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSalaryChangeTemplate(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -77,7 +76,7 @@ async function submitForm() {
 }
 
 /** 创建表单默认值 */
-function createDefaultFormData(): HrmSalaryChangeTemplateRespVO {
+function createDefaultFormData(): HrmSalaryChangeTemplateSaveReqVO {
   return {
     name: '',
     defaultStatus: false,

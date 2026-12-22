@@ -18,7 +18,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaSealApplyRespVO>({ fileUrls: [] })
+const formData = ref<Partial<OaSealApplyRespVO>>({ fileUrls: [] })
 const formRules = reactive<FormRules>({
   sealId: [{ required: true, message: '印章不能为空', trigger: 'change' }],
   reason: [{ required: true, message: '用印事由不能为空', trigger: 'blur' }],
@@ -107,7 +107,11 @@ defineExpose({ open })
         <OaSealSelect
           v-if="dialogVisible"
           v-model="formData.sealId"
-          :selected-seal="{ id: formData.sealId, no: formData.sealNo, name: formData.sealName }"
+          :selected-seal="
+            formData.sealId != null
+              ? { id: formData.sealId, no: formData.sealNo, name: formData.sealName }
+              : undefined
+          "
           class="!w-full"
         />
       </ElFormItem>

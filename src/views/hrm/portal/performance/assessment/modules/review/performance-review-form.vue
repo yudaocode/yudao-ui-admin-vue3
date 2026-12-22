@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type {
   HrmPerformanceAssessmentQuotaRespVO,
-  PerformanceScorePreviewVO
+  HrmPortalPerformanceScorePreviewRespVO
 } from '@/api/hrm/performance/assessment'
 import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
 
@@ -28,7 +28,7 @@ const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
 const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const stageComment = ref('') // 阶段评语
-const scorePreview = ref<PerformanceScorePreviewVO>() // 分数预览
+const scorePreview = ref<HrmPortalPerformanceScorePreviewRespVO>() // 分数预览
 let cancelPreview: (() => void) | undefined // 取消进行中的试算回调
 const currentStage = computed(() => detail.value.currentReviewStage) // 当前评分阶段
 const actualValueEditable = computed(() => currentStage.value?.actualValueEditable === true) // 当前阶段是否录入完成率实际值

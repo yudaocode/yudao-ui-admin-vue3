@@ -50,11 +50,11 @@ async function handleReset() {
 }
 
 /** 查看流程实例详情 */
-function handleDetail(row: any) {
+function handleDetail(row: BpmTaskRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: row.processInstance.id
+      id: row.processInstanceId
     }
   })
 }

@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 加班申请 Response VO */
 export interface OaOvertimeApplyRespVO {
-  id?: number // 编号
+  id: number // 编号
   title?: string // 标题
   urgency?: number // 紧急程度，字典 oa_apply_urgency
   type?: number // 加班类型，字典 oa_overtime_type
@@ -15,7 +15,6 @@ export interface OaOvertimeApplyRespVO {
   creator?: string // 申请人编号
   creatorName?: string // 申请人昵称
   createTime?: Date // 申请时间
-  startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
 }
 
 /** 加班申请新增/修改 Request VO */

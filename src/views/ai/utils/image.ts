@@ -478,14 +478,3 @@ export function isMjHiddenButton(customId: string) {
 export function isMjInpaintButton(customId: string) {
   return customId.includes('Inpaint')
 }
-
-/** 生成方式标签的颜色 */
-export function getImageModeTagType(mode: number) {
-  if (mode === AiImageModeEnum.DRAW) {
-    return 'primary'
-  }
-  if (mode === AiImageModeEnum.MIDJOURNEY_ACTION || mode === AiImageModeEnum.MIDJOURNEY_MODAL) {
-    return 'warning'
-  }
-  return 'success'
-}

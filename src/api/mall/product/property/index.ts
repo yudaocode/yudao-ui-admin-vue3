@@ -31,7 +31,7 @@ export interface ProductPropertyValuePageReqVO extends PageParam {
 
 /** 商品属性值 Response VO */
 export interface ProductPropertyValueRespVO {
-  id?: number // 主键
+  id: number // 主键
   propertyId: number // 属性项的编号
   name: string // 名称
   remark?: string // 备注

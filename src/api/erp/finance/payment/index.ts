@@ -105,7 +105,7 @@ export const updateFinancePaymentStatus = async (id: number, status: number) => 
   })
 }
 
-/** 删除付款单 */
+/** 批量删除付款单 */
 export const deleteFinancePayment = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/finance-payment/delete`,

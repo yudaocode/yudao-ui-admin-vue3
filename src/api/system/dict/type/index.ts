@@ -72,7 +72,7 @@ export const deleteDictTypeList = async (ids: number[]) => {
   })
 }
 
-/** 导出字典类型 */
+/** 导出字典类型 Excel */
 export const exportDictType = async (params: DictTypePageReqVO) => {
   return await request.download<Blob>({ url: '/system/dict-type/export-excel', params })
 }

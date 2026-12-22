@@ -65,7 +65,7 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 /** 打开科目明细账 */
 function openDetail(row: FmsLedgerGeneralRespVO) {
   router.push({
-    path: '/fms/ledger/detail',
+    name: 'FmsDetailLedger',
     query: {
       subjectId: row.subjectId,
       startMonth: queryParams.startMonth,

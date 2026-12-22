@@ -4,6 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import type {
   HrmPerformancePlanRespVO,
+  HrmPerformancePlanSaveReqVO,
   PerformanceHandlerStageVO,
   PerformanceReviewStageVO,
   PerformanceScopeVO
@@ -42,7 +43,6 @@ import PerformancePlanResultForm from './modules/performance-plan-result-form.vu
 
 defineOptions({ name: 'HrmPerformancePlanForm' })
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const route = useRoute() // 当前路由
 const router = useRouter() // 路由
@@ -50,7 +50,9 @@ const { delView } = useTagsViewStore() // 页签操作
 
 const formLoading = ref(false) // 表单加载中
 const currentStep = ref(0) // 当前步骤
-const formData = ref<HrmPerformancePlanRespVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>>(
+  createDefaultFormData()
+) // 表单数据
 const customDateRange = ref<string[]>([]) // 自定义考核日期范围
 const resultTemplateList = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果模板列表
 const formRef = ref<FormInstance>() // 表单 Ref
@@ -96,104 +98,6 @@ const steps = [
     fields: ['resultTemplateId', 'paidForMonth']
   }
 ]
-
-/** 校验评分阶段 */
-function validateReviewStages(
-  _: unknown,
-  value: PerformanceReviewStageVO[] | undefined,
-  callback: (error?: Error) => void
-) {
-  if (!value?.length) {
-    return callback(new Error('请至少配置一个评分阶段'))
-  }
-  const reviewWeightTotal = value.reduce((total, stage) => total + Number(stage.weight || 0), 0)
-  if (Math.abs(reviewWeightTotal - 100) > 0.001) {
-    return callback(new Error('评分权重合计必须等于 100%'))
-  }
-  if (value.filter((stage) => stage.rater?.type === HrmPerformanceRaterType.SELF).length > 1) {
-    return callback(new Error('只能配置一个员工自评阶段'))
-  }
-  const raterKeys = new Set<string>()
-  for (const stage of value) {
-    const rater = stage.rater
-    if (!rater?.type || !stage.weight || stage.weight <= 0) {
-      return callback(new Error('请完整填写评分人和权重'))
-    }
-    if (
-      (rater.type === HrmPerformanceRaterType.SUPERIOR ||
-        rater.type === HrmPerformanceRaterType.DEPT_LEADER) &&
-      !rater.level
-    ) {
-      return callback(new Error('请选择评分人层级'))
-    }
-    if (rater.type === HrmPerformanceRaterType.SPECIFIED && !rater.employeeId) {
-      return callback(new Error('请选择指定评分人'))
-    }
-    const raterKey =
-      rater.type === HrmPerformanceRaterType.SELF
-        ? 'self'
-        : `${rater.type}:${
-            rater.type === HrmPerformanceRaterType.SPECIFIED ? rater.employeeId : rater.level
-          }`
-    if (raterKeys.has(raterKey)) {
-      return callback(new Error('评分人配置不能重复'))
-    }
-    raterKeys.add(raterKey)
-  }
-  callback()
-}
-
-/** 校验目标确认节点 */
-function validateTargetConfirmation(_: unknown, __: unknown, callback: (error?: Error) => void) {
-  if (
-    formData.value.quotaSettingType !== HrmPerformanceQuotaSettingType.EMPLOYEE ||
-    !formData.value.targetConfirmation
-  ) {
-    return callback()
-  }
-  const stage = formData.value.targetConfirmationStage
-  if (!stage?.type || !Object.values(HrmPerformanceRaterType).some((type) => type === stage.type)) {
-    return callback(new Error('请选择目标确认人'))
-  }
-  if (
-    (stage.type === HrmPerformanceRaterType.SUPERIOR ||
-      stage.type === HrmPerformanceRaterType.DEPT_LEADER) &&
-    !stage.level
-  ) {
-    return callback(new Error('请选择目标确认人层级'))
-  }
-  if (stage.type === HrmPerformanceRaterType.SPECIFIED && !stage.employeeId) {
-    return callback(new Error('请选择指定确认员工'))
-  }
-  callback()
-}
-
-/** 校验考评范围 */
-function validateScopes(
-  _: unknown,
-  value: PerformanceScopeVO[] | undefined,
-  callback: (error?: Error) => void
-) {
-  if (!value?.length || value.length > 3) {
-    return callback(new Error('请配置 1 至 3 组考核范围'))
-  }
-  for (const scope of value) {
-    if (
-      scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT &&
-      !scope.employeeIds?.length &&
-      !scope.deptIds?.length
-    ) {
-      return callback(new Error('员工部门范围至少选择员工或部门'))
-    }
-    if (
-      scope.type === HrmPerformancePlanScopeType.EMPLOYMENT &&
-      (!scope.employeeType || !scope.employeeStatuses?.length)
-    ) {
-      return callback(new Error('请完整选择聘用形式和员工状态'))
-    }
-  }
-  callback()
-}
 
 /** 校验处理节点 */
 function validateHandlerStages(
@@ -261,7 +165,37 @@ const formRules = reactive<FormRules>({
   assessmentTemplateId: [{ required: true, message: '考核指标模板不能为空', trigger: 'change' }],
   resultTemplateId: [{ required: true, message: '考核结果模板不能为空', trigger: 'change' }],
   quotaSettingType: [{ required: true, message: '请选择指标制定方式', trigger: 'change' }],
-  targetConfirmationStage: [{ validator: validateTargetConfirmation, trigger: 'change' }],
+  targetConfirmationStage: [
+    {
+      validator: (_rule, _value, callback) => {
+        if (
+          formData.value.quotaSettingType !== HrmPerformanceQuotaSettingType.EMPLOYEE ||
+          !formData.value.targetConfirmation
+        ) {
+          return callback()
+        }
+        const stage = formData.value.targetConfirmationStage
+        if (
+          !stage?.type ||
+          !Object.values(HrmPerformanceRaterType).some((type) => type === stage.type)
+        ) {
+          return callback(new Error('请选择目标确认人'))
+        }
+        if (
+          (stage.type === HrmPerformanceRaterType.SUPERIOR ||
+            stage.type === HrmPerformanceRaterType.DEPT_LEADER) &&
+          !stage.level
+        ) {
+          return callback(new Error('请选择目标确认人层级'))
+        }
+        if (stage.type === HrmPerformanceRaterType.SPECIFIED && !stage.employeeId) {
+          return callback(new Error('请选择指定确认员工'))
+        }
+        callback()
+      },
+      trigger: 'change'
+    }
+  ],
   paidForMonth: [
     {
       validator: (_rule, value, callback) => {
@@ -275,7 +209,32 @@ const formRules = reactive<FormRules>({
   ],
   appealTimeoutDays: [{ required: true, message: '请输入超期天数', trigger: 'change' }],
   appealTimeoutAction: [{ required: true, message: '请选择超期处理方式', trigger: 'change' }],
-  scopes: [{ validator: validateScopes, trigger: 'change' }],
+  scopes: [
+    {
+      validator: (_rule, value: PerformanceScopeVO[] | undefined, callback) => {
+        if (!value?.length || value.length > 3) {
+          return callback(new Error('请配置 1 至 3 组考核范围'))
+        }
+        for (const scope of value) {
+          if (
+            scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT &&
+            !scope.employeeIds?.length &&
+            !scope.deptIds?.length
+          ) {
+            return callback(new Error('员工部门范围至少选择员工或部门'))
+          }
+          if (
+            scope.type === HrmPerformancePlanScopeType.EMPLOYMENT &&
+            (!scope.employeeType || !scope.employeeStatuses?.length)
+          ) {
+            return callback(new Error('请完整选择聘用形式和员工状态'))
+          }
+        }
+        callback()
+      },
+      trigger: 'change'
+    }
+  ],
   resultAuditStages: [
     {
       validator: (_rule, value, callback) =>
@@ -290,7 +249,56 @@ const formRules = reactive<FormRules>({
       trigger: 'change'
     }
   ],
-  reviewStages: [{ validator: validateReviewStages, trigger: 'change' }]
+  reviewStages: [
+    {
+      validator: (_rule, value: PerformanceReviewStageVO[] | undefined, callback) => {
+        if (!value?.length) {
+          return callback(new Error('请至少配置一个评分阶段'))
+        }
+        const reviewWeightTotal = value.reduce(
+          (total, stage) => total + Number(stage.weight || 0),
+          0
+        )
+        if (Math.abs(reviewWeightTotal - 100) > 0.001) {
+          return callback(new Error('评分权重合计必须等于 100%'))
+        }
+        if (
+          value.filter((stage) => stage.rater?.type === HrmPerformanceRaterType.SELF).length > 1
+        ) {
+          return callback(new Error('只能配置一个员工自评阶段'))
+        }
+        const raterKeys = new Set<string>()
+        for (const stage of value) {
+          const rater = stage.rater
+          if (!rater?.type || !stage.weight || stage.weight <= 0) {
+            return callback(new Error('请完整填写评分人和权重'))
+          }
+          if (
+            (rater.type === HrmPerformanceRaterType.SUPERIOR ||
+              rater.type === HrmPerformanceRaterType.DEPT_LEADER) &&
+            !rater.level
+          ) {
+            return callback(new Error('请选择评分人层级'))
+          }
+          if (rater.type === HrmPerformanceRaterType.SPECIFIED && !rater.employeeId) {
+            return callback(new Error('请选择指定评分人'))
+          }
+          const raterKey =
+            rater.type === HrmPerformanceRaterType.SELF
+              ? 'self'
+              : `${rater.type}:${
+                  rater.type === HrmPerformanceRaterType.SPECIFIED ? rater.employeeId : rater.level
+                }`
+          if (raterKeys.has(raterKey)) {
+            return callback(new Error('评分人配置不能重复'))
+          }
+          raterKeys.add(raterKey)
+        }
+        callback()
+      },
+      trigger: 'change'
+    }
+  ]
 })
 
 /** 校验指定步骤 */
@@ -379,11 +387,10 @@ async function submitForm() {
     // 2. 新增或修改 KPI 考核计划
     if (formData.value.id) {
       await updatePerformancePlan(formData.value)
-      message.success(t('common.updateSuccess'))
     } else {
       await createPerformancePlan(formData.value)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     close()
   } finally {
     formLoading.value = false
@@ -516,7 +523,7 @@ function fillCycleDates() {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): HrmPerformancePlanRespVO {
+function createDefaultFormData(): HrmPerformancePlanSaveReqVO {
   return {
     id: undefined,
     name: '',

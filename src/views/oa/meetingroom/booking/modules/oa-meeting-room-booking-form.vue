@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingSaveReqVO } from '@/api/oa/meetingroom/booking'
 import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 
 import {
@@ -25,7 +25,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaMeetingRoomBookingRespVO>({
+const formData = ref<OaMeetingRoomBookingSaveReqVO & { roomName?: string; roomLocation?: string }>({
   attendeeUserIds: [],
   fileUrls: []
 })
@@ -94,11 +94,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createMeetingRoomBooking(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateMeetingRoomBooking(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

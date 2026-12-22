@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** OA 联系人分类 Response VO */
 export interface OaContactCategoryRespVO {
-  id?: number // 分类编号
+  id: number // 分类编号
   name: string // 分类名称
   sort: number // 显示排序
   createTime?: Date // 创建时间

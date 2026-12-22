@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { store } from '@/store'
 import { getAccessToken, removeToken } from '@/utils/auth'
 import { CACHE_KEY, useCache, deleteUserCache } from '@/hooks/web/useCache'
-import { getInfo, loginOut } from '@/api/login'
+import { getAuthPermissionInfo, logout } from '@/api/login'
 import { resetRouter } from '@/router'
 
 import { usePermissionStoreWithOut } from './permission'
@@ -73,11 +73,11 @@ export const useUserStore = defineStore('admin-user', {
       const cachedUserInfo = wsCache.get(CACHE_KEY.USER)
       let userInfo
       if (!cachedUserInfo) {
-        userInfo = await getInfo()
+        userInfo = await getAuthPermissionInfo()
       } else {
         // 特殊：在有缓存的情况下，进行加载。但是即使加载失败，也不影响后续的操作，保证可以进入系统
         try {
-          userInfo = await getInfo()
+          userInfo = await getAuthPermissionInfo()
         } catch {
           userInfo = cachedUserInfo
         }
@@ -113,7 +113,7 @@ export const useUserStore = defineStore('admin-user', {
     // 登出接口失败（如网络异常、服务不可用）时也清理本地登录态，错误仍抛给调用方
     async loginOut() {
       try {
-        await loginOut()
+        await logout()
       } finally {
         this.clearSession()
       }

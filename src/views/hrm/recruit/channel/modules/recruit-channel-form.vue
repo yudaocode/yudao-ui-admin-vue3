@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO, HrmRecruitChannelSaveReqVO } from '@/api/hrm/recruit/channel'
 import type { FormInstance, FormRules } from 'element-plus'
 import {
   createRecruitChannel,
@@ -19,7 +19,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<HrmRecruitChannelRespVO>({
+const formData = ref<HrmRecruitChannelSaveReqVO & Partial<HrmRecruitChannelRespVO>>({
   id: undefined,
   name: '',
   sort: 0,
@@ -67,11 +67,10 @@ async function submitForm() {
     delete data.createTime
     if (!formData.value.id) {
       await createRecruitChannel(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRecruitChannel(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

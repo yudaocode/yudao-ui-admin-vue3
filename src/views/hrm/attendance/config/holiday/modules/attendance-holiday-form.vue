@@ -1,7 +1,7 @@
 <!-- 考勤节假日表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
+import type { HrmAttendanceHolidaySaveReqVO } from '@/api/hrm/attendance/holiday'
 import { DICT_TYPE, HrmAttendanceHolidayType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import {
@@ -22,7 +22,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<HrmAttendanceHolidayRespVO>({
+const formData = ref<HrmAttendanceHolidaySaveReqVO>({
   id: undefined,
   date: undefined,
   type: HrmAttendanceHolidayType.REST
@@ -65,11 +65,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createAttendanceHoliday(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAttendanceHoliday(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

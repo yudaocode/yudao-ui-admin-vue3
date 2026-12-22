@@ -9,7 +9,7 @@ export interface MailConnectionConfig {
 
 /** 邮箱服务配置 Response VO */
 export interface OaMailProviderRespVO {
-  id?: number // 服务配置编号
+  id: number // 服务配置编号
   name: string // 名称
   imap: MailConnectionConfig // 收信连接
   smtp: MailConnectionConfig // 发信连接

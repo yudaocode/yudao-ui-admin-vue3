@@ -124,7 +124,7 @@ export const updateSaleReturnStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除销售退货 */
+/** 批量删除销售退货 */
 export const deleteSaleReturn = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/sale-return/delete`,

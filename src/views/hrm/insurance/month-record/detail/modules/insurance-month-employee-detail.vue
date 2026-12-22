@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
-import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
-import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  HrmInsuranceMonthEmployeeRecordRespVO
+} from '@/api/hrm/insurance/month-record/employee'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import {
@@ -17,7 +19,7 @@ defineProps<{
   editable?: boolean
 }>()
 
-type DetailProject = HrmInsuranceSchemeProjectRespVO & { totalAmount: number }
+type DetailProject = HrmInsuranceMonthEmployeeProjectRespVO & { totalAmount: number }
 interface SummaryParam {
   columns: TableColumnCtx<DetailProject>[]
   data: DetailProject[]

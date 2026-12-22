@@ -56,7 +56,10 @@ const closingSubjects = computed(() =>
 const formData = reactive<ProfitLossSettingsFormData>(createDefaultForm())
 const formRules = reactive<FormRules>({
   voucherWordId: [{ required: true, message: '凭证字不能为空', trigger: 'change' }],
-  digest: [{ required: true, message: '凭证摘要不能为空', trigger: 'blur' }],
+  digest: [
+    { required: true, message: '凭证摘要不能为空', trigger: 'blur' },
+    { max: 500, message: '凭证摘要长度不能超过 500 个字符', trigger: 'blur' }
+  ],
   voucherType: [{ required: true, message: '凭证分类不能为空', trigger: 'change' }],
   priorYearAdjustmentSubjectId: [
     { required: true, message: '以前年度损益调整科目不能为空', trigger: 'change' }

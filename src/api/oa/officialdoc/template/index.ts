@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 套红模板 Response VO */
 export interface OaOfficialDocTemplateRespVO {
-  id?: number // 编号
+  id: number // 编号
   name?: string // 模板名称
   authorityName?: string // 红头名称
   fontSize?: number // 红头字号

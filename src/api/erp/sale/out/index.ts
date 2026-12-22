@@ -121,7 +121,7 @@ export const updateSaleOutStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除销售出库 */
+/** 批量删除销售出库 */
 export const deleteSaleOut = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/sale-out/delete`,

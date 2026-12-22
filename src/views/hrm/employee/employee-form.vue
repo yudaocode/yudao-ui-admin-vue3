@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
 import type { HrmRecruitCandidateEntryReqVO } from '@/api/hrm/recruit/candidate'
 
 import {
@@ -43,7 +43,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；candidate - 候选人转员工
-const formData = ref<HrmEmployeeRespVO>(createDefaultFormData())
+const formData = ref<HrmEmployeeSaveReqVO>(createDefaultFormData())
 const formRules: FormRules = {
   name: [{ required: true, message: '员工姓名不能为空', trigger: 'blur' }],
   jobNumber: [
@@ -110,7 +110,7 @@ const nonFormalStatusOptions = computed(() =>
 )
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): HrmEmployeeRespVO {
+function createDefaultFormData(): HrmEmployeeSaveReqVO {
   return {
     id: undefined,
     name: '',
@@ -177,7 +177,7 @@ async function loadCreateFieldConfig() {
 }
 
 /** 打开弹窗 */
-async function open(type: string, id?: number, defaultData?: Partial<HrmEmployeeRespVO>) {
+async function open(type: string, id?: number, defaultData?: Partial<HrmEmployeeSaveReqVO>) {
   dialogVisible.value = true
   dialogTitle.value =
     type === 'confirm'
@@ -273,10 +273,10 @@ async function submitForm() {
     const submitData = buildSubmitData()
     if (formType.value === 'create') {
       await createEmployee(submitData)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
     } else if (formType.value === 'candidate') {
       await convertRecruitCandidateToEmployee(submitData as HrmRecruitCandidateEntryReqVO)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
     } else if (formType.value === 'confirm') {
       await confirmEmployeeEntry(submitData)
       message.success('已确认入职')
@@ -288,7 +288,7 @@ async function submitForm() {
       message.success('再入职办理成功')
     } else {
       await updateEmployee(formData.value)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -308,7 +308,7 @@ function buildSubmitData() {
   if (!visibleFields) {
     return formData.value
   }
-  const submitData: Partial<HrmEmployeeRespVO> = {}
+  const submitData: Partial<HrmEmployeeSaveReqVO> = {}
   Object.entries(formData.value).forEach(([name, value]) => {
     if (visibleFields.has(name)) {
       submitData[name] = value
@@ -319,7 +319,7 @@ function buildSubmitData() {
   } else if (formType.value === 'candidate') {
     submitData.candidateId = formData.value.candidateId
   }
-  return submitData as HrmEmployeeRespVO
+  return submitData as HrmEmployeeSaveReqVO
 }
 
 /** 重置表单 */

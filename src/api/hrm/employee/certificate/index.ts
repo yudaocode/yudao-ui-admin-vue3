@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** HRM 员工证书 VO */
 export interface HrmEmployeeCertificateRespVO {
-  id?: number // 证书编号
+  id: number // 证书编号
   employeeId?: number // 员工编号
   name?: string // 证书名称
   level?: string // 证书级别

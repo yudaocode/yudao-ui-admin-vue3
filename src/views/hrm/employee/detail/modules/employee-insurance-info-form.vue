@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
+import type { HrmInsuranceEmployeeInfoSaveReqVO } from '@/api/hrm/insurance/employee-info'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import {
@@ -18,7 +18,7 @@ const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<HrmInsuranceEmployeeInfoRespVO>(createDefaultFormData())
+const formData = ref<HrmInsuranceEmployeeInfoSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   firstSocialSecurity: [
     { required: true, message: '请选择是否本地首次缴纳社保', trigger: 'change' }
@@ -30,7 +30,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 初始化员工参保信息 */
-function createDefaultFormData(): HrmInsuranceEmployeeInfoRespVO {
+function createDefaultFormData(): HrmInsuranceEmployeeInfoSaveReqVO {
   return {
     id: undefined,
     employeeId: undefined,

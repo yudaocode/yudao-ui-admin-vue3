@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateSaveReqVO } from '@/api/oa/officialdoc/template'
 import type { FormInstance, FormRules } from 'element-plus'
 import {
   createOfficialDocTemplate,
@@ -21,7 +21,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaOfficialDocTemplateRespVO>({
+const formData = ref<OaOfficialDocTemplateSaveReqVO>({
   id: undefined,
   name: '',
   authorityName: '',
@@ -34,8 +34,14 @@ const formData = ref<OaOfficialDocTemplateRespVO>({
   remark: ''
 })
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }],
-  authorityName: [{ required: true, message: '机关/公司名称不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '模板名称不能为空', trigger: 'blur' },
+    { max: 128, message: '模板名称长度不能超过 128 个字符', trigger: 'blur' }
+  ],
+  authorityName: [
+    { required: true, message: '机关/公司名称不能为空', trigger: 'blur' },
+    { max: 255, message: '红头名称长度不能超过 255 个字符', trigger: 'blur' }
+  ],
   fontSize: [{ required: true, message: '名称字号不能为空', trigger: 'change' }],
   separatorType: [{ required: true, message: '分隔线样式不能为空', trigger: 'change' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
@@ -75,11 +81,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createOfficialDocTemplate(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateOfficialDocTemplate(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

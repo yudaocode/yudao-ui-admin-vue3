@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 云盘文件 Response VO */
 export interface OaFileNodeRespVO {
-  id?: number // 节点编号
+  id: number // 节点编号
   parentId: number // 父目录编号
   type: number // 类型：0 目录、1 文件
   name: string // 名称

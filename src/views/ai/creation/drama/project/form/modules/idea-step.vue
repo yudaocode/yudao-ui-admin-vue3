@@ -146,7 +146,7 @@ if (!project) {
   watchJob()
   onMounted(() => (clock = setInterval(() => (now.value = Date.now()), 1000)))
   onBeforeUnmount(() => clock && clearInterval(clock))
-  // 生成成功：进入新项目的剧本审阅；离开新建页时只提示，不跳转（见 useScriptCreate）
+  /** 生成成功：进入新项目的剧本审阅；离开新建页时只提示，不跳转（见 useScriptCreate） */
   watch(
     () => createJob.value?.status,
     (status) => {

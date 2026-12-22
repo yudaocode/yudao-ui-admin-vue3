@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
+import type { OaReimbursementSaveReqVO } from '@/api/oa/reimbursement'
 import type { FormInstance, FormRules } from 'element-plus'
 import { createReimbursement, getReimbursement, updateReimbursement } from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
@@ -19,7 +19,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
+const formData = ref<OaReimbursementSaveReqVO>({ items: [], fileUrls: [] })
 const formRules = reactive<FormRules>({
   customerName: [{ required: true, message: '相关客户不能为空', trigger: 'blur' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -87,11 +87,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createReimbursement(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateReimbursement(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

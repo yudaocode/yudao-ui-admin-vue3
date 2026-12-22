@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 公文收文 Response VO */
 export interface OaOfficialDocReceiveRespVO {
-  id?: number // 编号
+  id: number // 编号
   sendId?: number // 来源发文编号
   sendDeptName?: string // 发文部门
   issueTime?: Date // 发文日期

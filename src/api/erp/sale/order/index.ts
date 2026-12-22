@@ -168,7 +168,7 @@ export const updateSaleOrderStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除销售订单 */
+/** 批量删除销售订单 */
 export const deleteSaleOrder = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/sale-order/delete`,

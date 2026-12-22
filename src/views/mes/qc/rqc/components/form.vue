@@ -95,7 +95,13 @@ async function open(type: string, id?: number, data?: Partial<MesQcRqcRespVO>) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getRqc(id)
+      const detail = await getRqc(id)
+      if (!detail) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = detail
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -123,13 +129,13 @@ async function submitForm() {
     const data = formData.value as MesQcRqcSaveReqVO
     if (formType.value === 'create') {
       const res = await createRqc(data)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       // 新增成功后，切换到修改模式，设置 id
       formData.value.id = res
       formType.value = 'update'
     } else {
       await updateRqc(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     // 发送操作成功的事件
     emit('success')

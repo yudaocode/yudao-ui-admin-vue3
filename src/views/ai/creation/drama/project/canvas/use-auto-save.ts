@@ -77,7 +77,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
     }
   }
 
-  // 能保存时，补上等待中的保存
+  /** 能保存时，补上等待中的保存 */
   watch(
     () => !running.value && options.ready(),
     (value) => {
@@ -103,7 +103,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
     paused.value = false
     cancel()
   }
-  // 勾选后：恢复暂停，有未保存的修改时排队；取消勾选时放弃排队中的保存
+  /** 勾选后：恢复暂停，有未保存的修改时排队；取消勾选时放弃排队中的保存 */
   watch(enabled, (value) => {
     paused.value = false
     if (value && options.dirty.value) {

@@ -78,11 +78,11 @@ async function handleReset() {
 }
 
 /** 办理任务 */
-function handleAudit(row: any) {
+function handleAudit(row: BpmTaskRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: row.processInstance.id,
+      id: row.processInstanceId,
       taskId: row.id
     }
   })
@@ -207,10 +207,7 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" label="流程" prop="processInstance.name" width="180" />
       <ElTableColumn label="摘要" prop="processInstance.summary" width="180">
         <template #default="scope">
-          <div
-            class="flex flex-col"
-            v-if="scope.row.processInstance.summary && scope.row.processInstance.summary.length > 0"
-          >
+          <div class="flex flex-col" v-if="scope.row.processInstance?.summary?.length">
             <div v-for="(item, index) in scope.row.processInstance.summary" :key="index">
               <ElText type="info"> {{ item.key }} : {{ item.value }} </ElText>
             </div>

@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 薪资组 VO */
 export interface HrmSalaryGroupRespVO {
-  id?: number // 薪资组编号
+  id: number // 薪资组编号
   name: string // 薪资组名称
   salaryStandard?: number // 月计薪标准
   changeRule?: string // 转正、调薪月规则
@@ -45,7 +45,7 @@ export const deleteSalaryGroup = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/group/delete?id=' + id })
 }
 
-/** 获得薪资组详情 */
+/** 查询薪资组 */
 export const getSalaryGroup = async (id: number) => {
   return await request.get<HrmSalaryGroupRespVO>({ url: '/hrm/salary/group/get?id=' + id })
 }

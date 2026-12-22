@@ -29,10 +29,10 @@ const formRules: FormRules = {
 /** 打开弹窗 */
 async function open(id: number) {
   dialogVisible.value = true
-  formLoading.value = true
   planId.value = id
   formData.value.employeeIds = []
   formRef.value?.resetFields()
+  formLoading.value = true
   try {
     // 获取可添加员工编号
     selectableEmployeeIds.value = new Set(await getPerformancePlanUnassignedEmployeeIdList(id))

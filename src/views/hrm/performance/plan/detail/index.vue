@@ -2,11 +2,11 @@
 <script lang="ts" setup>
 import type { FormInstance, TableInstance } from 'element-plus'
 import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import type {
-  HrmPerformanceAssessmentRespVO,
-  PerformanceStageCountVO
-} from '@/api/hrm/performance/assessment'
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanStageCountRespVO
+} from '@/api/hrm/performance/plan'
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/performance/assessment'
 import { OperateLog } from '@/components/operate-log'
 import { parseId } from '@/utils'
 
@@ -40,17 +40,16 @@ defineOptions({ name: 'HrmPerformancePlanDetail' })
 const RESULT_LEVEL_EMPTY_VALUE = '__RESULT_LEVEL_EMPTY__' // 未定级绩效结果的筛选哨兵值
 const route = useRoute()
 const message = useMessage()
-const { t } = useI18n()
 const { currentRoute, push } = useRouter()
 const { delView } = useTagsViewStore()
 const id = parseId(route.params.id) as number
 const loading = ref(false)
 const employeeLoading = ref(false)
-const plan = ref<HrmPerformancePlanRespVO>({ name: '' })
+const plan = ref<Partial<HrmPerformancePlanRespVO>>({ name: '' })
 const employeeList = ref<HrmPerformanceAssessmentRespVO[]>([])
 const employeeTotal = ref(0)
 const levelList = ref<string[]>([])
-const stageCountList = ref<PerformanceStageCountVO[]>([])
+const stageCountList = ref<HrmPerformancePlanStageCountRespVO[]>([])
 const selectedEmployeeIds = ref<number[]>([])
 const logList = ref<HrmOperateLogRespVO[]>([])
 const logLoading = ref(true)
@@ -242,7 +241,7 @@ async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' |
   } else {
     await terminatePerformancePlan(id)
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   if (action === 'terminate') {
     close()
     return
@@ -259,7 +258,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deletePerformancePlan(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   close()
 }
 

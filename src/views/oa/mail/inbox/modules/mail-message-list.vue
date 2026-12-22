@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { MailMessageVO } from '@/api/oa/mail/message'
+import type { OaMailMessageRespVO } from '@/api/oa/mail/message'
 import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'OaMailMessageList' })
 
 defineProps<{
-  list: MailMessageVO[]
+  list: OaMailMessageRespVO[]
   loading: boolean
   listError: string
   emptyText: string
@@ -21,7 +21,7 @@ const pageNo = defineModel<number>('pageNo', { required: true }) // 当前页码
 const emit = defineEmits<{
   query: []
   'page-change': []
-  select: [mail: MailMessageVO]
+  select: [mail: OaMailMessageRespVO]
 }>()
 </script>
 

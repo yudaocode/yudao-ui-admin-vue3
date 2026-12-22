@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 计税规则 VO */
 export interface HrmSalaryTaxRuleRespVO {
-  id?: number // 计税规则编号
+  id: number // 计税规则编号
   name: string // 计税规则名称
   type?: number // 计税类型
   taxEnabled?: boolean // 是否计税
@@ -39,7 +39,7 @@ export const deleteSalaryTaxRule = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/tax-rule/delete?id=' + id })
 }
 
-/** 获得计税规则 */
+/** 查询计税规则 */
 export const getSalaryTaxRule = async (id: number) => {
   return await request.get<HrmSalaryTaxRuleRespVO>({ url: '/hrm/salary/tax-rule/get?id=' + id })
 }

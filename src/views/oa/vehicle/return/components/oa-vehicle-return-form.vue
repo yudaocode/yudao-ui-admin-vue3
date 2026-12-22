@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import type { OaVehicleReturnRespVO, OaVehicleReturnSaveReqVO } from '@/api/oa/vehicle/return'
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 
 import { createVehicleReturn, getVehicleReturn, updateVehicleReturn } from '@/api/oa/vehicle/return'
@@ -19,7 +19,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaVehicleReturnRespVO>({
+const formData = ref<OaVehicleReturnSaveReqVO & Partial<OaVehicleReturnRespVO>>({
   id: undefined,
   no: '',
   applyId: undefined,
@@ -86,11 +86,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createVehicleReturn(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateVehicleReturn(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

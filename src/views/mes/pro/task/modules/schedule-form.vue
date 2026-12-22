@@ -37,10 +37,10 @@ async function open(type: string, id: number) {
   dialogVisible.value = true
   formType.value = type
   title.value = { schedule: '生产排产', detail: '工单详情' }[type] || type
-  formLoading.value = true
   formData.value = {}
   routeProcessList.value = []
   activeProcessStep.value = 0
+  formLoading.value = true
   try {
     // 加载工单详情
     const data = await getWorkOrder(id)

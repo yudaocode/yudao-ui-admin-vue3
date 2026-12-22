@@ -19,11 +19,11 @@ export interface HrmSalarySlipSendRecordRespVO {
 // 工资条发送 Request VO
 /** HRM 工资条发放 Request VO */
 export interface HrmSalarySlipSendReqVO {
-  monthRecordId: number // 月度工资表编号
-  hideEmpty: boolean // 是否隐藏空工资项
-  options: SalarySlipTemplateOptionVO[] // 本次发放的工资条模板项
+  monthRecordId: number // 工资表编号
+  hideEmpty: boolean // 是否隐藏空值项
+  options: SalarySlipTemplateOptionVO[] // 工资条模板项列表
   all: boolean // 是否发放全部筛选结果
-  employeeIds?: number[] // 员工编号数组
+  employeeIds?: number[] // 员工编号列表
   search?: string // 员工姓名、工号或手机号
   deptId?: number // 部门编号
   sent?: boolean // 是否已发送

@@ -10,6 +10,7 @@ import { useUpload } from '@/components/upload/use-upload'
 import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatMsDuration } from '@/utils/date'
+import { downloadFileFromBlobPart } from '@/utils/download'
 
 import OcrImagePane from './modules/image-pane.vue'
 import OcrHistoryDrawer from './modules/history-drawer.vue'
@@ -185,12 +186,10 @@ async function handleCopy() {
 /** 下载识别结果为 TXT */
 function handleDownload() {
   const name = (fileName.value || record.value?.fileName || 'ocr').replace(/\.[^.]+$/, '')
-  const href = URL.createObjectURL(new Blob([text.value], { type: 'text/plain;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = href
-  link.download = `${name}.txt`
-  link.click()
-  URL.revokeObjectURL(href)
+  downloadFileFromBlobPart({
+    fileName: `${name}.txt`,
+    source: new Blob([text.value], { type: 'text/plain;charset=utf-8' })
+  })
 }
 
 // ========== 识别记录 ==========

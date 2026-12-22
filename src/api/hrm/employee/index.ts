@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** HRM 员工档案 VO */
 export interface HrmEmployeeRespVO {
-  id?: number // 员工编号
+  id: number // 员工编号
   name: string // 员工姓名
   jobNumber?: string // 工号
   userId?: number // 后台用户编号
@@ -144,73 +144,73 @@ export interface HrmEmployeeDeptStatisticsRespVO {
 }
 
 /** HRM 员工再入职 Request VO */
-export interface HrmEmployeeRehireReqVO extends HrmEmployeeRespVO {
+export interface HrmEmployeeRehireReqVO extends HrmEmployeeSaveReqVO {
   employeeId?: number // 员工编号
 }
 
 /** HRM 员工转正 Request VO */
 export interface HrmEmployeeRegularReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   newDeptId?: number // 新部门编号；未填写表示不变
   newPostName?: string // 新岗位名称；未填写表示不变
   newPostLevel?: string // 新职级；未填写表示不变
   newWorkAddress?: string // 新工作地点；未填写表示不变
   newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
 /** HRM 员工调岗 Request VO */
 export interface HrmEmployeeTransferReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   newDeptId?: number // 新部门编号
-  newPostName?: string // 新职位
-  newPostLevel?: string // 新岗位职级
+  newPostName?: string // 新岗位名称
+  newPostLevel?: string // 新职级
   newWorkAddress?: string // 新工作地点
   newLeaderEmployeeId?: number // 新直属上级员工编号
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
 /** HRM 员工晋升 Request VO */
 export interface HrmEmployeePromoteReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   newDeptId?: number // 新部门编号
-  newPostName?: string // 新职位
-  newPostLevel?: string // 新岗位职级
+  newPostName?: string // 新岗位名称
+  newPostLevel?: string // 新职级
   newWorkAddress?: string // 新工作地点
   newLeaderEmployeeId?: number // 新直属上级员工编号
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
 /** HRM 员工降级 Request VO */
 export interface HrmEmployeeDemoteReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   newDeptId?: number // 新部门编号
-  newPostName?: string // 新职位
-  newPostLevel?: string // 新岗位职级
+  newPostName?: string // 新岗位名称
+  newPostLevel?: string // 新职级
   newWorkAddress?: string // 新工作地点
   newLeaderEmployeeId?: number // 新直属上级员工编号
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
 /** HRM 员工转为全职 Request VO */
 export interface HrmEmployeeConvertToFullTimeReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   probation?: number // 试用期，单位月
   newDeptId?: number // 新部门编号；未填写表示不变
   newPostName?: string // 新岗位名称；未填写表示不变
   newPostLevel?: string // 新职级；未填写表示不变
   newWorkAddress?: string // 新工作地点；未填写表示不变
   newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
@@ -437,7 +437,7 @@ export const deleteEmployeeList = async (ids: number[]) => {
   })
 }
 
-/** 导出员工档案 */
+/** 导出员工档案 Excel */
 export const exportEmployee = async (params: HrmEmployeePageReqVO) => {
   return await request.download({ url: '/hrm/employee/export-excel', params })
 }

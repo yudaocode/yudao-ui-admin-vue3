@@ -119,7 +119,7 @@ export const updateStockInStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除其它入库单 */
+/** 批量删除其它入库单 */
 export const deleteStockIn = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/stock-in/delete`,

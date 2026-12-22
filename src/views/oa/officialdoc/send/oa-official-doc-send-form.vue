@@ -31,7 +31,7 @@ const userStore = useUserStore()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaOfficialDocSendRespVO>({
+const formData = ref<Partial<OaOfficialDocSendRespVO>>({
   year: new Date().getFullYear(),
   sequence: undefined,
   secrecyLevel: 0,

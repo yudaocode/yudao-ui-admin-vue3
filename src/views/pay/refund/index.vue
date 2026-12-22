@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { PayRefundPageItemRespVO, PayRefundPageReqVO } from '@/api/pay/refund'
+import type { PayRefundPageReqVO, PayRefundRespVO } from '@/api/pay/refund'
 
 import { exportRefund, getRefundPage } from '@/api/pay/refund'
 import { fenToYuanFormatter } from '@/utils'
@@ -20,7 +20,7 @@ const message = useMessage()
 
 const loading = ref(false)
 const total = ref(0)
-const list = ref<PayRefundPageItemRespVO[]>([])
+const list = ref<PayRefundRespVO[]>([])
 const queryParams = reactive<PayRefundPageReqVO>({
   pageNo: 1,
   pageSize: 10,

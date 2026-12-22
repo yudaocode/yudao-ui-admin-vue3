@@ -6,7 +6,7 @@ import { formatHrmDateRange, formatHrmPerformancePlanCycle } from '@/views/hrm/u
 defineOptions({ name: 'HrmPerformancePlanDetailsHeader' })
 
 defineProps<{
-  plan: HrmPerformancePlanRespVO
+  plan: Partial<HrmPerformancePlanRespVO>
   loading: boolean
 }>()
 

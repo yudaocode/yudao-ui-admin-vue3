@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { PayAppRespVO, PayAppPageReqVO } from '@/api/pay/app'
+import type { PayAppPageItemRespVO, PayAppPageReqVO } from '@/api/pay/app'
 
 import { deleteApp, getAppPage, updateAppStatus } from '@/api/pay/app'
 import { DICT_TYPE, CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
@@ -18,11 +18,10 @@ import WeixinChannelForm from './modules/weixin-channel-form.vue'
 defineOptions({ name: 'PayApp' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<PayAppRespVO[]>([])
+const list = ref<PayAppPageItemRespVO[]>([])
 const queryParams = reactive<PayAppPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -91,13 +90,13 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteApp(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
 
 /** 更新支付应用状态 */
-async function handleStatusChange(row: PayAppRespVO) {
+async function handleStatusChange(row: PayAppPageItemRespVO) {
   const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await message.confirm('确认要"' + text + '""' + row.name + '"应用吗?')
@@ -120,7 +119,7 @@ function isChannelExists(channelCodes: string[] | undefined, channelCode: string
 }
 
 /** 判断能否配置该渠道：渠道按钮兼作配置状态，无渠道权限时禁用 */
-function canConfigChannel(row: PayAppRespVO, channelCode: string) {
+function canConfigChannel(row: PayAppPageItemRespVO, channelCode: string) {
   const exists = isChannelExists(row.channelCodes, channelCode)
   return (
     checkPermi(['pay:channel:query']) &&
@@ -129,7 +128,7 @@ function canConfigChannel(row: PayAppRespVO, channelCode: string) {
 }
 
 /** 新增或编辑支付渠道 */
-function handleChannelForm(row: PayAppRespVO, channelCode: string) {
+function handleChannelForm(row: PayAppPageItemRespVO, channelCode: string) {
   if (channelCode.indexOf('alipay_') === 0) {
     alipayFormRef.value?.open(row.id, channelCode)
     return

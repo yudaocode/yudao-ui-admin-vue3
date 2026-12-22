@@ -49,7 +49,7 @@ export interface HrmAttendanceDeductRule {
 
 /** HRM 考勤组 VO */
 export interface HrmAttendanceGroupRespVO {
-  id?: number // 考勤组编号
+  id: number // 考勤组编号
   name: string // 考勤组名称
   openWifiCard?: boolean // 是否启用 WiFi 打卡
   openPointCard?: boolean // 是否启用定位打卡
@@ -97,7 +97,7 @@ export const getAttendanceGroupPage = async (params: HrmAttendanceGroupPageReqVO
   })
 }
 
-/** 获得考勤组详情 */
+/** 查询考勤组 */
 export const getAttendanceGroup = async (id: number) => {
   return await request.get<HrmAttendanceGroupRespVO>({
     url: '/hrm/attendance/group/get?id=' + id

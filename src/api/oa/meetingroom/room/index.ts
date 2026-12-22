@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 会议室 Response VO */
 export interface OaMeetingRoomRespVO {
-  id?: number // 编号
+  id: number // 编号
   name?: string // 会议室名称
   location?: string // 位置
   type?: number // 会议室类型，字典 oa_meeting_room_type

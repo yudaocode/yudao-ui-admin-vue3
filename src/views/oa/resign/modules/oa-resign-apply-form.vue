@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OaResignApplyRespVO } from '@/api/oa/resign'
+import type { OaResignApplySaveReqVO } from '@/api/oa/resign'
 import type { FormInstance, FormRules } from 'element-plus'
 import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
 import { UserDialogSelect } from '@/views/system/user/components'
@@ -18,7 +18,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaResignApplyRespVO>({ hasPendingReimbursement: false })
+const formData = ref<OaResignApplySaveReqVO>({ hasPendingReimbursement: false })
 const formRules = reactive<FormRules>({
   unfinishedWork: [{ required: true, message: '未完成事宜不能为空', trigger: 'blur' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -63,11 +63,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createResignApply(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateResignApply(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

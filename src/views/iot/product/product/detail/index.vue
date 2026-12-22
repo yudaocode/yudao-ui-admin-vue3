@@ -24,7 +24,7 @@ const message = useMessage()
 
 const id = parseId(route.params.id) as number
 const loading = ref(true)
-const detailData = ref<IotProductRespVO>()
+const detailData = ref<IotProductRespVO & { deviceCount?: number }>() // 设备数量单独查询后填充
 const activeTab = ref('info') // 当前标签页，默认 info
 
 /** 提供产品信息给产品详情页的所有子组件 */
@@ -47,7 +47,7 @@ async function getDetail(id: number) {
   }
 }
 
-/** 刷新产品详情（保留已查询的设备数量），用于数据解析脚本保存、启停后 */
+/** 刷新产品详情，保留已查询的设备数量 */
 async function refreshProductData() {
   const deviceCount = detailData.value?.deviceCount
   await getDetail(id)
@@ -91,7 +91,7 @@ onMounted(async () => {
     v-if="detailData?.id"
     :loading="loading"
     :product="detailData"
-    @refresh="() => getDetail(id)"
+    @refresh="refreshProductData"
   />
   <ElCol>
     <ElTabs v-model="activeTab">

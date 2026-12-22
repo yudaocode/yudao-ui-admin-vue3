@@ -45,7 +45,7 @@ function cancelEdit() {
   jsonError.value = '' // 重置错误状态
 }
 
-/** 保存设备配置：JSON 合法才回写解析后的配置并提交 */
+/** 保存设备配置 */
 async function saveConfig() {
   let value: any
   try {
@@ -54,9 +54,20 @@ async function saveConfig() {
     message.error(`JSON格式错误，请修正后再提交！${(error as Error).message}`)
     return
   }
-  config.value = value
-  await updateDeviceConfig()
-  isEditing.value = false
+  loading.value = true
+  try {
+    // 提交请求
+    await updateDevice({
+      id: props.device.id,
+      config: JSON.stringify(value)
+    } as IotDeviceRespVO)
+    config.value = value
+    isEditing.value = false
+    message.success('更新成功！')
+    emit('success')
+  } finally {
+    loading.value = false
+  }
 }
 
 /** 推送设备配置 */
@@ -77,24 +88,6 @@ async function handleConfigPush() {
     message.success('配置推送成功！')
   } finally {
     pushLoading.value = false
-  }
-}
-
-/** 更新设备配置 */
-async function updateDeviceConfig() {
-  try {
-    // 提交请求
-    loading.value = true
-    await updateDevice({
-      id: props.device.id,
-      config: JSON.stringify(config.value)
-    } as IotDeviceRespVO)
-    message.success('更新成功！')
-    emit('success')
-  } catch (error) {
-    console.error(error)
-  } finally {
-    loading.value = false
   }
 }
 </script>

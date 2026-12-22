@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
+import type { HrmSalaryTaxRuleSaveReqVO } from '@/api/hrm/salary/config/tax-rule'
 import {
   DICT_TYPE,
   HrmSalaryTaxCycleType,
@@ -25,7 +25,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中
-const formData = ref<HrmSalaryTaxRuleRespVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryTaxRuleSaveReqVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '个税类型不能为空', trigger: 'change' }],
@@ -70,7 +70,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单引用
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): HrmSalaryTaxRuleRespVO {
+function createDefaultFormData(): HrmSalaryTaxRuleSaveReqVO {
   return {
     id: undefined,
     name: '',
@@ -135,11 +135,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createSalaryTaxRule(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSalaryTaxRule(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -2,7 +2,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import type {
-  HrmSalarySlipTemplateRespVO,
+  HrmSalarySlipTemplateSaveReqVO,
   SalarySlipTemplateOptionVO
 } from '@/api/hrm/salary/slip/template'
 import {
@@ -30,7 +30,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<HrmSalarySlipTemplateRespVO>({
+const formData = ref<HrmSalarySlipTemplateSaveReqVO>({
   id: undefined,
   name: '',
   hideEmpty: false,
@@ -106,11 +106,10 @@ async function submitForm() {
     formData.value.options = optionEditorRef.value?.getNormalizedOptions() || []
     if (formData.value.id) {
       await updateSalarySlipTemplate(formData.value)
-      message.success(t('common.updateSuccess'))
     } else {
       formData.value.id = await createSalarySlipTemplate(formData.value)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', formData.value.id!)

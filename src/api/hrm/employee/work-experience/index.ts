@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** HRM 员工工作经历 VO */
 export interface HrmEmployeeWorkExperienceRespVO {
-  id?: number // 工作经历编号
+  id: number // 工作经历编号
   employeeId?: number // 员工编号
   workUnit?: string // 工作单位
   postName?: string // 职务

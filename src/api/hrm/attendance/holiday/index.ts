@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** HRM 考勤节假日 VO */
 export interface HrmAttendanceHolidayRespVO {
-  id?: number // 节假日编号
+  id: number // 节假日编号
   date?: Date // 日期
   type: number // 日期类型
   createTime?: Date // 创建时间
@@ -29,7 +29,7 @@ export const getAttendanceHolidayPage = async (params: HrmAttendanceHolidayPageR
   })
 }
 
-/** 获得考勤节假日详情 */
+/** 查询考勤节假日 */
 export const getAttendanceHoliday = async (id: number) => {
   return await request.get<HrmAttendanceHolidayRespVO>({
     url: '/hrm/attendance/holiday/get?id=' + id

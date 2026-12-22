@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type {
-  HrmAttendanceClockRespVO,
+  HrmAttendanceClockSaveReqVO,
   HrmAttendanceClockShiftRespVO
 } from '@/api/hrm/attendance/clock'
 import dayjs from 'dayjs'
@@ -32,7 +32,7 @@ const dialogTitle = ref('')
 const formLoading = ref(false)
 const shiftLoading = ref(false)
 const shiftInfo = ref<HrmAttendanceClockShiftRespVO>() // 员工当天实际班次
-const formData = ref<HrmAttendanceClockRespVO>({
+const formData = ref<HrmAttendanceClockSaveReqVO>({
   id: undefined,
   employeeId: undefined,
   type: HrmAttendanceClockType.ON_DUTY,
@@ -104,11 +104,10 @@ async function submitForm() {
     formData.value.clockTime = clockTime.getTime()
     if (!formData.value.id) {
       await createAttendanceClock(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAttendanceClock(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

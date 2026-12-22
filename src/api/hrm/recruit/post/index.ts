@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 招聘职位 VO */
 export interface HrmRecruitPostRespVO {
-  id?: number // 招聘职位编号
+  id: number // 招聘职位编号
   postName: string // 职位名称
   deptId?: number // 用人部门编号
   deptName?: string // 用人部门名称

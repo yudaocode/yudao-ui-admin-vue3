@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 招聘渠道 VO */
 export interface HrmRecruitChannelRespVO {
-  id?: number // 招聘渠道编号
+  id: number // 招聘渠道编号
   systemFlag?: boolean // 是否系统内置
   status?: number // 状态
   name: string // 渠道名称

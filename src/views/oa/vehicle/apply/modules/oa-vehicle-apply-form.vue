@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import type { OaVehicleApplyRespVO, OaVehicleApplySaveReqVO } from '@/api/oa/vehicle/apply'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { createVehicleApply, getVehicleApply, updateVehicleApply } from '@/api/oa/vehicle/apply'
 import { OaVehicleSelect } from '@/views/oa/vehicle/components'
@@ -16,7 +16,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaVehicleApplyRespVO>({ fileUrls: [] })
+const formData = ref<OaVehicleApplySaveReqVO & Partial<OaVehicleApplyRespVO>>({ fileUrls: [] })
 const formRules = reactive<FormRules>({
   vehicleId: [{ required: true, message: '车辆不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '预计出车时间不能为空', trigger: 'change' }],
@@ -69,11 +69,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createVehicleApply(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateVehicleApply(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
@@ -119,7 +118,11 @@ defineExpose({ open })
       <ElFormItem label="车辆" prop="vehicleId">
         <OaVehicleSelect
           v-model="formData.vehicleId"
-          :selected-vehicle="{ id: formData.vehicleId, no: formData.vehicleNo }"
+          :selected-vehicle="
+            formData.vehicleId != null
+              ? { id: formData.vehicleId, no: formData.vehicleNo }
+              : undefined
+          "
           @change="handleVehicleSelected"
         />
       </ElFormItem>

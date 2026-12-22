@@ -10,7 +10,7 @@ defineOptions({ name: 'OaVehicleReturnBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const { query } = useRoute() // 查询参数
 const detailLoading = ref(false) // 详情加载中
-const detailData = ref<OaVehicleReturnRespVO>({ fileUrls: [] }) // 申请详情
+const detailData = ref<Partial<OaVehicleReturnRespVO>>({ fileUrls: [] }) // 申请详情
 
 /** 获得申请详情 */
 async function getInfo() {

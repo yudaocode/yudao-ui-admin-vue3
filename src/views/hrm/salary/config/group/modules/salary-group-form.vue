@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
+import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
 import { createSalaryGroup, getSalaryGroup, updateSalaryGroup } from '@/api/hrm/salary/config/group'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -19,7 +19,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<HrmSalaryGroupRespVO>({
+const formData = ref<HrmSalaryGroupSaveReqVO>({
   id: undefined,
   name: '',
   taxRuleId: undefined,
@@ -29,22 +29,20 @@ const formData = ref<HrmSalaryGroupRespVO>({
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '薪资组名称不能为空', trigger: 'blur' }],
   taxRuleId: [{ required: true, message: '计税规则不能为空', trigger: 'change' }],
-  employeeIds: [{ validator: validateSalaryGroupScope, trigger: 'change' }]
+  employeeIds: [
+    {
+      validator: (_rule, _value, callback) => {
+        if (formData.value.deptIds?.length || formData.value.employeeIds?.length) {
+          callback()
+          return
+        }
+        callback(new Error('适用部门和适用员工不能同时为空'))
+      },
+      trigger: 'change'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
-
-/** 校验薪资组适用范围 */
-function validateSalaryGroupScope(
-  _rule: unknown,
-  _value: number[],
-  callback: (error?: Error) => void
-) {
-  if (formData.value.deptIds?.length || formData.value.employeeIds?.length) {
-    callback()
-    return
-  }
-  callback(new Error('适用部门和适用员工不能同时为空'))
-}
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -78,11 +76,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createSalaryGroup(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSalaryGroup(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

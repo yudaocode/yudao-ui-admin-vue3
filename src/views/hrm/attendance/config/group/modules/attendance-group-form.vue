@@ -3,7 +3,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type {
   HrmAttendanceDeductRule,
-  HrmAttendanceGroupRespVO,
+  HrmAttendanceGroupSaveReqVO,
   HrmAttendancePoint,
   HrmAttendanceShift,
   HrmAttendanceSpecialDate,
@@ -45,7 +45,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const message = useMessage()
 
-type AttendanceGroupFormData = HrmAttendanceGroupRespVO & {
+type AttendanceGroupFormData = HrmAttendanceGroupSaveReqVO & {
   deductRule: HrmAttendanceDeductRule
 }
 
@@ -135,11 +135,10 @@ async function submitForm() {
     }
     if (!formData.value.id) {
       await createAttendanceGroup(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAttendanceGroup(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

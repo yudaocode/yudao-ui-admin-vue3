@@ -138,7 +138,7 @@ export function getSpeechTextLength(text: string, textUnit?: string): number {
 }
 
 /** 音频格式的文件扩展名：ogg_opus 为 opus */
-export function getSpeechFileExtension(format?: string) {
+function getSpeechFileExtension(format?: string) {
   return format === 'ogg_opus' ? 'opus' : format || 'mp3'
 }
 

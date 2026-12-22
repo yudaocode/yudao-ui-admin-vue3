@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaTaskRespVO } from '@/api/oa/task'
+import type { OaTaskSaveReqVO } from '@/api/oa/task'
 
 import dayjs from 'dayjs'
 
@@ -16,7 +16,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaTaskRespVO>(createDefaultFormData())
+const formData = ref<OaTaskSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   title: [{ required: true, message: '任务标题不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '任务类型不能为空', trigger: 'change' }],
@@ -71,11 +71,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createTask(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateTask(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
@@ -90,7 +89,7 @@ function resetForm() {
 }
 
 /** 创建任务默认表单数据 */
-function createDefaultFormData(): OaTaskRespVO {
+function createDefaultFormData(): OaTaskSaveReqVO {
   const startTime = dayjs().second(0).millisecond(0)
   return {
     type: OA_TASK_TYPE.WORK,

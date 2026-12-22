@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 请假申请 Response VO */
 export interface OaLeaveApplyRespVO {
-  id?: number // 编号
+  id: number // 编号
   title?: string // 标题
   urgency?: number // 紧急程度，字典 oa_apply_urgency
   type?: number // 请假类型，字典 oa_leave_type
@@ -16,7 +16,6 @@ export interface OaLeaveApplyRespVO {
   creator?: string // 申请人编号
   creatorName?: string // 申请人昵称
   createTime?: Date // 申请时间
-  startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
 }
 
 /** 请假申请新增/修改 Request VO */

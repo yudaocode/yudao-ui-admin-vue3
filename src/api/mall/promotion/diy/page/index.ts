@@ -36,7 +36,7 @@ export interface DiyPagePropertyRespVO {
 }
 
 /** 装修页面属性更新 Request VO */
-export interface DiyPagePropertyUpdateRequestVO {
+export interface DiyPagePropertyUpdateReqVO {
   id: number // 装修页面编号
   property: string // 页面属性，JSON 格式
 }
@@ -74,6 +74,6 @@ export const getDiyPageProperty = async (id: number) => {
 }
 
 /** 更新装修页面属性 */
-export const updateDiyPageProperty = async (data: DiyPagePropertyUpdateRequestVO) => {
+export const updateDiyPageProperty = async (data: DiyPagePropertyUpdateReqVO) => {
   return await request.put<boolean>({ url: '/promotion/diy-page/update-property', data })
 }

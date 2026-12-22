@@ -98,7 +98,13 @@ async function open(type: string, id?: number, data?: Partial<MesQcIqcRespVO>) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getIqc(id)
+      const detail = await getIqc(id)
+      if (!detail) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = detail
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -126,11 +132,10 @@ async function submitForm() {
     const data = formData.value as MesQcIqcSaveReqVO
     if (formType.value === 'create') {
       await createIqc(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateIqc(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

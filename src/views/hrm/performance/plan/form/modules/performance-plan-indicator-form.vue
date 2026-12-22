@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
 import {
   PerformanceAssessmentConfigEditor,
@@ -13,7 +13,7 @@ defineProps<{
   disabled: boolean
 }>()
 
-const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true }) // 绩效计划表单数据
 const templateLoading = ref(false)
 const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEditor>>()
 const assessmentConfig = computed({

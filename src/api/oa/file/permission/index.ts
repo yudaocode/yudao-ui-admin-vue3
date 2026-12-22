@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 云盘共享权限 Response VO */
 export interface OaFilePermissionRespVO {
-  id?: number // 编号
+  id: number // 编号
   nodeId: number // 文件节点
   subjectType: number // 主体类型
   subjectId?: number // 主体编号

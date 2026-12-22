@@ -1,10 +1,5 @@
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import request from '@/config/axios'
-
-/** 绩效归档计划精简 VO */
-export interface HrmPerformancePlanRespVO {
-  id: number // 绩效计划编号
-  name: string // 绩效计划名称
-}
 
 /** 员工绩效考核指标评分 VO */
 export interface HrmPerformanceAssessmentQuotaScoreRespVO {
@@ -152,20 +147,8 @@ export interface HrmPerformanceArchiveEmployeeRespVO {
   assessmentCount: number // 考核次数
 }
 
-/** 绩效阶段统计 VO */
-export interface PerformanceStageCountVO {
-  stageType?: number // 阶段状态
-  count?: number // 员工数量
-}
-
-/** 绩效等级统计 VO */
-export interface PerformanceLevelCountVO {
-  levelName?: string // 结果等级
-  count?: number // 员工数量
-}
-
 /** 绩效评分预览 VO */
-export interface PerformanceScorePreviewVO {
+export interface HrmPortalPerformanceScorePreviewRespVO {
   stageScore?: number // 当前阶段得分
   stageResultLevel?: string // 当前阶段结果等级
   cumulativeScore?: number // 当前累计得分
@@ -174,7 +157,7 @@ export interface PerformanceScorePreviewVO {
 }
 
 /** 绩效评分驳回 Request VO */
-export interface PerformanceReviewRejectReqVO {
+export interface HrmPortalPerformanceReviewRejectReqVO {
   assessmentId: number // 员工绩效考核编号
   reviewStageId: number // 评分阶段编号
   reason: string // 驳回原因
@@ -246,7 +229,7 @@ export const getPerformancePlanUnassignedEmployeeIdList = async (planId: number)
   })
 }
 
-/** 获得员工绩效考核详情 */
+/** 查询员工绩效考核详情 */
 export const getPerformanceAssessment = async (id: number) => {
   return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/performance/assessment/get?id=' + id

@@ -1,6 +1,6 @@
 <!-- 绩效归档计划选择器 -->
 <script lang="ts" setup>
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/assessment'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 
 import { getPerformanceArchivePlanSimpleList } from '@/api/hrm/performance/assessment'
 

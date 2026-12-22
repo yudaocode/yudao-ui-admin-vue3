@@ -26,7 +26,7 @@ const userStore = useUserStore()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaOfficialDocReceiveRespVO>({
+const formData = ref<Partial<OaOfficialDocReceiveRespVO>>({
   id: undefined,
   title: '',
   documentNo: '',
@@ -87,11 +87,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createOfficialDocReceive(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateOfficialDocReceive(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

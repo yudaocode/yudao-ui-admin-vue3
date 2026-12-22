@@ -11,7 +11,7 @@ export const getAttendanceMonthDetail = async (year?: number, month?: number) =>
   })
 }
 
-/** 导出我的月度考勤 */
+/** 导出我的月度考勤日报 Excel */
 export const exportAttendanceMonthDetail = async (year: number, month: number) => {
   return await request.download({
     url: '/hrm/portal/attendance/statistics/export-excel',

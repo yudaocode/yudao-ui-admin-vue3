@@ -32,39 +32,39 @@ export interface HrmSalaryEmployeeInfoRespVO {
 // 员工薪资信息修改 Request VO
 /** HRM 员工薪资信息修改 Request VO */
 export interface HrmSalaryEmployeeInfoUpdateReqVO {
-  id?: number // 调薪记录编号
+  id?: number // 定薪/调薪记录编号；编辑待生效或已取消记录时传入
   employeeId?: number // 员工编号
-  recordType?: number // 记录类型
-  changeReason?: number // 调薪原因
-  effectTime?: Date | number // 生效时间
+  recordType?: number // 记录类型，参见 HrmSalaryChangeRecordTypeEnum 枚举
+  changeReason?: number // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
-  salaryOptions?: HrmSalaryOptionValueVO[] // 转正工资项
-  probationSalaryOptions?: HrmSalaryOptionValueVO[] // 试用期工资项
+  salaryOptions?: HrmSalaryOptionValueVO[] // 薪资项列表
+  probationSalaryOptions?: HrmSalaryOptionValueVO[] // 试用期薪资项列表
 }
 
 // 员工薪资信息批量更新 Request VO
 /** HRM 批量调薪 Request VO */
 export interface HrmSalaryEmployeeInfoUpdateListReqVO {
-  employeeIds: number[] // 员工编号数组
-  deptIds: number[] // 部门编号数组
-  type: number // 调整方式
-  changeReason?: number // 调薪原因
-  effectTime?: Date | number // 生效时间
+  employeeIds: number[] // 员工编号列表
+  deptIds: number[] // 部门编号列表
+  type: number // 调薪方式，参见 HrmSalaryBatchAdjustTypeEnum 枚举
+  changeReason?: number // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
-  salaryOptions: HrmSalaryOptionValueVO[] // 调整工资项
+  salaryOptions: HrmSalaryOptionValueVO[] // 薪资项列表
 }
 
 // 员工薪资信息批量更新响应 VO
 /** HRM 批量调薪 Response VO */
 export interface HrmSalaryEmployeeInfoUpdateListRespVO {
-  successEmployeeIds: number[] // 成功员工编号数组
+  successEmployeeIds: number[] // 成功员工编号列表
   failureEmployeeReasons: Record<number, string> // 失败员工及原因
 }
 
 // 员工薪资导入结果 VO
 /** HRM 员工薪资信息导入 Response VO */
 export interface SalaryEmployeeInfoImportRespVO {
-  successJobNumbers: string[] // 导入成功的工号
+  successJobNumbers: string[] // 导入成功的工号数组
   failureJobNumbers: Record<string, string> // 导入失败的工号及原因
 }
 

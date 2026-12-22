@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import type { OaVehicleSaveReqVO } from '@/api/oa/vehicle'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, OA_VEHICLE_STATUS } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
@@ -17,13 +17,22 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<OaVehicleRespVO>({ picUrl: '' })
+const formData = ref<OaVehicleSaveReqVO>({ picUrl: '' })
 
 const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
-  no: [{ required: true, message: '车牌号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '车辆名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '车型不能为空', trigger: 'blur' }],
+  no: [
+    { required: true, message: '车牌号不能为空', trigger: 'blur' },
+    { max: 32, message: '车牌号长度不能超过 32 个字符', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '车辆名称不能为空', trigger: 'blur' },
+    { max: 128, message: '车辆名称长度不能超过 128 个字符', trigger: 'blur' }
+  ],
+  type: [
+    { required: true, message: '车型不能为空', trigger: 'blur' },
+    { max: 64, message: '车型长度不能超过 64 个字符', trigger: 'blur' }
+  ],
   seatCount: [{ required: true, message: '座位数不能为空', trigger: 'change' }],
   barePrice: [{ required: true, message: '裸车价格不能为空', trigger: 'change' }],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
@@ -62,11 +71,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createVehicle(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateVehicle(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

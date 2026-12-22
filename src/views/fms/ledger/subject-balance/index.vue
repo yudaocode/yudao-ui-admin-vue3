@@ -72,6 +72,32 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   handleRefresh()
 }
 
+/** 打开科目明细账 */
+function openDetail(row: FmsLedgerSubjectBalanceRespVO) {
+  router.push({
+    name: 'FmsDetailLedger',
+    query: {
+      subjectId: row.subjectId,
+      startMonth: queryParams.startMonth,
+      endMonth: queryParams.endMonth
+    }
+  })
+}
+
+/** 导出科目余额表 */
+async function handleExport() {
+  exportLoading.value = true
+  try {
+    const data = await exportLedgerSubjectBalance(queryParams)
+    download.excel(
+      data,
+      buildPeriodFilename('科目余额表', queryParams.startMonth, queryParams.endMonth)
+    )
+  } finally {
+    exportLoading.value = false
+  }
+}
+
 /** 按 isExpandAll 逐个切换有下级的科目，不重建表格 */
 function toggleRowsExpansion() {
   eachTree(list.value, (row: FmsLedgerSubjectBalanceRespVO) => {
@@ -94,32 +120,6 @@ function expandBalanceForPrint() {
     return
   }
   handleToggleExpandAll()
-}
-
-/** 打开科目明细账 */
-function openDetail(row: FmsLedgerSubjectBalanceRespVO) {
-  router.push({
-    path: '/fms/ledger/detail',
-    query: {
-      subjectId: row.subjectId,
-      startMonth: queryParams.startMonth,
-      endMonth: queryParams.endMonth
-    }
-  })
-}
-
-/** 导出科目余额表 */
-async function handleExport() {
-  exportLoading.value = true
-  try {
-    const data = await exportLedgerSubjectBalance(queryParams)
-    download.excel(
-      data,
-      buildPeriodFilename('科目余额表', queryParams.startMonth, queryParams.endMonth)
-    )
-  } finally {
-    exportLoading.value = false
-  }
 }
 
 /** 初始化 */

@@ -7,7 +7,7 @@ export interface MenuListReqVO {
 }
 
 /** 菜单创建/修改 Request VO */
-export interface MenuSaveVO {
+export interface MenuSaveReqVO {
   id?: number // 菜单编号
   name: string // 菜单名称
   permission?: string // 权限标识，仅菜单类型为按钮时，才需要传递
@@ -69,12 +69,12 @@ export const getMenu = async (id: number) => {
 }
 
 /** 新增菜单 */
-export const createMenu = async (data: MenuSaveVO) => {
+export const createMenu = async (data: MenuSaveReqVO) => {
   return await request.post<number>({ url: '/system/menu/create', data })
 }
 
 /** 更新菜单 */
-export const updateMenu = async (data: MenuSaveVO) => {
+export const updateMenu = async (data: MenuSaveReqVO) => {
   return await request.put<boolean>({ url: '/system/menu/update', data })
 }
 

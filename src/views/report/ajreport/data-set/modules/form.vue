@@ -9,7 +9,7 @@ import type {
 import type { AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
 import type { AjDataSourceFamily } from '@/utils/constants'
 import type { SqlParamHint } from '@/views/report/ajreport/utils'
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import {
   createDataSet,
@@ -51,7 +51,6 @@ defineOptions({ name: 'ReportAjDataSetForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 /** 参数行：key 仅用于前端，nameLocked 表示分页参数名不可改 */
 type ParamRow = AjDataSetParam & { nameLocked?: boolean }
@@ -328,26 +327,7 @@ const sqlParamHints = computed<SqlParamHint[]>(() => {
   return family === AJ_DATA_SOURCE_FAMILY.JDBC ? [...hints, ...AJ_LOGIN_PARAM_HINTS] : hints
 })
 
-/** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
-function validateHttpHeader(_rule: any, value: unknown, callback: (error?: Error) => void) {
-  if (typeof value !== 'string' || !value.trim()) {
-    return callback()
-  }
-  const text = value.trim()
-  try {
-    const header = JSON.parse(text)
-    if (header === null || typeof header !== 'object' || Array.isArray(header)) {
-      return callback(new Error('请求头必须是 JSON 对象'))
-    }
-    callback()
-  } catch {
-    if (text.startsWith('{') && text.endsWith('}')) {
-      return callback()
-    }
-    callback(new Error('请求头不是合法的 JSON'))
-  }
-}
-const formRules = reactive({
+const formRules = reactive<FormRules>({
   code: [
     { required: true, message: '数据集编码必填', trigger: 'blur' },
     { max: 50, message: '不超过50个字符', trigger: 'blur' },
@@ -368,7 +348,30 @@ const formRules = reactive({
     { required: true, whitespace: true, message: '请求配置必填', trigger: 'blur' },
     { max: AJ_QUERY_MAX_LENGTH, message: `不超过${AJ_QUERY_MAX_LENGTH}个字符`, trigger: 'blur' }
   ],
-  'http.header': [{ validator: validateHttpHeader, trigger: 'blur' }]
+  'http.header': [
+    {
+      validator: (_rule, value: unknown, callback) => {
+        if (typeof value !== 'string' || !value.trim()) {
+          return callback()
+        }
+        const text = value.trim()
+        try {
+          const header = JSON.parse(text)
+          if (header === null || typeof header !== 'object' || Array.isArray(header)) {
+            return callback(new Error('请求头必须是 JSON 对象'))
+          }
+          callback()
+        } catch {
+          // 不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析
+          if (text.startsWith('{') && text.endsWith('}')) {
+            return callback()
+          }
+          callback(new Error('请求头不是合法的 JSON'))
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
 })
 
 /** 重置表单与明细 */
@@ -649,11 +652,10 @@ async function submitForm() {
     }
     if (isUpdate.value) {
       await updateDataSet(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDataSet(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

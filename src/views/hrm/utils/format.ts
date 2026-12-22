@@ -1,6 +1,6 @@
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import type { HrmAttendanceShift, HrmAttendanceSpecialDate } from '@/api/hrm/attendance/group'
-import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
 import type { HrmPerformancePlanRespVO, PerformanceReviewStageVO } from '@/api/hrm/performance/plan'
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import dayjs from 'dayjs'
@@ -29,7 +29,7 @@ import { getDictLabel } from '@/utils/dict'
 import { formatDate, formatDateTime } from '@/utils/date'
 
 /** 格式化 HRM 参保项目名称 */
-export function formatHrmInsuranceProjectName(project: HrmInsuranceSchemeProjectRespVO): string {
+export function formatHrmInsuranceProjectName(project: HrmInsuranceSchemeProjectSaveReqVO): string {
   if (
     project.type === HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY ||
     project.type === HrmInsuranceProjectType.CUSTOM_PROVIDENT_FUND
@@ -163,7 +163,9 @@ export function formatHrmPerformanceReviewStageName(stage: PerformanceReviewStag
 }
 
 /** 格式化绩效计划周期 */
-export function formatHrmPerformancePlanCycle(plan: HrmPerformancePlanRespVO): string {
+export function formatHrmPerformancePlanCycle(
+  plan: Pick<HrmPerformancePlanRespVO, 'cycle' | 'quarter'>
+): string {
   return [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : ''].filter(Boolean).join(' / ')
 }
 
@@ -181,7 +183,12 @@ export function formatHrmPerformanceQuotaSettingType(type?: number): string {
 }
 
 /** 格式化绩效申诉超期处理方式 */
-export function formatHrmPerformanceAppealTimeout(plan: HrmPerformancePlanRespVO): string {
+export function formatHrmPerformanceAppealTimeout(
+  plan: Pick<
+    HrmPerformancePlanRespVO,
+    'resultConfirmation' | 'appealTimeoutDays' | 'appealTimeoutAction'
+  >
+): string {
   if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
     return ''
   }

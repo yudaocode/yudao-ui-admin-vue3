@@ -105,7 +105,7 @@ export const updateFinanceReceiptStatus = async (id: number, status: number) => 
   })
 }
 
-/** 删除收款单 */
+/** 批量删除收款单 */
 export const deleteFinanceReceipt = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/finance-receipt/delete`,

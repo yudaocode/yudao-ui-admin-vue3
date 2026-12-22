@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** HRM 员工教育经历 VO */
 export interface HrmEmployeeEducationExperienceRespVO {
-  id?: number // 教育经历编号
+  id: number // 教育经历编号
   employeeId?: number // 员工编号
   education?: number // 学历
   graduateSchool?: string // 毕业院校

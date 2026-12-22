@@ -60,7 +60,8 @@ function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
   if (item.value === null || item.value === undefined || item.value === '') {
     return '-'
   }
-  const unitName = item.dataSpecs?.unitName
+  const unitName =
+    item.dataSpecs && 'unitName' in item.dataSpecs ? item.dataSpecs.unitName : undefined
   return unitName ? `${item.value} ${unitName}` : item.value
 }
 

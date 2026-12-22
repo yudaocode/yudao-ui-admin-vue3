@@ -10,7 +10,7 @@ defineOptions({ name: 'OaTravelApplyDetail' })
 
 const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
 const loading = ref(false)
-const detail = ref<OaTravelApplyRespVO>({ items: [], fileUrls: [] })
+const detail = ref<Partial<OaTravelApplyRespVO>>({ items: [], fileUrls: [] })
 
 /** 查询详情 */
 async function getInfo() {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostSaveReqVO } from '@/api/hrm/recruit/post'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import {
@@ -28,13 +28,12 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<HrmRecruitPostRespVO>({
+const formData = ref<HrmRecruitPostSaveReqVO>({
   id: undefined,
   postName: '',
   deptId: undefined,
@@ -58,35 +57,6 @@ const formData = ref<HrmRecruitPostRespVO>({
 })
 const salaryNegotiable = ref(false)
 const ageUnlimited = ref(false)
-
-/** 校验薪资范围 */
-function validateSalaryRange(_rule: unknown, _value: unknown, callback: (error?: Error) => void) {
-  if (
-    !salaryNegotiable.value &&
-    formData.value.minSalary != null &&
-    formData.value.maxSalary != null &&
-    formData.value.minSalary > formData.value.maxSalary
-  ) {
-    callback(new Error('最低薪资不能大于最高薪资'))
-    return
-  }
-  callback()
-}
-
-/** 校验年龄范围 */
-function validateAgeRange(_rule: unknown, _value: unknown, callback: (error?: Error) => void) {
-  if (
-    !ageUnlimited.value &&
-    formData.value.minAge != null &&
-    formData.value.maxAge != null &&
-    formData.value.minAge > formData.value.maxAge
-  ) {
-    callback(new Error('最小年龄不能大于最大年龄'))
-    return
-  }
-  callback()
-}
-
 const formRules = reactive<FormRules>({
   postName: [
     { required: true, message: '职位名称不能为空', trigger: 'blur' },
@@ -95,8 +65,40 @@ const formRules = reactive<FormRules>({
   jobNature: [{ required: true, message: '工作性质不能为空', trigger: 'change' }],
   recruitNum: [{ type: 'number', min: 0, message: '招聘人数不能小于 0', trigger: 'blur' }],
   reason: [{ max: 255, message: '招聘原因不能超过 255 个字符', trigger: 'blur' }],
-  minSalary: [{ validator: validateSalaryRange, trigger: ['blur', 'change'] }],
-  minAge: [{ validator: validateAgeRange, trigger: ['blur', 'change'] }]
+  minSalary: [
+    {
+      validator: (_rule, _value, callback) => {
+        if (
+          !salaryNegotiable.value &&
+          formData.value.minSalary != null &&
+          formData.value.maxSalary != null &&
+          formData.value.minSalary > formData.value.maxSalary
+        ) {
+          callback(new Error('最低薪资不能大于最高薪资'))
+          return
+        }
+        callback()
+      },
+      trigger: ['blur', 'change']
+    }
+  ],
+  minAge: [
+    {
+      validator: (_rule, _value, callback) => {
+        if (
+          !ageUnlimited.value &&
+          formData.value.minAge != null &&
+          formData.value.maxAge != null &&
+          formData.value.minAge > formData.value.maxAge
+        ) {
+          callback(new Error('最小年龄不能大于最大年龄'))
+          return
+        }
+        callback()
+      },
+      trigger: ['blur', 'change']
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
 const postTypeTree = ref<Tree[]>([])
@@ -168,7 +170,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data: HrmRecruitPostRespVO = {
+    const data: HrmRecruitPostSaveReqVO = {
       ...formData.value,
       minSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.minSalary,
       maxSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.maxSalary,
@@ -178,11 +180,10 @@ async function submitForm() {
     }
     if (!formData.value.id) {
       await createRecruitPost(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRecruitPost(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

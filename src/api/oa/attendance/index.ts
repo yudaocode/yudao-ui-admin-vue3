@@ -3,9 +3,9 @@ import request from '@/config/axios'
 // TODO DONE @AI：VO 字段统一补充尾注释，对齐 System User API 风格。
 /** OA 考勤 Response VO */
 export interface OaAttendanceRespVO {
-  id: number // 考勤编号
+  id: number // 考勤记录编号
   userId: number // 用户编号
-  userName?: string // 用户名称
+  userName?: string // 用户昵称
   deptId?: number // 部门编号
   deptName?: string // 部门名称
   type: number // 考勤类型
@@ -18,8 +18,8 @@ export interface OaAttendanceRespVO {
 
 /** OA 考勤修改 Request VO */
 export interface OaAttendanceUpdateReqVO {
-  id: number // 考勤编号
-  status: number // 考勤状态
+  id: number // 考勤记录编号
+  status: number // 考勤状态，参见 OaAttendanceStatusEnum 枚举
   remark?: string // 备注
 }
 
@@ -59,8 +59,8 @@ export interface OaAttendanceMonthReportRespVO {
 /** OA 考勤分页 Request VO */
 export interface OaAttendancePageReqVO extends PageParam {
   userId?: number // 用户编号
-  type?: number // 考勤类型
-  status?: number // 考勤状态
+  type?: number // 考勤类型，参见 OaAttendanceTypeEnum 枚举
+  status?: number // 考勤状态，参见 OaAttendanceStatusEnum 枚举
   attendanceTime?: string[] // 考勤时间范围
 }
 

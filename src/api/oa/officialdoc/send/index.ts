@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 公文发文 Response VO */
 export interface OaOfficialDocSendRespVO {
-  id?: number // 编号
+  id: number // 编号
   templateId?: number // 套红模板编号
   title?: string // 公文标题
   noPrefix?: string // 字号
