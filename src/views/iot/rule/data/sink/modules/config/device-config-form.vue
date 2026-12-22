@@ -50,6 +50,7 @@ const receiveAddress = computed(() => {
       return ''
   }
 })
+const showDeviceTip = computed(() => !!protocolTip.value && !receiveAddress.value) // 没有接收地址时，说明放在目标设备框内
 
 /** 过滤可转发的产品：只保留支持转发的协议；网关子设备没有自己的连接，不能作为目标 */
 function filterProduct(product: IotProductRespVO) {
@@ -95,21 +96,43 @@ onMounted(() => {
     />
   </ElFormItem>
   <ElFormItem label="目标设备" prop="config.deviceId">
-    <DeviceSelect
-      ref="deviceSelectRef"
-      v-model="config.deviceId"
-      :product-id="config.productId"
-      placeholder="请选择目标设备"
-    />
+    <div class="relative w-full">
+      <DeviceSelect
+        ref="deviceSelectRef"
+        v-model="config.deviceId"
+        :class="{ '[&_.el-select__wrapper]:!pr-36px': showDeviceTip }"
+        :product-id="config.productId"
+        placeholder="请选择目标设备"
+      />
+      <ElTooltip v-if="showDeviceTip" placement="top" :trigger="['hover', 'focus']">
+        <template #content>
+          <div class="max-w-320px leading-20px">{{ protocolTip }}</div>
+        </template>
+        <span
+          tabindex="0"
+          aria-label="目标设备说明"
+          class="absolute right-12px top-0 h-full inline-flex items-center text-[var(--el-text-color-placeholder)] cursor-help"
+        >
+          <Icon icon="ep:question-filled" />
+        </span>
+      </ElTooltip>
+    </div>
   </ElFormItem>
   <ElFormItem v-if="receiveAddress" :label="isCoap ? '观察地址' : '订阅 Topic'">
     <ElInput :model-value="receiveAddress" readonly>
+      <template #suffix>
+        <ElTooltip placement="top" :trigger="['hover', 'focus']">
+          <template #content>
+            <div class="max-w-320px leading-20px">{{ protocolTip }}</div>
+          </template>
+          <span tabindex="0" aria-label="接收地址说明" class="inline-flex cursor-help">
+            <Icon icon="ep:question-filled" />
+          </span>
+        </ElTooltip>
+      </template>
       <template #append>
         <ElButton @click="handleCopy">复制</ElButton>
       </template>
     </ElInput>
-  </ElFormItem>
-  <ElFormItem v-if="protocolTip">
-    <ElText size="small" type="info">{{ protocolTip }}</ElText>
   </ElFormItem>
 </template>

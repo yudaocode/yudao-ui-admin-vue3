@@ -45,16 +45,23 @@ onMounted(() => {
   <ElFormItem label="Topic" prop="config.topicSuffix">
     <ElInput v-model="config.topicSuffix" placeholder="请输入后缀，如：env/temperature">
       <template #prepend>{{ topicPrefix }}</template>
+      <template #suffix>
+        <ElTooltip placement="top" :trigger="['hover', 'focus']">
+          <template #content>
+            <div class="max-w-320px leading-20px">
+              同租户的 MQTT、EMQX 设备订阅后就能收到。平台不补发离线期间的消息。
+            </div>
+          </template>
+          <span tabindex="0" aria-label="Topic 说明" class="inline-flex cursor-help">
+            <Icon icon="ep:question-filled" />
+          </span>
+        </ElTooltip>
+      </template>
       <template #append>
         <ElButton :disabled="!config.productId || !config.topicSuffix" @click="handleCopy">
           复制
         </ElButton>
       </template>
     </ElInput>
-  </ElFormItem>
-  <ElFormItem>
-    <ElText size="small" type="info">
-      同租户的 MQTT、EMQX 设备订阅后就能收到。平台不补发离线期间的消息。
-    </ElText>
   </ElFormItem>
 </template>
