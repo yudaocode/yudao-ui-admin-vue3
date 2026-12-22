@@ -22,11 +22,11 @@ const { push, resolve, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 
 const loading = ref(false)
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO)
+const project = ref<PmsProjectRespVO>()
 const activeTab = ref<ProjectConfigTab>('basic')
 const projectId = computed(() => parseId(route.params.id) as number)
-const editable = computed(
-  () => project.value.writeStatus && project.value.status === PmsProjectStatus.ACTIVE
+const editable = computed(() =>
+  Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE)
 )
 
 /** 加载项目详情 */
@@ -89,12 +89,12 @@ onMounted(() => {
       <div
         class="h-48px w-48px flex shrink-0 items-center justify-center rounded-6px border border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-light)] text-[var(--el-color-primary)]"
       >
-        <Icon :icon="project.icon || 'ep:folder'" :size="30" />
+        <Icon :icon="project?.icon || 'ep:folder'" :size="30" />
       </div>
       <div class="min-w-0">
         <h2 class="m-0 truncate text-20px font-600">项目设置</h2>
         <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-          {{ project.name || '项目' }}
+          {{ project?.name || '项目' }}
         </div>
       </div>
     </div>
@@ -103,21 +103,21 @@ onMounted(() => {
     <ElTabs v-model="activeTab" @tab-change="handleTabChange">
       <ElTabPane label="基本信息" name="basic">
         <ProjectBasicInfo
-          v-if="project.id"
+          v-if="project?.id"
           :editable="editable"
           :project="project"
           @success="loadProject"
         />
       </ElTabPane>
       <ElTabPane label="成员" lazy name="member">
-        <ProjectMemberList v-if="project.id" :editable="editable" :project="project" />
+        <ProjectMemberList v-if="project?.id" :editable="editable" :project="project" />
       </ElTabPane>
       <ElTabPane label="项目公告" lazy name="announcement">
-        <ProjectAnnouncementList v-if="project.id" :editable="editable" :project-id="project.id" />
+        <ProjectAnnouncementList v-if="project?.id" :editable="editable" :project-id="project.id" />
       </ElTabPane>
       <ElTabPane label="协作配置" name="configuration">
         <ProjectCollaborationConfig
-          v-if="project.id"
+          v-if="project?.id"
           :project-id="project.id"
           :project-type="project.type"
         />

@@ -105,7 +105,9 @@ const fallbackText = computed(() => {
     if (parsed && typeof parsed === 'object' && parsed.content) {
       return String(parsed.content)
     }
-  } catch {}
+  } catch {
+    return raw
+  }
   return raw
 }) // 系统事件 / 未知类型 fallback：取 JSON 首层 content，否则原文
 

@@ -35,11 +35,11 @@ const { push, replace, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 
 const loading = ref(true)
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO)
+const project = ref<PmsProjectRespVO>()
 const activeTab = ref<ProjectDetailTab>('task')
-const agileProject = computed(() => project.value.type === PmsProjectType.AGILE)
-const editable = computed(
-  () => project.value.writeStatus && project.value.status === PmsProjectStatus.ACTIVE
+const agileProject = computed(() => project.value?.type === PmsProjectType.AGILE)
+const editable = computed(() =>
+  Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE)
 ) // 当前用户是否可以编辑项目业务数据
 const agileTabs: ProjectDetailTab[] = [
   'overview',
@@ -88,49 +88,53 @@ function handleTabChange(tab: string | number) {
 }
 
 /** 切换项目关注状态 */
-async function handleCollect() {
-  if (project.value.favoriteStatus) {
-    await deleteProjectFavorite(project.value.id)
+async function handleCollect(currentProject: PmsProjectRespVO) {
+  if (currentProject.favoriteStatus) {
+    await deleteProjectFavorite(currentProject.id)
   } else {
-    await createProjectFavorite(project.value.id)
+    await createProjectFavorite(currentProject.id)
   }
   // 更新当前页面的关注状态
-  project.value.favoriteStatus = !project.value.favoriteStatus
-  message.success(project.value.favoriteStatus ? '收藏成功' : '已取消收藏')
+  currentProject.favoriteStatus = !currentProject.favoriteStatus
+  message.success(currentProject.favoriteStatus ? '收藏成功' : '已取消收藏')
 }
 
 /** 处理项目更多操作 */
 function handleProjectCommand(command: string) {
+  const currentProject = project.value
+  if (!currentProject) {
+    return
+  }
   if (command === 'favorite') {
-    handleCollect()
+    handleCollect(currentProject)
   } else if (command === 'config') {
-    handleConfig()
+    handleConfig(currentProject)
   } else if (command === 'exit') {
-    return handleExit()
+    return handleExit(currentProject)
   }
 }
 
 /** 打开项目设置 */
-function handleConfig() {
+function handleConfig(currentProject: PmsProjectRespVO) {
   push({
     name: 'PmsProjectConfig',
     params: {
-      id: project.value.id
+      id: currentProject.id
     }
   })
 }
 
 /** 主动退出项目 */
-async function handleExit() {
+async function handleExit(currentProject: PmsProjectRespVO) {
   try {
     await message.confirm(
-      `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`
+      `确认退出项目“${currentProject.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`
     )
   } catch {
     return
   }
   // 发起退出
-  await exitProject(project.value.id)
+  await exitProject(currentProject.id)
   message.success('已退出项目')
   close()
 }
@@ -145,7 +149,7 @@ function close() {
 watch(
   () => route.query.tabs,
   () => {
-    if (project.value.id) {
+    if (project.value?.id) {
       initActiveTab()
     }
   }
@@ -171,13 +175,13 @@ onMounted(() => {
           <Icon icon="ep:arrow-left" />
         </ElButton>
         <div class="min-w-0">
-          <h2 class="m-0 truncate text-20px font-600">{{ project.name }}</h2>
+          <h2 class="m-0 truncate text-20px font-600">{{ project?.name }}</h2>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-            {{ project.description || '暂无项目描述' }}
+            {{ project?.description || '暂无项目描述' }}
           </div>
         </div>
       </div>
-      <ElDropdown v-if="project.id" trigger="click" @command="handleProjectCommand">
+      <ElDropdown v-if="project?.id" trigger="click" @command="handleProjectCommand">
         <ElButton>
           更多
           <Icon class="ml-4px" icon="ep:arrow-down" />
@@ -197,7 +201,7 @@ onMounted(() => {
     </div>
 
     <ElTabs
-      v-if="project.id"
+      v-if="project?.id"
       v-model="activeTab"
       class="[&_.el-tabs__header]:!mb-20px"
       @tab-change="handleTabChange"

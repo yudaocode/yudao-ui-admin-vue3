@@ -43,7 +43,9 @@ export function parseReasoningOptions(text?: string): Record<string, unknown> | 
     if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
       return value
     }
-  } catch {}
+  } catch {
+    return undefined
+  }
   return undefined
 }
 

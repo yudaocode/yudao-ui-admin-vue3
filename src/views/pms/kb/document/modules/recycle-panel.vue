@@ -62,9 +62,7 @@ async function handleRestore(record: PmsKnowledgeRecycleRespVO) {
 
 /** 查看本次删除对象的级联内容 */
 async function handleDetail(record: PmsKnowledgeRecycleRespVO) {
-  try {
-    detail.value = await getKnowledgeContentRecycleDetail(record.id)
-  } catch {}
+  detail.value = await getKnowledgeContentRecycleDetail(record.id)
 }
 
 /** 彻底删除回收站记录 */

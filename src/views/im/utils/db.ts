@@ -374,7 +374,14 @@ export class DbClient {
       } catch (e) {
         try {
           tx.abort()
-        } catch {}
+        } catch (abortError) {
+          // 事务已提交或已自动中止（如请求失败）时 abort 会抛 InvalidStateError，无需再中止
+          const finished =
+            abortError instanceof DOMException && abortError.name === 'InvalidStateError'
+          if (!finished) {
+            throw abortError
+          }
+        }
         await done.catch(() => undefined)
         throw e
       }

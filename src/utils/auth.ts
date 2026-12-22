@@ -61,7 +61,9 @@ const getLoginFormExpireSeconds = (): number => {
     if (typeof expireTime === 'number') {
       return Math.floor((expireTime - Date.now()) / 1000)
     }
-  } catch {}
+  } catch {
+    return LOGIN_FORM_EXPIRE_SECONDS
+  }
   return LOGIN_FORM_EXPIRE_SECONDS
 }
 

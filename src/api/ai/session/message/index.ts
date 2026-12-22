@@ -219,15 +219,18 @@ const openSessionStream = (
         throw new Error(`会话请求失败（HTTP ${response.status}）`)
       }
       // 校验、权限等错误可能返回 JSON，交给现有 error 事件展示并终止断线重试
-      let errorMessage = response.ok
+      const defaultMessage = response.ok
         ? '会话响应格式异常，请稍后重试'
         : `会话请求失败（HTTP ${response.status}），请稍后重试`
+      let errorMessage: string
       try {
         const result = await response.json()
-        if (typeof result?.msg === 'string' && result.msg.trim()) {
-          errorMessage = result.msg
-        }
-      } catch {}
+        errorMessage =
+          typeof result?.msg === 'string' && result.msg.trim() ? result.msg : defaultMessage
+      } catch {
+        // 响应体不是 JSON（如网关返回的 HTML 错误页）时使用默认提示
+        errorMessage = defaultMessage
+      }
       handlers.onEvent({ event: 'error', data: errorMessage })
       throw new Error(errorMessage)
     },
