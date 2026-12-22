@@ -3,16 +3,14 @@
 import type { FormInstance } from 'element-plus'
 
 import type { CrmStatisticsProductReqVO } from '@/api/crm/statistics/product'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { getProductCategoryList } from '@/api/crm/product/category'
-import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { DeptSelect } from '@/views/system/dept/components'
 import { ProductSelect } from '@/views/crm/product/components'
 
+import { DeptUserSelect } from '../components'
 import ProductCategorySummary from './modules/product-category-summary.vue'
 import ProductSalesList from './modules/product-sales-list.vue'
 
@@ -29,14 +27,7 @@ const queryParams = reactive<CrmStatisticsProductReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
 const productCategoryList = ref<any[]>([]) // 产品分类树
-
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((user: UserSimpleRespVO) => user.deptId === queryParams.deptId)
-    : []
-)
 
 const activeTab = ref('productSalesList')
 const productSalesListRef = ref<InstanceType<typeof ProductSalesList>>()
@@ -66,7 +57,6 @@ watch(activeTab, () => {
 
 /** 初始化 */
 onMounted(async () => {
-  userList.value = await getSimpleUserList()
   productCategoryList.value = handleTree(await getProductCategoryList({}), 'id', 'parentId')
 })
 </script>
@@ -95,31 +85,11 @@ onMounted(async () => {
           @change="handleQuery"
         />
       </ElFormItem>
-      <ElFormItem label="归属部门" prop="deptId">
-        <DeptSelect
-          v-model="queryParams.deptId"
-          :clearable="false"
-          placeholder="请选择归属部门"
-          class="!w-240px"
-          @update:model-value="((queryParams.userId = undefined), handleQuery())"
-        />
-      </ElFormItem>
-      <ElFormItem label="员工" prop="userId">
-        <ElSelect
-          v-model="queryParams.userId"
-          class="!w-240px"
-          clearable
-          placeholder="员工"
-          @change="handleQuery"
-        >
-          <ElOption
-            v-for="user in userListByDeptId"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <DeptUserSelect
+        v-model:dept-id="queryParams.deptId"
+        v-model:user-id="queryParams.userId"
+        @change="handleQuery"
+      />
       <ElFormItem label="产品分类" prop="categoryId">
         <ElTreeSelect
           v-model="queryParams.categoryId"

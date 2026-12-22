@@ -2,9 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { DictDataSaveReqVO } from '@/api/system/dict/dict.data'
+import type { DictDataSaveReqVO } from '@/api/system/dict/data'
 
-import { createDictData, getDictData, updateDictData } from '@/api/system/dict/dict.data'
+import { createDictData, getDictData, updateDictData } from '@/api/system/dict/data'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 

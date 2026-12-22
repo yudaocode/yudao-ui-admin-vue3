@@ -4,20 +4,19 @@ import type { EChartsOption } from 'echarts'
 import type { FormInstance } from 'element-plus'
 
 import type { CrmStatisticsPerformanceTargetRespVO } from '@/api/crm/statistics/performance-target'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { BizTypeEnum } from '@/utils/constants'
 import { getPerformanceTargetSummary } from '@/api/crm/statistics/performance-target'
-import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { formatYuan, yuanFormatter, formatRatioAsPercent } from '@/utils'
-import { DeptSelect } from '@/views/system/dept/components'
+
+import { DeptUserSelect } from '../components'
 
 defineOptions({ name: 'CrmStatisticsPerformanceTarget' })
 
 const queryParams = reactive({
   deptId: useUserStore().getUser.deptId,
-  userId: undefined,
+  userId: undefined as number | undefined,
   year: String(new Date().getFullYear()),
   bizType: BizTypeEnum.CRM_CONTRACT
 })
@@ -29,13 +28,6 @@ const bizTypeOptions = [
 const queryFormRef = ref<FormInstance>()
 const loading = ref(false)
 const list = ref<CrmStatisticsPerformanceTargetRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
-
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((user: UserSimpleRespVO) => user.deptId === queryParams.deptId)
-    : []
-)
 
 const echartsOption = reactive<EChartsOption>({
   grid: {
@@ -150,12 +142,6 @@ function handleQuery() {
   loadData()
 }
 
-/** 部门变化时重置员工 */
-function handleDeptChange() {
-  queryParams.userId = undefined
-  handleQuery()
-}
-
 /** 重置搜索条件 */
 function handleReset() {
   queryFormRef.value?.resetFields()
@@ -185,10 +171,7 @@ function getSummaries({ columns, data }: { columns: any[]; data: any[] }) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  userList.value = await getSimpleUserList()
-  await loadData()
-})
+onMounted(loadData)
 </script>
 
 <template>
@@ -225,31 +208,11 @@ onMounted(async () => {
           />
         </ElSelect>
       </ElFormItem>
-      <ElFormItem label="归属部门" prop="deptId">
-        <DeptSelect
-          v-model="queryParams.deptId"
-          :clearable="false"
-          placeholder="请选择归属部门"
-          class="!w-240px"
-          @update:model-value="handleDeptChange"
-        />
-      </ElFormItem>
-      <ElFormItem label="员工" prop="userId">
-        <ElSelect
-          v-model="queryParams.userId"
-          class="!w-240px"
-          clearable
-          placeholder="员工"
-          @change="handleQuery"
-        >
-          <ElOption
-            v-for="user in userListByDeptId"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <DeptUserSelect
+        v-model:dept-id="queryParams.deptId"
+        v-model:user-id="queryParams.userId"
+        @change="handleQuery"
+      />
       <ElFormItem>
         <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />

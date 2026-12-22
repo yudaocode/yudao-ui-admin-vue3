@@ -3,11 +3,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesQcIndicatorRespVO, MesQcIndicatorSaveReqVO } from '@/api/mes/qc/indicator'
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIndicator, getIndicator, updateIndicator } from '@/api/mes/qc/indicator'
-import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 

@@ -3,15 +3,13 @@
 import type { FormInstance } from 'element-plus'
 
 import type { CrmStatisticsCustomerReqVO } from '@/api/crm/statistics/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
-import { DeptSelect } from '@/views/system/dept/components'
 
+import { DeptUserSelect } from '../components'
 import CustomerConversionStat from './modules/customer-conversion-stat.vue'
 import CustomerDealCycleByArea from './modules/customer-deal-cycle-by-area.vue'
 import CustomerDealCycleByProduct from './modules/customer-deal-cycle-by-product.vue'
@@ -34,13 +32,6 @@ const queryParams = reactive<CrmStatisticsCustomerReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
-
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((u: UserSimpleRespVO) => u.deptId === queryParams.deptId)
-    : []
-)
 
 const activeTab = ref('customerSummary')
 const customerSummaryRef = ref<InstanceType<typeof CustomerSummary>>()
@@ -91,11 +82,6 @@ function handleReset() {
 watch(activeTab, () => {
   handleQuery()
 })
-
-/** 初始化 */
-onMounted(async () => {
-  userList.value = await getSimpleUserList()
-})
 </script>
 
 <template>
@@ -136,31 +122,11 @@ onMounted(async () => {
           />
         </ElSelect>
       </ElFormItem>
-      <ElFormItem label="归属部门" prop="deptId">
-        <DeptSelect
-          v-model="queryParams.deptId"
-          :clearable="false"
-          placeholder="请选择归属部门"
-          class="!w-240px"
-          @update:model-value="((queryParams.userId = undefined), handleQuery())"
-        />
-      </ElFormItem>
-      <ElFormItem label="员工" prop="userId">
-        <ElSelect
-          v-model="queryParams.userId"
-          class="!w-240px"
-          clearable
-          placeholder="员工"
-          @change="handleQuery"
-        >
-          <ElOption
-            v-for="(user, index) in userListByDeptId"
-            :key="index"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <DeptUserSelect
+        v-model:dept-id="queryParams.deptId"
+        v-model:user-id="queryParams.userId"
+        @change="handleQuery"
+      />
       <ElFormItem>
         <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />

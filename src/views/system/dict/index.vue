@@ -2,14 +2,14 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { DictTypePageReqVO, DictTypeRespVO } from '@/api/system/dict/dict.type'
+import type { DictTypePageReqVO, DictTypeRespVO } from '@/api/system/dict/type'
 
 import {
   deleteDictType,
   deleteDictTypeList,
   exportDictType,
   getDictTypePage
-} from '@/api/system/dict/dict.type'
+} from '@/api/system/dict/type'
 import { useDictStore } from '@/store/modules/dict'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'

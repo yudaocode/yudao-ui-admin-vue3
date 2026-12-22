@@ -35,7 +35,7 @@ watch(() => props.id, getLeave, { immediate: true })
     <ElDescriptions v-if="leave" :column="2" border>
       <ElDescriptionsItem label="员工姓名">{{ leave.employeeName }}</ElDescriptionsItem>
       <ElDescriptionsItem label="请假类型">
-        <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="leave.type" />
+        <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="leave.type" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="开始时间">
         {{ formatDateTime(leave.startTime) }}
@@ -45,7 +45,7 @@ watch(() => props.id, getLeave, { immediate: true })
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请假天数">{{ leave.day }} 天</ElDescriptionsItem>
       <ElDescriptionsItem label="审批状态">
-        <dict-tag
+        <DictTag
           v-if="leave.approvalStatus !== undefined"
           :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
           :value="leave.approvalStatus"

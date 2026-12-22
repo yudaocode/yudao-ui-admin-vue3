@@ -2,13 +2,10 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { UserSimpleRespVO } from '@/api/system/user'
-
-import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { formatDateTime, beginOfDay, endOfDay } from '@/utils/date'
-import { DeptSelect } from '@/views/system/dept/components'
 
+import { DeptUserSelect } from '../components'
 import ContractCountPerformance from './modules/contract-count-performance.vue'
 import ContractPricePerformance from './modules/contract-price-performance.vue'
 import ContractSummary from './modules/contract-summary.vue'
@@ -18,20 +15,13 @@ defineOptions({ name: 'CrmStatisticsPerformance' })
 
 const queryParams = reactive({
   deptId: useUserStore().getUser.deptId,
-  userId: undefined,
+  userId: undefined as number | undefined,
   times: [
     formatDateTime(beginOfDay(new Date(new Date().getFullYear(), 0, 1))),
     formatDateTime(endOfDay(new Date(new Date().getFullYear(), 11, 31)))
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
-
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((u: UserSimpleRespVO) => u.deptId === queryParams.deptId)
-    : []
-)
 
 const activeTab = ref('ContractCountPerformance')
 const ContractCountPerformanceRef = ref<InstanceType<typeof ContractCountPerformance>>()
@@ -71,11 +61,6 @@ function handleReset() {
 watch(activeTab, () => {
   handleQuery()
 })
-
-/** 初始化 */
-onMounted(async () => {
-  userList.value = await getSimpleUserList()
-})
 </script>
 
 <template>
@@ -96,25 +81,7 @@ onMounted(async () => {
           value-format="YYYY"
         />
       </ElFormItem>
-      <ElFormItem label="归属部门" prop="deptId">
-        <DeptSelect
-          v-model="queryParams.deptId"
-          :clearable="false"
-          placeholder="请选择归属部门"
-          class="!w-240px"
-          @update:model-value="queryParams.userId = undefined"
-        />
-      </ElFormItem>
-      <ElFormItem label="员工" prop="userId">
-        <ElSelect v-model="queryParams.userId" class="!w-240px" placeholder="员工" clearable>
-          <ElOption
-            v-for="(user, index) in userListByDeptId"
-            :label="user.nickname"
-            :value="user.id"
-            :key="index"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <DeptUserSelect v-model:dept-id="queryParams.deptId" v-model:user-id="queryParams.userId" />
       <ElFormItem>
         <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
         <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>

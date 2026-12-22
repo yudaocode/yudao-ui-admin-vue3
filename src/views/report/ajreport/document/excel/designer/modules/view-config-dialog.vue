@@ -3,11 +3,11 @@
  * 导出与打印的 A4 纸张方向，查看器隐藏行号列标、空白区域。确定后只改设计器里的设置，随“保存”写入报表。
  !-->
 <script lang="ts" setup>
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
 import type { AjExcelParamConfig, AjExcelViewConfig } from '../../components/view-config'
 
-import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { AJ_EXCEL_PARAM_TYPE } from '@/utils/constants'
 import { AJ_EXCEL_PAGE_ORIENTATION, AJ_EXCEL_PAGE_SIZES } from '@/views/report/ajreport/utils'
 

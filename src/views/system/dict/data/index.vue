@@ -2,16 +2,16 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { DictDataPageReqVO, DictDataRespVO } from '@/api/system/dict/dict.data'
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import type { DictDataPageReqVO, DictDataRespVO } from '@/api/system/dict/data'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 
 import {
   deleteDictData,
   deleteDictDataList,
   exportDictData,
   getDictDataPage
-} from '@/api/system/dict/dict.data'
-import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
+} from '@/api/system/dict/data'
+import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { useDictStore } from '@/store/modules/dict'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'

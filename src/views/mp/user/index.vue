@@ -5,8 +5,6 @@ import type { FormInstance } from 'element-plus'
 import type { MpTagSimpleRespVO } from '@/api/mp/tag'
 import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
 
-import { ref } from 'vue'
-
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUserPage, syncUser } from '@/api/mp/user'
 import { dateTimeColumnFormatter } from '@/utils/date'

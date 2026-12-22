@@ -1,7 +1,7 @@
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 
 import { cloneDeep, generateUUID } from '@/utils'
-import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 
 import { selectRule } from './data'

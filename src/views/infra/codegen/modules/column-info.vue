@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { CodegenColumnRespVO } from '@/api/infra/codegen'
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 
 import { Refresh } from '@element-plus/icons-vue'
 
-import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
+import { getSimpleDictTypeList } from '@/api/system/dict/type'
 
 defineOptions({ name: 'InfraCodegenColumInfoForm' })
 
@@ -98,7 +98,7 @@ onMounted(getDictOptions)
           <ElOption label="!=" value="!=" />
           <ElOption label=">" value=">" />
           <ElOption label=">=" value=">=" />
-          <ElOption label="<" value="<>" />
+          <ElOption label="<" value="<" />
           <ElOption label="<=" value="<=" />
           <ElOption label="LIKE" value="LIKE" />
           <ElOption label="BETWEEN" value="BETWEEN" />

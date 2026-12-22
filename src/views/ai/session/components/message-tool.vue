@@ -5,7 +5,7 @@ import type { SessionMessageToolCall } from '@/api/ai/session/message'
 
 import { AiToolCallStatusEnum, AiToolConfirmStatusEnum } from '@/utils/constants'
 import { formatMsDuration } from '@/utils/date'
-import { AI_SHOW_TOOL_PROCESS_KEY } from '@/views/ai/utils/session'
+import { AI_SHOW_TOOL_PROCESS_KEY } from '@/views/ai/utils'
 
 defineOptions({ name: 'AiSessionMessageTool' })
 

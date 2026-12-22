@@ -9,7 +9,6 @@ import { useClipboard } from '@vueuse/core'
 import { ElMessageBox } from 'element-plus'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import {
   ImContentType,
   ImMessageStatus,

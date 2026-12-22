@@ -4,17 +4,14 @@ import type { FormInstance } from 'element-plus'
 
 import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 import type { CrmStatisticsFunnelReqVO } from '@/api/crm/statistics/funnel'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { getSimpleBusinessStatusTypeList } from '@/api/crm/business/status'
-import { getSimpleDeptList } from '@/api/system/dept'
-import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
 
+import { DeptUserSelect } from '../components'
 import BusinessInversionRateSummary from './modules/business-inversion-rate-summary.vue'
 import BusinessSummary from './modules/business-summary.vue'
 import FunnelBusiness from './modules/funnel-business.vue'
@@ -33,15 +30,7 @@ const queryParams = reactive<CrmStatisticsFunnelReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const statusTypeList = ref<CrmBusinessStatusRespVO[]>([]) // 商机状态组列表
-
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((u: UserSimpleRespVO) => u.deptId === queryParams.deptId)
-    : []
-)
 
 const activeTab = ref('funnelRef')
 const funnelRef = ref<InstanceType<typeof FunnelBusiness>>()
@@ -76,14 +65,7 @@ watch(activeTab, () => {
 
 /** 初始化 */
 onMounted(async () => {
-  const [deptSimpleList, userSimpleList, businessStatusTypeList] = await Promise.all([
-    getSimpleDeptList(),
-    getSimpleUserList(),
-    getSimpleBusinessStatusTypeList()
-  ])
-  deptList.value = handleTree(deptSimpleList)
-  userList.value = handleTree(userSimpleList)
-  statusTypeList.value = businessStatusTypeList
+  statusTypeList.value = await getSimpleBusinessStatusTypeList()
   queryParams.statusTypeId = statusTypeList.value[0]?.id
   handleQuery()
 })
@@ -143,34 +125,11 @@ onMounted(async () => {
           />
         </ElSelect>
       </ElFormItem>
-      <ElFormItem label="归属部门" prop="deptId">
-        <ElTreeSelect
-          v-model="queryParams.deptId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          class="!w-240px"
-          node-key="id"
-          placeholder="请选择归属部门"
-          @change="((queryParams.userId = undefined), handleQuery())"
-        />
-      </ElFormItem>
-      <ElFormItem label="员工" prop="userId">
-        <ElSelect
-          v-model="queryParams.userId"
-          class="!w-240px"
-          clearable
-          placeholder="员工"
-          @change="handleQuery"
-        >
-          <ElOption
-            v-for="(user, index) in userListByDeptId"
-            :key="index"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <DeptUserSelect
+        v-model:dept-id="queryParams.deptId"
+        v-model:user-id="queryParams.userId"
+        @change="handleQuery"
+      />
       <ElFormItem>
         <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
