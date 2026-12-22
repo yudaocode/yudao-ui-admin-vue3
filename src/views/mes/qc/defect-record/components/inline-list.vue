@@ -25,7 +25,6 @@ const emit = defineEmits<{
 }>() // 通知父组件刷新行统计
 
 const message = useMessage()
-const { t } = useI18n()
 
 const isDetail = computed(() => props.formType === 'detail')
 const dialogVisible = ref(false)
@@ -109,11 +108,10 @@ async function handleSave(row: any) {
   }
   if (row.isNew) {
     await createDefectRecord(row)
-    message.success(t('common.createSuccess'))
   } else {
     await updateDefectRecord(row)
-    message.success(t('common.updateSuccess'))
   }
+  message.success('操作成功')
   await handleRefresh()
   emit('refresh')
 }
@@ -137,7 +135,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteDefectRecord(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
   emit('refresh')

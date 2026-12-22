@@ -16,7 +16,6 @@ import { OaAnnouncementDetail } from '../components'
 defineOptions({ name: 'OaAnnouncementMy' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<OaAnnouncementRespVO[]>([])
@@ -112,7 +111,7 @@ async function handleDelete(id?: number) {
   }
   // 仅移除自己的接收关系，不影响公告和其他接收人
   await deleteReceivedAnnouncement(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

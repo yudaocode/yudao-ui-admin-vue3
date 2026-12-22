@@ -14,7 +14,6 @@ import DataSourceConfigForm from './modules/form.vue'
 defineOptions({ name: 'InfraDataSourceConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<DataSourceConfigRespVO[]>([])
@@ -45,7 +44,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteDataSourceConfig(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -66,7 +65,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteDataSourceConfigList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

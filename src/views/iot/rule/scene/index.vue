@@ -15,7 +15,6 @@ import RuleSceneForm from './modules/form.vue'
 defineOptions({ name: 'IoTSceneRule' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const queryParams = reactive<IotSceneRulePageReqVO>({
   pageNo: 1,
@@ -82,7 +81,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteSceneRule(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

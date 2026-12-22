@@ -45,7 +45,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const workspace = ref<AiSessionWorkspaceRespVO>()
@@ -310,7 +309,7 @@ async function handleDelete(paths: string[]) {
     return
   }
   await deleteSessionWorkspaceFileListMy({ sessionId: props.sessionId, paths })
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await refresh()
 }
 

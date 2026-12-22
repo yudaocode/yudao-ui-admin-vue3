@@ -11,7 +11,6 @@ import { getBoolDictOptions } from '@/utils/dict'
 defineOptions({ name: 'SystemMailAccountForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -75,11 +74,10 @@ async function submitForm() {
     const data = formData.value as MailAccountSaveReqVO
     if (data.id) {
       await updateMailAccount(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createMailAccount(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

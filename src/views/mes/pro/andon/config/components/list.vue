@@ -16,7 +16,6 @@ import { UserDialogSelect } from '@/views/system/user/components'
 defineOptions({ name: 'AndonConfigDialog' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -75,11 +74,10 @@ async function handleSave(row: any) {
   }
   if (row.isNew) {
     await createAndonConfig(row)
-    message.success(t('common.createSuccess'))
   } else {
     await updateAndonConfig(row)
-    message.success(t('common.updateSuccess'))
   }
+  message.success('操作成功')
   await handleRefresh()
 }
 
@@ -102,7 +100,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteAndonConfig(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

@@ -139,14 +139,14 @@ async function submitForm() {
     const data = formData.value as any
     if (formType.value === 'create') {
       const res = await createRepair(data)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesDvRepairStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateRepair(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

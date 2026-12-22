@@ -41,7 +41,6 @@ import { UserDialogSelect } from '@/views/system/user/components'
 defineOptions({ name: 'BarcodeForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -197,8 +196,8 @@ async function open(id?: number) {
   resetForm()
   if (id) {
     formData.value.id = id
-    formLoading.value = true
     isLoadingData.value = true
+    formLoading.value = true
     try {
       formData.value = await getBarcode(id)
       // 编辑时，需要回填级联选择器的中间层级数据
@@ -226,11 +225,10 @@ async function submitForm() {
     const data = formData.value as MesWmBarcodeSaveReqVO
     if (formData.value.id) {
       await updateBarcode(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createBarcode(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

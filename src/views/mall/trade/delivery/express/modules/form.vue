@@ -15,7 +15,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'ExpressForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -69,11 +68,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createDeliveryExpress(data as DeliveryExpressSaveReqVO)
-      message.success(t('common.createSuccess'))
     } else {
       await updateDeliveryExpress(data as DeliveryExpressSaveReqVO)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

@@ -17,7 +17,6 @@ import DashboardCopyForm from './modules/copy-form.vue'
 defineOptions({ name: 'ReportAjDashboard' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 
 const loading = ref(true)
@@ -123,7 +122,7 @@ async function handleDelete(row: AjReportRespVO) {
   }
   // 发起删除
   await deleteDashboard(row.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表：删除当前页最后一张卡片时，回到上一页
   if (list.value.length === 1 && queryParams.pageNo && queryParams.pageNo > 1) {
     queryParams.pageNo--

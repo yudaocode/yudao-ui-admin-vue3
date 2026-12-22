@@ -19,7 +19,6 @@ import { formatHrmDateRange } from '@/views/hrm/utils'
 defineOptions({ name: 'HrmPerformancePlan' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由操作
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -145,7 +144,7 @@ async function handleAction(
   } else {
     await terminatePerformancePlan(plan.id!)
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await refresh()
 }
 
@@ -158,7 +157,7 @@ async function handleDelete(plan: HrmPerformancePlanRespVO) {
   }
   // 发起删除
   await deletePerformancePlan(plan.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await refresh()
 }
 

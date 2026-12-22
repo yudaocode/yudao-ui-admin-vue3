@@ -35,7 +35,6 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
@@ -69,7 +68,7 @@ async function handleDelete(row: MesWmStockTakingPlanParamRespVO) {
   }
   // 发起删除
   await deleteStockTakingPlanParam(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -155,11 +154,10 @@ async function submitForm() {
     } as MesWmStockTakingPlanParamSaveReqVO
     if (formData.value.id) {
       await updateStockTakingPlanParam(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createStockTakingPlanParam(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()

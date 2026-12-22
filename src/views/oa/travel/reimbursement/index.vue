@@ -20,7 +20,6 @@ import OaTravelReimbursementDetail from './modules/oa-travel-reimbursement-detai
 defineOptions({ name: 'OaTravelReimbursement' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 const loading = ref(false)
 const list = ref<OaTravelReimbursementRespVO[]>([])
@@ -89,7 +88,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteTravelReimbursement(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

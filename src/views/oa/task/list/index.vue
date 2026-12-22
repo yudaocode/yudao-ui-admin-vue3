@@ -15,7 +15,6 @@ import OaTaskForm from './modules/oa-task-form.vue'
 defineOptions({ name: 'OaTaskList' })
 
 const message = useMessage()
-const { t } = useI18n()
 const loading = ref(true)
 const list = ref<OaTaskRespVO[]>([])
 const total = ref(0)
@@ -74,7 +73,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteTask(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

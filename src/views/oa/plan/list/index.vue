@@ -11,7 +11,6 @@ import OaPlanForm from './modules/oa-plan-form.vue'
 
 defineOptions({ name: 'OaPlanList' })
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表加载中
 const list = ref<OaPlanRespVO[]>([]) // 工作计划列表
@@ -66,7 +65,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deletePlan(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

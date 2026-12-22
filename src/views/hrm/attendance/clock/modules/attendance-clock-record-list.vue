@@ -19,7 +19,6 @@ import AttendanceClockForm from './attendance-clock-form.vue'
 defineOptions({ name: 'HrmAttendanceClockRecordList' })
 
 const message = useMessage()
-const { t } = useI18n()
 const loading = ref(false)
 const exportLoading = ref(false)
 const batchDeleteLoading = ref(false)
@@ -92,7 +91,7 @@ async function handleDelete(id?: number) {
   }
   // 发起删除
   await deleteAttendanceClock(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -125,7 +124,7 @@ async function handleDeleteBatch() {
     // 发起删除
     await deleteAttendanceClockList(checkedIds.value)
     checkedIds.value = []
-    message.success(t('common.delSuccess'))
+    message.success('删除成功')
     // 刷新列表
     await handleRefresh()
   } finally {

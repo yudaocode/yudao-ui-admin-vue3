@@ -19,7 +19,6 @@ import OaSupplyApplyDetail from './modules/oa-supply-apply-detail.vue'
 defineOptions({ name: 'OaSupplyApply' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 const loading = ref(true)
 const list = ref<OaSupplyApplyRespVO[]>([])
@@ -78,7 +77,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteSupplyApply(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

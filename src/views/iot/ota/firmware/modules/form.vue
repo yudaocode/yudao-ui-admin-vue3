@@ -15,7 +15,6 @@ import { ProductSelect } from '@/views/iot/product/product/components'
 defineOptions({ name: 'IoTOtaFirmwareForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -74,12 +73,11 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createOtaFirmware(formData.value as IotOtaFirmwareCreateReqVO)
-      message.success(t('common.createSuccess'))
     } else {
       const { id, name, description } = formData.value as IotOtaFirmwareUpdateReqVO
       await updateOtaFirmware({ id, name, description })
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

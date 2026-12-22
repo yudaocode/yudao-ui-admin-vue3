@@ -16,7 +16,6 @@ import { DRAMA_ASPECT_RATIOS } from '@/views/ai/utils'
 defineOptions({ name: 'AiDramaProjectList' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiDramaProjectRespVO[]>([])
@@ -67,7 +66,7 @@ async function handlePublicStatus(row: AiDramaProjectRespVO) {
     return
   }
   await updateDramaProjectPublicStatus({ id: row.id, publicStatus })
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 

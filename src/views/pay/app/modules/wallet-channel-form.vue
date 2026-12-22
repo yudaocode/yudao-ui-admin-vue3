@@ -11,7 +11,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'WalletChannelForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -35,14 +34,17 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(appId: number, code: string) {
   dialogVisible.value = true
-  formLoading.value = true
   resetForm(appId, code)
+  formLoading.value = true
   try {
     const data = await getChannel(appId, code)
     if (data && data.id) {
       formData.value = data
       formData.value.config = JSON.parse(data.config)
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -62,11 +64,10 @@ async function submitForm() {
     data.config = JSON.stringify(formData.value.config)
     if (!data.id) {
       await createChannel(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateChannel(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

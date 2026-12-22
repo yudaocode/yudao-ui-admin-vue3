@@ -25,7 +25,6 @@ import StockOutForm from './modules/form.vue'
 defineOptions({ name: 'ErpStockOut' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<ErpStockOutRespVO[]>([])
@@ -90,7 +89,7 @@ async function handleDelete(ids: number[]) {
   }
   // 发起删除
   await deleteStockOut(ids)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
   selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))

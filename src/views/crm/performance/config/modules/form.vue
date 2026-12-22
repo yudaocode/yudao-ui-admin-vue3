@@ -17,7 +17,6 @@ import { UserSelect } from '@/views/system/user/components'
 defineOptions({ name: 'CrmPerformanceConfigForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const bizTypeOptions = [
@@ -122,11 +121,10 @@ async function submitForm() {
     } as CrmPerformanceConfigSaveReqVO
     if (!formData.value.id) {
       await createPerformanceConfig(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePerformanceConfig(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

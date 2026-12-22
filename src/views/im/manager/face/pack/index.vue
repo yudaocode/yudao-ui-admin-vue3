@@ -19,7 +19,6 @@ import FacePackItemDrawer from './modules/item-drawer.vue'
 defineOptions({ name: 'ImManagerFacePack' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -73,7 +72,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteManagerFacePack(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 
@@ -91,7 +90,7 @@ async function handleDeleteBatch() {
   }
   await deleteManagerFacePackList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

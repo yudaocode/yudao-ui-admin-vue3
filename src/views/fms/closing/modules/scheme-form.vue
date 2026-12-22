@@ -52,14 +52,16 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
-const { t } = useI18n()
 const dialogVisible = ref(false)
 const submitting = ref(false)
 const formRef = ref<FormInstance>()
 const title = computed(() => `${formData.id ? '编辑' : '新增'}期末结转方案`)
 const formData = reactive<ClosingSchemeFormData>(createDefaultForm())
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '方案名称不能为空', trigger: 'blur' },
+    { max: 255, message: '方案名称长度不能超过 255 个字符', trigger: 'blur' }
+  ],
   voucherWordId: [{ required: true, message: '凭证字不能为空', trigger: 'change' }],
   subjectId: [{ required: true, message: '来源科目不能为空', trigger: 'change' }],
   formulaRule: [{ required: true, message: '取数规则不能为空', trigger: 'change' }],
@@ -153,7 +155,7 @@ async function submitForm() {
     // 提交请求
     if (data.id) {
       await updateClosingScheme(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     } else {
       await createClosingScheme(data)
       message.success('创建成功')
@@ -176,7 +178,7 @@ async function handleDelete() {
     return
   }
   await deleteClosingScheme(props.accountSetId, formData.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   dialogVisible.value = false
   emit('success')
 }

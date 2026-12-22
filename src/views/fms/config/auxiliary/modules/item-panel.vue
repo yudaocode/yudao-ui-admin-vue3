@@ -29,7 +29,6 @@ const props = defineProps<{
 
 const fmsStore = useFmsStore()
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const total = ref(0)
@@ -113,7 +112,7 @@ async function handleDelete(row: FmsAuxiliaryItemRespVO) {
     return
   }
   await deleteAuxiliaryItemList(row.accountSetId, [row.id])
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 
@@ -131,7 +130,7 @@ async function handleDeleteBatch() {
   }
   await deleteAuxiliaryItemList(queryParams.accountSetId, checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

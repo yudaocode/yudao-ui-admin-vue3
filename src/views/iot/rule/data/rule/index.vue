@@ -14,7 +14,6 @@ import DataRuleForm from './modules/form.vue'
 defineOptions({ name: 'IotDataRule' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<IotDataRuleRespVO[]>([])
@@ -67,7 +66,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteDataRule(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

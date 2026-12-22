@@ -25,7 +25,6 @@ defineOptions({ name: 'KnowledgeForm' })
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -64,7 +63,10 @@ const needOcrModel = computed(
     formData.value.parseConfig?.imageExtractEnabled && formData.value.parseConfig?.imageOcrEnabled
 )
 const formRules = reactive({
-  name: [{ required: true, message: '请输入知识库名称', trigger: 'blur' }],
+  name: [
+    { required: true, message: '请输入知识库名称', trigger: 'blur' },
+    { max: 100, message: '知识库名称长度不能超过 100 个字符', trigger: 'blur' }
+  ],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   embeddingModelId: [{ required: true, message: '请选择向量模型', trigger: 'change' }],
   ocrModelId: [
@@ -136,11 +138,10 @@ async function submitForm() {
     const data = formData.value as AiKnowledgeSaveReqVO
     if (formType.value === 'create') {
       await createKnowledgeMy(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateKnowledgeMy(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

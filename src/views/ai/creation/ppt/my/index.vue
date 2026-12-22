@@ -13,7 +13,6 @@ import { PptPreview, PptOutlineForm } from '../components'
 defineOptions({ name: 'AiPpt' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const POLL_INTERVAL = 3000 // 有生成中任务时的刷新间隔
 
@@ -90,7 +89,7 @@ async function handleDelete(item: AiPptRespVO) {
     return
   }
   await deletePptMy(item.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

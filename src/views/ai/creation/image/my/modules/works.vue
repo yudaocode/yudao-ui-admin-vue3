@@ -13,7 +13,6 @@ defineOptions({ name: 'AiImageWorks' })
 const emit = defineEmits(['regenerate'])
 
 const message = useMessage()
-const { t } = useI18n()
 const { push } = useRouter()
 
 const POLL_INTERVAL = 3000 // 有生成中任务时的刷新间隔
@@ -60,7 +59,7 @@ async function handleDelete(image: AiImageRespVO) {
     return
   }
   await deleteImageMy(image.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await getList()
 }
 

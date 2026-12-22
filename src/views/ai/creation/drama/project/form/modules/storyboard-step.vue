@@ -37,7 +37,6 @@ defineOptions({ name: 'AiDramaStoryboardStep' })
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: [] }>()
 const message = useMessage()
-const { t } = useI18n()
 
 const formRef = ref<InstanceType<typeof StoryboardForm>>()
 const audioFormRef = ref<InstanceType<typeof AudioForm>>()
@@ -212,7 +211,7 @@ async function handleDeleteMotion(id: number) {
     return
   }
   await deleteDramaMotionReference(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 
@@ -224,7 +223,7 @@ async function handleDeleteAudio(id: number) {
     return
   }
   await deleteDramaAudio(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 

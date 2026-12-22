@@ -9,7 +9,6 @@ import { cloneDeep, yuanToFen, formatFenToYuan, fenToYuan, formatYuan } from '@/
 defineOptions({ name: 'OrderUpdatePriceForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -66,7 +65,7 @@ async function submitForm() {
     const { payPrice: _payPrice, newPayPrice: _newPayPrice, ...data } = cloneDeep(unref(formData))
     data.adjustPrice = yuanToFen(data.adjustPrice)
     await updateOrderPrice(data as TradeOrderUpdatePriceReqVO)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success', true)
   } finally {

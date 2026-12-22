@@ -13,7 +13,6 @@ import { AreaCascader } from '@/views/system/area/components'
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -85,11 +84,10 @@ async function submitForm() {
     if (!formData.value.id) {
       // 说明：目前暂时没有新增操作。如果自己业务需要，可以进行扩展
       // await createUser(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateUser(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

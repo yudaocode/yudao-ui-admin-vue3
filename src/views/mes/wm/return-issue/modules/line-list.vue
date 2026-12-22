@@ -31,7 +31,6 @@ const props = defineProps<{
   formType: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const isUpdate = computed(() => ['create', 'update'].includes(props.formType))
@@ -70,7 +69,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteReturnIssueLine(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -164,11 +163,10 @@ async function submitForm() {
     } as MesWmReturnIssueLineSaveReqVO
     if (lineFormType.value === 'update') {
       await updateReturnIssueLine(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createReturnIssueLine(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()

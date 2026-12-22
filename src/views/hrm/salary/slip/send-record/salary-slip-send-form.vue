@@ -25,7 +25,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 const dialogVisible = ref(false)
 const currentStep = ref(0)
 const sendLoading = ref(false)
@@ -180,7 +179,7 @@ async function submitForm(all: boolean) {
       deptId: all ? queryParams.deptId : undefined,
       sent: all ? queryParams.sent : undefined
     })
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -234,7 +233,7 @@ async function handleSaveAsTemplate() {
     hideEmpty: Boolean(sendTemplate.value.hideEmpty),
     options: getTemplateOptions()
   })
-  message.success(t('common.createSuccess'))
+  message.success('操作成功')
   await loadTemplates(id)
 }
 
@@ -249,7 +248,7 @@ async function handleDeleteTemplate(id?: number) {
     return
   }
   await deleteSalarySlipTemplate(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await loadTemplates()
 }
 

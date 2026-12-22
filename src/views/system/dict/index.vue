@@ -21,7 +21,6 @@ import DictTypeForm from './modules/form.vue'
 defineOptions({ name: 'SystemDictType' })
 
 const message = useMessage()
-const { t } = useI18n()
 const dictStore = useDictStore()
 
 const loading = ref(true)
@@ -84,7 +83,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteDictType(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   refreshDictCache()
   // 刷新列表
   await handleRefresh()
@@ -105,7 +104,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteDictTypeList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   refreshDictCache()
   // 刷新列表
   await handleRefresh()

@@ -22,7 +22,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 const dialogVisible = ref(false)
 const submitting = ref(false)
@@ -86,13 +85,13 @@ async function saveCategory() {
         accountSetId: props.accountSetId,
         name: categoryFormData.name
       })
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     } else {
       const categoryId = await createVoucherTemplateCategory({
         accountSetId: props.accountSetId,
         name: categoryFormData.name
       })
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       await handleRefresh()
       emit('select', categoryId)
       resetCategoryForm()
@@ -116,7 +115,7 @@ async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
     return
   }
   await deleteVoucherTemplateCategory(props.accountSetId, row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

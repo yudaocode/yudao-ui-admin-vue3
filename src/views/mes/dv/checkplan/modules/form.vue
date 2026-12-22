@@ -15,7 +15,6 @@ import CheckPlanSubjectList from './subject-list.vue'
 defineOptions({ name: 'CheckPlanForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -90,11 +89,10 @@ async function submitForm() {
     const data = formData.value as MesDvCheckPlanSaveReqVO
     if (formType.value === 'create') {
       await createCheckPlan(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateCheckPlan(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

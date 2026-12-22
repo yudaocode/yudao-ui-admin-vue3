@@ -19,7 +19,6 @@ import { ToolSelect } from '@/views/ai/tool/components'
 defineOptions({ name: 'AiAgentForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -120,11 +119,10 @@ async function submitForm() {
     data.sensitiveWordConfigId = data.sensitiveWordConfigId || undefined // 清空时按未选择提交
     if (!formData.value.id) {
       await createAgentMy(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAgentMy(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -11,7 +11,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'SystemRoleForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -26,11 +25,17 @@ const defaultData: Partial<RoleSaveReqVO> = {
 }
 const formData = ref<Partial<RoleSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<RoleSaveReqVO>>({
-  name: [{ required: true, message: '角色名称不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '角色标识不能为空', trigger: 'change' }],
+  name: [
+    { required: true, message: '角色名称不能为空', trigger: 'blur' },
+    { max: 30, message: '角色名称长度不能超过 30 个字符', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '角色标识不能为空', trigger: 'change' },
+    { max: 100, message: '角色标识长度不能超过 100 个字符', trigger: 'change' }
+  ],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
-  remark: [{ required: false, message: '备注不能为空', trigger: 'blur' }]
+  remark: [{ max: 500, message: '备注长度不能超过 500 个字符', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
@@ -66,11 +71,10 @@ async function submitForm() {
     const data = formData.value as RoleSaveReqVO
     if (data.id) {
       await updateRole(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createRole(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

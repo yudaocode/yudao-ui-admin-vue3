@@ -13,7 +13,6 @@ const emit = defineEmits<{
 }>() // 定义 success 事件，用于操作成功后的回调
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
@@ -70,7 +69,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     await updateAttendance(formData.value)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

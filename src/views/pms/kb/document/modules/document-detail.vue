@@ -33,7 +33,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const canManage = computed(
   () => props.document.currentUserLevel === PmsKnowledgeContentLevel.MANAGE
@@ -73,7 +72,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteKnowledgeDocument(props.document.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 通知父组件刷新目录树
   emit('delete')
 }

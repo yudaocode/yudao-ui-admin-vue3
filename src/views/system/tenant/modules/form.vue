@@ -12,7 +12,6 @@ import { TenantPackageSelect } from '@/views/system/tenant/package/components'
 defineOptions({ name: 'SystemTenantForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -26,8 +25,15 @@ const formRules = reactive<FormRules<TenantSaveReqVO>>({
   status: [{ required: true, message: '租户状态不能为空', trigger: 'blur' }],
   accountCount: [{ required: true, message: '账号额度不能为空', trigger: 'blur' }],
   expireTime: [{ required: true, message: '过期时间不能为空', trigger: 'blur' }],
-  username: [{ required: true, message: '用户名称不能为空', trigger: 'blur' }],
-  password: [{ required: true, message: '用户密码不能为空', trigger: 'blur' }]
+  username: [
+    { required: true, message: '用户名称不能为空', trigger: 'blur' },
+    { min: 4, max: 30, message: '用户名称长度为 4-30 个字符', trigger: 'blur' },
+    { pattern: /^[a-zA-Z0-9]+$/, message: '用户名称由数字、字母组成', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '用户密码不能为空', trigger: 'blur' },
+    { min: 4, max: 16, message: '密码长度为 4-16 位', trigger: 'blur' }
+  ]
 })
 const formRef = ref<FormInstance>()
 
@@ -79,11 +85,10 @@ async function submitForm() {
     const data = formData.value as TenantSaveReqVO
     if (data.id) {
       await updateTenant(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createTenant(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -12,7 +12,6 @@ import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'ToolTypeForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -38,8 +37,14 @@ const defaultData: Partial<MesTmToolTypeRespVO> = {
 }
 const formData = ref<Partial<MesTmToolTypeRespVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
-  code: [{ required: true, message: '类型编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '类型名称不能为空', trigger: 'blur' }],
+  code: [
+    { required: true, message: '类型编码不能为空', trigger: 'blur' },
+    { max: 64, message: '类型编码长度不能超过 64 个字符', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '类型名称不能为空', trigger: 'blur' },
+    { max: 255, message: '类型名称长度不能超过 255 个字符', trigger: 'blur' }
+  ],
   codeFlag: [{ required: true, message: '是否编码管理不能为空', trigger: 'blur' }],
   maintenType: [{ required: true, message: '保养维护类型不能为空', trigger: 'change' }],
   maintenPeriod: [{ required: true, message: '保养周期不能为空', trigger: 'change' }]
@@ -93,11 +98,10 @@ async function submitForm() {
     const data = formData.value as MesTmToolTypeSaveReqVO
     if (formType.value === 'create') {
       await createToolType(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateToolType(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

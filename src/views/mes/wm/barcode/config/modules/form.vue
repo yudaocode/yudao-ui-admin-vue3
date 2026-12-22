@@ -18,7 +18,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'BarcodeConfigForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -75,11 +74,10 @@ async function submitForm() {
     const data = formData.value as MesWmBarcodeConfigSaveReqVO
     if (formData.value.id) {
       await updateBarcodeConfig(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createBarcodeConfig(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

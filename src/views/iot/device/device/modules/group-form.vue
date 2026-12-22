@@ -7,7 +7,6 @@ import { DeviceGroupSelect } from '@/views/iot/device/group/components'
 defineOptions({ name: 'IoTDeviceGroupForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -39,7 +38,7 @@ async function submitForm() {
   try {
     // 提交请求
     await updateDeviceGroup(formData.value)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

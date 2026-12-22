@@ -7,7 +7,6 @@ import { createDemo03Grade, getDemo03Grade, updateDemo03Grade } from '@/api/infr
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -59,11 +58,10 @@ async function submitForm() {
     const data = formData.value
     if (data.id) {
       await updateDemo03Grade(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDemo03Grade(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

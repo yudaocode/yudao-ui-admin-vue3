@@ -14,7 +14,6 @@ import ValueForm from './modules/form.vue'
 defineOptions({ name: 'ProductPropertyValue' })
 
 const message = useMessage()
-const { t } = useI18n()
 const { params } = useRoute()
 const { push, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
@@ -70,7 +69,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deletePropertyValue(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

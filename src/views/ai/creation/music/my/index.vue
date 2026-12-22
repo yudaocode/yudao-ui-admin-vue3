@@ -14,7 +14,6 @@ import MusicEditDialog from './modules/edit-form.vue'
 defineOptions({ name: 'AiMusic' })
 
 const message = useMessage()
-const { t } = useI18n()
 const route = useRoute()
 const { push } = useRouter()
 
@@ -103,7 +102,7 @@ async function handleDelete(item: AiMusicRespVO) {
     return
   }
   await deleteMusicMy(item.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   if (playerState.value.id === item.id) {
     playerRef.value?.close()
   }

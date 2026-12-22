@@ -173,7 +173,7 @@ async function handleDelete(row: any) {
   }
   // 发起删除
   await deleteModel(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   emit('success')
 }
@@ -347,7 +347,7 @@ async function handleDeleteCategory() {
   }
   // 发起删除
   await deleteCategory(props.categoryInfo.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   emit('success')
 }

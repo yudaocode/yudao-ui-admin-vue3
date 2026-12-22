@@ -21,7 +21,6 @@ const props = defineProps<{
   formType?: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const isReadOnly = computed(() => props.formType !== 'update')
@@ -60,7 +59,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteStockTakingTaskLine(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

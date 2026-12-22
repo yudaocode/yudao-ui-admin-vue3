@@ -29,7 +29,6 @@ const emit = defineEmits<{
 dayjs.locale('zh-cn')
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n()
 const loading = ref(false) // 加载中
 const calendarDate = ref(new Date()) // 日历日期
 const selectedDate = ref(formatDate(new Date(), 'YYYY-MM-DD')) // 选中日期
@@ -98,7 +97,7 @@ async function handleDeletePersonalNote(id: number) {
     return
   }
   await deleteEmployeePersonalNote(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await refreshCalendar()
 }
 

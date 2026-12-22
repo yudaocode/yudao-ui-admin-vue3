@@ -90,11 +90,10 @@ async function submitForm() {
     const data = formData.value as MesCalPlanShiftSaveReqVO
     if (dialogType.value === 'create') {
       await createPlanShift(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePlanShift(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()
@@ -126,7 +125,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deletePlanShift(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

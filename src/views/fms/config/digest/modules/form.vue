@@ -9,7 +9,6 @@ import { createDigest, updateDigest } from '@/api/fms/config/digest'
 defineOptions({ name: 'FmsDigestForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -48,11 +47,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createDigest(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateDigest(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

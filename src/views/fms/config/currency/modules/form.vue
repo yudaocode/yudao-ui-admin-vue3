@@ -14,7 +14,6 @@ interface FmsCurrencyFormData extends FmsCurrencySaveReqVO {
   standard: boolean
 }
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -81,11 +80,10 @@ async function submitForm() {
     formData.value.code = formData.value.code.toUpperCase()
     if (!formData.value.id) {
       await createCurrency(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateCurrency(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

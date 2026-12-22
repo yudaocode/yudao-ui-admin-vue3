@@ -11,7 +11,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'SystemNoticeForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -26,7 +25,10 @@ const defaultData: Partial<NoticeSaveReqVO> & { remark?: string } = {
 }
 const formData = ref<Partial<NoticeSaveReqVO> & { remark?: string }>({ ...defaultData })
 const formRules = reactive<FormRules<NoticeSaveReqVO>>({
-  title: [{ required: true, message: '公告标题不能为空', trigger: 'blur' }],
+  title: [
+    { required: true, message: '公告标题不能为空', trigger: 'blur' },
+    { max: 50, message: '公告标题长度不能超过 50 个字符', trigger: 'blur' }
+  ],
   type: [{ required: true, message: '公告类型不能为空', trigger: 'change' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
   content: [{ required: true, message: '公告内容不能为空', trigger: 'blur' }]
@@ -65,11 +67,10 @@ async function submitForm() {
     const data = formData.value as NoticeSaveReqVO
     if (data.id) {
       await updateNotice(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createNotice(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

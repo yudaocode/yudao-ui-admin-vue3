@@ -12,7 +12,6 @@ defineOptions({ name: 'ProductCommentReplyForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -43,7 +42,7 @@ async function submitReplyForm() {
   try {
     // 提交请求
     await replyComment(formData.value as ProductCommentReplyReqVO)
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

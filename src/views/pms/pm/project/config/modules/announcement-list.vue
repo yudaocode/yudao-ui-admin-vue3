@@ -15,7 +15,6 @@ defineOptions({ name: 'PmsProjectAnnouncementList' })
 const props = defineProps<{ projectId: number; editable: boolean }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<PmsProjectAnnouncementRespVO[]>([])
@@ -45,7 +44,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteProjectAnnouncement(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

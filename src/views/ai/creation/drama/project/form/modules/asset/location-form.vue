@@ -58,7 +58,7 @@ async function handleDeleteCandidate(index: number) {
   }
   await deleteDramaLocationCandidate(formData.id!, index)
   formData.selectedIndex = undefined
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('success')
 }
 

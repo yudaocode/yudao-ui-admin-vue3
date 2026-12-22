@@ -32,7 +32,6 @@ const emit = defineEmits<{ success: [] }>()
 
 type ProjectTemplateTab = 'basic' | 'itemType' | 'status' | 'board'
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -310,11 +309,10 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createProjectTemplate(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateProjectTemplate(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

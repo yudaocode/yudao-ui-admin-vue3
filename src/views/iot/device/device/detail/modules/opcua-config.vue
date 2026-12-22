@@ -29,7 +29,6 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const opcUaConfig = ref<IotDeviceOpcUaConfigRespVO>()
 const configFormRef = ref<InstanceType<typeof DeviceOpcUaConfigForm>>()
@@ -121,7 +120,7 @@ async function handleDeletePoint(row: IotDeviceOpcUaPointRespVO) {
   }
   // 发起删除
   await deleteDeviceOpcUaPoint(row.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await getPointPage()
 }

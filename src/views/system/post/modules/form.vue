@@ -11,7 +11,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'SystemPostForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -26,8 +25,14 @@ const defaultData: Partial<PostSaveReqVO> = {
 }
 const formData = ref<Partial<PostSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<PostSaveReqVO>>({
-  name: [{ required: true, message: '岗位名称不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '岗位编码不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '岗位名称不能为空', trigger: 'blur' },
+    { max: 50, message: '岗位名称长度不能超过 50 个字符', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '岗位编码不能为空', trigger: 'blur' },
+    { max: 64, message: '岗位编码长度不能超过 64 个字符', trigger: 'blur' }
+  ],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
@@ -65,11 +70,10 @@ async function submitForm() {
     const data = formData.value as PostSaveReqVO
     if (data.id) {
       await updatePost(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createPost(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

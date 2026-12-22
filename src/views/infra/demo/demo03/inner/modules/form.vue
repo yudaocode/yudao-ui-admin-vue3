@@ -18,7 +18,6 @@ import Demo03GradeForm from './demo03-grade-form.vue'
 defineOptions({ name: 'Demo03StudentForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -92,11 +91,10 @@ async function submitForm() {
     } as Demo03StudentInnerSaveReqVO
     if (data.id) {
       await updateDemo03Student(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDemo03Student(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

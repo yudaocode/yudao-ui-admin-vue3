@@ -17,7 +17,6 @@ import FacePackItemForm from './item-form.vue'
 defineOptions({ name: 'ImManagerFacePackItemDrawer' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const drawerVisible = ref(false)
 const drawerTitle = ref('')
@@ -90,7 +89,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteManagerFacePackItem(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -110,7 +109,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteManagerFacePackItemList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

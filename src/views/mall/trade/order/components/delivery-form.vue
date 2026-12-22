@@ -11,7 +11,6 @@ import { assignExistingKeys } from '@/utils'
 defineOptions({ name: 'OrderDeliveryForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -56,7 +55,7 @@ async function submitForm() {
       data.logisticsNo = ''
     }
     await deliveryOrder(data as TradeOrderDeliveryReqVO)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success', true)
   } finally {

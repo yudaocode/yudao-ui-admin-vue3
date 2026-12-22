@@ -20,7 +20,6 @@ type BusinessStatusFormData = Omit<CrmBusinessStatusSaveReqVO, 'statuses'> & {
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -96,11 +95,10 @@ async function submitForm() {
     data.deptIds = treeRef.value!.getCheckedKeys(false) as number[]
     if (!formData.value.id) {
       await createBusinessStatus(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateBusinessStatus(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

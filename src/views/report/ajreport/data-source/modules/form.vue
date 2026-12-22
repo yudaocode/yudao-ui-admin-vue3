@@ -26,7 +26,6 @@ type TypeField = AjDataSourceTypeRespVO['fields'][number] // 连接表单的字�
 defineOptions({ name: 'ReportAjDataSourceForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const AJ_HTTP_TYPE = 'http' // HTTP 数据源的类型值
@@ -280,11 +279,10 @@ async function submitForm() {
     const data: AjDataSourceSaveReqVO = { ...form, config: buildConfig() }
     if (isUpdate.value) {
       await updateDataSource(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDataSource(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

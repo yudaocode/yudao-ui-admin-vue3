@@ -14,7 +14,6 @@ import OtaFirmwareForm from './modules/form.vue'
 defineOptions({ name: 'IoTOtaFirmware' })
 
 const message = useMessage()
-const { t } = useI18n()
 const { push } = useRouter()
 
 const loading = ref(true)
@@ -80,7 +79,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteOtaFirmware(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

@@ -7,7 +7,6 @@ import { useUpload } from '@/components/upload/use-upload'
 defineOptions({ name: 'InfraFileForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -49,7 +48,7 @@ function submitFormSuccess() {
   dialogVisible.value = false
   formLoading.value = false
   uploadRef.value?.clearFiles()
-  message.success(t('common.createSuccess'))
+  message.success('操作成功')
   // 发送操作成功的事件
   emit('success')
 }

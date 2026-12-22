@@ -17,7 +17,6 @@ const emit = defineEmits<{ success: [] }>()
 const WORD_MAX_COUNT = 5000 // 敏感词的数量上限，对应后端校验
 const WORD_MAX_LENGTH = 64 // 单个敏感词的最大长度，对应后端校验
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -130,11 +129,10 @@ async function submitForm() {
     const data = formData.value as AiSensitiveWordConfigSaveReqVO
     if (!formData.value.id) {
       await createSensitiveWordConfig(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSensitiveWordConfig(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -15,7 +15,6 @@ import VendorItemReceiptList from './item-receipt-list.vue'
 defineOptions({ name: 'MdVendorForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -57,7 +56,10 @@ const defaultData: Partial<MesMdVendorRespVO> = {
 }
 const formData = ref<Partial<MesMdVendorRespVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
-  code: [{ required: true, message: '供应商编码不能为空', trigger: 'blur' }],
+  code: [
+    { required: true, message: '供应商编码不能为空', trigger: 'blur' },
+    { max: 64, message: '供应商编码长度不能超过 64 个字符', trigger: 'blur' }
+  ],
   name: [
     { required: true, message: '供应商名称不能为空', trigger: 'blur' },
     { max: 100, message: '供应商名称不能超过 100 个字符', trigger: 'blur' }
@@ -68,21 +70,24 @@ const formRules = reactive<FormRules>({
       type: 'email',
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
-    }
+    },
+    { max: 255, message: '邮箱地址长度不能超过 255 个字符', trigger: ['blur', 'change'] }
   ],
   contact1Email: [
     {
       type: 'email',
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
-    }
+    },
+    { max: 255, message: '联系人1-邮箱长度不能超过 255 个字符', trigger: ['blur', 'change'] }
   ],
   contact2Email: [
     {
       type: 'email',
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
-    }
+    },
+    { max: 255, message: '联系人2-邮箱长度不能超过 255 个字符', trigger: ['blur', 'change'] }
   ]
 })
 const formRef = ref<FormInstance>()
@@ -126,11 +131,10 @@ async function submitForm() {
     const data = formData.value as MesMdVendorSaveReqVO
     if (formType.value === 'create') {
       await createVendor(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateVendor(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

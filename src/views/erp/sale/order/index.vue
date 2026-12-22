@@ -24,7 +24,6 @@ import SaleOrderForm from './modules/form.vue'
 defineOptions({ name: 'ErpSaleOrder' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<ErpSaleOrderRespVO[]>([])
@@ -94,7 +93,7 @@ async function handleDelete(ids: number[]) {
   const deletedRows = list.value.filter((item) => ids.includes(item.id))
   deletedRows.forEach((row) => list.value.splice(list.value.indexOf(row), 1))
   total.value -= deletedRows.length
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

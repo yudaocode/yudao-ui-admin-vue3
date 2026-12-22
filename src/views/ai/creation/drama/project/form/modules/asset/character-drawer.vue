@@ -159,7 +159,7 @@ async function handleDeleteCandidate(appearance: AiDramaAppearanceRespVO, index:
     return
   }
   await deleteDramaAppearanceCandidate(appearance.id, index)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 
@@ -190,7 +190,7 @@ async function handleDeleteAppearance(id: number) {
     return
   }
   await deleteDramaAppearance(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 
@@ -223,7 +223,7 @@ async function handleDeleteAudio(id: number) {
     return
   }
   await deleteDramaAudio(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 

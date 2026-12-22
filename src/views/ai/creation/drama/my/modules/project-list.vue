@@ -11,7 +11,6 @@ defineOptions({ name: 'AiDramaMyList' })
 
 const emit = defineEmits<{ edit: [id: number]; create: []; market: [] }>() // 进入项目表单、新建页、短剧市场
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const list = ref<AiDramaProjectRespVO[]>([])
@@ -58,7 +57,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteDramaProjectMy(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

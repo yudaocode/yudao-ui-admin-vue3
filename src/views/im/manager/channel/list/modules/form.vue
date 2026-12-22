@@ -15,7 +15,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'ImChannelForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -39,7 +38,10 @@ const formRules = reactive({
       trigger: 'blur'
     }
   ],
-  name: [{ required: true, message: '频道名称不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '频道名称不能为空', trigger: 'blur' },
+    { max: 64, message: '频道名称长度不能超过 64 个字符', trigger: 'blur' }
+  ],
   avatar: [{ required: true, message: '频道头像不能为空', trigger: 'change' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
@@ -77,11 +79,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createManagerChannel(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateManagerChannel(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

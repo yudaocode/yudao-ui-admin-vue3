@@ -10,7 +10,6 @@ import AttendanceGroupForm from './modules/attendance-group-form.vue'
 defineOptions({ name: 'HrmAttendanceGroup' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -70,7 +69,7 @@ async function handleDelete(id?: number) {
   }
   // 发起删除
   await deleteAttendanceGroup(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

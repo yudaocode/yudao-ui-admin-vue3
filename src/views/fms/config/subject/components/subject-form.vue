@@ -47,7 +47,6 @@ type SubjectFormData = Omit<FmsSubjectSaveReqVO, 'auxiliaryMappings' | 'category
     auxiliaryMappings?: SubjectAuxiliaryMappingFormData[]
   }
 
-const { t } = useI18n()
 const message = useMessage()
 const fmsStore = useFmsStore()
 
@@ -212,7 +211,6 @@ async function submitForm() {
         formData.value.migrateParentData = true
       }
       await createSubject(data)
-      message.success(t('common.createSuccess'))
     } else {
       if (auxiliaryMigrationRequired.value) {
         try {
@@ -227,8 +225,8 @@ async function submitForm() {
         formData.value.auxiliaryMappings = undefined
       }
       await updateSubject(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

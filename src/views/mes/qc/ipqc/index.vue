@@ -17,7 +17,6 @@ import { IpqcForm } from './components'
 defineOptions({ name: 'MesQcIpqc' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesQcIpqcRespVO[]>([])
@@ -73,7 +72,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteIpqc(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

@@ -29,7 +29,6 @@ import WorkOrderForm from './modules/form.vue'
 defineOptions({ name: 'MesProWorkOrder' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesProWorkOrderRespVO[]>([])
@@ -105,7 +104,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteWorkOrder(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

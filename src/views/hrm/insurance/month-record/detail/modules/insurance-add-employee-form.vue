@@ -13,7 +13,6 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -60,7 +59,7 @@ async function submitForm() {
       monthRecordId: monthRecordId.value,
       employeeIds: formData.value.employeeIds
     })
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -13,7 +13,6 @@ import FmsCurrencyForm from './modules/form.vue'
 defineOptions({ name: 'FmsCurrency' })
 
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 
 const accountSetId = computed(() => fmsStore.getAccountSetId)
@@ -56,7 +55,7 @@ async function handleDelete(row: FmsCurrencyRespVO) {
   }
   // 发起删除
   await deleteCurrency(accountSetId.value, row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

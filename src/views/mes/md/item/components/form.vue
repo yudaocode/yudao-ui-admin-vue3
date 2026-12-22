@@ -25,7 +25,6 @@ import MdProductSopForm from './product-sop-form.vue'
 defineOptions({ name: 'MdItemForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -123,13 +122,13 @@ async function submitForm() {
     const data = formData.value as MesMdItemSaveReqVO
     if (formType.value === 'create') {
       const id = await createItem(data)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       // 新增成功后，切换为修改模式（留在弹窗内，可继续编辑子 Tab）
       formData.value.id = id
       formType.value = 'update'
     } else {
       await updateItem(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     // 发送操作成功的事件，刷新列表
     emit('success')

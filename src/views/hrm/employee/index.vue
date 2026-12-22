@@ -44,7 +44,6 @@ import EmployeeInsuranceSchemeForm from './modules/employee-insurance-scheme-for
 defineOptions({ name: 'HrmEmployee' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const employeePath = route.path // 缓存页面只响应自身路由
@@ -432,7 +431,7 @@ async function handleDelete(id?: number) {
   }
   // 发起删除
   await deleteEmployee(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleEmployeeChanged()
 }
@@ -468,7 +467,7 @@ async function handleDeleteBatch() {
   try {
     // 发起删除
     await deleteEmployeeList(ids)
-    message.success(t('common.delSuccess'))
+    message.success('删除成功')
     await handleEmployeeChanged()
   } finally {
     batchDeleteLoading.value = false

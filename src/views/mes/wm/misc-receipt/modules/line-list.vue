@@ -29,7 +29,6 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const isEditable = computed(() => ['create', 'update'].includes(props.formType))
 
@@ -55,7 +54,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteMiscReceiptLine(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -132,11 +131,10 @@ async function submitForm() {
     const data = formData.value as MesWmMiscReceiptLineSaveReqVO
     if (lineFormType.value === 'create') {
       await createMiscReceiptLine(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateMiscReceiptLine(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()

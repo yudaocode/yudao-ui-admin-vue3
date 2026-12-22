@@ -73,7 +73,7 @@ async function submitForm() {
     const share = await createShare(data)
     result.value = { url: resolveShareUrl(router, share.url), password: share.password || '' }
     created.value = true
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
   } finally {
     formLoading.value = false
   }

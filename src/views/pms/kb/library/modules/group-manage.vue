@@ -18,7 +18,6 @@ defineOptions({ name: 'PmsKnowledgeGroupManageDialog' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -89,7 +88,7 @@ async function handleSaveSort() {
 async function handleDelete(group: PmsKnowledgeGroupRespVO) {
   // 发起删除
   await deleteKnowledgeGroup(group.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   emit('success')
   await handleRefresh()

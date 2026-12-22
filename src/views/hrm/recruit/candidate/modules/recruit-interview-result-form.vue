@@ -15,7 +15,6 @@ const emit = defineEmits<{
 }>() // 定义 success 事件，用于操作成功后的回调
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
@@ -77,7 +76,7 @@ async function submitForm() {
       evaluate: canceled ? '' : formData.value.evaluate,
       cancelReason: canceled ? formData.value.cancelReason : ''
     })
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

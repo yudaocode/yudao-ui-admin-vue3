@@ -21,7 +21,6 @@ import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 defineOptions({ name: 'ToolForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -53,8 +52,14 @@ const defaultData: Partial<MesTmToolRespVO> = {
 }
 const formData = ref<Partial<MesTmToolRespVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
-  code: [{ required: true, message: '工具编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '工具名称不能为空', trigger: 'blur' }],
+  code: [
+    { required: true, message: '工具编码不能为空', trigger: 'blur' },
+    { max: 64, message: '工具编码长度不能超过 64 个字符', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '工具名称不能为空', trigger: 'blur' },
+    { max: 255, message: '工具名称长度不能超过 255 个字符', trigger: 'blur' }
+  ],
   toolTypeId: [{ required: true, message: '工具类型不能为空', trigger: 'change' }],
   quantity: [{ required: true, message: '数量不能为空', trigger: 'blur' }]
 })
@@ -126,11 +131,10 @@ async function submitForm() {
     const data = formData.value as MesTmToolSaveReqVO
     if (formType.value === 'create') {
       await createTool(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateTool(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

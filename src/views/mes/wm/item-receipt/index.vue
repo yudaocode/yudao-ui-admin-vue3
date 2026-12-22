@@ -20,7 +20,6 @@ import { ItemReceiptForm } from './components'
 defineOptions({ name: 'MesWmItemReceipt' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesWmItemReceiptRespVO[]>([])
@@ -87,7 +86,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteItemReceipt(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

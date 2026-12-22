@@ -28,7 +28,6 @@ import RecruitPostForm from './recruit-post-form.vue'
 defineOptions({ name: 'HrmRecruitPost' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -158,7 +157,7 @@ async function handleStatus(row: HrmRecruitPostRespVO) {
       status: HrmRecruitPostStatus.RECRUITING
     })
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await refreshList()
 }
 

@@ -9,7 +9,6 @@ import { WxNews } from '@/views/mp/components/wx-news'
 defineOptions({ name: 'MpFreePublish' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -48,7 +47,7 @@ async function handleDelete(item: MpFreePublishItem) {
   }
   // 发起删除
   await deleteFreePublish(queryParams.accountId, item.articleId)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

@@ -23,7 +23,6 @@ const props = defineProps<{
   productName?: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
@@ -110,11 +109,10 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createRouteProductBom(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRouteProductBom(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     formVisible.value = false
     await getBomList()
   } finally {
@@ -131,7 +129,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteRouteProductBom(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await getBomList()
 }

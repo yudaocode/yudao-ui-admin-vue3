@@ -17,7 +17,6 @@ import DeptForm from './modules/form.vue'
 defineOptions({ name: 'SystemDept' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<DeptRespVO[]>([])
@@ -68,7 +67,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteDept(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -88,7 +87,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteDeptList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

@@ -14,7 +14,6 @@ import { VideoDetailDialog, VideoList } from '../components'
 defineOptions({ name: 'AiVideo' })
 
 const message = useMessage()
-const { t } = useI18n()
 const route = useRoute()
 const { push, replace } = useRouter()
 
@@ -98,7 +97,7 @@ async function handleDelete(item: AiVideoRespVO) {
     return
   }
   await deleteVideoMy(item.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await getMyList()
 }
 

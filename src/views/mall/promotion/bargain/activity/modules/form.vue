@@ -252,11 +252,10 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createBargainActivity(payload)
-      message.success(t('common.createSuccess'))
     } else {
       await updateBargainActivity(payload)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

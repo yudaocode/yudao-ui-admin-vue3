@@ -34,7 +34,6 @@ defineOptions({ name: 'AiDramaAssetStep' })
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: []; next: [step: number] }>()
 const message = useMessage()
-const { t } = useI18n()
 
 const activeTab = ref('character')
 const characterDrawerRef = ref<InstanceType<typeof CharacterDrawer>>()
@@ -126,7 +125,7 @@ async function handleDeleteCharacter(id: number) {
     return
   }
   await deleteDramaCharacter(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 
@@ -140,7 +139,7 @@ async function handleDeleteLocation(id: number) {
     return
   }
   await deleteDramaLocation(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 
@@ -154,7 +153,7 @@ async function handleDeleteProp(id: number) {
     return
   }
   await deleteDramaVisualAsset(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 

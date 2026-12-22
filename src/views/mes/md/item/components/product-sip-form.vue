@@ -21,7 +21,6 @@ const props = defineProps<{
   formType?: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const loading = ref(false)
 const list = ref<MesMdProductSipRespVO[]>([])
@@ -111,11 +110,10 @@ async function submitForm() {
     const data = formData.value as MesMdProductSipSaveReqVO
     if (data.id) {
       await updateProductSip(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createProductSip(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()
@@ -133,7 +131,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteProductSip(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

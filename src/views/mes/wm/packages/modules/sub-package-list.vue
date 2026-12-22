@@ -15,7 +15,6 @@ const props = defineProps<{
   formType: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const isEditable = computed(() => ['create', 'update'].includes(props.formType))
@@ -67,7 +66,7 @@ async function handleSelected(rows: MesWmPackageRespVO[]) {
     return
   }
   await addChildPackage(props.packageId, rows[0].id)
-  message.success(t('common.createSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 

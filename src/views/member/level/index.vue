@@ -14,7 +14,6 @@ import LevelForm from './modules/form.vue'
 defineOptions({ name: 'MemberLevel' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MemberLevelRespVO[]>([])
@@ -60,7 +59,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteLevel(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

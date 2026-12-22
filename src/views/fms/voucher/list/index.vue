@@ -194,7 +194,7 @@ async function handleDelete(row: FmsVoucherRespVO) {
     return
   }
   await deleteVoucherList(accountSetId.value, [row.id])
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 
@@ -225,7 +225,7 @@ function buildQueryParams(ids?: number[]): FmsVoucherPageReqVO {
 /** 打开凭证详情 */
 function openVoucher(row: FmsVoucherRespVO) {
   router.push({
-    path: '/fms/voucher/create',
+    name: 'FmsVoucherCreate',
     query: {
       id: row.id,
       ids: list.value.map((item) => item.id).join(',')
@@ -325,7 +325,7 @@ async function handleDeleteBatch() {
     rows.map((row) => row.id)
   )
   selectedRows.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

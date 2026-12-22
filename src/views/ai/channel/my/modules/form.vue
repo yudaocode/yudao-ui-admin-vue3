@@ -19,7 +19,6 @@ const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
   [AiChannelTypeEnum.WE_COM]: '例如 https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxx'
 } // Webhook 地址的输入提示
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -125,11 +124,10 @@ async function submitForm() {
     const data = { ...formData.value }
     if (!formData.value.id) {
       await createChannelMy(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateChannelMy(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -21,7 +21,6 @@ import { defaultProps } from '@/utils/tree'
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const defaultProps2 = {
@@ -112,11 +111,10 @@ async function submitForm() {
     })
     if (!formData.value.id) {
       await createDeliveryExpressTemplate(data as DeliveryExpressTemplateSaveReqVO)
-      message.success(t('common.createSuccess'))
     } else {
       await updateDeliveryExpressTemplate(data as DeliveryExpressTemplateSaveReqVO)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

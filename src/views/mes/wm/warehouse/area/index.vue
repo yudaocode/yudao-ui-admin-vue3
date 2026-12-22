@@ -19,7 +19,6 @@ import { AreaForm } from './components'
 defineOptions({ name: 'MesWmArea' })
 
 const message = useMessage()
-const { t } = useI18n()
 const route = useRoute()
 
 const loading = ref(true)
@@ -115,7 +114,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteWarehouseArea(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

@@ -20,7 +20,6 @@ defineOptions({ name: 'AiKnowledgeChunk' })
 const message = useMessage()
 const router = useRouter()
 const route = useRoute()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiKnowledgeChunkRespVO[]>([])
@@ -79,7 +78,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteKnowledgeChunk(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 
@@ -95,7 +94,7 @@ async function handleStatusChange(row: AiKnowledgeChunkRespVO) {
       row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 

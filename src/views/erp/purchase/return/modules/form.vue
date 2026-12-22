@@ -146,11 +146,10 @@ async function submitForm() {
     const data = formData.value as ErpPurchaseReturnSaveReqVO
     if (formType.value === 'create') {
       await createPurchaseReturn(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePurchaseReturn(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

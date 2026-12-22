@@ -27,7 +27,6 @@ import ReplyTable from './modules/reply-table.vue'
 defineOptions({ name: 'MpAutoReply' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const msgType = ref<AutoReplyMsgType>(AutoReplyMsgType.Keyword) // 当前回复类型，即选中的 tab
 const loading = ref(true)
@@ -141,7 +140,7 @@ async function handleDelete(id: number) {
   }
   await deleteAutoReply(id)
   await handleRefresh()
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
 }
 
 /** 提交表单 */
@@ -167,11 +166,10 @@ async function submitForm() {
 
   if (replyForm.value.id !== undefined) {
     await updateAutoReply(data)
-    message.success(t('common.updateSuccess'))
   } else {
     await createAutoReply(data)
-    message.success(t('common.createSuccess'))
   }
+  message.success('操作成功')
 
   showDialog.value = false
   await handleRefresh()

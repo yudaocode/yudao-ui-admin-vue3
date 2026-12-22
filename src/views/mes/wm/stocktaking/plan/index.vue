@@ -23,7 +23,6 @@ import StockTakingPlanForm from './modules/form.vue'
 defineOptions({ name: 'MesWmStockTakingPlan' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesWmStockTakingPlanRespVO[]>([])
@@ -75,13 +74,16 @@ async function handleStatusChange(row: MesWmStockTakingPlanRespVO) {
   const text = newStatus === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await message.confirm(`确认要${text}”${row.name}”盘点方案吗？`)
-    await updateStockTakingPlanStatus(row.id, newStatus)
   } catch {
-    await handleRefresh()
     return
   }
-  message.success(`${text}成功`)
-  await handleRefresh()
+  try {
+    await updateStockTakingPlanStatus(row.id, newStatus)
+    message.success(`${text}成功`)
+  } finally {
+    // 修改失败也刷新，同步最新状态
+    await handleRefresh()
+  }
 }
 
 /** 删除盘点方案 */
@@ -93,7 +95,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteStockTakingPlan(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

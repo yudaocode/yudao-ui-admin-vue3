@@ -18,7 +18,6 @@ import SensitiveWordConfigForm from './modules/form.vue'
 defineOptions({ name: 'AiSafety' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiSensitiveWordConfigRespVO[]>([])
@@ -77,7 +76,7 @@ async function handleStatusChange(row: AiSensitiveWordConfigRespVO) {
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 
@@ -89,7 +88,7 @@ async function handleDelete(row: AiSensitiveWordConfigRespVO) {
     return
   }
   await deleteSensitiveWordConfig(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

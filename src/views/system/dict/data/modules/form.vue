@@ -11,7 +11,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'SystemDictDataForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -29,8 +28,14 @@ const defaultData: Partial<DictDataSaveReqVO> = {
 }
 const formData = ref<Partial<DictDataSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<DictDataSaveReqVO>>({
-  label: [{ required: true, message: '数据标签不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '数据键值不能为空', trigger: 'blur' }],
+  label: [
+    { required: true, message: '数据标签不能为空', trigger: 'blur' },
+    { max: 100, message: '数据标签长度不能超过 100 个字符', trigger: 'blur' }
+  ],
+  value: [
+    { required: true, message: '数据键值不能为空', trigger: 'blur' },
+    { max: 100, message: '数据键值长度不能超过 100 个字符', trigger: 'blur' }
+  ],
   sort: [{ required: true, message: '数据顺序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
@@ -99,11 +104,10 @@ async function submitForm() {
     const data = formData.value as DictDataSaveReqVO
     if (data.id) {
       await updateDictData(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDictData(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

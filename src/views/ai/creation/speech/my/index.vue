@@ -17,7 +17,6 @@ import SpeechDetailDrawer from './modules/detail-drawer.vue'
 defineOptions({ name: 'AiSpeech' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const POLL_INTERVAL = 3000 // 有生成中的语音时的刷新间隔
 
@@ -95,7 +94,7 @@ async function handleDelete(item: AiSpeechRespVO) {
     return
   }
   await deleteSpeechMy(item.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   if (playerState.value.id === item.id) {
     playerRef.value?.close()
   }

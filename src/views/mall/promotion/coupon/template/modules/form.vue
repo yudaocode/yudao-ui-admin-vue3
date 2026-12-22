@@ -22,7 +22,6 @@ import { SpuShowcase } from '@/views/mall/product/spu/components'
 defineOptions({ name: 'CouponTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 /** 表单数据：后端 VO（金额以元展示）+ 仅前端使用的有效期区间、商品/分类选择 */
@@ -144,11 +143,10 @@ async function submitForm() {
 
     if (!formData.value.id) {
       await createCouponTemplate(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateCouponTemplate(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

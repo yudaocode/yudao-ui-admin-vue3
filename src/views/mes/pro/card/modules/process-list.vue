@@ -26,7 +26,6 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const processList = ref<MesProCardProcessRespVO[]>([])
@@ -59,7 +58,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteCardProcess(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await getProcessList()
 }
@@ -172,11 +171,10 @@ async function submitProcessForm() {
     const data = processFormData.value as MesProCardProcessSaveReqVO
     if (processFormData.value.id) {
       await updateCardProcess(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createCardProcess(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     processDialogVisible.value = false
     // 刷新列表
     await getProcessList()

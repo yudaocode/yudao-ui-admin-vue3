@@ -17,7 +17,6 @@ const emit = defineEmits<{
 }>() // 定义 success 事件
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 弹窗是否显示
 const formLoading = ref(false) // 表单加载中
@@ -89,7 +88,7 @@ async function submitForm() {
     appendFile(formData, 'cumulativeTaxFile', cumulativeTaxFiles.value)
     appendFile(formData, 'additionalDeductionFile', additionalDeductionFiles.value)
     await computeSalaryMonthRecordWithImport(formData)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

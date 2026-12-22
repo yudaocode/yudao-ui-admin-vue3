@@ -18,7 +18,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'edit-detail': [detailId?: number] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
@@ -43,7 +42,7 @@ async function handleDelete(detailId: number) {
   }
   // 发起删除
   await deleteReturnIssueDetail(detailId)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

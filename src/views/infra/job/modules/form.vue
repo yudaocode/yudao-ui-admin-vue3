@@ -10,7 +10,6 @@ import { CronTab } from '@/components/cron-tab'
 defineOptions({ name: 'JobForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -67,11 +66,10 @@ async function submitForm() {
     const data = formData.value as JobSaveReqVO
     if (data.id) {
       await updateJob(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createJob(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -21,7 +21,6 @@ import WalletRechargePackageForm from './modules/form.vue'
 defineOptions({ name: 'WalletRechargePackage' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -74,7 +73,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteWalletRechargePackage(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

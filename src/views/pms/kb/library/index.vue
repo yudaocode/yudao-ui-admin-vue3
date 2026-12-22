@@ -21,7 +21,6 @@ import KnowledgeGroupManageDialog from './modules/group-manage.vue'
 defineOptions({ name: 'PmsKnowledgeLibrary' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 
 const currentUserId = getCurrentUserId() // 当前登录用户，用于判断创建人级操作
@@ -92,7 +91,7 @@ async function handleDelete(library: PmsKnowledgeLibraryRespVO) {
   }
   // 发起删除
   await deleteKnowledgeLibrary(library.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

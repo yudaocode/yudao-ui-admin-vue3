@@ -18,7 +18,6 @@ const props = defineProps<{
 const isDetail = computed(() => props.formType === 'detail')
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const list = ref<MesCalPlanTeamRespVO[]>([])
@@ -102,7 +101,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deletePlanTeam(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 如果删除的是当前选中的班组，清空成员预览
   const deletedItem = list.value.find((item) => item.id === id)
   if (deletedItem && deletedItem.teamId === selectedTeamId.value) {

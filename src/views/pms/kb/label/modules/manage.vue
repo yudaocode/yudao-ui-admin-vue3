@@ -12,7 +12,6 @@ defineOptions({ name: 'PmsKnowledgeLabelManageDialog' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -44,7 +43,7 @@ function handleForm(label?: PmsKnowledgeDocumentLabelRespVO) {
 async function handleDelete(label: PmsKnowledgeDocumentLabelRespVO) {
   // 发起删除
   await deleteKnowledgeDocumentLabel(label.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
   emit('success')
 }

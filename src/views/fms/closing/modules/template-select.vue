@@ -19,7 +19,6 @@ const emit = defineEmits<{
   select: [template?: FmsClosingTemplateRespVO]
 }>()
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -80,7 +79,7 @@ async function handleDelete(template: FmsClosingTemplateRespVO) {
     return
   }
   await deleteClosingTemplate(props.accountSetId, template.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

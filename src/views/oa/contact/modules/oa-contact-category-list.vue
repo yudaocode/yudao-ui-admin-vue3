@@ -7,7 +7,6 @@ import OaContactCategoryForm from './oa-contact-category-form.vue'
 defineOptions({ name: 'OaContactCategoryList' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 列表弹窗是否展示
 const loading = ref(false) // 列表加载中
@@ -51,7 +50,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteContactCategory(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新分类列表并通知父组件
   await handleRefresh()
   emit('success')

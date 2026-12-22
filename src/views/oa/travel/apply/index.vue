@@ -20,7 +20,6 @@ import OaTravelApplyDetail from './modules/oa-travel-apply-detail.vue'
 defineOptions({ name: 'OaTravelApply' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 const loading = ref(false)
 const list = ref<OaTravelApplyRespVO[]>([])
@@ -89,7 +88,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteTravelApply(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

@@ -17,7 +17,6 @@ const props = defineProps<{
   formType: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const isPick = computed(() => props.formType === 'stock') // 是否为拣货模式
@@ -44,7 +43,7 @@ async function handleDelete(detailId: number) {
   }
   // 发起删除
   await deleteProductSalesDetail(detailId)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

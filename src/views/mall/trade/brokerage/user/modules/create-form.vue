@@ -11,7 +11,6 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'BrokerageUserCreateForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -54,7 +53,7 @@ async function submitForm() {
   try {
     // 提交请求
     await createBrokerageUser(formData.value as BrokerageUserCreateReqVO)
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

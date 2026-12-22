@@ -35,7 +35,6 @@ import EmployeeSalarySocialSecurity from './modules/employee-salary-social-secur
 defineOptions({ name: 'HrmEmployeeDetail' })
 
 const message = useMessage()
-const { t } = useI18n()
 const route = useRoute()
 const { currentRoute, push } = useRouter()
 const { delView } = useTagsViewStore()
@@ -225,7 +224,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteEmployee(employeeId)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   close()
 }
 

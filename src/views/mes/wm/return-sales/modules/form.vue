@@ -23,7 +23,6 @@ defineOptions({ name: 'ReturnSalesForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -110,14 +109,14 @@ async function submitForm() {
     const data = formData.value as MesWmReturnSalesSaveReqVO
     if (formType.value === 'create') {
       const res = await createReturnSales(data)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesWmReturnSalesStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateReturnSales(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

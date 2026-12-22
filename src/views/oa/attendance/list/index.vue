@@ -13,7 +13,6 @@ import OaAttendanceForm from './oa-attendance-form.vue'
 defineOptions({ name: 'OaAttendanceList' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<OaAttendanceRespVO[]>([])
@@ -67,7 +66,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteAttendance(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

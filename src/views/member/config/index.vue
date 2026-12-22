@@ -9,7 +9,6 @@ import { fenToYuan, yuanToFen } from '@/utils'
 
 defineOptions({ name: 'MemberConfig' })
 
-const { t } = useI18n()
 const message = useMessage()
 
 const formLoading = ref(false)
@@ -54,7 +53,7 @@ async function handleSubmit() {
   try {
     // 提交请求
     await saveConfig(formData.value)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
   } finally {
     formLoading.value = false
   }

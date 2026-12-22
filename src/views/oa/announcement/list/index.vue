@@ -13,7 +13,6 @@ import OaAnnouncementForm from './modules/oa-announcement-form.vue'
 defineOptions({ name: 'OaAnnouncementList' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<OaAnnouncementRespVO[]>([])
@@ -79,7 +78,7 @@ async function handleDelete(id?: number) {
   }
   // 删除本人发布的公告
   await deleteAnnouncement(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

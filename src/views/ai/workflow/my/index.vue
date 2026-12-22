@@ -20,7 +20,6 @@ import { WorkflowRunDrawer, WorkflowRunRecordList, WorkflowVersionList } from '.
 defineOptions({ name: 'AiWorkflow' })
 
 const message = useMessage()
-const { t } = useI18n()
 const { push } = useRouter()
 
 const loading = ref(true)
@@ -152,7 +151,7 @@ async function handleDelete(row: AiWorkflowRespVO) {
   }
   // 发起删除
   await deleteWorkflow(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

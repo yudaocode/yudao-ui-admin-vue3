@@ -11,7 +11,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 const { executeBatch } = useBatchOperation()
 
 const dialogVisible = ref(false)
@@ -58,7 +57,7 @@ async function submitForm() {
         eliminate: formData.eliminate,
         remark: formData.remark
       })
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     } else {
       const hasSuccess = await executeBatch(
         candidateIds.value.map((id) =>

@@ -8,7 +8,6 @@ import { disagreeAfterSale } from '@/api/mall/trade/after-sale'
 defineOptions({ name: 'AfterSaleDisagreeForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -43,7 +42,7 @@ async function submitForm() {
     // 提交请求
     const data = unref(formData)
     await disagreeAfterSale(data as AfterSaleDisagreeReqVO)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success', true)
   } finally {

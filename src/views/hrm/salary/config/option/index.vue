@@ -16,7 +16,6 @@ import SalaryOptionForm from './modules/salary-option-form.vue'
 defineOptions({ name: 'HrmSalaryOption' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const loading = ref(false) // 列表加载中
 const list = ref<HrmSalaryOptionRespVO[]>([]) // 工资项树
 const activeTab = ref('enterprise') // 当前工资项类型
@@ -90,7 +89,7 @@ async function handleAddOption(command: number | string, category: HrmSalaryOpti
     return
   }
   await updateSalaryOptionEnabled(option.id, true)
-  message.success(t('common.createSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 
@@ -99,7 +98,7 @@ async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
   try {
     // 更新启用状态
     await updateSalaryOptionEnabled(option.id, option.enabled)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await handleRefresh()
   } catch {
     // 更新失败时，恢复列表状态
@@ -112,7 +111,7 @@ async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
   try {
     // 更新显示状态
     await updateSalaryOptionVisible(option.id, option.visible)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await handleRefresh()
   } catch {
     // 更新失败时，恢复列表状态
@@ -143,7 +142,7 @@ async function handleDelete(option: HrmSalaryOptionRespVO) {
     // 发起删除
     await deleteSalaryOption(option.id)
   }
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

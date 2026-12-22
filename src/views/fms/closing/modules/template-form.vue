@@ -40,7 +40,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
-const { t } = useI18n()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.id ? '编辑' : '新增'}结账模板`)
 const submitting = ref(false)
@@ -134,11 +133,10 @@ async function submitForm() {
     // 提交请求
     if (formData.id) {
       await updateClosingTemplate(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createClosingTemplate(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

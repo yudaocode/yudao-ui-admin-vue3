@@ -13,7 +13,6 @@ import { PostSelect } from '@/views/system/post/components'
 defineOptions({ name: 'SystemUserForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -21,9 +20,19 @@ const title = computed(() => `${formData.value.id ? '编辑' : '新增'}用户`)
 const formLoading = ref(false)
 const formData = ref<Partial<UserSaveReqVO>>(buildDefaultData())
 const formRules = reactive<FormRules<UserSaveReqVO>>({
-  username: [{ required: true, message: '用户名称不能为空', trigger: 'blur' }],
-  nickname: [{ required: true, message: '用户昵称不能为空', trigger: 'blur' }],
-  password: [{ required: true, message: '用户密码不能为空', trigger: 'blur' }],
+  username: [
+    { required: true, message: '用户名称不能为空', trigger: 'blur' },
+    { min: 4, max: 30, message: '用户名称长度为 4-30 个字符', trigger: 'blur' },
+    { pattern: /^[a-zA-Z0-9]+$/, message: '用户名称由数字、字母组成', trigger: 'blur' }
+  ],
+  nickname: [
+    { required: true, message: '用户昵称不能为空', trigger: 'blur' },
+    { max: 30, message: '用户昵称长度不能超过 30 个字符', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '用户密码不能为空', trigger: 'blur' },
+    { min: 4, max: 16, message: '密码长度为 4-16 位', trigger: 'blur' }
+  ],
   email: [
     {
       type: 'email',
@@ -93,11 +102,10 @@ async function submitForm() {
     const data = formData.value as UserSaveReqVO
     if (data.id) {
       await updateUser(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createUser(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

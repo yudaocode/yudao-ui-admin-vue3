@@ -14,7 +14,6 @@ import ThingModelTSL from './modules/tsl.vue'
 
 defineOptions({ name: 'IoTThingModel' })
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(true)
@@ -72,7 +71,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteThingModel(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -96,7 +95,7 @@ onMounted(handleRefresh)
       class="-mb-15px"
       label-width="68px"
     >
-      <ElFormItem label="功能类型" prop="name">
+      <ElFormItem label="功能类型" prop="type">
         <ElSelect
           v-model="queryParams.type"
           class="!w-240px"

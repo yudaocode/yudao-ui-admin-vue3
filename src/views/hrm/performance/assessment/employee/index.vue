@@ -18,7 +18,6 @@ import { formatHrmPerformanceCycleType } from '@/views/hrm/utils'
 defineOptions({ name: 'HrmPerformanceAssessmentEmployee' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const route = useRoute() // 当前路由
 const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 页签操作
@@ -111,7 +110,7 @@ async function handleDelete(ids: number[]) {
   }
   // 发起删除
   await deletePerformanceArchiveRecords(ids)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
   if (!total.value) {

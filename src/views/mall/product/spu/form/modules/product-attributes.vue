@@ -21,7 +21,6 @@ const emit = defineEmits<{
   success: [attributeList: PropertyAndValues[]]
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const inputValue = ref('')
@@ -96,7 +95,7 @@ async function handleInputConfirm(index: number, propertyId: number) {
       const id = await createPropertyValue({ propertyId, name: inputValue.value })
       values.push({ id, name: inputValue.value })
       attributeList.value[index]!.values = values
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       emit('success', attributeList.value)
     } finally {
       attributeIndex.value = null

@@ -9,7 +9,6 @@ defineOptions({ name: 'AiMusicEditDialog' })
 
 const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -44,7 +43,7 @@ async function submitForm() {
       title: formData.title.trim(),
       coverUrl: formData.coverUrl
     })
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

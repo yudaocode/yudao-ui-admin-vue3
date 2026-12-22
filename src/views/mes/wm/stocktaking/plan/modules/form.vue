@@ -22,7 +22,6 @@ defineOptions({ name: 'StockTakingPlanForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -106,12 +105,12 @@ async function submitForm() {
     const data = formData.value as MesWmStockTakingPlanSaveReqVO
     if (formType.value === 'create') {
       const res = await createStockTakingPlan(data)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       formData.value.id = res
       formType.value = 'update'
     } else {
       await updateStockTakingPlan(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
       dialogVisible.value = false
     }
     // 发送操作成功的事件

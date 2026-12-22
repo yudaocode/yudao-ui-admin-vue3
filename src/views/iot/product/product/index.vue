@@ -16,7 +16,6 @@ import { ProductForm } from './components'
 defineOptions({ name: 'IoTProduct' })
 
 const message = useMessage()
-const { t } = useI18n()
 const { push } = useRouter()
 const route = useRoute()
 
@@ -87,7 +86,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteProduct(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -293,16 +292,18 @@ onMounted(() => {
             :preview-src-list="[scope.row.icon]"
             :src="scope.row.icon"
             class="w-40px h-40px"
+            preview-teleported
           />
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="产品图片" prop="picture">
+      <ElTableColumn align="center" label="产品图片" prop="picUrl">
         <template #default="scope">
           <ElImage
             v-if="scope.row.picUrl"
-            :preview-src-list="[scope.row.picture]"
+            :preview-src-list="[scope.row.picUrl]"
             :src="scope.row.picUrl"
             class="w-40px h-40px"
+            preview-teleported
           />
         </template>
       </ElTableColumn>

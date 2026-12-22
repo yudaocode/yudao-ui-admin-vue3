@@ -32,7 +32,6 @@ const alphabetOptions = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
   .map((value) => ({ label: value, value })) // 姓名拼音首字母选项
 
 const message = useMessage()
-const { t } = useI18n()
 const currentUserId = useUserStore().getUser.id
 const loading = ref(true)
 const list = ref<OaContactRespVO[]>([])
@@ -157,7 +156,7 @@ async function handleDelete(id: number, received: boolean) {
   } else {
     await deleteContact(id)
   }
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

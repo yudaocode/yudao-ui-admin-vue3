@@ -20,7 +20,6 @@ import { OaVehicleReturnForm } from '../return/components'
 defineOptions({ name: 'OaVehicleApply' })
 
 const message = useMessage()
-const { t } = useI18n()
 const loading = ref(false)
 const list = ref<OaVehicleApplyRespVO[]>([])
 const total = ref(0)
@@ -102,7 +101,7 @@ async function handleDelete(id: number) {
   }
   // 删除草稿
   await deleteVehicleApply(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

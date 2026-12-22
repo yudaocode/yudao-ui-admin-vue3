@@ -11,7 +11,6 @@ import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 defineOptions({ name: 'SystemOAuth2ClientForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -89,11 +88,10 @@ async function submitForm() {
     const data = formData.value as OAuth2ClientSaveReqVO
     if (data.id) {
       await updateOAuth2Client(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createOAuth2Client(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

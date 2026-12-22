@@ -10,7 +10,6 @@ defineOptions({ name: 'OaDiscussionForm' })
 
 const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -108,7 +107,7 @@ async function submitForm() {
       message.success('发布成功')
     } else {
       await updateDiscussion(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     dialogVisible.value = false
     // 发送操作成功的事件

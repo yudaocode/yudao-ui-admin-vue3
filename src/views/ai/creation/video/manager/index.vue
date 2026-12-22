@@ -12,7 +12,6 @@ import { UserSelect } from '@/views/system/user/components'
 defineOptions({ name: 'AiVideoManager' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiVideoRespVO[]>([])
@@ -63,7 +62,7 @@ async function handlePublicStatus(row: AiVideoRespVO) {
     return
   }
   await updateVideo({ id: row.id, publicStatus })
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 

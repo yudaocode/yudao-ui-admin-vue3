@@ -1052,7 +1052,7 @@ async function handleDelete() {
     return
   }
   await deleteVoucherList(accountSetId.value, [formData.id])
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await resetForm()
 }
 

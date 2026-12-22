@@ -36,7 +36,6 @@ import ReceiptOrderPrint from './modules/print.vue'
 defineOptions({ name: 'WmsReceiptOrder' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 type TableColumnKey =
   'no' | 'status' | 'type' | 'warehouse' | 'quantityAmount' | 'merchant' | 'operateInfo' | 'remark'
@@ -205,7 +204,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteReceiptOrder(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

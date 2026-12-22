@@ -170,7 +170,7 @@ async function handleDelete() {
   }
   await deleteDramaStoryboard(storyboardId)
   drafts.delete(storyboardId)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('refresh')
 }
 

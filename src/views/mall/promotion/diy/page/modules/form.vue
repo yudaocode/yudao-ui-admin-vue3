@@ -8,7 +8,6 @@ import { createDiyPage, getDiyPage, updateDiyPage } from '@/api/mall/promotion/d
 defineOptions({ name: 'DiyPageForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -57,11 +56,10 @@ async function submitForm() {
     const data = formData.value as DiyPageSaveReqVO
     if (!formData.value.id) {
       await createDiyPage(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateDiyPage(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

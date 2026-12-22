@@ -10,7 +10,6 @@ import { SkuTableSelect, SpuShowcase } from '@/views/mall/product/spu/components
 defineOptions({ name: 'ProductCommentForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -70,7 +69,7 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createComment(unref(formData.value) as any)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
     }
     dialogVisible.value = false
     emit('success')

@@ -25,7 +25,6 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const isClient = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_CLIENT)
 const isServer = computed(() => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER)
@@ -93,7 +92,7 @@ async function handleDeletePoint(id: number, name: string) {
   }
   // 发起删除
   await deleteDeviceModbusPoint(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await getPointPage()
 }

@@ -16,7 +16,6 @@ import PerformanceConfigForm from './modules/form.vue'
 defineOptions({ name: 'CrmPerformanceConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const bizTypeOptions = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
@@ -107,7 +106,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deletePerformanceConfig(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

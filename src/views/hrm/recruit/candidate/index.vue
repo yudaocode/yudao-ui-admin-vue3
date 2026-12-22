@@ -45,7 +45,6 @@ import RecruitInterviewResultForm from './modules/recruit-interview-result-form.
 defineOptions({ name: 'HrmRecruitCandidate' })
 
 const message = useMessage()
-const { t } = useI18n()
 const { executeBatch } = useBatchOperation()
 const route = useRoute()
 
@@ -243,7 +242,7 @@ async function handleDelete(id?: number) {
   }
   // 发起删除
   await deleteRecruitCandidate(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await refreshList()
 }
@@ -574,7 +573,7 @@ async function handleStatus(
     return
   }
   await updateRecruitCandidateStatus({ id: candidate.id, status })
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await refreshList()
 }
 

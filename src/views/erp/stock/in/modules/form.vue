@@ -115,11 +115,10 @@ async function submitForm() {
     const data = formData.value as ErpStockInSaveReqVO
     if (formType.value === 'create') {
       await createStockIn(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateStockIn(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

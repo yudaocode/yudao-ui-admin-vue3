@@ -19,7 +19,6 @@ defineOptions({ name: 'OaOfficialDocSend' })
 
 const message = useMessage() // 消息弹窗
 const router = useRouter() // 路由
-const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表加载中
 const list = ref<OaOfficialDocSendRespVO[]>([]) // 列表数据
@@ -78,7 +77,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteOfficialDocSend(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

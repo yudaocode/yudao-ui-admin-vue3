@@ -17,7 +17,6 @@ import ProviderList from './modules/provider-list.vue'
 defineOptions({ name: 'AiModel' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 // ========== 左侧：模型供应商 ==========
 
@@ -98,7 +97,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteModel(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

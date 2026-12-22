@@ -21,7 +21,6 @@ import { ShareForm } from '../share/components'
 defineOptions({ name: 'ReportAjPrint' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 
 const loading = ref(true)
@@ -79,7 +78,7 @@ async function handleDelete(row: AjReportRespVO) {
     return
   }
   await deletePrint(row.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

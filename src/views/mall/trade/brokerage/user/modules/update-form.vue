@@ -11,7 +11,6 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'BrokerageUserUpdateForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -56,7 +55,7 @@ async function submitForm() {
   try {
     // 提交请求
     await updateBindUser(formData.value)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success', true)
   } finally {

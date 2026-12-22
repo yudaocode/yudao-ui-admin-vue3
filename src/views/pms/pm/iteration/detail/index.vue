@@ -35,7 +35,6 @@ defineOptions({ name: 'PmsIterationDetail' })
 const { push } = useRouter()
 const route = useRoute()
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const activeTab = ref<'overview' | 'items'>('overview')
@@ -243,7 +242,7 @@ async function handleDelete() {
     return
   }
   await deleteIteration(iteration.value.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   close()
 }
 

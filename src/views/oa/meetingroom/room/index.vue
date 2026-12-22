@@ -13,7 +13,6 @@ import { OaMeetingRoomScheduleDialog } from './components'
 defineOptions({ name: 'OaMeetingRoom' })
 
 const message = useMessage()
-const { t } = useI18n()
 const loading = ref(true)
 const list = ref<OaMeetingRoomRespVO[]>([])
 const total = ref(0)
@@ -69,7 +68,7 @@ async function handleDelete(id: number) {
   }
   // 2. 发起删除
   await deleteMeetingRoom(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

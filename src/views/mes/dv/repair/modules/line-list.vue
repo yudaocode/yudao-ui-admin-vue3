@@ -19,7 +19,6 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
@@ -52,7 +51,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteRepairLine(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -99,11 +98,10 @@ async function submitForm() {
     // 提交请求
     if (lineFormType.value === 'create') {
       await createRepairLine(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRepairLine(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()

@@ -13,7 +13,6 @@ import { UserSelect } from '@/views/system/user/components'
 defineOptions({ name: 'SystemDeptForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -31,7 +30,10 @@ const defaultData: Partial<DeptSaveReqVO> = {
 const formData = ref<Partial<DeptSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<DeptSaveReqVO>>({
   parentId: [{ required: true, message: '上级部门不能为空', trigger: 'change' }],
-  name: [{ required: true, message: '部门名称不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '部门名称不能为空', trigger: 'blur' },
+    { max: 30, message: '部门名称长度不能超过 30 个字符', trigger: 'blur' }
+  ],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'blur' }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
   phone: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
@@ -86,11 +88,10 @@ async function submitForm() {
     const data = formData.value as DeptSaveReqVO
     if (data.id) {
       await updateDept(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDept(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

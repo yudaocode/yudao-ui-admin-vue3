@@ -15,7 +15,6 @@ import OaOfficialDocTemplateForm from './modules/oa-official-doc-template-form.v
 defineOptions({ name: 'OaOfficialDocTemplate' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表加载中
 const list = ref<OaOfficialDocTemplateRespVO[]>([]) // 列表数据
@@ -67,7 +66,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteOfficialDocTemplate(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

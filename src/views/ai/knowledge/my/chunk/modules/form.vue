@@ -14,7 +14,6 @@ defineOptions({ name: 'KnowledgeChunkForm' })
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -70,11 +69,10 @@ async function submitForm() {
     const data = formData.value as AiKnowledgeChunkSaveReqVO
     if (formType.value === 'create') {
       await createKnowledgeChunk(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateKnowledgeChunk(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

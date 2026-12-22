@@ -16,7 +16,6 @@ import MailAccountForm from './modules/form.vue'
 
 defineOptions({ name: 'SystemMailAccount' })
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
@@ -70,7 +69,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteMailAccount(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -90,7 +89,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteMailAccountList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

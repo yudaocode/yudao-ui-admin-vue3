@@ -23,7 +23,6 @@ defineOptions({ name: 'FmsSubject' })
 const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE)
 
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 
 const accountSetId = computed(() => fmsStore.getAccountSetId)
@@ -70,7 +69,7 @@ async function handleDelete(row: FmsSubjectRespVO) {
     return
   }
   await deleteSubjectList(accountSetId.value, [row.id])
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 
@@ -115,7 +114,7 @@ async function handleBatchStatus(status: number) {
       ids: selectedRows.value.map((item) => item.id),
       status
     })
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await handleRefresh()
   } finally {
     batchLoading.value = false
@@ -144,7 +143,7 @@ async function handleDeleteBatch() {
       selectedRows.value.map((item) => item.id)
     )
     selectedRows.value = []
-    message.success(t('common.delSuccess'))
+    message.success('删除成功')
     await handleRefresh()
   } finally {
     batchLoading.value = false

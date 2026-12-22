@@ -14,7 +14,6 @@ import SkuForm from './modules/sku-form.vue'
 
 defineOptions({ name: 'ProductSpuAdd' })
 
-const { t } = useI18n()
 const message = useMessage()
 const { push, currentRoute } = useRouter()
 const { params, name } = useRoute()
@@ -158,11 +157,10 @@ async function submitForm() {
     const data = deepCopyFormData as ProductSpuSaveReqVO
     if (params.id === undefined) {
       await createSpu(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSpu(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     close()
   } finally {
     formLoading.value = false

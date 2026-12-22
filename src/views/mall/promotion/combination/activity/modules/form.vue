@@ -220,11 +220,10 @@ async function submitForm() {
     // 真正提交
     if (!formData.value.id) {
       await createCombinationActivity(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateCombinationActivity(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

@@ -24,7 +24,6 @@ import StockMoveForm from './modules/form.vue'
 defineOptions({ name: 'ErpStockMove' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<ErpStockMoveRespVO[]>([])
@@ -88,7 +87,7 @@ async function handleDelete(ids: number[]) {
   }
   // 发起删除
   await deleteStockMove(ids)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
   selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))

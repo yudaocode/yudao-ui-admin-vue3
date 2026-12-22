@@ -13,7 +13,6 @@ defineOptions({ name: 'FmsVoucherTemplateSelect' })
 
 const emit = defineEmits<{ select: [template: FmsVoucherTemplateRespVO] }>()
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 
 const dialogVisible = ref(false)
@@ -67,7 +66,7 @@ async function handleDelete(row: FmsVoucherTemplateRespVO) {
     return
   }
   await deleteVoucherTemplate(accountSetId.value, row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

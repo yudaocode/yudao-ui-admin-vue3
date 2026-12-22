@@ -21,7 +21,6 @@ const emit = defineEmits<{
 
 const dialogVisible = ref(false) // 弹窗是否显示
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const loading = ref(false) // 数据加载中
 const edited = ref(false) // 是否存在未保存修改
 const editedEmployeeIdSet = ref<Set<number>>(new Set()) // 已修改员工编号
@@ -126,7 +125,7 @@ async function submitForm() {
           optionValues: item.optionValues || []
         }))
     )
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     edited.value = false
     editedEmployeeIdSet.value = new Set()
     dialogVisible.value = false

@@ -16,7 +16,6 @@ defineOptions({ name: 'AiMcpConfig' })
 const router = useRouter()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiMcpRespVO[]>([])
@@ -68,7 +67,7 @@ async function handleDelete(row: AiMcpRespVO) {
     return
   }
   await deleteMcpMy(row.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

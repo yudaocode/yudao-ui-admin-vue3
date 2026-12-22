@@ -16,7 +16,6 @@ const props = defineProps<{
   qcType: number
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
@@ -61,7 +60,7 @@ async function handleDelete(row: MesQcIndicatorResultRespVO) {
   }
   // 发起删除
   await deleteIndicatorResult(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

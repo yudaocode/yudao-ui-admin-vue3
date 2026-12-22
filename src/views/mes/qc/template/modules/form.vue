@@ -82,11 +82,10 @@ async function submitForm() {
     const data = formData.value as MesQcTemplateSaveReqVO
     if (formType.value === 'create') {
       await createTemplate(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateTemplate(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

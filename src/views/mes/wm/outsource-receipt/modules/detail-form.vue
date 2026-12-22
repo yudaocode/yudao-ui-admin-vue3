@@ -27,7 +27,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ success: [lineId?: number] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -105,11 +104,10 @@ async function submitForm() {
     } as MesWmOutsourceReceiptDetailSaveReqVO
     if (!formData.value.id) {
       await createOutsourceReceiptDetail(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateOutsourceReceiptDetail(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', currentLineId.value)

@@ -14,7 +14,6 @@ import SkillImportForm from './modules/import-form.vue'
 defineOptions({ name: 'AiSkillConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiSkillRespVO[]>([])
@@ -78,7 +77,7 @@ async function handleDelete(row: AiSkillRespVO) {
     return
   }
   await deleteSkillMy(row.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

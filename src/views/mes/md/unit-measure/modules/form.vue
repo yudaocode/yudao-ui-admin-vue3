@@ -16,7 +16,6 @@ import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'UnitMeasureForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -88,11 +87,10 @@ async function submitForm() {
     const data = formData.value as MesMdUnitMeasureSaveReqVO
     if (formData.value.id) {
       await updateUnitMeasure(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createUnitMeasure(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

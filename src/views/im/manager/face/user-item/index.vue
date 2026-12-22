@@ -16,7 +16,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 defineOptions({ name: 'ImManagerFaceUserItem' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -62,7 +61,7 @@ async function handleDelete(id: number) {
     return
   }
   await deleteManagerFaceUserItem(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

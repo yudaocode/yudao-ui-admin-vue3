@@ -15,7 +15,6 @@ import { Qrcode } from '@/components/qrcode'
 defineOptions({ name: 'ReportAjShare' })
 
 const message = useMessage()
-const { t } = useI18n()
 const { copy: copyText } = useClipboard()
 const router = useRouter() // 路由：按部署路径补全分享链接
 
@@ -81,7 +80,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteShare(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -119,7 +118,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteShareList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

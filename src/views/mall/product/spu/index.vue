@@ -23,7 +23,6 @@ defineOptions({ name: 'ProductSpu' })
 
 const message = useMessage()
 const route = useRoute()
-const { t } = useI18n()
 const { push } = useRouter()
 
 const loading = ref(false)
@@ -132,7 +131,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteSpu(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新tabs数据
   await getTabsCount()
   // 刷新列表

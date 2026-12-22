@@ -29,7 +29,6 @@ import KnowledgeDocumentImages from './modules/images.vue'
 defineOptions({ name: 'KnowledgeDocument' })
 
 const message = useMessage()
-const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -94,7 +93,7 @@ async function handleDelete(row: AiKnowledgeDocumentRespVO) {
     return
   }
   await deleteKnowledgeDocument(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 
@@ -211,7 +210,7 @@ async function handleDeleteBatch() {
   }
   await deleteKnowledgeDocumentList(selectedIds.value)
   selectedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

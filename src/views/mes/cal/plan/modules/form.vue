@@ -21,7 +21,6 @@ import CalPlanTeamList from './team-list.vue'
 defineOptions({ name: 'CalPlanForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -119,11 +118,10 @@ async function submitForm() {
     const data = formData.value as MesCalPlanSaveReqVO
     if (formType.value === 'create') {
       await createPlan(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePlan(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

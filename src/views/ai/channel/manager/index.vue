@@ -12,7 +12,6 @@ import { getChannelPage, updateChannelStatus } from '@/api/ai/channel'
 defineOptions({ name: 'AiChannelManager' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiChannelRespVO[]>([])
@@ -65,7 +64,7 @@ async function handleStatusChange(row: AiChannelRespVO) {
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 

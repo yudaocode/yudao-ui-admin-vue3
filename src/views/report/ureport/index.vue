@@ -11,7 +11,6 @@ import UReportFrame from './modules/frame.vue'
 defineOptions({ name: 'UReport' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -62,7 +61,7 @@ async function handleDelete(row: UReport2FileRespVO) {
   }
   // 发起删除
   await deleteUReportFile(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

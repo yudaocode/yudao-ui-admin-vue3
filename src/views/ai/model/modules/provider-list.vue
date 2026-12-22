@@ -21,7 +21,6 @@ const emit = defineEmits<{
 const loading = defineModel<boolean>('loading', { default: true })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const list = ref<AiModelProviderRespVO[]>([]) // 列表的数据，包含禁用的供应商
 const keyword = ref('')
@@ -100,7 +99,7 @@ async function handleDelete(row: AiModelProviderRespVO) {
   }
   // 发起删除
   await deleteModelProvider(row.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   const oldSelectedId = selectedId.value
   if (row.id === oldSelectedId) {

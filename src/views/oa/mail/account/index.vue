@@ -17,7 +17,6 @@ import MailAccountForm from './modules/mail-account-form.vue'
 
 defineOptions({ name: 'OaMailAccount' })
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表加载状态
@@ -100,7 +99,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteMailAccount(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

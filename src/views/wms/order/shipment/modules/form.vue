@@ -39,7 +39,6 @@ type ShipmentOrderFormData = Omit<Partial<WmsShipmentOrderRespVO>, 'details'> & 
 defineOptions({ name: 'WmsShipmentOrderForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -278,11 +277,10 @@ async function submitForm() {
     const data = buildSubmitData()
     if (formData.value.id) {
       await updateShipmentOrder(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createShipmentOrder(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

@@ -32,7 +32,6 @@ import SalarySlipSendForm from '../slip/send-record/salary-slip-send-form.vue'
 defineOptions({ name: 'HrmSalaryMonthRecord' })
 
 const message = useMessage()
-const { t } = useI18n()
 const pageLoading = ref(false)
 const createLoading = ref(false)
 const record = ref<Partial<HrmSalaryMonthRecordRespVO>>({}) // 工资表
@@ -190,7 +189,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteSalaryMonthRecord(record.value.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await init()
 }
 

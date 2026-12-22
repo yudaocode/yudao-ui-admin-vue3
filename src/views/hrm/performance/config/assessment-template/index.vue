@@ -17,7 +17,6 @@ import PerformanceAssessmentTemplateForm from './modules/performance-assessment-
 defineOptions({ name: 'HrmPerformanceAssessmentTemplate' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
 const list = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 列表数据
@@ -71,7 +70,7 @@ async function handleDelete(id?: number) {
   }
   // 发起删除
   await deletePerformanceAssessmentTemplate(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -90,7 +89,7 @@ async function handleDeleteBatch() {
   }
   await deletePerformanceAssessmentTemplateList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

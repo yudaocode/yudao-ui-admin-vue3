@@ -12,7 +12,6 @@ import {
 defineOptions({ name: 'DiyTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -61,11 +60,10 @@ async function submitForm() {
     const data = formData.value as DiyTemplateSaveReqVO
     if (!formData.value.id) {
       await createDiyTemplate(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateDiyTemplate(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

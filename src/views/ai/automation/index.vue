@@ -21,7 +21,6 @@ import AutomationLogList from './modules/log-list.vue'
 defineOptions({ name: 'AiAutomation' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -76,7 +75,7 @@ async function handleDelete(row: AiAutomationRespVO) {
   }
   // 发起删除
   await deleteAutomation(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -96,7 +95,7 @@ async function handleStatusChange(row: AiAutomationRespVO) {
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 

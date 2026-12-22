@@ -17,7 +17,6 @@ const props = withDefaults(
   }
 )
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -80,7 +79,7 @@ async function submitForm() {
       values: []
     })
     // 关闭弹窗
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
   } finally {
     formLoading.value = false

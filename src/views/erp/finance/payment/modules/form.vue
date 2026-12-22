@@ -118,11 +118,10 @@ async function submitForm() {
     const data = formData.value as ErpFinancePaymentSaveReqVO
     if (formType.value === 'create') {
       await createFinancePayment(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateFinancePayment(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

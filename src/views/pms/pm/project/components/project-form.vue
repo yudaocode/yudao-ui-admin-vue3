@@ -11,7 +11,6 @@ import { UserDialogSelect } from '@/views/system/user/components'
 defineOptions({ name: 'PmsProjectForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -81,11 +80,10 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createProject(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateProject(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

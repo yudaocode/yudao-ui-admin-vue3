@@ -13,7 +13,6 @@ import { useFmsStore } from '@/views/fms/store/fms'
 defineOptions({ name: 'FmsAuxiliaryTypeForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const fmsStore = useFmsStore()
 
@@ -57,11 +56,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createAuxiliaryType(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAuxiliaryType(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

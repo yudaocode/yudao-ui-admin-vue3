@@ -10,7 +10,6 @@ import { CardTitle } from '@/components/card'
 defineOptions({ name: 'CrmContractConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const formLoading = ref(false)
 const formData = ref<CrmContractConfigRespVO>({
@@ -54,7 +53,7 @@ async function submitForm() {
     // 提交请求
     const data = formData.value as CrmContractConfigRespVO
     await saveContractConfig(data)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await getConfig()
     formLoading.value = false
   } finally {

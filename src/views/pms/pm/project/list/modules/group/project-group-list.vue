@@ -19,7 +19,6 @@ import ProjectGroupForm from './project-group-form.vue'
 defineOptions({ name: 'PmsProjectGroupList' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -107,7 +106,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteProjectGroup(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
   emit('success')

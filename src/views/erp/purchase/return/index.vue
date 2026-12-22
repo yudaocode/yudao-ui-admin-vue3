@@ -26,7 +26,6 @@ import PurchaseReturnForm from './modules/form.vue'
 defineOptions({ name: 'ErpPurchaseReturn' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<ErpPurchaseReturnRespVO[]>([])
@@ -94,7 +93,7 @@ async function handleDelete(ids: number[]) {
   }
   // 发起删除
   await deletePurchaseReturn(ids)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
   selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))

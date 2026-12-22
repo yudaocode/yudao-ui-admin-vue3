@@ -17,7 +17,6 @@ import RoleForm from './modules/form.vue'
 defineOptions({ name: 'SystemRole' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -75,7 +74,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteRole(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -95,7 +94,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteRoleList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

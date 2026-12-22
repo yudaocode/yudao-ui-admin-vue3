@@ -19,7 +19,6 @@ import { ViewScopeFormItems } from '../../components'
 defineOptions({ name: 'ReportAjDashboardForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -106,11 +105,10 @@ async function submitForm() {
     // 新增后留在列表，只提示、关闭弹窗、刷新列表；设计走列表上的「设计」按钮
     if (isUpdate.value) {
       await updateDashboard(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDashboard(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

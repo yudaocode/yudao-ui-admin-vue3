@@ -17,7 +17,6 @@ import { defaultProps, handleTree } from '@/utils/tree'
 defineOptions({ name: 'SystemTenantPackageForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -91,11 +90,10 @@ async function submitForm() {
     ]
     if (data.id) {
       await updateTenantPackage(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createTenantPackage(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

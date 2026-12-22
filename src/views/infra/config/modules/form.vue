@@ -11,7 +11,6 @@ import { getBoolDictOptions } from '@/utils/dict'
 defineOptions({ name: 'InfraConfigForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -27,10 +26,22 @@ const defaultData: Partial<ConfigSaveReqVO> = {
 }
 const formData = ref<Partial<ConfigSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<ConfigSaveReqVO>>({
-  category: [{ required: true, message: '参数分类不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '参数名称不能为空', trigger: 'blur' }],
-  key: [{ required: true, message: '参数键名不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '参数键值不能为空', trigger: 'blur' }],
+  category: [
+    { required: true, message: '参数分类不能为空', trigger: 'blur' },
+    { max: 50, message: '参数分类长度不能超过 50 个字符', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '参数名称不能为空', trigger: 'blur' },
+    { max: 100, message: '参数名称长度不能超过 100 个字符', trigger: 'blur' }
+  ],
+  key: [
+    { required: true, message: '参数键名不能为空', trigger: 'blur' },
+    { max: 100, message: '参数键名长度不能超过 100 个字符', trigger: 'blur' }
+  ],
+  value: [
+    { required: true, message: '参数键值不能为空', trigger: 'blur' },
+    { max: 500, message: '参数键值长度不能超过 500 个字符', trigger: 'blur' }
+  ],
   visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
@@ -67,11 +78,10 @@ async function submitForm() {
     const data = formData.value as ConfigSaveReqVO
     if (data.id) {
       await updateConfig(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createConfig(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

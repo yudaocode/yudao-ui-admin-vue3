@@ -32,7 +32,6 @@ const props = defineProps<{
   salesOrderCode?: string // 销售订单编号，用于透传给批次选择器过滤
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const isUpdate = computed(() => ['create', 'update'].includes(props.formType))
@@ -71,7 +70,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteReturnSalesLine(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -136,11 +135,10 @@ async function submitForm() {
     } as MesWmReturnSalesLineSaveReqVO
     if (lineFormType.value === 'create') {
       await createReturnSalesLine(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateReturnSalesLine(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()

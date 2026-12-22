@@ -11,7 +11,6 @@ import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PayDemoOrder' })
 
-const { t } = useI18n()
 const router = useRouter()
 const message = useMessage()
 
@@ -116,7 +115,7 @@ async function submitForm() {
   try {
     // 提交请求
     await createDemoOrder(formData.value as PayDemoOrderCreateReqVO)
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
   } finally {
     formLoading.value = false

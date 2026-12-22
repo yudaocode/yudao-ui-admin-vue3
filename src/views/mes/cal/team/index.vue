@@ -15,7 +15,6 @@ import CalTeamForm from './modules/form.vue'
 defineOptions({ name: 'MesCalTeam' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesCalTeamRespVO[]>([])
@@ -69,7 +68,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteTeam(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

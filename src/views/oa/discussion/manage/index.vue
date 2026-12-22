@@ -15,7 +15,6 @@ import OaDiscussionForm from './modules/oa-discussion-form.vue'
 defineOptions({ name: 'OaDiscussionManage' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const userStore = useUserStoreWithOut()
 const currentUserId = userStore.getUser.id
@@ -89,7 +88,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteDiscussion(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

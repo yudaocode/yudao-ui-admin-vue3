@@ -11,7 +11,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'MemberLevelForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -69,11 +68,10 @@ async function submitForm() {
     const data = formData.value as MemberLevelSaveReqVO
     if (!formData.value.id) {
       await createLevel(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateLevel(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

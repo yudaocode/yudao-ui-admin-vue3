@@ -26,7 +26,6 @@ import PurchaseInForm from './modules/form.vue'
 defineOptions({ name: 'ErpPurchaseIn' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<ErpPurchaseInRespVO[]>([])
@@ -94,7 +93,7 @@ async function handleDelete(ids: number[]) {
   }
   // 发起删除
   await deletePurchaseIn(ids)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
   selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))

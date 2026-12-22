@@ -12,7 +12,6 @@ import FmsVoucherWordForm from './modules/form.vue'
 defineOptions({ name: 'FmsVoucherWord' })
 
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 
 const accountSetId = computed(() => fmsStore.getAccountSetId)
@@ -59,7 +58,7 @@ async function handleDelete(row: FmsVoucherWordRespVO) {
   }
   // 发起删除
   await deleteVoucherWord(accountSetId.value, row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

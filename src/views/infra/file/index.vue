@@ -94,7 +94,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteFile(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -114,7 +114,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteFileList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

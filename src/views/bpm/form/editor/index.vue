@@ -25,7 +25,6 @@ defineOptions({ name: 'BpmFormEditor' })
 
 useFcDesigner() // 按需安装表单设计器，需在渲染设计器之前
 
-const { t } = useI18n()
 const message = useMessage()
 const route = useRoute()
 const { push, currentRoute } = useRouter()
@@ -103,11 +102,10 @@ async function submitForm() {
     data.fields = encodeFields(designer) // 表单字段
     if (!data.id) {
       await createForm(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateForm(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     close()
   } finally {

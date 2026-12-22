@@ -29,7 +29,6 @@ import DeviceImportForm from './modules/import-form.vue'
 defineOptions({ name: 'IoTDevice' })
 
 const message = useMessage()
-const { t } = useI18n()
 const route = useRoute()
 const { push } = useRouter()
 
@@ -105,7 +104,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteDevice(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -125,7 +124,7 @@ async function handleDeleteBatch() {
   // 发起批量删除
   await deleteDeviceList(checkedIds.value)
   checkedIds.value = []
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

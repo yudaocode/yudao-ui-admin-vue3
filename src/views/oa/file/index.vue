@@ -48,7 +48,6 @@ const fileCategoryIcons: Record<number, string> = {
 }
 
 const message = useMessage() // 消息提示
-const { t } = useI18n()
 const userStore = useUserStore() // 当前用户
 const loading = ref(false) // 列表加载中
 const list = ref<OaFileNodeRespVO[]>([]) // 文件列表
@@ -268,7 +267,7 @@ async function handleDelete(row: OaFileNodeRespVO) {
   }
   // 发起删除并刷新列表与概览
   await deleteFileNode(row.id!)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleSuccess()
 }
 

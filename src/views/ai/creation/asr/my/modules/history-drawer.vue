@@ -18,7 +18,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const visible = ref(false)
 const loading = ref(false)
@@ -46,7 +45,7 @@ async function handleDelete(item: AiAsrRespVO) {
     return
   }
   await deleteAsrMy(item.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   emit('deleted', item.id)
   await getList()
 }

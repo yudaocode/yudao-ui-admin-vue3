@@ -15,7 +15,6 @@ import { WorkflowSelect } from '@/views/ai/workflow/components'
 defineOptions({ name: 'AiAutomationForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -62,7 +61,8 @@ const formRules = reactive<FormRules<AiAutomationSaveReqVO>>({
     }
   ],
   cronExpression: [
-    { required: true, whitespace: true, message: 'Cron 表达式不能为空', trigger: 'blur' }
+    { required: true, whitespace: true, message: 'Cron 表达式不能为空', trigger: 'blur' },
+    { max: 64, message: 'Cron 表达式长度不能超过 64 个字符', trigger: 'blur' }
   ],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
@@ -116,11 +116,10 @@ async function submitForm() {
     const data = formData.value as AiAutomationSaveReqVO
     if (data.id) {
       await updateAutomation(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createAutomation(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

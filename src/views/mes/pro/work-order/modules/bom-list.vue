@@ -30,7 +30,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const isEditable = computed(
   () =>
@@ -75,7 +74,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteWorkOrderBom(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await getBomList()
 }
@@ -147,11 +146,10 @@ async function submitForm() {
     const data = formData.value as MesProWorkOrderBomSaveReqVO
     if (bomFormType.value === 'create') {
       await createWorkOrderBom(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateWorkOrderBom(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     await getBomList()
   } finally {

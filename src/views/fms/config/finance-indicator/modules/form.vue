@@ -15,7 +15,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'FmsFinanceIndicatorForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -70,11 +69,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createFinanceIndicator(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateFinanceIndicator(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

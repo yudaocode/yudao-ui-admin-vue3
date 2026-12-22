@@ -32,7 +32,6 @@ const emit = defineEmits<{
 type TreeNode = Parameters<AllowDropFunction>[1]
 
 const message = useMessage()
-const { t } = useI18n()
 
 const treeRef = ref<TreeInstance>()
 const loading = ref(false) // 树的加载中
@@ -147,7 +146,7 @@ async function handleCreate(directory: boolean) {
     name,
     type: directory ? AiSkillFileTypeEnum.DIRECTORY : AiSkillFileTypeEnum.FILE
   })
-  message.success(t('common.createSuccess'))
+  message.success('操作成功')
   // 刷新文件树
   await loadTree()
 }
@@ -172,7 +171,7 @@ async function handleRename() {
   }
   // 发起重命名
   await renameSkillFile({ id: node.id, name })
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   // 刷新文件树
   await loadTree()
 }
@@ -191,7 +190,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteSkillFile(node.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新文件树
   await loadTree()
 }

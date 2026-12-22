@@ -18,7 +18,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'edit-detail': [detailId?: number] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const isUpdate = computed(() => ['create', 'update'].includes(props.formType))
@@ -46,7 +45,7 @@ async function handleDelete(detailId: number) {
   }
   // 发起删除
   await deleteOutsourceReceiptDetail(detailId)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

@@ -21,7 +21,6 @@ import { ReceivableForm } from './components'
 defineOptions({ name: 'CrmReceivable' })
 
 const message = useMessage()
-const { t } = useI18n()
 const { push } = useRouter()
 
 const loading = ref(true)
@@ -101,7 +100,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteReceivable(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

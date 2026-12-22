@@ -25,7 +25,6 @@ import OaNoteCategoryList from './modules/oa-note-category-list.vue'
 defineOptions({ name: 'OaNote' })
 
 const message = useMessage()
-const { t } = useI18n()
 const shareFormRef = ref<InstanceType<typeof OaNoteShareForm>>()
 const selectedIds = ref<number[]>([])
 const deleteLoading = ref(false) // 批量删除中
@@ -174,7 +173,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteNote(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

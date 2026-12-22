@@ -15,7 +15,6 @@ defineOptions({ name: 'FmsDigestLibrary' })
 
 const emit = defineEmits<{ select: [digest: string] }>()
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 
 const dialogVisible = ref(false)
@@ -75,11 +74,10 @@ async function submitForm() {
   try {
     if (formData.value.id) {
       await updateDigest(formData.value)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDigest(formData.value)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     resetForm()
     await handleRefresh()
   } finally {
@@ -99,7 +97,7 @@ async function handleDelete(row: FmsDigestRespVO) {
   }
   // 发起删除
   await deleteDigest(accountSetId.value, row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   if (formData.value.id === row.id) {
     resetForm()
   }

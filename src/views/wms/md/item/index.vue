@@ -17,7 +17,6 @@ import ItemForm from './modules/form.vue'
 defineOptions({ name: 'WmsItem' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<WmsItemSkuRespVO[]>([]) // 按 SKU 展开的商品列表
@@ -99,7 +98,7 @@ async function handleDelete(id: number, name?: string) {
   }
   // 发起删除
   await deleteItem(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

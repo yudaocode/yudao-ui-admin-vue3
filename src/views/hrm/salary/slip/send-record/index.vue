@@ -12,7 +12,6 @@ import { formatHrmYearMonth } from '@/views/hrm/utils'
 defineOptions({ name: 'HrmSalarySlipSendRecord' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由
 const loading = ref(false) // 列表加载中
 const total = ref(0) // 列表总数
@@ -75,7 +74,7 @@ async function handleDeleteRecord(id?: number) {
     return
   }
   await deleteSalarySlipSendRecord(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

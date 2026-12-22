@@ -16,7 +16,6 @@ defineOptions({ name: 'ImManagerFacePackForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}表情包`)
@@ -67,11 +66,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createManagerFacePack(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateManagerFacePack(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

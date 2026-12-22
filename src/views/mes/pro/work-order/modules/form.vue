@@ -33,7 +33,6 @@ defineOptions({ name: 'WorkOrderForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / confirm / finish / detail
@@ -195,14 +194,14 @@ async function submitForm() {
     const data = formData.value as MesProWorkOrderSaveReqVO
     if (formType.value === 'create') {
       const res = await createWorkOrder(data)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesProWorkOrderStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateWorkOrder(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

@@ -56,7 +56,6 @@ type PlanningIteration = PmsIterationRespVO & {
 }
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const saving = ref(false) // 拖拽排序保存中
@@ -213,7 +212,7 @@ async function handleDeleteIteration(iteration: PlanningIteration) {
   }
   await deleteIteration(iteration.id)
   expandedIterationIds.delete(iteration.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await getPlanningData()
 }
 

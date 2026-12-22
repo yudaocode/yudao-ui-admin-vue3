@@ -26,7 +26,6 @@ const props = defineProps<{
   returnId: number
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -100,11 +99,10 @@ async function submitForm() {
     } as MesWmReturnSalesDetailSaveReqVO
     if (!formData.value.id) {
       await createReturnSalesDetail(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateReturnSalesDetail(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', currentLineId.value!)

@@ -35,7 +35,6 @@ defineOptions({ name: 'FeedbackForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / submit / approve / detail
@@ -232,14 +231,14 @@ async function submitForm() {
     alignQuantity(data)
     if (formType.value === 'create') {
       const res = await createFeedback(data)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
       // 创建成功后，切换为编辑模式
       formData.value.id = res
       formData.value.status = MesProFeedbackStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateFeedback(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)

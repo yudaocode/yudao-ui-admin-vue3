@@ -15,7 +15,6 @@ const props = defineProps<{
 }>()
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n()
 const loading = ref(true) // 列表的加载中
 const list = ref<HrmEmployeeTrainingExperienceRespVO[]>([]) // 列表的数据
 
@@ -48,7 +47,7 @@ async function handleDelete(id?: number) {
   }
   // 发起删除
   await deleteEmployeeTrainingExperience(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

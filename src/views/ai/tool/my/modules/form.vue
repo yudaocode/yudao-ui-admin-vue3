@@ -23,7 +23,6 @@ const INPUT_SCHEMA_PLACEHOLDER =
   '如 {"type":"object","properties":{"orderNo":{"type":"string","description":"订单号"}},"required":["orderNo"]}'
 const TEST_ARGUMENTS_PLACEHOLDER = 'JSON 对象，如 {"orderNo":"A001"}；不填按 {} 执行'
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -71,7 +70,10 @@ const formRules = reactive({
   description: [{ required: true, message: '工具描述不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '脚本类型不能为空', trigger: 'change' }],
   beanName: [{ required: true, message: 'Bean 名称不能为空', trigger: 'change' }],
-  scriptCode: [{ required: true, message: '脚本代码不能为空', trigger: 'blur' }],
+  scriptCode: [
+    { required: true, message: '脚本代码不能为空', trigger: 'blur' },
+    { max: 100000, message: '脚本代码长度不能超过 100000 个字符', trigger: 'blur' }
+  ],
   version: [
     { pattern: /^\d+\.\d+\.\d+$/, message: '版本号格式为 主版本.次版本.修订号', trigger: 'blur' }
   ],
@@ -154,11 +156,10 @@ async function submitForm() {
     }
     if (!formData.value.id) {
       await createToolMy(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateToolMy(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

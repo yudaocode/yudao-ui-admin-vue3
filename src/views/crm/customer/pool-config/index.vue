@@ -10,7 +10,6 @@ import { CardTitle } from '@/components/card'
 defineOptions({ name: 'CrmCustomerPoolConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const formLoading = ref(false)
 const formData = ref<CrmCustomerPoolConfigRespVO>({
@@ -61,7 +60,7 @@ async function submitForm() {
   try {
     const data = formData.value as CrmCustomerPoolConfigRespVO
     await saveCustomerPoolConfig(data)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await getConfig()
     formLoading.value = false
   } finally {

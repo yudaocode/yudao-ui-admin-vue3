@@ -5,7 +5,6 @@ import { getRecruitEliminateReasonList, saveRecruitEliminateReason } from '@/api
 defineOptions({ name: 'HrmRecruitEliminateReason' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表的加载中
 const saving = ref(false) // 保存按钮的加载中
 const reasonList = ref<string[]>([]) // 淘汰原因列表
@@ -51,7 +50,7 @@ async function saveReasonList() {
   saving.value = true
   try {
     await saveRecruitEliminateReason(reasons)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await getReasonList()
   } finally {
     saving.value = false

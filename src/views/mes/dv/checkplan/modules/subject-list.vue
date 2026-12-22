@@ -74,7 +74,7 @@ async function submitForm() {
     // 提交请求
     const data = formData.value as MesDvCheckPlanSubjectSaveReqVO
     await createCheckPlanSubject(data)
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()
@@ -103,7 +103,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteCheckPlanSubject(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

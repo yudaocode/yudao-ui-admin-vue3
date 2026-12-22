@@ -9,7 +9,6 @@ import { createProperty, getProperty, updateProperty } from '@/api/mall/product/
 defineOptions({ name: 'ProductPropertyForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -56,11 +55,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createProperty(data as ProductPropertySaveReqVO)
-      message.success(t('common.createSuccess'))
     } else {
       await updateProperty(data as ProductPropertySaveReqVO)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {

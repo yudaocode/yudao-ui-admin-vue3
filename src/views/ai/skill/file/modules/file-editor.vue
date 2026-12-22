@@ -22,7 +22,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false) // 内容的加载中
 const saving = ref(false)
@@ -123,7 +122,7 @@ async function handleSave() {
     await updateSkillFileContent({ id, content: value })
     originals[id] = value
     delete props.drafts[id]
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     emit('saved', id)
   } finally {
     saving.value = false

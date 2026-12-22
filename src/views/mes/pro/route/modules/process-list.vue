@@ -21,7 +21,6 @@ const props = defineProps<{
   formType: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const isEditable = computed(() => ['create', 'update'].includes(props.formType))
 
@@ -87,11 +86,10 @@ async function submitForm() {
     // 提交请求
     if (formType2.value === 'create') {
       await createRouteProcess(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRouteProcess(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     formVisible.value = false
     await handleRefresh()
   } finally {
@@ -108,7 +106,7 @@ async function handleDelete(id: number) {
   }
   // 发起删除
   await deleteRouteProcess(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   // 刷新列表
   await handleRefresh()
 }

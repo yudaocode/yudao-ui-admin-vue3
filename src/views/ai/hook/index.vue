@@ -20,7 +20,6 @@ import HookForm from './modules/form.vue'
 defineOptions({ name: 'AiHook' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const scriptTypeOptions = computed(() =>
   getIntDictOptions(DICT_TYPE.AI_SCRIPT_TYPE).filter((dict) =>
@@ -84,7 +83,7 @@ async function handleStatusChange(row: AiHookRespVO) {
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 
@@ -96,7 +95,7 @@ async function handleDelete(row: AiHookRespVO) {
     return
   }
   await deleteHook(row.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await handleRefresh()
 }
 

@@ -20,7 +20,6 @@ interface SalaryConfigFormData {
 }
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const loading = ref(false) // 配置加载中
 const initialized = ref(false) // 是否已完成计薪初始化
 const formRef = ref<FormInstance>() // 配置表单
@@ -86,7 +85,6 @@ async function submitForm() {
       await updateSalaryConfig({
         socialSecurityMonthType: formData.value.socialSecurityMonthType
       })
-      message.success(t('common.updateSuccess'))
     } else {
       const [startYear, startMonth] = formData.value.startYearMonth.split('-').map(Number)
       await createSalaryConfig({
@@ -95,8 +93,8 @@ async function submitForm() {
         startYear,
         startMonth
       })
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     await loadConfig()
   } finally {
     loading.value = false

@@ -18,7 +18,6 @@ import { generateWmsCode } from '@/views/wms/utils'
 defineOptions({ name: 'WmsItemCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -35,7 +34,10 @@ const formData = ref<Partial<WmsItemCategorySaveReqVO>>({
 const formRules = reactive<FormRules<WmsItemCategorySaveReqVO>>({
   parentId: [{ required: true, message: '上级分类不能为空', trigger: 'change' }],
   code: [{ required: true, message: '分类编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '分类名称不能为空', trigger: 'blur' },
+    { max: 30, message: '分类名称长度不能超过 30 个字符', trigger: 'blur' }
+  ],
   sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
@@ -84,11 +86,10 @@ async function submitForm() {
     const data = formData.value as WmsItemCategorySaveReqVO
     if (formData.value.id) {
       await updateItemCategory(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createItemCategory(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

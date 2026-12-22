@@ -72,7 +72,6 @@ defineOptions({ name: 'AiSession' })
 const route = useRoute()
 const { resolve, beforeEach } = useRouter()
 const message = useMessage()
-const { t } = useI18n()
 const { wsCache } = useCache()
 
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID' // 缓存 Key：上次选择的 Agent 编号
@@ -227,7 +226,7 @@ async function selectSession(sessionId: number) {
 async function handleSessionRename(session: AiSessionRespVO, title: string) {
   await updateSessionMy({ id: session.id, title })
   session.title = title
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
 }
 
 /** 置顶、取消置顶会话 */
@@ -260,7 +259,7 @@ async function handleSessionDelete(session: AiSessionRespVO) {
   if (session.id === activeSessionId.value) {
     resetSession()
   }
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await getSessionList()
 }
 
@@ -351,7 +350,7 @@ async function handleModelChange(modelId?: number) {
   // 服务端同时把思考档位恢复为模型默认
   session.modelId = modelId
   session.reasoningLevel = undefined
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
 }
 
 // ==================== 消息 ====================

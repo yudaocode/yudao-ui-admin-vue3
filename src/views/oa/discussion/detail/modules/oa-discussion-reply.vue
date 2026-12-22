@@ -17,7 +17,6 @@ const props = defineProps<{ detail: OaDiscussionRespVO }>()
 const detail = toRef(props, 'detail') // 讨论详情
 const emit = defineEmits<{ success: [] }>() // 回复操作成功
 const message = useMessage() // 消息提示
-const { t } = useI18n() // 国际化
 const inlineContent = ref('') // 楼层内回复内容
 const submitLoading = ref(false) // 回复提交中
 const userStore = useUserStoreWithOut() // 用户信息 Store
@@ -159,7 +158,7 @@ async function handleDeleteReply(id: number) {
     return
   }
   await deleteDiscussionReply(id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   replyTarget.value = undefined
   await getReplyList()
   // 删除最后一层后返回上一页

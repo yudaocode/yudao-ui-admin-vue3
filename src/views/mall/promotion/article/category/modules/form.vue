@@ -14,7 +14,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'PromotionArticleCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -65,11 +64,10 @@ async function submitForm() {
     const data = formData.value as ArticleCategorySaveReqVO
     if (!formData.value.id) {
       await createArticleCategory(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateArticleCategory(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
