@@ -72,6 +72,6 @@ export const deleteTenantPackageList = async (ids: number[]) => {
 /** 查询租户套餐精简列表 */
 export const getSimpleTenantPackageList = async () => {
   return await request.get<TenantPackageSimpleRespVO[]>({
-    url: '/system/tenant-package/get-simple-list'
+    url: '/system/tenant-package/simple-list'
   })
 }

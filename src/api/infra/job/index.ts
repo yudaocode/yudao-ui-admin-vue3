@@ -83,7 +83,7 @@ export const triggerJob = async (id: number) => {
 
 /** 查询定时任务的下 n 次执行时间 */
 export const getJobNextTimes = async (id: number) => {
-  return await request.get<Date[]>({ url: '/infra/job/get_next_times?id=' + id })
+  return await request.get<Date[]>({ url: '/infra/job/get-next-times?id=' + id })
 }
 
 /** 同步定时任务 */
