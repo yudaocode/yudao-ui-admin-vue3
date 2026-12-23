@@ -2,6 +2,9 @@
 import type { FormInstance } from 'element-plus'
 
 import { ElMessageBox } from 'element-plus'
+
+import { getOtherExtensions } from '../../utils'
+
 defineOptions({ name: 'ElementProperties' })
 const props = defineProps({
   id: String,
@@ -14,7 +17,6 @@ const elementPropertyList = ref<any[]>([])
 const propertyForm = ref<any>({})
 const editingPropertyIndex = ref(-1)
 const propertyFormModelVisible = ref(false)
-const otherExtensionList = ref()
 const bpmnElementProperties = ref()
 const bpmnElementPropertyList = ref()
 const attributeFormRef = ref<FormInstance>()
@@ -35,14 +37,10 @@ function resetAttributesList() {
   const bpmnElement = instances.bpmnElement
   const businessObject = bpmnElement.businessObject
 
-  otherExtensionList.value = [] // 其他扩展配置
   bpmnElementProperties.value =
-    businessObject?.extensionElements?.values?.filter((ex) => {
-      if (ex.$type !== `${prefix}:Properties`) {
-        otherExtensionList.value.push(ex)
-      }
-      return ex.$type === `${prefix}:Properties`
-    }) ?? []
+    businessObject?.extensionElements?.values?.filter(
+      (ex) => ex.$type === `${prefix}:Properties`
+    ) ?? []
 
   // 保存所有的 扩展属性字段
   bpmnElementPropertyList.value = bpmnElementProperties.value.reduce(
@@ -131,7 +129,7 @@ function updateElementExtensions(properties) {
 
   const bpmnElement = instances.bpmnElement
   const extensions = instances.moddle.create('bpmn:ExtensionElements', {
-    values: otherExtensionList.value.concat([properties])
+    values: [...getOtherExtensions(bpmnElement, [`${prefix}:Properties`]), properties]
   })
   instances.modeling.updateProperties(bpmnElement, {
     extensionElements: extensions

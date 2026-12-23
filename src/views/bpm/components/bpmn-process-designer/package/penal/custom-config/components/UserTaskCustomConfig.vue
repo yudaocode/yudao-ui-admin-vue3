@@ -6,12 +6,14 @@
      5. 字段权限
      6. 审批类型
      7. 是否需要签名
+     8. 自动去重
 -->
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 
 import {
   ASSIGN_START_USER_HANDLER_TYPES,
+  NODE_AUTO_APPROVAL_TYPES,
   REJECT_HANDLER_TYPES,
   ASSIGN_EMPTY_HANDLER_TYPES,
   OPERATION_BUTTON_NAME,
@@ -29,6 +31,8 @@ import {
   BpmUserTaskAssignEmptyHandlerTypeEnum,
   BpmUserTaskRejectHandlerTypeEnum
 } from '@/utils/constants'
+
+import { getOtherExtensions } from '../../../utils'
 
 type BpmnElement = {
   id: string
@@ -51,6 +55,8 @@ const prefix = inject<string>('prefix')
 
 const assignStartUserHandlerTypeEl = ref() // 审批人与提交人为同一人时
 const assignStartUserHandlerType = ref()
+
+const autoApprovalType = ref<number | ''>('') // 自动去重类型，空串表示跟随流程设置
 
 const rejectHandlerTypeEl = ref() // 审批人拒绝时
 const rejectHandlerType = ref()
@@ -85,7 +91,6 @@ const signEnable = ref({ value: false })
 const reasonRequire = ref({ value: false })
 
 const elExtensionElements = ref()
-const otherExtensions = ref()
 const bpmnElement = ref()
 
 /** 获取全局 BPMN 设计器实例 */
@@ -120,6 +125,11 @@ function resetCustomConfigList() {
       (ex) => ex.$type === `${prefix}:AssignStartUserHandlerType`
     )?.[0] || bpmnInstances().moddle.create(`${prefix}:AssignStartUserHandlerType`, { value: 1 })
   assignStartUserHandlerType.value = assignStartUserHandlerTypeEl.value.value
+
+  // 自动去重
+  autoApprovalType.value =
+    elExtensionElements.value.values?.find((ex) => ex.$type === `${prefix}:AutoApprovalType`)
+      ?.value ?? ''
 
   // 审批人拒绝时
   rejectHandlerTypeEl.value =
@@ -184,22 +194,6 @@ function resetCustomConfigList() {
     elExtensionElements.value.values?.filter((ex) => ex.$type === `${prefix}:ReasonRequire`)?.[0] ||
     bpmnInstances().moddle.create(`${prefix}:ReasonRequire`, { value: false })
 
-  // 保留剩余扩展元素，便于后面更新该元素对应属性
-  otherExtensions.value =
-    elExtensionElements.value.values?.filter(
-      (ex) =>
-        ex.$type !== `${prefix}:AssignStartUserHandlerType` &&
-        ex.$type !== `${prefix}:RejectHandlerType` &&
-        ex.$type !== `${prefix}:RejectReturnTaskId` &&
-        ex.$type !== `${prefix}:AssignEmptyHandlerType` &&
-        ex.$type !== `${prefix}:AssignEmptyUserIds` &&
-        ex.$type !== `${prefix}:ButtonsSetting` &&
-        ex.$type !== `${prefix}:FieldsPermission` &&
-        ex.$type !== `${prefix}:ApproveType` &&
-        ex.$type !== `${prefix}:SignEnable` &&
-        ex.$type !== `${prefix}:ReasonRequire`
-    ) ?? []
-
   // 更新元素扩展属性，避免后续报错
   updateElementExtensions()
 }
@@ -257,10 +251,34 @@ function updateFieldsPermission() {
 
 /** 更新元素扩展属性 */
 function updateElementExtensions() {
+  // 保留不由当前面板维护的扩展元素
+  const otherExtensions = getOtherExtensions(bpmnElement.value, [
+    `${prefix}:AssignStartUserHandlerType`,
+    `${prefix}:AutoApprovalType`,
+    `${prefix}:RejectHandlerType`,
+    `${prefix}:RejectReturnTaskId`,
+    `${prefix}:AssignEmptyHandlerType`,
+    `${prefix}:AssignEmptyUserIds`,
+    `${prefix}:ButtonsSetting`,
+    `${prefix}:FieldsPermission`,
+    `${prefix}:ApproveType`,
+    `${prefix}:SignEnable`,
+    `${prefix}:ReasonRequire`
+  ])
+  // 跟随流程设置时不写入元素，0 表示不自动通过，需要写入
+  const autoApprovalTypeEls =
+    autoApprovalType.value === ''
+      ? []
+      : [
+          bpmnInstances().moddle.create(`${prefix}:AutoApprovalType`, {
+            value: autoApprovalType.value
+          })
+        ]
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
-      ...otherExtensions.value,
+      ...otherExtensions,
       assignStartUserHandlerTypeEl.value,
+      ...autoApprovalTypeEls,
       rejectHandlerTypeEl.value,
       returnNodeIdEl.value,
       assignEmptyHandlerTypeEl.value,
@@ -450,6 +468,16 @@ onMounted(async () => {
         </div>
       </div>
     </ElRadioGroup>
+
+    <ElDivider content-position="left">自动去重</ElDivider>
+    <ElRadioGroup v-model="autoApprovalType" @change="updateElementExtensions">
+      <div class="flex-col">
+        <div v-for="item in NODE_AUTO_APPROVAL_TYPES" :key="item.value">
+          <ElRadio :value="item.value" :label="item.label" />
+        </div>
+      </div>
+    </ElRadioGroup>
+    <div class="text-12px text-gray-500">仅对当前节点生效</div>
 
     <ElDivider content-position="left">操作按钮</ElDivider>
     <div class="button-setting-pane">

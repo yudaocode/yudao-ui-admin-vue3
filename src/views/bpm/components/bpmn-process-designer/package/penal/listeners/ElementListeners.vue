@@ -3,7 +3,7 @@ import type { FormInstance } from 'element-plus'
 
 import { ElMessageBox } from 'element-plus'
 
-import { createListenerObject, updateElementExtensions } from '../../utils'
+import { createListenerObject, getOtherExtensions, updateElementExtensions } from '../../utils'
 import {
   initListenerType,
   initListenerForm,
@@ -157,6 +157,10 @@ async function removeListener(index) {
 
   bpmnElementListeners.value.splice(index, 1)
   elementListenersList.value.splice(index, 1)
+  // 保存其他配置
+  otherExtensionList.value = getOtherExtensions(instances.bpmnElement, [
+    `${prefix}:ExecutionListener`
+  ])
   updateElementExtensions(
     instances.bpmnElement,
     otherExtensionList.value.concat(bpmnElementListeners.value)

@@ -35,6 +35,7 @@ import {
   CANDIDATE_STRATEGY,
   ASSIGN_START_USER_HANDLER_TYPES,
   ASSIGN_EMPTY_HANDLER_TYPES,
+  NODE_AUTO_APPROVAL_TYPES,
   TRANSACTOR_DEFAULT_BUTTON_SETTING
 } from '../consts'
 import {
@@ -261,6 +262,12 @@ async function saveConfig() {
   }
   // 设置审批人与发起人相同时
   currentNode.value.assignStartUserHandlerType = configForm.value.assignStartUserHandlerType
+  // 设置自动去重：跟随流程时删除字段，0 表示不自动通过，需要保留
+  if (typeof configForm.value.autoApprovalType === 'number') {
+    currentNode.value.autoApprovalType = configForm.value.autoApprovalType
+  } else {
+    delete currentNode.value.autoApprovalType
+  }
   // 设置表单权限
   currentNode.value.fieldsPermission = getFieldsPermission()
   // 设置按钮权限
@@ -316,6 +323,8 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   configForm.value.maxRemindCount = node.timeoutHandler?.maxRemindCount
   configForm.value.timeoutJumpNodeId = node.timeoutHandler?.jumpNodeId
   loadTimeoutJumpNodes()
+  // 1.2 设置自动去重：同样先于提前返回，避免切换为人工审批后丢失已有配置
+  configForm.value.autoApprovalType = node.autoApprovalType ?? ''
   // 如果审批类型不是人工审批返回
   if (approveType.value !== BpmUserTaskApproveTypeEnum.USER) {
     return
@@ -1027,6 +1036,22 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                     </div>
                   </div>
                 </ElRadioGroup>
+              </ElFormItem>
+            </div>
+
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
+              <ElDivider content-position="left">自动去重</ElDivider>
+              <ElFormItem prop="autoApprovalType">
+                <div>
+                  <ElRadioGroup v-model="configForm.autoApprovalType">
+                    <div class="flex-col">
+                      <div v-for="item in NODE_AUTO_APPROVAL_TYPES" :key="item.value">
+                        <ElRadio :value="item.value" :label="item.label" />
+                      </div>
+                    </div>
+                  </ElRadioGroup>
+                  <div class="text-12px text-gray-500">仅对当前节点生效</div>
+                </div>
               </ElFormItem>
             </div>
 

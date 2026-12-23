@@ -18,6 +18,7 @@ import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
 import { useFormFieldsPermission } from '@/views/bpm/components/simple-process-design/node'
 
+import { getOtherExtensions } from '../../../utils'
 import ProcessExpressionDialog from './ProcessExpressionDialog.vue'
 
 defineOptions({ name: 'UserTask' })
@@ -70,8 +71,6 @@ const deptLevelLabel = computed(() => {
   }
   return label
 })
-
-const otherExtensions = ref()
 
 /** 加载用户任务配置 */
 function resetTaskForm() {
@@ -126,11 +125,6 @@ function resetTaskForm() {
   } else {
     userTaskForm.value.candidateParam = []
   }
-
-  otherExtensions.value =
-    extensionElements.values?.filter(
-      (ex) => ex.$type !== `${prefix}:CandidateStrategy` && ex.$type !== `${prefix}:CandidateParam`
-    ) ?? []
 
   // 跳过表达式
   if (businessObject.skipExpression != undefined) {
@@ -199,7 +193,10 @@ function updateElementTask() {
 
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
-      ...otherExtensions.value,
+      ...getOtherExtensions(bpmnElement.value, [
+        `${prefix}:CandidateStrategy`,
+        `${prefix}:CandidateParam`
+      ]),
       bpmnInstances().moddle.create(`${prefix}:CandidateStrategy`, {
         value: userTaskForm.value.candidateStrategy
       }),

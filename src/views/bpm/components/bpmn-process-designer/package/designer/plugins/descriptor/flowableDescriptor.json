@@ -1262,6 +1262,20 @@
       ]
     },
     {
+      "name": "AutoApprovalType",
+      "superClass": ["Element"],
+      "meta": {
+        "allowedIn": ["bpmn:UserTask"]
+      },
+      "properties": [
+        {
+          "name": "value",
+          "type": "Integer",
+          "isBody": true
+        }
+      ]
+    },
+    {
       "name": "RejectHandlerType",
       "superClass": ["Element"],
       "meta": {

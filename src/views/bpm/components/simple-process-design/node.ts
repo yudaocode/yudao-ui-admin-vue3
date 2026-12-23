@@ -153,6 +153,7 @@ export type UserTaskFormType = {
   assignEmptyHandlerType?: BpmUserTaskAssignEmptyHandlerTypeEnum
   assignEmptyHandlerUserIds?: number[]
   assignStartUserHandlerType?: BpmUserTaskAssignStartUserHandlerTypeEnum
+  autoApprovalType?: number | '' // 自动去重类型，空串表示跟随流程设置
   timeDuration?: number
   maxRemindCount?: number
   buttonsSetting: any[]

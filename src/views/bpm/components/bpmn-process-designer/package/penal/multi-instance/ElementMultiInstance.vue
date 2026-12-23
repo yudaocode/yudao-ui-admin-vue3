@@ -2,6 +2,8 @@
 import { APPROVE_METHODS } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmUserTaskApproveMethodEnum } from '@/utils/constants'
 
+import { getOtherExtensions } from '../../utils'
+
 defineOptions({ name: 'ElementMultiInstance' })
 
 const props = defineProps({
@@ -160,7 +162,6 @@ function changeConfig(config) {
  */
 const approveMethod = ref()
 const approveRatio = ref(100)
-const otherExtensions = ref()
 
 /** 加载用户任务的审批方式 */
 function getElementLoopNew() {
@@ -171,9 +172,6 @@ function getElementLoopNew() {
     approveMethod.value = extensionElements.values.filter(
       (ex) => ex.$type === `${prefix}:ApproveMethod`
     )?.[0]?.value
-
-    otherExtensions.value =
-      extensionElements.values.filter((ex) => ex.$type !== `${prefix}:ApproveMethod`) ?? []
 
     if (!approveMethod.value) {
       approveMethod.value = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE
@@ -256,7 +254,7 @@ function updateLoopCharacteristics() {
   // 添加ApproveMethod到ExtensionElements
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
-      ...otherExtensions.value,
+      ...getOtherExtensions(bpmnElement.value, [`${prefix}:ApproveMethod`]),
       bpmnInstances().moddle.create(`${prefix}:ApproveMethod`, {
         value: approveMethod.value
       })

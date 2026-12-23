@@ -5,7 +5,7 @@ import { ElMessageBox } from 'element-plus'
 
 import ProcessListenerDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/listeners/ProcessListenerDialog.vue'
 
-import { createListenerObject, updateElementExtensions } from '../../utils'
+import { createListenerObject, getOtherExtensions, updateElementExtensions } from '../../utils'
 import {
   initListenerForm,
   initListenerType,
@@ -115,6 +115,8 @@ async function removeListener(listener, index?) {
 
   bpmnElementListeners.value.splice(index, 1)
   elementListenersList.value.splice(index, 1)
+  // 保存其他配置
+  otherExtensionList.value = getOtherExtensions(instances.bpmnElement, [`${prefix}:TaskListener`])
   updateElementExtensions(
     instances.bpmnElement,
     otherExtensionList.value.concat(bpmnElementListeners.value)
