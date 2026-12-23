@@ -80,7 +80,10 @@ const formRules = reactive<FormRules>({
   type: [{ required: true, message: '工单类型不能为空', trigger: 'change' }],
   orderSourceType: [{ required: true, message: '工单来源不能为空', trigger: 'change' }],
   productId: [{ required: true, message: '产品不能为空', trigger: 'change' }],
-  quantity: [{ required: true, message: '工单数量不能为空', trigger: 'blur' }],
+  quantity: [
+    { required: true, message: '工单数量不能为空', trigger: 'blur' },
+    { type: 'number', min: 0.01, message: '工单数量不能小于 0.01', trigger: 'blur' }
+  ],
   requestDate: [{ required: true, message: '需求日期不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
@@ -362,7 +365,7 @@ defineExpose({ open })
           <ElFormItem label="工单数量" prop="quantity">
             <ElInputNumber
               v-model="formData.quantity"
-              :min="1"
+              :min="0.01"
               :precision="2"
               class="!w-1/1"
               :disabled="isHeaderReadonly"
