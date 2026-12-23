@@ -140,7 +140,7 @@ export const IotDeviceMessageMethodEnum = {
   }
 }
 
-// IoT 产品物模型服务调用方式枚举
+/** IoT 产品物模型服务调用方式枚举 */
 export const IoTThingModelServiceCallTypeEnum = {
   ASYNC: {
     label: '异步',
@@ -152,7 +152,7 @@ export const IoTThingModelServiceCallTypeEnum = {
   }
 } as const
 
-// IoT 产品物模型事件类型枚举
+/** IoT 产品物模型事件类型枚举 */
 export const IoTThingModelEventTypeEnum = {
   INFO: {
     label: '信息',
@@ -168,7 +168,7 @@ export const IoTThingModelEventTypeEnum = {
   }
 } as const
 
-// IoT 产品物模型访问模式枚举类
+/** IoT 产品物模型访问模式枚举类 */
 export const IoTThingModelAccessModeEnum = {
   READ_WRITE: {
     label: '读写',
@@ -197,7 +197,7 @@ export const IoTDataSpecsDataTypeEnum = {
   ARRAY: 'array'
 } as const
 
-// IoT OTA 升级记录状态枚举
+/** IoT OTA 升级记录状态枚举 */
 export const IoTOtaTaskRecordStatusEnum = {
   PENDING: {
     label: '待推送',
@@ -339,7 +339,6 @@ export const IotDataSinkTypeEnum = {
   TOPIC: 41 // 转发到 Topic
 } as const
 
-/** 「转发到设备」支持的接入协议，以及对应的接收说明 */
 export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
   [ProtocolTypeEnum.MQTT]: '目标设备要先订阅这个 Topic。平台不补发离线期间的消息。',
   [ProtocolTypeEnum.EMQX]: '目标设备要先订阅这个 Topic。离线期间的消息按 EMQX 会话配置处理。',
@@ -347,7 +346,7 @@ export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
   [ProtocolTypeEnum.WEBSOCKET]: '目标设备保持连接即可收到。平台不补发离线期间的消息。',
   [ProtocolTypeEnum.UDP]: '目标设备要定时上报。超过会话有效期没有上报，就收不到。',
   [ProtocolTypeEnum.COAP]: '目标设备要先观察这个地址。短时间有多条消息时，只保证收到最新一条。'
-}
+} // 「转发到设备」支持的接入协议，以及对应的接收说明
 
 // ========== IoT 设备 ==========
 
@@ -390,17 +389,16 @@ export const IoTDeviceStatusEnum = {
   }
 } as const
 
-/** 设备选择器特殊选项 */
 export const DEVICE_SELECTOR_OPTIONS = {
   ALL_DEVICES: {
     id: 0,
     deviceName: '全部设备'
   }
-} as const
+} as const // 设备选择器特殊选项
 
 // ========== IoT 物模型 ==========
 
-// IoT 产品物模型参数是输入参数还是输出参数
+/** IoT 产品物模型参数是输入参数还是输出参数 */
 export const IoTThingModelParamDirectionEnum = {
   INPUT: 'input', // 输入参数
   OUTPUT: 'output' // 输出参数
@@ -408,7 +406,7 @@ export const IoTThingModelParamDirectionEnum = {
 
 // ========== IoT OTA ==========
 
-// IoT OTA 任务设备范围枚举
+/** IoT OTA 任务设备范围枚举 */
 export const IoTOtaTaskDeviceScopeEnum = {
   ALL: {
     label: '全部设备',
@@ -420,7 +418,7 @@ export const IoTOtaTaskDeviceScopeEnum = {
   }
 } as const
 
-// IoT OTA 任务状态枚举
+/** IoT OTA 任务状态枚举 */
 export const IoTOtaTaskStatusEnum = {
   IN_PROGRESS: {
     label: '进行中',
