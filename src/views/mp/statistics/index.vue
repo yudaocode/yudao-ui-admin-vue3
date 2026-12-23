@@ -281,6 +281,7 @@ async function interfaceSummaryChart() {
       <ElFormItem label="时间范围" prop="dateRange">
         <ElDatePicker
           v-model="dateRange"
+          :clearable="false"
           type="daterange"
           start-placeholder="开始日期"
           end-placeholder="结束日期"

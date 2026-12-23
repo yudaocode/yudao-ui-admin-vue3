@@ -71,9 +71,10 @@ watch(activeTab, () => {
       class="-mb-15px"
       label-width="68px"
     >
-      <ElFormItem label="时间范围" prop="orderDate">
+      <ElFormItem label="时间范围" prop="times">
         <ElDatePicker
           v-model="queryParams.times"
+          :clearable="false"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           :shortcuts="defaultShortcuts"
           class="!w-240px"

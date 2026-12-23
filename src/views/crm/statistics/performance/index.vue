@@ -73,9 +73,10 @@ watch(activeTab, () => {
       :inline="true"
       label-width="68px"
     >
-      <ElFormItem label="选择年份" prop="orderDate">
+      <ElFormItem label="选择年份" prop="times">
         <ElDatePicker
           v-model="queryParams.times[0]"
+          :clearable="false"
           class="!w-240px"
           type="year"
           value-format="YYYY"

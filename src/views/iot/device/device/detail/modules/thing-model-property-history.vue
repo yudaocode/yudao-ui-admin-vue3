@@ -161,6 +161,7 @@ defineExpose({ open })
         <ElFormItem label="" prop="createTime">
           <ElDatePicker
             v-model="queryParams.times"
+            :clearable="false"
             value-format="YYYY-MM-DD HH:mm:ss"
             type="datetimerange"
             start-placeholder="开始日期"

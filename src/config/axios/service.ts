@@ -108,6 +108,12 @@ service.interceptors.request.use(
     if (method === 'GET') {
       config.headers['Cache-Control'] = 'no-cache'
       config.headers['Pragma'] = 'no-cache'
+      // 省略值为 null 的查询参数，避免清空日期范围后发送 createTime=，被后端绑定成空数组；数组内的 null 保留，不改变元素位置
+      if (config.params) {
+        config.params = Object.fromEntries(
+          Object.entries(config.params).filter(([, value]) => value !== null)
+        )
+      }
     }
     // 自定义参数序列化函数
     else if (method === 'POST') {

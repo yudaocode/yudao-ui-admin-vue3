@@ -90,9 +90,10 @@ watch(activeTab, () => {
       :inline="true"
       label-width="68px"
     >
-      <ElFormItem label="时间范围" prop="orderDate">
+      <ElFormItem label="时间范围" prop="times">
         <ElDatePicker
           v-model="queryParams.times"
+          :clearable="false"
           :shortcuts="defaultShortcuts"
           class="!w-240px"
           end-placeholder="结束日期"
