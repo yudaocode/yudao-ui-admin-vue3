@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadProps, UploadRawFile, UploadUserFile } from 'element-plus'
 import type { FileUploadProps } from './types'
+import { FilePreviewDialog } from '@/components/file-preview'
 import { isString } from '@/utils'
 import {
   checkFileSize,
@@ -131,6 +132,13 @@ function handleRemove(file: UploadFile) {
   }
 }
 
+const previewRef = ref<InstanceType<typeof FilePreviewDialog>>()
+
+/** 预览文件 */
+function handlePreview(file: UploadUserFile) {
+  previewRef.value?.open({ url: file.url!, fileName: file.name, downloadable: true })
+}
+
 watch(
   () => props.modelValue,
   (val: string | string[] | undefined) => {
@@ -245,13 +253,15 @@ defineExpose({ uploading })
       :key="index"
       class="flex items-center border border-[var(--el-border-color-darker)] rounded-8px border-dashed"
     >
-      <span>{{ file.name }}</span>
+      <ElLink underline="never" @click="handlePreview(file)">{{ file.name }}</ElLink>
       <div class="ml-10px">
         <ElLink :href="file.url" underline="never" download target="_blank" type="primary">
           下载
         </ElLink>
       </div>
     </div>
+    <!-- 文件预览弹窗 -->
+    <FilePreviewDialog ref="previewRef" append-to-body />
   </div>
 </template>
 
