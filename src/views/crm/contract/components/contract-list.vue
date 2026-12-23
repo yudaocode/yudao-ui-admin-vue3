@@ -94,7 +94,7 @@ watch(
     <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <ElTableColumn label="合同名称" fixed="left" align="center" prop="name">
         <template #default="scope">
-          <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+          <ElLink type="primary" underline="never" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </ElLink>
         </template>

@@ -162,7 +162,7 @@ watch(
           <ElLink
             v-for="contact in scope.row.contacts"
             :key="`key-${contact.id}`"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleContactDetail(contact.id)"
             class="ml-5px"
@@ -181,7 +181,7 @@ watch(
           <ElLink
             v-for="business in scope.row.businesses"
             :key="`key-${business.id}`"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleBusinessDetail(business.id)"
             class="ml-5px"

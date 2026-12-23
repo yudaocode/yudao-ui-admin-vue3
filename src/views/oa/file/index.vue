@@ -386,7 +386,7 @@ onMounted(handleRefresh)
       <ContentWrap>
         <ElBreadcrumb separator="/" class="mb-20px">
           <ElBreadcrumbItem v-for="(item, index) in paths" :key="item.id">
-            <ElLink :underline="false" @click="handlePath(index)">{{ item.name }}</ElLink>
+            <ElLink underline="never" @click="handlePath(index)">{{ item.name }}</ElLink>
           </ElBreadcrumbItem>
         </ElBreadcrumb>
         <ElTable v-loading="loading" :data="list" row-key="id">
@@ -401,7 +401,7 @@ onMounted(handleRefresh)
                 <ElLink
                   v-if="scope !== OA_FILE_SCOPE.RECYCLE"
                   type="primary"
-                  :underline="false"
+                  underline="never"
                   @click="handleOpen(row)"
                 >
                   {{ row.name }}

@@ -87,7 +87,7 @@ defineExpose({ open })
           />
           <ElTableColumn label="汇报标题" prop="title" min-width="260" show-overflow-tooltip>
             <template #default="scope">
-              <ElLink type="primary" :underline="false" @click="openReportDetail(scope.row.id)">
+              <ElLink type="primary" underline="never" @click="openReportDetail(scope.row.id)">
                 {{ scope.row.title }}
               </ElLink>
             </template>

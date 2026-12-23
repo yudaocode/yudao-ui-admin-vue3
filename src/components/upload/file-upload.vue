@@ -226,7 +226,7 @@ defineExpose({ uploading })
         <div class="flex items-center">
           <span>{{ row.file.name }}</span>
           <div class="ml-10px">
-            <ElLink :href="row.file.url" :underline="false" download target="_blank" type="primary">
+            <ElLink :href="row.file.url" underline="never" download target="_blank" type="primary">
               下载
             </ElLink>
           </div>
@@ -247,7 +247,7 @@ defineExpose({ uploading })
     >
       <span>{{ file.name }}</span>
       <div class="ml-10px">
-        <ElLink :href="file.url" :underline="false" download target="_blank" type="primary">
+        <ElLink :href="file.url" underline="never" download target="_blank" type="primary">
           下载
         </ElLink>
       </div>

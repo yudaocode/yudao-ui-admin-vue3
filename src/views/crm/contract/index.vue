@@ -221,7 +221,7 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" fixed="left" label="合同编号" prop="no" width="180" />
       <ElTableColumn align="center" fixed="left" label="合同名称" prop="name" width="160">
         <template #default="scope">
-          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink underline="never" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </ElLink>
         </template>
@@ -229,7 +229,7 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" label="客户名称" prop="customerName" width="120">
         <template #default="scope">
           <ElLink
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleCustomerDetail(scope.row.customerId)"
           >
@@ -240,7 +240,7 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" label="商机名称" prop="businessName" width="130">
         <template #default="scope">
           <ElLink
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleBusinessDetail(scope.row.businessId)"
           >
@@ -279,7 +279,7 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" label="客户签约人" prop="signContactName" width="130">
         <template #default="scope">
           <ElLink
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleContactDetail(scope.row.signContactId)"
           >

@@ -35,7 +35,7 @@ function isLastAgent(agent: AiAgentRespVO, index: number) {
       >
         选择后开始新会话
       </span>
-      <ElLink type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('new')">
+      <ElLink type="primary" underline="never" class="ml-auto shrink-0" @click="emit('new')">
         <Icon icon="ep:plus" :size="12" class="mr-2px" /> 新建会话
       </ElLink>
     </div>

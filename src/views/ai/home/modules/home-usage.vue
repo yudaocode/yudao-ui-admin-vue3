@@ -225,7 +225,7 @@ defineExpose({ getUsage })
       </ElTooltip>
       <ElLink
         type="primary"
-        :underline="false"
+        underline="never"
         class="ml-16px"
         @click="push({ name: 'AiUsage' })"
         v-hasPermi="['ai:usage:query']"

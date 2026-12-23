@@ -928,7 +928,7 @@ onMounted(() => {
       />
       <ElTableColumn align="center" fixed="left" label="姓名" min-width="110" prop="name">
         <template #default="scope">
-          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink underline="never" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </ElLink>
         </template>

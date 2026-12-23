@@ -354,7 +354,7 @@ onBeforeUnmount(() => {
       >
         <div class="mb-16px flex items-center justify-between gap-8px">
           <span class="whitespace-nowrap text-16px font-bold">AI 语音识别</span>
-          <ElLink type="primary" :underline="false" @click="historyRef?.open()">
+          <ElLink type="primary" underline="never" @click="historyRef?.open()">
             <Icon icon="ep:clock" class="mr-4px" /> 识别记录
           </ElLink>
         </div>

@@ -140,7 +140,7 @@ onMounted(() => {
     <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <ElTableColumn fixed="left" label="社保表" min-width="190" prop="title">
         <template #default="scope">
-          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink underline="never" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </ElLink>
         </template>

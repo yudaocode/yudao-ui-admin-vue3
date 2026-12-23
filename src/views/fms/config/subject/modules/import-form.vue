@@ -108,7 +108,7 @@ defineExpose({ open })
           <span>仅允许导入 xls、xlsx 格式文件，且不超过 2 MB。</span>
           <ElLink
             :disabled="templateLoading"
-            :underline="false"
+            underline="never"
             class="ml-5px !align-baseline !text-12px"
             type="primary"
             @click="importTemplate"

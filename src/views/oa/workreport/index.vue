@@ -263,7 +263,7 @@ onMounted(handleRefresh)
     <ElTable v-loading="loading" :data="list">
       <ElTableColumn label="单据编号" prop="no" width="185" show-overflow-tooltip>
         <template #default="scope">
-          <ElLink type="primary" :underline="false" @click="handleForm('detail', scope.row.id)">
+          <ElLink type="primary" underline="never" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.no }}
           </ElLink>
         </template>
@@ -286,7 +286,7 @@ onMounted(handleRefresh)
       />
       <ElTableColumn label="汇报标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <ElLink type="primary" :underline="false" @click="handleForm('detail', scope.row.id)">
+          <ElLink type="primary" underline="never" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.title }}
           </ElLink>
         </template>

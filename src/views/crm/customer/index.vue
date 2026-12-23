@@ -242,7 +242,7 @@ onMounted(handleRefresh)
     <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <ElTableColumn align="center" fixed="left" label="客户名称" prop="name" width="160">
         <template #default="scope">
-          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink underline="never" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </ElLink>
         </template>

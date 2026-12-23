@@ -168,7 +168,7 @@ onMounted(handleRefresh)
     <ElTable v-loading="loading" :data="list">
       <ElTableColumn label="标题" prop="title" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">
-          <ElLink type="primary" :underline="false" @click="handleDetail(row.id)">
+          <ElLink type="primary" underline="never" @click="handleDetail(row.id)">
             {{ row.title }}
           </ElLink>
         </template>

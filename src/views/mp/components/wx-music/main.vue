@@ -21,7 +21,7 @@ defineExpose({
   <div>
     <ElLink
       type="success"
-      :underline="false"
+      underline="never"
       target="_blank"
       :href="hqMusicUrl ? hqMusicUrl : musicUrl"
     >

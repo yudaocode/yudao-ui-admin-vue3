@@ -145,15 +145,15 @@ const publicRouteNames = new Set<string | symbol>(['ReportAjShareLink'])
 let pendingTo: RouteLocationNormalized | undefined
 
 // 路由加载前
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, from) => {
   pendingTo = to
   start()
   loadStart()
   if (to.name && publicRouteNames.has(to.name)) {
-    next()
+    return true
   } else if (getAccessToken()) {
     if (to.path === '/login') {
-      next({ path: '/' })
+      return { path: '/' }
     } else {
       const dictStore = useDictStoreWithOut()
       const userStore = useUserStoreWithOut()
@@ -183,7 +183,7 @@ router.beforeEach(async (to, from, next) => {
           bootstrapTask = { epoch, promise }
         }
         const result = await bootstrapTask.promise
-        // 不在这里直接 next(目标)，而是放行后由路由记录的 beforeEnter（失败、过期时）或 beforeResolve 跳转，见下方说明
+        // 不在这里直接返回目标，而是放行后由路由记录的 beforeEnter（失败、过期时）或 beforeResolve 跳转，见下方说明
         if (result === 'stale') {
           // 加载期间已登出：按跳转时的目标重新进入守卫，由当前会话（未登录或新登录的用户）决定去向。
           // 同样延后到 Vue Router 的取消检查之后：登出后已有新导航（如新用户登录后的跳转）时，本导航已被取代，
@@ -198,19 +198,19 @@ router.beforeEach(async (to, from, next) => {
           const { path, query, hash } = router.resolve(redirect)
           setBootstrapTarget(to, { path, query, hash, replace: true }, false)
         }
-        next()
+        return true
       } else {
-        next()
+        return true
       }
     }
   } else if (whiteList.some((path) => to.path === path || to.path.startsWith(`${path}/`))) {
-    next()
+    return true
   } else {
-    next(`/login?redirect=${encodeURIComponent(to.fullPath)}`) // 否则全部重定向到登录页
+    return `/login?redirect=${encodeURIComponent(to.fullPath)}` // 否则全部重定向到登录页
   }
 })
 
-// 等待首次加载的导航在这里才跳转。若在 beforeEach 中直接 next(目标)，重定向先于 Vue Router 的取消检查生效，
+// 等待首次加载的导航在这里才跳转。若在 beforeEach 中直接返回目标，重定向先于 Vue Router 的取消检查生效，
 // 等待期间已被更新的导航（包括不经过 beforeEach 的重复导航）取代的旧导航会再次跳转、覆盖新导航。
 // 放行 beforeEach 后，Vue Router 在每组守卫之后检查导航是否已被取代：被取代的旧导航走不到这里，以 cancelled 结束；
 // 多个导航共用同一次加载时，只有最新的一个跳转。跳转后的导航没有跳转目标，不会重复跳转。

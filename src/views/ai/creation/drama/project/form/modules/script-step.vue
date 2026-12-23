@@ -327,7 +327,7 @@ async function handleAnalyze() {
         :type="item.id === detail.script?.id ? 'primary' : undefined"
         placement="top"
       >
-        <ElLink :underline="false" class="!break-all" @click="openVersion(item)">
+        <ElLink underline="never" class="!break-all" @click="openVersion(item)">
           {{ item.id === detail.script?.id ? '当前版本' : item.title || '剧本版本' }}
         </ElLink>
         <div

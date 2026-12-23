@@ -154,7 +154,7 @@ onMounted(handleRefresh)
     <ElTable v-loading="loading" :data="list">
       <ElTableColumn label="任务标题" prop="title" min-width="200" show-overflow-tooltip>
         <template #default="scope">
-          <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+          <ElLink type="primary" underline="never" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </ElLink>
           <ElTag v-if="scope.row.top" class="ml-6px" size="small" type="danger">置顶</ElTag>

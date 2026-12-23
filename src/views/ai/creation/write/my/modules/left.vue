@@ -187,7 +187,7 @@ function submit() {
     <!-- 表单区域内部滚动，底部操作按钮固定可见 -->
     <div class="mb-12px flex items-center justify-between">
       <div class="text-16px font-bold">AI 写作翻译</div>
-      <ElLink type="primary" :underline="false" @click="example">
+      <ElLink type="primary" underline="never" @click="example">
         <Icon icon="ep:question-filled" class="mr-4px" />示例
       </ElLink>
     </div>

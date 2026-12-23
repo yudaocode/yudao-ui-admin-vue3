@@ -261,7 +261,7 @@ onMounted(getStatistics)
               <template #default="scope">
                 <ElLink
                   type="success"
-                  :underline="false"
+                  underline="never"
                   @click="openStatisticsDetail(scope.row, 'submitted')"
                 >
                   {{ scope.row.submittedCount }}
@@ -272,7 +272,7 @@ onMounted(getStatistics)
               <template #default="scope">
                 <ElLink
                   :type="scope.row.missingCount ? 'danger' : 'info'"
-                  :underline="false"
+                  underline="never"
                   @click="openStatisticsDetail(scope.row, 'missing')"
                 >
                   {{ scope.row.missingCount }}

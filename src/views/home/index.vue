@@ -321,7 +321,7 @@ getAllApi()
             <span>{{ t('workplace.project') }}</span>
             <ElLink
               type="primary"
-              :underline="false"
+              underline="never"
               href="https://github.com/yudaocode"
               target="_blank"
             >
@@ -411,7 +411,7 @@ getAllApi()
             <ElCol v-for="item in shortcut" :key="`team-${item.name}`" :span="8" class="mb-8px">
               <div class="flex items-center">
                 <Icon :icon="item.icon" class="mr-8px" :style="{ color: item.color }" />
-                <ElLink type="default" :underline="false" @click="handleShortcutClick(item.url)">
+                <ElLink type="default" underline="never" @click="handleShortcutClick(item.url)">
                   {{ item.name }}
                 </ElLink>
               </div>
@@ -423,7 +423,7 @@ getAllApi()
         <template #header>
           <div class="h-3 flex justify-between">
             <span>{{ t('workplace.notice') }}</span>
-            <ElLink type="primary" :underline="false">{{ t('action.more') }}</ElLink>
+            <ElLink type="primary" underline="never">{{ t('action.more') }}</ElLink>
           </div>
         </template>
         <ElSkeleton :loading="loading" animated>

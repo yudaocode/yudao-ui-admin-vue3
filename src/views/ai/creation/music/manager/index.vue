@@ -238,7 +238,7 @@ onDeactivated(stopPlay)
               </div>
               <ElPopover v-if="row.lyric" placement="right" :width="360" trigger="click">
                 <template #reference>
-                  <ElLink type="primary" :underline="false" class="!text-12px"> 查看歌词 </ElLink>
+                  <ElLink type="primary" underline="never" class="!text-12px"> 查看歌词 </ElLink>
                 </template>
                 <div class="max-h-360px overflow-y-auto whitespace-pre-wrap text-13px leading-20px">
                   {{ row.lyric }}

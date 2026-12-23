@@ -42,7 +42,7 @@ watch(
   <ElTable :data="contacts" :show-overflow-tooltip="true" :stripe="true" height="150">
     <ElTableColumn label="姓名" fixed="left" align="center" prop="name">
       <template #default="scope">
-        <ElLink type="primary" :underline="false" @click="handleDetail(scope.row.id)">
+        <ElLink type="primary" underline="never" @click="handleDetail(scope.row.id)">
           {{ scope.row.name }}
         </ElLink>
       </template>

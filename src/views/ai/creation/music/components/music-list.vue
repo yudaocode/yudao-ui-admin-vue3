@@ -185,7 +185,7 @@ function getDescription(item: AiMusicRespVO) {
             <ElLink
               v-if="item.audioUrl"
               type="primary"
-              :underline="false"
+              underline="never"
               :href="item.audioUrl"
               download
               target="_blank"
@@ -195,7 +195,7 @@ function getDescription(item: AiMusicRespVO) {
             <ElLink
               v-if="item.videoUrl"
               type="primary"
-              :underline="false"
+              underline="never"
               :href="item.videoUrl"
               target="_blank"
             >

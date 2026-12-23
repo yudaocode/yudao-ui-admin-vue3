@@ -134,7 +134,7 @@ defineExpose({ open })
               :key="subAgent.sessionId"
               class="mt-4px text-12px"
             >
-              <ElLink type="primary" :underline="false" @click="openSubAgent(subAgent)">
+              <ElLink type="primary" underline="never" @click="openSubAgent(subAgent)">
                 子 Agent · {{ subAgent.agentName || subAgent.agentId
                 }}{{ subAgent.background ? '（后台）' : '' }} · 子会话 {{ subAgent.sessionId }}
               </ElLink>

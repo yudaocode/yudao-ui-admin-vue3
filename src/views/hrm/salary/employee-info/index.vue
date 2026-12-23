@@ -240,7 +240,7 @@ onMounted(handleRefresh)
       <ElTableColumn type="selection" width="46" />
       <ElTableColumn fixed="left" label="员工姓名" min-width="140">
         <template #default="scope">
-          <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.employeeId)">
+          <ElLink underline="never" type="primary" @click="handleDetail(scope.row.employeeId)">
             {{ scope.row.employeeName }}
           </ElLink>
         </template>

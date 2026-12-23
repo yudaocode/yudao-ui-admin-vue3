@@ -177,7 +177,7 @@ onMounted(init)
     <ElDescriptions :column="3" border>
       <ElDescriptionsItem label="参保人数">
         <ElLink
-          :underline="false"
+          underline="never"
           type="primary"
           @click="handleStatusChange(HrmInsuranceEmployeeStatus.NORMAL)"
         >
@@ -186,7 +186,7 @@ onMounted(init)
       </ElDescriptionsItem>
       <ElDescriptionsItem label="停保人数">
         <ElLink
-          :underline="false"
+          underline="never"
           type="primary"
           @click="handleStatusChange(HrmInsuranceEmployeeStatus.STOPPED)"
         >
@@ -283,7 +283,7 @@ onMounted(init)
       <ElTableColumn v-if="editable" type="selection" width="45" />
       <ElTableColumn fixed="left" label="姓名" min-width="130" prop="employeeName">
         <template #default="scope">
-          <ElLink :underline="false" type="primary" @click="detailRef?.open(scope.row.id)">
+          <ElLink underline="never" type="primary" @click="detailRef?.open(scope.row.id)">
             {{ scope.row.employeeName }}
           </ElLink>
         </template>

@@ -209,13 +209,13 @@ onMounted(handleQuery)
             @click="handlePreview(row)"
           />
           <template v-else>
-            <ElLink type="primary" :underline="false" @click="handlePreview(row)">预览</ElLink>
+            <ElLink type="primary" underline="never" @click="handlePreview(row)">预览</ElLink>
             <ElLink
               class="ml-12px"
               type="primary"
               download
               :href="row.url"
-              :underline="false"
+              underline="never"
               target="_blank"
             >
               下载

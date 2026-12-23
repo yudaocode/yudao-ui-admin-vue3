@@ -250,7 +250,7 @@ defineExpose({ loadData })
         <template #default="{ row }">
           <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleProductDetail(row.productId)"
           >
@@ -263,7 +263,7 @@ defineExpose({ loadData })
         <template #default="{ row }">
           <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleContractDetail(row.contractId)"
           >
@@ -277,7 +277,7 @@ defineExpose({ loadData })
         <template #default="{ row }">
           <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL && row.customerId"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleCustomerDetail(row.customerId)"
           >

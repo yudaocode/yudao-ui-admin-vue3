@@ -145,7 +145,7 @@ defineExpose({ open })
         <ElTableColumn type="selection" width="55" />
         <ElTableColumn align="center" fixed="left" label="姓名" prop="name">
           <template #default="scope">
-            <ElLink :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+            <ElLink underline="never" type="primary" @click="handleDetail(scope.row.id)">
               {{ scope.row.name }}
             </ElLink>
           </template>

@@ -35,7 +35,7 @@ const emit = defineEmits<{
             : `共 ${total} 个`
         }}
       </span>
-      <ElLink type="primary" :underline="false" class="ml-auto shrink-0" @click="emit('more')">
+      <ElLink type="primary" underline="never" class="ml-auto shrink-0" @click="emit('more')">
         全部会话 <Icon icon="ep:arrow-right" :size="12" />
       </ElLink>
     </div>
