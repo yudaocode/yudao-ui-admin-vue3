@@ -37,7 +37,7 @@ export const deleteInsuranceMonthRecord = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/insurance/month-record/delete?id=' + id })
 }
 
-/** 查询月度社保表详情 */
+/** 查询月度社保表 */
 export const getInsuranceMonthRecord = async (id: number) => {
   return await request.get<HrmInsuranceMonthRecordRespVO>({
     url: '/hrm/insurance/month-record/get?id=' + id

@@ -20,7 +20,7 @@ export const getNoteCategoryList = () => {
   return request.get<OaNoteCategoryRespVO[]>({ url: '/oa/note-category/list' })
 }
 
-/** 查询笔记目录详情 */
+/** 查询笔记目录 */
 export const getNoteCategory = (id: number) => {
   return request.get<OaNoteCategoryRespVO>({ url: '/oa/note-category/get', params: { id } })
 }

@@ -59,7 +59,7 @@ export const getSupplyItemSelectPage = (params: OaSupplyItemPageReqVO) => {
   return request.get<PageResult<OaSupplyItemRespVO>>({ url: '/oa/supply-item/select-page', params })
 }
 
-/** 查询办公用品详情 */
+/** 查询办公用品 */
 export const getSupplyItem = (id: number) => {
   return request.get<OaSupplyItemRespVO>({ url: '/oa/supply-item/get', params: { id } })
 }

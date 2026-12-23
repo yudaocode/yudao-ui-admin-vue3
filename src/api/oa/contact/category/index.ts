@@ -20,7 +20,7 @@ export const getContactCategoryList = () => {
   return request.get<OaContactCategoryRespVO[]>({ url: '/oa/contact-category/list' })
 }
 
-/** 查询联系人分类详情 */
+/** 查询联系人分类 */
 export const getContactCategory = (id: number) => {
   return request.get<OaContactCategoryRespVO>({ url: '/oa/contact-category/get', params: { id } })
 }

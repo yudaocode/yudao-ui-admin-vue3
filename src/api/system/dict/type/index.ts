@@ -44,7 +44,7 @@ export const getDictTypePage = async (params: DictTypePageReqVO) => {
   return await request.get<PageResult<DictTypeRespVO>>({ url: '/system/dict-type/page', params })
 }
 
-/** 查询字典类型详情 */
+/** 查询字典类型 */
 export const getDictType = async (id: number) => {
   return await request.get<DictTypeRespVO>({ url: '/system/dict-type/get?id=' + id })
 }

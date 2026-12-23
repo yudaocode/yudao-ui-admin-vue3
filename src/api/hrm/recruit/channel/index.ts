@@ -45,7 +45,7 @@ export const getRecruitChannelPage = async (params: HrmRecruitChannelPageReqVO) 
   })
 }
 
-/** 查询招聘渠道详情 */
+/** 查询招聘渠道 */
 export const getRecruitChannel = async (id: number) => {
   return await request.get<HrmRecruitChannelRespVO>({ url: '/hrm/recruit/channel/get?id=' + id })
 }
