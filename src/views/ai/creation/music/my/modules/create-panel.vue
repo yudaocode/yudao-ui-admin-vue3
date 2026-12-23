@@ -61,23 +61,27 @@ const isInspiration = computed(
   () => !extendSource.value && formData.generateMode === AiMusicGenerateModeEnum.INSPIRATION
 )
 
-/** 续写起点：不能超过原曲时长。只在字段下提示，不弹全局消息 */
-function validateExtendSeconds(_rule: any, value: number | undefined, callback: any) {
-  if (value === undefined || value === null) {
-    callback(new Error('请输入续写起点'))
-    return
-  }
-  const duration = extendSource.value?.duration
-  if (duration !== undefined && duration !== null && value > duration) {
-    callback(new Error('续写起点不能超过原曲时长'))
-    return
-  }
-  callback()
-}
 const formRules = computed<FormRules>(() => {
   if (extendSource.value) {
     return {
-      extendSeconds: [{ validator: validateExtendSeconds, trigger: ['blur', 'change'] }],
+      extendSeconds: [
+        {
+          // 续写起点不能超过原曲时长。只在字段下提示，不弹全局消息
+          validator: (_rule, value, callback) => {
+            if (value === undefined || value === null) {
+              callback(new Error('请输入续写起点'))
+              return
+            }
+            const duration = extendSource.value?.duration
+            if (duration !== undefined && duration !== null && value > duration) {
+              callback(new Error('续写起点不能超过原曲时长'))
+              return
+            }
+            callback()
+          },
+          trigger: ['blur', 'change']
+        }
+      ],
       title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }]
     }
   }

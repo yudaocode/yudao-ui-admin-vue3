@@ -42,22 +42,26 @@ const authTypeOptions = OpcUaAuthTypeOptions.filter(
   (item) => item.value === OpcUaAuthTypeEnum.USERNAME
 ) // 认证方式选项：只支持用户名认证
 
-/** 校验端点地址：opc.tcp://主机:端口[/路径]，不能带用户信息、查询参数和片段 */
-function validateEndpointUrl(_rule: any, value: string, callback: any) {
-  const matched = /^opc\.tcp:\/\/(\[[0-9a-fA-F:.]+\]|[^/@\s:?#[\]]+):(\d{1,5})(\/[^\s?#]*)?$/i.exec(
-    (value || '').trim()
-  )
-  if (!matched || Number(matched[2]) < 1 || Number(matched[2]) > 65535) {
-    callback(new Error('端点地址必须以 opc.tcp:// 开头，并包含主机和端口，不能带查询参数和片段'))
-    return
-  }
-  callback()
-}
-
 const formRules: FormRules = {
   endpointUrl: [
     { required: true, message: '请输入端点地址', trigger: 'blur' },
-    { validator: validateEndpointUrl, trigger: 'blur' }
+    {
+      // 格式为 opc.tcp://主机:端口[/路径]，不能带用户信息、查询参数和片段
+      validator: (_rule, value, callback) => {
+        const matched =
+          /^opc\.tcp:\/\/(\[[0-9a-fA-F:.]+\]|[^/@\s:?#[\]]+):(\d{1,5})(\/[^\s?#]*)?$/i.exec(
+            (value || '').trim()
+          )
+        if (!matched || Number(matched[2]) < 1 || Number(matched[2]) > 65535) {
+          callback(
+            new Error('端点地址必须以 opc.tcp:// 开头，并包含主机和端口，不能带查询参数和片段')
+          )
+          return
+        }
+        callback()
+      },
+      trigger: 'blur'
+    }
   ],
   securityPolicy: [{ required: true, message: '请选择安全策略', trigger: 'change' }],
   securityMode: [{ required: true, message: '请选择安全模式', trigger: 'change' }],
