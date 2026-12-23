@@ -60,7 +60,7 @@ export const getLevel = async (id: number) => {
 
 /** 查询会员等级精简列表，只包含被开启的会员等级 */
 export const getSimpleLevelList = async () => {
-  return await request.get<MemberLevelSimpleRespVO[]>({ url: '/member/level/list-all-simple' })
+  return await request.get<MemberLevelSimpleRespVO[]>({ url: '/member/level/simple-list' })
 }
 
 /** 查询会员等级列表 */

@@ -61,5 +61,5 @@ export const getBrandPage = async (params: ProductBrandPageReqVO) => {
 
 /** 查询品牌精简列表 */
 export const getSimpleBrandList = async () => {
-  return await request.get<ProductBrandSimpleRespVO[]>({ url: '/product/brand/list-all-simple' })
+  return await request.get<ProductBrandSimpleRespVO[]>({ url: '/product/brand/simple-list' })
 }
