@@ -7,10 +7,11 @@ import type {
 import { getProductSalesList } from '@/api/crm/statistics/product'
 import { formatYuan } from '@/utils'
 
+/** 产品销售统计行类型枚举 */
 enum ProductSalesRowTypeEnum {
-  DETAIL = 'detail',
-  PRODUCT_SUMMARY = 'productSummary',
-  CATEGORY_SUMMARY = 'categorySummary'
+  DETAIL = 'detail', // 明细行
+  PRODUCT_SUMMARY = 'productSummary', // 产品汇总行
+  CATEGORY_SUMMARY = 'categorySummary' // 产品分类汇总行
 }
 
 type ProductSalesRow = Partial<CrmStatisticsProductSalesRespVO> & {

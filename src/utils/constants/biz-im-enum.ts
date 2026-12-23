@@ -86,8 +86,8 @@ export type ImConversationTypeValue = (typeof ImConversationType)[keyof typeof I
 
 /** IM 通话媒体类型 */
 export const ImRtcCallMediaType = {
-  VOICE: 1,
-  VIDEO: 2
+  VOICE: 1, // 语音
+  VIDEO: 2 // 视频
 } as const
 
 /** IM 通话状态 */

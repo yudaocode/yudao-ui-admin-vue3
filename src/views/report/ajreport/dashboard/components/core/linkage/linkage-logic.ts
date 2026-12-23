@@ -94,7 +94,11 @@ export const sendChartLinkageMessage = (
  * 图表点击动作（setup.clickAction）：除联动外，点击时可跳转链接或在弹窗中打开链接，只在预览（后台预览、匿名分享）中执行。
  * 没配置或为 none 时不执行，原有联动不变
  */
-export const CLICK_ACTION = { NONE: 'none', LINK: 'link', DIALOG: 'dialog' } as const
+export const CLICK_ACTION = {
+  NONE: 'none', // 不执行
+  LINK: 'link', // 跳转链接
+  DIALOG: 'dialog' // 弹窗中打开链接
+} as const
 
 /** 点击动作的目标地址里可代入的点击值：{name} 名称（类目）、{value} 数值、{seriesName} 系列名 */
 const CLICK_URL_PARAM_PATTERN = /\{(name|value|seriesName)\}/g

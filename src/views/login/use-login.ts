@@ -5,13 +5,14 @@ import { getTenantByWebsite } from '@/api/login'
 import { getSimpleTenantList } from '@/api/system/tenant'
 import { getTenantId, setTenantId } from '@/utils/auth'
 
+/** 登录表单状态枚举 */
 export enum LoginStateEnum {
-  LOGIN,
-  REGISTER,
-  RESET_PASSWORD,
-  MOBILE,
-  QR_CODE,
-  SSO
+  LOGIN, // 账号登录
+  REGISTER, // 注册
+  RESET_PASSWORD, // 重置密码
+  MOBILE, // 手机登录
+  QR_CODE, // 二维码登录
+  SSO // SSO 授权登录
 }
 
 const currentState = ref(LoginStateEnum.LOGIN)

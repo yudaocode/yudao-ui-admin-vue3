@@ -1,9 +1,10 @@
 const message = useMessage()
 
+/** 公众号素材上传类型枚举 */
 export enum UploadType {
-  Image = 'image',
-  Video = 'video',
-  Voice = 'voice'
+  Image = 'image', // 图片
+  Video = 'video', // 视频
+  Voice = 'voice' // 语音
 }
 
 interface UploadTypeConfig {

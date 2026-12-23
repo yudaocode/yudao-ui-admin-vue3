@@ -26,12 +26,13 @@ const showRightPanel = ref(false) // 右边配置显示默认详情还是配置�
 const isParent = ref<boolean>(true) // 是否一级菜单，控制MenuEditor中name字段长度
 const activeMenu = ref<Menu>({}) // 选中菜单，MenuEditor的modelValue
 
-/** 一些临时值放在这里进行判断，如果放在 activeMenu，由于引用关系，menu 也会多了多余的参数 */
+/** 菜单级别枚举 */
 enum Level {
-  Undefined = '0',
-  Parent = '1',
-  Child = '2'
+  Undefined = '0', // 未选中菜单
+  Parent = '1', // 一级菜单
+  Child = '2' // 二级菜单
 }
+/** 一些临时值放在这里进行判断，如果放在 activeMenu，由于引用关系，menu 也会多了多余的参数 */
 const tempSelfObj = ref<{
   grand: Level
   x: number

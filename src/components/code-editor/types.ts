@@ -3,13 +3,13 @@
  * 未加载的模式按纯文本显示
  */
 export enum MODE {
-  HTML = 'htmlmixed',
-  JAVA = 'text/x-java',
-  JS = 'javascript',
-  JSON = 'application/json',
-  SQL = 'text/x-sql',
-  TS = 'text/typescript',
-  XML = 'application/xml'
+  HTML = 'htmlmixed', // HTML
+  JAVA = 'text/x-java', // Java
+  JS = 'javascript', // JavaScript
+  JSON = 'application/json', // JSON
+  SQL = 'text/x-sql', // SQL
+  TS = 'text/typescript', // TypeScript
+  XML = 'application/xml' // XML
 }
 
 /** CodeEditor 的属性 */

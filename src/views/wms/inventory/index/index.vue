@@ -10,9 +10,10 @@ import { formatQuantity } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsInventory' })
 
+/** 库存统计维度 */
 const INVENTORY_DIMENSION = {
-  WAREHOUSE: 'warehouse',
-  ITEM: 'item'
+  WAREHOUSE: 'warehouse', // 按仓库
+  ITEM: 'item' // 按商品
 } as const
 
 interface InventoryRow extends WmsInventoryRespVO {

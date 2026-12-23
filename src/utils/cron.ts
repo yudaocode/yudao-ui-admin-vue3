@@ -5,13 +5,13 @@
 
 /** CRON 字段类型枚举 */
 export enum CronFieldType {
-  SECOND = 'second',
-  MINUTE = 'minute',
-  HOUR = 'hour',
-  DAY = 'day',
-  MONTH = 'month',
-  WEEK = 'week',
-  YEAR = 'year'
+  SECOND = 'second', // 秒
+  MINUTE = 'minute', // 分
+  HOUR = 'hour', // 时
+  DAY = 'day', // 日
+  MONTH = 'month', // 月
+  WEEK = 'week', // 周
+  YEAR = 'year' // 年
 }
 
 /** CRON 字段配置 */

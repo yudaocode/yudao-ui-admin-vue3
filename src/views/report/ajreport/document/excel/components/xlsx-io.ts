@@ -21,7 +21,10 @@ import { parseSnapshot } from './view-config'
 import { fromNativeCharts, toEncodableSnapshot } from './xlsx-native'
 
 /** 处理方式 */
-export const XLSX_IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
+export const XLSX_IO_MODE = {
+  SERVER: 'server', // 服务端处理
+  BROWSER: 'browser' // 浏览器处理
+} as const
 export type XlsxIoMode = (typeof XLSX_IO_MODE)[keyof typeof XLSX_IO_MODE]
 
 /** 处理方式的显示名 */

@@ -14,9 +14,10 @@ const props = defineProps<{
   user: User
 }>()
 
+/** 消息发送方枚举 */
 enum SendFrom {
-  User = 1,
-  MpBot = 2
+  User = 1, // 用户发送
+  MpBot = 2 // 公众号发送
 }
 
 /** 获取消息发送方的头像 */

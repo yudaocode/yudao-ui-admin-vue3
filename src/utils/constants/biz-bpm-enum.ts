@@ -1,13 +1,16 @@
+/** 流程模型类型 */
 export const BpmModelType = {
   BPMN: 10, // BPMN 设计器
   SIMPLE: 20 // 简易设计器
 }
 
+/** 流程模型表单类型 */
 export const BpmModelFormType = {
   NORMAL: 10, // 流程表单
   CUSTOM: 20 // 业务表单
 }
 
+/** 流程实例状态 */
 export const BpmProcessInstanceStatus = {
   NOT_START: -1, // 未开始
   RUNNING: 1, // 审批中
@@ -16,6 +19,7 @@ export const BpmProcessInstanceStatus = {
   CANCEL: 4 // 已取消
 }
 
+/** 任务状态枚举 */
 export const BpmTaskStatusEnum = {
   SKIP: -2, // 跳过
   NOT_START: -1, // 未开始
@@ -29,6 +33,7 @@ export const BpmTaskStatusEnum = {
   WAIT_REVISION: 8 // 已退回，等待修改：修改人重新提交后，由审批人继续审批
 }
 
+/** 自动审批类型 */
 export const BpmAutoApproveType = {
   NONE: 0, // 不自动通过
   APPROVE_ALL: 1, // 仅审批一次，后续重复的审批节点均自动通过
@@ -192,6 +197,7 @@ export enum BpmNodeTypeEnum {
   ROUTER_BRANCH_NODE = 54 // 路由分支节点
 }
 
+/** 节点 Id 枚举 */
 export enum BpmNodeIdEnum {
   START_USER_NODE_ID = 'StartUserNode', // 发起人节点 Id
   END_EVENT_NODE_ID = 'EndEvent' // 结束节点 Id

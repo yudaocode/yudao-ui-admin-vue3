@@ -1,12 +1,12 @@
 // ========== COMMON 模块 ==========
 
-// 全局通用状态枚举
+/** 全局通用状态枚举 */
 export const CommonStatusEnum = {
   ENABLE: 0, // 开启
   DISABLE: 1 // 禁用
 }
 
-// 全局用户类型枚举
+/** 全局用户类型枚举 */
 export const UserTypeEnum = {
   MEMBER: 1, // 会员
   ADMIN: 2 // 管理员
@@ -51,13 +51,13 @@ export const SystemUserSocialTypeEnum = {
     type: 20,
     source: 'dingtalk',
     img: 'https://s1.ax1x.com/2022/05/22/OzMDRs.png'
-  },
+  }, // 钉钉
   WECHAT_ENTERPRISE: {
     title: '企业微信',
     type: 30,
     source: 'wechat_enterprise',
     img: 'https://s1.ax1x.com/2022/05/22/OzMrzn.png'
-  }
+  } // 企业微信
 }
 
 /**
@@ -82,7 +82,8 @@ export const AreaLevelEnum = {
 
 // ========== 登录 ==========
 
+/** 扫码登录状态枚举 */
 export enum AuthQrcodeStatusEnum {
-  WAITING = 0,
-  CONFIRMED = 1
+  WAITING = 0, // 等待手机确认
+  CONFIRMED = 1 // 手机已确认，等待电脑领取
 }

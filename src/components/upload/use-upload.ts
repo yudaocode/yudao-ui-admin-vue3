@@ -119,12 +119,8 @@ function createFile(vo: FilePresignedUrlRespVO, file: File) {
   return createFileApi(fileVo)
 }
 
-/**
- * 上传类型
- */
+/** 上传类型 */
 enum UPLOAD_TYPE {
-  // 客户端直接上传（只支持S3服务）
-  CLIENT = 'client',
-  // 客户端发送到后端上传
-  SERVER = 'server'
+  CLIENT = 'client', // 客户端直接上传（只支持S3服务）
+  SERVER = 'server' // 客户端发送到后端上传
 }

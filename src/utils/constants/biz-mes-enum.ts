@@ -1,11 +1,11 @@
 /** MES 单据状态常量 */
 export const MesOrderStatusConstants = {
-  DRAFT: 0,
-  CONFIRMED: 1,
-  APPROVING: 2,
-  APPROVED: 3,
-  FINISHED: 4,
-  CANCELLED: 5
+  DRAFT: 0, // 草稿
+  CONFIRMED: 1, // 已确认
+  APPROVING: 2, // 审批中
+  APPROVED: 3, // 已审批
+  FINISHED: 4, // 已完成
+  CANCELLED: 5 // 已取消
 } as const
 
 /** MES 保养维护类型枚举 */
@@ -19,11 +19,11 @@ export const MesItemOrProductEnum = {
   ITEM: {
     label: '物料',
     value: 'ITEM'
-  },
+  }, // 物料
   PRODUCT: {
     label: '产品',
     value: 'PRODUCT'
-  }
+  } // 产品
 } as const
 
 /** MES 假期类型枚举 */
@@ -98,28 +98,28 @@ export const MesQcTypeEnum = {
 
 /** MES 质检单状态枚举 */
 export const MesQcStatusEnum = {
-  DRAFT: MesOrderStatusConstants.DRAFT,
-  FINISHED: MesOrderStatusConstants.FINISHED
+  DRAFT: MesOrderStatusConstants.DRAFT, // 草稿
+  FINISHED: MesOrderStatusConstants.FINISHED // 已完成
 }
 
 /** MES 到货通知单状态枚举 */
 export const MesWmArrivalNoticeStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  PENDING_QC: MesOrderStatusConstants.APPROVING,
-  PENDING_RECEIPT: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  PENDING_QC: MesOrderStatusConstants.APPROVING, // 待质检
+  PENDING_RECEIPT: MesOrderStatusConstants.APPROVED, // 待入库
+  FINISHED: MesOrderStatusConstants.FINISHED // 已完成
 }
 
 /** MES 盘点类型枚举 */
 export const MesWmStockTakingTypeEnum = {
-  STATIC: 1,
-  DYNAMIC: 2
+  STATIC: 1, // 静态盘点
+  DYNAMIC: 2 // 动态盘点
 }
 
 /** MES 发货通知单状态枚举 */
 export const MesWmSalesNoticeStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVED: MesOrderStatusConstants.APPROVED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVED: MesOrderStatusConstants.APPROVED // 待出库
 }
 
 /** MES 自动编码规则 Code 枚举 */
@@ -180,29 +180,29 @@ export const MesAutoCodeRuleCode = {
 /** MES 条码业务类型枚举（对应后端 BarcodeBizTypeEnum） */
 export enum BarcodeBizTypeEnum {
   // WM 仓库模块 [100, 200)
-  WAREHOUSE = 102,
-  LOCATION = 103,
-  AREA = 104,
-  PACKAGE = 105,
-  STOCK = 106,
-  BATCH = 107,
-  SN = 109,
+  WAREHOUSE = 102, // 仓库
+  LOCATION = 103, // 库区
+  AREA = 104, // 库位
+  PACKAGE = 105, // 装箱单
+  STOCK = 106, // 库存
+  BATCH = 107, // 批次
+  SN = 109, // SN 码
   // PRO 生产模块 [300, 400)
-  PROCARD = 300,
-  WORKORDER = 301,
-  TRANSORDER = 302,
-  TASK = 303,
+  PROCARD = 300, // 流转卡
+  WORKORDER = 301, // 工单
+  TRANSORDER = 302, // 流转单
+  TASK = 303, // 生产任务
   // DV 设备模块 [400, 500)
-  MACHINERY = 400,
+  MACHINERY = 400, // 设备
   // TM 工具模块 [500, 600)
-  TOOL = 500,
+  TOOL = 500, // 工具
   // MD 主数据模块 [600, 700)
-  ITEM = 600,
-  VENDOR = 601,
-  WORKSTATION = 602,
-  WORKSHOP = 603,
-  USER = 604,
-  CLIENT = 605
+  ITEM = 600, // 物料
+  VENDOR = 601, // 供应商
+  WORKSTATION = 602, // 工作站
+  WORKSHOP = 603, // 车间
+  USER = 604, // 人员
+  CLIENT = 605 // 客户
 }
 
 /** MES 工具状态枚举 */
@@ -282,15 +282,15 @@ export const MesBizTypeEnum = {
 /** MES 质检来源单据类型枚举 */
 export const MesQcSourceDocTypeEnum = {
   // IQC
-  ARRIVAL_NOTICE: MesBizTypeEnum.WM_ARRIVAL_NOTICE,
-  OUTSOURCE_RECPT: MesBizTypeEnum.WM_OUTSOURCE_RECPT,
+  ARRIVAL_NOTICE: MesBizTypeEnum.WM_ARRIVAL_NOTICE, // 到货通知单
+  OUTSOURCE_RECPT: MesBizTypeEnum.WM_OUTSOURCE_RECPT, // 外协入库单
   // IPQC
-  PRO_FEEDBACK: MesBizTypeEnum.PRO_FEEDBACK,
+  PRO_FEEDBACK: MesBizTypeEnum.PRO_FEEDBACK, // 生产报工
   // OQC
-  PRODUCT_SALES: MesBizTypeEnum.WM_PRODUCT_SALES,
+  PRODUCT_SALES: MesBizTypeEnum.WM_PRODUCT_SALES, // 销售出库单
   // RQC
-  RETURN_ISSUE: MesBizTypeEnum.WM_RETURN_ISSUE,
-  RETURN_SALES: MesBizTypeEnum.WM_RETURN_SALES
+  RETURN_ISSUE: MesBizTypeEnum.WM_RETURN_ISSUE, // 生产退料单
+  RETURN_SALES: MesBizTypeEnum.WM_RETURN_SALES // 销售退货单
 }
 
 /** MES 维修工单状态枚举 */
@@ -343,158 +343,157 @@ export const MesProFeedbackTypeEnum = {
 
 /** MES 采购入库单状态枚举 */
 export const MesWmItemReceiptStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待上架
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行入库
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 转移单状态枚举 */
 export const MesWmTransferStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  UNCONFIRMED: MesOrderStatusConstants.CONFIRMED,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  UNCONFIRMED: MesOrderStatusConstants.CONFIRMED, // 待确认
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待上架
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
-/** MES 委外收货单状态枚举 */
+/** MES 外协入库单状态枚举 */
 export const MesWmOutsourceReceiptStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待上架
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行入库
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 盘点任务状态枚举 */
 export const MesWmStockTakingTaskStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVING: MesOrderStatusConstants.APPROVING, // 审批中
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 盘点任务行状态枚举 */
 export const MesWmStockTakingTaskLineStatusEnum = {
-  UNCOUNTED: 0,
-  NORMAL: 1,
-  GAIN: 2,
-  LOSS: 3
+  UNCOUNTED: 0, // 未盘点
+  NORMAL: 1, // 正常
+  GAIN: 2, // 盘盈
+  LOSS: 3 // 盘亏
 }
 
 /** MES 盘点方案参数类型枚举 */
 export const MesWmStockTakingParamTypeEnum = {
-  WAREHOUSE: 102,
-  LOCATION: 103,
-  AREA: 104,
-  ITEM: 600,
-  BATCH: 107,
-  QUALITY_STATUS: 900
+  WAREHOUSE: 102, // 仓库
+  LOCATION: 103, // 库区
+  AREA: 104, // 库位
+  ITEM: 600, // 物料
+  BATCH: 107, // 批次
+  QUALITY_STATUS: 900 // 质量状态
 }
 
 /** MES 生产领料出库单状态枚举 */
 export const MesWmProductIssueStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待拣货
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行领出
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 杂项入库单状态枚举 */
 export const MesWmMiscReceiptStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVED: MesOrderStatusConstants.APPROVED, // 已审批
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 供应商退货单状态枚举 */
 export const MesWmReturnVendorStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待拣货
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行退货
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 销售退货单状态枚举 */
 export const MesWmReturnSalesStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  CONFIRMED: MesOrderStatusConstants.CONFIRMED,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  CONFIRMED: MesOrderStatusConstants.CONFIRMED, // 待检验
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待执行
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待上架
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 生产退料单状态枚举 */
 export const MesWmReturnIssueStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  CONFIRMED: MesOrderStatusConstants.CONFIRMED,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  CONFIRMED: MesOrderStatusConstants.CONFIRMED, // 待检验
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待上架
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行退料
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 生产入库单状态枚举 */
 export const MesWmProductProduceStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 产品入库单状态枚举 */
 export const MesWmProductReceiptStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待上架
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行入库
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 销售出库单状态枚举 */
 export const MesWmProductSalesStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  CONFIRMED: MesOrderStatusConstants.CONFIRMED,
-  APPROVING: MesOrderStatusConstants.APPROVING,
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  CONFIRMED: MesOrderStatusConstants.CONFIRMED, // 待检测
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待拣货
   SHIPPING: 10, // 待填写运单
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行出库
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 仓库常量 */
 export const MesWmWarehouseConstants = {
-  /** 虚拟线边仓编码关键字（对应后端 MesWmWarehouseDO.WIP_VIRTUAL_WAREHOUSE） */
-  WIP_VIRTUAL: 'WIP_VIRTUAL'
+  WIP_VIRTUAL: 'WIP_VIRTUAL' // 虚拟线边仓编码关键字（对应后端 MesWmWarehouseDO.WIP_VIRTUAL_WAREHOUSE）
 } as const
 
 /** MES 装箱单状态枚举 */
 export const MesWmPackageStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  FINISHED: MesOrderStatusConstants.FINISHED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  FINISHED: MesOrderStatusConstants.FINISHED // 已完成
 }
 
 /** MES 杂项出库单状态枚举 */
 export const MesWmMiscIssueStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行出库
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 外协发料单状态枚举 */
 export const MesWmOutsourceIssueStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  APPROVING: MesOrderStatusConstants.APPROVING, // 待拣货
+  APPROVED: MesOrderStatusConstants.APPROVED, // 待执行出库
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED // 已取消
 }
 
 /** MES 编码规则分段类型枚举 */

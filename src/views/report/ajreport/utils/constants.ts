@@ -32,11 +32,11 @@ export const AJ_REDIS_QUERY_EXAMPLE = `{
  * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
  */
 export const AJ_EDITOR_MODE = {
-  SQL: 'sql',
-  JSON: 'json',
-  JAVASCRIPT: 'javascript',
-  JAVA: 'java',
-  TEXT: 'plaintext'
+  SQL: 'sql', // SQL
+  JSON: 'json', // JSON
+  JAVASCRIPT: 'javascript', // JavaScript
+  JAVA: 'java', // Java
+  TEXT: 'plaintext' // 纯文本
 } as const
 export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<string, { mode: string; title: string }> = {
   [AJ_TRANSFORM_TYPE.JS]: { mode: AJ_EDITOR_MODE.JAVASCRIPT, title: 'JS 脚本' },
@@ -136,8 +136,8 @@ export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500] // Excel 查看设置
 
 /** Excel 查看设置：导出、打印的 A4 纸张方向 */
 export const AJ_EXCEL_PAGE_ORIENTATION = {
-  PORTRAIT: 'portrait',
-  LANDSCAPE: 'landscape'
+  PORTRAIT: 'portrait', // 纵向
+  LANDSCAPE: 'landscape' // 横向
 } as const
 
 /**
