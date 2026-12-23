@@ -153,7 +153,9 @@ router.beforeEach(async (to, from) => {
     return true
   } else if (getAccessToken()) {
     if (to.path === '/login') {
-      return { path: '/' }
+      return {
+        path: '/'
+      }
     } else {
       const dictStore = useDictStoreWithOut()
       const userStore = useUserStoreWithOut()
