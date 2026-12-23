@@ -144,8 +144,8 @@ export const receiveAfterSale = async (id: number) => {
 }
 
 /** 拒绝收货 */
-export const refuseAfterSale = async (id: any) => {
-  return await request.put<boolean>({ url: `/trade/after-sale/refuse?id=${id}` })
+export const refuseAfterSale = async (params: AfterSaleRefuseReqVO) => {
+  return await request.put<boolean>({ url: '/trade/after-sale/refuse', params })
 }
 
 /** 确认退款 */

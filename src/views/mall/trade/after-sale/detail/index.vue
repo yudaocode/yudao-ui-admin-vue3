@@ -6,8 +6,7 @@ import {
   agreeAfterSale,
   getAfterSaleDetail,
   receiveAfterSale,
-  refundAfterSale,
-  refuseAfterSale
+  refundAfterSale
 } from '@/api/mall/trade/after-sale'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { formatFenToYuan, parseId } from '@/utils'
@@ -16,6 +15,7 @@ import { getDictLabel, getDictObj } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
 
 import UpdateAuditReasonForm from './modules/disagree-form.vue'
+import RefuseForm from './modules/refuse-form.vue'
 
 defineOptions({ name: 'TradeAfterSaleDetail' })
 
@@ -29,6 +29,7 @@ const detailData = ref<Partial<AfterSaleDetailRespVO>>({
   logs: []
 })
 const updateAuditReasonFormRef = ref<InstanceType<typeof UpdateAuditReasonForm>>() // 拒绝售后表单 Ref
+const refuseFormRef = ref<InstanceType<typeof RefuseForm>>() // 拒绝收货表单 Ref
 
 /** 获得 userType 颜色 */
 function getUserTypeColor(type: number) {
@@ -93,16 +94,8 @@ async function receive() {
 }
 
 /** 拒绝收货 */
-async function refuse() {
-  try {
-    await message.confirm('是否拒绝收货？')
-  } catch {
-    return
-  }
-  await refuseAfterSale(detailData.value.id!)
-  // 提示成功
-  message.success(t('common.success'))
-  await getDetail()
+function refuse() {
+  refuseFormRef.value?.open(detailData.value.id!)
 }
 
 /** 确认退款 */
@@ -308,6 +301,9 @@ onMounted(getDetail)
 
   <!-- 拒绝售后弹窗 -->
   <UpdateAuditReasonForm ref="updateAuditReasonFormRef" @success="getDetail" />
+
+  <!-- 拒绝收货弹窗 -->
+  <RefuseForm ref="refuseFormRef" @success="getDetail" />
 </template>
 
 <style lang="scss" scoped>
