@@ -47,7 +47,7 @@ export const updatePermission = async (data: CrmPermissionUpdateReqVO) => {
 
 /** 批量删除数据权限（移除团队成员） */
 export const deletePermissionList = async (val: number[]) => {
-  return await request.delete<boolean>({ url: '/crm/permission/delete?ids=' + val.join(',') })
+  return await request.delete<boolean>({ url: '/crm/permission/delete-list?ids=' + val.join(',') })
 }
 
 /** 删除自己的数据权限（退出团队） */
