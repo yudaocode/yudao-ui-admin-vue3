@@ -6,6 +6,7 @@ import type {
   HrmPortalEmployeeUpdateReqVO
 } from '@/api/hrm/portal/employee'
 
+import { EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import { DICT_TYPE, HrmEmployeeIdType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { updateEmployee } from '@/api/hrm/portal/employee'
@@ -25,8 +26,8 @@ const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
 const formData = ref<Partial<HrmPortalEmployeeUpdateReqVO>>({}) // 表单数据
 const formRules: FormRules = {
   name: [{ required: true, message: '姓名不能为空', trigger: 'blur' }],
-  mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
+  mobile: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }],
+  email: [{ pattern: EMAIL_REGEX, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
 }
 const idTypeOptions = [
   { label: '身份证', value: HrmEmployeeIdType.ID_CARD },

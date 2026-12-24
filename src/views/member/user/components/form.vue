@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MemberUserUpdateReqVO } from '@/api/member/user'
 
 import { getUser, updateUser } from '@/api/member/user'
+import { EMAIL_REGEX } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { MemberGroupSelect } from '@/views/member/group/components'
@@ -37,7 +38,7 @@ const formData = ref<Partial<MemberUserUpdateReqVO>>({ ...defaultData, tagIds: [
 const formRules = reactive<FormRules<MemberUserUpdateReqVO>>({
   mobile: [{ required: true, message: '手机号不能为空', trigger: 'blur' }],
   nickname: [{ required: true, message: '用户昵称不能为空', trigger: 'blur' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
+  email: [{ pattern: EMAIL_REGEX, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()

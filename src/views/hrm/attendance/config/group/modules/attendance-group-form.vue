@@ -9,6 +9,7 @@ import type {
   HrmAttendanceSpecialDate,
   HrmAttendanceWifi
 } from '@/api/hrm/attendance/group'
+import { MAC_REGEX } from '@/utils'
 import { formatDate } from '@/utils/date'
 import {
   DICT_TYPE,
@@ -294,10 +295,9 @@ function validateCardSettings() {
   }
   if (formData.value.openWifiCard) {
     const wifis = formData.value.wifis || []
-    const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i
     if (
       wifis.length === 0 ||
-      wifis.some((wifi) => !wifi.ssid?.trim() || !wifi.mac || !macPattern.test(wifi.mac))
+      wifis.some((wifi) => !wifi.ssid?.trim() || !wifi.mac || !MAC_REGEX.test(wifi.mac))
     ) {
       message.warning('请完整填写 WiFi 名称和正确的 MAC 地址')
       return false

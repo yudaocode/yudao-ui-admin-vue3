@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { DeptSaveReqVO } from '@/api/system/dept'
 
 import { createDept, getDept, getSimpleDeptList, updateDept } from '@/api/system/dept'
+import { EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
@@ -35,8 +36,8 @@ const formRules = reactive<FormRules<DeptSaveReqVO>>({
     { max: 30, message: '部门名称长度不能超过 30 个字符', trigger: 'blur' }
   ],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'blur' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
-  phone: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
+  email: [{ pattern: EMAIL_REGEX, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
+  phone: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()

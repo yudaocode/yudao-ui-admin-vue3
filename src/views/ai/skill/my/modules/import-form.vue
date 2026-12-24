@@ -3,6 +3,7 @@
 import type { AiSkillImportZipPreviewRespVO } from '@/api/ai/skill'
 import type { FormInstance, UploadFile } from 'element-plus'
 
+import { HTTP_URL_REGEX } from '@/utils'
 import { formatFileSize } from '@/utils/file'
 import { importSkillGitMy, importSkillZipMy, previewSkillZipImportMy } from '@/api/ai/skill'
 
@@ -65,7 +66,7 @@ const gitForm = ref({
 const gitRules = reactive({
   url: [
     { required: true, message: '仓库地址不能为空', trigger: 'blur' },
-    { pattern: /^https?:\/\/\S+$/i, message: '只支持 http / https 地址', trigger: 'blur' }
+    { pattern: HTTP_URL_REGEX, message: '只支持 http / https 地址', trigger: 'blur' }
   ]
 })
 

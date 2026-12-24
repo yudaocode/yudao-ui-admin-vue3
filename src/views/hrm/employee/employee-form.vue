@@ -3,6 +3,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
 import type { HrmRecruitCandidateEntryReqVO } from '@/api/hrm/recruit/candidate'
 
+import { EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import {
   DICT_TYPE,
   HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
@@ -60,9 +61,9 @@ const formRules: FormRules = {
   ],
   mobile: [
     { required: true, message: '手机号不能为空', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+    { pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }
   ],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
+  email: [{ pattern: EMAIL_REGEX, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
   entryStatus: [{ required: true, message: '请选择入职状态', trigger: 'change' }],
   type: [{ required: true, message: '请选择聘用形式', trigger: 'change' }],
   entryTime: [{ required: true, message: '请选择入职时间', trigger: 'change' }],

@@ -3,6 +3,7 @@
 import type { FormInstance } from 'element-plus'
 import type { AiChannelSaveReqVO } from '@/api/ai/channel'
 
+import { EMAIL_REGEX, HTTP_URL_REGEX, isEmail } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, AiChannelTypeEnum } from '@/utils/constants'
 import { createChannelMy, getChannelMy, updateChannelMy } from '@/api/ai/channel'
@@ -12,7 +13,6 @@ defineOptions({ name: 'AiChannelForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const RECEIVER_MAX_COUNT = 20 // 收件人数量上限
-const MAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // 邮箱的格式
 const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
   [AiChannelTypeEnum.FEISHU]: '例如 https://open.feishu.cn/open-apis/bot/v2/hook/xxxx',
   [AiChannelTypeEnum.DING_TALK]: '例如 https://oapi.dingtalk.com/robot/send?access_token=xxxx',
@@ -51,18 +51,18 @@ const formRules = reactive({
   type: [{ required: true, message: '渠道类型不能为空', trigger: 'change' }],
   'config.webhookUrl': [
     { required: true, message: 'Webhook 地址不能为空', trigger: 'blur' },
-    { pattern: /^https?:\/\/\S+$/i, message: 'Webhook 地址只支持 http / https', trigger: 'blur' }
+    { pattern: HTTP_URL_REGEX, message: 'Webhook 地址只支持 http / https', trigger: 'blur' }
   ],
   'config.host': [{ required: true, message: 'SMTP 主机不能为空', trigger: 'blur' }],
   'config.port': [{ required: true, message: 'SMTP 端口不能为空', trigger: 'blur' }],
   'config.username': [{ required: true, message: 'SMTP 账号不能为空', trigger: 'blur' }],
   'config.password': [{ required: true, message: 'SMTP 密码不能为空', trigger: 'blur' }],
-  'config.from': [{ pattern: MAIL_PATTERN, message: '发件人邮箱格式不正确', trigger: 'blur' }],
+  'config.from': [{ pattern: EMAIL_REGEX, message: '发件人邮箱格式不正确', trigger: 'blur' }],
   'config.receivers': [
     { required: true, type: 'array', message: '收件人邮箱不能为空', trigger: 'change' },
     {
       validator: (_rule: any, value: string[] | undefined, callback: (error?: Error) => void) => {
-        const invalid = (value || []).find((item) => !MAIL_PATTERN.test(item))
+        const invalid = (value || []).find((item) => !isEmail(item))
         callback(invalid ? new Error(`收件人邮箱格式不正确：${invalid}`) : undefined)
       },
       trigger: 'change'

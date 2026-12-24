@@ -2,6 +2,7 @@
 import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
 import type { FormInstance, FormRules } from 'element-plus'
 
+import { EMAIL_REGEX } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -31,7 +32,7 @@ const formData = ref<OaMailAccountSaveReqVO>({
 const formRules = reactive<FormRules>({
   mail: [
     { required: true, message: '请输入邮箱地址', trigger: 'blur' },
-    { type: 'email', message: '请输入正确邮箱地址', trigger: 'blur' },
+    { pattern: EMAIL_REGEX, message: '请输入正确邮箱地址', trigger: 'blur' },
     { max: 255, message: '邮箱地址长度不能超过 255 个字符', trigger: 'blur' }
   ],
   providerId: [{ required: true, message: '请选择邮箱服务', trigger: 'change' }],

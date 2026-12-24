@@ -2,7 +2,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { UserProfileUpdateReqVO } from '@/api/system/user/profile'
 
-import { cloneDeep } from '@/utils'
+import { cloneDeep, EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import { getUserProfile, updateUserProfile } from '@/api/system/user/profile'
 import { useUserStore } from '@/store/modules/user'
 
@@ -23,7 +23,7 @@ const rules = reactive<FormRules>({
   email: [
     { required: true, message: () => t('profile.rules.mail'), trigger: 'blur' },
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: () => t('profile.rules.truemail'),
       trigger: ['blur', 'change']
     }
@@ -31,7 +31,7 @@ const rules = reactive<FormRules>({
   mobile: [
     { required: true, message: () => t('profile.rules.phone'), trigger: 'blur' },
     {
-      pattern: /^1[3-9]\d{9}$/,
+      pattern: MOBILE_REGEX,
       message: () => t('profile.rules.truephone'),
       trigger: 'blur'
     }

@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmClueSaveReqVO } from '@/api/crm/clue'
 
 import { createClue, getClue, updateClue } from '@/api/crm/clue'
+import { EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -39,9 +40,9 @@ const formData = ref<Partial<CrmClueSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<CrmClueSaveReqVO>>({
   name: [{ required: true, message: '线索名称不能为空', trigger: 'blur' }],
   ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }],
-  mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
+  mobile: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }],
   email: [
-    { type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] },
+    { pattern: EMAIL_REGEX, message: '邮箱格式不正确', trigger: ['blur', 'change'] },
     { max: 255, message: '邮箱长度不能超过 255 个字符', trigger: 'blur' }
   ]
 })

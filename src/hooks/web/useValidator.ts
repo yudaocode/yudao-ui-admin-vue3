@@ -1,6 +1,7 @@
 import { FormItemRule } from 'element-plus'
 
 import { useI18n } from '@/hooks/web/useI18n'
+import { isEmail, isMobile } from '@/utils'
 
 interface LengthRange {
   min: number
@@ -60,7 +61,7 @@ export const useValidator = () => {
   const phone = (message?: string): FormItemRule => {
     return {
       validator: ((_, val) => {
-        if (!isEmptyValue(val) && !/^1[3456789]\d{9}$/.test(String(val))) {
+        if (!isEmptyValue(val) && !isMobile(String(val))) {
           return Promise.reject(new Error(message || t('common.phone')))
         }
         return Promise.resolve()
@@ -72,7 +73,7 @@ export const useValidator = () => {
   const email = (message?: string): FormItemRule => {
     return {
       validator: ((_, val) => {
-        if (!isEmptyValue(val) && !/^(\w-*\.*)+@(\w-?)+(\.\w{2,})+$/.test(String(val))) {
+        if (!isEmptyValue(val) && !isEmail(String(val))) {
           return Promise.reject(new Error(message || t('common.email')))
         }
         return Promise.resolve()

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmRecruitCandidateSaveReqVO } from '@/api/hrm/recruit/candidate'
+import { EMAIL_REGEX } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
 import {
@@ -51,7 +52,7 @@ const formRules = reactive<FormRules>({
   sex: [{ required: true, message: '性别不能为空', trigger: 'change' }],
   postId: [{ required: true, message: '应聘职位不能为空', trigger: 'change' }],
   education: [{ required: true, message: '学历不能为空', trigger: 'change' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
+  email: [{ pattern: EMAIL_REGEX, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
 })
 const formRef = ref<FormInstance>()
 

@@ -3,11 +3,12 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceWifi } from '@/api/hrm/attendance/group'
 
+import { MAC_REGEX } from '@/utils'
+
 defineOptions({ name: 'HrmAttendanceGroupWifiForm' })
 
 const emit = defineEmits<{ confirm: [wifi: HrmAttendanceWifi] }>() // 定义组件事件
 
-const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i // MAC 地址格式
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formData = ref<HrmAttendanceWifi>(createDefaultWifi()) // 表单数据
@@ -15,7 +16,7 @@ const formRules = reactive<FormRules>({
   ssid: [{ required: true, message: 'WiFi 名称不能为空', trigger: 'blur' }],
   mac: [
     { required: true, message: 'MAC 地址不能为空', trigger: 'blur' },
-    { pattern: macPattern, message: 'MAC 地址格式不正确', trigger: 'blur' }
+    { pattern: MAC_REGEX, message: 'MAC 地址格式不正确', trigger: 'blur' }
   ]
 })
 const formRef = ref<FormInstance>() // 表单 Ref

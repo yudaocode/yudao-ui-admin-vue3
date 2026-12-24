@@ -5,6 +5,7 @@ import {
   createEmployeeWorkExperience,
   updateEmployeeWorkExperience
 } from '@/api/hrm/employee/work-experience'
+import { MOBILE_REGEX } from '@/utils'
 
 defineOptions({ name: 'HrmEmployeeWorkExperienceForm' })
 
@@ -53,7 +54,7 @@ const formRules = reactive<FormRules>({
       trigger: 'change'
     }
   ],
-  witnessPhone: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }]
+  witnessPhone: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }]
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单 Ref
 const dialogTitle = computed(() => (formData.value.id ? '修改工作经历' : '新增工作经历')) // 弹窗的标题

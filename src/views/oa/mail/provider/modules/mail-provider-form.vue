@@ -2,7 +2,7 @@
 import type { OaMailProviderSaveReqVO } from '@/api/oa/mail/provider'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
-import { isServerHost } from '@/utils/validator'
+import { isServerHost } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { createMailProvider, getMailProvider, updateMailProvider } from '@/api/oa/mail/provider'
 

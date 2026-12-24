@@ -6,6 +6,7 @@ import type { MesMdVendorRespVO, MesMdVendorSaveReqVO } from '@/api/mes/md/vendo
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createVendor, getVendor, updateVendor } from '@/api/mes/md/vendor'
+import { EMAIL_REGEX } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
@@ -67,7 +68,7 @@ const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
   email: [
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
     },
@@ -75,7 +76,7 @@ const formRules = reactive<FormRules>({
   ],
   contact1Email: [
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
     },
@@ -83,7 +84,7 @@ const formRules = reactive<FormRules>({
   ],
   contact2Email: [
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
     },

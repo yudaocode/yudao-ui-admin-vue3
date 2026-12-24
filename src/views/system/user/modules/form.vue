@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { UserSaveReqVO } from '@/api/system/user'
 
 import { createUser, getUser, updateUser } from '@/api/system/user'
+import { EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -35,14 +36,14 @@ const formRules = reactive<FormRules<UserSaveReqVO>>({
   ],
   email: [
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
     }
   ],
   mobile: [
     {
-      pattern: /^1[3-9]\d{9}$/,
+      pattern: MOBILE_REGEX,
       message: '请输入正确的手机号码',
       trigger: 'blur'
     }

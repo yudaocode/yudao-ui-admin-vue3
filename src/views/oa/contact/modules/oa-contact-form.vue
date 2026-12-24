@@ -3,6 +3,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { OaContactSaveReqVO } from '@/api/oa/contact'
 
 import { createContact, getContact, updateContact } from '@/api/oa/contact'
+import { EMAIL_REGEX } from '@/utils'
 
 import OaContactCategorySelect from './oa-contact-category-select.vue'
 
@@ -21,7 +22,7 @@ const formRules = reactive<FormRules>({
   mobile: [{ required: true, whitespace: true, message: '手机号码不能为空', trigger: 'blur' }],
   email: [
     { required: true, whitespace: true, message: '邮箱不能为空', trigger: 'blur' },
-    { type: 'email', message: '邮箱格式不正确', trigger: 'blur' }
+    { pattern: EMAIL_REGEX, message: '邮箱格式不正确', trigger: 'blur' }
   ]
 })
 const formRef = ref<FormInstance>()
