@@ -59,8 +59,7 @@ async function open(id?: number) {
       }
       formData.value = {
         ...user,
-        tagIds: [],
-        groupId: undefined
+        tagIds: user.tagIds || []
       }
     } catch (error) {
       dialogVisible.value = false
