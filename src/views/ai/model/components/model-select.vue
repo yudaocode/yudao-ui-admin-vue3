@@ -13,6 +13,7 @@ const props = withDefaults(
     platform?: string // 模型平台，参见 AiPlatformEnum
     providerId?: number // 模型供应商编号，传入时只展示该供应商的模型
     placeholder?: string
+    options?: AiModelRespVO[] // 父级已加载的模型列表，传入后（含空数组）原样展示，不再查询
   }>(),
   {
     placeholder: '请选择模型'
@@ -23,7 +24,8 @@ const emit = defineEmits<{
   loaded: [list: AiModelRespVO[]]
 }>()
 
-const list = ref<AiModelRespVO[]>([])
+const loadedList = ref<AiModelRespVO[]>([]) // 未传 options 时查询的模型
+const list = computed(() => props.options ?? loadedList.value)
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -32,11 +34,14 @@ const selectedModel = computed(() => list.value.find((item) => item.id === props
 
 /** 加载模型列表 */
 async function getList() {
+  if (props.options) {
+    return
+  }
   const models = await getSimpleModelList(props.type, props.platform)
-  list.value = props.providerId
+  loadedList.value = props.providerId
     ? models.filter((item: AiModelRespVO) => item.providerId === props.providerId)
     : models
-  emit('loaded', list.value)
+  emit('loaded', loadedList.value)
 }
 
 /** 格式化选中值 */

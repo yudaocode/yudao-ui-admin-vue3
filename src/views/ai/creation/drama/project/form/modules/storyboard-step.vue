@@ -291,24 +291,18 @@ onMounted(async () => {
         </template>
         <ElForm label-width="90px">
           <ElFormItem label="绘画模型">
-            <ElSelect v-model="imageModelId" placeholder="请选择绘画模型" filterable>
-              <ElOption
-                v-for="item in imageModels"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ModelSelect
+              v-model="imageModelId"
+              :options="imageModels"
+              placeholder="请选择绘画模型"
+            />
           </ElFormItem>
           <ElFormItem label="视频模型">
-            <ElSelect v-model="videoModelId" placeholder="请选择视频模型" filterable>
-              <ElOption
-                v-for="item in videoModels"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ModelSelect
+              v-model="videoModelId"
+              :options="videoModels"
+              placeholder="请选择视频模型"
+            />
           </ElFormItem>
           <ElFormItem v-if="resolutions.length" label="分辨率">
             <ElSelect v-model="resolution" placeholder="分辨率">

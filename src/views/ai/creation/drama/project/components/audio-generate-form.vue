@@ -3,8 +3,8 @@
 import type { AiModelRespVO } from '@/api/ai/model'
 
 import { generateDramaAudio } from '@/api/ai/creation/drama/asset'
-import { getSimpleModelList } from '@/api/ai/model'
 import { AiModelTypeEnum } from '@/utils/constants'
+import { ModelSelect } from '@/views/ai/model/components'
 
 defineOptions({ name: 'AiDramaAudioGenerateForm' })
 
@@ -12,7 +12,6 @@ const props = defineProps<{ projectId: number; characterId?: number; defaultText
 const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
-const models = ref<AiModelRespVO[]>([])
 const generating = ref(false)
 const formData = ref({
   modelId: undefined as number | undefined,
@@ -41,19 +40,22 @@ async function handleGenerate() {
   }
 }
 
-/** 初始化 */
-onMounted(async () => {
-  models.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
-  formData.value.modelId = models.value[0]?.id
-})
+/** 模型加载完成：默认选中第一个 */
+function handleModelsLoaded(list: AiModelRespVO[]) {
+  formData.value.modelId = list[0]?.id
+}
 </script>
 
 <template>
   <ElForm :model="formData" label-width="70px" size="small">
     <ElFormItem label="语音模型">
-      <ElSelect v-model="formData.modelId" placeholder="请选择语音模型" filterable class="!w-full">
-        <ElOption v-for="item in models" :key="item.id" :label="item.name" :value="item.id" />
-      </ElSelect>
+      <ModelSelect
+        v-model="formData.modelId"
+        :type="AiModelTypeEnum.VOICE"
+        placeholder="请选择语音模型"
+        class="!w-full"
+        @loaded="handleModelsLoaded"
+      />
     </ElFormItem>
     <ElFormItem label="音色">
       <template #label>
