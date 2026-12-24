@@ -36,8 +36,11 @@ const formRef = ref<FormInstance>()
 const RequestMessageTypes = ['text', 'image', 'voice', 'video', 'shortvideo', 'location', 'link'] // 允许选择的请求消息类型
 
 const rules = {
-  requestKeyword: [{ required: true, message: '请求的关键字不能为空', trigger: 'blur' }],
-  requestMatch: [{ required: true, message: '请求的关键字的匹配不能为空', trigger: 'blur' }]
+  requestKeyword: [
+    { required: true, whitespace: true, message: '请求的关键字不能为空', trigger: 'blur' }
+  ],
+  requestMatch: [{ required: true, message: '请求的关键字的匹配不能为空', trigger: 'blur' }],
+  requestMessageType: [{ required: true, message: '请求的消息类型不能为空', trigger: 'change' }]
 }
 
 defineExpose({
