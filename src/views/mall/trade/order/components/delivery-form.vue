@@ -1,13 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 import type { TradeOrderDeliveryReqVO, TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 
-import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { deliveryOrder } from '@/api/mall/trade/order'
 import { assignExistingKeys } from '@/utils'
-import { buildStatusOptions } from '@/utils/format'
+import { ExpressSelect } from '@/views/mall/trade/delivery/express/components'
 
 defineOptions({ name: 'OrderDeliveryForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
@@ -26,8 +24,6 @@ const formRules = reactive<FormRules<TradeOrderDeliveryReqVO>>({
   logisticsId: [{ required: true, message: '发货物流公司不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
-const deliveryExpressOptions = computed(() => buildStatusOptions(deliveryExpressList.value))
 
 /** 打开表单 */
 async function open(row: TradeOrderDetailRespVO) {
@@ -75,11 +71,6 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 初始化 */
-onMounted(async () => {
-  deliveryExpressList.value = await getSimpleDeliveryExpressList()
-})
-
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
@@ -101,15 +92,11 @@ defineExpose({ open })
       </ElFormItem>
       <template v-if="expressType === 'express'">
         <ElFormItem label="物流公司" prop="logisticsId">
-          <ElSelect v-model="formData.logisticsId" placeholder="请选择" style="width: 100%">
-            <ElOption
-              v-for="item in deliveryExpressOptions"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id!"
-              :disabled="item.disabled"
-            />
-          </ElSelect>
+          <ExpressSelect
+            v-model="formData.logisticsId"
+            placeholder="请选择"
+            style="width: 100%"
+          />
         </ElFormItem>
         <ElFormItem label="物流单号">
           <ElInput v-model="formData.logisticsNo" />

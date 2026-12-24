@@ -8,9 +8,10 @@ import type { SmsLogPageReqVO, SmsLogRespVO } from '@/api/system/sms/log'
 import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
 import { exportSmsLog, getSmsLogPage } from '@/api/system/sms/log'
 import { DICT_TYPE } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
+import { SmsChannelSelect } from '@/views/system/sms/channel/components'
 
 import SmsLogDetail from './modules/detail.vue'
 
@@ -113,22 +114,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="短信渠道" prop="channelId">
-        <ElSelect
+        <SmsChannelSelect
           v-model="queryParams.channelId"
+          :options="channelList"
           placeholder="请选择短信渠道"
           clearable
           class="!w-240px"
-        >
-          <ElOption
-            v-for="channel in channelList"
-            :key="channel.id"
-            :value="channel.id"
-            :label="
-              channel.signature +
-              `【 ${getDictLabel(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE, channel.code)}】`
-            "
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="模板编号" prop="templateId">
         <ElInput

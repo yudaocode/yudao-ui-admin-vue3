@@ -3,13 +3,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmContractRespVO } from '@/api/crm/contract'
-import type { CrmCustomerRespVO } from '@/api/crm/customer'
 import type { CrmReceivablePlanRespVO, CrmReceivablePlanSaveReqVO } from '@/api/crm/receivable/plan'
 
 import { cloneDeep } from '@/utils'
 
 import { getSimpleContractList } from '@/api/crm/contract'
-import { getSimpleCustomerList } from '@/api/crm/customer'
 import {
   createReceivablePlan,
   getReceivablePlan,
@@ -18,6 +16,7 @@ import {
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { CustomerSelect } from '@/views/crm/customer/components'
 import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
@@ -36,7 +35,6 @@ const formRules = reactive<FormRules>({
   ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const customerList = ref<CrmCustomerRespVO[]>([])
 const contractList = ref<CrmContractRespVO[]>([])
 
 /**
@@ -65,7 +63,6 @@ async function open(id?: number, customerId?: number, contractId?: number) {
       formLoading.value = false
     }
   }
-  customerList.value = await getSimpleCustomerList()
   // 新增时默认负责人为当前用户
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
@@ -157,21 +154,14 @@ defineExpose({ open })
       <ElRow>
         <ElCol :span="12">
           <ElFormItem label="客户名称" prop="customerId">
-            <ElSelect
+            <CustomerSelect
               v-model="formData.customerId"
               :disabled="!!formData.id"
               class="w-1/1"
               filterable
               placeholder="请选择客户"
               @change="handleCustomerChange"
-            >
-              <ElOption
-                v-for="item in customerList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

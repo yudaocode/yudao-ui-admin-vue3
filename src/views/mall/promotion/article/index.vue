@@ -2,11 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import type { ArticlePageReqVO, ArticleRespVO } from '@/api/mall/promotion/article'
 import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 
-import { getSimpleSpuList } from '@/api/mall/product/spu'
 import { deleteArticle, getArticlePage } from '@/api/mall/promotion/article'
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 import { createImageViewer } from '@/components/image-viewer'
@@ -34,7 +32,6 @@ const queryParams = reactive<ArticlePageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
-const spuList = ref<ProductSpuSimpleRespVO[]>([])
 const formRef = ref<InstanceType<typeof ArticleForm>>()
 
 /** 刷新列表 */
@@ -90,9 +87,8 @@ function imagePreview(imgUrl: string) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  // 加载文章分类和商品精简列表
+  // 加载文章分类精简列表
   categoryList.value = await getSimpleArticleCategoryList()
-  spuList.value = await getSimpleSpuList()
 })
 </script>
 

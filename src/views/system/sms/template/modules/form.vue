@@ -2,14 +2,12 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { SmsChannelSimpleRespVO } from '@/api/system/sms/channel'
 import type { SmsTemplateSaveReqVO } from '@/api/system/sms/template'
 
-import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
 import { createSmsTemplate, getSmsTemplate, updateSmsTemplate } from '@/api/system/sms/template'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { buildStatusOptions } from '@/utils/format'
+import { getIntDictOptions } from '@/utils/dict'
+import { SmsChannelSelect } from '@/views/system/sms/channel/components'
 
 defineOptions({ name: 'SystemSmsTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -40,7 +38,6 @@ const formRules = reactive<FormRules<SmsTemplateSaveReqVO>>({
   channelId: [{ required: true, message: '短信渠道编号不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const channelList = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -58,8 +55,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载短信渠道选项
-  channelList.value = await getSimpleSmsChannelList()
 }
 
 /** 提交表单 */
@@ -107,18 +102,7 @@ defineExpose({ open })
       label-width="140px"
     >
       <ElFormItem label="短信渠道编号" prop="channelId">
-        <ElSelect v-model="formData.channelId" placeholder="请选择短信渠道编号">
-          <ElOption
-            v-for="channel in buildStatusOptions(channelList)"
-            :key="channel.id"
-            :label="
-              channel.signature +
-              `【 ${getDictLabel(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE, channel.code)}】`
-            "
-            :value="channel.id"
-            :disabled="channel.disabled"
-          />
-        </ElSelect>
+        <SmsChannelSelect v-model="formData.channelId" placeholder="请选择短信渠道编号" />
       </ElFormItem>
       <ElFormItem label="短信类型" prop="type">
         <ElSelect v-model="formData.type" placeholder="请选择短信类型">
