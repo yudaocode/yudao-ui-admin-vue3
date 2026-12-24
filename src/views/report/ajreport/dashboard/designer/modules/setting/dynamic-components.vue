@@ -170,8 +170,7 @@ function getDictKey() {
   return props.dictKey == null ? 'CHART_PROPERTIES' : props.dictKey
 }
 
-/** 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空 */
-const dictOptions = computed(() => CHART_PROPERTY_DICT[getDictKey()] || [])
+const dictOptions = computed(() => CHART_PROPERTY_DICT[getDictKey()] || []) // 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空
 
 /**
  * 数据集回显：选中组件（或该组件刷新后）按它保存的配置重建面板。

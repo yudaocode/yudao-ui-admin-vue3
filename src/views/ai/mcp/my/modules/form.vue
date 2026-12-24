@@ -68,12 +68,11 @@ const formRules = reactive({
     }
   ]
 })
-/** 传输方式：没有 ai:mcp:stdio 权限时不提供本地进程（服务端同样校验） */
 const transportOptions = computed(() =>
   AiMcpTransportOptions.filter(
     (item) => item.value !== AiMcpTransportEnum.STDIO || checkPermi(['ai:mcp:stdio'])
   )
-)
+) // 传输方式：没有 ai:mcp:stdio 权限时不提供本地进程（服务端同样校验）
 const emit = defineEmits<{ success: [] }>()
 const formRef = ref<FormInstance>()
 
@@ -116,7 +115,6 @@ const toolsExpired = computed(
   () => toolsConfig.value !== undefined && toolsConfig.value !== previewConfig.value
 ) // 工具列表是否过期：测试成功（或打开回显）后，又修改了连接配置
 
-/** 新增时：最近一次测试（针对当前连接配置）成功，且至少勾选一个工具，才能保存 */
 const saveDisabled = computed(
   () =>
     !formData.value.id &&
@@ -124,7 +122,7 @@ const saveDisabled = computed(
       toolsConfig.value === undefined ||
       toolsExpired.value ||
       selectedTools.value.length === 0)
-)
+) // 新增时：最近一次测试（针对当前连接配置）成功，且至少勾选一个工具，才能保存
 
 const toolsEmptyText = computed(() => {
   if (testResult.value?.connectable && toolsConfig.value === previewConfig.value) {

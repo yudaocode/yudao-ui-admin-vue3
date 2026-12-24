@@ -53,7 +53,6 @@ const draft = computed(() => {
 
 const isGroup = computed(() => props.conversation.type === ImConversationType.GROUP)
 
-/** 最后一条消息发送者的展示名：实时算 + 快照 fallback（getSenderDisplayName 算不出时兜底） */
 const lastSenderDisplayName = computed(() => {
   const senderId = props.conversation.lastSenderId
   if (!senderId) {
@@ -65,7 +64,7 @@ const lastSenderDisplayName = computed(() => {
     props.conversation.targetId,
     props.conversation.lastSenderDisplayName
   )
-})
+}) // 实时计算，算不出时用会话里的快照兜底
 
 /** 群聊 + 有最后发送者 + 最后一条是普通消息时，显示发送者前缀（FRIEND_* / GROUP_* / RECALL / 草稿态不带前缀） */
 const showSendName = computed(() => {
@@ -82,7 +81,6 @@ const showSendName = computed(() => {
   return lastType != null && isNormalMessage(lastType)
 })
 
-/** 列表展示文案：草稿优先（对齐微信 PC：有草稿时盖掉最后一条预览）→ 撤回实时算 → lastContent 兜底 */
 const lastContentDisplay = computed(() => {
   if (draft.value) {
     return draft.value.plain
@@ -100,9 +98,8 @@ const lastContentDisplay = computed(() => {
     )
   }
   return props.conversation.lastContent
-})
+}) // 列表展示文案：草稿优先（对齐微信 PC：有草稿时盖掉最后一条预览）→ 撤回实时算 → lastContent 兜底
 
-/** 会话列表 "[草稿]" / "@ 我" / "@ 全体成员" 红字提示；草稿优先（对齐微信 PC） */
 const atText = computed(() => {
   if (draft.value) {
     return '[草稿]'
@@ -114,7 +111,7 @@ const atText = computed(() => {
     return '[@全体成员]'
   }
   return ''
-})
+}) // 会话列表的红字提示，草稿优先
 
 const mutedUnreadText = computed(() => {
   if (!props.conversation.silent || props.conversation.unreadCount <= 0) {
@@ -124,7 +121,6 @@ const mutedUnreadText = computed(() => {
   return `[${count}条]`
 }) // 免打扰会话未读条数文案
 
-/** 群聊未处理加群申请红字前缀；store 已经按「我管理的群」过滤过，count > 0 即可显示 */
 const requestText = computed(() => {
   if (!isGroup.value) {
     return ''
@@ -132,7 +128,7 @@ const requestText = computed(() => {
   const count =
     groupRequestStore.getUnhandledGroupRequestCountMap.get(props.conversation.targetId) ?? 0
   return count > 0 ? `[${count}条进群申请]` : ''
-})
+}) // 群聊未处理加群申请红字前缀；store 已经按「我管理的群」过滤过，count > 0 即可显示
 
 /** 点击切会话 */
 function handleClick() {

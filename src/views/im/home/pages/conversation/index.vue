@@ -34,10 +34,9 @@ const keyword = ref('')
 
 const sortedConversations = computed(() => conversationStore.getSortedConversationList)
 
-/** 顶部搜索框过滤会话：只按 name 模糊匹配，避免命中 lastContent 等次要字段干扰 */
 const filteredConversations = computed(() =>
   filterConversationsByKeyword(sortedConversations.value, keyword.value)
-)
+) // 顶部搜索框过滤会话：只按 name 模糊匹配，避免命中 lastContent 等次要字段干扰
 
 // ==================== 置顶相关 ====================
 
@@ -78,10 +77,9 @@ const pinnedGroups = computed(() => {
   return { visible, foldable }
 })
 
-/** 折叠时只渲 visible（未读 / 激活穿透）；展开时渲全部 —— 展开后不分组，避免点击折叠区跨组上跳 */
 const renderedPinnedConversations = computed(() =>
   pinnedExpanded.value ? pinnedConversations.value : pinnedGroups.value.visible
-)
+) // 折叠时只渲 visible（未读 / 激活穿透）；展开时渲全部 —— 展开后不分组，避免点击折叠区跨组上跳
 
 /** 置顶折叠时是否上浮到折叠头之上：仅以数字徽标为准；免打扰即便有未读也只展示小红点，不参与上浮 */
 function hasUnreadBadge(conversation: Conversation): boolean {

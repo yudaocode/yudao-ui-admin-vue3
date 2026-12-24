@@ -482,7 +482,6 @@ const groupMembers = computed<GroupMemberLite[]>(() => {
   })
 }) // 从 groupStore 读当前激活群的成员（切会话时由 MessagePanel 预拉）
 
-/** 当前用户是否能 @ 全员；群主 + 管理员都允许（对齐微信 PC：admin 也能 @ 所有人） */
 const canAtAll = computed<boolean>(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.GROUP) {
@@ -500,7 +499,7 @@ const canAtAll = computed<boolean>(() => {
     return true
   }
   return group.members?.find((member) => member.userId === myId)?.role === ImGroupMemberRole.ADMIN
-})
+}) // 当前用户是否能 @ 全员；群主 + 管理员都允许（对齐微信 PC：admin 也能 @ 所有人）
 
 const mentionVisible = ref(false)
 const mentionSearchText = ref('')

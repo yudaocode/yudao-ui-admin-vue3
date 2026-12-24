@@ -32,7 +32,6 @@ enum Level {
   Parent = '1', // 一级菜单
   Child = '2' // 二级菜单
 }
-/** 一些临时值放在这里进行判断，如果放在 activeMenu，由于引用关系，menu 也会多了多余的参数 */
 const tempSelfObj = ref<{
   grand: Level
   x: number
@@ -41,7 +40,7 @@ const tempSelfObj = ref<{
   grand: Level.Undefined,
   x: 0,
   y: 0
-})
+}) // 判断用的临时值，放进 activeMenu 会因引用关系给 menu 带上多余参数
 const dialogNewsVisible = ref(false) // 跳转图文时的素材选择弹窗
 
 /** 切换公众号 */

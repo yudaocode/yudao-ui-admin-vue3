@@ -25,15 +25,13 @@ const message = useMessage()
 const popoverVisible = ref(false)
 const joining = ref(false)
 
-/** 当前群的活跃通话；rtcStore 维护，参与者加入 / 离开通知增删 joinedUserIds，通话结束移除 */
-const activeCall = computed(() => rtcStore.getGroupCall(props.groupId))
+const activeCall = computed(() => rtcStore.getGroupCall(props.groupId)) // 当前群的活跃通话；rtcStore 维护，参与者加入 / 离开通知增删 joinedUserIds，通话结束移除
 
-/** 胶囊条文案；有成员（已加入 + 接入中）则带人数，初始 0 人时只显示媒体类型 */
 const pillText = computed(() => {
   const media = getDictLabel(DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE, activeCall.value?.mediaType)
   const count = memberList.value.length
   return count > 0 ? `正在${media}通话（${count} 人）` : `正在${media}通话`
-})
+}) // 胶囊条文案；有成员（已加入 + 接入中）则带人数，初始 0 人时只显示媒体类型
 
 /**
  * 切到群 / 通话 room 变化时拉一次最新参与者列表；
@@ -124,7 +122,6 @@ const serverSaysJoined = computed(() => {
 
 const joinDisabled = computed(() => isInThisCall.value || joining.value) // 加入按钮禁用：仅在本端实际持有 LiveKit 连接时禁用
 
-/** 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入 */
 const joinLabel = computed(() => {
   if (joining.value) {
     return '加入中...'
@@ -136,7 +133,7 @@ const joinLabel = computed(() => {
     return '重新加入'
   }
   return '加入'
-})
+}) // 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入
 
 /** 主动加入：调 invite 命中已有 call 拿 token；rtcStore 按 status 自动进 RUNNING */
 async function handleJoin() {

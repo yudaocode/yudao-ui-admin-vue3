@@ -37,7 +37,6 @@ const message = useMessage()
 const imageKey = ref(0) // 图片加载失败时，变更 key 重新加载
 const actingId = ref<string>() // 正在执行的 Midjourney 按钮
 
-/** Midjourney 按钮：只在成功后展示；换脸结果没有 U / V；CustomZoom 本期隐藏 */
 const buttons = computed<AiImageMidjourneyButton[]>(() => {
   if (props.image.status !== AiImageStatusEnum.SUCCESS) {
     return []
@@ -45,7 +44,7 @@ const buttons = computed<AiImageMidjourneyButton[]>(() => {
   return (props.image.midjourneyOptions?.buttons || []).filter(
     (button) => !isMjHiddenButton(button.customId)
   )
-})
+}) // Midjourney 按钮：只在成功后展示；换脸结果没有 U / V；CustomZoom 本期隐藏
 const gridButtons = computed(() =>
   props.image.mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE
     ? []

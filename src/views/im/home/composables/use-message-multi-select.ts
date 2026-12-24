@@ -17,8 +17,7 @@ const state = reactive({
   selectedClientMessageIds: [] as string[]
 })
 
-/** 已选 clientMessageId 集合；MessageItem 大量 has 查询走它，避免 array.includes O(N²) */
-const selectedIdSet = computed(() => new Set(state.selectedClientMessageIds))
+const selectedIdSet = computed(() => new Set(state.selectedClientMessageIds)) // 已选 clientMessageId 集合；MessageItem 大量 has 查询走它，避免 array.includes O(N²)
 
 /** 进入多选模式，可附带初始勾选项 */
 function enter(initialMessage?: Message) {

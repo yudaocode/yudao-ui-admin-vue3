@@ -30,8 +30,7 @@ const hasDynamicText = ref(false) // 是否已拿到动态文字；动态值本�
 // 样式只取配置（setup）和坐标（position），坐标在后、同名时优先，同原来的顺序；不含数据（data），静态数据里的同名键不影响样式
 const transStyle = computed(() => ({ ...optionsSetup.value, ...optionsStyle.value }))
 
-/** 当前数据来源是否为动态数据：只有动态数据才用取数结果（文字、条件判断的值） */
-const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData')
+const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData') // 当前数据来源是否为动态数据：只有动态数据才用取数结果（文字、条件判断的值）
 
 /** 拖入组件时 data.staticData 的初值（见 widget-text.ts）；已保存的报表大多是这个值，按未配置处理 */
 const DEFAULT_STATIC_DATA = '文本框'
@@ -50,7 +49,6 @@ const staticData = computed(() => {
   return value === '' || value === DEFAULT_STATIC_DATA ? undefined : value
 })
 
-/** 配置的文字：静态数据生效时取它（对象、数组按 JSON 文本），否则取「文本内容」；有拼接内容时追加在后面 */
 const configText = computed(() => {
   const value = staticData.value
   const text =
@@ -62,7 +60,7 @@ const configText = computed(() => {
   return transStyle.value.joinText === '' || transStyle.value.joinText === undefined
     ? text
     : text + transStyle.value.joinText
-})
+}) // 配置的文字：静态数据生效时取它（对象、数组按 JSON 文本），否则取「文本内容」；有拼接内容时追加在后面
 
 const styleColor = computed(() => ({
   position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',

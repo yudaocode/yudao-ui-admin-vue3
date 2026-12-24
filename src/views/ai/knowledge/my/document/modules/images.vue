@@ -32,7 +32,6 @@ const groups = computed(() => {
     }))
 }) // 按页码分组，页内按顺序
 
-/** 统计：均由图片列表得出，「涉及页」只是有图片的页数，不是文档总页数 */
 const stats = computed(() => [
   { label: '图片', value: images.value.length },
   {
@@ -40,7 +39,7 @@ const stats = computed(() => [
     value: new Set(images.value.filter((item) => item.pageNo).map((item) => item.pageNo)).size
   },
   { label: '有 OCR 文本', value: images.value.filter((item) => item.ocrText).length }
-])
+]) // 统计：均由图片列表得出，「涉及页」只是有图片的页数，不是文档总页数
 
 /** 图片标题：图号 + 图题，都没有时用图片编号兜底 */
 function getTitle(item: AiKnowledgeDocumentImageRespVO) {

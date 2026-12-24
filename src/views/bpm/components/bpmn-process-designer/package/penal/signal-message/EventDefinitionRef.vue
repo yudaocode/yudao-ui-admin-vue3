@@ -15,8 +15,7 @@ const isMessage = ref(false) // 是否为消息事件，否则为信号事件
 const bindRefId = ref<string>() // 引用的消息/信号编号
 const refOptions = ref<Array<{ id: string; name?: string }>>([]) // 可选择的消息/信号
 
-/** 消息中间抛出事件：Flowable 不支持，无法部署 */
-const isMessageThrow = computed(() => isMessage.value && props.type === 'IntermediateThrowEvent')
+const isMessageThrow = computed(() => isMessage.value && props.type === 'IntermediateThrowEvent') // 消息中间抛出事件：Flowable 不支持，无法部署
 
 /** 获取全局 BPMN 设计器实例 */
 function bpmnInstances() {

@@ -27,14 +27,12 @@ const svgRef = ref<SVGSVGElement>()
 const dynamicValue = ref<unknown>(null) // 动态数据最近一次取到的值；只在数据类型为动态数据时显示
 const tip = ref('') // 不能画条码时的提示
 
-/** 条码内容：按当前数据类型取静态文本或动态取数结果（字符串原样保留前导零），切到静态后动态回调写入的值不显示 */
 const text = computed(() =>
   toQrcodeText(
     optionsData.value.dataType === 'dynamicData' ? dynamicValue.value : optionsData.value.staticData
   )
-)
+) // 条码内容：按当前数据类型取静态文本或动态取数结果（字符串原样保留前导零），切到静态后动态回调写入的值不显示
 
-/** 传给 JsBarcode 的配置：线条颜色、条码底色、左右留白（扫码要求的静区；上下固定 4）、是否显示文字、文字大小 */
 const barcodeOptions = computed(() => {
   const setup = optionsSetup.value
   const margin = Number(setup.margin)
@@ -50,7 +48,7 @@ const barcodeOptions = computed(() => {
     lineColor: setup.lineColor || '#000000',
     background: setup.barcodeBackground || '#FFFFFF'
   }
-})
+}) // JsBarcode 配置：margin 为左右留白（扫码要求的静区），上下固定 4
 
 /** 画条码：每次先清空，内容为空、不支持或 JsBarcode 判定无效时不留上一次的条码 */
 function renderBarcode() {

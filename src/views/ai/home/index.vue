@@ -83,7 +83,6 @@ function openSession(session: AiSessionRespVO) {
 const agentLoading = ref(true)
 const agentList = ref<AiAgentRespVO[]>([]) // 当前可用的 Agent
 
-/** 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐；只包含当前可用的 Agent */
 const commonAgents = computed(() => {
   const result: AiAgentRespVO[] = []
   const add = (agent?: AiAgentRespVO) => {
@@ -97,7 +96,7 @@ const commonAgents = computed(() => {
   sessions.forEach((session) => add(agentList.value.find((item) => item.id === session.agentId)))
   agentList.value.forEach(add)
   return result
-})
+}) // 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐；只包含当前可用的 Agent
 
 /** 加载当前可用的 Agent */
 async function getAgentList() {

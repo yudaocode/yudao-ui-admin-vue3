@@ -106,8 +106,9 @@ function selectFile(newFile: File) {
   objectUrl.value = URL.createObjectURL(newFile)
 }
 
-/** 粘贴截图：只在页面激活、且焦点不在输入框时接管，不影响普通的文本粘贴 */
 const active = ref(true)
+
+/** 粘贴截图：只在页面激活、且焦点不在输入框时接管，不影响普通的文本粘贴 */
 useEventListener(document, 'paste', (event: ClipboardEvent) => {
   if (!active.value) {
     return

@@ -25,8 +25,7 @@ const emit = defineEmits<{
 const friendStore = useFriendStore()
 const message = useMessage()
 
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId())
+const currentUserId = computed(() => getCurrentUserId()) // 用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id
 
 const iSentIt = computed(() => props.request.fromUserId === currentUserId.value) // 是不是我发起的（fromUserId === currentUserId）
 
@@ -46,17 +45,15 @@ const peerAvatar = computed(() =>
   iSentIt.value ? props.request.toAvatar : props.request.fromAvatar
 )
 
-/** 透给 UserInfo 的最小用户信息；UserInfo 内部会按 id 调 getSimpleUser 补齐性别 / 部门 */
 const peerUser = computed<User>(() => ({
   id: peerUserId.value,
   nickname: peerNickname.value,
   avatar: peerAvatar.value
-}))
+})) // 透给 UserInfo 的最小用户信息；UserInfo 内部会按 id 调 getSimpleUser 补齐性别 / 部门
 
-/** 各自的 loading 用于按钮 spinner 显示；processing 是跨按钮互斥锁，避免同意 / 拒绝并发提交同一申请 */
 const agreeing = ref(false)
 const refusing = ref(false)
-const processing = ref(false)
+const processing = ref(false) // 跨按钮互斥锁，避免同意 / 拒绝并发提交同一申请
 
 /** 同意申请：互斥锁 + 状态二次校验，避免并发 / 服务端已处理后再次提交 */
 async function handleAgree() {

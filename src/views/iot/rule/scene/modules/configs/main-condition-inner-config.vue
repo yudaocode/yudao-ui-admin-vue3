@@ -72,14 +72,13 @@ const needsValueRequired = computed(
   () => props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST
 ) // 比较值是否必填（属性上报必填，事件/服务可选）
 
-/** 是否需要宽列布局（服务调用和事件上报不需要操作符列，所以值输入列更宽） */
 const isWideValueColumn = computed(() => {
   const wideColumnTriggerTypes = [
     IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE,
     IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST
   ] as number[]
   return wideColumnTriggerTypes.includes(props.triggerType)
-})
+}) // 是否需要宽列布局（服务调用和事件上报不需要操作符列，所以值输入列更宽）
 
 const valueInputLabel = computed(() =>
   props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE ? '服务参数' : '比较值'

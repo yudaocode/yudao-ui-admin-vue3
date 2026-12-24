@@ -108,7 +108,6 @@ const resources = computed<ResourceNode[]>(() => {
   return list
 }) // 资源节点：只包含已启用并且有内容的
 
-/** 节点：Agent 居中，两侧各一列，按列内数量垂直居中 */
 const nodes = computed(() => {
   const left = resources.value.filter((item) => item.side === 'left')
   const right = resources.value.filter((item) => item.side === 'right')
@@ -135,7 +134,7 @@ const nodes = computed(() => {
     ...column(left, -250),
     ...column(right, 260)
   ]
-})
+}) // Agent 居中，两侧各一列，按列内数量垂直居中
 
 const edges = computed(() =>
   resources.value.map((item) => ({

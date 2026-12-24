@@ -28,14 +28,13 @@ function handleOpen() {
 
 const group = computed(() => groupStore.getGroup(props.groupId)) // 当前群（含 ownerUserId / members）
 
-/** 当前用户在群里的角色；优先用 group.members，懒加载未到时回退到 ownerUserId 直判 */
 const myRole = computed(() => {
   const myId = getCurrentUserId()
   if (group.value?.ownerUserId === myId) {
     return ImGroupMemberRole.OWNER
   }
   return group.value?.members?.find((m) => m.userId === myId)?.role
-})
+}) // 当前用户在群里的角色；先按 ownerUserId 直判群主（兼容成员懒加载未到），其余取 group.members
 
 const canManage = computed(
   () => myRole.value === ImGroupMemberRole.OWNER || myRole.value === ImGroupMemberRole.ADMIN

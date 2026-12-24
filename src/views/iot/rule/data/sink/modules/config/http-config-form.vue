@@ -17,7 +17,6 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
 const config = useVModel(props, 'modelValue', emit) as Ref<IotDataSinkHttpConfig>
 
 // noinspection HttpUrlsUsage
-/** URL处理 */
 const urlPrefix = ref('http://')
 const urlPath = ref('')
 const fullUrl = computed(() => (urlPath.value ? urlPrefix.value + urlPath.value : ''))

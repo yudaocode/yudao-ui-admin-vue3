@@ -33,7 +33,6 @@ const draftFormRef = ref<InstanceType<typeof SkillDraftForm>>()
 const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
 const isMarkdown = computed(() => props.file?.fileType === 'md')
 const isSkillMd = computed(() => props.file?.parentId === 0 && props.file?.name === 'SKILL.md') // 是否为根级 SKILL.md
-/** 预览内容：根级 SKILL.md 文首有完整的 --- 头信息时拆出单独展示（兼容 BOM、CRLF），其余作为 Markdown 正文 */
 const preview = computed<{ frontmatter: string | null; body: string }>(() => {
   const match = isSkillMd.value
     ? content.value.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
@@ -48,7 +47,7 @@ const preview = computed<{ frontmatter: string | null; body: string }>(() => {
     frontmatter: match[1].replace(/\r\n/g, '\n'),
     body: content.value.slice(match[0].length)
   }
-})
+}) // 预览内容：根级 SKILL.md 文首完整的 --- 头信息单独展示（兼容 BOM、CRLF），其余为正文
 const dirty = computed(() => !!props.file && props.file.id in props.drafts) // 当前文件是否有未保存的修改
 /** 预览中改名为非 Markdown 文件时，回到编辑模式，避免编辑区被隐藏 */
 watch(isMarkdown, (value) => {

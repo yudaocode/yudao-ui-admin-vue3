@@ -54,7 +54,6 @@ const leaveMessage = ref('')
 const sending = ref(false)
 const emojiVisible = ref(false) // emoji picker 显隐：右侧笑脸按钮切换
 
-/** 弹窗标题：会话视图按 mode 区分「逐条 / 合并转发」；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
     return '选择好友'
@@ -66,7 +65,6 @@ const confirmButtonText = computed(() =>
   selectedKeys.value.length > 1 ? `分别发送（${selectedKeys.value.length}）` : '发送'
 ) // 确认按钮文案：单选「发送」、多选「分别发送(n)」
 
-/** 候选会话：从 store 拿排序后的列表（转发回原会话也允许，与微信一致）；公众号 / 频道单向消息不接受转发，从候选里剔除 */
 const candidateConversations = computed<Conversation[]>(() =>
   conversationStore.getSortedConversationList.filter(
     (conversation) =>
@@ -77,7 +75,7 @@ const candidateConversations = computed<Conversation[]>(() =>
         isGroupQuit(groupStore.getGroup(conversation.targetId))
       )
   )
-)
+) // 候选会话：允许转发回原会话，剔除不接受转发的公众号 / 频道
 
 const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList) // 好友视图候选列表：直接复用 friendStore Lite 视图
 
@@ -93,7 +91,6 @@ function handleEmojiSelect(emoji: string) {
   leaveMessage.value = `${leaveMessage.value}${emoji}`
 }
 
-/** 合并 payload + 序列化 content；merge 模式下一次构造，预览 / 发送共用 */
 const mergeBundle = computed(() => {
   if (
     state.mode !== ImForwardMode.MERGE ||
@@ -104,7 +101,7 @@ const mergeBundle = computed(() => {
   }
   const payload = buildMergeMessagePayload(state.messages, state.sourceConversation)
   return { payload, content: serializeMessage(payload) }
-})
+}) // 合并 payload + 序列化 content；merge 模式下一次构造，预览 / 发送共用
 
 const mergePreview = computed(() => {
   const payload = mergeBundle.value?.payload

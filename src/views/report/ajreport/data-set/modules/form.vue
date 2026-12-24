@@ -176,7 +176,6 @@ const transforms = ref<TransformRow[]>([])
 const isSql = computed(() => formData.value.type === AJ_DATA_SET_TYPE.SQL)
 const dataSources = ref<AjDataSourceRespVO[]>([]) // 数据源精简列表，由数据源下拉加载后回传
 
-/** 所选数据源的执行方式：jdbc、http、mongodb、redis；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明 */
 const sourceFamily = computed<AjDataSourceFamily | undefined>(() => {
   const type = dataSources.value.find((item) => item.code === formData.value.sourceCode)?.type
   if (!type) {
@@ -191,9 +190,8 @@ const sourceFamily = computed<AjDataSourceFamily | undefined>(() => {
   return AJ_HTTP_DATA_SOURCE_TYPES.includes(type)
     ? AJ_DATA_SOURCE_FAMILY.HTTP
     : AJ_DATA_SOURCE_FAMILY.JDBC
-})
+}) // 所选数据源的执行方式：jdbc、http、mongodb、redis；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明
 
-/** MongoDB、Redis 数据源的查询配置示例；其余为 undefined，按 SQL 编辑 */
 const queryExample = computed(() => {
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) {
     return AJ_MONGODB_QUERY_EXAMPLE
@@ -202,10 +200,9 @@ const queryExample = computed(() => {
     return AJ_REDIS_QUERY_EXAMPLE
   }
   return undefined
-})
+}) // MongoDB、Redis 数据源的查询配置示例；其余为 undefined，按 SQL 编辑
 const queryLabel = computed(() => (queryExample.value ? '查询配置' : '查询SQL'))
 
-/** SQL 编辑器下方的说明：按所选数据源的执行方式；类型未知时只给通用说明，不提登录用户变量 */
 const sqlEditorTip = computed(() => {
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.JDBC) {
     return (
@@ -237,7 +234,7 @@ const sqlEditorTip = computed(() => {
     '输入 $ 插入参数：关系型数据库数据源的普通参数按值绑定，类型为 sql 的参数由校验脚本返回 SQL 片段（需脚本权限配置）；' +
     'HTTP 类数据源（如 Elasticsearch SQL）按文本替换。选择数据源后显示对应说明'
   )
-})
+}) // SQL 编辑器下方的说明：按数据源的执行方式区分，类型未知时只给通用说明，不提登录用户变量
 
 const DYNAMIC_SQL_TIP =
   '动态 SQL：第一行写 --#dynamic 开启；--#if 参数（--#if !参数 为没有值）、--#elseif、--#else、--#end ' +

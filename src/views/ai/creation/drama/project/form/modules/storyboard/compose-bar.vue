@@ -17,15 +17,13 @@ const expanded = ref(false)
 const panelRef = ref<InstanceType<typeof DramaComposePanel>>()
 
 const project = computed(() => props.detail.project)
-/** 有成片文件：重新合成中、合成失败、待重新合成时，上次的成片仍可播放、下载 */
-const hasFile = computed(() => !!project.value.composeFileUrl)
+const hasFile = computed(() => !!project.value.composeFileUrl) // 有成片文件：重新合成中、合成失败、待重新合成时，上次的成片仍可播放、下载
 const stale = computed(
   () => project.value.composeStatus === AiDramaStatusEnum.SUCCESS && !!project.value.composeStale
 ) // 待重新合成：上次合成成功后，实际合成输入已变化
-/** 展示的是上次成片：待重新合成，或重新合成中、失败时仍保留的旧文件 */
 const previous = computed(
   () => hasFile.value && (stale.value || project.value.composeStatus !== AiDramaStatusEnum.SUCCESS)
-)
+) // 展示的是上次成片：待重新合成，或重新合成中、失败时仍保留的旧文件
 const successCount = computed(
   () =>
     props.detail.storyboards.filter(

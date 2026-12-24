@@ -15,8 +15,7 @@ const props = withDefaults(
   { iconSize: 14 }
 )
 
-/** 标签 + 图标按 targetType 二分；兜底「个人名片」避免 null 时 UI 空白 */
-const labelInfo = computed(() => getCardLabelInfo(props.card))
+const labelInfo = computed(() => getCardLabelInfo(props.card)) // 标签 + 图标按 targetType 二分；兜底「个人名片」避免 null 时 UI 空白
 </script>
 
 <template>

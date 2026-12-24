@@ -60,7 +60,6 @@ const allItem = computed<GroupMemberLite | null>(() => {
   }
 })
 
-/** 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + el-scrollbar 撑滚动 */
 const memberItems = computed<GroupMemberLite[]>(() =>
   props.members.filter(
     (member) =>
@@ -69,12 +68,11 @@ const memberItems = computed<GroupMemberLite[]>(() =>
       !!member.showName &&
       member.showName.startsWith(props.searchText)
   )
-)
+) // 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + el-scrollbar 撑滚动
 
-/** 键盘导航与 pickActive 走的扁平列表，allItem 在前、memberItems 在后 */
 const showMembers = computed<GroupMemberLite[]>(() =>
   allItem.value ? [allItem.value, ...memberItems.value] : memberItems.value
-)
+) // 键盘导航与 pickActive 走的扁平列表，allItem 在前、memberItems 在后
 
 /** 候选列表变化（用户输入关键词在过滤）→ 重置高亮到首项 + 滚回顶 */
 watch(showMembers, (list) => {

@@ -44,7 +44,6 @@ function openRightMessage(item: KeFuConversationRespVO) {
   emits('change', item)
 }
 
-/** 获得会话最后一条消息的展示文本：文本消息显示内容，其它类型显示类型标签 */
 const getConversationDisplayText = computed(
   () => (lastMessageContentType: number, lastMessageContent: string) => {
     switch (lastMessageContentType) {
@@ -66,7 +65,7 @@ const getConversationDisplayText = computed(
         return ''
     }
   }
-)
+) // 会话最后一条消息的展示文本：文本消息显示内容，其它显示类型标签
 
 //======================= 右键菜单 =======================
 

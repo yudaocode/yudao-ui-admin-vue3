@@ -84,10 +84,9 @@ const shortcutOptions = computed(() => {
   return shortcuts.filter((item) => item.value().every((date) => !isOutOfRange(dayjs(date))))
 })
 
-/** 选择器的 key：选择器类型、快捷项变化时重建，Element Plus 的月份面板只在创建时读取一次快捷项 */
 const pickerKey = computed(
   () => pickerType.value + '|' + shortcutOptions.value.map((item) => item.text).join(',')
-)
+) // 选择器的 key：选择器类型、快捷项变化时重建，Element Plus 的月份面板只在创建时读取一次快捷项
 
 const RANGE_UNITS = ['year', 'month', 'day'] as const // 可选范围的单位：年、月、天；其他值按月（配置的默认单位）
 type RangeUnit = (typeof RANGE_UNITS)[number]
@@ -106,12 +105,11 @@ function toRangeCount(value: unknown): number | undefined {
   return Number.isFinite(count) && count >= 0 ? Math.floor(count) : undefined
 }
 
-/** 是否配置了可选范围（往前、往后任一数量有效）；没有配置时日期、快捷项都不限制 */
 const hasRange = computed(
   () =>
     toRangeCount(optionsSetup.value.beforeNumber) !== undefined ||
     toRangeCount(optionsSetup.value.afterNumber) !== undefined
-)
+) // 是否配置了可选范围（往前、往后任一数量有效）；没有配置时日期、快捷项都不限制
 
 /**
  * 是否超出可选范围：以今天为基准，早于往前 N 个单位、晚于往后 N 个单位的日期不可选，边界当天可选；

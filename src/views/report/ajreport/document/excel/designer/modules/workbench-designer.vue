@@ -61,8 +61,7 @@ const ready = ref(false) // 工作台已挂载：之前不允许保存、导入�
 const runtimeVersion = ref('')
 const saving = ref(false)
 const importing = ref(false) // 导入进行中：解析、挂载（见 XlsxImportForm）
-/** 保存或导入进行中：不能切换到经典设计器（整页跳转会丢下进行中的保存、导入） */
-const busy = computed(() => saving.value || importing.value)
+const busy = computed(() => saving.value || importing.value) // 保存或导入进行中：不能切换到经典设计器（整页跳转会丢下进行中的保存、导入）
 const reportName = ref('') // 报表管理里的报表名称，显示在工具栏
 // 当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表设置
 const currentChart = ref<AjExcelChart | null>(null)

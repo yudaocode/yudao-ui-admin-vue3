@@ -72,14 +72,13 @@ const textPayload = computed(() =>
   isText.value ? (parsedContent.value as TextMessage | null) : null
 )
 
-/** 文本气泡 segment 数组：mention 高亮 + URL 自动识别 + 普通文本三段拼接 */
 const textSegments = computed(() => {
   const content = textPayload.value?.content
   if (!content) {
     return []
   }
   return parseTextSegments(content, props.mentions || [])
-})
+}) // 文本气泡 segment 数组：mention 高亮 + URL 自动识别 + 普通文本三段拼接
 const imagePayload = computed(() =>
   isImage.value ? (parsedContent.value as ImageMessage | null) : null
 )
@@ -109,7 +108,6 @@ const mergePreviewLines = computed(() => {
 }) // 合并消息内嵌前 N 条派生「{昵称}：{摘要}」
 
 const FACE_DIMENSION_MAX = 2048
-/** 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底 */
 const facePayload = computed(() => {
   if (!isFace.value) {
     return null
@@ -121,7 +119,7 @@ const facePayload = computed(() => {
   const sanitize = (v: number | undefined) =>
     v && v > 0 && v <= FACE_DIMENSION_MAX ? v : undefined
   return { ...raw, width: sanitize(raw.width), height: sanitize(raw.height) }
-})
+}) // 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底
 
 const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标 + 配色：按扩展名分发
 

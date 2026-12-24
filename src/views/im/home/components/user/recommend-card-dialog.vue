@@ -43,7 +43,6 @@ const leaveMessage = ref('')
 const sending = ref(false)
 const emojiVisible = ref(false) // 表情面板显隐：右侧 smile icon 切换
 
-/** 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
     return '选择好友'
@@ -51,7 +50,6 @@ const headerTitle = computed(() => {
   return isGroupConversation(target.value?.targetType) ? '把这个群推荐给朋友' : '把他推荐给朋友'
 })
 
-/** 候选会话：从 store 拿排序后的列表（hide 由 Panel 接 hideKeys 过滤）；历史退群群不可被推荐选中（选了后端也会拒） */
 const candidateConversations = computed<Conversation[]>(() =>
   conversationStore.getSortedConversationList.filter(
     (conversation) =>
@@ -60,16 +58,15 @@ const candidateConversations = computed<Conversation[]>(() =>
         isGroupQuit(groupStore.getGroup(conversation.targetId))
       )
   )
-)
+) // 候选会话：从 store 拿排序后的列表（hide 由 Panel 接 hideKeys 过滤）；历史退群群不可被推荐选中（选了后端也会拒）
 
-/** 隐藏 key：不能把名片推回名片本身的会话（用户名片避免自推、群名片避免推回该群） */
 const hideKeys = computed<string[]>(() => {
   const t = target.value
   if (!t) {
     return []
   }
   return [getConversationKey({ type: t.targetType, targetId: t.targetId })]
-})
+}) // 隐藏 key：不能把名片推回名片本身的会话（用户名片避免自推、群名片避免推回该群）
 
 const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList) // 好友视图候选列表：直接复用 friendStore Lite 视图
 

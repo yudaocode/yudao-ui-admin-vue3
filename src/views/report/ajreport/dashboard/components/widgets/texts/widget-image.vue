@@ -29,12 +29,10 @@ const transStyle = computed(() =>
 const dynamicValue = ref<unknown>() // 动态数据取回的地址（原值）
 const dynamicFailed = ref(false) // 动态地址加载失败
 const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData')
-/** 生效的动态地址：只用可信地址（见 imageUrl.ts）；为空、不可信、加载失败时为空串 */
 const dynamicUrl = computed(() =>
   isDynamicData.value && !dynamicFailed.value ? toTrustedImageUrl(dynamicValue.value) : ''
-)
-/** 显示的图片：动态地址可用时用它，否则退回「图片地址」配置的默认图（静态数据、旧大屏同原来） */
-const imageUrl = computed(() => dynamicUrl.value || transStyle.value.imageAdress)
+) // 生效的动态地址：只用可信地址（见 imageUrl.ts）；为空、不可信、加载失败时为空串
+const imageUrl = computed(() => dynamicUrl.value || transStyle.value.imageAdress) // 显示的图片：动态地址可用时用它，否则退回「图片地址」配置的默认图（静态数据、旧大屏同原来）
 /** 动态地址加载失败：退回默认图；默认图本身失败时同原来，不处理 */
 function handleImageError() {
   if (dynamicUrl.value) {
@@ -49,8 +47,7 @@ function handleImageError() {
 const zoomable = computed(
   () => props.ispreview && !asBackground.value && !!transStyle.value.clickZoom && !!imageUrl.value
 )
-/** 放大按钮的可访问名称：带上图层名称，同一大屏有多张图片时可区分 */
-const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片'))
+const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片')) // 放大按钮的可访问名称：带上图层名称，同一大屏有多张图片时可区分
 let closeViewer: (() => void) | undefined // 当前打开的放大预览，组件卸载（离开页面、定时刷新重建）时一并关闭
 
 /** 放大预览图片 */

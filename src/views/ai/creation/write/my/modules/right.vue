@@ -29,7 +29,6 @@ const props = defineProps({
 
 const emits = defineEmits(['update:content', 'stopStream'])
 
-/** 通过计算属性，双向绑定，更改生成的内容，考虑到用户想要更改生成文章的情况 */
 const compContent = computed({
   get() {
     return props.content

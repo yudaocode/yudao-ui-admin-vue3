@@ -32,7 +32,6 @@ const processNodeTree = useWatchNode(props)
 provide('readonly', props.readonly)
 
 // TODO 可优化：拖拽有点卡顿
-/** 拖拽、放大缩小等操作 */
 let scaleValue = ref(100)
 const MAX_SCALE_VALUE = 200
 const MIN_SCALE_VALUE = 50

@@ -269,7 +269,6 @@ function outputFieldsOf(node: GraphNode, inside = false): string[] {
   ]
 }
 
-/** 可引用变量；条件、并行分支内的节点能否在汇合后引用，由后端校验 */
 const references = computed(() => {
   const selected = selectedNode.value
   return upstreamNodes.value.flatMap((node: GraphNode) =>
@@ -277,7 +276,7 @@ const references = computed(() => {
       (field) => `{{${node.id}.${field}}}`
     )
   )
-})
+}) // 可引用变量；条件、并行分支内的节点能否在汇合后引用，由后端校验
 
 const selectedOutputs = computed(() => {
   const node = selectedNode.value
@@ -339,14 +338,13 @@ function handleConnect({ source, target, sourceHandle }: Connection) {
   })
 }
 
-/** 添加节点的目标循环：选中循环或循环体内的节点时，新节点放进该循环（循环不能嵌套） */
 const targetLoopId = computed(() => {
   const node = selectedNode.value
   if (!node) {
     return undefined
   }
   return node.type === AiWorkflowNodeTypeEnum.LOOP ? node.id : node.parentNode || undefined
-})
+}) // 添加节点的目标循环：选中循环或循环体内的节点时，新节点放进该循环（循环不能嵌套）
 
 const locked = ref(false) // 画布锁定：不能拖动、连线、删除、添加节点
 const libraryOpen = ref(false) // 工具栏打开的节点库

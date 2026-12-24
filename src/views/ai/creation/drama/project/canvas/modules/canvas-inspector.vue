@@ -108,7 +108,6 @@ const businessImage = computed(() => {
 }) // 关联的角色形象、场景：候选图、选用、失败原因
 const candidates = computed(() => businessImage.value?.imageUrls || [])
 const selectedIndex = computed(() => businessImage.value?.selectedIndex)
-/** 失败原因：仅关联的任务为已失败时展示；镜头按视频状态，其它按图片状态 */
 const errorMessage = computed(() => {
   const business = props.node.data.business
   if (business?.type === 'storyboard') {
@@ -121,7 +120,7 @@ const errorMessage = computed(() => {
   }
   const image = businessImage.value
   return image?.status === AiDramaStatusEnum.FAIL ? image.errorMessage : undefined
-})
+}) // 失败原因：仅关联的任务为已失败时展示；镜头按视频状态，其它按图片状态
 // DONE @AI：unocss 下？简化下；（根容器改为 UnoCSS，去掉样式块）
 </script>
 

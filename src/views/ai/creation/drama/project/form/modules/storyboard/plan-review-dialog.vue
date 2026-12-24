@@ -15,8 +15,7 @@ const dialogVisible = ref(false)
 const importing = ref(false)
 const candidates = ref<AiDramaStoryboardRespVO[][]>([])
 const candidateIndex = ref(0)
-/** 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准 */
-const context = ref<{ projectId: number; scriptId?: number }>()
+const context = ref<{ projectId: number; scriptId?: number }>() // 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准
 /** 当前项目、剧本的标识：用于判断窗口是否已变化 */
 function getContextKey() {
   return context.value ? `${context.value.projectId}:${context.value.scriptId}` : ''

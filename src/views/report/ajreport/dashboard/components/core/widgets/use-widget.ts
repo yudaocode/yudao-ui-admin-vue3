@@ -59,7 +59,6 @@ export const useWidget = (
   const optionsSetup = computed(() => props.value!.setup || {}) // 配置
   const optionsData = computed(() => props.value!.data || {}) // 数据
   const optionsStyle = computed(() => props.value!.position || {}) // 坐标
-  /** 外层容器样式；图表族共用，背景等字段不同的组件各自定义 */
   const styleObj = computed(() => ({
     position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
     width: optionsStyle.value.width + 'px',
@@ -67,8 +66,7 @@ export const useWidget = (
     left: optionsStyle.value.left + 'px',
     top: optionsStyle.value.top + 'px',
     background: optionsSetup.value.background
-  }))
-  /** 所有组件的联动配置 */
+  })) // 外层容器样式；图表族共用，背景等字段不同的组件各自定义
   const allComponentLinkage = computed<ComponentLinkage[]>(() => linkageState.allComponentLinkage)
 
   /** 本组件保存了联动配置（setup.componentLinkage）才作联动源 */
@@ -100,8 +98,7 @@ export const useWidget = (
     (optionsSetup.value.clickAction === CLICK_ACTION.LINK ||
       optionsSetup.value.clickAction === CLICK_ACTION.DIALOG)
 
-  /** 点击动作「弹窗」要打开的地址；为空时弹窗关闭。由组件模板里的 ClickActionDialog 显示 */
-  const clickDialogUrl = ref('')
+  const clickDialogUrl = ref('') // 点击动作「弹窗」要打开的地址；为空时弹窗关闭。由组件模板里的 ClickActionDialog 显示
 
   /**
    * 执行点击动作：按 setup.clickUrl 代入点击值生成地址（见 buildClickActionUrl），地址无效时不执行。

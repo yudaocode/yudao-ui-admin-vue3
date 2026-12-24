@@ -44,8 +44,7 @@ const { delView } = useTagsViewStore()
 const userStore = useUserStore()
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-/** 是否新增：新增、修改是两个路由，修改的路由带编号 */
-const creating = computed(() => route.params.id === undefined)
+const creating = computed(() => route.params.id === undefined) // 是否新增：新增、修改是两个路由，修改的路由带编号
 /** 新增时的智能体类型：由列表页经路由 query 的 agentMode 指定，刷新后保留；缺省为本地 ReAct。修改时以后端为准 */
 const createAgentMode =
   creating.value && Number(route.query.agentMode) === AiAgentModeEnum.A2A
@@ -127,8 +126,7 @@ const formRules = reactive({
   ]
 })
 const formRef = ref<FormInstance>()
-/** 是否为远端 A2A：新增时由路由 query 决定，修改时以后端返回为准，页面内不可切换 */
-const a2a = computed(() => formData.value.agentMode === AiAgentModeEnum.A2A)
+const a2a = computed(() => formData.value.agentMode === AiAgentModeEnum.A2A) // 是否为远端 A2A：新增时由路由 query 决定，修改时以后端返回为准，页面内不可切换
 const chatable = computed(
   () => formData.value.status === undefined || formData.value.status === CommonStatusEnum.ENABLE
 ) // 是否可以去对话：停用的 Agent 不能发起对话

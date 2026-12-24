@@ -81,8 +81,7 @@ const imageModels = ref<AiModelRespVO[]>([])
 const videoModels = ref<AiModelRespVO[]>([])
 const voiceModels = ref<AiModelRespVO[]>([])
 
-/** 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来 */
-const detail = ref<AiDramaProjectDetailRespVO>(props.detail)
+const detail = ref<AiDramaProjectDetailRespVO>(props.detail) // 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来
 watch(
   () => props.detail,
   (value) => (detail.value = value)

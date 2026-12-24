@@ -37,7 +37,6 @@ defineEmits<{
   'add-member': []
 }>()
 
-/** 网格列数；按人数自适应；返回 UnoCSS class 字面量让 JIT 扫描器静态识别 */
 const gridColsClass = computed(() => {
   const n = props.participants.length
   if (n <= 1) {
@@ -47,7 +46,7 @@ const gridColsClass = computed(() => {
     return 'grid-cols-2'
   }
   return 'grid-cols-3'
-})
+}) // 网格列数；按人数自适应；返回 UnoCSS class 字面量让 JIT 扫描器静态识别
 
 const localVideoRef = useMediaStreamElement<HTMLVideoElement>(() => props.localStream)
 const remoteVideoRef = useMediaStreamElement<HTMLVideoElement>(() => props.remoteVideoStream)

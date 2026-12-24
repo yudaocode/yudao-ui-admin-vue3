@@ -46,16 +46,14 @@ function getTargetSize(size: number): number {
   return Math.max(Math.round(size * dpr), 64)
 }
 
-/** store 里整群成员是否「完整加载」过；只在为 true 时才拼图，避免列表场景批量发接口 */
 const loadedMembers = computed<GroupMember[] | null>(() => {
   const g = groupStore.getGroup(props.groupId)
   if (!g?.membersLoaded || !g.members) {
     return null
   }
   return g.members
-})
+}) // store 里整群成员「完整加载」过才返回并拼图，避免列表场景批量发接口
 
-/** 前 9 个成员的拼图入参；name 走 getMemberDisplayName 口径（好友备注 > 群昵称 > 真实昵称） */
 const memberItems = computed(() => {
   const members = loadedMembers.value
   if (!members) {
@@ -65,12 +63,11 @@ const memberItems = computed(() => {
     avatar: m.avatar || '',
     name: getMemberDisplayName(m, friendStore.getFriend(m.userId))
   }))
-})
+}) // 前 9 个成员的拼图入参；name 走 getMemberDisplayName 口径（好友备注 > 群昵称 > 真实昵称）
 
-/** 成员快照签名：拼 (avatar, name) 字段，原地修改任一字段都会让 watch 重算 */
 const memberSignature = computed(() =>
   memberItems.value.map((it) => `${it.avatar}#${it.name}`).join('|')
-)
+) // 成员快照签名：拼 (avatar, name) 字段，原地修改任一字段都会让 watch 重算
 
 /** 走 buildGroupAvatar 拼图并写回 mergedUrl；mergeToken 校验避免老 await 覆盖新结果 */
 async function applyMerge(key: string, targetSize: number): Promise<void> {

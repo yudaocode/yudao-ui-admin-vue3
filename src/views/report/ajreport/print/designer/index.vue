@@ -108,11 +108,10 @@ const tryRows = ref<Record<string, any>[] | null>(null) // 试查结果；null �
 // 当前数据集的请求（字段与参数、试查）：切换数据集时中止，上一次还没返回的请求返回后丢弃
 let dataSetAbort = new AbortController()
 
-/** 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回 */
 const unavailableSetCode = computed(() => {
   const saved = template.value?.setCode
   return saved && !dataSetOptions.value.some((item) => item.code === saved) ? saved : ''
-})
+}) // 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回
 const isSavedDataSet = computed(() => !!setCode.value && setCode.value === template.value?.setCode) // 当前选择与库里保存的关联一致：试查走模板取数接口
 const dataSetTitle = computed(() =>
   dataSetMeta.value ? `${dataSetMeta.value.name}（${setCode.value}）` : setCode.value
@@ -264,7 +263,6 @@ async function handleTry() {
   }
 }
 
-/** 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径 */
 const fieldGroups = computed<FieldGroup[]>(() => {
   const groups: FieldGroup[] = []
   if (setCode.value) {
@@ -299,7 +297,7 @@ const fieldGroups = computed<FieldGroup[]>(() => {
     ]
   })
   return groups
-})
+}) // 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径
 
 const fieldOptions = computed(() =>
   uniqueByField(

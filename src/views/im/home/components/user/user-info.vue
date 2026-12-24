@@ -64,10 +64,9 @@ const deptText = computed(() => full.value?.deptName)
 const genderIcon = computed(() => getGenderIcon(full.value?.sex))
 const genderColor = computed(() => getGenderColor(full.value?.sex))
 
-/** 好友关系记录：来源 / 添加时间 / 是否拉黑从这里取（仅 friend 态下才有意义） */
 const friendInfo = computed(() =>
   props.user?.id ? friendStore.getFriend(props.user.id) : undefined
-)
+) // 好友关系记录：来源 / 添加时间 / 是否拉黑从这里取（仅 friend 态下才有意义）
 
 const isBlocked = computed(() => !!friendInfo.value?.blocked) // 是否已拉黑：菜单项「加入黑名单 / 移出黑名单」按这个切换
 

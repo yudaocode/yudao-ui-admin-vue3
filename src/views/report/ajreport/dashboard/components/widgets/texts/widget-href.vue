@@ -25,10 +25,8 @@ const FLEX_ALIGN = {
 } // 水平、垂直对齐对应的 flex 取值
 
 const transStyle = computed(() => objToOne(props.value))
-/** 图标地址：只用 http、https 或本站路径（见 imageUrl.ts），没配置或不可信时不显示图标 */
-const iconUrl = computed(() => toTrustedImageUrl(transStyle.value.iconUrl))
-/** 图标在文字后面（setup.iconPosition 为右、下），即原帖的右左、下上：用 order 排到文字后面 */
-const iconAfterText = computed(() => ['right', 'bottom'].includes(transStyle.value.iconPosition))
+const iconUrl = computed(() => toTrustedImageUrl(transStyle.value.iconUrl)) // 图标地址：只用 http、https 或本站路径（见 imageUrl.ts），没配置或不可信时不显示图标
+const iconAfterText = computed(() => ['right', 'bottom'].includes(transStyle.value.iconPosition)) // 图标在文字后面（setup.iconPosition 为右、下），即原帖的右左、下上：用 order 排到文字后面
 /**
  * 按 flex 排列图标和文字：有图标，或垂直对齐不是顶部（setup.verticalAlign）时。
  * 图标在左右时横排、在上下时竖排；不用 row-reverse、column-reverse，否则 flex-start、flex-end 会反过来，

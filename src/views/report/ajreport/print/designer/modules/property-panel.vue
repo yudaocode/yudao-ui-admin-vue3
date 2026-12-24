@@ -140,7 +140,6 @@ function has(key: string) {
   return !!props.selection?.optionNames.includes(key)
 }
 
-/** 选中元素的属性分组：只列元素支持、且在允许清单里的属性；位置、字段等单独编辑的属性不重复列出 */
 const groups = computed(() => {
   if (!props.selection) {
     return []
@@ -159,7 +158,7 @@ const groups = computed(() => {
     result.push({ title: '其他', keys: others })
   }
   return result.filter((group) => group.keys.length)
-})
+}) // 选中元素的属性分组：只列元素支持、且在允许清单里的属性；位置、字段等单独编辑的属性不重复列出
 
 /** 修改元素属性 */
 function emitOption(key: string, value: any) {
