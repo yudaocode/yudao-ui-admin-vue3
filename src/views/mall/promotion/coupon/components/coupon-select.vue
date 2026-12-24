@@ -6,7 +6,7 @@ import type {
 import type { FormInstance } from 'element-plus'
 
 import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
-import { DICT_TYPE, CouponTemplateTakeTypeEnum } from '@/utils/constants'
+import { CommonStatusEnum, CouponTemplateTakeTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import {
   discountFormat,
@@ -37,6 +37,7 @@ const queryParams = reactive<CouponTemplatePageReqVO>({
   pageSize: 10,
   name: undefined,
   discountType: undefined,
+  status: CommonStatusEnum.ENABLE, // 只查询启用的优惠券模板
   canTakeTypes: [CouponTemplateTakeTypeEnum.USER.type] // 只获得直接领取的券
 })
 const queryFormRef = ref<FormInstance>()

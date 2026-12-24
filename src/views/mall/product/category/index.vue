@@ -5,7 +5,7 @@ import type { FormInstance, TableInstance } from 'element-plus'
 import type { ProductCategoryListReqVO, ProductCategoryRespVO } from '@/api/mall/product/category'
 
 import { deleteCategory, getCategoryList } from '@/api/mall/product/category'
-import { DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { eachTree, handleTree } from '@/utils/tree'
 
@@ -160,9 +160,9 @@ onMounted(handleRefresh)
       />
       <ElTableColumn label="操作" align="center" min-width="180">
         <template #default="scope">
-          <!-- 后端只允许一级分类作为上级 -->
+          <!-- 后端只允许启用的一级分类作为上级 -->
           <ElButton
-            v-if="scope.row.parentId === 0"
+            v-if="scope.row.parentId === 0 && scope.row.status === CommonStatusEnum.ENABLE"
             link
             type="primary"
             @click="handleForm(undefined, scope.row.id)"
