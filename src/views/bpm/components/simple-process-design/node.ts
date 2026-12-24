@@ -18,6 +18,7 @@ import {
   ProcessVariableEnum
 } from '@/utils/constants'
 import { parseFormFields } from '@/components/form-create'
+import { getSubFieldPermissionField } from '@/views/bpm/utils'
 
 import {
   SimpleFlowNode,
@@ -26,7 +27,6 @@ import {
   ConditionGroup,
   COMPARISON_OPERATORS
 } from './consts'
-import { getSubFieldPermissionField } from './utils'
 
 /** 监听节点属性变化并同步到本地节点 */
 export function useWatchNode(props: { flowNode: SimpleFlowNode }): Ref<SimpleFlowNode> {
