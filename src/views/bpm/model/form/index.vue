@@ -12,6 +12,7 @@ import { getProcessDefinition } from '@/api/bpm/definition'
 import { getSimpleFormList } from '@/api/bpm/form'
 import { createModel, deployModel, getModel, updateModel } from '@/api/bpm/model'
 import { getSimpleDeptList } from '@/api/system/dept'
+import { buildStatusOptions } from '@/utils/format'
 import { getSimpleUserList } from '@/api/system/user'
 import { useTagsView } from '@/hooks/web/useTagsView'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -168,9 +169,9 @@ async function initData() {
   }
 
   // 获取表单列表
-  formList.value = await getSimpleFormList()
+  formList.value = buildStatusOptions(await getSimpleFormList())
   // 获取分类列表
-  categoryList.value = await getSimpleCategoryList()
+  categoryList.value = buildStatusOptions(await getSimpleCategoryList())
   // 获取用户列表
   userList.value = await getSimpleUserList()
   // 获取部门列表

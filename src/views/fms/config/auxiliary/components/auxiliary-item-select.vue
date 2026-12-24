@@ -3,6 +3,7 @@ import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
 
 import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
 import { isIdType, parseId } from '@/utils'
+import { buildStatusOptions } from '@/utils/format'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 defineOptions({ name: 'FmsAuxiliaryItemSelect' })
@@ -35,6 +36,7 @@ const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
 const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([])
+const auxiliaryItemOptions = computed(() => buildStatusOptions(auxiliaryItemList.value)) // 下拉选项，停用项置底并禁用
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -103,8 +105,9 @@ defineExpose({ format })
     @update:model-value="handleChange"
   >
     <ElOption
-      v-for="item in auxiliaryItemList"
+      v-for="item in auxiliaryItemOptions"
       :key="item.id"
+      :disabled="item.disabled"
       :label="`${item.code} ${item.name}`"
       :value="item.id"
     />

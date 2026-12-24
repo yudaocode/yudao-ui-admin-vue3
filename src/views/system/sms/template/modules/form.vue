@@ -9,6 +9,7 @@ import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
 import { createSmsTemplate, getSmsTemplate, updateSmsTemplate } from '@/api/system/sms/template'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'SystemSmsTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -108,13 +109,14 @@ defineExpose({ open })
       <ElFormItem label="短信渠道编号" prop="channelId">
         <ElSelect v-model="formData.channelId" placeholder="请选择短信渠道编号">
           <ElOption
-            v-for="channel in channelList"
+            v-for="channel in buildStatusOptions(channelList)"
             :key="channel.id"
             :label="
               channel.signature +
               `【 ${getDictLabel(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE, channel.code)}】`
             "
             :value="channel.id"
+            :disabled="channel.disabled"
           />
         </ElSelect>
       </ElFormItem>

@@ -3,6 +3,7 @@
 import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 
 import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'IotSceneRuleSelect' })
 
@@ -17,7 +18,7 @@ withDefaults(
 const modelValue = defineModel<number | number[]>() // 场景联动规则编号，多选时是编号数组
 
 const loading = ref(false)
-const list = ref<IotSceneRuleRespVO[]>([]) // 已启用的场景联动规则
+const list = ref<IotSceneRuleRespVO[]>([]) // 场景联动规则列表
 
 /** 加载场景联动规则列表 */
 async function getList() {
@@ -47,6 +48,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-model="modelValue" :placeholder="placeholder" :loading="loading" filterable>
-    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in buildStatusOptions(list)"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

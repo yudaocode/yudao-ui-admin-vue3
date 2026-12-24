@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
-import { getRecruitChannel, getSimpleRecruitChannelList } from '@/api/hrm/recruit/channel'
+import { getSimpleRecruitChannelList } from '@/api/hrm/recruit/channel'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'HrmRecruitChannelSelect' })
 
@@ -28,40 +29,14 @@ const emit = defineEmits<{
 }>() // 定义 modelValue 更新和 change 事件
 
 const channelList = ref<HrmRecruitChannelRespVO[]>([]) // 招聘渠道列表
-const selectedChannel = ref<HrmRecruitChannelRespVO>() // 当前回显的停用招聘渠道
 const loading = ref(false) // 招聘渠道列表的加载中
-const channelOptions = computed(() => {
-  const options = channelList.value.filter(
-    (channel): channel is HrmRecruitChannelRespVO & { id: number } =>
-      channel.id !== undefined && !props.excludeIds.includes(channel.id)
-  )
-  const currentChannel = selectedChannel.value
-  if (
-    currentChannel?.id === undefined ||
-    props.excludeIds.includes(currentChannel.id) ||
-    options.some((channel) => channel.id === currentChannel.id)
-  ) {
-    return options
-  }
-  return [currentChannel as HrmRecruitChannelRespVO & { id: number }, ...options]
-})
+const channelOptions = computed(() =>
+  buildStatusOptions(channelList.value.filter((channel) => !props.excludeIds.includes(channel.id)))
+)
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
 })
-
-/** 补充当前选中的招聘渠道，支持已停用渠道回显 */
-async function ensureSelectedChannel() {
-  const channelId = props.modelValue
-  selectedChannel.value = undefined
-  if (channelId == null || channelList.value.some((channel) => channel.id === channelId)) {
-    return
-  }
-  const channel = await getRecruitChannel(channelId)
-  if (props.modelValue === channelId && channel?.id === channelId) {
-    selectedChannel.value = channel
-  }
-}
 
 /** 选中变化 */
 function handleChange(value: number | undefined) {
@@ -76,7 +51,6 @@ async function getChannelList() {
   loading.value = true
   try {
     channelList.value = await getSimpleRecruitChannelList()
-    await ensureSelectedChannel()
   } finally {
     loading.value = false
   }
@@ -87,17 +61,6 @@ function format(value?: number) {
   const id = arguments.length > 0 ? value : props.modelValue
   return channelOptions.value.find((channel) => channel.id === id)?.name ?? ''
 }
-
-watch(
-  () => props.modelValue,
-  async () => {
-    // 列表加载完成后会统一补查
-    if (loading.value) {
-      return
-    }
-    await ensureSelectedChannel()
-  }
-)
 
 /** 初始化 */
 onMounted(getChannelList)
@@ -122,6 +85,7 @@ defineExpose({ format })
       :key="channel.id"
       :label="channel.name"
       :value="channel.id"
+      :disabled="channel.disabled"
     />
   </ElSelect>
 </template>

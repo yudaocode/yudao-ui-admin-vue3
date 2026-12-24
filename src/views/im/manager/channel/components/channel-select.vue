@@ -2,6 +2,7 @@
 import type { ImChannelRespVO } from '@/api/im/manager/channel'
 
 import { getSimpleChannelList } from '@/api/im/manager/channel'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ImChannelSelect' })
 
@@ -16,6 +17,7 @@ const channelId = computed({
 })
 
 const channelList = ref<ImChannelRespVO[]>([])
+const options = computed(() => buildStatusOptions(channelList.value))
 
 /** 加载频道精简列表 */
 async function getList() {
@@ -37,6 +39,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-model="channelId" class="!w-full" placeholder="请选择频道">
-    <ElOption v-for="c in channelList" :key="c.id" :label="c.name" :value="c.id" />
+    <ElOption
+      v-for="item in options"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

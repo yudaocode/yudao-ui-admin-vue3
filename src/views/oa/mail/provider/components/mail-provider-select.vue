@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
 import { getSimpleMailProviderList } from '@/api/oa/mail/provider'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'OaMailProviderSelect' })
 
@@ -13,7 +14,8 @@ const props = withDefaults(
   { disabled: false, clearable: true }
 )
 const emit = defineEmits<{ 'update:modelValue': [value: number | undefined] }>()
-const list = ref<OaMailProviderRespVO[]>([]) // 启用的邮箱服务配置
+const list = ref<OaMailProviderRespVO[]>([]) // 邮箱服务配置
+const options = computed(() => buildStatusOptions(list.value)) // 停用项置底并禁用
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -44,6 +46,12 @@ defineExpose({ format })
     filterable
     class="w-full"
   >
-    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
+    <ElOption
+      v-for="item in options"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id!"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

@@ -1,8 +1,9 @@
-<!-- 客户选择器：只列启用客户 -->
+<!-- 客户选择器：停用客户置底并禁选 -->
 <script lang="ts" setup>
 import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 
 import { getSimpleCustomerList } from '@/api/erp/sale/customer'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ErpCustomerSelect', inheritAttrs: false })
 
@@ -21,7 +22,7 @@ const emit = defineEmits<{
 }>()
 const modelValue = defineModel<number>() // 客户编号
 
-const customerList = ref<ErpCustomerRespVO[]>([])
+const customerList = ref<(ErpCustomerRespVO & { disabled: boolean })[]>([])
 
 /** 选中变化 */
 function handleChange(value: number | undefined) {
@@ -39,7 +40,7 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  customerList.value = await getSimpleCustomerList()
+  customerList.value = buildStatusOptions(await getSimpleCustomerList())
 })
 
 /** 供父组件获取选项的显示文本 */
@@ -55,6 +56,12 @@ defineExpose({ format })
     filterable
     @change="handleChange"
   >
-    <ElOption v-for="item in customerList" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in customerList"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

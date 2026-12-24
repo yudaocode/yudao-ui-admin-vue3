@@ -10,7 +10,7 @@ import { getSimpleSpuList } from '@/api/mall/product/spu'
 import { deleteArticle, getArticlePage } from '@/api/mall/promotion/article'
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 import { createImageViewer } from '@/components/image-viewer'
-import { DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
@@ -116,7 +116,9 @@ onMounted(async () => {
           @keyup.enter="handleQuery"
         >
           <ElOption
-            v-for="item in categoryList"
+            v-for="item in categoryList.filter(
+              (category) => category.status === CommonStatusEnum.ENABLE
+            )"
             :key="item.id"
             :label="item.name"
             :value="item.id"

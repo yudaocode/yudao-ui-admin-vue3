@@ -2,6 +2,7 @@
 import type { MemberGroupSimpleRespVO } from '@/api/member/group'
 
 import { getSimpleGroupList } from '@/api/member/group'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'MemberGroupSelect' })
 
@@ -44,6 +45,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-model="groupId" placeholder="请选择用户分组" clearable class="!w-240px">
-    <ElOption v-for="group in groupOptions" :key="group.id" :label="group.name" :value="group.id" />
+    <ElOption
+      v-for="group in buildStatusOptions(groupOptions)"
+      :key="group.id"
+      :disabled="group.disabled"
+      :label="group.name"
+      :value="group.id"
+    />
   </ElSelect>
 </template>

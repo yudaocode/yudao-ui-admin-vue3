@@ -57,6 +57,9 @@ export const deleteManagerChannel = async (id: number) => {
 }
 
 /** 查询频道精简列表 */
-export const getSimpleChannelList = async () => {
-  return await request.get<ImChannelRespVO[]>({ url: '/im/manager/channel/simple-list' })
+export const getSimpleChannelList = async (status?: number) => {
+  return await request.get<ImChannelRespVO[]>({
+    url: '/im/manager/channel/simple-list',
+    params: { status }
+  })
 }

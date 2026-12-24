@@ -1,8 +1,9 @@
-<!-- 仓库选择器：只列启用仓库，父级已加载列表时通过 options 共用 -->
+<!-- 仓库选择器：停用仓库置底且不可选，父级已加载列表时通过 options 共用 -->
 <script lang="ts" setup>
 import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
 import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ErpWarehouseSelect', inheritAttrs: false })
 
@@ -24,7 +25,7 @@ const emit = defineEmits<{
 const modelValue = defineModel<number>() // 仓库编号
 
 const warehouseList = ref<ErpWarehouseRespVO[]>([])
-const warehouseOptions = computed(() => props.options ?? warehouseList.value)
+const warehouseOptions = computed(() => buildStatusOptions(props.options ?? warehouseList.value))
 
 /** 选中变化 */
 function handleChange(value: number | undefined) {
@@ -61,6 +62,12 @@ defineExpose({ format })
     filterable
     @change="handleChange"
   >
-    <ElOption v-for="item in warehouseOptions" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in warehouseOptions"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

@@ -1,8 +1,9 @@
-<!-- 供应商选择器：只列启用供应商 -->
+<!-- 供应商选择器：停用供应商置底并禁选 -->
 <script lang="ts" setup>
 import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 
 import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ErpSupplierSelect', inheritAttrs: false })
 
@@ -21,7 +22,7 @@ const emit = defineEmits<{
 }>()
 const modelValue = defineModel<number>() // 供应商编号
 
-const supplierList = ref<ErpSupplierRespVO[]>([])
+const supplierList = ref<(ErpSupplierRespVO & { disabled: boolean })[]>([])
 
 /** 选中变化 */
 function handleChange(value: number | undefined) {
@@ -39,7 +40,7 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  supplierList.value = await getSimpleSupplierList()
+  supplierList.value = buildStatusOptions(await getSimpleSupplierList())
 })
 
 /** 供父组件获取选项的显示文本 */
@@ -55,6 +56,12 @@ defineExpose({ format })
     filterable
     @change="handleChange"
   >
-    <ElOption v-for="item in supplierList" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in supplierList"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

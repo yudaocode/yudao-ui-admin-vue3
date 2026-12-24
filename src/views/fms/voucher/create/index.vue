@@ -45,6 +45,7 @@ import { formatDate, formatDateTime } from '@/utils/date'
 import { isIdType, parseId, isPositiveId } from '@/utils'
 import { yuanToFen } from '@/utils/number'
 import { checkPermi } from '@/utils/permission'
+import { buildStatusOptions } from '@/utils/format'
 import { handleTree, treeToList } from '@/utils/tree'
 import { FmsAuxiliaryItemForm } from '@/views/fms/config/auxiliary/components'
 import { FmsDigestLibrary } from '@/views/fms/config/digest/components'
@@ -1475,8 +1476,9 @@ onBeforeUnmount(removePageShortcutListener)
                       @change="loadEntryAuxiliaryBalance(entry)"
                     >
                       <ElOption
-                        v-for="item in auxiliaryOptions[auxiliaryTypeId] || []"
+                        v-for="item in buildStatusOptions(auxiliaryOptions[auxiliaryTypeId] || [])"
                         :key="item.id"
+                        :disabled="item.disabled"
                         :label="`${item.code} ${item.name}`"
                         :value="item.id"
                       />

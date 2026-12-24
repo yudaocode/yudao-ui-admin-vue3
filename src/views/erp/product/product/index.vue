@@ -22,6 +22,7 @@ import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import ProductForm from './modules/form.vue'
@@ -120,7 +121,11 @@ onMounted(async () => {
   await handleQuery()
   // 加载产品分类
   const categoryData = await getSimpleProductCategoryList()
-  categoryList.value = handleTree(categoryData, 'id', 'parentId')
+  categoryList.value = handleTree(
+    buildStatusOptions(categoryData).filter((item) => !item.disabled),
+    'id',
+    'parentId'
+  )
 })
 </script>
 

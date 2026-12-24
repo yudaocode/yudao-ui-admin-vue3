@@ -3,6 +3,7 @@
 import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 
 import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, findNode, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false })
@@ -32,7 +33,7 @@ const selectValue = computed({
 
 /** 加载商品分类树 */
 async function getCategoryTree() {
-  const data = await getSimpleItemCategoryList()
+  const data = buildStatusOptions(await getSimpleItemCategoryList())
   categoryTree.value = handleTree(data, 'id', 'parentId')
 }
 

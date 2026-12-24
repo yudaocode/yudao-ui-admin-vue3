@@ -8,6 +8,7 @@ import { getSimpleProductList } from '@/api/erp/product/product'
 import { getStockByProductAndWarehouse } from '@/api/erp/stock/stock'
 import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { formatYuan, multiplyAmount, getSumValue, formatCount } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 import { ErpProductSelect } from '@/views/erp/product/product/components'
 import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
@@ -140,7 +141,9 @@ async function validate() {
 onMounted(async () => {
   productList.value = await getSimpleProductList()
   warehouseList.value = await getSimpleWarehouseList()
-  defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
+  defaultWarehouse.value = warehouseList.value.find(
+    (item) => item.defaultStatus && item.status === CommonStatusEnum.ENABLE
+  )
   // 默认添加一个
   if (formData.value.length === 0) {
     handleAdd()

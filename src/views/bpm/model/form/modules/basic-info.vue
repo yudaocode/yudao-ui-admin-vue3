@@ -10,7 +10,7 @@ import { DeptSelectModal } from '@/views/system/dept/components'
 import { UserSelectModal } from '@/views/system/user/components'
 
 const props = defineProps<{
-  categoryList: BpmCategoryRespVO[]
+  categoryList: (BpmCategoryRespVO & { disabled?: boolean })[]
   userList: unknown[]
   deptList: unknown[]
 }>()
@@ -209,6 +209,7 @@ defineExpose({
           :key="category.code"
           :label="category.name"
           :value="category.code"
+          :disabled="category.disabled"
         />
       </ElSelect>
     </ElFormItem>

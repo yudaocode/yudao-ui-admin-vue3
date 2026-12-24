@@ -10,6 +10,7 @@ import {
   getLedgerAuxiliaryBalanceList,
   getLedgerAuxiliaryDetailList
 } from '@/api/fms/ledger'
+import { CommonStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/date'
 import { FmsAuxiliaryTypeSelect } from '@/views/fms/config/auxiliary/components'
@@ -96,7 +97,11 @@ async function loadItems() {
   if (!accountSetId.value || !queryParams.auxiliaryTypeId) {
     return
   }
-  items.value = await getSimpleAuxiliaryItemList(accountSetId.value, queryParams.auxiliaryTypeId)
+  items.value = await getSimpleAuxiliaryItemList(
+    accountSetId.value,
+    queryParams.auxiliaryTypeId,
+    CommonStatusEnum.ENABLE
+  )
   const balances = await getLedgerAuxiliaryBalanceList({
     accountSetId: accountSetId.value,
     startMonth: monthRange.value[0],

@@ -2,6 +2,7 @@
 import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'PromotionArticleCategorySelect', inheritAttrs: false })
 
@@ -42,8 +43,9 @@ defineExpose({ format })
 <template>
   <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
     <ElOption
-      v-for="category in categoryList"
+      v-for="category in buildStatusOptions(categoryList)"
       :key="category.id"
+      :disabled="category.disabled"
       :label="category.name"
       :value="category.id"
     />

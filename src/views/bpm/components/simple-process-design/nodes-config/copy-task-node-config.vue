@@ -225,6 +225,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
                   :key="item.id"
                   :label="item.name"
                   :value="item.id!"
+                  :disabled="item.disabled"
                 />
               </ElSelect>
             </ElFormItem>
@@ -254,6 +255,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
+                  :disabled="item.disabled"
                 />
               </ElSelect>
             </ElFormItem>

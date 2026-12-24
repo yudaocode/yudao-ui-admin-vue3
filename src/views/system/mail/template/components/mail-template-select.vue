@@ -2,6 +2,7 @@
 import type { MailTemplateSimpleRespVO } from '@/api/system/mail/template'
 
 import { getSimpleMailTemplateList } from '@/api/system/mail/template'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'MailTemplateSelect' })
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 
 const loading = ref(false)
 const templateList = ref<MailTemplateSimpleRespVO[]>([])
+const options = computed(() => buildStatusOptions(templateList.value)) // 停用项置底并禁用
 
 /** 选中变化 */
 function handleChange(value?: string) {
@@ -68,10 +70,11 @@ defineExpose({ format })
     @update:model-value="handleChange"
   >
     <ElOption
-      v-for="template in templateList"
+      v-for="template in options"
       :key="template.id"
       :label="`${template.name}（${template.code}）`"
       :value="template.code"
+      :disabled="template.disabled"
     />
   </ElSelect>
 </template>

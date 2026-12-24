@@ -692,6 +692,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                   :key="item.id"
                   :label="item.name"
                   :value="item.id!"
+                  :disabled="item.disabled"
                 />
               </ElSelect>
             </ElFormItem>
@@ -733,6 +734,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
+                  :disabled="item.disabled"
                 />
               </ElSelect>
             </ElFormItem>

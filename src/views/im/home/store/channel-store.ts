@@ -5,7 +5,7 @@ import type { ChannelDO } from '../types'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
 import { getSimpleChannelList } from '@/api/im/manager/channel'
-import { ImConversationType } from '@/utils/constants'
+import { CommonStatusEnum, ImConversationType } from '@/utils/constants'
 
 import { useConversationStore } from './conversation-store'
 import { getDb, initDb } from '../../utils/db'
@@ -68,7 +68,7 @@ export const useChannelStore = defineStore('imChannelStore', {
         ResourceRequestKey.CHANNEL_LIST,
         async () => {
           const db = await initDb()
-          const channels = (await getSimpleChannelList()) || []
+          const channels = (await getSimpleChannelList(CommonStatusEnum.ENABLE)) || []
           this.channels = channels
           this.loaded = true
           this.syncChannelConversationMetadata(db)

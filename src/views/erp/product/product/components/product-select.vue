@@ -1,8 +1,9 @@
-<!-- 产品选择器：只列启用产品，父级已加载列表时通过 options 共用 -->
+<!-- 产品选择器：停用产品置底且不可选，父级已加载列表时通过 options 共用 -->
 <script lang="ts" setup>
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 
 import { getSimpleProductList } from '@/api/erp/product/product'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ErpProductSelect', inheritAttrs: false })
 
@@ -24,7 +25,7 @@ const emit = defineEmits<{
 const modelValue = defineModel<number>() // 产品编号
 
 const productList = ref<ErpProductRespVO[]>([])
-const productOptions = computed(() => props.options ?? productList.value)
+const productOptions = computed(() => buildStatusOptions(props.options ?? productList.value))
 
 /** 选中变化 */
 function handleChange(value: number | undefined) {
@@ -61,6 +62,12 @@ defineExpose({ format })
     filterable
     @change="handleChange"
   >
-    <ElOption v-for="item in productOptions" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in productOptions"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

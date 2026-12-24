@@ -12,6 +12,7 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimplePostList } from '@/api/system/post'
 import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
+import { buildStatusOptions } from '@/utils/format'
 import { BpmModelFormType, BpmNodeIdEnum, BpmNodeTypeEnum } from '@/utils/constants'
 
 import SimpleProcessModel from './simple-process-model.vue'
@@ -141,14 +142,14 @@ onMounted(async () => {
     // 获得角色列表
     roleOptions.value = await getSimpleRoleList()
     // 获得岗位列表
-    postOptions.value = await getSimplePostList()
+    postOptions.value = buildStatusOptions(await getSimplePostList())
     // 获得用户列表
     userOptions.value = await getSimpleUserList()
     // 获得部门列表
     deptOptions.value = await getSimpleDeptList()
     deptTreeOptions.value = handleTree(deptOptions.value, 'id')
     // 获取用户组列表
-    userGroupOptions.value = await getSimpleUserGroupList()
+    userGroupOptions.value = buildStatusOptions(await getSimpleUserGroupList())
     // 加载流程数据
     if (processData.value) {
       processNodeTree.value = processData?.value

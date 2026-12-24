@@ -13,6 +13,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 
 import AccountForm from './modules/form.vue'
 
@@ -193,6 +194,7 @@ onMounted(handleQuery)
             v-model="scope.row.defaultStatus"
             :active-value="true"
             :inactive-value="false"
+            :disabled="!checkPermi(['erp:account:update'])"
             @change="handleDefaultStatusChange(scope.row)"
           />
         </template>

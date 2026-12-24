@@ -47,8 +47,11 @@ export const getWarehousePage = async (params: ErpWarehousePageReqVO) => {
 }
 
 /** 查询仓库精简列表 */
-export const getSimpleWarehouseList = async () => {
-  return await request.get<ErpWarehouseRespVO[]>({ url: `/erp/warehouse/simple-list` })
+export const getSimpleWarehouseList = async (status?: number) => {
+  return await request.get<ErpWarehouseRespVO[]>({
+    url: `/erp/warehouse/simple-list`,
+    params: { status }
+  })
 }
 
 /** 查询仓库 */

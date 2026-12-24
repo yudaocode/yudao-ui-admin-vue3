@@ -1,10 +1,11 @@
-<!-- 结算账户选择器：只列启用账户，新增时可按需选中默认账户 -->
+<!-- 结算账户选择器：停用账户置底并禁选，新增时可按需选中默认账户 -->
 <script lang="ts" setup>
 import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 
 import { useFormDisabled } from 'element-plus'
 
 import { getSimpleAccountList } from '@/api/erp/finance/account'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ErpAccountSelect', inheritAttrs: false })
 
@@ -27,7 +28,7 @@ const emit = defineEmits<{
 }>()
 const modelValue = defineModel<number>() // 结算账户编号
 
-const accountList = ref<ErpAccountRespVO[]>([])
+const accountList = ref<(ErpAccountRespVO & { disabled: boolean })[]>([])
 const modelChanged = ref(false) // 挂载后值是否被改动过（含清空、回填），改动后不再补默认账户
 const selectDisabled = useFormDisabled() // 合并自身与所在表单的禁用状态
 
@@ -41,12 +42,12 @@ function handleChange(value: number | undefined) {
 
 /** 加载结算账户选项，按需选中默认账户 */
 async function loadAccountList() {
-  accountList.value = await getSimpleAccountList()
+  accountList.value = buildStatusOptions(await getSimpleAccountList())
   if (!props.autoSelect || selectDisabled.value || modelChanged.value || modelValue.value != null) {
     return
   }
-  // 精简列表只含启用账户，默认账户不唯一时不选
-  const defaultList = accountList.value.filter((item) => item.defaultStatus)
+  // 只从可用账户中取默认账户，不唯一时不选
+  const defaultList = accountList.value.filter((item) => item.defaultStatus && !item.disabled)
   if (defaultList.length !== 1) {
     return
   }
@@ -82,6 +83,12 @@ defineExpose({ format })
     filterable
     @change="handleChange"
   >
-    <ElOption v-for="item in accountList" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in accountList"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

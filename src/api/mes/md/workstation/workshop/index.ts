@@ -40,8 +40,11 @@ export const getWorkshopPage = async (params: MesMdWorkshopPageReqVO) => {
 }
 
 /** 查询车间精简列表 */
-export const getSimpleWorkshopList = async () => {
-  return await request.get<MesMdWorkshopRespVO[]>({ url: `/mes/md-workshop/simple-list` })
+export const getSimpleWorkshopList = async (status?: number) => {
+  return await request.get<MesMdWorkshopRespVO[]>({
+    url: `/mes/md-workshop/simple-list`,
+    params: { status }
+  })
 }
 
 /** 查询车间 */

@@ -2,6 +2,7 @@
 import { parseId } from '@/utils'
 
 import { getSimpleFormList } from '@/api/bpm/form'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ElementForm' })
 
@@ -66,7 +67,7 @@ function updateElementExtensions() {
   })
 }
 
-const formList = ref<Array<{ id: number; name: string }>>([]) // 流程表单的下拉框的数据
+const formList = ref<Array<{ id: number; name: string; status?: number }>>([]) // 流程表单的下拉框的数据
 
 watch(
   () => props.id,
@@ -93,7 +94,13 @@ onMounted(async () => {
       <ElFormItem label="流程表单">
         <!--        <el-input v-model="formKey" clearable @change="updateElementFormKey" />-->
         <ElSelect v-model="formKey" clearable @change="updateElementFormKey">
-          <ElOption v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
+          <ElOption
+            v-for="form in buildStatusOptions(formList)"
+            :key="form.id"
+            :label="form.name"
+            :value="form.id"
+            :disabled="form.disabled"
+          />
         </ElSelect>
       </ElFormItem>
       <!--      <el-form-item label="业务标识">-->

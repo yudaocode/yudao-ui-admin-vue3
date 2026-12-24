@@ -10,6 +10,7 @@ import { createIndicator, getIndicator, updateIndicator } from '@/api/mes/qc/ind
 import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'IndicatorForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -187,10 +188,11 @@ defineExpose({ open })
           class="!w-1/1"
         >
           <ElOption
-            v-for="dictType in dictTypeList"
+            v-for="dictType in buildStatusOptions(dictTypeList)"
             :key="dictType.type"
             :label="dictType.name"
             :value="dictType.type"
+            :disabled="dictType.disabled"
           />
         </ElSelect>
       </ElFormItem>

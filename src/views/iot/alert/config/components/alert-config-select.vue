@@ -3,6 +3,7 @@
 import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'IotAlertConfigSelect', inheritAttrs: false })
 
@@ -20,7 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false)
-const list = ref<IotAlertConfigRespVO[]>([]) // 已启用的告警配置
+const list = ref<IotAlertConfigRespVO[]>([]) // 告警配置列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -57,6 +58,12 @@ defineExpose({ format })
     :loading="loading"
     filterable
   >
-    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in buildStatusOptions(list)"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

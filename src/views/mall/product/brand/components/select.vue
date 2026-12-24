@@ -3,6 +3,7 @@
 import type { ProductBrandSimpleRespVO } from '@/api/mall/product/brand'
 
 import { getSimpleBrandList } from '@/api/mall/product/brand'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ProductBrandSelect', inheritAttrs: false })
 
@@ -38,6 +39,12 @@ defineExpose({ format, refresh })
 
 <template>
   <ElSelect v-bind="$attrs" v-model="modelValue" :placeholder="placeholder">
-    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in buildStatusOptions(list)"
+      :key="item.id"
+      :disabled="item.disabled"
+      :label="item.name"
+      :value="item.id"
+    />
   </ElSelect>
 </template>

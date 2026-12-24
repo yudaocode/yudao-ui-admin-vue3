@@ -7,6 +7,7 @@ import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getProcessDefinitionList as getProcessDefinitionListApi } from '@/api/bpm/definition'
 import { getProcessInstance } from '@/api/bpm/process-instance'
 import { groupBy, truncate } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 
 import ProcessDefinitionDetail from './modules/form.vue'
 
@@ -88,7 +89,7 @@ async function getList() {
 
 /** 加载所有流程分类 */
 async function getCategoryList() {
-  categoryList.value = await getSimpleCategoryList()
+  categoryList.value = await getSimpleCategoryList(CommonStatusEnum.ENABLE)
 }
 
 /** 加载所有流程定义 */

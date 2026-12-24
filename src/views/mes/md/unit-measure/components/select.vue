@@ -3,6 +3,7 @@
 import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unit-measure'
 
 import { getSimpleUnitMeasureList } from '@/api/mes/md/unit-measure'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'MdUnitMeasureSelect', inheritAttrs: false })
 
@@ -25,8 +26,10 @@ const emit = defineEmits<{
   change: [item: MesMdUnitMeasureRespVO | undefined]
 }>()
 
-const allList = ref<MesMdUnitMeasureRespVO[]>([])
-const filteredList = ref<MesMdUnitMeasureRespVO[]>([])
+type UnitMeasureOption = MesMdUnitMeasureRespVO & { disabled: boolean }
+
+const allList = ref<UnitMeasureOption[]>([])
+const filteredList = ref<UnitMeasureOption[]>([])
 const selectedItem = ref<MesMdUnitMeasureRespVO | undefined>() // 当前选中的单位对象（用于 tooltip 展示）
 
 const selectValue = computed({
@@ -76,7 +79,7 @@ watch(
 
 /** 加载计量单位列表 */
 onMounted(async () => {
-  allList.value = await getSimpleUnitMeasureList()
+  allList.value = buildStatusOptions(await getSimpleUnitMeasureList())
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {
@@ -112,7 +115,13 @@ defineExpose({ format })
       class="!w-1/1"
       @change="handleChange"
     >
-      <ElOption v-for="item in filteredList" :key="item.id" :label="item.name" :value="item.id!">
+      <ElOption
+        v-for="item in filteredList"
+        :key="item.id"
+        :label="item.name"
+        :value="item.id!"
+        :disabled="item.disabled"
+      >
         <div class="flex items-center gap-8px">
           <span>{{ item.name }}</span>
           <ElTag v-if="item.code" size="small" type="info" class="ml-4px">

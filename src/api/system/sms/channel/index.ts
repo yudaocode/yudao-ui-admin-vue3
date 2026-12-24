@@ -37,6 +37,7 @@ export interface SmsChannelSimpleRespVO {
   id: number // 编号
   signature: string // 短信签名
   code: string // 渠道编码，参见 SmsChannelEnum 枚举
+  status: number // 启用状态，参见 CommonStatusEnum 枚举
 }
 
 /** 查询短信渠道分页 */

@@ -36,6 +36,7 @@ export interface MemberLevelSimpleRespVO {
   id: number // 编号
   name: string // 等级名称
   icon?: string // 等级图标
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 新增会员等级 */
@@ -58,9 +59,12 @@ export const getLevel = async (id: number) => {
   return await request.get<MemberLevelRespVO>({ url: '/member/level/get?id=' + id })
 }
 
-/** 查询会员等级精简列表，只包含被开启的会员等级 */
-export const getSimpleLevelList = async () => {
-  return await request.get<MemberLevelSimpleRespVO[]>({ url: '/member/level/simple-list' })
+/** 查询会员等级精简列表 */
+export const getSimpleLevelList = async (status?: number) => {
+  return await request.get<MemberLevelSimpleRespVO[]>({
+    url: '/member/level/simple-list',
+    params: { status }
+  })
 }
 
 /** 查询会员等级列表 */

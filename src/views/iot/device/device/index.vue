@@ -16,7 +16,7 @@ import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
 import { getSimpleProductList } from '@/api/iot/product/product'
 import defaultPicUrl from '@/assets/iot/device.png'
 import defaultIconUrl from '@/assets/iot/card-fill.svg'
-import { DICT_TYPE, DeviceStateEnum } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, DeviceStateEnum } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -260,7 +260,7 @@ onMounted(async () => {
           class="!w-240px"
         >
           <ElOption
-            v-for="group in deviceGroups"
+            v-for="group in deviceGroups.filter((item) => item.status === CommonStatusEnum.ENABLE)"
             :key="group.id"
             :label="group.name"
             :value="group.id"

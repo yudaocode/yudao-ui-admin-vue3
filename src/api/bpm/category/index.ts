@@ -35,8 +35,11 @@ export const getCategoryPage = async (params: BpmCategoryPageReqVO) => {
 }
 
 /** 查询流程分类精简列表 */
-export const getSimpleCategoryList = async () => {
-  return await request.get<BpmCategoryRespVO[]>({ url: `/bpm/category/simple-list` })
+export const getSimpleCategoryList = async (status?: number) => {
+  return await request.get<BpmCategoryRespVO[]>({
+    url: `/bpm/category/simple-list`,
+    params: { status }
+  })
 }
 
 /** 查询流程分类 */

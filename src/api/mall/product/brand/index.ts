@@ -32,6 +32,7 @@ export interface ProductBrandPageReqVO extends PageParam {
 export interface ProductBrandSimpleRespVO {
   id: number // 品牌编号
   name: string // 品牌名称
+  status: number // 状态
 }
 
 /** 新增品牌 */

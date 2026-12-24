@@ -43,8 +43,11 @@ export const getProductCategoryList = async (params?: ErpProductCategoryListReqV
 }
 
 /** 查询产品分类精简列表 */
-export const getSimpleProductCategoryList = async () => {
-  return await request.get<ErpProductCategoryRespVO[]>({ url: `/erp/product-category/simple-list` })
+export const getSimpleProductCategoryList = async (status?: number) => {
+  return await request.get<ErpProductCategoryRespVO[]>({
+    url: `/erp/product-category/simple-list`,
+    params: { status }
+  })
 }
 
 /** 查询产品分类 */

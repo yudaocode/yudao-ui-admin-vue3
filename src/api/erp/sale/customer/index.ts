@@ -59,8 +59,11 @@ export const getCustomerPage = async (params: ErpCustomerPageReqVO) => {
 }
 
 /** 查询客户精简列表 */
-export const getSimpleCustomerList = async () => {
-  return await request.get<ErpCustomerRespVO[]>({ url: `/erp/customer/simple-list` })
+export const getSimpleCustomerList = async (status?: number) => {
+  return await request.get<ErpCustomerRespVO[]>({
+    url: `/erp/customer/simple-list`,
+    params: { status }
+  })
 }
 
 /** 查询客户 */

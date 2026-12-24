@@ -3,6 +3,7 @@
 import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'DeliveryExpressSelect', inheritAttrs: false })
 
@@ -20,6 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const list = ref<DeliveryExpressSimpleRespVO[]>([])
+const options = computed(() => buildStatusOptions(list.value))
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -42,6 +44,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder">
-    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id!" />
+    <ElOption
+      v-for="item in options"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id!"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

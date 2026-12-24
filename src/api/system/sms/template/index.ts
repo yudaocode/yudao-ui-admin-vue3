@@ -45,6 +45,7 @@ export interface SmsTemplateSimpleRespVO {
   id: number // 编号
   name: string // 模板名称
   code: string // 模板编码
+  status: number // 开启状态，参见 CommonStatusEnum 枚举类
 }
 
 /** 短信模板的发送 Request VO */

@@ -7,6 +7,7 @@ import type { TradeOrderDeliveryReqVO, TradeOrderDetailRespVO } from '@/api/mall
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { deliveryOrder } from '@/api/mall/trade/order'
 import { assignExistingKeys } from '@/utils'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'OrderDeliveryForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
@@ -26,6 +27,7 @@ const formRules = reactive<FormRules<TradeOrderDeliveryReqVO>>({
 })
 const formRef = ref<FormInstance>()
 const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
+const deliveryExpressOptions = computed(() => buildStatusOptions(deliveryExpressList.value))
 
 /** 打开表单 */
 async function open(row: TradeOrderDetailRespVO) {
@@ -101,10 +103,11 @@ defineExpose({ open })
         <ElFormItem label="物流公司" prop="logisticsId">
           <ElSelect v-model="formData.logisticsId" placeholder="请选择" style="width: 100%">
             <ElOption
-              v-for="item in deliveryExpressList"
+              v-for="item in deliveryExpressOptions"
               :key="item.id"
               :label="item.name"
               :value="item.id!"
+              :disabled="item.disabled"
             />
           </ElSelect>
         </ElFormItem>

@@ -2,6 +2,7 @@
 import type { IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 
 import { getSimpleDataSinkList } from '@/api/iot/rule/data/sink'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'IotDataSinkSelect', inheritAttrs: false })
 
@@ -44,6 +45,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
-    <ElOption v-for="sink in sinkList" :key="sink.id" :label="sink.name" :value="sink.id" />
+    <ElOption
+      v-for="sink in buildStatusOptions(sinkList)"
+      :key="sink.id"
+      :label="sink.name"
+      :value="sink.id"
+      :disabled="sink.disabled"
+    />
   </ElSelect>
 </template>

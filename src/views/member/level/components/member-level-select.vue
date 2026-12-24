@@ -2,6 +2,7 @@
 import type { MemberLevelSimpleRespVO } from '@/api/member/level'
 
 import { getSimpleLevelList } from '@/api/member/level'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'MemberLevelSelect' })
 
@@ -44,7 +45,13 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-model="levelId" placeholder="请选择用户等级" clearable class="!w-240px">
-    <ElOption v-for="level in levelOptions" :key="level.id" :label="level.name" :value="level.id">
+    <ElOption
+      v-for="level in buildStatusOptions(levelOptions)"
+      :key="level.id"
+      :disabled="level.disabled"
+      :label="level.name"
+      :value="level.id"
+    >
       <span class="flex items-center gap-x-8px">
         <ElAvatar :src="level.icon" size="small" />
         {{ level.name }}

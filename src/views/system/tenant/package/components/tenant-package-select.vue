@@ -2,6 +2,7 @@
 import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 
 import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'SystemTenantPackageSelect', inheritAttrs: false })
 
@@ -19,6 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const packageList = ref<TenantPackageSimpleRespVO[]>([])
+const options = computed(() => buildStatusOptions(packageList.value)) // 停用项置底并禁用
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -41,6 +43,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
-    <ElOption v-for="item in packageList" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in options"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

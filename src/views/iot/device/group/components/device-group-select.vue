@@ -2,6 +2,7 @@
 import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
 
 import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'IotDeviceGroupSelect', inheritAttrs: false })
 
@@ -44,6 +45,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder" class="w-1/1">
-    <ElOption v-for="group in groupList" :key="group.id" :label="group.name" :value="group.id" />
+    <ElOption
+      v-for="group in buildStatusOptions(groupList)"
+      :key="group.id"
+      :label="group.name"
+      :value="group.id"
+      :disabled="group.disabled"
+    />
   </ElSelect>
 </template>

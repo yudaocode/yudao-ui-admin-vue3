@@ -32,6 +32,7 @@ export interface PostRespVO {
 export interface PostSimpleRespVO {
   id: number // 岗位序号
   name: string // 岗位名称
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 查询岗位分页 */

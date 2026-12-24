@@ -198,10 +198,16 @@ export type CopyTaskFormType = {
  */
 export function useNodeForm(nodeType: BpmNodeTypeEnum) {
   const roleOptions = inject<Ref<RoleRespVO[]>>('roleList', ref([]))
-  const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([]))
+  const postOptions = inject<Ref<(PostSimpleRespVO & { disabled?: boolean })[]>>(
+    'postList',
+    ref([])
+  )
   const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList', ref([]))
   const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList', ref([]))
-  const userGroupOptions = inject<Ref<BpmUserGroupRespVO[]>>('userGroupList', ref([]))
+  const userGroupOptions = inject<Ref<(BpmUserGroupRespVO & { disabled?: boolean })[]>>(
+    'userGroupList',
+    ref([])
+  )
   const deptTreeOptions = inject('deptTree', ref())
   const formFields = inject<Ref<string[]>>('formFields', ref([]))
   const configForm = ref<UserTaskFormType | CopyTaskFormType>()

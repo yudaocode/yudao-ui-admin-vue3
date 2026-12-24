@@ -9,6 +9,7 @@ import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { ErpProductUnitSelect } from '@/views/erp/product/unit/components'
 
@@ -64,7 +65,7 @@ async function open(id?: number) {
   }
   // 加载产品分类
   const categoryData = await getSimpleProductCategoryList()
-  categoryList.value = handleTree(categoryData, 'id', 'parentId')
+  categoryList.value = handleTree(buildStatusOptions(categoryData), 'id', 'parentId')
 }
 
 /** 提交表单 */

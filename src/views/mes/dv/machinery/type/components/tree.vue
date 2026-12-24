@@ -21,6 +21,7 @@ import type { MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
 import { Search as iconSearch } from '@element-plus/icons-vue'
 
 import { getSimpleMachineryTypeList } from '@/api/mes/dv/machinery/type'
+import { CommonStatusEnum } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'MachineryTypeTree' })
@@ -63,7 +64,8 @@ function handleNodeClick(data: MesDvMachineryTypeRespVO) {
 
 /** 加载分类树数据 */
 async function loadTree() {
-  const list = await getSimpleMachineryTypeList()
+  // 筛选树只展示启用的类型
+  const list = await getSimpleMachineryTypeList(CommonStatusEnum.ENABLE)
   treeData.value = handleTree(list)
 }
 

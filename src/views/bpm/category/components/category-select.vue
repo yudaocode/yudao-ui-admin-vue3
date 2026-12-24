@@ -3,6 +3,7 @@
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 
 import { getSimpleCategoryList } from '@/api/bpm/category'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'BpmCategorySelect', inheritAttrs: false })
 
@@ -19,7 +20,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
 }>()
 
-const list = ref<BpmCategoryRespVO[]>([])
+const list = ref<(BpmCategoryRespVO & { disabled: boolean })[]>([])
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -33,7 +34,7 @@ function format(value?: string) {
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await getSimpleCategoryList()
+  list.value = buildStatusOptions(await getSimpleCategoryList())
 })
 
 /** 供父组件获取选项的显示文本 */
@@ -42,6 +43,12 @@ defineExpose({ format })
 
 <template>
   <ElSelect v-bind="$attrs" v-model="selectValue" :placeholder="placeholder">
-    <ElOption v-for="item in list" :key="item.code" :label="item.name" :value="item.code" />
+    <ElOption
+      v-for="item in list"
+      :key="item.code"
+      :label="item.name"
+      :value="item.code"
+      :disabled="item.disabled"
+    />
   </ElSelect>
 </template>

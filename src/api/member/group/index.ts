@@ -28,6 +28,7 @@ export interface MemberGroupRespVO {
 export interface MemberGroupSimpleRespVO {
   id: number // 编号
   name: string // 名称
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 新增用户分组 */
@@ -50,9 +51,12 @@ export const getGroup = async (id: number) => {
   return await request.get<MemberGroupRespVO>({ url: '/member/group/get?id=' + id })
 }
 
-/** 查询用户分组精简列表，只包含被开启的用户分组 */
-export const getSimpleGroupList = async () => {
-  return await request.get<MemberGroupSimpleRespVO[]>({ url: '/member/group/simple-list' })
+/** 查询用户分组精简列表 */
+export const getSimpleGroupList = async (status?: number) => {
+  return await request.get<MemberGroupSimpleRespVO[]>({
+    url: '/member/group/simple-list',
+    params: { status }
+  })
 }
 
 /** 查询用户分组分页 */
