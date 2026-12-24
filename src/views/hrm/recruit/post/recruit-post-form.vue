@@ -4,7 +4,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import {
   AGE_UNLIMITED_VALUE,
-  CommonStatusEnum,
   DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
@@ -15,6 +14,7 @@ import {
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE
 } from '@/utils/constants'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { createRecruitPost, getRecruitPost, updateRecruitPost } from '@/api/hrm/recruit/post'
 import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
@@ -111,9 +111,7 @@ async function open(id?: number) {
   formLoading.value = true
   try {
     // 加载招聘职位类型树
-    postTypeTree.value = handleTree(
-      await getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE })
-    )
+    postTypeTree.value = handleTree(buildStatusOptions(await getRecruitPostTypeList()))
     // 修改时，设置表单数据
     if (id) {
       formData.value.id = id

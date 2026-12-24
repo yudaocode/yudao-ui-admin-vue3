@@ -31,6 +31,7 @@ export interface FmsInitialBalanceRespVO {
   subjectId: number // 科目编号
   subjectCode: string // 科目编码
   subjectName: string // 科目名称
+  subjectStatus: number // 科目状态，参见 CommonStatusEnum 枚举
   parentId?: number // 上级科目编号
   type: number // 科目类型，参见 FmsSubjectTypeEnum 枚举
   balanceDirection: number // 余额方向，参见 FmsDebitCreditDirectionEnum 枚举
