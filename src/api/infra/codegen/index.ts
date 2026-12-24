@@ -172,7 +172,9 @@ export const getCodegenTablePage = async (params: CodegenTablePageReqVO) => {
 
 /** 查询表和字段定义详情 */
 export const getCodegenDetail = async (tableId: number) => {
-  return await request.get<CodegenDetailRespVO>({ url: '/infra/codegen/detail?tableId=' + tableId })
+  return await request.get<CodegenDetailRespVO>({
+    url: '/infra/codegen/get-detail?tableId=' + tableId
+  })
 }
 
 /** 更新数据库的表和字段定义 */

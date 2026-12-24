@@ -245,7 +245,7 @@ export const getOrderPage = async (params: TradeOrderPageReqVO) => {
 
 /** 查询交易订单统计 */
 export const getOrderSummary = async (params: TradeOrderPageReqVO) => {
-  return await request.get<TradeOrderSummaryRespVO>({ url: '/trade/order/summary', params })
+  return await request.get<TradeOrderSummaryRespVO>({ url: '/trade/order/get-summary', params })
 }
 
 /** 查询交易订单详情 */

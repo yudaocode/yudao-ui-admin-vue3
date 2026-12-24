@@ -193,7 +193,7 @@ export const exportDevice = async (params: IotDevicePageReqVO) => {
 
 /** 查询设备数量 */
 export const getDeviceCount = async (productId: number) => {
-  return await request.get<number>({ url: `/iot/device/count?productId=` + productId })
+  return await request.get<number>({ url: `/iot/device/get-count?productId=` + productId })
 }
 
 /** 查询设备精简列表 */
