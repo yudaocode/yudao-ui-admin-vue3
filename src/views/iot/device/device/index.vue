@@ -4,7 +4,6 @@ import type { FormInstance } from 'element-plus'
 
 import type { IotDevicePageReqVO, IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
-import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import {
   deleteDevice,
@@ -13,7 +12,6 @@ import {
   getDevicePage
 } from '@/api/iot/device/device'
 import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
-import { getSimpleProductList } from '@/api/iot/product/product'
 import defaultPicUrl from '@/assets/iot/device.png'
 import defaultIconUrl from '@/assets/iot/card-fill.svg'
 import { CommonStatusEnum, DICT_TYPE, DeviceStateEnum } from '@/utils/constants'
@@ -21,6 +19,7 @@ import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 import { DeviceForm } from './components'
 import DeviceGroupForm from './modules/group-form.vue'
@@ -47,7 +46,7 @@ const queryParams = reactive<IotDevicePageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const products = ref<IotProductRespVO[]>([])
+const productSelectRef = ref<InstanceType<typeof ProductSelect>>()
 const deviceGroups = ref<IotDeviceGroupRespVO[]>([])
 const checkedIds = ref<number[]>([])
 const viewMode = ref<'card' | 'list'>('card') // 视图模式：card 卡片；list 列表
@@ -174,7 +173,6 @@ onMounted(async () => {
     queryParams.productId = parseId(productId)
   }
   await handleRefresh()
-  products.value = await getSimpleProductList()
   deviceGroups.value = await getSimpleDeviceGroupList()
 })
 </script>
@@ -190,19 +188,7 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="产品" prop="productId">
-        <ElSelect
-          v-model="queryParams.productId"
-          placeholder="请选择产品"
-          clearable
-          class="!w-240px"
-        >
-          <ElOption
-            v-for="product in products"
-            :key="product.id"
-            :label="product.name"
-            :value="product.id"
-          />
-        </ElSelect>
+        <ProductSelect ref="productSelectRef" v-model="queryParams.productId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="DeviceName" prop="deviceName">
         <ElInput
@@ -379,7 +365,7 @@ onMounted(async () => {
                   <div class="mb-2.5 last:mb-0">
                     <span class="text-[#717c8e] mr-2.5">所属产品</span>
                     <ElLink class="text-[#0070ff]" @click="openProductDetail(item.productId)">
-                      {{ products.find((p) => p.id === item.productId)?.name }}
+                      {{ productSelectRef?.format(item.productId) }}
                     </ElLink>
                   </div>
                   <div class="mb-2.5 last:mb-0">
@@ -469,7 +455,7 @@ onMounted(async () => {
       <ElTableColumn label="所属产品" align="center" prop="productId">
         <template #default="scope">
           <ElLink @click="openProductDetail(scope.row.productId)">
-            {{ products.find((p) => p.id === scope.row.productId)?.name }}
+            {{ productSelectRef?.format(scope.row.productId) }}
           </ElLink>
         </template>
       </ElTableColumn>

@@ -9,6 +9,7 @@ import { getOrderPage } from '@/api/mall/trade/order'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { ExpressSelect } from '@/views/mall/trade/delivery/express/components'
+import { PickUpStoreSelect } from '@/views/mall/trade/delivery/pick-up-store/components'
 import { OrderTableColumn } from '@/views/mall/trade/order/components'
 
 const { userId } = defineProps<{
@@ -188,20 +189,14 @@ onMounted(async () => {
         label="自提门店"
         prop="pickUpStoreId"
       >
-        <ElSelect
+        <PickUpStoreSelect
           v-model="queryParams.pickUpStoreId"
+          :options="pickUpStoreList"
           class="!w-280px"
           clearable
           multiple
           placeholder="全部"
-        >
-          <ElOption
-            v-for="item in pickUpStoreList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id!"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem
         v-if="queryParams.deliveryType === DeliveryTypeEnum.PICK_UP.type"

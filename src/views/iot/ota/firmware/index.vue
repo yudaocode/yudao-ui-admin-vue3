@@ -3,11 +3,10 @@
 import type { FormInstance } from 'element-plus'
 
 import type { IotOtaFirmwarePageReqVO, IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
-import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { deleteOtaFirmware, getOtaFirmwarePage } from '@/api/iot/ota/firmware'
-import { getSimpleProductList } from '@/api/iot/product/product'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 import OtaFirmwareForm from './modules/form.vue'
 
@@ -19,7 +18,6 @@ const { push } = useRouter()
 const loading = ref(true)
 const list = ref<IotOtaFirmwareRespVO[]>([])
 const total = ref(0)
-const productList = ref<IotProductRespVO[]>([])
 const queryParams = reactive<IotOtaFirmwarePageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -28,6 +26,7 @@ const queryParams = reactive<IotOtaFirmwarePageReqVO>({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
+const productSelectRef = ref<InstanceType<typeof ProductSelect>>()
 const formRef = ref<InstanceType<typeof OtaFirmwareForm>>()
 
 /** 刷新列表 */
@@ -44,8 +43,7 @@ async function handleRefresh() {
 
 /** 根据产品编号，获取产品名称 */
 function getProductName(productId: number) {
-  const product = productList.value.find((p) => p.id === productId)
-  return product?.name || ''
+  return productSelectRef.value?.format(productId) ?? ''
 }
 
 /** 搜索列表 */
@@ -90,8 +88,7 @@ function openProductDetail(productId: number) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  productList.value = await getSimpleProductList()
+onMounted(() => {
   handleRefresh()
 })
 </script>
@@ -116,20 +113,12 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="产品" prop="productId">
-        <ElSelect
+        <ProductSelect
+          ref="productSelectRef"
           v-model="queryParams.productId"
-          placeholder="请选择产品"
-          clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="product in productList"
-            :key="product.id"
-            :label="product.name"
-            :value="product.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="创建时间" prop="createTime">
         <ElDatePicker

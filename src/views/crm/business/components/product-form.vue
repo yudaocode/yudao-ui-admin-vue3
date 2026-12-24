@@ -7,6 +7,7 @@ import type { CrmProductRespVO } from '@/api/crm/product'
 import { getSimpleProductList } from '@/api/crm/product'
 import { formatYuan, multiplyAmount } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { ProductSelect } from '@/views/crm/product/components'
 
 type BusinessProduct = {
   id?: number
@@ -117,20 +118,14 @@ defineExpose({ validate })
       <ElTableColumn label="产品名称" min-width="180">
         <template #default="{ row, $index }">
           <ElFormItem :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
-            <ElSelect
+            <ProductSelect
               v-model="row.productId"
+              :options="productList"
               clearable
               filterable
               @change="handleProductChange($event, row)"
               placeholder="请选择产品"
-            >
-              <ElOption
-                v-for="item in productList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </template>
       </ElTableColumn>

@@ -5,6 +5,7 @@ import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getSimpleProductList } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thing-model'
 import { IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 const message = useMessage()
 
@@ -95,7 +96,12 @@ async function loadThingModel(productId: number) {
 }
 
 /** 处理产品变化 */
-async function handleProductChange(row: any, _index: number) {
+function handleProductChange(row: any, productId?: number) {
+  // 重复选择同一产品时，保留已选的设备和消息
+  if (row.productId === productId) {
+    return
+  }
+  row.productId = productId
   row.deviceId = 0
   row.method = undefined
   row.identifier = undefined
@@ -183,21 +189,11 @@ defineExpose({ validate, getData, setData })
       <ElTableColumn label="产品" min-width="150">
         <template #default="{ row, $index }">
           <ElFormItem :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
-            <ElSelect
-              v-model="row.productId"
-              placeholder="请选择产品"
-              @change="handleProductChange(row, $index)"
-              clearable
-              filterable
-              style="width: 100%"
-            >
-              <ElOption
-                v-for="product in productList"
-                :key="product.id"
-                :label="product.name"
-                :value="product.id"
-              />
-            </ElSelect>
+            <ProductSelect
+              :model-value="row.productId"
+              :options="productList"
+              @update:model-value="handleProductChange(row, $event)"
+            />
           </ElFormItem>
         </template>
       </ElTableColumn>

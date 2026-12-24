@@ -10,6 +10,7 @@ import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
+import { BusinessStatusTypeSelect } from '@/views/crm/business/status/components'
 
 import { DeptUserSelect } from '../components'
 import BusinessInversionRateSummary from './modules/business-inversion-rate-summary.vue'
@@ -111,20 +112,14 @@ onMounted(async () => {
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="商机组" prop="statusTypeId">
-        <ElSelect
+        <BusinessStatusTypeSelect
           v-model="queryParams.statusTypeId"
+          :options="statusTypeList"
           class="!w-240px"
           clearable
           placeholder="请选择商机组"
           @change="handleQuery"
-        >
-          <ElOption
-            v-for="item in statusTypeList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id!"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <DeptUserSelect
         v-model:dept-id="queryParams.deptId"

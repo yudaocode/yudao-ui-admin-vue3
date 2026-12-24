@@ -13,6 +13,7 @@ const props = defineProps<{
   deviceType?: number // 设备类型过滤
   filter?: (product: IotProductRespVO) => boolean // 自定义过滤，返回 false 的产品不展示
   showProtocol?: boolean // 是否在产品名称后展示接入协议
+  options?: IotProductRespVO[] // 父级已加载的产品列表，传入后（含空数组）不自查，deviceType 和 filter 不生效
 }>()
 const emit = defineEmits<{
   'update:modelValue': [value?: number]
@@ -21,6 +22,7 @@ const emit = defineEmits<{
 
 const loading = ref(false)
 const productList = ref<IotProductRespVO[]>([])
+const productOptions = computed(() => props.options ?? productList.value) // 优先使用父级传入的列表
 
 /** 处理选择变化 */
 function handleChange(value?: number) {
@@ -53,7 +55,7 @@ function getProductLabel(product: IotProductRespVO) {
 
 /** 获取已加载的产品 */
 function getProduct(id?: number) {
-  return productList.value.find((item) => item.id === id)
+  return productOptions.value.find((item) => item.id === id)
 }
 
 /** 格式化选中值 */
@@ -63,7 +65,12 @@ function format(value?: number) {
 }
 
 /** 初始化 */
-onMounted(getProductList)
+onMounted(async () => {
+  if (props.options) {
+    return
+  }
+  await getProductList()
+})
 
 /** format 供父组件获取选项的显示文本 */
 defineExpose({ format, getProduct })
@@ -80,7 +87,7 @@ defineExpose({ format, getProduct })
     :loading="loading"
   >
     <ElOption
-      v-for="product in productList"
+      v-for="product in productOptions"
       :key="product.id"
       :label="getProductLabel(product)"
       :value="product.id"

@@ -11,6 +11,7 @@ import { createImageViewer } from '@/components/image-viewer'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { ArticleCategorySelect } from '@/views/mall/promotion/article/category/components'
 
 import ArticleForm from './modules/form.vue'
 
@@ -32,6 +33,9 @@ const queryParams = reactive<ArticlePageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
+const enabledCategoryList = computed(() =>
+  categoryList.value.filter((category) => category.status === CommonStatusEnum.ENABLE)
+) // 搜索栏只展示启用的分类
 const formRef = ref<InstanceType<typeof ArticleForm>>()
 
 /** 刷新列表 */
@@ -105,21 +109,13 @@ onMounted(async () => {
       label-width="80px"
     >
       <ElFormItem label="文章分类" prop="categoryId">
-        <ElSelect
+        <ArticleCategorySelect
           v-model="queryParams.categoryId"
+          :options="enabledCategoryList"
           class="!w-240px"
           placeholder="全部"
           @keyup.enter="handleQuery"
-        >
-          <ElOption
-            v-for="item in categoryList.filter(
-              (category) => category.status === CommonStatusEnum.ENABLE
-            )"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="文章标题" prop="title">
         <ElInput

@@ -41,7 +41,7 @@ import {
 import { WorkItemLabelSelect } from '@/views/pms/pm/workitem/label/components'
 
 import { WorkItemDetail } from '../../detail/components'
-import { WorkItemStatusList } from '../../status/components'
+import { WorkItemStatusList, WorkItemStatusSelect } from '../../status/components'
 import WorkItemForm from './work-item-form.vue'
 import WorkItemImportForm from './work-item-import-form.vue'
 
@@ -616,19 +616,16 @@ defineExpose({ refresh: handleRefresh })
       </ElTableColumn>
       <ElTableColumn label="状态" min-width="140">
         <template #default="scope">
-          <ElSelect
+          <WorkItemStatusSelect
             v-if="editable && isActiveLifecycle"
             v-model="scope.row.statusId"
+            :options="statusOptions"
+            :project-id="projectId"
+            :work-item-type="type"
+            placeholder="请选择"
             size="small"
             @change="handleStatusChange(scope.row)"
-          >
-            <ElOption
-              v-for="status in statusOptions"
-              :key="status.id"
-              :label="status.name"
-              :value="status.id"
-            />
-          </ElSelect>
+          />
           <span v-else>{{ scope.row.statusName }}</span>
         </template>
       </ElTableColumn>

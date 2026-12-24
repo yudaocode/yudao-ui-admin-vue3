@@ -14,6 +14,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { MailAccountSelect } from '@/views/system/mail/account/components'
 
 import MailTemplateForm from './modules/form.vue'
 import MailTemplateSendForm from './modules/send-form.vue'
@@ -153,19 +154,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="邮箱账号" prop="accountId">
-        <ElSelect
+        <MailAccountSelect
           v-model="queryParams.accountId"
+          :options="accountList"
           placeholder="请选择邮箱账号"
           clearable
           class="!w-240px"
-        >
-          <ElOption
-            v-for="account in accountList"
-            :key="account.id"
-            :value="account.id!"
-            :label="account.mail"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="开启状态" prop="status">
         <ElSelect

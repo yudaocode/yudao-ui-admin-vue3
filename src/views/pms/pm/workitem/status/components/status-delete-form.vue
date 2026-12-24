@@ -9,6 +9,8 @@ import {
   getWorkItemStatusList
 } from '@/api/pms/pm/workitem/status'
 
+import WorkItemStatusSelect from './work-item-status-select.vue'
+
 defineOptions({ name: 'PmsWorkItemStatusDeleteForm' })
 const emit = defineEmits<{ success: [] }>()
 
@@ -91,14 +93,12 @@ defineExpose({ open })
     >
       <ElFormItem label="待删除状态">{{ formData.statusName }}</ElFormItem>
       <ElFormItem label="迁移到" prop="transferStatusId">
-        <ElSelect v-model="formData.transferStatusId" class="!w-100%" placeholder="请选择目标状态">
-          <ElOption
-            v-for="status in statusList"
-            :key="status.id"
-            :label="status.name"
-            :value="status.id"
-          />
-        </ElSelect>
+        <WorkItemStatusSelect
+          v-model="formData.transferStatusId"
+          :options="statusList"
+          class="!w-100%"
+          placeholder="请选择目标状态"
+        />
       </ElFormItem>
     </ElForm>
     <template #footer>

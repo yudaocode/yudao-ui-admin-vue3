@@ -9,6 +9,7 @@ defineOptions({ name: 'PromotionArticleCategorySelect', inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     modelValue?: number
+    options?: ArticleCategorySimpleRespVO[] // 父级已加载的选项，传入后（含空数组）不再自查
     placeholder?: string
   }>(),
   {
@@ -19,7 +20,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
+const simpleList = ref<ArticleCategorySimpleRespVO[]>([]) // 组件自查的选项
+const categoryList = computed(() => props.options ?? simpleList.value)
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -33,7 +35,10 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  categoryList.value = await getSimpleArticleCategoryList()
+  if (props.options !== undefined) {
+    return
+  }
+  simpleList.value = await getSimpleArticleCategoryList()
 })
 
 /** 供父组件获取选项的显示文本 */

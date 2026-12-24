@@ -9,6 +9,7 @@ defineOptions({ name: 'CrmProductSelect', inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     modelValue?: number
+    options?: CrmProductRespVO[] // 父级已加载的产品列表，传入后（含空数组）不再自查
     placeholder?: string
   }>(),
   {
@@ -19,7 +20,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<CrmProductRespVO[]>([])
+const loadedList = ref<CrmProductRespVO[]>([]) // 未传 options 时自查的产品列表
+const list = computed(() => props.options ?? loadedList.value)
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -33,7 +35,10 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await getSimpleProductList()
+  if (props.options !== undefined) {
+    return
+  }
+  loadedList.value = await getSimpleProductList()
 })
 
 /** 供父组件获取选项的显示文本 */

@@ -4,17 +4,16 @@ import type { FormInstance } from 'element-plus'
 
 import type { IotAlertRecordPageReqVO, IotAlertRecordRespVO } from '@/api/iot/alert/record'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
-import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { ElMessageBox } from 'element-plus'
 
 import { getAlertRecordPage, processAlertRecord } from '@/api/iot/alert/record'
 import { getSimpleDeviceList } from '@/api/iot/device/device'
-import { getSimpleProductList } from '@/api/iot/product/product'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { AlertConfigSelect } from '@/views/iot/alert/config/components'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 defineOptions({ name: 'IotAlertRecord' })
 
@@ -23,7 +22,6 @@ const message = useMessage()
 const loading = ref(true)
 const list = ref<IotAlertRecordRespVO[]>([])
 const total = ref(0)
-const productList = ref<IotProductRespVO[]>([])
 const deviceList = ref<IotDeviceRespVO[]>([])
 const queryParams = reactive<IotAlertRecordPageReqVO>({
   pageNo: 1,
@@ -36,6 +34,7 @@ const queryParams = reactive<IotAlertRecordPageReqVO>({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
+const productSelectRef = ref<InstanceType<typeof ProductSelect>>()
 
 const filteredDeviceList = computed(() => {
   if (!queryParams.productId) {
@@ -49,8 +48,7 @@ function getProductName(productId: number) {
   if (!productId) {
     return `-`
   }
-  const product = productList.value.find((p) => p.id === productId)
-  return product ? product.name : `加载中...`
+  return productSelectRef.value?.format(productId) || `加载中...`
 }
 
 /** 根据设备 ID 获取设备名称 */
@@ -111,7 +109,6 @@ async function handleProcess(row: IotAlertRecordRespVO) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  productList.value = await getSimpleProductList()
   deviceList.value = await getSimpleDeviceList()
 })
 </script>
@@ -145,21 +142,12 @@ onMounted(async () => {
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="产品" prop="productId">
-        <ElSelect
+        <ProductSelect
+          ref="productSelectRef"
           v-model="queryParams.productId"
-          placeholder="请选择产品"
-          clearable
-          filterable
           @change="handleProductChange"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="product in productList"
-            :key="product.id"
-            :label="product.name"
-            :value="product.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="设备" prop="deviceId">
         <ElSelect
