@@ -2,10 +2,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { PmsIterationSaveReqVO } from '@/api/pms/pm/iteration'
-import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 
 import { createIteration, getIteration, updateIteration } from '@/api/pms/pm/iteration'
-import { getProjectMemberList } from '@/api/pms/pm/project/member'
+import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
 
 defineOptions({ name: 'PmsIterationForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -16,7 +15,6 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新建'}迭代`)
 const formLoading = ref(false)
 const projectId = ref(0)
-const memberList = ref<PmsProjectMemberRespVO[]>([])
 const formData = ref<PmsIterationSaveReqVO>(getDefaultFormData())
 const formRules = reactive<FormRules<PmsIterationSaveReqVO>>({
   name: [{ required: true, message: '迭代名称不能为空', trigger: 'blur' }]
@@ -40,7 +38,6 @@ async function open(currentProjectId: number, id?: number) {
       formLoading.value = false
     }
   }
-  memberList.value = await getProjectMemberList(currentProjectId)
 }
 
 /** 提交表单 */
@@ -136,20 +133,12 @@ defineExpose({ open })
         <ElInput v-model="formData.target" maxlength="255" placeholder="请输入迭代目标" />
       </ElFormItem>
       <ElFormItem label="负责人" prop="ownerUserId">
-        <ElSelect
+        <ProjectMemberSelect
           v-model="formData.ownerUserId"
           class="!w-100%"
-          clearable
-          filterable
-          placeholder="请选择项目成员"
-        >
-          <ElOption
-            v-for="member in memberList"
-            :key="member.userId"
-            :label="member.nickname"
-            :value="member.userId"
-          />
-        </ElSelect>
+          disable-inactive
+          :project-id="projectId"
+        />
       </ElFormItem>
       <ElFormItem label="迭代描述" prop="description">
         <ElInput

@@ -17,6 +17,7 @@ export interface PmsProjectMemberRespVO {
   userId: number // 后台用户编号
   nickname: string // 用户昵称
   avatar?: string // 用户头像
+  status?: number // 用户状态，参见 CommonStatusEnum 枚举
   level: number // 成员权限级别，参见 PmsProjectMemberLevelEnum 枚举
   creatorStatus?: boolean // 是否项目创建人
 }
