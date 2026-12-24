@@ -215,13 +215,13 @@ export const createCodegenList = async (data: CodegenCreateListReqVO) => {
 
 /** 删除数据库的表和字段定义 */
 export const deleteCodegenTable = async (tableId: number) => {
-  return await request.delete<boolean>({ url: '/infra/codegen/delete?tableId=' + tableId })
+  return await request.delete<boolean>({ url: '/infra/codegen/delete?id=' + tableId })
 }
 
 /** 批量删除数据库的表和字段定义 */
 export const deleteCodegenTableList = async (tableIds: number[]) => {
   return await request.delete<boolean>({
     url: '/infra/codegen/delete-list',
-    params: { tableIds: tableIds.join(',') }
+    params: { ids: tableIds.join(',') }
   })
 }
