@@ -59,7 +59,7 @@ export const getDeliveryExpress = async (id: number) => {
 /** 查询快递公司精简列表 */
 export const getSimpleDeliveryExpressList = async () => {
   return await request.get<DeliveryExpressSimpleRespVO[]>({
-    url: '/trade/delivery/express/list-all-simple'
+    url: '/trade/delivery/express/simple-list'
   })
 }
 

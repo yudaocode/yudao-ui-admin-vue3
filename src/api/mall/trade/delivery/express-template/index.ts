@@ -94,7 +94,7 @@ export const getDeliveryExpressTemplate = async (id: number) => {
 /** 查询快递运费模板精简列表 */
 export const getSimpleDeliveryExpressTemplateList = async () => {
   return await request.get<DeliveryExpressTemplateSimpleRespVO[]>({
-    url: '/trade/delivery/express-template/list-all-simple'
+    url: '/trade/delivery/express-template/simple-list'
   })
 }
 

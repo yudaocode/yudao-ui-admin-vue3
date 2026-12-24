@@ -74,7 +74,7 @@ export const getTagPage = (query: MpTagPageReqVO) => {
 /** 查询公众号标签精简列表 */
 export const getSimpleTagList = (accountId: number) => {
   return request.get<MpTagSimpleRespVO[]>({
-    url: '/mp/tag/list-all-simple',
+    url: '/mp/tag/simple-list',
     params: { accountId }
   })
 }

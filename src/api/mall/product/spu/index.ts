@@ -172,5 +172,5 @@ export const exportSpu = async (params: ProductSpuPageReqVO) => {
 
 /** 查询商品 SPU 精简列表 */
 export const getSimpleSpuList = async () => {
-  return await request.get<ProductSpuSimpleRespVO[]>({ url: '/product/spu/list-all-simple' })
+  return await request.get<ProductSpuSimpleRespVO[]>({ url: '/product/spu/simple-list' })
 }

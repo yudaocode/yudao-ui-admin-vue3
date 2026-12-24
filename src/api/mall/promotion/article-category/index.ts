@@ -43,7 +43,7 @@ export const getArticleCategoryPage = async (params: ArticleCategoryPageReqVO) =
 /** 查询文章分类精简列表 */
 export const getSimpleArticleCategoryList = async () => {
   return await request.get<ArticleCategorySimpleRespVO[]>({
-    url: '/promotion/article-category/list-all-simple'
+    url: '/promotion/article-category/simple-list'
   })
 }
 
