@@ -6,6 +6,7 @@
 import { getCode, reqCheck } from '@/api/login'
 
 import { aesEncrypt } from '../utils/aes'
+import { captchaRequestKey } from '../utils/request'
 import { resetSize } from '../utils/util'
 
 const props = defineProps({
@@ -57,6 +58,8 @@ const props = defineProps({
     }
   }
 })
+
+const captchaRequest = inject(captchaRequestKey, undefined) ?? { getCode, reqCheck }
 
 const { t } = useI18n()
 const { mode, captchaType, type, blockSize, explain } = toRefs(props)
@@ -204,7 +207,7 @@ function end() {
         : JSON.stringify({ x: moveLeftDistance, y: 5.0 }),
       token: backToken.value
     }
-    reqCheck(data).then((res) => {
+    captchaRequest.reqCheck(data).then((res) => {
       if (res.repCode == '0000') {
         moveBlockBackgroundColor.value = '#5cb85c'
         leftBarBorderColor.value = '#5cb85c'
@@ -282,7 +285,7 @@ async function getPictrue() {
   let data = {
     captchaType: captchaType.value
   }
-  const res = await getCode(data)
+  const res = await captchaRequest.getCode(data)
   if (res.repCode == '0000') {
     backImgBase.value = res.repData.originalImageBase64
     blockBackImgBase.value = res.repData.jigsawImageBase64

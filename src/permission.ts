@@ -139,7 +139,11 @@ const whiteList = [
 
 // 公开分享页的静态路由名：凭分享自身的访问令牌打开，与后台登录无关。无论是否有后台令牌都直接放行，
 // 不加载后台字典、用户信息和菜单，避免本地残留的已失效后台令牌把访客送去登录页，或后台请求 401 弹出重新登录框挡住分享
-const publicRouteNames = new Set<string | symbol>(['ReportAjShareLink'])
+const publicRouteNames = new Set<string | symbol>([
+  'ReportAjShareLink',
+  'SurveyShare',
+  'SurveyQuery'
+])
 
 // 最近一次进入全局前置守卫的目标路由，用于判断出错的导航是否仍是最新导航
 let pendingTo: RouteLocationNormalized | undefined

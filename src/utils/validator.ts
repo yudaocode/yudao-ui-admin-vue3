@@ -1,3 +1,6 @@
+export const MOBILE_REGEX =
+  /^1(?:(?:3\d)|(?:4[014-9])|(?:5[0-35-9])|(?:6[25-7])|(?:7[0-8])|(?:8\d)|(?:9[0-35-9]))\d{8}$/ // 11 位大陆手机号，不带区号前缀
+
 /** 校验服务器主机名或 IP，不包含协议、路径和端口 */
 export function isServerHost(value?: null | string): boolean {
   if (!value || value.length > 253) {
@@ -34,4 +37,9 @@ export function isServerHost(value?: null | string): boolean {
 /** 判断字符串是否包含中文 */
 export function hasChinese(str: string): boolean {
   return /[\u4E00-\u9FA5]/.test(str)
+}
+
+/** 校验 11 位大陆手机号，空值和空白返回 false */
+export function isMobile(value?: null | string): boolean {
+  return !!value && MOBILE_REGEX.test(value)
 }

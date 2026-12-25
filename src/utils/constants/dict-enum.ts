@@ -412,6 +412,15 @@ export enum DICT_TYPE {
   REPORT_AJ_REPORT_TYPE = 'report_aj_report_type', // AJ 报表类型
   REPORT_AJ_SHARE_VALID_DAYS = 'report_aj_share_valid_days', // AJ 报表分享有效期
 
+  // ========== SURVEY - 问卷模块 ==========
+  SURVEY_TEMPLATE_CATEGORY = 'survey_template_category', // 问卷模板分类
+  SURVEY_PROJECT_STATUS = 'survey_project_status', // 问卷状态
+  SURVEY_ACCESS_MODE = 'survey_access_mode', // 问卷访问模式
+  SURVEY_RESPONSE_STATUS = 'survey_response_status', // 答卷状态
+  SURVEY_QUALITY_FLAG = 'survey_quality_flag', // 答卷质量标记
+  SURVEY_WEBHOOK_LOG_STATUS = 'survey_webhook_log_status', // Webhook 投递状态
+  SURVEY_WEBHOOK_PRESET = 'survey_webhook_preset', // Webhook 渠道预设
+
   // ========== IM - 即时通讯模块  ==========
   IM_CONTENT_TYPE = 'im_content_type', // IM 内容类型
   IM_MESSAGE_STATUS = 'im_message_status', // IM 消息状态：0=正常 / 2=已撤回（私聊 / 群聊共用）
