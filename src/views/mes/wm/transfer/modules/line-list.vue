@@ -73,7 +73,7 @@ async function handleDelete(id: number) {
 // ==================== 添加/编辑表单 ====================
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const lineFormType = ref('')
 const formData = ref<Partial<MesWmTransferLineRespVO>>({
@@ -133,7 +133,7 @@ function handleStockChange(stock: MesWmMaterialStockRespVO | undefined) {
 /** 新增或编辑转移单行 */
 async function handleForm(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加调拨物料' : '编辑调拨物料'
+  title.value = type === 'create' ? '添加调拨物料' : '编辑调拨物料'
   lineFormType.value = type
   resetForm()
   if (id) {
@@ -319,7 +319,7 @@ defineExpose({ handleRefresh })
   </div>
 
   <!-- 添加/编辑行弹窗 -->
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1080px">
+  <Dialog :title="title" v-model="dialogVisible" width="1080px">
     <ElForm
       ref="formRef"
       :model="formData"

@@ -104,7 +104,11 @@ function layoutGroup(
     x += Math.max(...column.map((node) => node.width)) + COLUMN_GAP
     maxHeight = Math.max(maxHeight, height)
   })
-  return { positions, width: x - COLUMN_GAP - origin.x, height: maxHeight }
+  return {
+    positions,
+    width: x - COLUMN_GAP - origin.x,
+    height: maxHeight
+  }
 }
 
 /** 自动排版：先排各循环体内的节点并得到循环容器的大小，再排顶层节点 */
@@ -141,5 +145,8 @@ export function layoutWorkflowGraph(
   layoutGroup(topNodes, edges, ORIGIN, true).positions.forEach((position, id) =>
     positions.set(id, position)
   )
-  return { positions, sizes }
+  return {
+    positions,
+    sizes
+  }
 }

@@ -75,7 +75,11 @@ async function submitForm() {
       await createOtaFirmware(formData.value as IotOtaFirmwareCreateReqVO)
     } else {
       const { id, name, description } = formData.value as IotOtaFirmwareUpdateReqVO
-      await updateOtaFirmware({ id, name, description })
+      await updateOtaFirmware({
+        id,
+        name,
+        description
+      })
     }
     message.success('操作成功')
     dialogVisible.value = false

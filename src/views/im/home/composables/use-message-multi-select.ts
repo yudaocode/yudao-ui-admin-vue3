@@ -44,5 +44,11 @@ function toggle(message: Message) {
 
 /** 消息多选（模块级共享状态） */
 export function useMessageMultiSelect() {
-  return { state, selectedIdSet, enter, exit, toggle }
+  return {
+    state,
+    selectedIdSet,
+    enter,
+    exit,
+    toggle
+  }
 }

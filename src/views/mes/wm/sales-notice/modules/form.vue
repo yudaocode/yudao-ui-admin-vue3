@@ -23,13 +23,12 @@ const message = useMessage()
 const router = useRouter()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isFinish = computed(() => formType.value === 'finish') // 是否为执行出库模式
 const isDetail = computed(() => ['detail', 'finish'].includes(formType.value))
 const isHeaderReadonly = computed(() => ['detail', 'finish'].includes(formType.value))
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增发货通知单',
     update: '编辑发货通知单',
@@ -38,6 +37,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmSalesNoticeRespVO> = {
   id: undefined,
   code: undefined,
@@ -170,7 +170,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

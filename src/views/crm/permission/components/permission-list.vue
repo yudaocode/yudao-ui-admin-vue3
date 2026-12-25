@@ -57,7 +57,7 @@ async function handleRefresh() {
 
 /** 新增团队成员 */
 function handleForm() {
-  formRef.value?.open('create', props.bizType, props.bizId!)
+  formRef.value?.open(props.bizType, props.bizId!)
 }
 
 /** 编辑团队成员 */
@@ -71,7 +71,6 @@ function handleUpdate() {
     return
   }
   formRef.value?.openUpdateLevel(
-    'update',
     props.bizType,
     props.bizId!,
     multipleSelection.value[0].id!,

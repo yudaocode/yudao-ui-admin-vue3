@@ -92,5 +92,8 @@ export function useScrollTo({
     onScopeDispose(stop)
   }
 
-  return { start: run, stop }
+  return {
+    start: run,
+    stop
+  }
 }

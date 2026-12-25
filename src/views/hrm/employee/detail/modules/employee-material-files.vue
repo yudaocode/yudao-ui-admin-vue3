@@ -21,7 +21,7 @@ const loading = ref(false) // 列表的加载中
 const saving = ref(false) // 保存按钮的加载中
 const fileList = ref<HrmEmployeeFileRespVO[]>([]) // 材料附件列表
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const selectedType = ref<number>() // 当前附件类型
 const dialogFileUrls = ref<string[]>([]) // 当前类型的附件地址数组
 
@@ -43,7 +43,7 @@ async function getFileList() {
 /** 打开弹窗 */
 function openFileDialog(option: { label: string; value: number }) {
   selectedType.value = option.value
-  dialogTitle.value = option.label
+  title.value = option.label
   dialogFileUrls.value = [...getFileUrls(option.value)]
   dialogVisible.value = true
 }
@@ -91,7 +91,7 @@ onMounted(getFileList)
   </div>
 
   <!-- 表单弹窗：材料附件 -->
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="620px">
+  <Dialog v-model="dialogVisible" :title="title" width="620px">
     <FileUpload
       v-model="dialogFileUrls"
       :disabled="!canUpdate"

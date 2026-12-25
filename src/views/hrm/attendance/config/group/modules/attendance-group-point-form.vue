@@ -10,7 +10,7 @@ defineOptions({ name: 'HrmAttendanceGroupPointForm' })
 const emit = defineEmits<{ confirm: [point: HrmAttendancePoint] }>() // 定义组件事件
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formData = ref<HrmAttendancePoint>(createDefaultPoint()) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '地点名称不能为空', trigger: 'blur' }],
@@ -25,7 +25,7 @@ const mapDialogRef = ref<InstanceType<typeof MapDialog>>() // 地图选点 Ref
 /** 打开弹窗 */
 function open(point?: HrmAttendancePoint) {
   dialogVisible.value = true
-  dialogTitle.value = point ? '编辑打卡地址' : '新增打卡地址'
+  title.value = point ? '编辑打卡地址' : '新增打卡地址'
   resetForm()
   if (point) {
     formData.value = { ...point }
@@ -82,7 +82,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
+  <Dialog v-model="dialogVisible" :title="title" width="640">
     <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
       <ElFormItem label="地点名称" prop="name">
         <ElInput v-model="formData.name" maxlength="50" placeholder="请输入地点名称" />

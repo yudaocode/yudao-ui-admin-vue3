@@ -8,11 +8,8 @@ import type {
   SeckillActivitySaveReqVO,
   SeckillProductSaveReqVO
 } from '@/api/mall/promotion/seckill/seckill-activity'
-import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckill-config'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuAndSkuListExpose, SpuProperty } from '../../../components'
-
-import { omit } from 'lodash-es'
 
 import { getSpuList } from '@/api/mall/product/spu'
 import {
@@ -20,7 +17,6 @@ import {
   getSeckillActivity,
   updateSeckillActivity
 } from '@/api/mall/promotion/seckill/seckill-activity'
-import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckill-config'
 import { useValidator } from '@/hooks/web/useValidator'
 import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { getPropertyList } from '@/views/mall/utils'
@@ -77,13 +73,6 @@ const rules = reactive<FormRules>({
   singleLimitCount: [required()],
   totalStock: [required()]
 })
-
-const seckillConfigList = ref<SeckillConfigRespVO[]>([]) // 秒杀时段选项（id / name）
-
-/** 加载秒杀时段选项 */
-async function loadSeckillConfigList() {
-  seckillConfigList.value = (await getSeckillConfigList()) || []
-}
 
 // ================= 商品选择相关 =================
 
@@ -245,9 +234,6 @@ async function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 初始化 */
-onMounted(loadSeckillConfigList)
-
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
@@ -298,21 +284,13 @@ defineExpose({ open })
         </ElCol>
         <ElCol v-bind="colProps">
           <ElFormItem label="秒杀时段" prop="configIds">
-            <ElSelect
+            <SeckillConfigSelect
               v-model="formData.configIds"
               class="!w-full"
               clearable
               multiple
               :placeholder="t('common.selectText') + '秒杀时段'"
-            >
-              <ElOption
-                v-for="item in seckillConfigList"
-                :key="item.id"
-                v-bind="omit(item, ['label', 'value'])"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol v-bind="colProps">

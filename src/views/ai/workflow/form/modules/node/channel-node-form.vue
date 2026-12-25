@@ -5,6 +5,7 @@ import type { AiChannelRespVO } from '@/api/ai/channel'
 import { getSimpleChannelList } from '@/api/ai/channel'
 import { AiWorkflowNodeTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+import { ChannelSelect } from '@/views/ai/channel/components'
 import { WORKFLOW_TOOL_TIMEOUTS } from '@/views/ai/workflow/utils'
 
 import NodeReferenceTags from './node-reference-tags.vue'
@@ -25,6 +26,12 @@ const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.CHANNEL]
 const channels = ref<AiChannelRespVO[]>([])
 const loading = ref(false)
 const focusedField = ref<'title' | 'content'>('content')
+const channelOptions = computed(() =>
+  channels.value.map((channel) => ({
+    id: channel.id,
+    name: `${channel.name}（${getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, channel.type)}）`
+  }))
+) // 渠道选项：名称后带渠道类型
 
 /** 选择消息渠道：回传名称 */
 function handleChannelChange(id?: number) {
@@ -57,27 +64,14 @@ onMounted(getChannelList)
 <template>
   <ElForm label-position="top" size="default">
     <ElFormItem label="消息渠道" required>
-      <ElSelect
+      <ChannelSelect
         v-model="config.channelId"
-        class="w-full"
         placeholder="请选择消息渠道"
-        filterable
         :loading="loading"
         data-testid="workflow-channel-select"
         @change="handleChannelChange"
-      >
-        <ElOption
-          v-for="channel in channels"
-          :key="channel.id"
-          :label="channel.name"
-          :value="channel.id!"
-        >
-          <span>{{ channel.name }}</span>
-          <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
-            {{ getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, channel.type) }}
-          </span>
-        </ElOption>
-      </ElSelect>
+        :options="channelOptions"
+      />
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         列出你自己的、已启用的消息渠道；运行时按发起用户校验，其他人运行这个工作流时不能使用你的渠道
       </div>

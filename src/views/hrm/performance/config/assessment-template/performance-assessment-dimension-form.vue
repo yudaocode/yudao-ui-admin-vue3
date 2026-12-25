@@ -9,7 +9,7 @@ defineOptions({ name: 'HrmPerformanceAssessmentDimensionForm' })
 const emit = defineEmits<{ confirm: [dimension: HrmPerformanceAssessmentTemplateDimension] }>() // 定义组件事件
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formData = ref<HrmPerformanceAssessmentTemplateDimension>(createDefaultDimension()) // 表单数据
 const formRules = reactive<FormRules>({
   name: [
@@ -25,7 +25,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 function open(dimension?: HrmPerformanceAssessmentTemplateDimension) {
   dialogVisible.value = true
-  dialogTitle.value = dimension ? '编辑考核维度' : '新增考核维度'
+  title.value = dimension ? '编辑考核维度' : '新增考核维度'
   resetForm()
   if (dimension) {
     formData.value = {
@@ -75,7 +75,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760">
+  <Dialog v-model="dialogVisible" :title="title" width="760">
     <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="88px">
       <ElRow :gutter="20">
         <ElCol :span="12">

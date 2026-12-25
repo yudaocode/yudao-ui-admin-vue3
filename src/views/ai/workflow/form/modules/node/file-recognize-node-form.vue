@@ -1,9 +1,7 @@
 <!-- AI 工作流：文字识别、语音识别节点配置。复用图片识别、语音识别的同一条识别链路，只有模型类型、文件类型不同 -->
 <script setup lang="ts">
-import type { AiModelRespVO } from '@/api/ai/model'
-
-import { getSimpleModelList } from '@/api/ai/model'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { ModelSelect } from '@/views/ai/model/components'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
 
 import NodeReferenceTags from './node-reference-tags.vue'
@@ -45,12 +43,11 @@ const meta = computed(() =>
 const timeout = computed(() => WORKFLOW_MEDIA_TIMEOUTS[props.type])
 const idReference = computed(() => `{{ 节点编号.${meta.value.idField} }}`) // 记录编号的引用写法，例如 {{节点编号.ocrId}}
 
-const models = ref<AiModelRespVO[]>([])
-const modelLoading = ref(false)
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>()
 
 /** 选择模型：回传名称 */
 function handleModelChange(id?: number) {
-  const name = models.value.find((item) => item.id === id)?.name
+  const name = modelSelectRef.value?.format(id)
   if (id && name) {
     emit('resource-name', id, name)
   }
@@ -60,36 +57,20 @@ function handleModelChange(id?: number) {
 function handleInsert(reference: string) {
   config.value.fileUrl = (config.value.fileUrl || '') + reference
 }
-
-/** 初始化 */
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    models.value = await getSimpleModelList(meta.value.modelType)
-  } finally {
-    modelLoading.value = false
-  }
-})
 </script>
 
 <template>
   <ElForm label-position="top" size="default">
     <ElFormItem :label="meta.modelLabel" required>
-      <ElSelect
+      <ModelSelect
         v-model="config.modelId"
         class="w-full"
         :placeholder="`请选择${meta.modelLabel}`"
-        filterable
-        :loading="modelLoading"
         @change="handleModelChange"
-      >
-        <ElOption v-for="model in models" :key="model.id" :label="model.name" :value="model.id!">
-          <span>{{ model.name }}</span>
-          <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
-            {{ model.platform }}
-          </span>
-        </ElOption>
-      </ElSelect>
+        ref="modelSelectRef"
+        :type="meta.modelType"
+        show-platform
+      />
     </ElFormItem>
     <ElFormItem :label="meta.fileLabel" required>
       <ElInput

@@ -173,7 +173,10 @@ function spanScoreCell({
   if (columnIndex >= 1 && columnIndex <= 6) {
     return getRowSpan(rowIndex, (item) => item.quotaId === row.quotaId)
   }
-  return { rowspan: 1, colspan: 1 }
+  return {
+    rowspan: 1,
+    colspan: 1
+  }
 }
 
 /** 获得连续相同数据的合并行数 */
@@ -191,7 +194,10 @@ function getRowSpan(rowIndex: number, matcher: (row: PerformanceScoreRow) => boo
   ) {
     rowspan += 1
   }
-  return { rowspan, colspan: 1 }
+  return {
+    rowspan,
+    colspan: 1
+  }
 }
 
 /** 初始化 */

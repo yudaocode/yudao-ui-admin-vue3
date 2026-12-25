@@ -5,11 +5,10 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmProductSaveReqVO } from '@/api/crm/product'
 
 import { createProduct, getProduct, updateProduct } from '@/api/crm/product'
-import { getProductCategoryList } from '@/api/crm/product/category'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { CrmProductCategorySelect } from '@/views/crm/product/category/components'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CrmProductForm' })
@@ -42,7 +41,6 @@ const formRules = reactive<FormRules<CrmProductSaveReqVO>>({
   price: [{ required: true, message: '价格不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const productCategoryList = ref<any[]>([]) // 产品分类树
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -95,13 +93,6 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 初始化 */
-onMounted(async () => {
-  // 加载产品分类树
-  const data = await getProductCategoryList({})
-  productCategoryList.value = handleTree(data, 'id', 'parentId')
-})
-
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
@@ -133,10 +124,8 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="产品类型" prop="categoryId">
-            <ElCascader
+            <CrmProductCategorySelect
               v-model="formData.categoryId"
-              :options="productCategoryList"
-              :props="defaultProps"
               class="w-1/1"
               clearable
               placeholder="请选择产品类型"

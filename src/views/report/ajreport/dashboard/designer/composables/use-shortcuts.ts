@@ -172,5 +172,9 @@ export const useShortcuts = (ctx: {
     boundContainer = undefined
   })
 
-  return { mac, spaceHeld, panning }
+  return {
+    mac,
+    spaceHeld,
+    panning
+  }
 }

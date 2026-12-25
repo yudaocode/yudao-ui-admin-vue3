@@ -91,7 +91,12 @@ function getLunarInfo(day: string) {
       lunarText: lunarMonthName + lunarDayName
     }
   } catch {
-    return { solarFestival: null, lunarFestival: null, termName: null, lunarText: '' }
+    return {
+      solarFestival: null,
+      lunarFestival: null,
+      termName: null,
+      lunarText: ''
+    }
   }
 }
 

@@ -718,7 +718,10 @@ const position = (value: Record<string, any> | undefined, percent: boolean) => {
       : { left: value.offsetX, top: value.offsetY }
   }
   const [left = 'auto', top = 'auto'] = String(value.value || '').split('-')
-  return { left, top }
+  return {
+    left,
+    top
+  }
 }
 
 const pick = (map: Record<string, any>, key: any, fallback: any) =>

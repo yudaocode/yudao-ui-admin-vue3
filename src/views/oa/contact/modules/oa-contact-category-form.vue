@@ -15,7 +15,7 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formData = ref<OaContactCategorySaveReqVO>({
   id: undefined,
@@ -32,7 +32,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置分类数据
   if (id !== undefined) {
@@ -90,7 +90,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="480px">
+  <Dialog v-model="dialogVisible" :title="title" width="480px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -142,7 +142,10 @@ function spanMethod({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: 
     }
     rowspan++
   }
-  return { rowspan, colspan: 1 }
+  return {
+    rowspan,
+    colspan: 1
+  }
 }
 
 /** 初始化 */

@@ -13,13 +13,13 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
+const title = computed(() => (formData.value.id ? '修改联系人' : '新增联系人')) // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formData = ref<Partial<HrmEmployeeContactRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '联系人不能为空', trigger: 'blur' }]
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单 Ref
-const dialogTitle = computed(() => (formData.value.id ? '修改联系人' : '新增联系人')) // 弹窗的标题
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeContactRespVO) {
@@ -70,7 +70,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+  <Dialog v-model="dialogVisible" :title="title" width="680px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<HrmRecruitCandidateSaveReqVO>({
   id: undefined,
@@ -59,7 +59,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '编辑候选人' : '新建候选人'
+  title.value = id ? '编辑候选人' : '新建候选人'
   resetForm()
   // 修改时，设置表单数据
   if (id) {
@@ -127,7 +127,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
+  <Dialog v-model="dialogVisible" :title="title" width="920">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

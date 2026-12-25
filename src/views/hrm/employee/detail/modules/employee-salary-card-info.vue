@@ -28,7 +28,7 @@ async function getSalaryCard() {
 const formRef = ref<InstanceType<typeof EmployeeSalaryCardForm>>() // 工资卡表单 Ref
 
 /** 编辑工资卡 */
-function openForm() {
+function handleForm() {
   formRef.value?.open(props.employeeId)
 }
 
@@ -57,7 +57,7 @@ onMounted(getSalaryCard)
         class="ml-auto"
         type="primary"
         plain
-        @click="openForm"
+        @click="handleForm"
       >
         <Icon icon="ep:edit" class="mr-5px" />编辑
       </ElButton>

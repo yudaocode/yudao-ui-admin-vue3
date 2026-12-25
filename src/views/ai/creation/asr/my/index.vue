@@ -10,10 +10,10 @@ import { useClipboard } from '@vueuse/core'
 import { recognizeAsr } from '@/api/ai/creation/asr'
 import { getSimpleModelList } from '@/api/ai/model'
 import { useUpload } from '@/components/upload/use-upload'
-import { DICT_TYPE, AiAsrStatusEnum, AiModelTypeEnum } from '@/utils/constants'
-import { getDictLabel } from '@/utils/dict'
+import { AiAsrStatusEnum, AiModelTypeEnum } from '@/utils/constants'
 import { formatDate, formatMsDuration } from '@/utils/date'
 import { downloadFileFromBlobPart } from '@/utils/download'
+import { ModelSelect } from '@/views/ai/model/components'
 import { convertToWav, getAsrMaxSeconds, startWavRecorder, WavRecorder } from '@/views/ai/utils'
 
 import AsrHistoryDrawer from './modules/history-drawer.vue'
@@ -362,23 +362,16 @@ onBeforeUnmount(() => {
         <div class="mb-8px whitespace-nowrap text-14px">
           <span class="mr-4px text-[var(--el-color-danger)]">*</span>识别模型
         </div>
-        <ElSelect
+        <ModelSelect
           v-model="modelId"
           placeholder="请选择识别模型"
           class="mb-16px !w-full"
           :loading="modelLoading"
           :disabled="recording || recognizing"
           no-data-text="暂无可用的语音识别模型，请联系管理员配置"
-        >
-          <ElOption v-for="item in models" :key="item.id" :label="item.name" :value="item.id">
-            <div class="flex items-center justify-between gap-12px">
-              <span>{{ item.name }}</span>
-              <span class="text-12px text-[var(--el-text-color-secondary)]">
-                {{ getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) || item.platform }}
-              </span>
-            </div>
-          </ElOption>
-        </ElSelect>
+          :options="models"
+          show-platform
+        />
 
         <div class="mb-8px flex items-center justify-between text-14px">
           <span><span class="mr-4px text-[var(--el-color-danger)]">*</span>音频</span>

@@ -57,9 +57,8 @@ async function handleDelete(id: number) {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑明细' : '添加明细'))
 const formLoading = ref(false)
-const lineFormType = ref('') // 行表单的类型：create / update
 const formData = ref<any>({})
 const formRules = reactive<FormRules>({
   malfunction: [{ required: true, message: '故障描述不能为空', trigger: 'blur' }]
@@ -67,11 +66,11 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 新增或编辑维修工单明细 */
-function handleForm(type: string, row?: any) {
+function handleForm(row?: MesDvRepairLineRespVO) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加明细' : '编辑明细'
-  lineFormType.value = type
-  if (type === 'create') {
+  if (row) {
+    formData.value = { ...row }
+  } else {
     formData.value = {
       repairId: props.repairId,
       subjectId: undefined,
@@ -80,8 +79,6 @@ function handleForm(type: string, row?: any) {
       description: '',
       remark: ''
     }
-  } else {
-    formData.value = { ...row }
   }
   formRef.value?.resetFields()
 }
@@ -96,10 +93,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (lineFormType.value === 'create') {
-      await createRepairLine(formData.value)
-    } else {
+    if (formData.value.id) {
       await updateRepairLine(formData.value)
+    } else {
+      await createRepairLine(formData.value)
     }
     message.success('操作成功')
     dialogVisible.value = false
@@ -125,7 +122,7 @@ watch(
 <template>
   <div class="overflow-hidden">
     <!-- 操作栏 -->
-    <ElButton v-if="!disabled" type="primary" plain @click="handleForm('create')" class="mb-10px">
+    <ElButton v-if="!disabled" type="primary" plain @click="handleForm()" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加明细
     </ElButton>
     <!-- 列表 -->
@@ -138,7 +135,7 @@ watch(
       <ElTableColumn label="标准" align="center" prop="subjectStandard" />
       <ElTableColumn label="操作" align="center" width="130" v-if="!disabled">
         <template #default="scope">
-          <ElButton link type="primary" @click="handleForm('update', scope.row)">编辑</ElButton>
+          <ElButton link type="primary" @click="handleForm(scope.row)">编辑</ElButton>
           <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
       </ElTableColumn>
@@ -152,7 +149,7 @@ watch(
     />
 
     <!-- 表单弹窗：添加/修改 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
       <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
         <ElFormItem label="项目" prop="subjectId">
           <DvSubjectSelect v-model="formData.subjectId" />

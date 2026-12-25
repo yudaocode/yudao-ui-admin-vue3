@@ -15,8 +15,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}团队成员`)
+const title = computed(() => `${formData.value.ids ? '编辑' : '新增'}团队成员`)
 const formLoading = ref(false)
 const formData = ref<Partial<CrmPermissionSaveReqVO & CrmPermissionUpdateReqVO>>({})
 const formRules = reactive<FormRules>({
@@ -26,9 +25,8 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(type: 'create' | 'update', bizType: number, bizId: number, ids?: number[]) {
+async function open(bizType: number, bizId: number, ids?: number[]) {
   dialogVisible.value = true
-  formType.value = type
   resetForm(bizType, bizId)
   // 编辑时写入待修改的权限编号
   if (ids) {
@@ -37,15 +35,8 @@ async function open(type: 'create' | 'update', bizType: number, bizId: number, i
 }
 
 /** 打开表单，编辑单个团队成员的权限级别 */
-async function openUpdateLevel(
-  type: 'create' | 'update',
-  bizType: number,
-  bizId: number,
-  id: number,
-  level: number
-) {
+async function openUpdateLevel(bizType: number, bizId: number, id: number, level: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm(bizType, bizId)
   // 写入当前权限级别和权限编号
   formData.value.level = level
@@ -63,10 +54,10 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value
-    if (formType.value === 'create') {
-      await createPermission(unref(data) as CrmPermissionSaveReqVO)
-    } else {
+    if (data.ids) {
       await updatePermission(unref(data) as CrmPermissionUpdateReqVO)
+    } else {
+      await createPermission(unref(data) as CrmPermissionSaveReqVO)
     }
     message.success('操作成功')
     dialogVisible.value = false
@@ -95,7 +86,7 @@ defineExpose({ open, openUpdateLevel })
       :rules="formRules"
       label-width="100px"
     >
-      <ElFormItem v-if="formType === 'create'" label="选择人员" prop="userId">
+      <ElFormItem v-if="!formData.ids" label="选择人员" prop="userId">
         <UserSelect v-model="formData.userId" :clearable="false" placeholder="请选择人员" />
       </ElFormItem>
       <ElFormItem label="权限级别" prop="level">
@@ -111,7 +102,7 @@ defineExpose({ open, openUpdateLevel })
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem
-        v-if="formType === 'create' && formData.bizType === BizTypeEnum.CRM_CUSTOMER"
+        v-if="!formData.ids && formData.bizType === BizTypeEnum.CRM_CUSTOMER"
         label="同时添加至"
       >
         <ElCheckboxGroup v-model="formData.toBizTypes">

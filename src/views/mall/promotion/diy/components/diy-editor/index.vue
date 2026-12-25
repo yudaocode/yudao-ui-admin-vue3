@@ -92,7 +92,10 @@ watch(
     pageComponents.value = ((typeof modelValue !== 'string' && modelValue?.components) || []).map(
       (item) => {
         const component = componentConfigs[item.id]
-        return { ...component, property: item.property }
+        return {
+          ...component,
+          property: item.property
+        }
       }
     )
   },
@@ -132,7 +135,10 @@ function pageConfigChange() {
     tabBar: tabBarComponent.value.property,
     components: pageComponents.value.map((component) => {
       // 只保留APP有用的字段
-      return { id: component.id, property: component.property }
+      return {
+        id: component.id,
+        property: component.property
+      }
     })
   } as PageConfig
   if (!props.showTabBar) {

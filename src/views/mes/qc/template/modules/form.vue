@@ -19,7 +19,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const activeTab = ref('indicator') // 子表当前激活的 Tab
@@ -50,7 +50,7 @@ async function handleGenerateCode() {
 /** 打开表单 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   formType.value = type
   activeTab.value = 'indicator'
   resetForm()
@@ -112,7 +112,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="900px">
+  <Dialog :title="title" v-model="dialogVisible" width="900px">
     <!-- 基本信息表单 -->
     <ElForm
       ref="formRef"

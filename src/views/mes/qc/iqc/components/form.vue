@@ -22,10 +22,9 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const activeTab = ref('line')
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles = {
     create: '新增来料检验单',
     update: '编辑来料检验单',
@@ -33,6 +32,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || t('action.' + formType.value)
 }) // 弹窗标题，根据 formType 自动显示
+const formLoading = ref(false)
 const isDetail = computed(() => formType.value === 'detail')
 const isUpdate = computed(() => formType.value === 'update')
 const isFromPendingTask = computed(
@@ -184,7 +184,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1080px">
+  <Dialog :title="title" v-model="dialogVisible" width="1080px">
     <!-- 基本信息表单 -->
     <ElForm
       ref="formRef"

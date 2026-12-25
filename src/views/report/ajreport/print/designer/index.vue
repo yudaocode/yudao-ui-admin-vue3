@@ -342,7 +342,10 @@ function fieldPayload(field: { label: string; value: string }) {
   }
   // 情况二：其余字段，生成绑定字段的文本
   const title = field.label.split('（')[0]
-  return { type: 'text' as DesignElementType, options: { title, field: field.value, width: 160 } }
+  return {
+    type: 'text' as DesignElementType,
+    options: { title, field: field.value, width: 160 }
+  }
 }
 
 /** 点击字段与拖入画布使用同一份元素类型与属性 */

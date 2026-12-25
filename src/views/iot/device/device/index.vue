@@ -19,6 +19,7 @@ import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
+import { DeviceGroupSelect } from '@/views/iot/device/group/components'
 import { ProductSelect } from '@/views/iot/product/product/components'
 
 import { DeviceForm } from './components'
@@ -48,6 +49,9 @@ const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const productSelectRef = ref<InstanceType<typeof ProductSelect>>()
 const deviceGroups = ref<IotDeviceGroupRespVO[]>([])
+const enabledDeviceGroups = computed(() =>
+  deviceGroups.value.filter((item) => item.status === CommonStatusEnum.ENABLE)
+) // 搜索只提供启用的分组，列表名称仍用全部分组
 const checkedIds = ref<number[]>([])
 const viewMode = ref<'card' | 'list'>('card') // 视图模式：card 卡片；list 列表
 const formRef = ref<InstanceType<typeof DeviceForm>>()
@@ -239,19 +243,12 @@ onMounted(async () => {
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="设备分组" prop="groupId">
-        <ElSelect
+        <DeviceGroupSelect
           v-model="queryParams.groupId"
-          placeholder="请选择设备分组"
+          :options="enabledDeviceGroups"
           clearable
           class="!w-240px"
-        >
-          <ElOption
-            v-for="group in deviceGroups.filter((item) => item.status === CommonStatusEnum.ENABLE)"
-            :key="group.id"
-            :label="group.name"
-            :value="group.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem class="float-right !mr-0 !mb-0">
         <ElButtonGroup>

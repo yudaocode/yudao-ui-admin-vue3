@@ -25,7 +25,6 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / confirm / stock / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isConfirm = computed(() => formType.value === 'confirm') // 是否为到货确认模式
@@ -37,7 +36,7 @@ const isHeaderReadonly = computed(
 )
 const isOuterType = computed(() => !!formData.value.type && Number(formData.value.type) === 2)
 const showDeliveryFields = computed(() => isOuterType.value && !!formData.value.deliveryFlag)
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles = {
     create: '新增转移单',
     update: '编辑转移单',
@@ -48,6 +47,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmTransferRespVO> = {
   id: undefined,
   code: undefined,
@@ -224,7 +224,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1100px">
+  <Dialog :title="title" v-model="dialogVisible" width="1100px">
     <ElForm
       ref="formRef"
       :model="formData"

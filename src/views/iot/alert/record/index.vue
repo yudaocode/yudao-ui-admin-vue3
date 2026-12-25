@@ -13,6 +13,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { AlertConfigSelect } from '@/views/iot/alert/config/components'
+import { DeviceSelect } from '@/views/iot/device/device/components'
 import { ProductSelect } from '@/views/iot/product/product/components'
 
 defineOptions({ name: 'IotAlertRecord' })
@@ -150,20 +151,11 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="设备" prop="deviceId">
-        <ElSelect
+        <DeviceSelect
           v-model="queryParams.deviceId"
-          placeholder="请选择设备"
-          clearable
-          filterable
+          :options="filteredDeviceList"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="device in filteredDeviceList"
-            :key="device.id"
-            :label="device.deviceName"
-            :value="device.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="是否处理" prop="processStatus">
         <ElSelect

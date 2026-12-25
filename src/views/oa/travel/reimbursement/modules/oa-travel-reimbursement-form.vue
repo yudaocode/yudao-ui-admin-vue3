@@ -29,7 +29,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<OaTravelReimbursementSaveReqVO & Partial<OaTravelReimbursementRespVO>>({
   status: BpmProcessInstanceStatus.NOT_START,
@@ -92,7 +92,7 @@ function deleteItem(index: number) {
 /** 打开表单 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type) + '差旅报销'
+  title.value = t('action.' + type) + '差旅报销'
   resetForm()
   // 修改时，加载单据及明细
   if (!id) {
@@ -154,7 +154,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1200px">
+  <Dialog v-model="dialogVisible" :title="title" width="1200px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

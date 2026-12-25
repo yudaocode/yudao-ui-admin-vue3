@@ -75,7 +75,10 @@ function calculateSpace(index: number) {
   // 第一行没有上边距
   const marginTop = index < columns ? '0' : props.property.space + 'px'
 
-  return { marginLeft, marginTop }
+  return {
+    marginLeft,
+    marginTop
+  }
 }
 
 const containerRef = ref()
@@ -86,7 +89,9 @@ function calculateWidth() {
   if (props.property.layoutType === 'twoCol') {
     width = `${(containerRef.value.offsetWidth - props.property.space) / 2}px`
   }
-  return { width }
+  return {
+    width
+  }
 }
 </script>
 

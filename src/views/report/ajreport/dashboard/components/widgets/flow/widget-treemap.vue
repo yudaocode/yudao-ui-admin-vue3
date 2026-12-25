@@ -24,7 +24,11 @@ const props = defineProps<{
 }>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
-const TREEMAP_SORT = { desc: 'desc', asc: 'asc', none: false } // 「排序」配置对应 ECharts treemap 的 sort，缺省按降序
+const TREEMAP_SORT = {
+  desc: 'desc',
+  asc: 'asc',
+  none: false
+} // 「排序」配置对应 ECharts treemap 的 sort，缺省按降序
 
 const options = ref<any>({
   color: [],

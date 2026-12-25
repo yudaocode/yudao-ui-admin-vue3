@@ -135,7 +135,11 @@ async function loadMemberAreaStatisticsList() {
   areaChartOptions.series![0].data = areaStatisticsList.value.map((item) => {
     min = Math.min(min, item.orderPayUserCount || 0)
     max = Math.max(max, item.orderPayUserCount || 0)
-    return { ...item, name: item.areaName, value: item.orderPayUserCount || 0 }
+    return {
+      ...item,
+      name: item.areaName,
+      value: item.orderPayUserCount || 0
+    }
   })
   areaChartOptions.visualMap!['min'] = min
   areaChartOptions.visualMap!['max'] = max

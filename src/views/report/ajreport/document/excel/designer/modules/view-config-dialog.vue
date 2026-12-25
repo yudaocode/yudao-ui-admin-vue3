@@ -116,7 +116,10 @@ function parseOptions(text: string) {
     .map((line) => {
       const index = line.indexOf('=')
       const value = index < 0 ? line : line.slice(0, index).trim()
-      return { value, label: index < 0 ? line : line.slice(index + 1).trim() || value }
+      return {
+        value,
+        label: index < 0 ? line : line.slice(index + 1).trim() || value
+      }
     })
 }
 

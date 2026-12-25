@@ -20,7 +20,7 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
+const title = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）详情数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单类型：create - 新增；update - 修改；detail - 详情
 const reportWeek = ref('') // 当前汇报周次
@@ -39,7 +39,7 @@ const readonly = computed(() => formType.value === 'detail') // 是否只读
 /** 打开弹窗 */
 async function open(type: string, id?: number, reportType: number = OA_WORK_REPORT_TYPE.DAILY) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'detail' ? '工作汇报详情' : t('action.' + type)
+  title.value = type === 'detail' ? '工作汇报详情' : t('action.' + type)
   formType.value = type
   resetForm(reportType)
 
@@ -200,7 +200,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1080px" top="8vh" max-height="70vh">
+  <Dialog v-model="dialogVisible" :title="title" width="1080px" top="8vh" max-height="70vh">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -19,7 +19,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<OaMailAccountSaveReqVO>({
   providerId: undefined,
@@ -59,7 +59,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
@@ -132,7 +132,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
+  <Dialog v-model="dialogVisible" :title="title" width="600px">
     <!-- 账号配置 -->
     <ElForm
       ref="formRef"

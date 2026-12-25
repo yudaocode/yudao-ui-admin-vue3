@@ -5,6 +5,7 @@ import type { WorkflowNameValue } from '@/views/ai/workflow/utils'
 
 import { getSimpleToolList } from '@/api/ai/tool'
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { ToolSelect } from '@/views/ai/tool/components'
 import { WORKFLOW_TOOL_TIMEOUTS, getWorkflowSchemaArguments } from '@/views/ai/workflow/utils'
 
 import NameValueList from './name-value-list.vue'
@@ -28,6 +29,13 @@ const tools = ref<AiToolRespVO[]>([])
 const loading = ref(false)
 const focusedIndex = ref<number>() // 最近聚焦的入参下标，用于插入变量
 
+const toolOptions = computed(() =>
+  tools.value.map((tool) => ({
+    ...tool,
+    name: tool.needConfirm ? `${tool.name}（需确认，不能在工作流里执行）` : tool.name,
+    disabled: tool.needConfirm
+  }))
+) // 调用前需要用户确认的工具不能在工作流里执行
 const selectedTool = computed(() => tools.value.find((tool) => tool.id === config.value.toolId))
 const schemaArguments = computed(() => getWorkflowSchemaArguments(selectedTool.value?.inputSchema)) // 选中工具的入参结构
 
@@ -69,31 +77,14 @@ onMounted(getToolList)
 <template>
   <ElForm label-position="top" size="default">
     <ElFormItem label="工具" required>
-      <ElSelect
+      <ToolSelect
         v-model="config.toolId"
-        class="w-full"
         placeholder="请选择工具"
-        filterable
         :loading="loading"
         data-testid="workflow-tool-select"
         @change="handleToolChange"
-      >
-        <ElOption
-          v-for="tool in tools"
-          :key="tool.id"
-          :label="tool.name"
-          :value="tool.id!"
-          :disabled="tool.needConfirm"
-        >
-          <span>{{ tool.name }}</span>
-          <span
-            v-if="tool.needConfirm"
-            class="ml-8px text-12px text-[var(--el-text-color-secondary)]"
-          >
-            需确认，不能在工作流里执行
-          </span>
-        </ElOption>
-      </ElSelect>
+        :options="toolOptions"
+      />
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         {{
           selectedTool?.description ||

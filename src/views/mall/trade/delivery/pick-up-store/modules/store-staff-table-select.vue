@@ -19,7 +19,7 @@ const isIndeterminate = ref(false) // 全选框是否处于中间状态：不是
 const checkedUsers = ref<UserRespVO[]>([])
 const checkedStatus = ref<Record<string, boolean>>({}) // 选中状态：key 为用户编号，value 为是否选中
 
-const dialogTitle = '选择店员'
+const title = '选择店员'
 const dialogVisible = ref(false)
 const loading = ref(true)
 const total = ref(0)
@@ -134,7 +134,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="60%">
+  <Dialog :title="title" v-model="dialogVisible" width="60%">
     <ElRow :gutter="20">
       <!-- 左侧部门树 -->
       <ElCol :span="4" :xs="24">

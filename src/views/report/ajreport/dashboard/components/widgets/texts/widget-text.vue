@@ -169,7 +169,10 @@ function getDynamicData() {
       contextData[key] = linkageContextData[key]
     }
   })
-  return { ...dynamicData, contextData }
+  return {
+    ...dynamicData,
+    contextData
+  }
 }
 
 /** 数据解析；也是联动目标收到消息时的处理 */

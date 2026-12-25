@@ -16,6 +16,7 @@ import {
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { ContractSelect } from '@/views/crm/contract/components'
 import { CustomerSelect } from '@/views/crm/customer/components'
 import { UserSelect } from '@/views/system/user/components'
 
@@ -166,20 +167,13 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="合同名称" prop="contractId">
-            <ElSelect
+            <ContractSelect
               v-model="formData.contractId"
               :disabled="!!formData.id || !formData.customerId"
+              :options="contractList"
               class="w-1/1"
               filterable
-              placeholder="请选择合同"
-            >
-              <ElOption
-                v-for="data in contractList"
-                :key="data.id"
-                :label="data.name"
-                :value="data.id!"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>

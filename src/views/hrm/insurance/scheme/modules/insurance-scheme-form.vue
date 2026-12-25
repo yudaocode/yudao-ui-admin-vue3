@@ -52,7 +52,7 @@ const SOCIAL_PROJECT_TYPES = [
 const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND]
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const standardLoading = ref(false)
 const insuranceTypeList = ref<HrmInsuranceStandardTypeRespVO[]>([]) // 标准参保方案列表
@@ -102,7 +102,7 @@ const projectSections = computed(() => [
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (!id) {
     return
@@ -384,7 +384,7 @@ defineExpose({ open })
 <template>
   <Dialog
     v-model="dialogVisible"
-    :title="dialogTitle"
+    :title="title"
     max-height="calc(100vh - 210px)"
     scroll
     top="4vh"

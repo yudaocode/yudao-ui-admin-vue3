@@ -10,7 +10,7 @@ defineOptions({ name: 'HrmAttendanceClockDailyDetail' })
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 详情的加载中
 const detailData = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
-const dialogTitle = computed(() => {
+const title = computed(() => {
   if (!detailData.value) {
     return '每日考勤详情'
   }
@@ -38,7 +38,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="820px">
+  <Dialog v-model="dialogVisible" :title="title" width="820px">
     <div v-loading="loading">
       <ElDescriptions v-if="detailData" :column="2" border>
         <ElDescriptionsItem label="班次">{{ detailData.shiftName }}</ElDescriptionsItem>

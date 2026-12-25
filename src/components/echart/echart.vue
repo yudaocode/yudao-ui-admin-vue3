@@ -215,7 +215,11 @@ function recordOption(option: EChartsOption, replace: boolean) {
 
 function getMergedOption({ base, timeline, media }: MergedOption) {
   if (timeline?.length || media?.length) {
-    return { baseOption: base, options: timeline, media } as EChartsOption
+    return {
+      baseOption: base,
+      options: timeline,
+      media
+    } as EChartsOption
   }
   return base as EChartsOption
 }

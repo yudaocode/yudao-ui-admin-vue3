@@ -30,7 +30,7 @@ const emit = defineEmits<{ success: [lineId?: number] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const currentLineId = ref<number>()
 const formRef = ref<FormInstance>()
@@ -62,7 +62,7 @@ const formRules = reactive<FormRules>({
 /** 打开弹窗 */
 async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = detailId ? '编辑收货明细' : '添加收货明细'
+  title.value = detailId ? '编辑收货明细' : '添加收货明细'
   currentLineId.value = lineId
   resetForm()
   if (detailId) {
@@ -127,7 +127,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
+  <Dialog :title="title" v-model="dialogVisible" width="600px">
     <ElForm
       ref="formRef"
       :model="formData"

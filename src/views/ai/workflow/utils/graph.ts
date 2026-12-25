@@ -171,7 +171,10 @@ export function normalizeEdgeIds<T extends { id?: string }>(edges: T[]): (T & { 
     }
     const id = nextEdgeId([...used])
     used.add(id)
-    return { ...edge, id }
+    return {
+      ...edge,
+      id
+    }
   })
 }
 

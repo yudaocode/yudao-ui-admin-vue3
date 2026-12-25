@@ -33,7 +33,7 @@ const nodeSetting = ref<InstanceType<typeof UserTaskNodeConfig>>()
 function nodeClick() {
   if (readonly) {
     if (tasks && tasks.value) {
-      dialogTitle.value = currentNode.value.name
+      title.value = currentNode.value.name
       // 只读模式，弹窗显示任务信息
       selectTasks.value = tasks.value.filter(
         (item: any) => item?.taskDefinitionKey === currentNode.value.id
@@ -62,7 +62,7 @@ function findReturnTaskNodes(
 
 // 任务的弹窗显示，用于只读模式
 const dialogVisible = ref(false) // 弹窗可见性
-const dialogTitle = ref<string | undefined>(undefined) // 弹窗标题
+const title = ref<string | undefined>(undefined) // 弹窗标题
 const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
 </script>
 
@@ -128,12 +128,7 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
     @find:return-task-nodes="findReturnTaskNodes"
   />
   <!-- 审批记录 -->
-  <ElDialog
-    :title="dialogTitle || '审批记录'"
-    v-model="dialogVisible"
-    width="1000px"
-    append-to-body
-  >
+  <ElDialog :title="title || '审批记录'" v-model="dialogVisible" width="1000px" append-to-body>
     <ElRow>
       <ElTable :data="selectTasks" size="small" border header-cell-class-name="table-header-gray">
         <ElTableColumn label="序号" header-align="center" align="center" type="index" width="50" />

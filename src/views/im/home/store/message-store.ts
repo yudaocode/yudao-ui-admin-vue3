@@ -608,7 +608,10 @@ export const useMessageStore = defineStore('imMessageStore', {
         this.recoveredConversationKeys.push(clientConversationId)
       }
       this.touchConversationMessageCache(clientConversationId)
-      return { messages: fresh, hasMore: page.hasMore }
+      return {
+        messages: fresh,
+        hasMore: page.hasMore
+      }
     },
 
     /** 恢复当前会话未完成消息；读取、去重和写回均处于同一写 lane */
@@ -757,7 +760,11 @@ export const useMessageStore = defineStore('imMessageStore', {
       if (conversation.lastMessageId === messageId) {
         applyConversationSummary(conversation, recalledMessage, db)
       }
-      return { conversation, message: recalledMessage, cachedMessage } as RecallMessageProjection
+      return {
+        conversation,
+        message: recalledMessage,
+        cachedMessage
+      } as RecallMessageProjection
     },
 
     /** 把拉取批次投入涉及会话的串行写 lane */

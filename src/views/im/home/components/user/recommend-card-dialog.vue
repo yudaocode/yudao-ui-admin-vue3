@@ -113,7 +113,10 @@ async function handleSend() {
         }
       }
       const ok = leaveText ? await send(leaveText, { conversation }) : true
-      return { conversation, ok }
+      return {
+        conversation,
+        ok
+      }
     })
     const results = await Promise.all(tasks)
     const failedNames = results.filter((r) => !r.ok).map((r) => r.conversation.name || '未命名会话')

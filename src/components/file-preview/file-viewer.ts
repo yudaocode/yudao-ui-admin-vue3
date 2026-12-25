@@ -108,7 +108,9 @@ const resolveAssetSource = (): { baseUrl: string; integrity?: string } => {
   }
   const normalized = customBaseUrl.endsWith('/') ? customBaseUrl : `${customBaseUrl}/`
   try {
-    return { baseUrl: new URL(normalized, document.baseURI).href }
+    return {
+      baseUrl: new URL(normalized, document.baseURI).href
+    }
   } catch {
     throw new FileViewerLoadError('invalid', 'VITE_FILE_VIEWER_ASSET_BASE_URL 不是有效地址')
   }

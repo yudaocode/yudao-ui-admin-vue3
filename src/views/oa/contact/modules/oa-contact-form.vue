@@ -14,7 +14,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<OaContactSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -30,7 +30,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '修改外部联系人' : '新增外部联系人'
+  title.value = id ? '修改外部联系人' : '新增外部联系人'
   resetForm()
 
   formLoading.value = true
@@ -103,7 +103,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
+  <Dialog v-model="dialogVisible" :title="title" width="760px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -424,7 +424,11 @@ function getDefaultCollaborationConfig(projectType: number) {
   const configs = itemTypes.map((workItemType) => getDefaultWorkItemTypeConfig(workItemType))
   const statuses = configs.flatMap((config) => config.statuses)
   const boards = configs.flatMap((config) => config.boards)
-  return { itemTypes, statuses, boards }
+  return {
+    itemTypes,
+    statuses,
+    boards
+  }
 }
 
 /** 获得单个事项类型的默认状态和看板 */
@@ -474,7 +478,15 @@ function createStatus(
   defaultStatus: boolean,
   sort: number
 ): PmsProjectTemplateSaveStatusTemplateReqVO {
-  return { code, name, workItemType, statusType, defaultStatus, sort, boardCode: code }
+  return {
+    code,
+    name,
+    workItemType,
+    statusType,
+    defaultStatus,
+    sort,
+    boardCode: code
+  }
 }
 
 /** 创建默认看板列 */
@@ -485,7 +497,13 @@ function createBoard(
   sort: number,
   statusCodes: string[]
 ): PmsProjectTemplateSaveBoardTemplateReqVO {
-  return { code, name, workItemType, sort, statusCodes }
+  return {
+    code,
+    name,
+    workItemType,
+    sort,
+    statusCodes
+  }
 }
 
 /** 卸载 */

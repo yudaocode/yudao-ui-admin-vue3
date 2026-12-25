@@ -25,7 +25,7 @@ const message = useMessage()
 const loading = ref(false)
 const list = ref<MesProProcessContentRespVO[]>([])
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const formData = ref<Partial<MesProProcessContentRespVO>>({
@@ -56,7 +56,7 @@ async function handleRefresh() {
 function handleForm(row?: MesProProcessContentRespVO) {
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   dialogVisible.value = true
-  dialogTitle.value = row ? '编辑操作步骤' : '添加操作步骤'
+  title.value = row ? '编辑操作步骤' : '添加操作步骤'
   resetForm(props.processId, maxSort)
   // 修改时，设置数据
   if (row) {
@@ -154,7 +154,7 @@ watch(
     </ElTable>
 
     <!-- 表单弹窗 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
+    <Dialog :title="title" v-model="dialogVisible" width="600px">
       <ElForm
         ref="formRef"
         :model="formData"

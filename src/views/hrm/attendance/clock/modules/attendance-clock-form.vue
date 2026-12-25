@@ -28,7 +28,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const shiftLoading = ref(false)
 const shiftInfo = ref<HrmAttendanceClockShiftRespVO>() // 员工当天实际班次
@@ -51,7 +51,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -215,7 +215,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680">
+  <Dialog v-model="dialogVisible" :title="title" width="680">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

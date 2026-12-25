@@ -133,7 +133,10 @@ export const buildTreeRows = (
     mark(breakAt, 'cycle')
     walk(breakAt, rootIndex++)
   }
-  return { rows: out, issues }
+  return {
+    rows: out,
+    issues
+  }
 }
 
 /**

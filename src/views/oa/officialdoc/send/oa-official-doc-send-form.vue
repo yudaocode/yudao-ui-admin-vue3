@@ -29,7 +29,7 @@ const message = useMessage()
 const userStore = useUserStore()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<Partial<OaOfficialDocSendRespVO>>({
   year: new Date().getFullYear(),
@@ -61,7 +61,7 @@ const selectedTemplate = ref<OaOfficialDocTemplateRespVO>() // 当前模板详�
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
@@ -149,7 +149,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="90%">
+  <Dialog v-model="dialogVisible" :title="title" width="90%">
     <div class="grid grid-cols-1 gap-20px xl:grid-cols-2">
       <ElForm
         ref="formRef"

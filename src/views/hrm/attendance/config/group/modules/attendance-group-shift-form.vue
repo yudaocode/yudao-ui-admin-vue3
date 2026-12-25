@@ -10,7 +10,7 @@ defineOptions({ name: 'HrmAttendanceGroupShiftForm' })
 const emit = defineEmits<{ confirm: [shift: HrmAttendanceShift] }>() // 定义组件事件
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formData = ref<HrmAttendanceShift>(createDefaultShift()) // 表单数据
 const formRef = ref<FormInstance>() // 表单 Ref
 const clockInTimeRange = computed<[string, string] | undefined>({
@@ -76,7 +76,7 @@ const formRules = reactive<FormRules>({
 /** 打开弹窗 */
 function open(shift?: HrmAttendanceShift) {
   dialogVisible.value = true
-  dialogTitle.value = shift ? '编辑班次' : '新增班次'
+  title.value = shift ? '编辑班次' : '新增班次'
   resetForm()
   if (shift) {
     formData.value = { ...shift, weeks: [...shift.weeks] }
@@ -130,7 +130,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760">
+  <Dialog v-model="dialogVisible" :title="title" width="760">
     <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">
       <ElFormItem label="工作日" prop="weeks">
         <ElCheckboxGroup v-model="formData.weeks">

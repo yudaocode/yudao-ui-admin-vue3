@@ -16,6 +16,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
+const title = computed(() => (formData.value.id ? '修改培训经历' : '新增培训经历')) // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formData = ref<Partial<HrmEmployeeTrainingExperienceRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
@@ -54,7 +55,6 @@ const formRules = reactive<FormRules>({
   ]
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单 Ref
-const dialogTitle = computed(() => (formData.value.id ? '修改培训经历' : '新增培训经历')) // 弹窗的标题
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeTrainingExperienceRespVO) {
@@ -105,7 +105,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+  <Dialog v-model="dialogVisible" :title="title" width="680px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

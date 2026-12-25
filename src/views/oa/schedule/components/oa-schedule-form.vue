@@ -13,7 +13,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<OaScheduleSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -28,7 +28,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '修改日程' : '新增日程'
+  title.value = id ? '修改日程' : '新增日程'
   resetForm()
 
   // 修改时，加载日程详情
@@ -104,7 +104,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
+  <Dialog v-model="dialogVisible" :title="title" width="720px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

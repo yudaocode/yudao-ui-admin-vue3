@@ -19,7 +19,7 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
+const title = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formData = ref<OaOfficialDocTemplateSaveReqVO>({
   id: undefined,
@@ -52,7 +52,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -115,7 +115,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
+  <Dialog v-model="dialogVisible" :title="title" width="900px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

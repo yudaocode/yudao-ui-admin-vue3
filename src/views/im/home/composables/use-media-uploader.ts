@@ -66,7 +66,9 @@ export const mediaTypeHandlers: Partial<Record<number, MediaTypeHandler>> = {
     build: (_file, url, context) => ({ url, duration: context.voiceDuration ?? 0 }) as AudioMessage,
     extractResendContext: (oldContent) => {
       const old = parseMessage<AudioMessage>(oldContent)
-      return { voiceDuration: old?.duration ?? 0 }
+      return {
+        voiceDuration: old?.duration ?? 0
+      }
     }
   },
   [ImContentType.VIDEO]: {

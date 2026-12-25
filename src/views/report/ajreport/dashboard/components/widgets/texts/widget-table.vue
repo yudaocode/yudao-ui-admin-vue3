@@ -649,7 +649,10 @@ function headerAlign(column) {
 /** 表体的列对齐：列的对齐方式优先，没设置时跟随「表体设置」的文字位置；老配置没有文字位置时同原来居中 */
 function bodyAlign(column) {
   const align = column.align || optionsSetUp.value.textAlignBody
-  return { 'text-align': align, 'justify-content': JUSTIFY_CONTENT[align] || 'center' }
+  return {
+    'text-align': align,
+    'justify-content': JUSTIFY_CONTENT[align] || 'center'
+  }
 }
 
 /** 计算 奇偶背景色 */

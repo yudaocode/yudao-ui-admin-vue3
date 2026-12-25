@@ -18,7 +18,7 @@ const emit = defineEmits<{
 const message = useMessage()
 const { t } = useI18n()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -31,7 +31,7 @@ const optionSelectRef = ref<InstanceType<typeof SalaryChangeOptionSelect>>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -95,7 +95,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
+  <Dialog v-model="dialogVisible" :title="title" width="720px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

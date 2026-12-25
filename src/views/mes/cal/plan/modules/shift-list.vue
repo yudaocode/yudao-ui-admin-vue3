@@ -37,7 +37,7 @@ async function handleRefresh() {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const dialogType = ref('') // 表单的类型：create - 新增；update - 修改
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
@@ -60,7 +60,7 @@ const formRules = reactive<FormRules>({
 /** 新增或编辑班次 */
 function handleForm(type: string, row?: MesCalPlanShiftRespVO) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   dialogType.value = type
   resetForm()
   // 修改时，设置数据
@@ -170,7 +170,7 @@ watch(
     </ElTable>
 
     <!-- 表单弹窗 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
       <ElForm
         ref="formRef"
         :model="formData"

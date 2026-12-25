@@ -80,20 +80,17 @@ async function handleDelete(id: number) {
 }
 
 const dialogVisible = ref(false)
+const title = computed(() => (formData.value.id ? '编辑 BOM 物料' : '添加 BOM 物料'))
 const formLoading = ref(false)
-const bomFormType = ref('create')
-const dialogTitle = computed(() =>
-  bomFormType.value === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料'
-)
 const formRef = ref<FormInstance>()
-const formData = ref({
-  id: undefined as number | undefined,
-  workOrderId: undefined as number | undefined,
-  itemId: undefined as number | undefined,
-  itemName: undefined as string | undefined,
-  unitMeasureName: undefined as string | undefined,
-  quantity: undefined as number | undefined,
-  remark: undefined as string | undefined
+const formData = ref<Partial<MesProWorkOrderBomRespVO>>({
+  id: undefined,
+  workOrderId: undefined,
+  itemId: undefined,
+  itemName: undefined,
+  unitMeasureName: undefined,
+  quantity: undefined,
+  remark: undefined
 })
 const formRules = reactive<FormRules>({
   itemId: [{ required: true, message: '物料不能为空', trigger: 'change' }],
@@ -122,14 +119,13 @@ function handleBomItemChange(bom: MesMdProductBomRespVO | undefined) {
 }
 
 /** 打开 BOM 弹窗 */
-function handleForm(type: string, row?: any) {
+function handleForm(row?: MesProWorkOrderBomRespVO) {
   resetForm()
-  bomFormType.value = type
   dialogVisible.value = true
-  if (type === 'create') {
-    formData.value.workOrderId = props.workOrderId
-  } else {
+  if (row) {
     formData.value = { ...row }
+  } else {
+    formData.value.workOrderId = props.workOrderId
   }
 }
 
@@ -144,10 +140,10 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesProWorkOrderBomSaveReqVO
-    if (bomFormType.value === 'create') {
-      await createWorkOrderBom(data)
-    } else {
+    if (formData.value.id) {
       await updateWorkOrderBom(data)
+    } else {
+      await createWorkOrderBom(data)
     }
     message.success('操作成功')
     dialogVisible.value = false
@@ -165,7 +161,7 @@ onMounted(getBomList)
   <div class="overflow-hidden">
     <!-- 操作按钮 -->
     <div v-if="isEditable" class="mb-10px">
-      <ElButton type="primary" plain @click="handleForm('create')">
+      <ElButton type="primary" plain @click="handleForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 添加物料
       </ElButton>
     </div>
@@ -192,7 +188,7 @@ onMounted(getBomList)
         <template #default="scope">
           <!-- 草稿状态：编辑、删除 -->
           <template v-if="isEditable">
-            <ElButton link type="primary" @click="handleForm('update', scope.row)"> 编辑 </ElButton>
+            <ElButton link type="primary" @click="handleForm(scope.row)"> 编辑 </ElButton>
             <ElButton link type="danger" @click="handleDelete(scope.row.id)"> 删除 </ElButton>
           </template>
           <!-- 已确认 + 自行生产 + 产品类型 BOM 行：生成子工单 -->
@@ -220,7 +216,7 @@ onMounted(getBomList)
     />
 
     <!-- BOM 新增/编辑弹窗 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
+    <Dialog :title="title" v-model="dialogVisible" width="600px">
       <ElForm
         ref="formRef"
         :model="formData"
@@ -228,7 +224,7 @@ onMounted(getBomList)
         label-width="100px"
         v-loading="formLoading"
       >
-        <ElFormItem v-if="bomFormType === 'create'" label="物料" prop="itemId">
+        <ElFormItem v-if="!formData.id" label="物料" prop="itemId">
           <MdProductBomSelect
             v-model="formData.itemId"
             :itemId="props.workOrder.productId"
@@ -238,7 +234,7 @@ onMounted(getBomList)
         <ElFormItem v-else label="物料">
           <ElInput :model-value="formData.itemName" disabled />
         </ElFormItem>
-        <ElFormItem v-if="bomFormType === 'update'" label="单位">
+        <ElFormItem v-if="formData.id" label="单位">
           <ElInput :model-value="formData.unitMeasureName" disabled />
         </ElFormItem>
         <ElFormItem label="预计使用量" prop="quantity">

@@ -10,7 +10,7 @@ defineOptions({ name: 'HrmAttendanceGroupWifiForm' })
 const emit = defineEmits<{ confirm: [wifi: HrmAttendanceWifi] }>() // 定义组件事件
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formData = ref<HrmAttendanceWifi>(createDefaultWifi()) // 表单数据
 const formRules = reactive<FormRules>({
   ssid: [{ required: true, message: 'WiFi 名称不能为空', trigger: 'blur' }],
@@ -24,7 +24,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 function open(wifi?: HrmAttendanceWifi) {
   dialogVisible.value = true
-  dialogTitle.value = wifi ? '编辑打卡 WiFi' : '新增打卡 WiFi'
+  title.value = wifi ? '编辑打卡 WiFi' : '新增打卡 WiFi'
   resetForm()
   if (wifi) {
     formData.value = { ...wifi }
@@ -62,7 +62,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
+  <Dialog v-model="dialogVisible" :title="title" width="560">
     <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
       <ElFormItem label="WiFi 名称" prop="ssid">
         <ElInput v-model="formData.ssid" maxlength="50" placeholder="请输入 WiFi 名称" />

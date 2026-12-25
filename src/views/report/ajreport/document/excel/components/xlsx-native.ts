@@ -161,7 +161,10 @@ const anchorToPx = (geometry: SheetGeometry, from: Record<string, any>) => {
   for (let c = 0; c < (Number(from.column) || 0); c++) x += axisSize(geometry, c, false)
   let y = Number(from.rowOffset) || 0
   for (let r = 0; r < (Number(from.row) || 0); r++) y += axisSize(geometry, r, true)
-  return { x, y }
+  return {
+    x,
+    y
+  }
 }
 
 /** 像素位置 → 锚点，anchorToPx 的反向 */
@@ -179,7 +182,12 @@ const pxToAnchor = (geometry: SheetGeometry, x: number, y: number) => {
   }
   const [column, columnOffset] = locate(x, false)
   const [row, rowOffset] = locate(y, true)
-  return { column, columnOffset, row, rowOffset }
+  return {
+    column,
+    columnOffset,
+    row,
+    rowOffset
+  }
 }
 
 /** 列号转字母：0 → A */
@@ -454,7 +462,12 @@ const nativePlacement = (
         x: Math.max(0, (Number(transform.left) || 0) - ROW_HEADER_WIDTH),
         y: Math.max(0, (Number(transform.top) || 0) - COLUMN_HEADER_HEIGHT)
       }
-  return { left: origin.x, top: origin.y, width, height }
+  return {
+    left: origin.x,
+    top: origin.y,
+    width,
+    height
+  }
 }
 
 /**
@@ -525,7 +538,11 @@ const toNativeSeries = (
   if (written.length !== (pie ? 1 : count)) {
     return '系列顺序不完整'
   }
-  return { categoryRange, valueRange: written[0].valueRange, series: written }
+  return {
+    categoryRange,
+    valueRange: written[0].valueRange,
+    series: written
+  }
 }
 
 /**
@@ -949,7 +966,10 @@ const toSeriesRefs = (list: NativeSeries[]): AjChartSeriesRefs | string => {
       series.push({ valueRef })
     }
   }
-  return { categoryRef, series }
+  return {
+    categoryRef,
+    series
+  }
 }
 
 /**

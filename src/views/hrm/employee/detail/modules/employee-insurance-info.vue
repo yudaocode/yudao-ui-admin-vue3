@@ -27,7 +27,7 @@ async function getInsuranceInfo() {
 const formRef = ref<InstanceType<typeof EmployeeInsuranceInfoForm>>() // 社保资料表单 Ref
 
 /** 编辑社保资料 */
-function openForm() {
+function handleForm() {
   formRef.value?.open(props.employeeId)
 }
 
@@ -43,7 +43,7 @@ onMounted(getInsuranceInfo)
         class="ml-auto"
         type="primary"
         plain
-        @click="openForm"
+        @click="handleForm"
       >
         <Icon icon="ep:edit" class="mr-5px" />编辑
       </ElButton>

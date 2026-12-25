@@ -20,7 +20,7 @@ const emit = defineEmits<{
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）目录加载；2）提交的按钮禁用
 const formType = ref('') // 表单类型：create - 新建文件夹；rename - 重命名；move - 移动；copy - 复制
 const formData = ref<OaFileNodeSaveReqVO & { id?: number }>({
@@ -39,8 +39,7 @@ const directoryList = ref<Tree[]>([]) // 可移动的目录树
 /** 打开弹窗 */
 async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
   dialogVisible.value = true
-  dialogTitle.value =
-    { create: '新建文件夹', move: '移动', copy: '复制', rename: '重命名' }[type] || ''
+  title.value = { create: '新建文件夹', move: '移动', copy: '复制', rename: '重命名' }[type] || ''
   formType.value = type
   resetForm()
   // 重命名、移动时回显当前节点
@@ -116,7 +115,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+  <Dialog v-model="dialogVisible" :title="title" width="500px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

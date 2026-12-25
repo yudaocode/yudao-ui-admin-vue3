@@ -4,11 +4,10 @@ import type { FormInstance } from 'element-plus'
 
 import type { CrmStatisticsProductReqVO } from '@/api/crm/statistics/product'
 
-import { getProductCategoryList } from '@/api/crm/product/category'
 import { useUserStore } from '@/store/modules/user'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
 import { ProductSelect } from '@/views/crm/product/components'
+import { CrmProductCategorySelect } from '@/views/crm/product/category/components'
 
 import { DeptUserSelect } from '../components'
 import ProductCategorySummary from './modules/product-category-summary.vue'
@@ -27,7 +26,6 @@ const queryParams = reactive<CrmStatisticsProductReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const productCategoryList = ref<any[]>([]) // 产品分类树
 
 const activeTab = ref('productSalesList')
 const productSalesListRef = ref<InstanceType<typeof ProductSalesList>>()
@@ -53,11 +51,6 @@ function handleReset() {
 
 watch(activeTab, () => {
   handleQuery()
-})
-
-/** 初始化 */
-onMounted(async () => {
-  productCategoryList.value = handleTree(await getProductCategoryList({}), 'id', 'parentId')
 })
 </script>
 
@@ -91,14 +84,11 @@ onMounted(async () => {
         @change="handleQuery"
       />
       <ElFormItem label="产品分类" prop="categoryId">
-        <ElTreeSelect
+        <CrmProductCategorySelect
           v-model="queryParams.categoryId"
-          :data="productCategoryList"
-          :props="defaultProps"
           check-strictly
           class="!w-240px"
           clearable
-          node-key="id"
           placeholder="请选择产品分类"
           @change="handleQuery"
         />

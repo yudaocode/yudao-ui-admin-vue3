@@ -92,5 +92,8 @@ export function useWatermark(appendEl: HTMLElement | null = document.body) {
     onScopeDispose(clear)
   }
 
-  return { setWatermark, clear }
+  return {
+    setWatermark,
+    clear
+  }
 }

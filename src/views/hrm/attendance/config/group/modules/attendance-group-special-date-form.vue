@@ -9,7 +9,7 @@ defineOptions({ name: 'HrmAttendanceGroupSpecialDateForm' })
 const emit = defineEmits<{ confirm: [specialDate: HrmAttendanceSpecialDate] }>() // 定义组件事件
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formData = ref<HrmAttendanceSpecialDate>({}) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '特殊日期类型不能为空', trigger: 'change' }],
@@ -20,7 +20,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 function open(specialDate?: HrmAttendanceSpecialDate) {
   dialogVisible.value = true
-  dialogTitle.value = specialDate ? '编辑特殊日期' : '新增特殊日期'
+  title.value = specialDate ? '编辑特殊日期' : '新增特殊日期'
   resetForm()
   if (specialDate) {
     formData.value = { ...specialDate }
@@ -53,7 +53,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
+  <Dialog v-model="dialogVisible" :title="title" width="560">
     <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="120px">
       <ElFormItem label="特殊日期类型" prop="type">
         <ElSelect v-model="formData.type" placeholder="请选择特殊日期类型" class="!w-1/1">

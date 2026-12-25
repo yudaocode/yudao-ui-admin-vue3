@@ -32,7 +32,7 @@ const emit = defineEmits<{ success: [lineId?: number] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const currentLineId = ref<number>()
 const quantityMax = ref<number | undefined>(undefined) // 数量上限（在库数量）
@@ -81,7 +81,7 @@ function handleStockChange(stock: MesWmMaterialStockRespVO | undefined) {
 /** 打开弹窗 */
 async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = detailId ? '编辑发料明细' : '添加发料明细'
+  title.value = detailId ? '编辑发料明细' : '添加发料明细'
   currentLineId.value = lineId
   resetForm()
   // 修改时，设置数据
@@ -148,7 +148,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

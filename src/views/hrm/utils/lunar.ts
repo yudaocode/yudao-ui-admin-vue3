@@ -25,6 +25,9 @@ export function getHrmLunarDateInfo(value: string): HrmLunarDateInfo {
       monthDayText: `${lunarDay.getLunarMonth().getName()}${lunarDayName}`
     }
   } catch {
-    return { dayText: '', monthDayText: '' }
+    return {
+      dayText: '',
+      monthDayText: ''
+    }
   }
 }

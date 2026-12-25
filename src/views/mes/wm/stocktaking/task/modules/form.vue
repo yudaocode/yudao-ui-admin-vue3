@@ -36,7 +36,6 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // create / update / submit / execute / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isSubmit = computed(() => formType.value === 'submit')
@@ -45,7 +44,7 @@ const isDetail = computed(() => ['detail', 'submit', 'execute'].includes(formTyp
 const resultVisible = computed(
   () => formData.value.status && formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE
 )
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增盘点任务',
     update: '编辑盘点任务',
@@ -55,6 +54,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmStockTakingTaskRespVO> = {
   id: undefined,
   code: undefined,
@@ -225,7 +225,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

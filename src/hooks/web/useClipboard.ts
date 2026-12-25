@@ -126,7 +126,12 @@ const useClipboard = (options: UseClipboardOptions = {}) => {
     })
   }
 
-  return { copy, text, copied, isSupported }
+  return {
+    copy,
+    text,
+    copied,
+    isSupported
+  }
 }
 
 export { useClipboard }

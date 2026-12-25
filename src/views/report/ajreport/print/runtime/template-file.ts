@@ -91,7 +91,11 @@ export const parsePrintText = (text: string): ParsedPrintFile => {
     }
     content = json.content
   }
-  return { meta, content: validatePrintContent(content), warnings }
+  return {
+    meta,
+    content: validatePrintContent(content),
+    warnings
+  }
 }
 
 /** 读取用户选的文件并解析 */

@@ -30,7 +30,7 @@ const emit = defineEmits<{ success: [lineId?: number] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const defaultData: Partial<MesWmItemReceiptDetailRespVO> = {
   id: undefined,
@@ -55,7 +55,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = detailId ? '编辑上架明细' : '添加上架明细'
+  title.value = detailId ? '编辑上架明细' : '添加上架明细'
   resetForm()
   formData.value.lineId = lineId
   // 修改时，设置数据
@@ -120,7 +120,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
+  <Dialog :title="title" v-model="dialogVisible" width="600px">
     <ElForm
       ref="formRef"
       :model="formData"

@@ -10,7 +10,7 @@ defineOptions({ name: 'OaMeetingRoomScheduleDialog' })
 withDefaults(defineProps<{ showBookings?: boolean }>(), { showBookings: true })
 
 const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
+const title = ref('') // 弹窗标题
 const loading = ref(false) // 日程加载中
 const list = ref<OaMeetingRoomBookingRespVO[]>([]) // 五天内的有效预定
 const dates = ref<number[]>([]) // 日期选项
@@ -41,7 +41,12 @@ const slots = computed(() =>
         : booking
           ? booking.title + '（' + booking.moderatorName + '）'
           : '可预约')
-    return { startTime, booking, expired, title }
+    return {
+      startTime,
+      booking,
+      expired,
+      title
+    }
   })
 ) // 生成半小时占用格，审批中的预定也占用时段
 
@@ -49,7 +54,7 @@ const slots = computed(() =>
 async function open(roomId: number, roomName: string) {
   // 1. 打开弹窗，初始化最近五天及当前选中日期
   dialogVisible.value = true
-  dialogTitle.value = roomName + ' - 预约信息'
+  title.value = roomName + ' - 预约信息'
   const startTime = new Date()
   startTime.setHours(0, 0, 0, 0)
   dates.value = Array.from(
@@ -76,7 +81,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1150px">
+  <Dialog v-model="dialogVisible" :title="title" width="1150px">
     <div v-loading="loading">
       <!-- 最近五天 -->
       <div

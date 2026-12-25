@@ -46,7 +46,10 @@ export const getAccountSetOwner = (): FmsAccountSetOwner | undefined => {
   if (!userId) {
     return undefined
   }
-  return { tenantId: getVisitTenantId(), userId }
+  return {
+    tenantId: getVisitTenantId(),
+    userId
+  }
 }
 
 /** 判断账套归属是否为当前访问租户和登录用户 */

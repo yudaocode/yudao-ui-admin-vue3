@@ -6,6 +6,7 @@ import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
 
 import { createCodegenList, getDatabaseTableList } from '@/api/infra/codegen'
 import { getDataSourceConfigList } from '@/api/infra/data-source-config'
+import { DataSourceConfigSelect } from '@/views/infra/data-source-config/components'
 
 defineOptions({ name: 'InfraCodegenImportTable' })
 const emit = defineEmits<{ success: [] }>()
@@ -91,18 +92,11 @@ defineExpose({ open })
     <!-- 搜索 -->
     <ElForm ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
       <ElFormItem label="数据源" prop="dataSourceConfigId">
-        <ElSelect
+        <DataSourceConfigSelect
           v-model="queryParams.dataSourceConfigId"
+          :options="dataSourceConfigList"
           class="!w-240px"
-          placeholder="请选择数据源"
-        >
-          <ElOption
-            v-for="config in dataSourceConfigList"
-            :key="config.id"
-            :label="config.name"
-            :value="config.id!"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="表名称" prop="name">
         <ElInput

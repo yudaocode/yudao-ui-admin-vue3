@@ -4,7 +4,12 @@ import type { FormInstance } from 'element-plus'
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getSimpleProductList } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thing-model'
-import { IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
+import {
+  DEVICE_SELECTOR_OPTIONS,
+  IotDeviceMessageMethodEnum,
+  IoTThingModelTypeEnum
+} from '@/utils/constants'
+import { DeviceSelect } from '@/views/iot/device/device/components'
 import { ProductSelect } from '@/views/iot/product/product/components'
 
 const message = useMessage()
@@ -24,12 +29,12 @@ const upstreamMethods = computed(() =>
   Object.values(IotDeviceMessageMethodEnum).filter((item) => item.upstream)
 )
 
-/** 根据产品编号过滤设备 */
-function getFilteredDevices(productId: number) {
-  if (!productId) {
-    return []
-  }
-  return deviceList.value.filter((device: any) => device.productId === productId)
+/** 获取设备选项：全部设备，以及所选产品下的设备 */
+function getDeviceOptions(productId?: number) {
+  const devices = productId
+    ? deviceList.value.filter((device: any) => device.productId === productId)
+    : []
+  return [DEVICE_SELECTOR_OPTIONS.ALL_DEVICES, ...devices]
 }
 
 /** 判断是否需要显示标识符选择器 */
@@ -200,21 +205,7 @@ defineExpose({ validate, getData, setData })
       <ElTableColumn label="设备" min-width="150">
         <template #default="{ row, $index }">
           <ElFormItem :prop="`${$index}.deviceId`" :rules="formRules.deviceId" class="mb-0px!">
-            <ElSelect
-              v-model="row.deviceId"
-              placeholder="请选择设备"
-              clearable
-              filterable
-              style="width: 100%"
-            >
-              <ElOption label="全部设备" :value="0" />
-              <ElOption
-                v-for="device in getFilteredDevices(row.productId)"
-                :key="device.id"
-                :label="device.deviceName"
-                :value="device.id"
-              />
-            </ElSelect>
+            <DeviceSelect v-model="row.deviceId" :options="getDeviceOptions(row.productId)" />
           </ElFormItem>
         </template>
       </ElTableColumn>

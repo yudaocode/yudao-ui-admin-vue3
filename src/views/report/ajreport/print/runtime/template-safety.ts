@@ -672,7 +672,10 @@ export const preparePrint = (content: unknown): PreparedPrint => {
       const template = JSON.parse(JSON.stringify({ panels }))
       const data = JSON.parse(JSON.stringify(prepared ?? {}))
       visitImages(template, data, (src) => images.get(src))
-      return { template, data }
+      return {
+        template,
+        data
+      }
     }
   }
 }

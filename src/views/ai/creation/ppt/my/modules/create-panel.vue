@@ -16,6 +16,7 @@ import {
   AiPptModeEnum,
   AiPptSourceEnum
 } from '@/utils/constants'
+import { ModelSelect } from '@/views/ai/model/components'
 
 defineOptions({ name: 'AiPptCreatePanel' })
 
@@ -211,19 +212,13 @@ onMounted(getImageModels)
       </div>
       <!-- 绘图模型：只列出支持整页文生图的平台 -->
       <ElFormItem label="绘图模型" prop="imageModelId">
-        <ElSelect
+        <ModelSelect
           v-model="formData.imageModelId"
           placeholder="请选择绘图模型"
-          filterable
           class="!w-full"
-        >
-          <ElOption v-for="item in imageModels" :key="item.id" :label="item.name" :value="item.id">
-            <span>{{ item.name }}</span>
-            <span class="float-right text-12px text-[var(--el-text-color-secondary)]">
-              {{ item.platform }}
-            </span>
-          </ElOption>
-        </ElSelect>
+          :options="imageModels"
+          show-platform
+        />
         <div
           v-if="imageModelsLoaded && imageModels.length === 0"
           class="text-12px text-[var(--el-color-warning)]"

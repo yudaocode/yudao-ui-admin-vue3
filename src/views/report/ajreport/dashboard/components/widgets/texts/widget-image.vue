@@ -115,7 +115,10 @@ function getDynamicData() {
       contextData[key] = linkageContextData[key]
     }
   })
-  return { ...dynamicData, contextData }
+  return {
+    ...dynamicData,
+    contextData
+  }
 }
 
 /** 取一次动态地址 */

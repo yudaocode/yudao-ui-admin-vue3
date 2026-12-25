@@ -92,7 +92,12 @@ export interface WorkflowStructuredOutput {
 export const WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA = JSON.stringify(
   {
     type: 'object',
-    properties: { result: { type: 'string', description: '结果' } },
+    properties: {
+      result: {
+        type: 'string',
+        description: '结果'
+      }
+    },
     required: ['result']
   },
   null,
@@ -674,7 +679,13 @@ export function createWorkflowNodeConfig(type: string): Record<string, any> {
       modelId: undefined,
       query: '',
       instruction: '',
-      intents: [{ id: 'intent_1', name: '', description: '' }]
+      intents: [
+        {
+          id: 'intent_1',
+          name: '',
+          description: ''
+        }
+      ]
     }
   }
   if (type === AiWorkflowNodeTypeEnum.CHANNEL) {

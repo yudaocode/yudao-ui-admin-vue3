@@ -8,14 +8,14 @@ defineOptions({ name: 'ReportAjDataSetPreview' })
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const loading = ref(false)
 const sampleResult = ref<any>({}) // 已保存的结果案例
 
 /** 打开弹窗：展示已保存的 sampleResult */
 async function open(row: AjDataSetRespVO) {
   dialogVisible.value = true
-  dialogTitle.value = row.name
+  title.value = row.name
   sampleResult.value = {}
   loading.value = true
   try {
@@ -39,7 +39,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="70%" :loading="loading">
+  <Dialog v-model="dialogVisible" :title="title" width="70%" :loading="loading">
     <!-- 只读展示已保存的结果案例：JSON 树默认展开 3 层，可折叠 -->
     <div class="h-420px overflow-auto">
       <JsonViewer :value="sampleResult" :expand-depth="3" copyable boxed />

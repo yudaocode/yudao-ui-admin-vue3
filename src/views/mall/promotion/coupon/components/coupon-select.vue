@@ -27,7 +27,7 @@ const emit = defineEmits<{
 }>()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('选择优惠劵')
+const title = ref('选择优惠劵')
 const formLoading = ref(false)
 const loading = ref(true)
 const total = ref(0)
@@ -94,7 +94,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="65%">
+  <Dialog v-model="dialogVisible" :title="title" width="65%">
     <!-- 搜索 -->
     <ContentWrap>
       <ElForm

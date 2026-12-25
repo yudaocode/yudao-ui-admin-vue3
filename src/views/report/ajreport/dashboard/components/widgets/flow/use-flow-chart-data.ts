@@ -40,7 +40,10 @@ export const useFlowChartData = (
         contextData[key] = linkageContextData[key]
       }
     })
-    return { ...dynamicData, contextData }
+    return {
+      ...dynamicData,
+      contextData
+    }
   }
 
   /** 取一次动态数据 */
@@ -80,5 +83,9 @@ export const useFlowChartData = (
     { deep: true }
   )
 
-  return { styleObj, registerLinkageTarget, setOptionsData }
+  return {
+    styleObj,
+    registerLinkageTarget,
+    setOptionsData
+  }
 }

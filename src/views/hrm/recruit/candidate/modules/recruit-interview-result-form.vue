@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const cancelMode = ref(false) // 是否取消面试
 const formData = ref<HrmRecruitInterviewResultReqVO>({
@@ -54,7 +54,7 @@ function open(
   result: number = HrmRecruitInterviewResult.PASS
 ) {
   cancelMode.value = result === HrmRecruitInterviewResult.CANCELED
-  dialogTitle.value = cancelMode.value ? '取消面试' : '登记面试结果'
+  title.value = cancelMode.value ? '取消面试' : '登记面试结果'
   dialogVisible.value = true
   resetForm(interview, result)
 }
@@ -101,7 +101,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
+  <Dialog v-model="dialogVisible" :title="title" width="640">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

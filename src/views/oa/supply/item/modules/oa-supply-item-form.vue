@@ -15,7 +15,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<Partial<OaSupplyItemRespVO>>({})
 const formRules = reactive<FormRules>({
@@ -32,7 +32,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number, category?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formData.value.category = category
   // 修改时，设置数据
@@ -91,7 +91,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
+  <Dialog v-model="dialogVisible" :title="title" width="900px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

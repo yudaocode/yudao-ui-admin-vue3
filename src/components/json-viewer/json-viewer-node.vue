@@ -55,7 +55,10 @@ const primitive = computed(() => {
     }
   }
   // null、undefined
-  return { text: String(value), color: 'text-[var(--el-color-danger)]' }
+  return {
+    text: String(value),
+    color: 'text-[var(--el-color-danger)]'
+  }
 }) // 基本类型的展示文本和颜色
 
 /** 复制当前节点的 JSON */

@@ -63,5 +63,12 @@ export const createRect = (a: Point, b: Point): Rect => {
   const height = bottom - top
   const width = right - left
 
-  return { left, right, top, bottom, height, width }
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    height,
+    width
+  }
 }

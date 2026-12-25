@@ -7,10 +7,10 @@ import { useClipboard, useEventListener } from '@vueuse/core'
 
 import { getOcrModelList, recognizeOcr } from '@/api/ai/creation/ocr'
 import { useUpload } from '@/components/upload/use-upload'
-import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
-import { getDictLabel } from '@/utils/dict'
+import { AiOcrStatusEnum } from '@/utils/constants'
 import { formatMsDuration } from '@/utils/date'
 import { downloadFileFromBlobPart } from '@/utils/download'
+import { ModelSelect } from '@/views/ai/model/components'
 
 import OcrImagePane from './modules/image-pane.vue'
 import OcrHistoryDrawer from './modules/history-drawer.vue'
@@ -254,23 +254,16 @@ onBeforeUnmount(revokeObjectUrl)
         <div class="mb-8px whitespace-nowrap text-14px">
           <span class="mr-4px text-[var(--el-color-danger)]">*</span>识别服务
         </div>
-        <ElSelect
+        <ModelSelect
           v-model="modelId"
           placeholder="请选择识别服务"
           class="mb-16px !w-full"
           :loading="modelLoading"
           :disabled="recognizing"
           no-data-text="暂无可用的识别服务，请联系管理员配置"
-        >
-          <ElOption v-for="model in models" :key="model.id" :label="model.name" :value="model.id">
-            <div class="flex items-center justify-between gap-12px">
-              <span>{{ model.name }}</span>
-              <span class="text-12px text-[var(--el-text-color-secondary)]">
-                {{ getDictLabel(DICT_TYPE.AI_PLATFORM, model.platform) || model.platform }}
-              </span>
-            </div>
-          </ElOption>
-        </ElSelect>
+          :options="models"
+          show-platform
+        />
 
         <OcrImagePane
           ref="imagePaneRef"

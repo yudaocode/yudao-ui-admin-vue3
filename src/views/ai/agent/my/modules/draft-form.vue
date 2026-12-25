@@ -49,7 +49,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     const draft = await generateAgentDraft(
-      { description: formData.description.trim(), modelId: formData.modelId },
+      {
+        description: formData.description.trim(),
+        modelId: formData.modelId
+      },
       current.signal
     )
     // 期间已关闭或重新打开弹窗：丢弃旧结果

@@ -2,15 +2,12 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
 import type { ProductSaveReqVO } from '@/api/erp/product/product'
 
-import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { buildStatusOptions } from '@/utils/format'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { ErpProductCategorySelect } from '@/views/erp/product/category/components'
 import { ErpProductUnitSelect } from '@/views/erp/product/unit/components'
 
 defineOptions({ name: 'ProductForm' })
@@ -45,7 +42,6 @@ const formRules = reactive<FormRules<ProductSaveReqVO>>({
   status: [{ required: true, message: '产品状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const categoryList = ref<ErpProductCategoryRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -63,9 +59,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载产品分类
-  const categoryData = await getSimpleProductCategoryList()
-  categoryList.value = handleTree(buildStatusOptions(categoryData), 'id', 'parentId')
 }
 
 /** 提交表单 */
@@ -125,10 +118,8 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="分类" prop="categoryId">
-            <ElTreeSelect
+            <ErpProductCategorySelect
               v-model="formData.categoryId"
-              :data="categoryList"
-              :props="defaultProps"
               check-strictly
               default-expand-all
               placeholder="请选择分类"

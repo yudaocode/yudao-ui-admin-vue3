@@ -23,7 +23,7 @@ const emit = defineEmits<{
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
+const title = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中
 const formData = ref<HrmSalaryTaxRuleSaveReqVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
@@ -85,7 +85,7 @@ function createDefaultFormData(): HrmSalaryTaxRuleSaveReqVO {
 /** 打开新增/修改表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
     formData.value.id = id
@@ -158,7 +158,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="620">
+  <Dialog v-model="dialogVisible" :title="title" width="620">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

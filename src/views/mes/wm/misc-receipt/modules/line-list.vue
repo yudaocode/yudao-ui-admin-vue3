@@ -60,9 +60,9 @@ async function handleDelete(id: number) {
 }
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const lineFormType = ref<string>('create')
-const dialogTitle = computed(() => (lineFormType.value === 'create' ? '添加物料' : '编辑物料'))
+const title = computed(() => (lineFormType.value === 'create' ? '添加物料' : '编辑物料'))
+const formLoading = ref(false)
 const formData = ref<Partial<MesWmMiscReceiptLineRespVO>>({
   id: undefined,
   receiptId: props.receiptId,
@@ -199,7 +199,7 @@ onMounted(handleRefresh)
   </div>
 
   <!-- 添加/编辑行弹窗 -->
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

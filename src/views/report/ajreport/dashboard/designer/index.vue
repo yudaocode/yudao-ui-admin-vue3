@@ -199,7 +199,10 @@ function initVueRulerTool() {
 function getWorkbenchPoint(clientX: number, clientY: number) {
   const workbench = document.getElementById('workbench')
   const { top, left } = workbench ? workbench.getBoundingClientRect() : { top: 0, left: 0 }
-  return { x: (clientX - left) / currentScale.value, y: (clientY - top) / currentScale.value }
+  return {
+    x: (clientX - left) / currentScale.value,
+    y: (clientY - top) / currentScale.value
+  }
 }
 
 /** 延时执行，并记录定时器以便卸载时清理 */

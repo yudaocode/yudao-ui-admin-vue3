@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<Omit<OaSupplyApplyRespVO, 'id'> & { id?: number }>({ items: [], fileUrls: [] })
 const formRules = reactive({
@@ -32,7 +32,7 @@ const itemSelectRef = ref<InstanceType<typeof OaSupplyItemSelect>>()
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   resetForm()
   if (id) {
     formLoading.value = true
@@ -127,7 +127,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
+  <Dialog v-model="dialogVisible" :title="title" width="1000px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

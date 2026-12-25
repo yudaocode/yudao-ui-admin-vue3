@@ -841,12 +841,42 @@ export const CronUtils = {
   /** 解析完整的 CRON 表达式 */
   parse(cronExpression: string): ParsedCronExpression {
     const result: ParsedCronExpression = {
-      second: { type: 'any', values: [], original: '*', description: '每秒' },
-      minute: { type: 'any', values: [], original: '*', description: '每分' },
-      hour: { type: 'any', values: [], original: '*', description: '每时' },
-      day: { type: 'any', values: [], original: '*', description: '每日' },
-      month: { type: 'any', values: [], original: '*', description: '每月' },
-      week: { type: 'any', values: [], original: '?', description: '任意周' },
+      second: {
+        type: 'any',
+        values: [],
+        original: '*',
+        description: '每秒'
+      },
+      minute: {
+        type: 'any',
+        values: [],
+        original: '*',
+        description: '每分'
+      },
+      hour: {
+        type: 'any',
+        values: [],
+        original: '*',
+        description: '每时'
+      },
+      day: {
+        type: 'any',
+        values: [],
+        original: '*',
+        description: '每日'
+      },
+      month: {
+        type: 'any',
+        values: [],
+        original: '*',
+        description: '每月'
+      },
+      week: {
+        type: 'any',
+        values: [],
+        original: '?',
+        description: '任意周'
+      },
       isValid: false,
       description: ''
     }

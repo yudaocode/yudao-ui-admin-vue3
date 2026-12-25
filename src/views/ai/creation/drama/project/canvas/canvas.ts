@@ -107,7 +107,11 @@ function newId() {
 
 /** 空白画布文档 */
 export function emptyDramaCanvas(): DramaCanvasDocument {
-  return { schema: 1, nodes: [], edges: [] }
+  return {
+    schema: 1,
+    nodes: [],
+    edges: []
+  }
 }
 
 /** 新建画布节点 */
@@ -393,7 +397,10 @@ export function buildDramaResourceGraph(detail: AiDramaProjectDetailRespVO) {
     propIds.forEach((id) => link(`prop:${id}`, target, '道具参考'))
     storyboard.continuity?.voiceSpeakerIds?.forEach((id) => link(`voice:${id}`, target, '指定发言'))
   })
-  return { resources, links }
+  return {
+    resources,
+    links
+  }
 }
 
 /**

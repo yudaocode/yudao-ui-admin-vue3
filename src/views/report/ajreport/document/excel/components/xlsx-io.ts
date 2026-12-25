@@ -79,7 +79,10 @@ export const importXlsxOnServer = async (file: File): Promise<XlsxImportResult> 
     throw new Error('读取 Excel 文件内容失败，目前不支持 xls 文件')
   }
   assertContract(snapshot)
-  return { snapshot, warnings: [] }
+  return {
+    snapshot,
+    warnings: []
+  }
 }
 
 /** 按键排序后比较两份 JSON 值是否相同 */
@@ -245,7 +248,10 @@ export const importXlsxInBrowser = async (
     )
   }
   assertContract(snapshot)
-  return { snapshot, warnings }
+  return {
+    snapshot,
+    warnings
+  }
 }
 
 /** 浏览器导出的结果：文件内容，及编码器报告的没有保留或已降级的内容（可读说明；没有时为空） */
@@ -273,5 +279,8 @@ export const exportXlsxInBrowser = async (
     const times = item.count > 1 ? `，共 ${item.count} 处` : ''
     return text + times
   })
-  return { bytes: report.bytes, warnings }
+  return {
+    bytes: report.bytes,
+    warnings
+  }
 }

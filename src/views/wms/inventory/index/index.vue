@@ -122,7 +122,10 @@ function spanMethod({ column, rowIndex }: SpanMethodProps) {
     }
     rowspan++
   }
-  return { rowspan, colspan: 1 }
+  return {
+    rowspan,
+    colspan: 1
+  }
 }
 
 /** 读取行上用于合并的字段值 */

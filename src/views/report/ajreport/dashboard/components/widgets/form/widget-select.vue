@@ -60,7 +60,10 @@ function getDynamicData() {
       contextData[key] = linkageContextData[key]
     }
   })
-  return { ...dynamicData, contextData }
+  return {
+    ...dynamicData,
+    contextData
+  }
 }
 
 /** 联动目标：按源组件传来的参数重新取选项，并清空已选的值 */

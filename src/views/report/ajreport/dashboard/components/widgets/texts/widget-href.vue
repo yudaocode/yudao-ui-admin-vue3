@@ -49,7 +49,11 @@ const layout = computed(() => {
 })
 const iconStyle = computed(() => {
   const size = Number(transStyle.value.iconSize) > 0 ? Number(transStyle.value.iconSize) : 24
-  return { width: size + 'px', height: size + 'px', order: iconAfterText.value ? 1 : 0 }
+  return {
+    width: size + 'px',
+    height: size + 'px',
+    order: iconAfterText.value ? 1 : 0
+  }
 })
 const styleColor = computed(() => ({
   position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',

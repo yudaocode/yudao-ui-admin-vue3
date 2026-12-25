@@ -144,7 +144,10 @@ function canvasClick(e) {
 function getMousePos(obj, e) {
   var x = e.offsetX
   var y = e.offsetY
-  return { x, y }
+  return {
+    x,
+    y
+  }
 }
 
 /** 创建坐标点 */
@@ -188,7 +191,10 @@ function pointTransfrom(pointArr, imgSize) {
   var newPointArr = pointArr.map((p) => {
     let x = Math.round((310 * p.x) / parseInt(imgSize.imgWidth))
     let y = Math.round((155 * p.y) / parseInt(imgSize.imgHeight))
-    return { x, y }
+    return {
+      x,
+      y
+    }
   })
   return newPointArr
 }

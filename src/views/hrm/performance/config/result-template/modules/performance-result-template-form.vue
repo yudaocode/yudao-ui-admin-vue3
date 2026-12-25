@@ -19,7 +19,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<HrmPerformanceResultTemplateSaveReqVO>({
   id: undefined,
@@ -35,7 +35,7 @@ const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>(
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
     formData.value.id = id
@@ -104,7 +104,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
+  <Dialog v-model="dialogVisible" :title="title" width="920">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -11,7 +11,8 @@ import { RefreshRight } from '@element-plus/icons-vue'
 import { getCategoryList } from '@/api/mall/product/category'
 import { useValidator } from '@/hooks/web/useValidator'
 import { assignExistingKeys } from '@/utils'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { handleTree } from '@/utils/tree'
+import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { BrandSelect } from '@/views/mall/product/brand/components'
 
 defineOptions({ name: 'ProductSpuInfoForm' })
@@ -109,14 +110,12 @@ defineExpose({ validate })
       />
     </ElFormItem>
     <ElFormItem label="商品分类" prop="categoryId">
-      <ElCascader
+      <ProductCategorySelect
         v-model="formData.categoryId"
         :options="categoryList"
-        :props="defaultProps"
         class="w-80!"
         clearable
         filterable
-        placeholder="请选择商品分类"
       />
       <ElButton :icon="RefreshRight" @click="refreshCategoryList" class="ml-1" size="small" />
     </ElFormItem>

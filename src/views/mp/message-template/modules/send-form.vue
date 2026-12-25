@@ -2,10 +2,9 @@
 import type { FormInstance } from 'element-plus'
 
 import type { MpMessageTemplateRespVO, MpMessageTemplateSendReqVO } from '@/api/mp/message-template'
-import type { MpUserRespVO } from '@/api/mp/user'
 
 import { sendMessageTemplate } from '@/api/mp/message-template'
-import { getUserPage } from '@/api/mp/user'
+import { UserSelect } from '@/views/mp/user/components'
 
 /** 表单数据：data 是 JSON 文本，提交时再解析；小程序信息提交时拼成 miniprogram */
 type SendFormData = Omit<MpMessageTemplateSendReqVO, 'data'> & {
@@ -36,39 +35,14 @@ const formRules = reactive({
   userId: [{ required: true, message: '请选择用户', trigger: 'change' }]
 })
 
-// 用户搜索相关
-const userLoading = ref(false)
-const userList = ref<MpUserRespVO[]>([])
-
-/** 搜索公众号粉丝 */
-async function searchUser(query: string) {
-  if (!accountId.value) {
-    return
-  }
-  userLoading.value = true
-  try {
-    const data = await getUserPage({
-      pageNo: 1,
-      pageSize: 20,
-      accountId: accountId.value,
-      nickname: query || undefined
-    })
-    userList.value = data.list || []
-  } finally {
-    userLoading.value = false
-  }
-}
-
 /** 打开表单 */
-async function open(row: MpMessageTemplateRespVO) {
+function open(row: MpMessageTemplateRespVO) {
   resetForm()
   dialogVisible.value = true
   // 设置表单数据
   formData.value.id = row.id
   accountId.value = row.accountId
   templateTitle.value = row.title
-  // 加载公众号粉丝
-  await searchUser('')
 }
 
 /** 提交表单 */
@@ -119,7 +93,6 @@ function resetForm() {
     miniProgramAppId: '',
     miniProgramPagePath: ''
   }
-  userList.value = []
   formRef.value?.resetFields()
 }
 
@@ -137,23 +110,7 @@ defineExpose({ open })
         <ElInput v-model="templateTitle" disabled />
       </ElFormItem>
       <ElFormItem label="用户" prop="userId">
-        <ElSelect
-          v-model="formData.userId"
-          filterable
-          remote
-          reserve-keyword
-          placeholder="请输入用户昵称搜索"
-          :remote-method="searchUser"
-          :loading="userLoading"
-          class="!w-full"
-        >
-          <ElOption
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname || user.openid"
-            :value="user.id"
-          />
-        </ElSelect>
+        <UserSelect v-model="formData.userId" :account-id="accountId" class="!w-full" />
       </ElFormItem>
       <ElFormItem label="模板数据" prop="data">
         <ElInput

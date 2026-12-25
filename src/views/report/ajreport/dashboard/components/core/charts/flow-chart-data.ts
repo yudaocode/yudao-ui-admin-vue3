@@ -131,7 +131,11 @@ export function buildSankeyData(rows: SankeyRow[] | null | undefined) {
     addNode(link.source)
     addNode(link.target)
   }
-  return { nodes: nodeNames.map((name) => ({ name })), links, dropped }
+  return {
+    nodes: nodeNames.map((name) => ({ name })),
+    links,
+    dropped
+  }
 }
 
 export const TREEMAP_PATH_SEPARATOR = '/' // 矩形树图路径的默认分隔符

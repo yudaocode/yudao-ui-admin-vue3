@@ -24,7 +24,10 @@ const router = createRouter({
       // scrollbarWrap.scrollTo({ left: 0, top: 0, behavior: 'auto' })
       scrollbarWrap.scrollTop = 0
     }
-    return { left: 0, top: 0 }
+    return {
+      left: 0,
+      top: 0
+    }
   }
 })
 

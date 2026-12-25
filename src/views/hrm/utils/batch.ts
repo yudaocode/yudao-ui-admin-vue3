@@ -17,5 +17,7 @@ export const useBatchOperation = () => {
     return successCount > 0
   }
 
-  return { executeBatch }
+  return {
+    executeBatch
+  }
 }

@@ -15,7 +15,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<OaNoteSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -45,7 +45,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number, categoryId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '修改笔记' : '新增笔记'
+  title.value = id ? '修改笔记' : '新增笔记'
   resetForm()
   if (!id) {
     formData.value.categoryId = categoryId
@@ -115,7 +115,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
+  <Dialog v-model="dialogVisible" :title="title" width="800px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

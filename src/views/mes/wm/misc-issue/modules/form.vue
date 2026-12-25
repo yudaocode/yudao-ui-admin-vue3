@@ -23,13 +23,12 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isFinish = computed(() => formType.value === 'finish') // 是否为执行出库模式
 const isDetail = computed(() => ['detail', 'finish'].includes(formType.value))
 const isHeaderReadonly = computed(() => ['detail', 'finish'].includes(formType.value))
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles = {
     create: '新增杂项出库单',
     update: '编辑杂项出库单',
@@ -38,6 +37,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmMiscIssueRespVO> = {
   id: undefined,
   code: undefined,
@@ -180,7 +180,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

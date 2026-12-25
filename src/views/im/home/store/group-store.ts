@@ -792,7 +792,10 @@ export const useGroupStore = defineStore('imGroupStore', {
           return member
         }
         changed = true
-        return { ...member, role }
+        return {
+          ...member,
+          role
+        }
       })
       // 有变化才整组替换，让响应式只在真有更新时通知下游
       if (changed) {

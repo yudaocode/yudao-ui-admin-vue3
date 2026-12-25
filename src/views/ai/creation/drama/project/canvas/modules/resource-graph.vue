@@ -40,7 +40,12 @@ const nodes = computed(() => {
   return graph.value.resources.map((item) => {
     const x = COLUMNS[item.kind]
     rows[x] = (rows[x] ?? -1) + 1
-    return { id: item.id, type: 'resource', position: { x, y: rows[x] * 90 }, data: item }
+    return {
+      id: item.id,
+      type: 'resource',
+      position: { x, y: rows[x] * 90 },
+      data: item
+    }
   })
 })
 const edges = computed(() =>

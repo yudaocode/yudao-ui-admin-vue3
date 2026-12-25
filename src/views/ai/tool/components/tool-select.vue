@@ -9,6 +9,7 @@ defineOptions({ name: 'AiToolSelect', inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     modelValue?: number | number[]
+    options?: (Pick<AiToolRespVO, 'id' | 'name' | 'code'> & { disabled?: boolean })[] // 父级已加载的工具，传入后（含空数组）不再自查
     placeholder?: string
   }>(),
   {
@@ -19,7 +20,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Pick<AiToolRespVO, 'id' | 'name' | 'code'>[]>([])
+const loadedList = ref<Pick<AiToolRespVO, 'id' | 'name' | 'code'>[]>([]) // 未传 options 时查询的工具
+const list = computed<NonNullable<typeof props.options>>(() => props.options ?? loadedList.value)
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -36,7 +38,10 @@ function format(value?: number | number[]) {
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await getSimpleToolList()
+  if (props.options) {
+    return
+  }
+  loadedList.value = await getSimpleToolList()
 })
 
 /** 供父组件获取选项的显示文本 */
@@ -51,7 +56,13 @@ defineExpose({ format })
     class="w-1/1"
     filterable
   >
-    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
+    <ElOption
+      v-for="item in list"
+      :key="item.id"
+      :label="item.name"
+      :value="item.id"
+      :disabled="item.disabled"
+    >
       <span>{{ item.name }}</span>
       <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">{{ item.code }}</span>
     </ElOption>

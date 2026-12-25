@@ -72,7 +72,7 @@ async function handleRefresh() {
 }
 
 /** 打开新增表单 */
-function openForm(parentCode: number) {
+function handleForm(parentCode: number) {
   formRef.value?.open(parentCode)
 }
 
@@ -80,7 +80,7 @@ function openForm(parentCode: number) {
 async function handleAddOption(command: number | string, category: HrmSalaryOptionRespVO) {
   // 1. 添加自定义薪资项
   if (command === 'custom') {
-    openForm(category.code)
+    handleForm(category.code)
     return
   }
   // 2. 重新启用已移除的标准薪资项
