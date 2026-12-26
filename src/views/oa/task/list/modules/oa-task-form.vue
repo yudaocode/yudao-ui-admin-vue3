@@ -11,10 +11,9 @@ import { UserDialogSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaTaskForm' })
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}任务`)
 const formLoading = ref(false)
 const formData = ref<OaTaskSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -33,7 +32,6 @@ const emit = defineEmits<{ success: [] }>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，加载任务详情
   if (id) {

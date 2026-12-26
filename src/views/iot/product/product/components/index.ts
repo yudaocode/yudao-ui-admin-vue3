@@ -1,2 +1,2 @@
 export { default as ProductForm } from './form.vue'
-export { default as ProductSelect } from './product-select.vue'
+export { default as ProductSelect } from './select.vue'

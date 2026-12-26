@@ -6,7 +6,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
-import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
+import { OaSupplyItemSelectDialog } from '@/views/oa/supply/item/components'
 
 defineOptions({ name: 'OaSupplyApplyForm' })
 
@@ -27,7 +27,7 @@ const formRules = reactive({
   reason: [{ required: true, whitespace: true, message: '申请事由不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const itemSelectRef = ref<InstanceType<typeof OaSupplyItemSelect>>()
+const itemSelectRef = ref<InstanceType<typeof OaSupplyItemSelectDialog>>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -236,5 +236,5 @@ defineExpose({ open })
       <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
-  <OaSupplyItemSelect ref="itemSelectRef" @select="handleSelectItem" />
+  <OaSupplyItemSelectDialog ref="itemSelectRef" @select="handleSelectItem" />
 </template>

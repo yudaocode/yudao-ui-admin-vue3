@@ -13,7 +13,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => (formData.value.id ? '修改日程' : '新增日程'))
 const formLoading = ref(false)
 const formData = ref<OaScheduleSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -28,7 +28,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = id ? '修改日程' : '新增日程'
   resetForm()
 
   // 修改时，加载日程详情

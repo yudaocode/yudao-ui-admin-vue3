@@ -10,8 +10,8 @@ import download from '@/utils/download'
 import { isNullOrUndefined, formatYuan } from '@/utils'
 import { formatDimensionText, formatWeight } from '@/views/wms/utils'
 
-import { ItemBrandSelect } from './brand/components'
-import { ItemCategoryTree } from './category/components'
+import { WmsItemBrandSelect } from './brand/components'
+import { WmsItemCategoryTree } from './category/components'
 import ItemForm from './modules/form.vue'
 
 defineOptions({ name: 'WmsItem' })
@@ -30,7 +30,7 @@ const queryParams = reactive<WmsItemPageReqVO>({
   brandId: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const categoryTreeRef = ref<InstanceType<typeof ItemCategoryTree>>()
+const categoryTreeRef = ref<InstanceType<typeof WmsItemCategoryTree>>()
 const exportLoading = ref(false)
 const formRef = ref<InstanceType<typeof ItemForm>>()
 
@@ -158,7 +158,7 @@ onMounted(handleRefresh)
   <ElRow :gutter="20">
     <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
-        <ItemCategoryTree ref="categoryTreeRef" @node-click="handleCategoryNodeClick" />
+        <WmsItemCategoryTree ref="categoryTreeRef" @node-click="handleCategoryNodeClick" />
       </ContentWrap>
     </ElCol>
     <ElCol :span="20" :xs="24">
@@ -190,7 +190,7 @@ onMounted(handleRefresh)
             />
           </ElFormItem>
           <ElFormItem label="商品品牌" prop="brandId">
-            <ItemBrandSelect v-model="queryParams.brandId" class="!w-240px" />
+            <WmsItemBrandSelect v-model="queryParams.brandId" class="!w-240px" />
           </ElFormItem>
           <ElFormItem>
             <ElButton @click="handleQuery">

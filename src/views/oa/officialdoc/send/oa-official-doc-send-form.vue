@@ -29,7 +29,7 @@ const message = useMessage()
 const userStore = useUserStore()
 
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}公文发文`)
 const formLoading = ref(false)
 const formData = ref<Partial<OaOfficialDocSendRespVO>>({
   year: new Date().getFullYear(),
@@ -61,7 +61,6 @@ const selectedTemplate = ref<OaOfficialDocTemplateRespVO>() // 当前模板详�
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {

@@ -1,1 +1,1 @@
-export { default as ProductCategorySelect } from './product-category-select.vue'
+export { default as ProductCategorySelect } from './select.vue'

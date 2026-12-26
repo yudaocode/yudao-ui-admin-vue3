@@ -13,8 +13,8 @@ import {
   getMovementOrder,
   updateMovementOrder
 } from '@/api/wms/order/movement'
-import { InventorySelect } from '@/views/wms/inventory/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsInventorySelect } from '@/views/wms/inventory/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import {
   dividePrice,
@@ -60,7 +60,7 @@ const formRules = reactive<FormRules>({
   targetWarehouseId: [{ required: true, message: '目标仓库不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const inventorySelectRef = ref<InstanceType<typeof InventorySelect>>()
+const inventorySelectRef = ref<InstanceType<typeof WmsInventorySelect>>()
 
 const isPrepareOrder = computed(
   () =>
@@ -389,7 +389,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="来源仓库" prop="sourceWarehouseId">
-            <WarehouseSelect
+            <WmsWarehouseSelect
               v-model="formData.sourceWarehouseId"
               @change="handleSourceWarehouseChange"
             />
@@ -397,7 +397,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="目标仓库" prop="targetWarehouseId">
-            <WarehouseSelect
+            <WmsWarehouseSelect
               v-model="formData.targetWarehouseId"
               @change="handleTargetWarehouseChange"
             />
@@ -509,7 +509,7 @@ defineExpose({ open })
           </template>
         </ElTableColumn>
       </ElTable>
-      <InventorySelect
+      <WmsInventorySelect
         ref="inventorySelectRef"
         :warehouse-id="formData.sourceWarehouseId"
         @change="handleSelectInventory"

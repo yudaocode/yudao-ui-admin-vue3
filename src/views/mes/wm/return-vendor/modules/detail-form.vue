@@ -31,7 +31,7 @@ const props = defineProps<{
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => (formData.value.id ? '编辑拣货明细' : '添加拣货明细'))
 const formLoading = ref(false)
 const quantityMax = ref<number | undefined>(undefined) // 数量上限（在库数量）
 const defaultData: Partial<MesWmReturnVendorDetailRespVO> = {
@@ -79,7 +79,6 @@ function handleStockChange(stock: MesWmMaterialStockRespVO | undefined) {
 /** 打开表单 */
 async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  title.value = detailId ? '编辑拣货明细' : '添加拣货明细'
   resetForm()
   formData.value.lineId = lineId
   // 修改时，设置数据

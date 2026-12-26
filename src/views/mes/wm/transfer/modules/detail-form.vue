@@ -29,7 +29,7 @@ const props = defineProps<{
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => (formData.value.id ? '编辑调拨明细' : '添加调拨明细'))
 const formLoading = ref(false)
 const currentLineId = ref<number>()
 const defaultData: Partial<MesWmTransferDetailRespVO> = {
@@ -57,7 +57,6 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  title.value = detailId ? '编辑调拨明细' : '添加调拨明细'
   currentLineId.value = lineId
   resetForm()
   // 修改时，设置数据

@@ -12,8 +12,8 @@ import {
   WEIGHT_PRECISION
 } from '@/views/wms/utils'
 
-import { ItemBrandSelect } from '../brand/components'
-import { ItemCategorySelect } from '../category/components'
+import { WmsItemBrandSelect } from '../brand/components'
+import { WmsItemCategorySelect } from '../category/components'
 
 /** 商品表单 */
 type ItemFormData = Omit<Partial<WmsItemSaveReqVO>, 'skus'> & {
@@ -163,7 +163,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="商品分类" prop="categoryId">
-            <ItemCategorySelect v-model="formData.categoryId" />
+            <WmsItemCategorySelect v-model="formData.categoryId" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
@@ -182,7 +182,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="商品品牌" prop="brandId">
-            <ItemBrandSelect v-model="formData.brandId" />
+            <WmsItemBrandSelect v-model="formData.brandId" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

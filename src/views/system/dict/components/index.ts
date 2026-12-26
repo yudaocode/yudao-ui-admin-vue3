@@ -1,1 +1,1 @@
-export { default as DictTypeSelect } from './dict-type-select.vue'
+export { default as DictTypeSelect } from './type-select.vue'

@@ -1,1 +1,1 @@
-export { default as UserSelect } from './select.vue'
+export { default as MpUserSelect } from './select.vue'

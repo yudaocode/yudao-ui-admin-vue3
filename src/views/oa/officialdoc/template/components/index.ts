@@ -1,1 +1,1 @@
-export { default as OaOfficialDocTemplateSelect } from './oa-official-doc-template-select.vue'
+export { default as OaOfficialDocTemplateSelect } from './select.vue'

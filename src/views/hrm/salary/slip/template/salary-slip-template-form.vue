@@ -25,10 +25,9 @@ const emit = defineEmits<{
   success: [id: number]
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}工资条模板`)
 const formLoading = ref(false)
 const formData = ref<HrmSalarySlipTemplateSaveReqVO>({
   id: undefined,
@@ -51,7 +50,6 @@ async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
   await nextTick()
-  title.value = t(id ? 'action.update' : 'action.create')
   formLoading.value = true
   try {
     // 1. 初始化薪资项

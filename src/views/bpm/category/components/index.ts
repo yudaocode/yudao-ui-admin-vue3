@@ -1,2 +1,2 @@
 export { default as CategoryForm } from './form.vue'
-export { default as CategorySelect } from './category-select.vue'
+export { default as CategorySelect } from './select.vue'

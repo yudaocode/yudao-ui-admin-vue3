@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { WmsInventoryPageReqVO, WmsInventoryRespVO } from '@/api/wms/inventory'
 
 import { getInventoryPage } from '@/api/wms/inventory'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatQuantity } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsInventory' })
@@ -165,7 +165,7 @@ onMounted(handleRefresh)
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="仓库" prop="warehouseId">
-        <WarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
+        <WmsWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="商品名称" prop="itemName">
         <ElInput

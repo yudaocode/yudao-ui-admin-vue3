@@ -16,9 +16,8 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}调薪模板`)
 const formLoading = ref(false)
 const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -31,7 +30,6 @@ const optionSelectRef = ref<InstanceType<typeof SalaryChangeOptionSelect>>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {

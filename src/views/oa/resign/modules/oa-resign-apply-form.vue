@@ -12,11 +12,10 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}离职申请`)
 const formLoading = ref(false)
 const formData = ref<OaResignApplySaveReqVO>({ hasPendingReimbursement: false })
 const formRules = reactive<FormRules>({
@@ -34,7 +33,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {

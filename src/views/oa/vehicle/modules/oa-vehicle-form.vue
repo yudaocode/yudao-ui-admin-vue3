@@ -12,10 +12,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}车辆`)
 const formLoading = ref(false)
 const formData = ref<OaVehicleSaveReqVO>({ picUrl: '' })
 
@@ -42,7 +41,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时加载已有信息
   if (id) {

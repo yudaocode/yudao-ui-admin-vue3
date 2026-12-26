@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => (formData.value.id ? '编辑候选人' : '新建候选人'))
 const formLoading = ref(false)
 const formData = ref<HrmRecruitCandidateSaveReqVO>({
   id: undefined,
@@ -59,7 +59,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = id ? '编辑候选人' : '新建候选人'
   resetForm()
   // 修改时，设置表单数据
   if (id) {

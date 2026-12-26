@@ -29,7 +29,7 @@ const emit = defineEmits<{
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = ref('')
+const title = computed(() => (formData.value.id ? '编辑招聘职位' : '新建招聘职位'))
 const formLoading = ref(false)
 const formData = ref<HrmRecruitPostSaveReqVO>({
   id: undefined,
@@ -103,7 +103,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  title.value = id ? '编辑招聘职位' : '新建招聘职位'
   resetForm()
   formLoading.value = true
   try {

@@ -20,7 +20,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime, defaultShortcuts } from '@/utils/date'
 import { UserDialogSelect } from '@/views/system/user/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   formatQuantity,
   multiplyPrice,
@@ -263,10 +263,10 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="来源仓库" prop="sourceWarehouseId">
-        <WarehouseSelect v-model="queryParams.sourceWarehouseId" class="!w-240px" />
+        <WmsWarehouseSelect v-model="queryParams.sourceWarehouseId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="目标仓库" prop="targetWarehouseId">
-        <WarehouseSelect v-model="queryParams.targetWarehouseId" class="!w-240px" />
+        <WmsWarehouseSelect v-model="queryParams.targetWarehouseId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="单据日期" prop="orderTime">
         <ElDatePicker

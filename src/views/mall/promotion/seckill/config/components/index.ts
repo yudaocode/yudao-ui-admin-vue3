@@ -1,1 +1,1 @@
-export { default as SeckillConfigSelect } from './seckill-config-select.vue'
+export { default as SeckillConfigSelect } from './select.vue'

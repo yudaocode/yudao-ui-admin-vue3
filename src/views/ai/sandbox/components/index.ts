@@ -1,1 +1,1 @@
-export { default as SandboxConfigSelect } from './sandbox-config-select.vue'
+export { default as SandboxConfigSelect } from './select.vue'

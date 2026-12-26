@@ -3,7 +3,7 @@ import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { getSupplyItemSelectPage } from '@/api/oa/supply/item'
 import { DICT_TYPE } from '@/utils/constants'
 
-defineOptions({ name: 'OaSupplyItemSelect' })
+defineOptions({ name: 'OaSupplyItemSelectDialog' })
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中

@@ -65,7 +65,7 @@ async function submit() {
   // 提交请求
   const data = formData.value as UserProfileUpdateReqVO
   await updateUserProfile(data)
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
   const profile = await init()
   await userStore.setUserNicknameAction(profile.nickname)
   // 发送成功事件

@@ -1,2 +1,2 @@
-export { default as InventorySelect } from './inventory-select.vue'
-export type { InventorySelectRow } from './inventory-select.vue'
+export { default as WmsInventorySelect } from './select.vue'
+export type { InventorySelectRow } from './select.vue'

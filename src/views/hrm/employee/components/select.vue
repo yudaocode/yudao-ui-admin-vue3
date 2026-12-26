@@ -4,7 +4,7 @@ import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getSimpleEmployeeList } from '@/api/hrm/employee'
 
-import HrmEmployeeSelectDialog from './hrm-employee-select-dialog.vue'
+import HrmEmployeeSelectDialog from './select-dialog.vue'
 
 defineOptions({ name: 'HrmEmployeeSelect', inheritAttrs: false })
 

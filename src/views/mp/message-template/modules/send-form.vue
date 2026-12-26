@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { MpMessageTemplateRespVO, MpMessageTemplateSendReqVO } from '@/api/mp/message-template'
 
 import { sendMessageTemplate } from '@/api/mp/message-template'
-import { UserSelect } from '@/views/mp/user/components'
+import { MpUserSelect } from '@/views/mp/user/components'
 
 /** 表单数据：data 是 JSON 文本，提交时再解析；小程序信息提交时拼成 miniprogram */
 type SendFormData = Omit<MpMessageTemplateSendReqVO, 'data'> & {
@@ -110,7 +110,7 @@ defineExpose({ open })
         <ElInput v-model="templateTitle" disabled />
       </ElFormItem>
       <ElFormItem label="用户" prop="userId">
-        <UserSelect v-model="formData.userId" :account-id="accountId" class="!w-full" />
+        <MpUserSelect v-model="formData.userId" :account-id="accountId" class="!w-full" />
       </ElFormItem>
       <ElFormItem label="模板数据" prop="data">
         <ElInput

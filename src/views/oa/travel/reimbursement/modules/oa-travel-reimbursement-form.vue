@@ -14,7 +14,7 @@ import {
   getTravelReimbursement,
   updateTravelReimbursement
 } from '@/api/oa/travel/reimbursement'
-import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
+import { OaTravelApplySelectDialog } from '@/views/oa/travel/apply/components'
 import { formatFenToYuan, yuanToFen } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -43,7 +43,7 @@ const formRules = reactive({
   fileUrls: [{ type: 'array', required: true, message: '请上传报销附件', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const applySelectRef = ref<InstanceType<typeof OaTravelApplySelect>>()
+const applySelectRef = ref<InstanceType<typeof OaTravelApplySelectDialog>>()
 
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) {
@@ -307,6 +307,6 @@ defineExpose({ open })
       <ElButton :disabled="formLoading" @click="dialogVisible = false">取 消</ElButton>
     </template>
 
-    <OaTravelApplySelect ref="applySelectRef" @select="handleApplySelect" />
+    <OaTravelApplySelectDialog ref="applySelectRef" @select="handleApplySelect" />
   </Dialog>
 </template>
