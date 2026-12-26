@@ -1,0 +1,181 @@
+import type { SurveyStyleConfig } from '@/api/survey/schema'
+
+import { isDarkColor, mix } from '@/utils/color'
+
+/** 内置主题 */
+export interface SurveyTheme {
+  key: string // 主题标识
+  name: string // 名称
+  primaryColor: string // 主色
+  progressColor: string // 进度条颜色
+  backgroundColor: string // 背景色
+}
+
+export const SURVEY_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/
+
+export const SURVEY_HEADER_HEIGHT_MIN = 80 // 页眉最小高度，像素
+
+export const SURVEY_HEADER_HEIGHT_MAX = 400 // 页眉最大高度，像素
+
+export const SURVEY_THEMES: SurveyTheme[] = [
+  {
+    key: 'blue',
+    name: '商务蓝',
+    primaryColor: '#1677FF',
+    progressColor: '#1677FF',
+    backgroundColor: '#EFF5FF'
+  },
+  {
+    key: 'green',
+    name: '清新绿',
+    primaryColor: '#16A34A',
+    progressColor: '#22C55E',
+    backgroundColor: '#EFFAF3'
+  },
+  {
+    key: 'purple',
+    name: '典雅紫',
+    primaryColor: '#7C3AED',
+    progressColor: '#8B5CF6',
+    backgroundColor: '#F5F1FE'
+  },
+  {
+    key: 'gray',
+    name: '极简灰',
+    primaryColor: '#475569',
+    progressColor: '#64748B',
+    backgroundColor: '#F3F4F6'
+  },
+  {
+    key: 'orange',
+    name: '活力橙',
+    primaryColor: '#EA580C',
+    progressColor: '#F97316',
+    backgroundColor: '#FFF5ED'
+  },
+  {
+    key: 'red',
+    name: '中国红',
+    primaryColor: '#DC2626',
+    progressColor: '#EF4444',
+    backgroundColor: '#FEF2F2'
+  },
+  {
+    key: 'cyan',
+    name: '湖水青',
+    primaryColor: '#0891B2',
+    progressColor: '#06B6D4',
+    backgroundColor: '#ECFBFE'
+  },
+  {
+    key: 'dark',
+    name: '深邃黑',
+    primaryColor: '#60A5FA',
+    progressColor: '#60A5FA',
+    backgroundColor: '#111827'
+  }
+]
+
+/** 创建默认外观 */
+export function createDefaultStyle(theme = 'blue'): SurveyStyleConfig {
+  const { key, primaryColor, progressColor, backgroundColor } = getTheme(theme)
+  return {
+    theme: key,
+    primaryColor,
+    progressColor,
+    backgroundColor,
+    showNumber: true,
+    showProgress: true,
+    showTypeLabel: false,
+    showDescription: true,
+    paginationMode: 'page'
+  }
+}
+
+/** 获取内置主题，未知标识取第一套 */
+function getTheme(key?: string): SurveyTheme {
+  return SURVEY_THEMES.find((theme) => theme.key === key) ?? SURVEY_THEMES[0]
+}
+
+/** 套用主题，只替换配色与背景图，保留 LOGO、页眉与显示开关 */
+export function applyTheme(style: SurveyStyleConfig, key: string): SurveyStyleConfig {
+  const theme = getTheme(key)
+  const result: SurveyStyleConfig = {
+    ...style,
+    theme: theme.key,
+    primaryColor: theme.primaryColor,
+    progressColor: theme.progressColor,
+    backgroundColor: theme.backgroundColor
+  }
+  delete result.backgroundImage
+  delete result.backgroundMode
+  return result
+}
+
+/** 取合法颜色，非法时用兜底值，避免任意文本进入 CSS */
+function safeColor(color: string | undefined, fallback: string): string {
+  return color && SURVEY_COLOR_PATTERN.test(color) ? color : fallback
+}
+
+/** 图片地址转 CSS url()，只接受 http(s) 与站内绝对路径；需支持站内相对路径并防 CSS url() 引号/括号注入，故不复用全局 isUrl */
+function toCssUrl(url?: string): string {
+  if (!url || !/^(https?:\/\/|\/(?!\/))[^\s"'()\\<>]+$/i.test(url)) {
+    return 'none'
+  }
+  return `url("${url}")`
+}
+
+/**
+ * 推导 CSS 变量，只写在 .survey-root 的行内样式上
+ *
+ * 混色在这里算好，不依赖浏览器的 color-mix
+ */
+export function getThemeCssVars(style: SurveyStyleConfig): Record<string, string> {
+  const theme = getTheme(style.theme)
+  const primary = safeColor(style.primaryColor, theme.primaryColor)
+  const progress = safeColor(style.progressColor, primary)
+  const background = safeColor(style.backgroundColor, theme.backgroundColor)
+  const dark = isDarkColor(background)
+  const surface = dark ? mix('#FFFFFF', background, 0.08) : '#ffffff'
+  const headerHeight = Math.min(
+    SURVEY_HEADER_HEIGHT_MAX,
+    Math.max(SURVEY_HEADER_HEIGHT_MIN, Number(style.headerHeight) || 160)
+  )
+  const vars: Record<string, string> = {
+    '--survey-primary': primary,
+    '--survey-on-primary': isDarkColor(primary) ? '#ffffff' : '#1f2937',
+    '--survey-progress': progress,
+    '--survey-bg': background,
+    '--survey-bg-image': toCssUrl(style.backgroundImage),
+    '--survey-bg-size': style.backgroundMode === 'repeat' ? 'auto' : 'cover',
+    '--survey-bg-repeat': style.backgroundMode === 'repeat' ? 'repeat' : 'no-repeat',
+    '--survey-bg-attachment': style.backgroundMode === 'fixed' ? 'fixed' : 'scroll',
+    '--survey-header-image': toCssUrl(style.headerImage),
+    '--survey-header-height': `${headerHeight}px`,
+    '--survey-surface': surface,
+    '--survey-text': dark ? '#f3f4f6' : '#1f2937',
+    '--survey-text-secondary': dark ? '#9ca3af' : '#6b7280',
+    '--survey-border': dark ? mix('#FFFFFF', background, 0.2) : '#e5e7eb',
+    '--el-color-primary': primary,
+    '--el-color-primary-dark-2': mix(dark ? '#FFFFFF' : '#000000', primary, 0.2)
+  }
+  for (const level of [3, 5, 7, 8, 9]) {
+    vars[`--el-color-primary-light-${level}`] = mix(surface, primary, level / 10)
+  }
+  if (dark) {
+    Object.assign(vars, {
+      '--el-bg-color': surface,
+      '--el-bg-color-overlay': surface,
+      '--el-fill-color-blank': surface,
+      '--el-fill-color-light': mix('#FFFFFF', background, 0.12),
+      '--el-text-color-primary': '#f3f4f6',
+      '--el-text-color-regular': '#e5e7eb',
+      '--el-text-color-secondary': '#9ca3af',
+      '--el-text-color-placeholder': '#6b7280',
+      '--el-border-color': mix('#FFFFFF', background, 0.25),
+      '--el-border-color-light': mix('#FFFFFF', background, 0.2),
+      '--el-border-color-lighter': mix('#FFFFFF', background, 0.16)
+    })
+  }
+  return vars
+}

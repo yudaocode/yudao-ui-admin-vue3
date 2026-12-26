@@ -30,12 +30,82 @@ export const SurveyTargetScopeEnum = {
   SPECIFIED: 2 // 指定员工
 } as const
 
+/** 问卷题型 */
+export const SurveyQuestionTypeEnum = {
+  INPUT_TEXT: 'input_text', // 单行文本
+  INPUT_TEXTAREA: 'input_textarea', // 多行文本
+  INPUT_NUMBER: 'input_number', // 数字
+  INPUT_MOBILE: 'input_mobile', // 手机号
+  INPUT_EMAIL: 'input_email', // 邮箱
+  INPUT_ID_CARD: 'input_id_card', // 身份证
+  MULTI_BLANK: 'multi_blank', // 多项填空
+  HORZ_BLANK: 'horz_blank', // 横向填空
+  RADIO: 'radio', // 单选
+  CHECKBOX: 'checkbox', // 多选
+  IMAGE_RADIO: 'image_radio', // 图片单选
+  IMAGE_CHECKBOX: 'image_checkbox', // 图片多选
+  BOOLEAN: 'boolean', // 判断
+  SELECT_RADIO: 'select_radio', // 下拉单选
+  SELECT_CHECKBOX: 'select_checkbox', // 下拉多选
+  CASCADER: 'cascader', // 级联
+  ADDRESS: 'address', // 省市区
+  RATE: 'rate', // 星级评分
+  SCALE: 'scale', // 量表
+  NPS: 'nps', // NPS
+  SLIDER: 'slider', // 滑块
+  SORT: 'sort', // 排序
+  PROPORTION: 'proportion', // 比重
+  DATE: 'date', // 日期
+  TIME: 'time', // 时间
+  DATE_RANGE: 'date_range', // 日期区间
+  MATRIX_RADIO: 'matrix_radio', // 矩阵单选
+  MATRIX_CHECKBOX: 'matrix_checkbox', // 矩阵多选
+  MATRIX_SCALE: 'matrix_scale', // 矩阵量表
+  MATRIX_RATE: 'matrix_rate', // 矩阵评分
+  MATRIX_SLIDER: 'matrix_slider', // 矩阵滑块
+  MATRIX_INPUT: 'matrix_input', // 矩阵填空
+  MATRIX_NUMBER: 'matrix_number', // 矩阵数值
+  MATRIX_SELECT: 'matrix_select', // 矩阵下拉
+  MATRIX_MIXED: 'matrix_mixed', // 矩阵组合
+  MATRIX_AUTO: 'matrix_auto', // 自增矩阵
+  SUBFORM: 'subform', // 子表单
+  BOOKING: 'booking', // 预约时段
+  FORMULA: 'formula', // 公式
+  UPLOAD: 'upload', // 文件上传
+  SIGNATURE: 'signature', // 手写签名
+  LOCATION: 'location', // 地理定位
+  DESCRIPTION: 'description', // 图文说明
+  PAGE_BREAK: 'page_break' // 分页符
+} as const
+
+/** 问卷统计系统键（仅交叉分析轴） */
+export const SurveySystemKeyEnum = {
+  CHANNEL: '$channel', // 渠道
+  DEPT: '$dept', // 部门
+  LEVEL: '$level' // 测评等级
+} as const
+
 /** 问卷结果页类型 */
 export const SurveyResultTypeEnum = {
   THANKS: 'THANKS', // 感谢语
   REDIRECT: 'REDIRECT', // 跳转链接
   VOTE: 'VOTE', // 投票结果
   EVALUATION: 'EVALUATION' // 测评结果
+} as const
+
+/** 问卷公开页需要单独处理的错误码 */
+export const SurveyPublicErrorCodeEnum = {
+  QUOTA_FULL: 1061006004, // 名额已满
+  BOOKING_SLOT_EXPIRED: 1061006008, // 预约时段已截止
+  NOT_OPEN: 1061013001, // 当前不可填写
+  PASSWORD_ERROR: 1061013002, // 访问密码错误
+  PASSWORD_CHANGED: 1061013003, // 访问密码已变更
+  IDENTITY_INVALID: 1061013004, // 身份核对失败
+  VERSION_OUTDATED: 1061013005, // 问卷已发布新版本
+  RESPONSE_TOTAL_FULL: 1061013011, // 回收总量已满
+  QUERY_PASSWORD_ERROR: 1061014001, // 查询密码错误
+  QUERY_RECEIPT_INVALID: 1061014003, // 回执码错误
+  QUERY_REVISION_CONFLICT: 1061014005 // 答卷已被修改
 } as const
 
 /** 问卷模板类型 */

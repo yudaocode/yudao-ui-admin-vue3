@@ -1,5 +1,20 @@
 import { isPlainObject } from './inference'
 
+const BLANK_CHARS = ' \t\n\r\f\u000B\u00A0\u3000' // 含不间断空格、全角空格，不含零宽字符
+const BLANK_PATTERN = new RegExp(`[${BLANK_CHARS}]+`, 'g')
+const HTML_COMMENT_START = '<!--'
+const HTML_COMMENT_END = '-->'
+const HTML_TAG_NAME_REGEX = /^\/?[a-zA-Z]/
+const HTML_ENTITY_REGEX = /&(nbsp|lt|gt|quot|apos|amp|#\d{1,7}|#x[0-9a-fA-F]{1,6});/g
+const HTML_ENTITIES: Record<string, string> = {
+  nbsp: ' ',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  amp: '&'
+}
+
 /**
  * 获取嵌套对象的字段值
  * @param obj - 要查找的对象
@@ -113,6 +128,41 @@ export function trim(str: string) {
 }
 
 /**
+ * 去掉首尾空白，含不间断空格与全角空格；逐字查找，耗时与文本长度成正比
+ *
+ * @param text 字符串
+ */
+export function trimBlank(text: string): string {
+  let start = 0
+  let end = text.length
+  while (start < end && BLANK_CHARS.includes(text.charAt(start))) {
+    start++
+  }
+  while (end > start && BLANK_CHARS.includes(text.charAt(end - 1))) {
+    end--
+  }
+  return text.slice(start, end)
+}
+
+/**
+ * 去掉全部空白，空白字符与 trimBlank 相同
+ *
+ * @param text 字符串
+ */
+export function removeBlank(text: string): string {
+  return text.replace(BLANK_PATTERN, '')
+}
+
+/**
+ * 是否为空或仅含空白，空白字符与 trimBlank 相同
+ *
+ * @param text 字符串
+ */
+export function isBlankText(text?: string | null): boolean {
+  return !text || trimBlank(text) === ''
+}
+
+/**
  * 截断字符串：长度超过 end 时取 [start, end) 区间，否则原样返回
  *
  * @param str 字符串
@@ -136,6 +186,106 @@ export function escapeHtml(text: string): string {
     "'": '&#039;'
   }
   return text.replace(/[&<>"']/g, (char) => map[char])
+}
+
+/**
+ * 去掉 HTML 标签与注释，不解码实体；没有闭合的标签与注释保留原文
+ *
+ * @param text 富文本
+ */
+export function stripTags(text: string): string {
+  return removeHtmlTags(removeHtmlComments(text))
+}
+
+/** 去掉注释，没有闭合的注释保留原文；逐段查找，耗时与文本长度成正比 */
+function removeHtmlComments(text: string): string {
+  let result = ''
+  let index = 0
+  let start = text.indexOf(HTML_COMMENT_START)
+  while (start >= 0) {
+    const end = text.indexOf(HTML_COMMENT_END, start + HTML_COMMENT_START.length)
+    if (end < 0) {
+      break
+    }
+    result += text.slice(index, start)
+    index = end + HTML_COMMENT_END.length
+    start = text.indexOf(HTML_COMMENT_START, index)
+  }
+  return result + text.slice(index)
+}
+
+/** 去掉标签，没有闭合的标签保留原文；逐段查找，耗时与文本长度成正比 */
+function removeHtmlTags(text: string): string {
+  let result = ''
+  let index = 0
+  let start = text.indexOf('<')
+  while (start >= 0) {
+    if (!HTML_TAG_NAME_REGEX.test(text.slice(start + 1, start + 3))) {
+      start = text.indexOf('<', start + 1)
+      continue
+    }
+    const end = text.indexOf('>', start)
+    if (end < 0) {
+      break
+    }
+    result += text.slice(index, start)
+    index = end + 1
+    start = text.indexOf('<', index)
+  }
+  return result + text.slice(index)
+}
+
+/**
+ * 富文本转纯文本：去标签、解码实体、去首尾空白
+ *
+ * @param html 富文本
+ * @returns 纯文本，为空时返回空串
+ */
+export function toPlainText(html?: string | null): string {
+  if (!html) {
+    return ''
+  }
+  const text = stripTags(html).replace(HTML_ENTITY_REGEX, (match, name: string) => {
+    if (name.charAt(0) !== '#') {
+      return HTML_ENTITIES[name]
+    }
+    const hex = name.charAt(1) === 'x'
+    const code = parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10)
+    // 代理码位不是完整字符，解码后会产生乱码
+    const valid = code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
+    return valid ? String.fromCodePoint(code) : match
+  })
+  return trimBlank(text)
+}
+
+/**
+ * 获取字符串的码点数，表情等补充字符按 1 个计
+ *
+ * @param text 字符串
+ */
+export function getCodePointLength(text: string): number {
+  let length = 0
+  for (const char of text) {
+    length += char ? 1 : 0
+  }
+  return length
+}
+
+/**
+ * 按码点截断字符串，超出时追加省略号，不会截断表情等补充字符
+ *
+ * @param text 字符串
+ * @param max 保留的最大码点数，不含省略号；不大于 0 时返回空串
+ */
+export function truncateText(text: string, max: number): string {
+  if (max <= 0) {
+    return ''
+  }
+  if (text.length <= max) {
+    return text
+  }
+  const chars = Array.from(text)
+  return chars.length <= max ? text : `${chars.slice(0, max).join('')}…`
 }
 
 /**

@@ -6,6 +6,10 @@ type DecimalInput = number | string | null | undefined
 
 const DECIMAL_PATTERN = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i
 
+const NUMBER_TEXT_PATTERN = /^-?\d{1,40}(\.\d{1,40})?$/ // 普通十进制文本，不含科学计数法
+
+const DIVIDE_SCALE = 10 // 除法默认保留的小数位数
+
 /** 匹配有限数字或未分组的十进制字符串（允许科学计数法）；空值、空白和非法值返回 null */
 function matchDecimal(value: unknown): RegExpExecArray | null {
   const text =
@@ -328,7 +332,167 @@ export function discountToPercent(discount: number): number {
   return Math.round(discount * 10)
 }
 
+// ========== 解析：严格识别数值，非法值返回 null 或空串，不做舍入 ==========
+
+/** 是否为普通十进制文本，不含科学计数法 */
+function isNumberText(value: unknown): value is string {
+  return typeof value === 'string' && NUMBER_TEXT_PATTERN.test(value)
+}
+
+/**
+ * 解析数值，仅接受有限数值与普通十进制文本，并消除负零
+ *
+ * 例如说：parseNumber('012.50') → 12.5、parseNumber('1e3') → null
+ *
+ * @param value 任意值
+ * @return 数值；空值、非法值返回 null
+ */
+export function parseNumber(value: unknown): number | null {
+  const valid = typeof value === 'number' ? Number.isFinite(value) : isNumberText(value)
+  return valid ? Number(value) + 0 : null
+}
+
+/**
+ * 转为规范的十进制文本：去掉前导零与尾零，展开科学计数法
+ *
+ * 文本不经过数值转换，保留全部有效位，例如说：toNumberText('0010000000000000.00010') → '10000000000000.0001'、
+ * toNumberText(1e21) → '1000000000000000000000'
+ *
+ * @param value 任意值
+ * @return 十进制文本；空值、非法值返回空串
+ */
+export function toNumberText(value: unknown): string {
+  // 情况一：文本，直接去零
+  if (isNumberText(value)) {
+    const [integerText, fractionText = ''] = value.replace('-', '').split('.')
+    const integer = integerText.replace(/^0+(?=\d)/, '')
+    const fraction = fractionText.replace(/0+$/, '')
+    const text = fraction ? `${integer}.${fraction}` : integer
+    return value.startsWith('-') && text !== '0' ? `-${text}` : text
+  }
+  // 情况二：数值，展开科学计数法
+  const number = parseNumber(value)
+  if (number === null) {
+    return ''
+  }
+  const [mantissa, exponent] = String(number).split('e')
+  if (!exponent) {
+    return mantissa
+  }
+  const [integer, fraction = ''] = mantissa.replace('-', '').split('.')
+  const digits = integer + fraction
+  const point = integer.length + Number(exponent)
+  const text = point > 0 ? digits.padEnd(point, '0') : `0.${'0'.repeat(-point)}${digits}`
+  return number < 0 ? `-${text}` : text
+}
+
+/**
+ * 数字文本转为数值后大小是否会改变
+ *
+ * 例如说：isInexactNumber('10000000000000.0001') → true、isInexactNumber('12.50') → false
+ *
+ * @param value 任意值；不是文本时返回 false
+ */
+export function isInexactNumber(value: unknown): boolean {
+  return typeof value === 'string' && toNumberText(value) !== toNumberText(parseNumber(value))
+}
+
+/**
+ * 获取小数位数
+ *
+ * 例如说：getDecimalPlaces(1.25) → 2、getDecimalPlaces(1e-7) → 7
+ *
+ * @param value 数值
+ */
+export function getDecimalPlaces(value: number): number {
+  const text = toNumberText(value)
+  const index = text.indexOf('.')
+  return index < 0 ? 0 : text.length - index - 1
+}
+
 // ========== 计算 ==========
+
+/** 移动小数点，相当于乘以 10 的 digits 次幂；按文本移位，避免浮点误差 */
+function shiftNumber(value: number, digits: number): number {
+  const [mantissa, exponent = '0'] = String(value).split('e')
+  return Number(`${mantissa}e${Number(exponent) + digits}`)
+}
+
+/**
+ * 四舍五入（半值远离零），并消除负零
+ *
+ * 例如说：roundNumber(1.005, 2) → 1.01、roundNumber(-2.5, 0) → -3、roundNumber(1250, -2) → 1300
+ *
+ * @param value 数值；NaN、Infinity 原样返回
+ * @param scale 小数位数；为负数时舍入到整数位，如 -2 为百位
+ */
+export function roundNumber(value: number, scale: number): number {
+  if (!Number.isFinite(value)) {
+    return value
+  }
+  if (getDecimalPlaces(value) <= scale) {
+    return value + 0
+  }
+  const rounded = shiftNumber(Math.round(shiftNumber(Math.abs(value), scale)), -scale)
+  return (value < 0 ? -rounded : rounded) + 0
+}
+
+/**
+ * 加法，没有浮点尾差；减法传负数
+ *
+ * 例如说：addNumber(0.1, 0.2) → 0.3
+ *
+ * @param a 加数
+ * @param b 加数
+ */
+export function addNumber(a: number, b: number): number {
+  // 结果的小数位数不超过两数中较多的一方
+  return roundNumber(a + b, Math.max(getDecimalPlaces(a), getDecimalPlaces(b)))
+}
+
+/**
+ * 乘法，没有浮点尾差；金额乘法用 multiplyAmount
+ *
+ * 例如说：multiplyNumber(1.1, 1.1) → 1.21
+ *
+ * @param a 乘数
+ * @param b 乘数
+ */
+export function multiplyNumber(a: number, b: number): number {
+  // 结果的小数位数不超过两数之和
+  return roundNumber(a * b, getDecimalPlaces(a) + getDecimalPlaces(b))
+}
+
+/**
+ * 除法，四舍五入（半值远离零）
+ *
+ * 例如说：divideNumber(2, 3, 2) → 0.67
+ *
+ * @param a 被除数
+ * @param b 除数
+ * @param scale 小数位数，默认 10
+ * @return 商；除数为 0 时返回 null
+ */
+export function divideNumber(a: number, b: number, scale = DIVIDE_SCALE): number | null {
+  return b === 0 ? null : roundNumber(a / b, scale)
+}
+
+/**
+ * 是否为 step 的整数倍
+ *
+ * 例如说：isMultipleOf(0.3, 0.1) → true
+ *
+ * @param value 数值；不是有限数时返回 false
+ * @param step 步长；为 0 或不是有限数时返回 false
+ */
+export function isMultipleOf(value: number, step: number): boolean {
+  return (
+    Number.isFinite(value) &&
+    Number.isFinite(step) &&
+    step !== 0 &&
+    multiplyNumber(Math.round(value / step), step) === value
+  )
+}
 
 /**
  * 金额乘法，四舍五入保留两位小数
