@@ -1,5 +1,5 @@
 /** 问卷列表视图类型 */
-export const SurveyProjectViewTypeEnum = {
+export const SurveyViewTypeEnum = {
   CREATED: 1, // 我创建的
   COLLABORATED: 2, // 协作给我的
   ALL: 3, // 全部
@@ -7,27 +7,39 @@ export const SurveyProjectViewTypeEnum = {
 } as const
 
 /** 问卷状态 */
-export const SurveyProjectStatusEnum = {
+export const SurveyStatusEnum = {
   DRAFT: 0, // 草稿
   COLLECTING: 1, // 收集中
-  PAUSED: 2, // 已暂停
-  PURGING: 9 // 清除中
+  PAUSED: 2 // 已暂停
 } as const
 
 /** 问卷访问模式 */
 export const SurveyAccessModeEnum = {
-  PUBLIC: 1, // 公开
+  PUBLIC: 0, // 公开
+  PRIVATE: 1, // 内部员工
   PASSWORD: 2, // 密码访问
-  SMS: 3, // 短信验证
-  WHITELIST: 4, // 外部白名单
-  INTERNAL: 5 // 内部员工
+  WHITELIST: 3 // 外部白名单
 } as const
 
 /** 问卷内部投放范围 */
 export const SurveyTargetScopeEnum = {
-  NONE: 0, // 不适用
   ALL: 1, // 全员可填
   SPECIFIED: 2 // 指定员工
+} as const
+
+/** 问卷 IP 限次周期 */
+export const SurveyIpLimitPeriodEnum = {
+  TOTAL: 0, // 总共
+  MINUTE: 1, // 每分钟
+  HOUR: 2, // 每小时
+  DAY: 3 // 每天
+} as const
+
+/** 问卷协作者权限级别；三档互不包含，不能比较大小 */
+export const SurveyPermissionLevelEnum = {
+  ADMIN: 1, // 全部权限
+  READ: 2, // 查看数据
+  WRITE: 3 // 编辑
 } as const
 
 /** 问卷题型 */
@@ -78,6 +90,25 @@ export const SurveyQuestionTypeEnum = {
   PAGE_BREAK: 'page_break' // 分页符
 } as const
 
+/** 问卷检查项的定位目标 */
+export const SurveyCheckTargetEnum = {
+  QUESTION: 'question', // 题目
+  LOGIC: 'logic', // 逻辑规则
+  EVALUATION: 'evaluation', // 测评计分
+  SETTING: 'setting', // 收集设置
+  BOOKING: 'booking', // 预约时段
+  TARGET: 'target', // 填报对象
+  QUERY: 'query' // 公开查询
+} as const
+
+/** 公开填报链接的查询参数 */
+export const SurveyShareQueryKeyEnum = {
+  CHANNEL: 'ch', // 渠道码，与后端邮件邀请链接一致
+  LEGACY_CHANNEL: 'c', // 旧链接的渠道码，只解析不生成
+  CREDENTIAL: 'k', // 专属凭证码
+  EXT: 'ext' // 外部参数
+} as const
+
 /** 问卷统计系统键（仅交叉分析轴） */
 export const SurveySystemKeyEnum = {
   CHANNEL: '$channel', // 渠道
@@ -87,10 +118,34 @@ export const SurveySystemKeyEnum = {
 
 /** 问卷结果页类型 */
 export const SurveyResultTypeEnum = {
-  THANKS: 'THANKS', // 感谢语
-  REDIRECT: 'REDIRECT', // 跳转链接
-  VOTE: 'VOTE', // 投票结果
-  EVALUATION: 'EVALUATION' // 测评结果
+  THANKS: 0, // 感谢语
+  REDIRECT: 1, // 跳转链接
+  VOTE: 2, // 投票结果
+  EVALUATION: 3 // 测评结果
+} as const
+
+/** 公开问卷的收集状态 */
+export const SurveyPublicStateEnum = {
+  NOT_STARTED: 0, // 未开始
+  OPEN: 1, // 收集中
+  PAUSED: 2, // 已暂停
+  FULL: 3, // 已满
+  ENDED: 4, // 已结束
+  NEED_LOGIN: 5 // 需登录
+} as const
+
+/** 答卷提交结果 */
+export const SurveySubmitOutcomeEnum = {
+  SUBMITTED: 1, // 提交成功
+  SCREENED_OUT: 2, // 甄别淘汰
+  DUPLICATED: 3 // 重复提交
+} as const
+
+/** 公开查询的字段权限 */
+export const SurveyPublicQueryFieldPermissionEnum = {
+  HIDDEN: 0, // 隐藏
+  READ: 1, // 只读
+  WRITE: 2 // 可修改
 } as const
 
 /** 问卷公开页需要单独处理的错误码 */
@@ -102,10 +157,8 @@ export const SurveyPublicErrorCodeEnum = {
   PASSWORD_CHANGED: 1061013003, // 访问密码已变更
   IDENTITY_INVALID: 1061013004, // 身份核对失败
   VERSION_OUTDATED: 1061013005, // 问卷已发布新版本
-  RESPONSE_TOTAL_FULL: 1061013011, // 回收总量已满
-  QUERY_PASSWORD_ERROR: 1061014001, // 查询密码错误
-  QUERY_RECEIPT_INVALID: 1061014003, // 回执码错误
-  QUERY_REVISION_CONFLICT: 1061014005 // 答卷已被修改
+  ANSWER_TOTAL_FULL: 1061013011, // 回收总量已满
+  ANSWER_NOT_EXISTS: 1061009000 // 答卷不存在，修改时密码、条件不符也返回该错误
 } as const
 
 /** 问卷模板类型 */
@@ -116,7 +169,7 @@ export const SurveyTemplateTypeEnum = {
 } as const
 
 /** 问卷名额类型 */
-export const SurveySlotTypeEnum = {
+export const SurveyOptionQuotaTypeEnum = {
   OPTION: 1, // 选项
   MATRIX: 2, // 矩阵单元格
   BOOKING: 3 // 预约时段
@@ -140,39 +193,32 @@ export const SurveyTargetSourceEnum = {
   AUTO: 2 // 自动登记
 } as const
 
-/** 问卷外部凭证类型 */
-export const SurveyExtKeyTypeEnum = {
-  MOBILE: 1, // 手机号
-  JOB_NUMBER: 2, // 工号
-  CODE: 3 // 凭证码
-} as const
-
 /** 答卷状态 */
-export const SurveyResponseStatusEnum = {
+export const SurveyAnswerStatusEnum = {
   VALID: 1, // 有效
   INVALID: 2, // 作废
   SCREENED: 3 // 甄别淘汰
 } as const
 
-/** 答卷质量标记 */
-export const SurveyQualityFlagEnum = {
-  TOO_FAST: 'TOO_FAST', // 作答过快
-  STRAIGHT_LINE: 'STRAIGHT_LINE', // 矩阵直线作答
-  ATTENTION_FAIL: 'ATTENTION_FAIL' // 注意力题未通过
+/** 答卷填写设备 */
+export const SurveyDeviceEnum = {
+  PC: 1, // 电脑
+  MOBILE: 2, // 手机
+  TABLET: 3 // 平板
 } as const
 
 /** 问卷 Webhook 渠道预设 */
 export const SurveyWebhookPresetEnum = {
-  GENERIC: 'GENERIC', // 通用 JSON
-  WECOM: 'WECOM', // 企业微信机器人
-  DINGTALK: 'DINGTALK', // 钉钉机器人
-  FEISHU: 'FEISHU' // 飞书机器人
+  GENERIC: 0, // 通用 JSON
+  WECOM: 1, // 企业微信机器人
+  DINGTALK: 2, // 钉钉机器人
+  FEISHU: 3 // 飞书机器人
 } as const
 
 /** 问卷 Webhook 事件 */
 export const SurveyWebhookEventEnum = {
-  RESPONSE_SUBMIT: 'RESPONSE_SUBMIT', // 答卷提交
-  RESPONSE_STATUS_CHANGE: 'RESPONSE_STATUS_CHANGE' // 答卷状态变更
+  ANSWER_SUBMIT: 0, // 答卷提交
+  ANSWER_STATUS_CHANGE: 1 // 答卷状态变更
 } as const
 
 /** 问卷 Webhook 投递状态 */

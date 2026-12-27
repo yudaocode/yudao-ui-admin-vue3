@@ -1,0 +1,166 @@
+import type { SurveyAnswers, SurveySchema } from '@/api/survey/schema'
+
+import request from '@/config/axios'
+
+/** 答卷分页 Request VO */
+export interface SurveyAnswerPageReqVO extends PageParam {
+  surveyId: number // 问卷编号
+  status?: number // 状态，参见 SurveyAnswerStatusEnum 枚举
+  channelCode?: string // 渠道码
+  endTime?: string[] // 提交时间
+  filters?: string // 题目筛选，SurveyAnswerFilterVO 数组的 JSON 字符串，最多 5 项
+}
+
+/** 答卷导出 Request VO */
+export interface SurveyAnswerExportReqVO extends SurveyAnswerPageReqVO {
+  expandMultiple?: boolean // 多选题是否按选项展开为 0、1 列
+}
+
+/** 答卷题目筛选条件 */
+export interface SurveyAnswerFilterVO {
+  questionKey: string // 题目标识
+  rowKey?: string // 矩阵行标识
+  colKey?: string // 矩阵列标识
+  op: string // 比较方式：eq、like、gte、lte
+  value: string // 比较值
+}
+
+/** 测评结果 */
+export interface SurveyEvaluationResultVO {
+  total: number // 总分
+  max: number // 理论满分
+  levelName: string | null // 总分等级
+  dimensions: {
+    key: string // 维度标识
+    name: string // 维度名称
+    score: number // 得分
+    rate: number | null // 得分率
+    levelName: string | null // 维度等级
+  }[] // 维度得分
+}
+
+/** 答卷 Response VO */
+export interface SurveyAnswerRespVO {
+  id: number // 答卷编号
+  version: number // 版本号
+  channelCode: string | null // 渠道码，匿名答卷为空
+  status: number // 状态，参见 SurveyAnswerStatusEnum 枚举
+  reviewRemark: string | null // 审核备注
+  answers: SurveyAnswers // 答案
+  totalScore: number | null // 测评总分
+  levelName: string | null // 测评等级
+  userId: number | null // 填写人用户编号，匿名答卷为空
+  userName: string | null // 填写人昵称
+  deptId: number | null // 填写人部门编号
+  deptName: string | null // 填写人部门
+  startTime: Date | null // 开始作答时间，匿名答卷为空
+  endTime: Date // 提交时间，匿名答卷只精确到日期
+  duration: number | null // 作答用时，单位秒
+  userIp: string | null // 提交 IP，匿名答卷为空
+  userAgent: string | null // 浏览器标识
+  extValue: string | null // 外部透传参数
+  anonymous: boolean // 是否匿名
+}
+
+/** 答卷详情 Response VO */
+export interface SurveyAnswerDetailRespVO extends SurveyAnswerRespVO {
+  schema: SurveySchema // 所属版本的问卷内容
+  evaluation: SurveyEvaluationResultVO | null // 测评结果
+  prevId?: number | null // 上一份答卷编号
+  nextId?: number | null // 下一份答卷编号
+}
+
+/** 答卷题目列 Response VO */
+export interface SurveyAnswerColumnRespVO {
+  key: string // 题目标识
+  rowKey?: string // 矩阵行标识
+  title: string // 列标题
+  type: string // 题型
+  removed: boolean // 当前版本是否已移除
+  version: number // 最后出现的版本号
+}
+
+/** 答卷批量处理 Response VO */
+export interface SurveyAnswerUpdateStatusRespVO {
+  success: number // 成功数
+  skipped: number // 跳过数
+  failures: {
+    id: number // 答卷编号
+    message: string // 失败原因
+  }[] // 失败明细
+}
+
+/** 答卷状态修改 Request VO */
+export interface SurveyAnswerUpdateStatusReqVO {
+  ids: number[] // 答卷编号数组，最多 100 份
+  status: number // 状态：1 有效，2 作废
+  remark: string // 备注，作废时必填，恢复时可为空串
+}
+
+/** 查询答卷分页 */
+export const getSurveyAnswerPage = async (params: SurveyAnswerPageReqVO) => {
+  return await request.get<PageResult<SurveyAnswerRespVO>>({
+    url: '/survey/answer/page',
+    params
+  })
+}
+
+/** 查询答卷详情 */
+export const getSurveyAnswer = async (id: number) => {
+  return await request.get<SurveyAnswerDetailRespVO | null>({
+    url: '/survey/answer/get?id=' + id,
+    requestKey: '/survey/answer/get'
+  })
+}
+
+/** 取消进行中的答卷详情查询 */
+export const cancelSurveyAnswer = () => {
+  request.cancelRequest('/survey/answer/get')
+}
+
+/** 按编号查询答卷列表，用于打印，最多 100 份 */
+export const getSurveyAnswerListByIds = async (surveyId: number, ids: number[]) => {
+  return await request.get<SurveyAnswerDetailRespVO[]>({
+    url: '/survey/answer/list-by-ids',
+    params: { surveyId, ids: ids.join(',') }
+  })
+}
+
+/** 查询答卷题目列列表 */
+export const getSurveyAnswerColumnList = async (surveyId: number) => {
+  return await request.get<SurveyAnswerColumnRespVO[]>({
+    url: '/survey/answer/column-list',
+    params: { surveyId }
+  })
+}
+
+/** 更新答卷状态 */
+export const updateSurveyAnswerStatus = async (data: SurveyAnswerUpdateStatusReqVO) => {
+  return await request.put<SurveyAnswerUpdateStatusRespVO>({
+    url: '/survey/answer/update-status',
+    data
+  })
+}
+
+/** 删除答卷 */
+export const deleteSurveyAnswer = async (id: number) => {
+  return await request.delete<boolean>({ url: '/survey/answer/delete?id=' + id })
+}
+
+/** 导出答卷 Excel */
+export const exportSurveyAnswer = async (params: SurveyAnswerExportReqVO) => {
+  return await request.download<Blob>({
+    url: '/survey/answer/export-excel',
+    params,
+    timeout: 600000
+  })
+}
+
+/** 导出答卷附件 */
+export const exportSurveyAnswerAttachment = async (surveyId: number, ids?: number[]) => {
+  return await request.download<Blob>({
+    url: '/survey/answer/export-attachment',
+    params: { surveyId, ids: ids?.length ? ids.join(',') : undefined },
+    timeout: 600000
+  })
+}

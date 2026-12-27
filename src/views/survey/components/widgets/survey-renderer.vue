@@ -1,0 +1,602 @@
+<!-- 问卷渲染器：逻辑显隐、分页、进度、校验与提交；填写、预览、回看、修改共用 -->
+<script lang="ts" setup>
+import type {
+  SurveyAnswers,
+  SurveyAnswerValue,
+  SurveyQuestion,
+  SurveySchema
+} from '@/api/survey/schema'
+import type { SurveyAnswerError } from '../schema'
+
+import type {
+  SurveyAreaLoader,
+  SurveyFieldPermission,
+  SurveyQuota,
+  SurveyRendererMode,
+  SurveyUploadFile
+} from './types'
+
+import { useElementSize } from '@vueuse/core'
+
+import { cloneDeep } from '@/utils'
+import { SurveyQuestionTypeEnum } from '@/utils/constants'
+
+import {
+  buildSlots,
+  cleanAnswers,
+  evaluateLogic,
+  getVisibleAnswer,
+  isAnswerable,
+  parsePipingReferences,
+  readKey
+} from '../schema'
+import { createRenderContext, SURVEY_RENDER_CONTEXT } from './context'
+import { buildPages } from './pagination'
+import SurveyHeader from './survey-header.vue'
+import { vSurveyHtml } from './survey-html'
+import SurveyQuestionView from './survey-question-view.vue'
+import { getSurveyRootStyle } from './theme-vars'
+import { getQuestionErrors } from './validation'
+
+defineOptions({ name: 'SurveyRenderer' })
+
+const props = withDefaults(
+  defineProps<{
+    schema: SurveySchema // 问卷内容
+    modelValue?: SurveyAnswers // 答案
+    mode?: SurveyRendererMode // 渲染模式
+    quotas?: SurveyQuota[] // 名额余量
+    serverTime?: number // 服务端时间，毫秒时间戳
+    title?: string // 问卷标题
+    description?: string // 问卷说明，支持富文本
+    anonymous?: boolean // 是否匿名
+    fields?: Record<string, SurveyFieldPermission> // 字段权限，仅修改模式使用
+    uploadFile?: SurveyUploadFile // 上传方法，预览时不传，文件只留在页面
+    loadAreaTree?: SurveyAreaLoader // 省市区数据
+    maxUploadMb?: number // 单文件上限，单位 MB
+    submitting?: boolean // 是否提交中
+    submitText?: string // 提交按钮文案
+  }>(),
+  { mode: 'fill', submitText: '提交' }
+)
+
+const emit = defineEmits<{
+  'page-change': [pageNo: number, pageCount: number]
+  submit: [answers: SurveyAnswers]
+  'update:modelValue': [answers: SurveyAnswers]
+}>()
+
+const COMPACT_WIDTH = 640 // 容器窄于该宽度时使用手机布局
+
+const rootRef = shallowRef<HTMLElement>()
+const { width } = useElementSize(rootRef)
+const answers = shallowRef<SurveyAnswers>(props.modelValue ?? {})
+const initialAnswers = cloneDeep(toRaw(props.modelValue) ?? {})
+const checkedKeys = shallowRef(new Set<string>()) // 已校验过的题目，之后修改时即时更新错误
+const pageId = ref('')
+const pageIndex = ref(0)
+
+const editable = computed(() => props.mode !== 'readonly')
+const compact = computed(() => width.value > 0 && width.value < COMPACT_WIDTH)
+const result = computed(() => evaluateLogic(props.schema, answers.value))
+const visibleKeys = computed(() => {
+  const keys = result.value.visibleKeys
+  return new Set(
+    props.mode === 'edit' ? keys.filter((key) => (readKey(props.fields, key) ?? 0) > 0) : keys
+  )
+})
+const visibleQuestions = computed(() =>
+  props.schema.questions.filter((question) => visibleKeys.value.has(question.key))
+)
+const answerableQuestions = computed(() =>
+  visibleQuestions.value.filter((question) => isAnswerable(question.type))
+)
+const numberMap = computed(
+  () => new Map(answerableQuestions.value.map((question, index) => [question.key, index + 1]))
+)
+const pages = computed(() =>
+  buildPages(props.schema.questions, visibleKeys.value, props.schema.style.paginationMode)
+)
+const currentPage = computed(() => pages.value[pageIndex.value])
+const isLastPage = computed(() => pageIndex.value >= pages.value.length - 1)
+const progress = computed(() => {
+  // 公式自动计算，不计入进度
+  const questions = answerableQuestions.value.filter(
+    (question) => question.type !== SurveyQuestionTypeEnum.FORMULA
+  )
+  if (questions.length === 0) {
+    return 100
+  }
+  const count = questions.filter(
+    (question) => getVisibleAnswer(question, result.value, answers.value) !== null
+  ).length
+  return Math.round((count / questions.length) * 100)
+})
+
+const context = createRenderContext({
+  mode: () => props.mode,
+  compact: () => compact.value,
+  popupContainer: rootRef,
+  quotas: () => props.quotas,
+  heldSlots: () => (props.mode === 'edit' ? buildSlots(props.schema, initialAnswers) : []),
+  serverTime: () => props.serverTime,
+  maxUploadMb: () => props.maxUploadMb,
+  uploadFile: () => props.uploadFile,
+  loadAreaTree: () => props.loadAreaTree
+})
+provide(SURVEY_RENDER_CONTEXT, context)
+
+const uploading = computed(() => context.pendingUploads.value > 0)
+const submitLabel = computed(() => {
+  if (uploading.value) {
+    return '文件上传中'
+  }
+  return props.submitting ? '提交中' : props.submitText
+})
+
+const errorMap = computed(() => {
+  const map = new Map<string, SurveyAnswerError[]>()
+  for (const question of answerableQuestions.value) {
+    if (checkedKeys.value.has(question.key)) {
+      const errors = getQuestionErrors(question, result.value, answers.value, context)
+      if (errors.length > 0) {
+        map.set(question.key, errors)
+      }
+    }
+  }
+  return map
+})
+
+/** 题目是否可作答 */
+function isQuestionEditable(question: SurveyQuestion): boolean {
+  if (!editable.value || question.type === SurveyQuestionTypeEnum.FORMULA) {
+    return false
+  }
+  return props.mode !== 'edit' || readKey(props.fields, question.key) === 2
+}
+
+/** 更新单题答案 */
+function handleChange(question: SurveyQuestion, value: SurveyAnswerValue) {
+  if (!isQuestionEditable(question)) {
+    return
+  }
+  const data = { ...answers.value }
+  if (value === undefined || value === null) {
+    delete data[question.key]
+  } else {
+    data[question.key] = value
+  }
+  answers.value = data
+  emit('update:modelValue', data)
+}
+
+/** 切换到指定页 */
+function setPage(index: number) {
+  const page = pages.value[index]
+  if (!page || index === pageIndex.value) {
+    return
+  }
+  pageIndex.value = index
+  pageId.value = page.id
+  emit('page-change', index + 1, pages.value.length)
+}
+
+/** 滚动到指定题目，必要时先翻页 */
+async function scrollToQuestion(questionKey: string) {
+  const index = pages.value.findIndex((page) =>
+    page.questions.some((question) => question.key === questionKey)
+  )
+  if (index < 0) {
+    return
+  }
+  setPage(index)
+  await nextTick()
+  const element = Array.from(
+    rootRef.value?.querySelectorAll<HTMLElement>('[data-question-key]') ?? []
+  ).find((item) => item.dataset.questionKey === questionKey)
+  element?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  // 优先聚焦出错的单元格，没有标记时聚焦首个可操作元素
+  const selector =
+    'input:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex="0"]'
+  const target =
+    element?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+    element?.querySelector<HTMLElement>(selector)
+  target?.focus({ preventScroll: true })
+}
+
+/** 校验一组题目，并定位到首个错误 */
+function validateQuestions(questions: SurveyQuestion[]): boolean {
+  const targets = questions.filter(isQuestionEditable)
+  checkedKeys.value = new Set([...checkedKeys.value, ...targets.map((question) => question.key)])
+  const failed = targets.find((question) => errorMap.value.has(question.key))
+  if (!failed) {
+    return true
+  }
+  scrollToQuestion(failed.key)
+  return false
+}
+
+/** 校验全部可见题目 */
+function validate(): boolean {
+  return validateQuestions(answerableQuestions.value)
+}
+
+/** 获取清洗后的答案：去掉隐藏题与无效选项，写入公式值 */
+function getAnswers(): SurveyAnswers {
+  return cloneDeep(cleanAnswers(props.schema, result.value, answers.value))
+}
+
+/** 重新作答；修改模式恢复为打开时的答案 */
+function reset() {
+  answers.value = props.mode === 'edit' ? cloneDeep(initialAnswers) : {}
+  checkedKeys.value = new Set()
+  emit('update:modelValue', answers.value)
+  setPage(0)
+}
+
+/** 翻页；向后翻页前先校验当前页 */
+async function handlePage(step: -1 | 1) {
+  if (step > 0 && editable.value && !validateQuestions(currentPage.value?.questions ?? [])) {
+    return
+  }
+  setPage(pageIndex.value + step)
+  await nextTick()
+  rootRef.value?.scrollIntoView({ block: 'start' })
+}
+
+/** 提交 */
+function handleSubmit() {
+  if (props.submitting || !validate()) {
+    return
+  }
+  emit('submit', getAnswers())
+}
+
+/** 外部更新答案 */
+watch(
+  () => props.modelValue,
+  (value) => {
+    answers.value = value ?? {}
+  }
+)
+
+/** 题目显隐变化后保持在原来的页；该页已不存在时退到相邻的页 */
+watch(
+  pages,
+  (list) => {
+    const index = list.findIndex((page) => page.id === pageId.value)
+    pageIndex.value = index >= 0 ? index : Math.max(0, Math.min(pageIndex.value, list.length - 1))
+    pageId.value = list[pageIndex.value]?.id ?? ''
+  },
+  { immediate: true }
+)
+
+/** 有文案引用省市区答案时提前加载地区名称 */
+watch(
+  () => props.schema,
+  (schema) => {
+    const keys = new Set(
+      schema.questions
+        .filter((item) => item.type === SurveyQuestionTypeEnum.ADDRESS)
+        .map((item) => item.key)
+    )
+    if (
+      keys.size > 0 &&
+      parsePipingReferences(JSON.stringify(schema.questions)).some((key) => keys.has(key))
+    ) {
+      context.loadArea()
+    }
+  },
+  { immediate: true }
+)
+
+/** 供父组件校验、取答案与重新作答 */
+defineExpose({ validate, getAnswers, reset, scrollToQuestion })
+</script>
+
+<template>
+  <div
+    ref="rootRef"
+    class="survey-root"
+    :class="{ 'is-compact': compact }"
+    :style="getSurveyRootStyle(schema.style)"
+  >
+    <div class="survey-paper">
+      <SurveyHeader
+        :schema="schema"
+        :title="title"
+        :description="description"
+        :show-intro="pageIndex === 0"
+      />
+      <div v-if="editable && schema.style.showProgress" class="survey-progress">
+        <div
+          class="survey-progress__track"
+          role="progressbar"
+          aria-label="作答进度"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-valuenow="progress"
+        >
+          <div class="survey-progress__bar" :style="{ width: `${progress}%` }"></div>
+        </div>
+        <span class="survey-progress__text">{{ progress }}%</span>
+      </div>
+      <div class="survey-body">
+        <div v-if="anonymous && editable" class="survey-tip">
+          本问卷匿名填写，问卷管理者不会看到你的身份信息
+        </div>
+        <div
+          v-if="schema.welcome && pageIndex === 0"
+          v-survey-html="schema.welcome"
+          class="survey-welcome"
+        ></div>
+        <div v-if="pages.length === 0" class="survey-empty">没有需要填写的题目</div>
+        <SurveyQuestionView
+          v-for="question in currentPage?.questions"
+          :key="question.key"
+          class="survey-body__item"
+          :question="question"
+          :schema="schema"
+          :mode="mode"
+          :model-value="readKey(answers, question.key)"
+          :disabled="!isQuestionEditable(question)"
+          :number="numberMap.get(question.key)"
+          :answers="answers"
+          :result="result"
+          :errors="errorMap.get(question.key)"
+          @update:model-value="handleChange(question, $event)"
+        />
+        <slot name="before-submit" :last-page="isLastPage"></slot>
+      </div>
+      <div v-if="editable || pages.length > 1" class="survey-actions">
+        <div v-if="errorMap.size > 0" class="survey-actions__error" aria-live="polite">
+          还有 {{ errorMap.size }} 题需要修改
+        </div>
+        <div class="survey-actions__buttons">
+          <button
+            v-if="pageIndex > 0"
+            type="button"
+            class="survey-button"
+            :disabled="submitting || uploading"
+            @click="handlePage(-1)"
+          >
+            上一页
+          </button>
+          <span v-if="pages.length > 1" class="survey-actions__page">
+            {{ pageIndex + 1 }} / {{ pages.length }}
+          </span>
+          <button
+            v-if="!isLastPage"
+            type="button"
+            class="survey-button is-primary"
+            :disabled="uploading"
+            @click="handlePage(1)"
+          >
+            {{ uploading ? '文件上传中' : '下一页' }}
+          </button>
+          <button
+            v-else-if="editable"
+            type="button"
+            class="survey-button is-primary"
+            :disabled="submitting || uploading"
+            :aria-busy="submitting || uploading"
+            @click="handleSubmit"
+          >
+            {{ submitLabel }}
+          </button>
+        </div>
+      </div>
+      <div
+        v-if="schema.style.footerText || schema.style.logoPosition === 'footer'"
+        class="survey-footer"
+      >
+        <img
+          v-if="schema.style.logoUrl && schema.style.logoPosition === 'footer'"
+          :src="schema.style.logoUrl"
+          alt="LOGO"
+        />
+        <div v-if="schema.style.footerText">{{ schema.style.footerText }}</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.survey-root {
+  position: relative;
+  min-height: 100%;
+  padding: 24px 16px 40px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--survey-text);
+  background-attachment: var(--survey-bg-attachment);
+  background-color: var(--survey-bg);
+  background-image: var(--survey-bg-image);
+  background-position: center top;
+  background-repeat: var(--survey-bg-repeat);
+  background-size: var(--survey-bg-size);
+  box-sizing: border-box;
+}
+
+.survey-paper {
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--survey-surface);
+  border-radius: 8px;
+}
+
+.survey-progress {
+  display: flex;
+  padding: 12px 40px 0;
+  align-items: center;
+  gap: 12px;
+
+  &__track {
+    height: 6px;
+    overflow: hidden;
+    background: var(--survey-border);
+    border-radius: 3px;
+    flex: 1;
+  }
+
+  &__bar {
+    height: 100%;
+    background: var(--survey-progress);
+    border-radius: 3px;
+    transition: width 0.2s;
+  }
+
+  &__text {
+    width: 40px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--survey-text-secondary);
+    text-align: right;
+  }
+}
+
+.survey-body {
+  padding: 24px 40px 8px;
+
+  &__item + &__item {
+    margin-top: 32px;
+  }
+}
+
+.survey-tip {
+  padding: 8px 12px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--survey-text-secondary);
+  border: 1px solid var(--survey-border);
+  border-radius: 6px;
+}
+
+.survey-welcome {
+  margin-bottom: 24px;
+
+  :deep(img) {
+    height: auto;
+    max-width: 100%;
+  }
+}
+
+.survey-empty {
+  padding: 40px 0;
+  color: var(--survey-text-secondary);
+  text-align: center;
+}
+
+.survey-actions {
+  padding: 24px 40px 32px;
+
+  &__error {
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--el-color-danger);
+    text-align: center;
+  }
+
+  &__buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  &__page {
+    font-variant-numeric: tabular-nums;
+    color: var(--survey-text-secondary);
+  }
+}
+
+.survey-button {
+  height: 40px;
+  min-width: 120px;
+  padding: 0 20px;
+  font-size: 15px;
+  color: var(--survey-text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--survey-border);
+  border-radius: 6px;
+
+  &.is-primary {
+    color: var(--survey-on-primary);
+    background: var(--survey-primary);
+    border-color: var(--survey-primary);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--el-color-primary-dark-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--survey-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.survey-footer {
+  padding: 0 40px 24px;
+  font-size: 12px;
+  color: var(--survey-text-secondary);
+  text-align: center;
+
+  img {
+    display: block;
+    max-width: 160px;
+    max-height: 40px;
+    margin: 0 auto 8px;
+  }
+}
+
+.survey-root.is-compact {
+  padding: 0;
+  background-attachment: scroll; // 手机浏览器不支持固定背景
+
+  .survey-paper {
+    min-height: 100%;
+    border-radius: 0;
+  }
+
+  .survey-progress {
+    padding: 12px 16px 0;
+  }
+
+  .survey-body {
+    padding: 16px 16px 8px;
+  }
+
+  .survey-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--survey-surface);
+    border-top: 1px solid var(--survey-border);
+  }
+
+  .survey-button {
+    height: 44px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .survey-footer {
+    padding: 16px;
+  }
+}
+
+@media print {
+  .survey-actions,
+  .survey-progress {
+    display: none;
+  }
+}
+</style>

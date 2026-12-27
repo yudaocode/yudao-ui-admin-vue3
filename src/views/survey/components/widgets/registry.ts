@@ -1,0 +1,65 @@
+import type { Component } from 'vue'
+
+import type { SurveyComponentName } from '../schema'
+
+import { defineAsyncComponent } from 'vue'
+
+import { getQuestionTypeMeta } from '../schema'
+import SurveyBooking from './survey-booking.vue'
+import SurveyChoice from './survey-choice.vue'
+import SurveyDateTime from './survey-date-time.vue'
+import SurveyFormula from './survey-formula.vue'
+import SurveyInput from './survey-input.vue'
+import SurveyMatrix from './survey-matrix.vue'
+import SurveyMultiBlank from './survey-multi-blank.vue'
+import SurveyRate from './survey-rate.vue'
+import SurveySelect from './survey-select.vue'
+import SurveySignature from './survey-signature.vue'
+import SurveySort from './survey-sort.vue'
+import SurveyStatic from './survey-static.vue'
+import SurveySubform from './survey-subform.vue'
+import SurveyUpload from './survey-upload.vue'
+
+const SurveyLocation = defineAsyncComponent(() => import('./survey-location.vue'))
+
+const WIDGETS: Record<SurveyComponentName, Component> = {
+  SurveyInput,
+  SurveyMultiBlank,
+  SurveyChoice,
+  SurveySelect,
+  SurveyRate,
+  SurveySort,
+  SurveyDateTime,
+  SurveyMatrix,
+  SurveySubform,
+  SurveyBooking,
+  SurveyFormula,
+  SurveyUpload,
+  SurveySignature,
+  SurveyLocation,
+  SurveyStatic
+}
+
+export {
+  SurveyBooking,
+  SurveyChoice,
+  SurveyDateTime,
+  SurveyFormula,
+  SurveyInput,
+  SurveyLocation,
+  SurveyMatrix,
+  SurveyMultiBlank,
+  SurveyRate,
+  SurveySelect,
+  SurveySignature,
+  SurveySort,
+  SurveyStatic,
+  SurveySubform,
+  SurveyUpload
+}
+
+/** 获取题型对应的组件 */
+export function getSurveyWidget(type: string): Component | undefined {
+  const name = getQuestionTypeMeta(type)?.component
+  return name ? WIDGETS[name] : undefined
+}

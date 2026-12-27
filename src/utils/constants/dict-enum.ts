@@ -414,10 +414,9 @@ export enum DICT_TYPE {
 
   // ========== SURVEY - 问卷模块 ==========
   SURVEY_TEMPLATE_CATEGORY = 'survey_template_category', // 问卷模板分类
-  SURVEY_PROJECT_STATUS = 'survey_project_status', // 问卷状态
+  SURVEY_STATUS = 'survey_status', // 问卷状态
   SURVEY_ACCESS_MODE = 'survey_access_mode', // 问卷访问模式
-  SURVEY_RESPONSE_STATUS = 'survey_response_status', // 答卷状态
-  SURVEY_QUALITY_FLAG = 'survey_quality_flag', // 答卷质量标记
+  SURVEY_ANSWER_STATUS = 'survey_answer_status', // 答卷状态
   SURVEY_WEBHOOK_LOG_STATUS = 'survey_webhook_log_status', // Webhook 投递状态
   SURVEY_WEBHOOK_PRESET = 'survey_webhook_preset', // Webhook 渠道预设
 

@@ -1,0 +1,90 @@
+<!-- 文本输入：单行、多行、数字、手机号、邮箱、身份证 -->
+<script lang="ts" setup>
+import type { SurveyWidgetProps } from './types'
+
+import { getCodePointLength } from '@/utils'
+import { SurveyQuestionTypeEnum } from '@/utils/constants'
+
+import { getIntProp, getNumberProp, getProp, toText } from '../schema'
+import AnswerText from './controls/answer-text.vue'
+import NumberField from './controls/number-field.vue'
+
+defineOptions({ name: 'SurveyInput' })
+
+const props = defineProps<SurveyWidgetProps>()
+const modelValue = defineModel<any>()
+
+const INPUT_ATTRS: Record<
+  string,
+  { autocomplete?: string; inputmode?: 'email' | 'numeric' | 'tel' | 'text'; placeholder: string }
+> = {
+  [SurveyQuestionTypeEnum.INPUT_TEXT]: { placeholder: '请输入' },
+  [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: { placeholder: '请输入' },
+  [SurveyQuestionTypeEnum.INPUT_MOBILE]: {
+    autocomplete: 'tel',
+    inputmode: 'tel',
+    placeholder: '请输入手机号'
+  },
+  [SurveyQuestionTypeEnum.INPUT_EMAIL]: {
+    autocomplete: 'email',
+    inputmode: 'email',
+    placeholder: '请输入邮箱'
+  },
+  [SurveyQuestionTypeEnum.INPUT_ID_CARD]: {
+    autocomplete: 'off',
+    inputmode: 'text',
+    placeholder: '请输入身份证号'
+  }
+} // 输入框属性：手机键盘类型、自动填充与默认提示
+
+const type = computed(() => props.question.type)
+const isNumber = computed(() => type.value === SurveyQuestionTypeEnum.INPUT_NUMBER)
+const isTextarea = computed(() => type.value === SurveyQuestionTypeEnum.INPUT_TEXTAREA)
+const inputAttrs = computed(() => INPUT_ATTRS[type.value] ?? INPUT_ATTRS.input_text)
+const placeholder = computed(
+  () =>
+    toText(getProp(props.question, 'placeholder')) ||
+    (isNumber.value ? '请输入数字' : inputAttrs.value.placeholder)
+)
+const unit = computed(() => toText(getProp(props.question, 'unit')))
+const min = computed(() => getNumberProp(props.question, 'min') ?? undefined)
+const text = computed(() => toText(modelValue.value))
+const maxLength = computed(() => getIntProp(props.question, 'maxLength', 0))
+const invalid = computed(() => (props.errors?.length ?? 0) > 0)
+</script>
+
+<template>
+  <AnswerText v-if="readonly" :text="text && unit ? `${text} ${unit}` : text" />
+  <NumberField
+    v-else-if="isNumber"
+    v-model="modelValue"
+    class="!w-280px !max-w-full"
+    :disabled="disabled"
+    :invalid="invalid"
+    :min="min"
+    :unit="unit"
+    :placeholder="placeholder"
+    :aria-labelledby="labelId"
+  />
+  <div v-else>
+    <ElInput
+      :model-value="text"
+      :type="isTextarea ? 'textarea' : 'text'"
+      :autosize="isTextarea ? { minRows: 3, maxRows: 10 } : undefined"
+      :disabled="disabled"
+      :placeholder="placeholder"
+      :inputmode="inputAttrs.inputmode"
+      :autocomplete="inputAttrs.autocomplete ?? 'off'"
+      :aria-labelledby="labelId"
+      :aria-invalid="invalid || undefined"
+      @update:model-value="modelValue = $event === '' ? undefined : $event"
+    />
+    <!-- 只提示字数，不截断输入，避免粘贴的内容被静默丢弃 -->
+    <div
+      v-if="maxLength > 0 && !disabled"
+      class="mt-4px text-right text-12px text-[var(--survey-text-secondary)]"
+    >
+      {{ getCodePointLength(text) }} / {{ maxLength }}
+    </div>
+  </div>
+</template>

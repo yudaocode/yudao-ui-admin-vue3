@@ -1,0 +1,525 @@
+import type { SurveyEvaluationConfig, SurveyQuestion, SurveySchema } from '@/api/survey/schema'
+
+import request from '@/config/axios'
+
+/** 当前用户对问卷的数据权限 */
+export interface SurveyAccessVO {
+  owner: boolean // 是否负责人
+  canEdit: boolean // 是否可编辑
+  canViewData: boolean // 是否可查看数据
+  dataEgress: boolean // 是否可配置数据外发，须同时可编辑、可查看数据
+  manage: boolean // 是否可管理，负责人或租户管理员
+}
+
+/** 问卷分页 Request VO */
+export interface SurveyPageReqVO extends PageParam {
+  viewType: number // 视图类型，参见 SurveyViewTypeEnum 枚举
+  groupId?: number // 分组编号，0 表示未分组
+  title?: string // 问卷标题，模糊匹配
+  status?: number // 状态，参见 SurveyStatusEnum 枚举
+  tag?: string // 标签
+  createTime?: string[] // 创建时间
+}
+
+/** 问卷 Response VO */
+export interface SurveyRespVO {
+  id: number // 问卷编号
+  code: string // 公开短码
+  title: string // 问卷标题
+  description: string // 问卷说明
+  groupId: number | null // 分组编号，空表示未分组
+  ownerId: number // 负责人用户编号
+  ownerName: string // 负责人昵称
+  status: number // 状态，参见 SurveyStatusEnum 枚举
+  accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
+  targetScope: number | null // 内部投放范围，参见 SurveyTargetScopeEnum 枚举；非内部员工模式为空
+  perTargetLimit: number | null // 每人限填次数，空表示不限
+  startTime: Date | null // 收集开始时间
+  endTime: Date | null // 收集截止时间
+  maxAnswerCount: number | null // 回收总量上限，空表示不限
+  anonymous: boolean // 是否匿名
+  anonymousLocked: boolean // 匿名开关是否已锁定
+  version: number | null // 线上版本号，空表示未发布
+  hasUnpublishedChange: boolean // 是否有未发布的修改
+  tags: string[] // 标签
+  answerCount: number | null // 有效答卷数，无数据权限时为空
+  viewCount: number | null // 浏览数，无数据权限时为空
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
+  access: SurveyAccessVO // 当前用户的数据权限
+}
+
+/** 问卷状态计数 Response VO */
+export interface SurveyStatusCountRespVO {
+  total: number // 全部
+  draft: number // 草稿
+  collecting: number // 收集中
+  paused: number // 已暂停
+}
+
+/** 问卷创建 Request VO */
+export interface SurveyCreateReqVO {
+  title: string // 问卷标题
+  description?: string // 问卷说明
+  groupId?: number // 分组编号
+  anonymous?: boolean // 是否匿名
+  tags?: string[] // 标签
+  content?: SurveySchema // 问卷内容
+}
+
+/** 从模板创建问卷 Request VO */
+export interface SurveyCreateFromTemplateReqVO {
+  templateId: number // 模板编号
+  title: string // 问卷标题
+  groupId?: number // 分组编号
+}
+
+/** 问卷修改 Request VO */
+export interface SurveyUpdateReqVO {
+  id: number // 问卷编号
+  title: string // 问卷标题
+  description: string // 问卷说明
+  groupId: number | null // 分组编号，空表示未分组
+  anonymous: boolean // 是否匿名
+  tags: string[] // 标签
+}
+
+/** 问卷移动分组 Request VO */
+export interface SurveyUpdateGroupReqVO {
+  ids: number[] // 问卷编号数组
+  groupId: number | null // 目标分组编号，空表示未分组
+}
+
+/** 问卷草稿 Response VO */
+export interface SurveyDraftRespVO {
+  id: number // 问卷编号
+  code: string // 公开短码
+  title: string // 问卷标题
+  description: string // 问卷说明
+  status: number // 状态，参见 SurveyStatusEnum 枚举
+  anonymous: boolean // 是否匿名
+  version: number | null // 线上版本号，空表示未发布
+  content: SurveySchema // 草稿内容
+  updateTime: Date // 最近修改时间
+  hasUnpublishedChange: boolean // 是否有未发布的修改
+  access: SurveyAccessVO // 当前用户的数据权限
+}
+
+/** 问卷草稿保存 Request VO */
+export interface SurveyDraftSaveReqVO {
+  id: number // 问卷编号
+  title: string // 问卷标题
+  description: string // 问卷说明
+  content: SurveySchema // 草稿内容
+}
+
+/** 问卷发布体检 Response VO */
+export interface SurveyPublishCheckRespVO {
+  code: string // 检查项编码
+  message: string // 提示
+  target: string // 定位目标，参见 SurveyCheckTargetEnum 枚举
+  questionKey?: string // 题目标识
+  ruleId?: string // 逻辑规则标识
+}
+
+/** 问卷转交负责人 Request VO */
+export interface SurveyTransferOwnerReqVO {
+  id: number // 问卷编号
+  newOwnerId: number // 新负责人用户编号
+  keepCollaborator: boolean // 是否保留原负责人为协作者
+}
+
+/** Excel 导入题目 Response VO */
+export interface SurveyImportExcelQuestionsRespVO {
+  questions: SurveyQuestion[] // 解析成功的题目
+  errors: {
+    row: number // 行号
+    message: string // 失败原因
+  }[] // 解析失败的行
+}
+
+/** 问卷运行时配置 Response VO */
+export interface SurveyRuntimeConfigRespVO {
+  maxUploadMb: number // 单文件上传上限，单位 MB
+  aiEnabled: boolean // 是否开启 AI 生成
+}
+
+/** AI 生成的大纲项 */
+export interface SurveyAiOutlineVO {
+  title: string // 题目标题
+  type: string // 题型
+}
+
+/** AI 生成问卷 Request VO */
+export interface SurveyAiGenerateReqVO {
+  id?: number // 问卷编号
+  stage: string // 阶段：OUTLINE 大纲，QUESTIONS 题目
+  prompt: string // 需求描述
+  outlines?: SurveyAiOutlineVO[] // 已确认的大纲
+}
+
+/** AI 生成问卷 Response VO */
+export interface SurveyAiGenerateRespVO {
+  outlines?: SurveyAiOutlineVO[] // 大纲
+  questions?: SurveyQuestion[] // 题目
+}
+
+/** 问卷版本 Response VO */
+export interface SurveyVersionRespVO {
+  id: number // 版本编号
+  version: number // 版本号
+  title: string // 发布时的标题
+  anonymous: boolean // 是否匿名
+  creatorName: string // 发布人昵称
+  createTime: Date // 发布时间
+  current: boolean // 是否当前线上版本
+  description?: string // 发布时的说明，仅详情返回
+  content?: SurveySchema // 发布内容，仅详情返回
+}
+
+/** 收集设置 */
+export interface SurveySettingCollectVO {
+  hasPassword?: boolean // 是否已设置访问密码，仅响应返回
+  password?: string // 访问密码，仅请求使用，缺省表示不修改，空串表示清除
+  ipLimitPeriod: number | null // IP 限次周期，参见 SurveyIpLimitPeriodEnum 枚举；不限次时为空
+  ipLimitCount: number | null // IP 限次次数，空表示不限次
+  captchaEnabled: boolean // 是否开启滑块验证
+  closedMessage?: string // 停止收集时的提示
+  resultType: number // 结果页类型，参见 SurveyResultTypeEnum 枚举
+  resultMessage?: string // 提交成功提示
+  redirectUrl?: string // 跳转地址
+  ownerMailEnabled: boolean // 是否邮件通知负责人
+}
+
+/** 投放渠道 */
+export interface SurveySettingChannelVO {
+  code: string // 渠道码
+  name: string // 渠道名称
+}
+
+/** Webhook 订阅 */
+export interface SurveySettingWebhookVO {
+  id: string // 订阅编号
+  name: string // 名称
+  preset: number // 渠道预设，参见 SurveyWebhookPresetEnum 枚举
+  enabled: boolean // 是否启用
+  events: number[] // 订阅事件，参见 SurveyWebhookEventEnum 枚举
+  urlMask: string // 推送地址掩码
+  secretTail?: string // 密钥后 4 位
+}
+
+/** 公开查询页 */
+export interface SurveySettingPublicQueryVO {
+  queryCode: string // 查询码
+  name: string // 名称
+  enabled: boolean // 是否启用
+  hasPassword?: boolean // 是否已设置查询密码
+  startTime?: number // 开始时间，毫秒时间戳
+  endTime?: number // 结束时间，毫秒时间戳
+  conditionKeys: string[] // 条件题
+  fields: Record<string, number> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举
+  allowUpdate: boolean // 是否允许自助修改；允许时须至少 2 道条件题或设置查询密码
+}
+
+/** 问卷设置 Response VO */
+export interface SurveySettingRespVO {
+  surveyId: number // 问卷编号
+  accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
+  targetScope: number | null // 内部投放范围，参见 SurveyTargetScopeEnum 枚举；非内部员工模式为空
+  perTargetLimit: number | null // 每人限填次数，空表示不限
+  startTime: Date | null // 收集开始时间
+  endTime: Date | null // 收集截止时间
+  maxAnswerCount: number | null // 回收总量上限，空表示不限
+  anonymous: boolean // 是否匿名
+  collect: SurveySettingCollectVO // 收集设置
+  channels: SurveySettingChannelVO[] // 投放渠道
+  webhooks: SurveySettingWebhookVO[] | null // Webhook 订阅，无数据外发权限时为空
+  publicQueries: SurveySettingPublicQueryVO[] | null // 公开查询页，无数据外发权限时为空
+  evaluation: SurveyEvaluationConfig | null // 测评设置
+  access: SurveyAccessVO // 当前用户的数据权限
+}
+
+/** 收集设置修改 Request VO */
+export interface SurveySettingUpdateCollectReqVO {
+  surveyId: number // 问卷编号
+  accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
+  targetScope: number | null // 内部投放范围，参见 SurveyTargetScopeEnum 枚举；非内部员工模式为空
+  perTargetLimit: number | null // 每人限填次数，空表示不限
+  startTime: Date | null // 收集开始时间
+  endTime: Date | null // 收集截止时间
+  maxAnswerCount: number | null // 回收总量上限，空表示不限
+  collect: SurveySettingCollectVO // 收集设置
+}
+
+/** 测评设置修改 Request VO */
+export interface SurveySettingUpdateEvaluationReqVO {
+  surveyId: number // 问卷编号
+  evaluation: SurveyEvaluationConfig // 测评设置
+}
+
+/** 渠道设置修改 Request VO */
+export interface SurveySettingUpdateChannelsReqVO {
+  surveyId: number // 问卷编号
+  channels: SurveySettingChannelVO[] // 投放渠道，整体覆盖，空数组表示清空
+}
+
+/** Webhook 订阅保存项 */
+export interface SurveySettingWebhookSaveVO {
+  id?: string // 订阅编号，新增时缺省
+  name: string // 名称
+  preset: number // 渠道预设，参见 SurveyWebhookPresetEnum 枚举
+  enabled: boolean // 是否启用
+  events: number[] // 订阅事件，参见 SurveyWebhookEventEnum 枚举
+  url?: string // 推送地址，缺省表示不修改
+  secret?: string // 密钥，缺省表示不修改，空串表示清除
+  resetSecret?: boolean // 是否重置密钥
+}
+
+/** Webhook 设置修改 Request VO */
+export interface SurveySettingUpdateWebhooksReqVO {
+  surveyId: number // 问卷编号
+  webhooks: SurveySettingWebhookSaveVO[] // Webhook 订阅
+}
+
+/** Webhook 设置修改 Response VO */
+export interface SurveySettingUpdateWebhooksRespVO {
+  secrets: {
+    id: string // 订阅编号
+    secret: string // 密钥明文，只返回一次
+  }[] // 本次生成的密钥
+}
+
+/** 公开查询页保存项 */
+export interface SurveySettingPublicQuerySaveVO {
+  queryCode?: string // 查询码，新增时缺省
+  name: string // 名称
+  enabled: boolean // 是否启用
+  password?: string // 查询密码，缺省表示不修改，空串表示清除
+  startTime?: number // 开始时间，毫秒时间戳
+  endTime?: number // 结束时间，毫秒时间戳
+  conditionKeys: string[] // 条件题
+  fields: Record<string, number> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举
+  allowUpdate: boolean // 是否允许自助修改；允许时须至少 2 道条件题或设置查询密码
+}
+
+/** 公开查询设置修改 Request VO */
+export interface SurveySettingUpdatePublicQueriesReqVO {
+  surveyId: number // 问卷编号
+  publicQueries: SurveySettingPublicQuerySaveVO[] // 公开查询页
+}
+
+/** 查询问卷分页 */
+export const getSurveyPage = async (params: SurveyPageReqVO) => {
+  return await request.get<PageResult<SurveyRespVO>>({
+    url: '/survey/survey/page',
+    params
+  })
+}
+
+/** 查询问卷状态计数 */
+export const getSurveyStatusCount = async (params: SurveyPageReqVO) => {
+  return await request.get<SurveyStatusCountRespVO>({
+    url: '/survey/survey/get-status-count',
+    params
+  })
+}
+
+/** 查询问卷 */
+export const getSurvey = async (id: number) => {
+  return await request.get<SurveyRespVO>({ url: '/survey/survey/get?id=' + id })
+}
+
+/** 查询问卷运行时配置 */
+export const getSurveyRuntimeConfig = async () => {
+  return await request.get<SurveyRuntimeConfigRespVO>({ url: '/survey/survey/get-runtime-config' })
+}
+
+/** 新增问卷 */
+export const createSurvey = async (data: SurveyCreateReqVO) => {
+  return await request.post<number>({ url: '/survey/survey/create', data })
+}
+
+/** 从模板新增问卷 */
+export const createSurveyFromTemplate = async (data: SurveyCreateFromTemplateReqVO) => {
+  return await request.post<number>({ url: '/survey/survey/create-from-template', data })
+}
+
+/** 更新问卷 */
+export const updateSurvey = async (data: SurveyUpdateReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/update', data })
+}
+
+/** 更新问卷分组 */
+export const updateSurveyGroup = async (data: SurveyUpdateGroupReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/update-group', data })
+}
+
+/** 复制问卷 */
+export const copySurvey = async (id: number) => {
+  return await request.post<number>({ url: '/survey/survey/copy?id=' + id })
+}
+
+/** 暂停问卷收集 */
+export const pauseSurvey = async (id: number) => {
+  return await request.put<boolean>({ url: '/survey/survey/pause?id=' + id })
+}
+
+/** 恢复问卷收集 */
+export const resumeSurvey = async (id: number) => {
+  return await request.put<boolean>({ url: '/survey/survey/resume?id=' + id })
+}
+
+/** 删除问卷，移入回收站 */
+export const deleteSurvey = async (id: number) => {
+  return await request.delete<boolean>({ url: '/survey/survey/delete?id=' + id })
+}
+
+/** 从回收站恢复问卷 */
+export const restoreSurvey = async (id: number) => {
+  return await request.put<boolean>({ url: '/survey/survey/restore?id=' + id })
+}
+
+/**
+ * 彻底删除问卷
+ *
+ * @param title 问卷标题，须与原标题一致
+ */
+export const purgeSurvey = async (id: number, title: string) => {
+  return await request.delete<boolean>({ url: '/survey/survey/purge', params: { id, title } })
+}
+
+/** 查询问卷草稿 */
+export const getSurveyDraft = async (id: number) => {
+  return await request.get<SurveyDraftRespVO>({ url: '/survey/survey/get-draft?id=' + id })
+}
+
+/** 保存问卷草稿 */
+export const saveSurveyDraft = async (data: SurveyDraftSaveReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/save-draft', data })
+}
+
+/**
+ * 发布前体检
+ *
+ * @returns 需要先修改的问题，空数组表示可以发布
+ */
+export const publishCheckSurvey = async (id: number) => {
+  return await request.post<SurveyPublishCheckRespVO[]>({
+    url: '/survey/survey/publish-check?id=' + id
+  })
+}
+
+/**
+ * 发布问卷
+ *
+ * @returns 新的版本号
+ */
+export const publishSurvey = async (id: number) => {
+  return await request.post<number>({ url: '/survey/survey/publish?id=' + id })
+}
+
+/** 导出问卷 JSON */
+export const exportSurveyJson = async (id: number) => {
+  return await request.download<Blob>({ url: '/survey/survey/export-json?id=' + id })
+}
+
+/** 导入问卷 JSON */
+export const importSurveyJson = async (file: File, groupId?: number) => {
+  const data = new FormData()
+  data.append('file', file)
+  if (groupId !== undefined) {
+    data.append('groupId', String(groupId))
+  }
+  const res = await request.upload<IResponse<number>>({ url: '/survey/survey/import-json', data })
+  return res.data
+}
+
+/** 转交问卷负责人 */
+export const transferSurveyOwner = async (data: SurveyTransferOwnerReqVO) => {
+  return await request.post<boolean>({ url: '/survey/survey/transfer-owner', data })
+}
+
+/** 下载题目导入模板 */
+export const getSurveyImportTemplate = async () => {
+  return await request.download<Blob>({ url: '/survey/survey/get-import-template' })
+}
+
+/** 解析 Excel 题目，只返回解析结果，不写入草稿 */
+export const importSurveyExcelQuestions = async (id: number, file: File) => {
+  const data = new FormData()
+  data.append('id', String(id))
+  data.append('file', file)
+  const res = await request.upload<IResponse<SurveyImportExcelQuestionsRespVO>>({
+    url: '/survey/survey/import-excel-questions',
+    data
+  })
+  return res.data
+}
+
+/** AI 生成问卷大纲或题目 */
+export const aiGenerateSurvey = async (data: SurveyAiGenerateReqVO) => {
+  return await request.post<SurveyAiGenerateRespVO>({
+    url: '/survey/survey/ai-generate',
+    data,
+    timeout: 120000
+  })
+}
+
+/** 查询问卷版本列表 */
+export const getSurveyVersionList = async (surveyId: number) => {
+  return await request.get<SurveyVersionRespVO[]>({
+    url: '/survey/version/list',
+    params: { surveyId }
+  })
+}
+
+/** 查询问卷版本 */
+export const getSurveyVersion = async (surveyId: number, version: number) => {
+  return await request.get<SurveyVersionRespVO>({
+    url: '/survey/version/get',
+    params: { surveyId, version }
+  })
+}
+
+/** 恢复版本为草稿 */
+export const restoreSurveyVersionDraft = async (surveyId: number, version: number) => {
+  return await request.put<boolean>({
+    url: '/survey/version/restore-draft',
+    params: { surveyId, version }
+  })
+}
+
+/** 查询问卷设置 */
+export const getSurveySetting = async (id: number) => {
+  return await request.get<SurveySettingRespVO>({ url: '/survey/survey/get-setting?id=' + id })
+}
+
+/** 更新收集设置 */
+export const updateSurveyCollectSetting = async (data: SurveySettingUpdateCollectReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/update-collect', data })
+}
+
+/** 更新测评设置 */
+export const updateSurveyEvaluationSetting = async (data: SurveySettingUpdateEvaluationReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/update-evaluation', data })
+}
+
+/** 更新渠道设置 */
+export const updateSurveyChannelsSetting = async (data: SurveySettingUpdateChannelsReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/update-channels', data })
+}
+
+/** 更新 Webhook 设置 */
+export const updateSurveyWebhooksSetting = async (data: SurveySettingUpdateWebhooksReqVO) => {
+  return await request.put<SurveySettingUpdateWebhooksRespVO>({
+    url: '/survey/survey/update-webhooks',
+    data
+  })
+}
+
+/** 更新公开查询设置 */
+export const updateSurveyPublicQueriesSetting = async (
+  data: SurveySettingUpdatePublicQueriesReqVO
+) => {
+  return await request.put<boolean>({ url: '/survey/survey/update-public-queries', data })
+}
