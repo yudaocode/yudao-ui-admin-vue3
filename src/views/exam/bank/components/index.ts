@@ -1,1 +1,1 @@
-export { default as ExamBankSelect } from './bank-select.vue'
+export { default as ExamBankSelect } from './select.vue'

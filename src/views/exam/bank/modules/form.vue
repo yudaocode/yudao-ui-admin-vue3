@@ -56,16 +56,8 @@ async function open(id?: number) {
       dialogVisible.value = false
       return
     }
-    formData.value = {
-      id: data.id,
-      name: data.name,
-      categoryId: data.categoryId,
-      deptId: data.deptId,
-      status: data.status,
-      practiceEnabled: data.practiceEnabled,
-      practiceDeptIds: data.practiceDeptIds ?? [],
-      remark: data.remark
-    }
+    // TODO DONE @AI：你看看代码规范噢？按道理说，“practiceDeptIds: data.practiceDeptIds ?? []”不用的吧。；按 admin-vue3.md V3-FORM-005 改为直接赋值，去掉逐字段手拼与 ?? [] 兜底
+    formData.value = data
     practiceAllDept.value = !(data.practiceDeptIds && data.practiceDeptIds.length > 0)
   } catch (error) {
     dialogVisible.value = false
