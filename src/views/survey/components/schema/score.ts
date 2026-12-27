@@ -7,7 +7,7 @@ import type {
 import type { SurveyScoreRange } from './types'
 
 import { addNumber, multiplyNumber, parseNumber, roundNumber, toNumberText } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyEvaluationModeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { readKey } from './answer'
 import {
@@ -146,15 +146,15 @@ function getItemRange(question: SurveyQuestion, item: SurveyEvaluationItem): Sco
     return EMPTY_RANGE
   }
   switch (item.mode) {
-    case 'ALL_CORRECT':
+    case SurveyEvaluationModeEnum.ALL_CORRECT:
       return toRange(toScore(item.fullScore))
-    case 'NUMBER_VALUE':
+    case SurveyEvaluationModeEnum.NUMBER_VALUE:
       return isNumberType(type) ? getNumberRange(question, item) : EMPTY_RANGE
-    case 'OPTION_SUM':
+    case SurveyEvaluationModeEnum.OPTION_SUM:
       return isChoiceType(type)
         ? getKeysRange(item, getKeys(question.options), SURVEY_MULTI_CHOICE_TYPES.includes(type))
         : EMPTY_RANGE
-    case 'MATRIX_ROW': {
+    case SurveyEvaluationModeEnum.MATRIX_ROW: {
       const row = getRowRange(question, item)
       const rowCount = question.rows?.length ?? 0
       return {

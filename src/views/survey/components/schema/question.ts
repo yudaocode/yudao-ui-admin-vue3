@@ -1,14 +1,11 @@
-import type {
-  SurveyAxis,
-  SurveyCellType,
-  SurveyLogicOperator,
-  SurveyOption,
-  SurveyQuestion,
-  SurveyQuestionType
-} from '@/api/survey/schema'
+import type { SurveyAxis, SurveyOption, SurveyQuestion } from '@/api/survey/schema'
 
 import { parseNumber, roundNumber } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  SurveyCellTypeEnum,
+  SurveyLogicOperatorEnum,
+  SurveyQuestionTypeEnum
+} from '@/utils/constants'
 
 /** 共享组件名，共 15 个 */
 export type SurveyComponentName =
@@ -37,7 +34,7 @@ export type SurveyKeyFactory = (prefix: string) => string
 
 /** 题型注册信息 */
 export interface SurveyQuestionTypeMeta {
-  type: SurveyQuestionType // 题型
+  type: string // 题型，参见 SurveyQuestionTypeEnum 枚举
   name: string // 名称
   component: SurveyComponentName // 共享组件
   group: SurveyQuestionGroup // 分组
@@ -75,20 +72,20 @@ export const SURVEY_QUESTION_GROUPS: { key: SurveyQuestionGroup; name: string }[
   { key: 'layout', name: '版式' }
 ]
 
-export const SURVEY_SINGLE_CHOICE_TYPES: SurveyQuestionType[] = [
+export const SURVEY_SINGLE_CHOICE_TYPES: string[] = [
   SurveyQuestionTypeEnum.RADIO,
   SurveyQuestionTypeEnum.IMAGE_RADIO,
   SurveyQuestionTypeEnum.BOOLEAN,
   SurveyQuestionTypeEnum.SELECT_RADIO
 ]
 
-export const SURVEY_MULTI_CHOICE_TYPES: SurveyQuestionType[] = [
+export const SURVEY_MULTI_CHOICE_TYPES: string[] = [
   SurveyQuestionTypeEnum.CHECKBOX,
   SurveyQuestionTypeEnum.IMAGE_CHECKBOX,
   SurveyQuestionTypeEnum.SELECT_CHECKBOX
 ]
 
-export const SURVEY_TEXT_TYPES: SurveyQuestionType[] = [
+export const SURVEY_TEXT_TYPES: string[] = [
   SurveyQuestionTypeEnum.INPUT_TEXT,
   SurveyQuestionTypeEnum.INPUT_TEXTAREA,
   SurveyQuestionTypeEnum.INPUT_MOBILE,
@@ -96,7 +93,7 @@ export const SURVEY_TEXT_TYPES: SurveyQuestionType[] = [
   SurveyQuestionTypeEnum.INPUT_ID_CARD
 ] // 答案为单个文本的题型
 
-export const SURVEY_NUMBER_TYPES: SurveyQuestionType[] = [
+export const SURVEY_NUMBER_TYPES: string[] = [
   SurveyQuestionTypeEnum.INPUT_NUMBER,
   SurveyQuestionTypeEnum.RATE,
   SurveyQuestionTypeEnum.SCALE,
@@ -104,24 +101,24 @@ export const SURVEY_NUMBER_TYPES: SurveyQuestionType[] = [
   SurveyQuestionTypeEnum.SLIDER
 ] // 答案为单个数值的题型，不含公式
 
-export const SURVEY_DATE_TYPES: SurveyQuestionType[] = [
+export const SURVEY_DATE_TYPES: string[] = [
   SurveyQuestionTypeEnum.DATE,
   SurveyQuestionTypeEnum.DATE_RANGE,
   SurveyQuestionTypeEnum.TIME
 ] // 答案为日期或时间的题型
 
-export const SURVEY_MATRIX_CHOICE_TYPES: SurveyQuestionType[] = [
+export const SURVEY_MATRIX_CHOICE_TYPES: string[] = [
   SurveyQuestionTypeEnum.MATRIX_RADIO,
   SurveyQuestionTypeEnum.MATRIX_CHECKBOX
 ] // 每行从列中选择的矩阵
 
-export const SURVEY_MATRIX_NUMBER_TYPES: SurveyQuestionType[] = [
+export const SURVEY_MATRIX_NUMBER_TYPES: string[] = [
   SurveyQuestionTypeEnum.MATRIX_SCALE,
   SurveyQuestionTypeEnum.MATRIX_RATE,
   SurveyQuestionTypeEnum.MATRIX_SLIDER
 ] // 每行答案为单个数值的矩阵
 
-export const SURVEY_SUBFORM_CHILD_TYPES: SurveyQuestionType[] = [
+export const SURVEY_SUBFORM_CHILD_TYPES: string[] = [
   SurveyQuestionTypeEnum.INPUT_TEXT,
   SurveyQuestionTypeEnum.INPUT_TEXTAREA,
   SurveyQuestionTypeEnum.INPUT_NUMBER,
@@ -134,7 +131,7 @@ export const SURVEY_SUBFORM_CHILD_TYPES: SurveyQuestionType[] = [
   SurveyQuestionTypeEnum.TIME
 ] // 子表单允许的子题
 
-export const SURVEY_CARRY_SOURCE_TYPES: SurveyQuestionType[] = [
+export const SURVEY_CARRY_SOURCE_TYPES: string[] = [
   SurveyQuestionTypeEnum.RADIO,
   SurveyQuestionTypeEnum.CHECKBOX,
   SurveyQuestionTypeEnum.IMAGE_RADIO,
@@ -143,13 +140,13 @@ export const SURVEY_CARRY_SOURCE_TYPES: SurveyQuestionType[] = [
   SurveyQuestionTypeEnum.SELECT_CHECKBOX
 ] // show_options 允许的源题
 
-export const SURVEY_CARRY_OPTION_TARGET_TYPES: SurveyQuestionType[] = [
+export const SURVEY_CARRY_OPTION_TARGET_TYPES: string[] = [
   ...SURVEY_CARRY_SOURCE_TYPES,
   SurveyQuestionTypeEnum.SORT,
   SurveyQuestionTypeEnum.PROPORTION
 ] // show_options 作用于选项时允许的目标题
 
-export const SURVEY_FIXED_MATRIX_TYPES: SurveyQuestionType[] = [
+export const SURVEY_FIXED_MATRIX_TYPES: string[] = [
   ...SURVEY_MATRIX_CHOICE_TYPES,
   ...SURVEY_MATRIX_NUMBER_TYPES,
   SurveyQuestionTypeEnum.MATRIX_INPUT,
@@ -159,6 +156,12 @@ export const SURVEY_FIXED_MATRIX_TYPES: SurveyQuestionType[] = [
 ] // 固定行的矩阵，不含自增矩阵
 
 export const SURVEY_CARRY_ROW_TARGET_TYPES = SURVEY_FIXED_MATRIX_TYPES // show_options 作用于矩阵行时允许的目标题
+
+export const SURVEY_CHOICE_CELL_TYPES: string[] = [
+  SurveyCellTypeEnum.SELECT,
+  SurveyCellTypeEnum.RADIO,
+  SurveyCellTypeEnum.CHECKBOX
+] // 从选项中选择的单元格类型
 
 const KEY_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789'
 
@@ -186,13 +189,13 @@ export function createSurveyOption(
 export function createSurveyAxis(
   label: string,
   prefix: 'r_' | 'c_' | 'b_',
-  type?: SurveyCellType,
+  type?: string,
   createKey: SurveyKeyFactory = createSurveyKey
 ): SurveyAxis {
   const axis: SurveyAxis = { key: createKey(prefix), label }
   if (type) {
     axis.type = type
-    if (type === 'select' || type === 'radio' || type === 'checkbox') {
+    if (SURVEY_CHOICE_CELL_TYPES.includes(type)) {
       axis.options = [
         createSurveyOption('选项 1', createKey),
         createSurveyOption('选项 2', createKey)
@@ -230,7 +233,7 @@ function matrix(
 }
 
 /** 构建普通矩阵列 */
-function matrixCols(type?: SurveyCellType): (createKey: SurveyKeyFactory) => SurveyAxis[] {
+function matrixCols(type?: string): (createKey: SurveyKeyFactory) => SurveyAxis[] {
   return (createKey) =>
     ['列 1', '列 2'].map((label) => createSurveyAxis(label, 'c_', type, createKey))
 }
@@ -238,9 +241,9 @@ function matrixCols(type?: SurveyCellType): (createKey: SurveyKeyFactory) => Sur
 /** 构建组合矩阵列 */
 function mixedCols(createKey: SurveyKeyFactory): SurveyAxis[] {
   return [
-    createSurveyAxis('文本列', 'c_', 'text', createKey),
-    createSurveyAxis('数字列', 'c_', 'number', createKey),
-    createSurveyAxis('下拉列', 'c_', 'select', createKey)
+    createSurveyAxis('文本列', 'c_', SurveyCellTypeEnum.TEXT, createKey),
+    createSurveyAxis('数字列', 'c_', SurveyCellTypeEnum.NUMBER, createKey),
+    createSurveyAxis('下拉列', 'c_', SurveyCellTypeEnum.SELECT, createKey)
   ]
 }
 
@@ -255,7 +258,7 @@ interface TypeFlags {
 
 /** 定义题型 */
 function define(
-  type: SurveyQuestionType,
+  type: string,
   name: string,
   component: SurveyComponentName,
   group: SurveyQuestionGroup,
@@ -322,7 +325,9 @@ export const SURVEY_QUESTION_TYPES: SurveyQuestionTypeMeta[] = [
     'ep:tickets',
     { formulable: true },
     (createKey) => ({
-      blanks: ['填空 1', '填空 2'].map((label) => createSurveyAxis(label, 'b_', 'text', createKey))
+      blanks: ['填空 1', '填空 2'].map((label) =>
+        createSurveyAxis(label, 'b_', SurveyCellTypeEnum.TEXT, createKey)
+      )
     })
   ),
   define(
@@ -334,7 +339,12 @@ export const SURVEY_QUESTION_TYPES: SurveyQuestionTypeMeta[] = [
     { formulable: true },
     (createKey) => ({
       blanks: ['姓名', '年龄'].map((label, index) =>
-        createSurveyAxis(label, 'b_', index === 0 ? 'text' : 'number', createKey)
+        createSurveyAxis(
+          label,
+          'b_',
+          index === 0 ? SurveyCellTypeEnum.TEXT : SurveyCellTypeEnum.NUMBER,
+          createKey
+        )
       ),
       props: { template: '我叫 ___ ，今年 ___ 岁' }
     })
@@ -672,7 +682,7 @@ export const SURVEY_QUESTION_TYPES: SurveyQuestionTypeMeta[] = [
   )
 ]
 
-const TYPE_META_MAP = new Map(SURVEY_QUESTION_TYPES.map((meta) => [meta.type as string, meta]))
+const TYPE_META_MAP = new Map(SURVEY_QUESTION_TYPES.map((meta) => [meta.type, meta]))
 
 /** 获取题型注册信息 */
 export function getQuestionTypeMeta(type: string): SurveyQuestionTypeMeta | undefined {
@@ -686,25 +696,22 @@ export function isAnswerable(type: string): boolean {
 
 /** 是否为选择类题型，答案形态为 { keys, texts } */
 export function isChoiceType(type: string): boolean {
-  return (
-    SURVEY_SINGLE_CHOICE_TYPES.includes(type as SurveyQuestionType) ||
-    SURVEY_MULTI_CHOICE_TYPES.includes(type as SurveyQuestionType)
-  )
+  return SURVEY_SINGLE_CHOICE_TYPES.includes(type) || SURVEY_MULTI_CHOICE_TYPES.includes(type)
 }
 
 /** 是否为数值题，含公式 */
 export function isNumberType(type: string): boolean {
-  return type === SurveyQuestionTypeEnum.FORMULA || (SURVEY_NUMBER_TYPES as string[]).includes(type)
+  return type === SurveyQuestionTypeEnum.FORMULA || SURVEY_NUMBER_TYPES.includes(type)
 }
 
 /** 是否为固定行的矩阵，不含自增矩阵 */
 export function isFixedMatrixType(type: string): boolean {
-  return SURVEY_FIXED_MATRIX_TYPES.includes(type as SurveyQuestionType)
+  return SURVEY_FIXED_MATRIX_TYPES.includes(type)
 }
 
 /** 创建题目 */
 export function createQuestion(
-  type: SurveyQuestionType,
+  type: string,
   createKey: SurveyKeyFactory = createSurveyKey
 ): SurveyQuestion {
   const meta = TYPE_META_MAP.get(type)
@@ -714,34 +721,39 @@ export function createQuestion(
   return meta.factory(createKey)
 }
 
-const SET_OPERATORS: SurveyLogicOperator[] = [
-  'eq',
-  'ne',
-  'in',
-  'not_in',
-  'contains',
-  'not_contains'
+const SET_OPERATORS: string[] = [
+  SurveyLogicOperatorEnum.EQ,
+  SurveyLogicOperatorEnum.NE,
+  SurveyLogicOperatorEnum.IN,
+  SurveyLogicOperatorEnum.NOT_IN,
+  SurveyLogicOperatorEnum.CONTAINS,
+  SurveyLogicOperatorEnum.NOT_CONTAINS
 ]
-const NUMBER_OPERATORS: SurveyLogicOperator[] = [
-  'eq',
-  'ne',
-  'in',
-  'not_in',
-  'gt',
-  'gte',
-  'lt',
-  'lte',
-  'between'
+const NUMBER_OPERATORS: string[] = [
+  SurveyLogicOperatorEnum.EQ,
+  SurveyLogicOperatorEnum.NE,
+  SurveyLogicOperatorEnum.IN,
+  SurveyLogicOperatorEnum.NOT_IN,
+  SurveyLogicOperatorEnum.GT,
+  SurveyLogicOperatorEnum.GTE,
+  SurveyLogicOperatorEnum.LT,
+  SurveyLogicOperatorEnum.LTE,
+  SurveyLogicOperatorEnum.BETWEEN
 ]
-const ANSWER_OPERATORS: SurveyLogicOperator[] = ['answered', 'not_answered']
+const ANSWER_OPERATORS: string[] = [
+  SurveyLogicOperatorEnum.ANSWERED,
+  SurveyLogicOperatorEnum.NOT_ANSWERED
+]
 
 /** 单元格、填空项支持的操作符，不存在时返回空数组 */
-function getCellOperators(question: SurveyQuestion, axis?: SurveyAxis): SurveyLogicOperator[] {
+function getCellOperators(question: SurveyQuestion, axis?: SurveyAxis): string[] {
   if (!axis) {
     return []
   }
   const type = getCellType(question, axis)
-  return type === 'number' || type === 'date' ? NUMBER_OPERATORS : SET_OPERATORS
+  return type === SurveyCellTypeEnum.NUMBER || type === SurveyCellTypeEnum.DATE
+    ? NUMBER_OPERATORS
+    : SET_OPERATORS
 }
 
 /**
@@ -755,7 +767,7 @@ export function getLogicOperators(
   question: SurveyQuestion,
   rowKey?: string,
   colKey?: string
-): SurveyLogicOperator[] {
+): string[] {
   if (!isAnswerable(question.type)) {
     return []
   }
@@ -764,11 +776,7 @@ export function getLogicOperators(
 }
 
 /** 获取比较类操作符，不含是否已答 */
-function getValueOperators(
-  question: SurveyQuestion,
-  rowKey?: string,
-  colKey?: string
-): SurveyLogicOperator[] {
+function getValueOperators(question: SurveyQuestion, rowKey?: string, colKey?: string): string[] {
   const type = question.type
   if (
     isChoiceType(type) ||
@@ -864,20 +872,22 @@ export function getCellOptions(question: SurveyQuestion, col: SurveyAxis): Surve
 }
 
 /** 获取单元格类型 */
-export function getCellType(question: SurveyQuestion, axis: SurveyAxis): SurveyCellType {
+export function getCellType(question: SurveyQuestion, axis: SurveyAxis): string {
   switch (question.type) {
     case SurveyQuestionTypeEnum.MATRIX_NUMBER:
-      return 'number'
+      return SurveyCellTypeEnum.NUMBER
     case SurveyQuestionTypeEnum.MATRIX_SELECT:
-      return 'select'
+      return SurveyCellTypeEnum.SELECT
     case SurveyQuestionTypeEnum.MULTI_BLANK:
     case SurveyQuestionTypeEnum.HORZ_BLANK:
-      return axis.type === 'number' ? 'number' : 'text'
+      return axis.type === SurveyCellTypeEnum.NUMBER
+        ? SurveyCellTypeEnum.NUMBER
+        : SurveyCellTypeEnum.TEXT
     case SurveyQuestionTypeEnum.MATRIX_MIXED:
     case SurveyQuestionTypeEnum.MATRIX_AUTO:
-      return axis.type ?? 'text'
+      return axis.type ?? SurveyCellTypeEnum.TEXT
     default:
-      return 'text'
+      return SurveyCellTypeEnum.TEXT
   }
 }
 

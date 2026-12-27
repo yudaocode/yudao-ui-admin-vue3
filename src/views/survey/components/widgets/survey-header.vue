@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import type { SurveySchema } from '@/api/survey/schema'
 
+import { SurveyLogoPositionEnum } from '@/utils/constants'
+
 import { vSurveyHtml } from './survey-html'
 
 defineOptions({ name: 'SurveyHeader' })
@@ -14,7 +16,7 @@ const props = defineProps<{
 }>()
 
 const style = computed(() => props.schema.style)
-const position = computed(() => style.value.logoPosition ?? 'header-left')
+const position = computed(() => style.value.logoPosition ?? SurveyLogoPositionEnum.HEADER_LEFT)
 const inHeader = computed(() => !!style.value.logoUrl && position.value.startsWith('header-'))
 </script>
 
@@ -26,7 +28,7 @@ const inHeader = computed(() => !!style.value.logoUrl && position.value.startsWi
     </div>
     <div v-if="title || (showIntro && description)" class="survey-intro">
       <img
-        v-if="style.logoUrl && position === 'title-top'"
+        v-if="style.logoUrl && position === SurveyLogoPositionEnum.TITLE_TOP"
         class="survey-intro__logo"
         :src="style.logoUrl"
         alt="LOGO"

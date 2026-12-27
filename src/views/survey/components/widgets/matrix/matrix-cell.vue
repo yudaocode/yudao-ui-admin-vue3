@@ -2,7 +2,16 @@
 <script lang="ts" setup>
 import type { SurveyAxis, SurveyQuestion } from '@/api/survey/schema'
 
-import { asKeys, findByKey, getCellOptions, getCellType, toText } from '../../schema'
+import { SurveyCellTypeEnum } from '@/utils/constants'
+
+import {
+  asKeys,
+  findByKey,
+  getCellOptions,
+  getCellType,
+  SURVEY_CHOICE_CELL_TYPES,
+  toText
+} from '../../schema'
 import { useRenderContext } from '../context'
 import DateField from '../controls/date-field.vue'
 import NumberField from '../controls/number-field.vue'
@@ -33,7 +42,9 @@ const options = computed(() =>
   }))
 )
 const selectedKeys = computed(() =>
-  type.value === 'checkbox' ? asKeys(modelValue.value) : asKeys([toText(modelValue.value)])
+  type.value === SurveyCellTypeEnum.CHECKBOX
+    ? asKeys(modelValue.value)
+    : asKeys([toText(modelValue.value)])
 )
 const selectedText = computed(() =>
   selectedKeys.value
@@ -44,14 +55,12 @@ const selectedText = computed(() =>
     .join('、')
 )
 const answerText = computed(() =>
-  ['checkbox', 'radio', 'select'].includes(type.value)
-    ? selectedText.value
-    : toText(modelValue.value)
+  SURVEY_CHOICE_CELL_TYPES.includes(type.value) ? selectedText.value : toText(modelValue.value)
 )
 
 /** 选中或取消选项 */
 function handleSelect(key: string) {
-  if (type.value !== 'checkbox') {
+  if (type.value !== SurveyCellTypeEnum.CHECKBOX) {
     modelValue.value = key
     return
   }
@@ -64,7 +73,7 @@ function handleSelect(key: string) {
 /** 非必填的单选再次点击已选项时清空 */
 function handleClick(key: string) {
   const required = props.question.required || props.col.required
-  if (type.value === 'radio' && !required && selectedKeys.value.includes(key)) {
+  if (type.value === SurveyCellTypeEnum.RADIO && !required && selectedKeys.value.includes(key)) {
     modelValue.value = undefined
   }
 }
@@ -73,14 +82,14 @@ function handleClick(key: string) {
 <template>
   <span v-if="readonly">{{ answerText || '未作答' }}</span>
   <NumberField
-    v-else-if="type === 'number'"
+    v-else-if="type === SurveyCellTypeEnum.NUMBER"
     v-model="modelValue"
     :disabled="disabled"
     :invalid="invalid"
     :placeholder="col.placeholder || '数字'"
     :aria-label="label"
   />
-  <template v-else-if="type === 'select'">
+  <template v-else-if="type === SurveyCellTypeEnum.SELECT">
     <template v-if="compact">
       <button
         type="button"
@@ -124,9 +133,9 @@ function handleClick(key: string) {
     </ElSelect>
   </template>
   <div
-    v-else-if="type === 'radio' || type === 'checkbox'"
+    v-else-if="type === SurveyCellTypeEnum.RADIO || type === SurveyCellTypeEnum.CHECKBOX"
     class="matrix-cell__options"
-    :role="type === 'radio' ? 'radiogroup' : 'group'"
+    :role="type === SurveyCellTypeEnum.RADIO ? 'radiogroup' : 'group'"
     :aria-label="label"
   >
     <label
@@ -148,7 +157,7 @@ function handleClick(key: string) {
     </label>
   </div>
   <DateField
-    v-else-if="type === 'date'"
+    v-else-if="type === SurveyCellTypeEnum.DATE"
     v-model="modelValue"
     type="date"
     class="!w-full"

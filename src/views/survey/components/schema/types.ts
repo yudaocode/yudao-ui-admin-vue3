@@ -1,11 +1,4 @@
-import type { SurveyQuestionType } from '@/api/survey/schema'
-import type { SurveyCheckTargetEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
-
-/** 可答题型，共 42 种 */
-export type SurveyAnswerableType = Exclude<
-  SurveyQuestionType,
-  typeof SurveyQuestionTypeEnum.DESCRIPTION | typeof SurveyQuestionTypeEnum.PAGE_BREAK
->
+import type { SurveyCheckTargetEnum } from '@/utils/constants'
 
 /** 逻辑求值结果 */
 export interface SurveyEvaluateResult {

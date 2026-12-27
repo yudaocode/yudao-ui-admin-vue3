@@ -22,7 +22,15 @@ import {
   trimBlank,
   truncateText
 } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  SurveyCellTypeEnum,
+  SurveyLogicActionEnum,
+  SurveyLogicApplyToEnum,
+  SurveyLogicMatchEnum,
+  SurveyLogicModeEnum,
+  SurveyLogicOperatorEnum,
+  SurveyQuestionTypeEnum
+} from '@/utils/constants'
 
 import {
   asKeys,
@@ -50,6 +58,7 @@ import {
   isFixedMatrixType,
   isNumberType,
   isStorableNumber,
+  SURVEY_CHOICE_CELL_TYPES,
   SURVEY_NUMBER_MAX_SCALE,
   SURVEY_NUMBER_TYPES
 } from './question'
@@ -98,7 +107,7 @@ function matchLogicRule(
     return true
   }
   const match = (condition: SurveyLogicCondition) => matchCondition(condition, questionMap, answers)
-  return rule.match === 'any' ? conditions.some(match) : conditions.every(match)
+  return rule.match === SurveyLogicMatchEnum.ANY ? conditions.some(match) : conditions.every(match)
 }
 
 /** 单个条件是否成立 */
@@ -113,13 +122,16 @@ function matchCondition(
     question && answer !== null
       ? getOperand(question, answer, condition.rowKey, condition.colKey)
       : null
-  if (condition.op === 'not_answered') {
+  if (condition.op === SurveyLogicOperatorEnum.NOT_ANSWERED) {
     return !operand
   }
   if (!operand) {
     return false
   }
-  return condition.op === 'answered' || compareOperand(question!, operand, condition)
+  return (
+    condition.op === SurveyLogicOperatorEnum.ANSWERED ||
+    compareOperand(question!, operand, condition)
+  )
 }
 
 /** 构建数值左值 */
@@ -247,20 +259,20 @@ function getCellOperand(
     return null
   }
   switch (getCellType(question, axis)) {
-    case 'number':
+    case SurveyCellTypeEnum.NUMBER:
       return toNumberOperand(cell)
-    case 'date':
+    case SurveyCellTypeEnum.DATE:
       return {
         kind: 'ordered',
         value: cell
       }
-    case 'select':
-    case 'radio':
+    case SurveyCellTypeEnum.SELECT:
+    case SurveyCellTypeEnum.RADIO:
       return {
         kind: 'keys',
         value: [toText(cell)]
       }
-    case 'checkbox':
+    case SurveyCellTypeEnum.CHECKBOX:
       return {
         kind: 'keys',
         value: asKeys(cell)
@@ -312,23 +324,23 @@ function compareOrdered<T extends number | string>(actual: T, values: T[], op: s
   }
   const [first, second] = values
   switch (op) {
-    case 'eq':
+    case SurveyLogicOperatorEnum.EQ:
       return actual === first
-    case 'ne':
+    case SurveyLogicOperatorEnum.NE:
       return actual !== first
-    case 'in':
+    case SurveyLogicOperatorEnum.IN:
       return values.includes(actual)
-    case 'not_in':
+    case SurveyLogicOperatorEnum.NOT_IN:
       return !values.includes(actual)
-    case 'gt':
+    case SurveyLogicOperatorEnum.GT:
       return actual > first
-    case 'gte':
+    case SurveyLogicOperatorEnum.GTE:
       return actual >= first
-    case 'lt':
+    case SurveyLogicOperatorEnum.LT:
       return actual < first
-    case 'lte':
+    case SurveyLogicOperatorEnum.LTE:
       return actual <= first
-    case 'between':
+    case SurveyLogicOperatorEnum.BETWEEN:
       return values.length === 2 && actual >= first && actual <= second
     default:
       return false
@@ -341,17 +353,17 @@ function compareText(actual: string, values: string[], op: string): boolean {
     return false
   }
   switch (op) {
-    case 'eq':
+    case SurveyLogicOperatorEnum.EQ:
       return actual === values[0]
-    case 'ne':
+    case SurveyLogicOperatorEnum.NE:
       return actual !== values[0]
-    case 'in':
+    case SurveyLogicOperatorEnum.IN:
       return values.includes(actual)
-    case 'not_in':
+    case SurveyLogicOperatorEnum.NOT_IN:
       return !values.includes(actual)
-    case 'contains':
+    case SurveyLogicOperatorEnum.CONTAINS:
       return values.every((value) => actual.includes(value))
-    case 'not_contains':
+    case SurveyLogicOperatorEnum.NOT_CONTAINS:
       return !values.every((value) => actual.includes(value))
     default:
       return false
@@ -364,17 +376,17 @@ function compareKeys(actual: string[], values: string[], op: string): boolean {
     return false
   }
   switch (op) {
-    case 'eq':
+    case SurveyLogicOperatorEnum.EQ:
       return isSameKeys(actual, values)
-    case 'ne':
+    case SurveyLogicOperatorEnum.NE:
       return !isSameKeys(actual, values)
-    case 'in':
+    case SurveyLogicOperatorEnum.IN:
       return values.some((value) => actual.includes(value))
-    case 'not_in':
+    case SurveyLogicOperatorEnum.NOT_IN:
       return !values.some((value) => actual.includes(value))
-    case 'contains':
+    case SurveyLogicOperatorEnum.CONTAINS:
       return values.every((value) => actual.includes(value))
-    case 'not_contains':
+    case SurveyLogicOperatorEnum.NOT_CONTAINS:
       return !values.every((value) => actual.includes(value))
     default:
       return false
@@ -388,17 +400,17 @@ function comparePath(actual: string[], values: string[], op: string): boolean {
   }
   const last = actual[actual.length - 1]
   switch (op) {
-    case 'eq':
+    case SurveyLogicOperatorEnum.EQ:
       return last === values[values.length - 1]
-    case 'ne':
+    case SurveyLogicOperatorEnum.NE:
       return last !== values[values.length - 1]
-    case 'in':
+    case SurveyLogicOperatorEnum.IN:
       return values.includes(last)
-    case 'not_in':
+    case SurveyLogicOperatorEnum.NOT_IN:
       return !values.includes(last)
-    case 'contains':
+    case SurveyLogicOperatorEnum.CONTAINS:
       return values.every((value) => actual.includes(value))
-    case 'not_contains':
+    case SurveyLogicOperatorEnum.NOT_CONTAINS:
       return !values.every((value) => actual.includes(value))
     default:
       return false
@@ -419,7 +431,7 @@ export function getConditionValueKeys(question: SurveyQuestion, colKey?: string)
     case SurveyQuestionTypeEnum.MATRIX_SELECT:
     case SurveyQuestionTypeEnum.MATRIX_MIXED: {
       const col = findByKey(question.cols, colKey)
-      return col && ['select', 'radio', 'checkbox'].includes(getCellType(question, col))
+      return col && SURVEY_CHOICE_CELL_TYPES.includes(getCellType(question, col))
         ? getKeys(getCellOptions(question, col))
         : null
     }
@@ -655,7 +667,8 @@ export function isNumberReference(question: SurveyQuestion, subKeys: string[]): 
   if (SURVEY_NUMBER_TYPES.includes(type) || type === SurveyQuestionTypeEnum.FORMULA) {
     return subKeys.length === 0
   }
-  const isNumberAxis = (axis?: SurveyAxis) => !!axis && getCellType(question, axis) === 'number'
+  const isNumberAxis = (axis?: SurveyAxis) =>
+    !!axis && getCellType(question, axis) === SurveyCellTypeEnum.NUMBER
   if (
     type === SurveyQuestionTypeEnum.MATRIX_NUMBER ||
     type === SurveyQuestionTypeEnum.MATRIX_MIXED
@@ -841,7 +854,11 @@ function calculate(operator: string, left: number | null, right: number | null):
 
 /** 是否为由触发题执行的动作 */
 export function isFlowAction(action: string): boolean {
-  return action === 'jump' || action === 'finish_valid' || action === 'finish_screen'
+  return (
+    action === SurveyLogicActionEnum.JUMP ||
+    action === SurveyLogicActionEnum.FINISH_VALID ||
+    action === SurveyLogicActionEnum.FINISH_SCREEN
+  )
 }
 
 /** 获取触发题的题序；没有指定时取最靠后的条件题，不存在时返回 undefined */
@@ -891,9 +908,9 @@ export function evaluateLogic(schema: SurveySchema, answers: SurveyAnswers): Sur
   const carryMap = new Map<string, SurveyLogicRule[]>()
   const flowMap = new Map<number, SurveyLogicRule[]>()
   for (const rule of schema.logicRules ?? []) {
-    if (rule.action === 'show') {
+    if (rule.action === SurveyLogicActionEnum.SHOW) {
       rule.targets?.forEach((target) => addToGroup(showMap, target, rule))
-    } else if (rule.action === 'show_options') {
+    } else if (rule.action === SurveyLogicActionEnum.SHOW_OPTIONS) {
       addToGroup(carryMap, rule.targetQuestionKey ?? '', rule)
     } else if (isFlowAction(rule.action)) {
       const anchorIndex = getAnchorIndex(rule, orderMap)
@@ -944,14 +961,14 @@ export function evaluateLogic(schema: SurveySchema, answers: SurveyAnswers): Sur
     if (!hit) {
       continue
     }
-    if (hit.action === 'jump') {
+    if (hit.action === SurveyLogicActionEnum.JUMP) {
       const targetIndex = orderMap.get(hit.targets?.[0] ?? '')
       if (targetIndex !== undefined && targetIndex > i) {
         skipUntil = targetIndex
       }
       continue
     }
-    result.finish = hit.action === 'finish_screen' ? 'screen' : 'valid'
+    result.finish = hit.action === SurveyLogicActionEnum.FINISH_SCREEN ? 'screen' : 'valid'
     result.finishKey = question.key
     break
   }
@@ -969,7 +986,7 @@ function applyCarryRules(
   let options: string[] | undefined
   let rows: string[] | undefined
   for (const rule of rules) {
-    if (rule.applyTo === 'matrix_rows') {
+    if (rule.applyTo === SurveyLogicApplyToEnum.MATRIX_ROWS) {
       const keys = rows ?? getKeys(question.rows)
       rows = filterCarryKeys(keys, rule, questionMap, visibleAnswers, result)
     } else {
@@ -1001,7 +1018,7 @@ function filterCarryKeys(
   const sourceKeys = getKeys(questionMap.get(sourceKey)?.options)
   const selected = asKeys(readKey(asMap(readKey(visibleAnswers, sourceKey)), 'keys'))
   let matched = selected
-  if (selected.length > 0 && rule.mode === 'unselected') {
+  if (selected.length > 0 && rule.mode === SurveyLogicModeEnum.UNSELECTED) {
     // 只取源题实际展示过的未选项，源题自身也可能受选项关联控制
     const shownKeys = readKey(result.options, sourceKey) ?? sourceKeys
     matched = shownKeys.filter((key) => !selected.includes(key))

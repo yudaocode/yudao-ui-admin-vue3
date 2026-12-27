@@ -90,6 +90,91 @@ export const SurveyQuestionTypeEnum = {
   PAGE_BREAK: 'page_break' // 分页符
 } as const
 
+/** 问卷矩阵单元格类型 */
+export const SurveyCellTypeEnum = {
+  TEXT: 'text', // 文本
+  NUMBER: 'number', // 数字
+  SELECT: 'select', // 下拉
+  RADIO: 'radio', // 单选
+  CHECKBOX: 'checkbox', // 多选
+  DATE: 'date' // 日期
+} as const
+
+/** 问卷逻辑动作 */
+export const SurveyLogicActionEnum = {
+  SHOW: 'show', // 显示题目
+  JUMP: 'jump', // 跳转
+  FINISH_VALID: 'finish_valid', // 提前结束，答卷有效
+  FINISH_SCREEN: 'finish_screen', // 甄别淘汰
+  SHOW_OPTIONS: 'show_options' // 选项关联
+} as const
+
+/** 问卷逻辑操作符 */
+export const SurveyLogicOperatorEnum = {
+  ANSWERED: 'answered', // 已答
+  NOT_ANSWERED: 'not_answered', // 未答
+  EQ: 'eq', // 等于
+  NE: 'ne', // 不等于
+  IN: 'in', // 属于
+  NOT_IN: 'not_in', // 不属于
+  CONTAINS: 'contains', // 包含
+  NOT_CONTAINS: 'not_contains', // 不包含
+  GT: 'gt', // 大于
+  GTE: 'gte', // 大于等于
+  LT: 'lt', // 小于
+  LTE: 'lte', // 小于等于
+  BETWEEN: 'between' // 介于
+} as const
+
+/** 问卷逻辑的条件关系 */
+export const SurveyLogicMatchEnum = {
+  ALL: 'all', // 满足全部条件
+  ANY: 'any' // 满足任意一个条件
+} as const
+
+/** 问卷选项关联的取值方式 */
+export const SurveyLogicModeEnum = {
+  SELECTED: 'selected', // 源题已选的项
+  UNSELECTED: 'unselected' // 源题未选的项
+} as const
+
+/** 问卷选项关联的作用对象 */
+export const SurveyLogicApplyToEnum = {
+  OPTIONS: 'options', // 选项
+  MATRIX_ROWS: 'matrix_rows' // 矩阵行
+} as const
+
+/** 问卷分页模式 */
+export const SurveyPaginationModeEnum = {
+  SINGLE: 'single', // 不分页
+  PAGE: 'page', // 按分页符
+  ONE_BY_ONE: 'one_by_one' // 一题一页
+} as const
+
+/** 问卷背景图铺放方式 */
+export const SurveyBackgroundModeEnum = {
+  COVER: 'cover', // 铺满
+  REPEAT: 'repeat', // 平铺
+  FIXED: 'fixed' // 固定
+} as const
+
+/** 问卷 LOGO 位置 */
+export const SurveyLogoPositionEnum = {
+  HEADER_LEFT: 'header-left', // 页眉左侧
+  HEADER_CENTER: 'header-center', // 页眉居中
+  HEADER_RIGHT: 'header-right', // 页眉右侧
+  TITLE_TOP: 'title-top', // 标题上方
+  FOOTER: 'footer' // 页脚
+} as const
+
+/** 问卷计分方式 */
+export const SurveyEvaluationModeEnum = {
+  OPTION_SUM: 'OPTION_SUM', // 选项分值
+  ALL_CORRECT: 'ALL_CORRECT', // 全对得分
+  MATRIX_ROW: 'MATRIX_ROW', // 矩阵逐行
+  NUMBER_VALUE: 'NUMBER_VALUE' // 数值换算
+} as const
+
 /** 问卷检查项的定位目标 */
 export const SurveyCheckTargetEnum = {
   QUESTION: 'question', // 题目

@@ -26,7 +26,11 @@ import {
   toPlainText,
   trimBlank
 } from '@/utils'
-import { SurveyOptionQuotaTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  SurveyCellTypeEnum,
+  SurveyOptionQuotaTypeEnum,
+  SurveyQuestionTypeEnum
+} from '@/utils/constants'
 import { isDateString, isEmail, isIdCard, isTime, isUrl } from '@/utils/validator'
 
 import {
@@ -357,12 +361,12 @@ function normalizeCells(
 /** 归一化单元格 */
 function normalizeCell(question: SurveyQuestion, axis: SurveyAxis, value: unknown): any {
   switch (getCellType(question, axis)) {
-    case 'number':
+    case SurveyCellTypeEnum.NUMBER:
       return parseNumber(value)
-    case 'select':
-    case 'radio':
+    case SurveyCellTypeEnum.SELECT:
+    case SurveyCellTypeEnum.RADIO:
       return findByKey(getCellOptions(question, axis), toText(value))?.key ?? null
-    case 'checkbox':
+    case SurveyCellTypeEnum.CHECKBOX:
       return emptyToNull(orderKeys(asKeys(value), getKeys(getCellOptions(question, axis))))
     default:
       return normalizeAnswerText(null, value)
@@ -1107,23 +1111,23 @@ function validateCell(
     return
   }
   switch (getCellType(question, axis)) {
-    case 'number':
+    case SurveyCellTypeEnum.NUMBER:
       validateNumber(addError, getNumberRule(question), value, location)
       break
-    case 'select':
-    case 'radio':
+    case SurveyCellTypeEnum.SELECT:
+    case SurveyCellTypeEnum.RADIO:
       if (!findByKey(getCellOptions(question, axis), toText(value))) {
         addError('OPTION', INVALID_OPTION, location)
       }
       break
-    case 'checkbox':
+    case SurveyCellTypeEnum.CHECKBOX:
       if (!Array.isArray(value)) {
         addError('FORMAT', INVALID_FORMAT, location)
       } else if (!containsAll(getKeys(getCellOptions(question, axis)), asKeys(value))) {
         addError('OPTION', INVALID_OPTION, location)
       }
       break
-    case 'date':
+    case SurveyCellTypeEnum.DATE:
       if (!isDateString(toText(value))) {
         addError('FORMAT', INVALID_FORMAT, location)
       }

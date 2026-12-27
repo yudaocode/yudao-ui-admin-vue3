@@ -1,6 +1,6 @@
-import type { SurveyPaginationMode, SurveyQuestion } from '@/api/survey/schema'
+import type { SurveyQuestion } from '@/api/survey/schema'
 
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyPaginationModeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { isAnswerable } from '../schema'
 
@@ -45,16 +45,16 @@ function buildSinglePages(questions: SurveyQuestion[]): SurveyPage[] {
 export function buildPages(
   questions: SurveyQuestion[],
   visibleKeys: Set<string>,
-  mode: SurveyPaginationMode
+  mode: string
 ): SurveyPage[] {
-  if (mode === 'page') {
+  if (mode === SurveyPaginationModeEnum.PAGE) {
     return buildBreakPages(questions, visibleKeys)
   }
   const visibleQuestions = questions.filter(
     (question) =>
       question.type !== SurveyQuestionTypeEnum.PAGE_BREAK && visibleKeys.has(question.key)
   )
-  if (mode === 'one_by_one') {
+  if (mode === SurveyPaginationModeEnum.ONE_BY_ONE) {
     return buildSinglePages(visibleQuestions)
   }
   return visibleQuestions.length > 0 ? [{ id: 'start', questions: visibleQuestions }] : []

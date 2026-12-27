@@ -1,5 +1,6 @@
 import type { SurveyStyleConfig } from '@/api/survey/schema'
 
+import { SurveyBackgroundModeEnum, SurveyPaginationModeEnum } from '@/utils/constants'
 import { isDarkColor, mix } from '@/utils/color'
 
 /** 内置主题 */
@@ -88,7 +89,7 @@ export function createDefaultStyle(theme = 'blue'): SurveyStyleConfig {
     showProgress: true,
     showTypeLabel: false,
     showDescription: true,
-    paginationMode: 'page'
+    paginationMode: SurveyPaginationModeEnum.PAGE
   }
 }
 
@@ -147,9 +148,11 @@ export function getThemeCssVars(style: SurveyStyleConfig): Record<string, string
     '--survey-progress': progress,
     '--survey-bg': background,
     '--survey-bg-image': toCssUrl(style.backgroundImage),
-    '--survey-bg-size': style.backgroundMode === 'repeat' ? 'auto' : 'cover',
-    '--survey-bg-repeat': style.backgroundMode === 'repeat' ? 'repeat' : 'no-repeat',
-    '--survey-bg-attachment': style.backgroundMode === 'fixed' ? 'fixed' : 'scroll',
+    '--survey-bg-size': style.backgroundMode === SurveyBackgroundModeEnum.REPEAT ? 'auto' : 'cover',
+    '--survey-bg-repeat':
+      style.backgroundMode === SurveyBackgroundModeEnum.REPEAT ? 'repeat' : 'no-repeat',
+    '--survey-bg-attachment':
+      style.backgroundMode === SurveyBackgroundModeEnum.FIXED ? 'fixed' : 'scroll',
     '--survey-header-image': toCssUrl(style.headerImage),
     '--survey-header-height': `${headerHeight}px`,
     '--survey-surface': surface,

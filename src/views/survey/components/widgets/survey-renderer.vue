@@ -19,7 +19,7 @@ import type {
 import { useElementSize } from '@vueuse/core'
 
 import { cloneDeep } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyLogoPositionEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import {
   buildSlots,
@@ -387,11 +387,13 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
         </div>
       </div>
       <div
-        v-if="schema.style.footerText || schema.style.logoPosition === 'footer'"
+        v-if="
+          schema.style.footerText || schema.style.logoPosition === SurveyLogoPositionEnum.FOOTER
+        "
         class="survey-footer"
       >
         <img
-          v-if="schema.style.logoUrl && schema.style.logoPosition === 'footer'"
+          v-if="schema.style.logoUrl && schema.style.logoPosition === SurveyLogoPositionEnum.FOOTER"
           :src="schema.style.logoUrl"
           alt="LOGO"
         />

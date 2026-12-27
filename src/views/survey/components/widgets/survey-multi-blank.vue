@@ -4,7 +4,7 @@ import type { SurveyAxis } from '@/api/survey/schema'
 
 import type { SurveyWidgetProps } from './types'
 
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { asMap, getProp, isEmptyValue, readKey, toText } from '../schema'
 import NumberField from './controls/number-field.vue'
@@ -65,7 +65,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
           {{ toText(getValue(segment.blank)) || '____' }}
         </span>
         <NumberField
-          v-else-if="segment.blank.type === 'number'"
+          v-else-if="segment.blank.type === SurveyCellTypeEnum.NUMBER"
           class="horz-blank__input"
           :model-value="getValue(segment.blank)"
           :disabled="disabled"
@@ -98,7 +98,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
         {{ toText(getValue(blank)) || '未作答' }}
       </div>
       <NumberField
-        v-else-if="blank.type === 'number'"
+        v-else-if="blank.type === SurveyCellTypeEnum.NUMBER"
         class="multi-blank__input"
         :model-value="getValue(blank)"
         :disabled="disabled"
