@@ -22,6 +22,7 @@ export interface ExamCategoryRespVO {
   remark?: string // 备注
   usedCount?: number // 直接关联的数据条数，不含下级分类
   createTime: Date // 创建时间
+  children?: ExamCategoryRespVO[] // 下级分类，前端构树使用
 }
 
 /** 考试分类列表 Request VO */
@@ -43,7 +44,7 @@ export const updateCategory = async (data: ExamCategorySaveReqVO) => {
 
 /** 更新考试分类状态 */
 export const updateCategoryStatus = async (id: number, status: number) => {
-  return await request.put<boolean>({ url: '/exam/category/update-status', params: { id, status } })
+  return await request.put<boolean>({ url: '/exam/category/update-status', data: { id, status } })
 }
 
 /** 删除考试分类 */
@@ -61,7 +62,10 @@ export const getCategoryList = async (params: ExamCategoryListReqVO) => {
   return await request.get<ExamCategoryRespVO[]>({ url: '/exam/category/list', params })
 }
 
-/** 查询考试分类精简列表 */
-export const getSimpleCategoryList = async (type: number) => {
-  return await request.get<ExamCategoryRespVO[]>({ url: '/exam/category/simple-list?type=' + type })
+/** 查询考试分类精简列表；不传 status 时，包含启用与停用的分类 */
+export const getSimpleCategoryList = async (type: number, status?: number) => {
+  return await request.get<ExamCategoryRespVO[]>({
+    url: '/exam/category/simple-list',
+    params: { type, status }
+  })
 }

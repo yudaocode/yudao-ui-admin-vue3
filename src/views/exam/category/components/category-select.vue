@@ -3,6 +3,7 @@
 import type { ExamCategoryRespVO } from '@/api/exam/category'
 
 import { getSimpleCategoryList } from '@/api/exam/category'
+import { CommonStatusEnum } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'ExamCategorySelect' })
@@ -38,20 +39,34 @@ const selectValue = computed({
   set: (value) => (modelValue.value = value ?? 0)
 })
 const treeData = computed(() => {
-  const tree = handleTree<CategoryTreeNode>(list.value.map((item) => ({ ...item })))
-  disableNode(tree, false)
+  const nodes = handleTree<CategoryTreeNode>(list.value.map((item) => ({ ...item })))
+  const tree = buildStatusTree(nodes)
   return props.rootName ? [{ id: 0, name: props.rootName, children: tree }] : tree
 })
 
-/** 禁用指定分类与它的下级，避免形成循环 */
-function disableNode(nodes: CategoryTreeNode[], parentDisabled: boolean) {
+/**
+ * 标记不可选的分类，并把同级停用的分类置底
+ *
+ * 自身或上级停用的分类只用于回显，保存时由后端校验启用；指定分类与它的下级禁用，避免形成循环
+ */
+function buildStatusTree(
+  nodes: CategoryTreeNode[],
+  parentStopped = false,
+  parentDisabled = false
+): CategoryTreeNode[] {
   nodes.forEach((node) => {
-    node.disabled = parentDisabled || node.id === props.disabledId
-    disableNode(node.children ?? [], node.disabled)
+    const stopped = parentStopped || node.status === CommonStatusEnum.DISABLE
+    node.disabled = stopped || parentDisabled || node.id === props.disabledId
+    node.children = node.children && buildStatusTree(node.children, stopped, node.disabled)
   })
+  // 启用在前，停用置底；组内保持原顺序
+  return [
+    ...nodes.filter((node) => node.status !== CommonStatusEnum.DISABLE),
+    ...nodes.filter((node) => node.status === CommonStatusEnum.DISABLE)
+  ]
 }
 
-/** 加载分类 */
+/** 加载分类；包含停用的分类，保证历史数据可以回显名称 */
 async function loadList() {
   list.value = await getSimpleCategoryList(props.type)
 }

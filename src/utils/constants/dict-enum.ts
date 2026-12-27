@@ -429,5 +429,23 @@ export enum DICT_TYPE {
   IM_RTC_CALL_END_REASON = 'im_rtc_call_end_reason', // IM 通话结束原因：1=通话结束 / 2=已拒绝 / 3=已取消 / 4=无人接听 / 5=对方正忙 / 9=通话异常
   IM_RTC_PARTICIPANT_ROLE = 'im_rtc_participant_role', // IM 通话参与角色：1=发起人 / 2=被邀请者 / 3=主动加入者
   IM_RTC_PARTICIPANT_STATUS = 'im_rtc_participant_status', // IM 通话参与状态：10=邀请中 / 20=已加入 / 30=已拒绝 / 40=未应答 / 50=已离开
-  IM_CHANNEL_MATERIAL_TYPE = 'im_channel_material_type' // IM 频道素材内容类型：1=富文本 / 2=外链
+  IM_CHANNEL_MATERIAL_TYPE = 'im_channel_material_type', // IM 频道素材内容类型：1=富文本 / 2=外链
+
+  // ========== EXAM - 在线考试模块 ==========
+  EXAM_CATEGORY_TYPE = 'exam_category_type', // 考试分类类型
+  EXAM_QUESTION_TYPE = 'exam_question_type', // 试题类型
+  EXAM_QUESTION_DIFFICULTY = 'exam_question_difficulty', // 试题难度
+  EXAM_PAPER_MODE = 'exam_paper_mode', // 组卷模式
+  EXAM_PAPER_STATUS = 'exam_paper_status', // 试卷状态
+  EXAM_DISPLAY_STATUS = 'exam_display_status', // 考试展示状态
+  EXAM_PASS_STATUS = 'exam_pass_status', // 考核结果
+  EXAM_ANSWER_STATUS = 'exam_answer_status', // 答卷状态
+  EXAM_ANSWER_MARK_STATUS = 'exam_answer_mark_status', // 答卷阅卷状态
+  EXAM_ANSWER_RESULT = 'exam_answer_result', // 判分结果
+  EXAM_SUBMIT_TYPE = 'exam_submit_type', // 交卷方式
+  EXAM_EVENT_TYPE = 'exam_event_type', // 考试事件类型
+  EXAM_PORTAL_EXAM_STATUS = 'exam_portal_exam_status', // 考生端考试状态
+  EXAM_MARK_ACTION_TYPE = 'exam_mark_action_type', // 改分类型
+  EXAM_CERTIFICATE_ISSUE_TYPE = 'exam_certificate_issue_type', // 证书颁发方式
+  EXAM_CERTIFICATE_STATUS = 'exam_certificate_status' // 证书状态
 }

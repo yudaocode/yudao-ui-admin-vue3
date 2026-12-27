@@ -5,13 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ExamCategorySaveReqVO } from '@/api/exam/category'
 
 import { createCategory, getCategory, updateCategory } from '@/api/exam/category'
-import {
-  CommonStatusEnum,
-  DICT_TYPE,
-  ExamCategoryTypeEnum,
-  ExamCategoryTypeOptions
-} from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { CommonStatusEnum, DICT_TYPE, ExamCategoryTypeEnum } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { ExamCategorySelect } from '@/views/exam/category/components'
 
 defineOptions({ name: 'ExamCategoryForm' })
@@ -20,9 +15,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const typeName = computed(
-  () => ExamCategoryTypeOptions.find((item) => item.value === formData.value.type)?.label ?? ''
-)
+const typeName = computed(() => getDictLabel(DICT_TYPE.EXAM_CATEGORY_TYPE, formData.value.type))
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}${typeName.value}`)
 const formLoading = ref(false)
 const defaultData: Partial<ExamCategorySaveReqVO> = {
@@ -101,7 +94,7 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   formData.value = { ...defaultData }
-  formRef.value?.clearValidate()
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */
@@ -125,7 +118,7 @@ defineExpose({ open })
           :disabled-id="formData.id"
           :clearable="false"
           root-name="顶级"
-          placeholder="请选择上级，最多 4 级"
+          placeholder="请选择上级"
         />
       </ElFormItem>
       <ElFormItem label="名称" prop="name">
