@@ -16,8 +16,6 @@ export const LMS_DICT_TYPE = {
   ATTENDANCE_STATUS: 'lms_attendance_status',
   SIGN_TYPE: 'lms_sign_type',
   HOMEWORK_STATUS: 'lms_homework_status',
-  QA_REPLY_STATUS: 'lms_qa_reply_status',
-  CERT_TEMPLATE_TYPE: 'lms_cert_template_type',
   CERTIFICATE_SOURCE_TYPE: 'lms_certificate_source_type',
   CERTIFICATE_STATUS: 'lms_certificate_status',
   ENROLLMENT_STATUS: 'lms_enrollment_status',
@@ -74,13 +72,11 @@ export const LmsPlanScopeType = {
 /** LMS 学员来源 */
 export const LmsPlanUserSource = {
   ASSIGN: 1, // 指派
-  SELF: 2, // 自主报名
-  AUTO: 3 // 自动补入
+  SELF: 2 // 自主报名
 } as const
 
 /** LMS 计划学员状态 */
 export const LmsPlanUserStatus = {
-  PENDING: 0, // 待激活
   TRAINING: 1, // 在训
   PASSED: 2, // 已结业
   FAILED: 3, // 未结业
@@ -100,15 +96,6 @@ export const LmsPlanScheduleStatus = {
   CANCELLED: 1 // 已取消
 } as const
 
-/** LMS 直播平台 */
-export const LmsLivePlatform = {
-  NONE: 0, // 无
-  TENCENT: 1, // 腾讯会议
-  DINGTALK: 2, // 钉钉
-  FEISHU: 3, // 飞书
-  OTHER: 9 // 其他
-} as const
-
 /** LMS 考勤状态 */
 export const LmsAttendanceStatus = {
   NORMAL: 1, // 正常
@@ -120,11 +107,10 @@ export const LmsAttendanceStatus = {
 
 /** LMS 签到方式 */
 export const LmsSignType = {
-  SCAN: 1, // 扫码
+  SELF: 1, // 自助签到
   MANUAL: 2, // 管理员代签
   IMPORT: 3, // 直播导入
-  SYSTEM: 4, // 系统补缺
-  CODE: 5 // 口令签到
+  SYSTEM: 4 // 系统补缺
 } as const
 
 /** LMS 作业状态 */
@@ -134,32 +120,18 @@ export const LmsHomeworkStatus = {
   REJECTED: 30 // 已退回
 } as const
 
-/** LMS 答复状态 */
-export const LmsQaReplyStatus = {
-  PENDING: 0, // 待回复
-  REPLIED: 1 // 已回复
-} as const
-
-/** LMS 证书模板类型 */
-export const LmsCertTemplateType = {
-  TRAINING: 1, // 培训结业
-  COMPLIANCE: 2, // 合规上岗
-  HONOR: 3 // 荣誉表彰
-} as const
-
 /** LMS 证书来源类型 */
 export const LmsCertificateSourceType = {
   COURSE: 1, // 课程证书
-  PLAN: 2, // 计划证书
-  REISSUE: 3 // 撤销后补发
+  PLAN: 2 // 计划证书
 } as const
 
 /** LMS 证书状态 */
 export const LmsCertificateStatus = {
-  VALID: 'VALID', // 有效
-  EXPIRING: 'EXPIRING', // 临期
-  EXPIRED: 'EXPIRED', // 已过期
-  REVOKED: 'REVOKED' // 已撤销
+  VALID: 1, // 有效
+  EXPIRING: 2, // 临期
+  EXPIRED: 3, // 已过期
+  REVOKED: 4 // 已撤销
 } as const
 
 /** LMS 选课状态 */
