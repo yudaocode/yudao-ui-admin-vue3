@@ -63,7 +63,6 @@ export const getBankPage = async (params: ExamBankPageReqVO) => {
 }
 
 /** 查询题库精简列表 */
-// TODO DONE @AI：是不是直接 status === undefined ? undefined : { status }？不用判空哦；已改为 params: { status }，axios 会自动省略 undefined 参数
 export const getSimpleBankList = async (status?: number) => {
   return await request.get<ExamBankRespVO[]>({ url: '/exam/bank/simple-list', params: { status } })
 }

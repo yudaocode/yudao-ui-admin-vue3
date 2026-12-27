@@ -56,7 +56,6 @@ async function open(id?: number) {
       dialogVisible.value = false
       return
     }
-    // TODO DONE @AI：你看看代码规范噢？按道理说，“practiceDeptIds: data.practiceDeptIds ?? []”不用的吧。；按 admin-vue3.md V3-FORM-005 改为直接赋值，去掉逐字段手拼与 ?? [] 兜底
     formData.value = data
     practiceAllDept.value = !(data.practiceDeptIds && data.practiceDeptIds.length > 0)
   } catch (error) {
@@ -114,7 +113,7 @@ defineExpose({ open })
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="80px"
+      label-width="96px"
     >
       <ElFormItem label="题库名称" prop="name">
         <ElInput v-model="formData.name" placeholder="请输入题库名称" />
@@ -127,10 +126,10 @@ defineExpose({ open })
         />
       </ElFormItem>
       <ElFormItem label="归属部门" prop="deptId">
+        <template #label>
+          <Tooltip message="仅用于归属与筛选，不影响其他人查看题库" title="归属部门" />
+        </template>
         <DeptSelect v-model="formData.deptId" />
-        <div class="text-12px text-[var(--el-text-color-secondary)]">
-          仅用于归属与筛选，不影响其他人查看题库
-        </div>
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElRadioGroup v-model="formData.status">
@@ -148,6 +147,12 @@ defineExpose({ open })
       </ElFormItem>
       <template v-if="formData.practiceEnabled">
         <ElFormItem label="开放范围">
+          <template #label>
+            <Tooltip
+              message="开启后员工可在刷题中心查看题目与答案，正式保密考库请勿开启"
+              title="开放范围"
+            />
+          </template>
           <ElRadioGroup v-model="practiceAllDept">
             <ElRadio :value="true">全员</ElRadio>
             <ElRadio :value="false">指定部门</ElRadio>
@@ -159,11 +164,6 @@ defineExpose({ open })
             multiple
             placeholder="请选择部门，包含下级部门"
           />
-        </ElFormItem>
-        <ElFormItem>
-          <div class="text-12px text-[var(--el-text-color-secondary)]">
-            开启后员工可在刷题中心查看题目与答案，正式保密考库请勿开启
-          </div>
         </ElFormItem>
       </template>
       <ElFormItem label="备注" prop="remark">

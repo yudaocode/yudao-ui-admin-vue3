@@ -1,5 +1,4 @@
 <!-- 题库选择器 -->
-<!-- TODO DONE @AI：看看代码规范，是不是需要 bank-？还是直接 select 就行了噢；按 admin-vue3.md V3-FORM-009 重命名为 select.vue，目录导出名 ExamBankSelect 不变 -->
 <script lang="ts" setup>
 import type { ExamBankRespVO } from '@/api/exam/bank'
 
