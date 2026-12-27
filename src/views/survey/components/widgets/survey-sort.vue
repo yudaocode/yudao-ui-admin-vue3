@@ -1,6 +1,6 @@
 <!-- 排序与比重 -->
 <script lang="ts" setup>
-import type { SurveyOption } from '@/api/survey/schema'
+import type { SurveyOption } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 

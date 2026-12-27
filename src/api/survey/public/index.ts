@@ -3,7 +3,7 @@ import type {
   SurveyOption,
   SurveySchema,
   SurveyStyleConfig
-} from '@/api/survey/schema'
+} from '@/api/survey/types'
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import type { CaptchaRequest, CaptchaRespVO } from '@/components/captcha/utils/request'
@@ -184,7 +184,7 @@ export interface SurveyPublicQueryAnswerVO {
   answers: SurveyAnswers // 答案，只含可见题目
   endTime: Date // 提交时间
   schema: SurveySchema // 答卷所属版本的问卷内容，只含可见题目
-  fields: Record<string, 0 | 1 | 2> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举
+  fields: Record<string, number> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举
   quotas: SurveyPublicQuotaRespVO[] // 可修改题目的名额余量
 }
 
@@ -221,11 +221,7 @@ export const getPublicSurveyQuota = async (data: SurveyPublicGateReqVO) => {
   })
 }
 
-/**
- * 上传公开填报文件
- *
- * @param version 打开表单时的版本号，不传时按当前线上版本校验
- */
+/** 上传公开填报文件 */
 export const uploadPublicSurveyFile = async (
   gate: SurveyPublicGateReqVO,
   questionKey: string,

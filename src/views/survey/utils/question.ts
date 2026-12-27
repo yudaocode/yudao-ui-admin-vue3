@@ -1,4 +1,4 @@
-import type { SurveyQuestion, SurveySchema } from '@/api/survey/schema'
+import type { SurveyQuestion, SurveySchema } from '@/api/survey/types'
 import type { SurveySlot } from '@/views/survey/components/schema'
 
 import { toPlainText } from '@/utils'

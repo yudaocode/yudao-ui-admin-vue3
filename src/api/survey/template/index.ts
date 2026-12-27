@@ -3,7 +3,7 @@ import type {
   SurveyQuestion,
   SurveySchema,
   SurveyStyleConfig
-} from '@/api/survey/schema'
+} from '@/api/survey/types'
 
 import request from '@/config/axios'
 

@@ -1,4 +1,4 @@
-import type { SurveyAnswers, SurveySchema } from '@/api/survey/schema'
+import type { SurveyAnswers, SurveySchema } from '@/api/survey/types'
 
 import request from '@/config/axios'
 

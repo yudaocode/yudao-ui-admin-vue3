@@ -1,4 +1,4 @@
-import type { SurveyEvaluationConfig, SurveyQuestion, SurveySchema } from '@/api/survey/schema'
+import type { SurveyEvaluationConfig, SurveyQuestion, SurveySchema } from '@/api/survey/types'
 
 import request from '@/config/axios'
 
@@ -379,11 +379,7 @@ export const restoreSurvey = async (id: number) => {
   return await request.put<boolean>({ url: '/survey/survey/restore?id=' + id })
 }
 
-/**
- * 彻底删除问卷
- *
- * @param title 问卷标题，须与原标题一致
- */
+/** 彻底删除问卷 */
 export const purgeSurvey = async (id: number, title: string) => {
   return await request.delete<boolean>({ url: '/survey/survey/purge', params: { id, title } })
 }
@@ -398,22 +394,14 @@ export const saveSurveyDraft = async (data: SurveyDraftSaveReqVO) => {
   return await request.put<boolean>({ url: '/survey/survey/save-draft', data })
 }
 
-/**
- * 发布前体检
- *
- * @returns 需要先修改的问题，空数组表示可以发布
- */
+/** 发布前体检 */
 export const publishCheckSurvey = async (id: number) => {
   return await request.post<SurveyPublishCheckRespVO[]>({
     url: '/survey/survey/publish-check?id=' + id
   })
 }
 
-/**
- * 发布问卷
- *
- * @returns 新的版本号
- */
+/** 发布问卷 */
 export const publishSurvey = async (id: number) => {
   return await request.post<number>({ url: '/survey/survey/publish?id=' + id })
 }

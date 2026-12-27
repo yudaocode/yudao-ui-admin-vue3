@@ -1,6 +1,6 @@
 <!-- 填空：多项填空逐行排列，横向填空嵌入句子 -->
 <script lang="ts" setup>
-import type { SurveyAxis } from '@/api/survey/schema'
+import type { SurveyAxis } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 

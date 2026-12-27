@@ -21,11 +21,7 @@ export const getSurveyHomeSummary = async () => {
   return await request.get<SurveyHomeSummaryRespVO>({ url: '/survey/home/get-summary' })
 }
 
-/**
- * 查询问卷首页趋势
- *
- * @param days 天数，只支持 7 或 30
- */
+/** 查询问卷回收趋势 */
 export const getSurveyHomeTrend = async (days: number) => {
   return await request.get<SurveyHomeTrendRespVO[]>({
     url: '/survey/home/get-trend',

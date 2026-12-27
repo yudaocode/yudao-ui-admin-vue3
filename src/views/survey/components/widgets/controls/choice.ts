@@ -1,4 +1,4 @@
-import type { SurveyChoiceAnswer, SurveyOption } from '@/api/survey/schema'
+import type { SurveyChoiceAnswer, SurveyOption } from '@/api/survey/types'
 
 import { asKeys, asMap, findByKey, readKey, toText } from '../../schema'
 

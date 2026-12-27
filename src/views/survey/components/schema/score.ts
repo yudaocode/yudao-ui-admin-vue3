@@ -3,7 +3,7 @@ import type {
   SurveyEvaluationLevel,
   SurveyQuestion,
   SurveySchema
-} from '@/api/survey/schema'
+} from '@/api/survey/types'
 import type { SurveyScoreRange } from './types'
 
 import { addNumber, multiplyNumber, parseNumber, roundNumber, toNumberText } from '@/utils'

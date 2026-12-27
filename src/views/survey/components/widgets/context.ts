@@ -1,6 +1,6 @@
 import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
 
-import type { SurveyQuestion } from '@/api/survey/schema'
+import type { SurveyQuestion } from '@/api/survey/types'
 import type { SurveySlot } from '../schema'
 import type {
   SurveyAreaLoader,

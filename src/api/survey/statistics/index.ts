@@ -180,11 +180,7 @@ export const getSurveyStatisticsTrend = async (params: SurveyStatisticsTrendReqV
   })
 }
 
-/**
- * 查询题目统计列表
- *
- * @param questionKeys 题目标识，最多 10 个
- */
+/** 查询问卷分题统计 */
 export const getSurveyStatisticsQuestionList = async (
   params: SurveyStatisticsReqVO,
   questionKeys: string[]

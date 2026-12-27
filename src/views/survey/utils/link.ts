@@ -32,7 +32,7 @@ export function getSurveyQueryUrl(router: Router, queryCode: string): string {
 
 /** 获取内部员工填报链接 */
 export function getSurveyFillUrl(router: Router, id: number): string {
-  return resolveUrl(router, 'SurveyMyFill', { id })
+  return resolveUrl(router, 'SurveyMyAnswer', { id })
 }
 
 /**

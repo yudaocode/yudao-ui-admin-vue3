@@ -1,6 +1,6 @@
 <!-- 问卷页眉：页眉图、LOGO、标题与说明 -->
 <script lang="ts" setup>
-import type { SurveySchema } from '@/api/survey/schema'
+import type { SurveySchema } from '@/api/survey/types'
 
 import { SurveyLogoPositionEnum } from '@/utils/constants'
 

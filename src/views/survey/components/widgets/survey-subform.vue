@@ -1,6 +1,6 @@
 <!-- 子表单：每行一张卡片，子题复用题型组件 -->
 <script lang="ts" setup>
-import type { SurveyQuestion } from '@/api/survey/schema'
+import type { SurveyQuestion } from '@/api/survey/types'
 import type { SurveyAnswerError } from '../schema'
 
 import type { SurveyWidgetProps } from './types'

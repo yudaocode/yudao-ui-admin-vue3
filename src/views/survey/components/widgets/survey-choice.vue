@@ -1,6 +1,6 @@
 <!-- 选择题：单选、多选、图片单选、图片多选、判断 -->
 <script lang="ts" setup>
-import type { SurveyOption } from '@/api/survey/schema'
+import type { SurveyOption } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 

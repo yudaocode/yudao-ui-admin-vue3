@@ -1,6 +1,6 @@
 <!-- 文件与图片上传 -->
 <script lang="ts" setup>
-import type { SurveyFileAnswer } from '@/api/survey/schema'
+import type { SurveyFileAnswer } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 

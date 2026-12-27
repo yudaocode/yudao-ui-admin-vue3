@@ -1,6 +1,6 @@
 <!-- 下拉题：下拉单选、下拉多选、级联、省市区 -->
 <script lang="ts" setup>
-import type { SurveyOption } from '@/api/survey/schema'
+import type { SurveyOption } from '@/api/survey/types'
 
 import type { SurveyAreaNode, SurveySheetOption, SurveyWidgetProps } from './types'
 

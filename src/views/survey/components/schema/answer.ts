@@ -4,7 +4,7 @@ import type {
   SurveyOption,
   SurveyQuestion,
   SurveySchema
-} from '@/api/survey/schema'
+} from '@/api/survey/types'
 import type { SurveyNumberRule } from './question'
 import type {
   SurveyAnswerError,

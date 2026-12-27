@@ -1,4 +1,4 @@
-import type { SurveyAnswers } from '@/api/survey/schema'
+import type { SurveyAnswers } from '@/api/survey/types'
 
 const PREFIX = 'survey-fill-draft:'
 const MAX_AGE = 7 * 24 * 60 * 60 * 1000 // 草稿保留 7 天

@@ -5,7 +5,7 @@ import type {
   SurveyAnswerValue,
   SurveyQuestion,
   SurveySchema
-} from '@/api/survey/schema'
+} from '@/api/survey/types'
 import type { SurveyAnswerError, SurveyEvaluateResult } from '../schema'
 
 import type { SurveyRendererMode } from './types'

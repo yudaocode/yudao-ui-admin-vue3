@@ -1,4 +1,4 @@
-import type { SurveyFileAnswer } from '@/api/survey/schema'
+import type { SurveyFileAnswer } from '@/api/survey/types'
 
 import type { SurveyRenderContext } from '../context'
 

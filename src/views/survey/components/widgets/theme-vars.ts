@@ -1,4 +1,4 @@
-import type { SurveyStyleConfig } from '@/api/survey/schema'
+import type { SurveyStyleConfig } from '@/api/survey/types'
 
 import { isDarkColor } from '@/utils/color'
 

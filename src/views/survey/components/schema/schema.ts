@@ -1,4 +1,4 @@
-import type { SurveyQuestion, SurveySchema, SurveyStyleConfig } from '@/api/survey/schema'
+import type { SurveyQuestion, SurveySchema, SurveyStyleConfig } from '@/api/survey/types'
 
 import { isPlainObject } from '@/utils'
 

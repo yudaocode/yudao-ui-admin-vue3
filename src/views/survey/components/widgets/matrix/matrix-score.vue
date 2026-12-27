@@ -1,6 +1,6 @@
 <!-- 矩阵量表、矩阵评分、矩阵滑块：每行一个打分控件 -->
 <script lang="ts" setup>
-import type { SurveyAxis } from '@/api/survey/schema'
+import type { SurveyAxis } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from '../types'
 

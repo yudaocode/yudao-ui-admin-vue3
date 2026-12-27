@@ -1,4 +1,4 @@
-import type { SurveyAnswers, SurveyQuestion, SurveySchema } from '@/api/survey/schema'
+import type { SurveyAnswers, SurveyQuestion, SurveySchema } from '@/api/survey/types'
 
 import { isInexactNumber, isPlainObject } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'

@@ -1,6 +1,6 @@
 <!-- 矩阵单元格：文本、数字、下拉、单选、多选、日期 -->
 <script lang="ts" setup>
-import type { SurveyAxis, SurveyQuestion } from '@/api/survey/schema'
+import type { SurveyAxis, SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyCellTypeEnum } from '@/utils/constants'
 

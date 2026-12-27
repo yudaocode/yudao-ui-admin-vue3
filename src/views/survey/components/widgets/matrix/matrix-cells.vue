@@ -1,6 +1,6 @@
 <!-- 按单元格填写的矩阵：填空、数值、下拉、组合，以及可增减行的自增矩阵 -->
 <script lang="ts" setup>
-import type { SurveyAxis } from '@/api/survey/schema'
+import type { SurveyAxis } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from '../types'
 

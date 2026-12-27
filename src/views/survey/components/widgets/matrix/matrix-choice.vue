@@ -1,6 +1,6 @@
 <!-- 矩阵单选、矩阵多选：宽屏为表格，窄屏每行一张卡片 -->
 <script lang="ts" setup>
-import type { SurveyAxis } from '@/api/survey/schema'
+import type { SurveyAxis } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from '../types'
 

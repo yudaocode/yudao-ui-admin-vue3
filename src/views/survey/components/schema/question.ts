@@ -1,4 +1,4 @@
-import type { SurveyAxis, SurveyOption, SurveyQuestion } from '@/api/survey/schema'
+import type { SurveyAxis, SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
 import { parseNumber, roundNumber } from '@/utils'
 import {

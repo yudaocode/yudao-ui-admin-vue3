@@ -1,4 +1,4 @@
-import type { SurveyQuestion } from '@/api/survey/schema'
+import type { SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyPaginationModeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 

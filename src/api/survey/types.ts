@@ -1,0 +1,165 @@
+/** 选项 */
+export interface SurveyOption {
+  key: string // 全卷唯一，仅「从源题同步」时共用
+  label: string // 选项文案，支持 Piping
+  image?: string // 图片地址
+  other?: boolean // 是否可填写补充文本
+  exclusive?: boolean // 是否与其它选项互斥
+  children?: SurveyOption[] // 级联子节点
+}
+
+/** 矩阵行、矩阵列、填空项 */
+export interface SurveyAxis {
+  key: string // 题内唯一
+  label: string // 名称
+  required?: boolean // 是否必填
+  type?: string // 单元格类型，参见 SurveyCellTypeEnum 枚举，默认 text
+  options?: SurveyOption[] // 单元格选项
+  placeholder?: string // 占位提示
+}
+
+/** 题目 */
+export interface SurveyQuestion {
+  key: string // 题目 Key，^[a-zA-Z][a-zA-Z0-9_]{0,31}$
+  type: string // 题型，参见 SurveyQuestionTypeEnum 枚举
+  title: string // 题干，支持富文本与 Piping
+  description?: string // 说明，支持富文本与 Piping
+  required?: boolean // 是否必答
+  options?: SurveyOption[] // 选项
+  rows?: SurveyAxis[] // 矩阵行
+  cols?: SurveyAxis[] // 矩阵列
+  blanks?: SurveyAxis[] // 填空项
+  children?: SurveyQuestion[] // 子表单子题
+  props?: Record<string, any> // 题型属性
+}
+
+/** 逻辑条件 */
+export interface SurveyLogicCondition {
+  questionKey: string // 条件题 Key
+  rowKey?: string // 矩阵行 Key
+  colKey?: string // 矩阵列、填空项、比重或排序选项 Key
+  op: string // 操作符，参见 SurveyLogicOperatorEnum 枚举
+  value?: any // 比较值，between 为 [min, max]
+}
+
+/** 逻辑规则 */
+export interface SurveyLogicRule {
+  id: string // 规则编号
+  action: string // 动作，参见 SurveyLogicActionEnum 枚举
+  match?: string // 条件关系，参见 SurveyLogicMatchEnum 枚举，默认 all
+  conditions?: SurveyLogicCondition[] // 条件列表，为空表示无条件成立
+  targets?: string[] // show 的目标题；jump 只取第一个
+  anchor?: string // jump、finish_* 的触发题，缺省取最靠后的条件题
+  sourceQuestionKey?: string // show_options 源题
+  targetQuestionKey?: string // show_options 目标题
+  mode?: string // show_options 取已选还是未选，参见 SurveyLogicModeEnum 枚举
+  applyTo?: string // show_options 作用于选项还是矩阵行，参见 SurveyLogicApplyToEnum 枚举
+}
+
+/** 外观配置 */
+export interface SurveyStyleConfig {
+  theme: string // 主题标识
+  primaryColor: string // 主色
+  progressColor: string // 进度条颜色
+  backgroundColor: string // 背景色
+  backgroundImage?: string // 背景图
+  backgroundMode?: string // 背景图铺放方式，参见 SurveyBackgroundModeEnum 枚举
+  headerImage?: string // 页眉图
+  headerHeight?: number // 页眉高度，80 至 400 像素
+  logoUrl?: string // LOGO 地址
+  logoPosition?: string // LOGO 位置，参见 SurveyLogoPositionEnum 枚举
+  footerText?: string // 页脚文案
+  showNumber: boolean // 是否显示题号
+  showProgress: boolean // 是否显示进度
+  showTypeLabel: boolean // 是否显示题型
+  showDescription: boolean // 是否显示说明
+  paginationMode: string // 分页模式，参见 SurveyPaginationModeEnum 枚举
+}
+
+/** 计分题 */
+export interface SurveyEvaluationItem {
+  questionKey: string // 题目 Key
+  dimensionKey?: string // 所属维度 Key
+  mode: string // 计分方式，参见 SurveyEvaluationModeEnum 枚举
+  scores?: Record<string, number> // 选项或矩阵列 Key → 分值
+  correctKeys?: string[] // ALL_CORRECT 的正确选项
+  fullScore?: number // ALL_CORRECT 的满分；NUMBER_VALUE 无上限时作为理论最高分
+  factor?: number // 数值系数，默认 1
+}
+
+/** 等级，区间左闭右开 */
+export interface SurveyEvaluationLevel {
+  key: string // 等级 Key
+  name: string // 等级名
+  min: number // 下限（含）
+  max?: number | null // 上限（不含），为空表示不限
+  description?: string // 评语
+}
+
+/** 测评维度 */
+export interface SurveyEvaluationDimension {
+  key: string // 维度 Key
+  name: string // 维度名
+  levels: SurveyEvaluationLevel[] // 维度等级
+}
+
+/** 轻测评配置 */
+export interface SurveyEvaluationConfig {
+  enabled: boolean // 是否开启
+  items: SurveyEvaluationItem[] // 计分题
+  dimensions: SurveyEvaluationDimension[] // 维度，最多 10 个
+  levels: SurveyEvaluationLevel[] // 总分等级
+}
+
+/** 问卷内容 */
+export interface SurveySchema {
+  welcome?: string // 欢迎语
+  questions: SurveyQuestion[] // 题目，顺序即展示与逻辑顺序
+  logicRules: SurveyLogicRule[] // 逻辑规则
+  style: SurveyStyleConfig // 外观
+  evaluation?: SurveyEvaluationConfig // 轻测评
+}
+
+/** 选择类答案 */
+export interface SurveyChoiceAnswer {
+  keys: string[] // 选中的选项 Key
+  texts?: Record<string, string> // 选项 Key → 补充文本
+}
+
+/** 级联、省市区答案 */
+export interface SurveyPathAnswer {
+  paths: string[] // 各级 Key 或行政码
+  detail?: string // 详细地址
+}
+
+/** 日期区间答案 */
+export interface SurveyDateRangeAnswer {
+  start: string // YYYY-MM-DD
+  end: string // YYYY-MM-DD
+}
+
+/** 预约答案 */
+export interface SurveyBookingAnswer {
+  date: string // YYYYMMDD
+  slot: string // HHmm-HHmm
+}
+
+/** 上传文件 */
+export interface SurveyFileAnswer {
+  name: string // 文件名
+  url: string // 文件地址
+  size: number // 字节数
+}
+
+/** 定位答案 */
+export interface SurveyLocationAnswer {
+  lng: number // 经度
+  lat: number // 纬度
+  addr: string // 地址
+}
+
+/** 单题答案，形态由题型决定，见契约第三节总表 */
+export type SurveyAnswerValue = any
+
+/** 答卷答案，题目 Key → 答案；未答的题不出现 */
+export type SurveyAnswers = Record<string, SurveyAnswerValue>
