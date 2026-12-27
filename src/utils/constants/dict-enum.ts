@@ -240,6 +240,50 @@ export enum DICT_TYPE {
   ERP_AUDIT_STATUS = 'erp_audit_status', // ERP 审批状态
   ERP_STOCK_RECORD_BIZ_TYPE = 'erp_stock_record_biz_type', // 库存明细的业务类型
 
+  // ========== TMS - 运输管理模块 ==========
+  TMS_SETTLEMENT_METHOD = 'tms_settlement_method', // TMS 结算方式
+  TMS_CUSTOMER_ADDRESS_TYPE = 'tms_customer_address_type', // TMS 货主地址类型
+  TMS_PARTY_TYPE = 'tms_party_type', // TMS 往来方类型
+  TMS_PARTY_ROLE = 'tms_party_role', // TMS 协同账号角色
+  TMS_CARRIER_TYPE = 'tms_carrier_type', // TMS 承运商类型
+  TMS_CERT_OWNER_TYPE = 'tms_cert_owner_type', // TMS 证照归属类型
+  TMS_CERT_STATE = 'tms_cert_state', // TMS 证照状态
+  TMS_PLATE_COLOR = 'tms_plate_color', // TMS 车牌颜色
+  TMS_VEHICLE_CATEGORY = 'tms_vehicle_category', // TMS 车辆类别
+  TMS_OWNERSHIP_TYPE = 'tms_ownership_type', // TMS 运力归属
+  TMS_VEHICLE_TYPE = 'tms_vehicle_type', // TMS 车型
+  TMS_ORDER_STATUS = 'tms_order_status', // TMS 运输订单状态
+  TMS_TRANSPORT_MODE = 'tms_transport_mode', // TMS 业务模式
+  TMS_ORDER_SOURCE_TYPE = 'tms_order_source_type', // TMS 运输订单来源
+  TMS_MEASURE_TYPE = 'tms_measure_type', // TMS 主计量维度
+  TMS_SETTLEMENT_STATUS = 'tms_settlement_status', // TMS 结算状态
+  TMS_FEE_DIRECTION = 'tms_fee_direction', // TMS 费用方向
+  TMS_PRICE_TYPE = 'tms_price_type', // TMS 计价方式
+  TMS_TRIP_STATUS = 'tms_trip_status', // TMS 派车单状态
+  TMS_TRIP_STOP_TYPE = 'tms_trip_stop_type', // TMS 经停站类型
+  TMS_TRIP_STOP_STATUS = 'tms_trip_stop_status', // TMS 经停站状态
+  TMS_COST_ALLOCATE_RULE = 'tms_cost_allocate_rule', // TMS 成本分摊规则
+  TMS_TRACK_EVENT_TYPE = 'tms_track_event_type', // TMS 在途节点类型
+  TMS_OPERATOR_SOURCE = 'tms_operator_source', // TMS 操作来源
+  TMS_RECEIPT_STATUS = 'tms_receipt_status', // TMS 回单状态
+  TMS_RECEIPT_PAPER_STATUS = 'tms_receipt_paper_status', // TMS 纸质回单状态
+  TMS_RECEIPT_LOSS_HANDLE = 'tms_receipt_loss_handle', // TMS 亏吨处理方式
+  TMS_EXCEPTION_TYPE = 'tms_exception_type', // TMS 异常类型
+  TMS_EXCEPTION_STATUS = 'tms_exception_status', // TMS 异常状态
+  TMS_EXCEPTION_LIABLE_TYPE = 'tms_exception_liable_type', // TMS 异常责任方类型
+  TMS_EXCEPTION_REPORT_SOURCE = 'tms_exception_report_source', // TMS 异常上报来源
+  TMS_FEE_TYPE = 'tms_fee_type', // TMS 费用类型
+  TMS_FEE_SOURCE_TYPE = 'tms_fee_source_type', // TMS 费用来源
+  TMS_STATEMENT_STATUS = 'tms_statement_status', // TMS 对账单状态
+  TMS_CUSTOMER_CONFIRM_STATUS = 'tms_customer_confirm_status', // TMS 货主确认状态
+  TMS_STATEMENT_ADJUST_REASON = 'tms_statement_adjust_reason', // TMS 对账调差原因
+  TMS_PAYMENT_METHOD = 'tms_payment_method', // TMS 收付方式
+  TMS_PAYMENT_STATUS = 'tms_payment_status', // TMS 收付款单状态
+  TMS_PORTAL_ORDER_STATUS = 'tms_portal_order_status', // TMS 货主端订单状态
+  TMS_CERT_TYPE = 'tms_cert_type', // TMS 证照类型
+  TMS_GOODS_TYPE = 'tms_goods_type', // TMS 货物类型
+  TMS_LICENSE_TYPE = 'tms_license_type', // TMS 准驾车型
+
   // ========== WMS - 仓库管理模块 ==========
   WMS_MERCHANT_TYPE = 'merchant_type', // WMS 往来企业类型
   WMS_ORDER_TYPE = 'wms_order_type', // WMS 单据类型
