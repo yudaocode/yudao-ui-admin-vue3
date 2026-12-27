@@ -244,7 +244,6 @@ export enum DICT_TYPE {
   TMS_SETTLEMENT_METHOD = 'tms_settlement_method', // TMS 结算方式
   TMS_CUSTOMER_ADDRESS_TYPE = 'tms_customer_address_type', // TMS 货主地址类型
   TMS_PARTY_TYPE = 'tms_party_type', // TMS 往来方类型
-  TMS_PARTY_ROLE = 'tms_party_role', // TMS 协同账号角色
   TMS_CARRIER_TYPE = 'tms_carrier_type', // TMS 承运商类型
   TMS_CERT_OWNER_TYPE = 'tms_cert_owner_type', // TMS 证照归属类型
   TMS_CERT_STATE = 'tms_cert_state', // TMS 证照状态
@@ -264,10 +263,7 @@ export enum DICT_TYPE {
   TMS_TRIP_STOP_STATUS = 'tms_trip_stop_status', // TMS 经停站状态
   TMS_COST_ALLOCATE_RULE = 'tms_cost_allocate_rule', // TMS 成本分摊规则
   TMS_TRACK_EVENT_TYPE = 'tms_track_event_type', // TMS 在途节点类型
-  TMS_OPERATOR_SOURCE = 'tms_operator_source', // TMS 操作来源
   TMS_RECEIPT_STATUS = 'tms_receipt_status', // TMS 回单状态
-  TMS_RECEIPT_PAPER_STATUS = 'tms_receipt_paper_status', // TMS 纸质回单状态
-  TMS_RECEIPT_LOSS_HANDLE = 'tms_receipt_loss_handle', // TMS 亏吨处理方式
   TMS_EXCEPTION_TYPE = 'tms_exception_type', // TMS 异常类型
   TMS_EXCEPTION_STATUS = 'tms_exception_status', // TMS 异常状态
   TMS_EXCEPTION_LIABLE_TYPE = 'tms_exception_liable_type', // TMS 异常责任方类型
@@ -279,7 +275,6 @@ export enum DICT_TYPE {
   TMS_STATEMENT_ADJUST_REASON = 'tms_statement_adjust_reason', // TMS 对账调差原因
   TMS_PAYMENT_METHOD = 'tms_payment_method', // TMS 收付方式
   TMS_PAYMENT_STATUS = 'tms_payment_status', // TMS 收付款单状态
-  TMS_PORTAL_ORDER_STATUS = 'tms_portal_order_status', // TMS 货主端订单状态
   TMS_CERT_TYPE = 'tms_cert_type', // TMS 证照类型
   TMS_GOODS_TYPE = 'tms_goods_type', // TMS 货物类型
   TMS_LICENSE_TYPE = 'tms_license_type', // TMS 准驾车型

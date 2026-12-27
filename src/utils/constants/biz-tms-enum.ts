@@ -6,31 +6,11 @@ export const TmsSettlementMethodEnum = {
   RECEIPT: 4 // 回单付
 } as const
 
-/** TMS 货主地址类型枚举 */
-export const TmsCustomerAddressTypeEnum = {
-  LOAD: 1, // 装货
-  UNLOAD: 2, // 卸货
-  COMMON: 3 // 通用
-} as const
-
 /** TMS 往来方类型枚举 */
 export const TmsPartyTypeEnum = {
   CUSTOMER: 1, // 货主
   CARRIER: 2, // 承运商
   DRIVER: 3 // 司机
-} as const
-
-/** TMS 协同账号角色枚举 */
-export const TmsPartyRoleEnum = {
-  DEFAULT: 0, // 默认
-  BUSINESS: 1, // 业务
-  FINANCE: 2 // 财务
-} as const
-
-/** TMS 承运商类型枚举 */
-export const TmsCarrierTypeEnum = {
-  COMPANY: 1, // 企业承运商
-  FLEET: 2 // 外协车队/个体
 } as const
 
 /** TMS 证照归属类型枚举 */
@@ -49,15 +29,6 @@ export const TmsCertStateEnum = {
   NOT_EFFECTIVE: 40 // 未生效
 } as const
 
-/** TMS 车牌颜色枚举 */
-export const TmsPlateColorEnum = {
-  BLUE: 1, // 蓝牌
-  YELLOW: 2, // 黄牌
-  GREEN: 3, // 绿牌
-  YELLOW_GREEN: 4, // 黄绿牌
-  OTHER: 9 // 其他
-} as const
-
 /** TMS 车辆类别枚举 */
 export const TmsVehicleCategoryEnum = {
   MAIN: 1, // 主车
@@ -68,18 +39,6 @@ export const TmsVehicleCategoryEnum = {
 export const TmsOwnershipTypeEnum = {
   SELF: 1, // 自有
   OUTSOURCE: 2 // 外协
-} as const
-
-/** TMS 车型枚举 */
-export const TmsVehicleTypeEnum = {
-  TRACTOR: 1, // 牵引车
-  HIGH_RAIL: 2, // 高栏车
-  VAN: 3, // 厢式车
-  FLATBED: 4, // 平板车
-  REEFER: 5, // 冷藏车
-  DUMP: 6, // 自卸车
-  TANKER: 7, // 罐式车
-  OTHER: 9 // 其他
 } as const
 
 /** TMS 运输订单状态枚举 */
@@ -104,8 +63,7 @@ export const TmsTransportModeEnum = {
 export const TmsOrderSourceTypeEnum = {
   MANUAL: 1, // 手工
   IMPORT: 2, // 导入
-  SHIPPER: 3, // 货主端
-  EXTERNAL: 4 // 外部系统
+  SHIPPER: 3 // 货主端
 } as const
 
 /** TMS 主计量维度枚举 */
@@ -175,12 +133,6 @@ export const TmsTrackEventTypeEnum = {
   SIGN: 60 // 签收
 } as const
 
-/** TMS 操作来源枚举 */
-export const TmsOperatorSourceEnum = {
-  DRIVER: 10, // 司机打卡
-  DISPATCHER: 20 // 调度代操作
-} as const
-
 /** TMS 回单状态枚举 */
 export const TmsReceiptStatusEnum = {
   PENDING_UPLOAD: 0, // 待上传
@@ -190,28 +142,13 @@ export const TmsReceiptStatusEnum = {
   EXEMPTED: 40 // 豁免放行
 } as const
 
-/** TMS 纸质回单状态枚举 */
-export const TmsReceiptPaperStatusEnum = {
-  NONE: 0, // 无需纸质
-  PENDING_SEND: 10, // 待寄出
-  SENT: 20, // 已寄出
-  RECEIVED: 30 // 已签收
-} as const
-
-/** TMS 亏吨处理方式枚举 */
-export const TmsReceiptLossHandleEnum = {
-  EXCEPTION: 1, // 转短少异常
-  EXEMPT: 2 // 免扣
-} as const
-
 /** TMS 异常类型枚举 */
 export const TmsExceptionTypeEnum = {
   DETENTION: 10, // 压车
   DAMAGE: 20, // 货损
   SHORTAGE: 30, // 短少
   DELAY: 40, // 晚点
-  TOTAL_LOSS: 50, // 全损
-  REVERSE: 90 // 冲正
+  TOTAL_LOSS: 50 // 全损
 } as const
 
 /** TMS 异常状态枚举 */
@@ -267,8 +204,7 @@ export const TmsCustomerConfirmStatusEnum = {
   NOT_SENT: 0, // 未推送
   PENDING: 10, // 待确认
   CONFIRMED: 20, // 已确认
-  DISPUTED: 30, // 有异议
-  PROXY_CONFIRMED: 40 // 财务代确认
+  DISPUTED: 30 // 有异议
 } as const
 
 /** TMS 对账单行类型枚举 */
@@ -277,38 +213,10 @@ export const TmsStatementItemTypeEnum = {
   ADJUST: 2 // 调差
 } as const
 
-/** TMS 对账调差原因枚举 */
-export const TmsStatementAdjustReasonEnum = {
-  ROUND: 1, // 抹零
-  TAIL: 2, // 尾差
-  DISCOUNT: 3, // 协商让利
-  OTHER: 9 // 其他
-} as const
-
-/** TMS 收付方式枚举 */
-export const TmsPaymentMethodEnum = {
-  BANK: 1, // 银行转账
-  CASH: 2, // 现金
-  WECHAT: 3, // 微信
-  ALIPAY: 4, // 支付宝
-  DRAFT: 5, // 承兑汇票
-  OTHER: 9 // 其他
-} as const
-
 /** TMS 收付款单状态枚举 */
 export const TmsPaymentStatusEnum = {
   SETTLED: 10, // 已核销
   VOIDED: 20 // 已作废
-} as const
-
-/** TMS 货主端订单状态枚举 */
-export const TmsPortalOrderStatusEnum = {
-  PENDING_ACCEPT: 1, // 待受理
-  ACCEPTED: 2, // 已受理
-  LOADED: 3, // 已配载
-  IN_TRANSIT: 4, // 运输中
-  SIGNED: 5, // 已签收
-  CANCELED: 6 // 已取消
 } as const
 
 /** TMS 证照类型枚举 */
