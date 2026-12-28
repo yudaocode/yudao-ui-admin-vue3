@@ -48,8 +48,6 @@ export interface SurveyQuestionTypeMeta {
   factory: (createKey?: SurveyKeyFactory) => SurveyQuestion // 创建默认题目
 }
 
-export const SURVEY_KEY_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/
-
 export const SURVEY_MAX_DYNAMIC_ROWS = 50 // 自增矩阵、子表单的行数上限
 
 export const SURVEY_MAX_SUBFORM_CHILDREN = 20 // 子表单的子题数上限
@@ -848,11 +846,6 @@ export function getKeys(items?: { key: string }[] | null): string[] {
 /** 获取选项及其全部下级的 Key */
 export function getNestedKeys(options?: SurveyOption[]): string[] {
   return (options ?? []).flatMap((option) => [option.key, ...getNestedKeys(option.children)])
-}
-
-/** 级联选项的层数 */
-export function getOptionDepth(options?: SurveyOption[]): number {
-  return Math.max(0, ...(options ?? []).map((option) => 1 + getOptionDepth(option.children)))
 }
 
 /** 按 Key 查找选项、行列或题目 */

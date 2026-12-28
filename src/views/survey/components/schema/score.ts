@@ -22,8 +22,6 @@ import { getQuestionMap } from './schema'
 
 const SCORE_SCALE = 2 // 分值的小数位数
 
-const TOTAL_MAX = 99999999.99 // 总分的最大绝对值，对应 total_score DECIMAL(10,2)
-
 /** 理论分 */
 interface ScoreRange {
   min: number // 最低分
@@ -59,22 +57,6 @@ export function getScoreRange(schema: SurveySchema): SurveyScoreRange | null {
     ...formatRange(total),
     dimensions: dimensionRanges.map(formatRange)
   }
-}
-
-/** 校验总分的理论区间能否保存，返回错误列表；数值题未设上下限时无法预知，由计分时校验 */
-export function validateScoreRange(schema: SurveySchema): string[] {
-  const range = getScoreRange(schema)
-  if (!range) {
-    return []
-  }
-  const errors: string[] = []
-  if (Number(range.max) > TOTAL_MAX) {
-    errors.push(`总分的理论最高分 ${range.max} 不能大于 ${TOTAL_MAX}`)
-  }
-  if (Number(range.min) < -TOTAL_MAX) {
-    errors.push(`总分的理论最低分 ${range.min} 不能小于 ${-TOTAL_MAX}`)
-  }
-  return errors
 }
 
 /** 校验总分与各维度的等级区间，返回错误列表 */

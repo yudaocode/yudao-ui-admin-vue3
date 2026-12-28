@@ -1,4 +1,4 @@
-import type { SurveyCheckTargetEnum } from '@/utils/constants'
+import type { SurveyPublishCheckRespVO } from '@/api/survey/survey'
 
 /** 逻辑求值结果 */
 export interface SurveyEvaluateResult {
@@ -31,13 +31,8 @@ export interface SurveyScoreRange {
 }
 
 /** 体检结果项 */
-export interface SurveyCheckItem {
-  code: string // 检查项编码
+export interface SurveyCheckItem extends SurveyPublishCheckRespVO {
   level: 'ERROR' | 'WARN' // 级别
-  message: string // 提示
-  target: (typeof SurveyCheckTargetEnum)[keyof typeof SurveyCheckTargetEnum] // 定位目标
-  questionKey?: string // 题目 Key
-  ruleId?: string // 规则编号
 }
 
 /** 名额槽位 */
