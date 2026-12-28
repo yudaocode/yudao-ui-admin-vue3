@@ -25,7 +25,6 @@ const ruleText = computed(() => {
       return [
         rule?.blankOrdered === false ? '不要求顺序' : '按空位顺序匹配',
         rule?.ignoreCase === false ? '区分大小写' : '忽略大小写',
-        rule?.trimSpace === false ? '不忽略空格' : '忽略首尾空格',
         '按填对的空数得分'
       ].join('，')
     }

@@ -66,7 +66,6 @@ export interface ExamCertificateRevokeReqVO {
 
 /** 颁证时冻结的证书模板快照 */
 export interface ExamCertificateTemplateSnapshot {
-  name?: string // 模板名称
   organizationName?: string // 发证机构
   backgroundKey?: string // 底图标识
   sealUrl?: string // 视觉印章地址
@@ -84,14 +83,6 @@ export const getCertificatePage = async (params: ExamCertificatePageReqVO) => {
 /** 导出证书 Excel */
 export const exportCertificateExcel = async (params: ExamCertificatePageReqVO) => {
   return await request.download<Blob>({ url: '/exam/certificate/export-excel', params })
-}
-
-/** 核验证书 */
-export const getCertificateByCertificateNo = async (certificateNo: string) => {
-  return await request.get<ExamCertificateRespVO | null>({
-    url: '/exam/certificate/get-by-certificate-no',
-    params: { certificateNo }
-  })
 }
 
 /** 查询已及格、未持证的考生分页 */

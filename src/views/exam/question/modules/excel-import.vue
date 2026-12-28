@@ -4,12 +4,7 @@ import type { UploadFile, UploadInstance } from 'element-plus'
 
 import type { ExamQuestionImportRespVO } from '@/api/exam/question'
 
-import {
-  exportImportErrorExcel,
-  getImportTemplate,
-  importQuestionExcel,
-  parseQuestionExcel
-} from '@/api/exam/question'
+import { getImportTemplate, importQuestionExcel, parseQuestionExcel } from '@/api/exam/question'
 import download from '@/utils/download'
 import { checkFileType } from '@/utils/file'
 import { ExamBankSelect } from '@/views/exam/bank/components'
@@ -25,7 +20,6 @@ const dialogVisible = ref(false)
 const loading = ref(false) // 预检的加载中
 const submitLoading = ref(false) // 导入的加载中
 const templateLoading = ref(false) // 下载模板的加载中
-const exportErrorLoading = ref(false) // 下载错误行的加载中
 const bankId = ref<number>()
 const skipDuplicate = ref(true)
 const file = ref<File>()
@@ -68,6 +62,7 @@ function buildFormData() {
 async function handleFileChange(uploadFile: UploadFile) {
   handleClear()
   // TODO DONE @AI：“!/\.xlsx?$/i.test(uploadFile.name)”是不是应该抽到全局噢；类似这种小工具方法，agents md 加下，得让 ai 有意识的抽取；；已改用 @/utils/file 的 checkFileType（xls 同时放行 xlsx），并在两份 AGENTS.md 补充「通用小工具优先复用与抽取」约定
+  // TODO @AI：是不是直接搞个 xls 判断的方法，更直接噢？
   if (!uploadFile.raw || !checkFileType(uploadFile.raw, ['xls'])) {
     message.error('只支持 xls、xlsx 格式的文件')
     return
@@ -100,17 +95,6 @@ async function handleTemplate() {
     download.excel(data, '试题导入模板.xls')
   } finally {
     templateLoading.value = false
-  }
-}
-
-/** 下载有错误的行 */
-async function handleExportError() {
-  exportErrorLoading.value = true
-  try {
-    const data = await exportImportErrorExcel(buildFormData())
-    download.excel(data, '试题导入错误.xls')
-  } finally {
-    exportErrorLoading.value = false
   }
 }
 
@@ -175,15 +159,6 @@ defineExpose({ open })
       </div>
     </div>
     <template #footer>
-      <ElButton
-        v-if="result?.errorCount"
-        :loading="exportErrorLoading"
-        plain
-        type="danger"
-        @click="handleExportError"
-      >
-        下载错误行
-      </ElButton>
       <ElCheckbox v-model="skipDuplicate" class="!mx-20px" label="跳过疑似重复的试题" />
       <ElButton
         :disabled="loading || submitCount <= 0"

@@ -150,7 +150,6 @@ export const ExamPassStatusEnum = {
 /** 答卷状态枚举 */
 export const ExamAnswerStatusEnum = {
   ANSWERING: 1, // 答题中
-  JUDGING: 2, // 判分中
   MARKING: 3, // 待阅卷
   FINISHED: 4, // 已完成
   INVALID: 5 // 已作废
@@ -181,9 +180,6 @@ export const ExamAnswerResultEnum = {
 /** 考试事件类型枚举 */
 export const ExamEventTypeEnum = {
   SWITCH_SCREEN: 1, // 切屏
-  BLUR: 2, // 失焦
-  EXIT_FULLSCREEN: 3, // 退出全屏
-  SESSION_TAKEOVER: 4, // 会话接管
   WARN: 11, // 监考警告
   EXTEND: 12, // 监考补时
   FORCE_SUBMIT: 13, // 监考强收
@@ -205,9 +201,7 @@ export const ExamPortalExamStatusEnum = {
 export const ExamTakeResultEnum = {
   OK: 0, // 成功
   KICKED: 1, // 已在其它设备进入
-  SUBMITTED: 2, // 已交卷
-  STALE: 3, // 服务端已有更新的作答
-  NEED_CONFIRM: 4 // 需要确认接管
+  SUBMITTED: 2 // 已交卷
 } as const
 
 /** 刷题模式枚举 */

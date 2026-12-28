@@ -77,12 +77,3 @@ export const getSimpleCertificateTemplateList = async () => {
     url: '/exam/certificate-template/simple-list'
   })
 }
-
-/** 预览证书 PDF */
-export const previewCertificateTemplatePdf = async (data: ExamCertificateTemplateSaveReqVO) => {
-  return await request.download<Blob>({
-    url: '/exam/certificate-template/preview-pdf',
-    method: 'POST',
-    data
-  })
-}

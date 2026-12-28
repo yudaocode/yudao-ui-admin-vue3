@@ -44,7 +44,6 @@ const defaultData: Partial<ExamQuestionSaveReqVO> = {
     partialScoreMode: ExamPartialScoreModeEnum.HALF,
     blankOrdered: true,
     ignoreCase: true,
-    trimSpace: true,
     keywordAutoScore: false
   },
   analysis: '',
@@ -185,8 +184,7 @@ function buildSubmitData(): Partial<ExamQuestionSaveReqVO> {
         standardAnswer: { blanks: standardAnswer.blanks },
         scoreRule: {
           blankOrdered: rule.blankOrdered,
-          ignoreCase: rule.ignoreCase,
-          trimSpace: rule.trimSpace
+          ignoreCase: rule.ignoreCase
         }
       }
     }
@@ -434,7 +432,6 @@ defineExpose({ open })
         <ElFormItem label="判分规则">
           <ElCheckbox v-model="formData.scoreRule!.blankOrdered">按空位顺序匹配</ElCheckbox>
           <ElCheckbox v-model="formData.scoreRule!.ignoreCase">忽略大小写</ElCheckbox>
-          <ElCheckbox v-model="formData.scoreRule!.trimSpace">忽略首尾空格</ElCheckbox>
         </ElFormItem>
       </template>
 

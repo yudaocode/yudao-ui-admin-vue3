@@ -105,7 +105,6 @@ export interface ExamScoreRule {
   partialScoreMode?: number // 多选题漏选判分方式，参见 ExamPartialScoreModeEnum 枚举
   blankOrdered?: boolean // 填空题是否要求按空位顺序匹配
   ignoreCase?: boolean // 是否忽略大小写
-  trimSpace?: boolean // 是否忽略首尾空格
   keywordAutoScore?: boolean // 简答题是否按关键词初评
 }
 
@@ -191,16 +190,6 @@ export const parseQuestionExcel = async (data: FormData) => {
 export const importQuestionExcel = async (data: FormData) => {
   return await request.upload<{ data: ExamQuestionImportRespVO }>({
     url: '/exam/question/import',
-    data
-  })
-}
-
-/** 导出 Excel 中预检未通过的行 */
-export const exportImportErrorExcel = async (data: FormData) => {
-  return await request.download<Blob>({
-    url: '/exam/question/export-import-error-excel',
-    method: 'POST',
-    headersType: 'multipart/form-data',
     data
   })
 }

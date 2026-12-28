@@ -78,7 +78,6 @@ export interface ExamMarkAdjustRespVO {
   newTotalScore: number // 答卷的新总分
   oldPassStatus: number // 考生的原考核结果，参见 ExamPassStatusEnum 枚举
   newPassStatus: number // 考生的新考核结果，参见 ExamPassStatusEnum 枚举
-  certificateAffected: boolean // 证书是否受影响；为是时，需要到证书记录核对
 }
 
 /** 阅卷流水 Response VO */

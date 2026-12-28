@@ -8,7 +8,6 @@ import {
   copyPaper,
   deletePaper,
   getPaperPage,
-  getPracticeBankNameList,
   publishPaper,
   updatePaperStatus
 } from '@/api/exam/paper'
@@ -88,18 +87,15 @@ function handleCompose(id: number) {
 }
 
 /** 发布试卷 */
-// TODO @AI：“可能泄题”这种有点怪把？
+// TODO DONE @AI：“可能泄题”这种有点怪把？；已删除发布前的刷题题库泄题提示与 getPracticeBankNameList 接口，发布只做普通确认
 async function handlePublish(row: ExamPaperRespVO) {
-  const bankNames = await getPracticeBankNameList(row.id)
-  const practiceTip =
-    bankNames.length > 0 ? `「${bankNames.join('、')}」已开放刷题，可能泄题。` : ''
   try {
-    await message.confirm(`${practiceTip}发布后不能再修改「${row.name}」的试题与分值，确认发布吗？`)
+    await message.confirm(`发布后不能再修改「${row.name}」的试题与分值，确认发布吗？`)
   } catch {
     return
   }
   // 发起发布
-  await publishPaper(row.id, row.version)
+  await publishPaper(row.id)
   message.success('操作成功')
   // 刷新列表
   await getList()
@@ -115,13 +111,9 @@ async function handleCopy(row: ExamPaperRespVO) {
   // 发起复制
   copyingId.value = row.id
   try {
-    const data = await copyPaper(row.id)
-    if (data.invalidQuestionIds.length > 0) {
-      message.warning(`有 ${data.invalidQuestionIds.length} 道试题已停用或删除，请在组卷时替换`)
-    } else {
-      message.success('操作成功')
-    }
-    await handleCompose(data.id)
+    const id = await copyPaper(row.id)
+    message.success('操作成功')
+    await handleCompose(id)
   } finally {
     copyingId.value = undefined
   }
