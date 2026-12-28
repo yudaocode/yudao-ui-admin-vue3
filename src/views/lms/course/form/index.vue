@@ -1,0 +1,286 @@
+<!-- 课程编排页 -->
+<script lang="ts" setup>
+import type { AllowDropType, NodeDropType, RenderContentContext, TreeInstance } from 'element-plus'
+
+import type { LmsCourseRespVO } from '@/api/lms/course'
+import type { LmsCourseChapterRespVO } from '@/api/lms/course/chapter'
+
+import { getCourse, updateCourseOutlineSort } from '@/api/lms/course'
+import { deleteChapter, getChapterList } from '@/api/lms/course/chapter'
+import { deleteLesson } from '@/api/lms/course/lesson'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { LMS_DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils'
+
+import ChapterForm from '../modules/chapter-form.vue'
+import LessonForm from '../modules/lesson-form.vue'
+
+defineOptions({ name: 'LmsCourseForm' })
+
+type TreeNode = RenderContentContext['node']
+
+/** 大纲节点：章节与课时的编号可能相同，使用带类型前缀的 key 区分 */
+interface OutlineNode {
+  key: string // 节点标识
+  id: number // 章节或课时编号
+  name: string // 名称
+  type?: number // 课时类型，章节为空
+  children?: OutlineNode[] // 课时列表，课时为空
+}
+
+const message = useMessage()
+const { push, currentRoute } = useRouter()
+const { delView } = useTagsViewStore()
+const courseId = parseId(useRoute().query.id)!
+
+const loading = ref(false)
+const course = ref<LmsCourseRespVO>()
+const chapters = ref<LmsCourseChapterRespVO[]>([])
+const outline = ref<OutlineNode[]>([])
+const sortChanged = ref(false) // 是否有未保存的排序
+const currentLesson = ref<{ id?: number; chapterId: number }>() // 正在编辑的课时
+const treeRef = ref<TreeInstance>()
+const chapterFormRef = ref<InstanceType<typeof ChapterForm>>()
+
+/** 加载课程大纲 */
+async function getOutline() {
+  loading.value = true
+  try {
+    chapters.value = await getChapterList(courseId)
+    outline.value = chapters.value.map((chapter) => ({
+      key: `chapter-${chapter.id}`,
+      id: chapter.id,
+      name: chapter.name,
+      children: chapter.lessons.map((lesson) => ({
+        key: `lesson-${lesson.id}`,
+        id: lesson.id,
+        name: lesson.name,
+        type: lesson.type
+      }))
+    }))
+    sortChanged.value = false
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 章节只能在根级排序，课时只能放在章节内 */
+function allowDrop(dragging: TreeNode, drop: TreeNode, type: AllowDropType) {
+  const dragChapter = !!dragging.data.children
+  const dropChapter = !!drop.data.children
+  if (dragChapter) {
+    return dropChapter && type !== 'inner'
+  }
+  return dropChapter ? type === 'inner' : type !== 'inner'
+}
+
+/** 拖动结束，标记排序待保存 */
+function handleDrop(_dragging: TreeNode, _drop: TreeNode, type: NodeDropType) {
+  if (type !== 'none') {
+    sortChanged.value = true
+  }
+}
+
+/** 有未保存的排序时，先提示保存，避免刷新大纲后丢失 */
+function checkSortSaved() {
+  if (sortChanged.value) {
+    message.warning('大纲顺序有调整，请先保存排序')
+    return false
+  }
+  return true
+}
+
+/** 保存大纲排序 */
+async function handleSaveSort() {
+  loading.value = true
+  try {
+    await updateCourseOutlineSort({
+      courseId,
+      chapters: outline.value.map((chapter) => ({
+        id: chapter.id,
+        lessonIds: chapter.children!.map((lesson) => lesson.id)
+      }))
+    })
+    message.success('保存成功')
+    await getOutline()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑章节 */
+function handleChapterForm(id?: number) {
+  if (checkSortSaved()) {
+    chapterFormRef.value?.open(
+      courseId,
+      chapters.value.find((item) => item.id === id)
+    )
+  }
+}
+
+/** 新增课时 */
+function handleCreateLesson(chapterId: number) {
+  if (checkSortSaved()) {
+    treeRef.value?.setCurrentKey(undefined)
+    currentLesson.value = { chapterId }
+  }
+}
+
+/** 点击课时进行编辑 */
+function handleNodeClick(data: OutlineNode, node: TreeNode) {
+  if (!data.children) {
+    currentLesson.value = { id: data.id, chapterId: node.parent!.data.id }
+  }
+}
+
+/** 删除章节或课时 */
+async function handleDelete(data: OutlineNode) {
+  if (!checkSortSaved()) {
+    return
+  }
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
+  if (data.children) {
+    await deleteChapter(data.id)
+  } else {
+    await deleteLesson(data.id)
+  }
+  message.success('删除成功')
+  // 正在编辑的课时已删除，或正在被删除的章节中新增课时，关闭右侧表单
+  const current = currentLesson.value
+  if (current && (data.children ? current.chapterId === data.id : current.id === data.id)) {
+    currentLesson.value = undefined
+  }
+  await getOutline()
+}
+
+/** 课时保存成功 */
+async function handleLessonSuccess(id: number) {
+  await getOutline()
+  if (currentLesson.value) {
+    currentLesson.value = { ...currentLesson.value, id }
+  }
+  await nextTick()
+  treeRef.value?.setCurrentKey(`lesson-${id}`)
+}
+
+/** 关闭当前标签页并返回课程列表 */
+function handleClose() {
+  delView(unref(currentRoute))
+  // TODO @AI：使用 name；这个 agents md 应该写了把？如果没有，补充下；
+  push('/lms/course/list')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (!courseId) {
+    message.warning('参数错误，课程编号无效')
+    handleClose()
+    return
+  }
+  course.value = await getCourse(courseId)
+  await getOutline()
+})
+</script>
+
+<template>
+  <ContentWrap>
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-10px">
+        <span class="text-16px font-bold">{{ course?.name }}</span>
+        <DictTag v-if="course" :type="LMS_DICT_TYPE.COURSE_STATUS" :value="course.status" />
+      </div>
+      <ElButton @click="push({ path: '/lms/course/preview', query: { id: courseId } })">
+        <Icon class="mr-5px" icon="ep:view" />
+        预览
+      </ElButton>
+    </div>
+  </ContentWrap>
+  <ElRow :gutter="16">
+    <!-- 大纲 -->
+    <ElCol :md="9" :xs="24">
+      <ContentWrap>
+        <div class="mb-12px flex items-center justify-between">
+          <ElButton
+            v-hasPermi="['lms:course:update']"
+            plain
+            type="primary"
+            @click="handleChapterForm()"
+          >
+            <Icon class="mr-5px" icon="ep:plus" />
+            新增章节
+          </ElButton>
+          <ElButton
+            v-hasPermi="['lms:course:update']"
+            :disabled="!sortChanged"
+            data-testid="lms-outline-save"
+            type="primary"
+            @click="handleSaveSort"
+          >
+            保存排序
+          </ElButton>
+        </div>
+        <div v-loading="loading" data-testid="lms-outline-tree">
+          <ElTree
+            ref="treeRef"
+            :allow-drop="allowDrop"
+            :data="outline"
+            :expand-on-click-node="false"
+            :props="{ label: 'name', children: 'children' }"
+            default-expand-all
+            draggable
+            empty-text="暂无章节，请先新增章节"
+            highlight-current
+            node-key="key"
+            @node-click="handleNodeClick"
+            @node-drop="handleDrop"
+          >
+            <template #default="{ data }">
+              <div class="flex min-w-0 flex-1 items-center justify-between pr-4px">
+                <span class="flex min-w-0 items-center gap-6px">
+                  <DictTag
+                    v-if="!data.children"
+                    :type="LMS_DICT_TYPE.LESSON_TYPE"
+                    :value="data.type"
+                  />
+                  <span :class="{ 'font-bold': data.children }" :title="data.name" class="truncate">
+                    {{ data.name }}
+                  </span>
+                </span>
+                <span v-hasPermi="['lms:course:update']" class="shrink-0" @click.stop>
+                  <template v-if="data.children">
+                    <ElButton link type="primary" @click="handleCreateLesson(data.id)">
+                      加课时
+                    </ElButton>
+                    <ElButton link type="primary" @click="handleChapterForm(data.id)">
+                      编辑
+                    </ElButton>
+                  </template>
+                  <ElButton link type="danger" @click="handleDelete(data)">删除</ElButton>
+                </span>
+              </div>
+            </template>
+          </ElTree>
+        </div>
+      </ContentWrap>
+    </ElCol>
+    <!-- 课时 -->
+    <ElCol :md="15" :xs="24">
+      <ContentWrap data-testid="lms-lesson-form">
+        <LessonForm
+          v-if="currentLesson"
+          :id="currentLesson.id"
+          :chapter-id="currentLesson.chapterId"
+          :course-id="courseId"
+          @success="handleLessonSuccess"
+        />
+        <ElEmpty v-else description="请在左侧选择课时，或在章节中新增课时" />
+      </ContentWrap>
+    </ElCol>
+  </ElRow>
+  <!-- TODO @AI：这里是不是缺了一个弹窗之类的注释噢？如果没有，补充下；agents md 漏了么？ -->
+  <ChapterForm ref="chapterFormRef" @success="getOutline" />
+</template>

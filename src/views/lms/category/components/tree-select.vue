@@ -30,7 +30,7 @@ let currentNodeId: number | undefined
 
 /** 加载课程分类树 */
 async function loadTree() {
-  const data = await getSimpleCategoryList()
+  const data = await getSimpleCategoryList(CommonStatusEnum.ENABLE)
   categoryTree.value = handleTree(data)
 }
 
@@ -85,19 +85,7 @@ defineExpose({ reset, setCurrent })
         highlight-current
         node-key="id"
         @node-click="handleNodeClick"
-      >
-        <template #default="{ data }">
-          <span
-            :class="{
-              'text-[var(--el-text-color-disabled)]': data.status !== CommonStatusEnum.ENABLE
-            }"
-            :title="data.name"
-            class="truncate"
-          >
-            {{ data.name }}{{ data.status === CommonStatusEnum.ENABLE ? '' : '（停用）' }}
-          </span>
-        </template>
-      </ElTree>
+      />
     </ElScrollbar>
   </div>
 </template>

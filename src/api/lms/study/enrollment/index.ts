@@ -1,0 +1,49 @@
+import request from '@/config/axios'
+
+/** LMS 选课分页 Request VO */
+export interface LmsEnrollmentPageReqVO extends PageParam {
+  nickname?: string // 学员昵称，模糊匹配
+  deptId?: number // 部门编号，包含子部门
+  courseId?: number // 课程编号
+  planId?: number // 计划编号，0 表示自主选课
+  status?: number // 选课状态，参见 LmsEnrollmentStatus 枚举
+  createTime?: string[] // 选课时间
+}
+
+/** LMS 选课 Response VO */
+export interface LmsEnrollmentRespVO {
+  id: number // 选课编号
+  userId: number // 学员用户编号
+  nickname?: string // 学员昵称
+  deptId?: number // 选课时部门编号
+  deptName?: string // 部门名称
+  courseId: number // 课程编号
+  courseName?: string // 课程名称
+  planId: number // 计划编号
+  planName?: string // 计划名称
+  status: number // 选课状态
+  progress: number // 进度百分比
+  finishedLessonCount: number // 完成课时数
+  lessonCount?: number // 课时总数
+  effectiveDuration: number // 有效学习时长，单位：秒
+  deadline?: number // 截止时间
+  startTime?: number // 首次学习时间
+  lastStudyTime?: number // 最近学习时间
+  finishTime?: number // 完成时间
+  createTime: number // 选课时间
+}
+
+/** 查询选课分页 */
+export const getEnrollmentPage = async (params: LmsEnrollmentPageReqVO) => {
+  return await request.get<PageResult<LmsEnrollmentRespVO>>({ url: '/lms/enrollment/page', params })
+}
+
+/** 自主选课退课 */
+export const withdrawEnrollment = async (id: number) => {
+  return await request.put<boolean>({ url: '/lms/enrollment/withdraw', data: { id } })
+}
+
+/** 重算选课与计划进度 */
+export const recalculateEnrollment = async (id: number) => {
+  return await request.post<boolean>({ url: '/lms/enrollment/recalculate', data: { id } })
+}

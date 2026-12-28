@@ -38,7 +38,7 @@ const formRules = reactive<FormRules>({
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
-const external = ref(false) // 是否外聘讲师，外聘讲师不关联后台用户 TODO @AI：是不是计算下，不要有个值赋值呀？
+const external = ref(false) // 是否外聘讲师，外聘讲师不关联后台用户；新增或清空关联账号时，靠此状态维持单选框
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */

@@ -36,8 +36,8 @@ export interface LmsCourseLessonPreviewRespVO {
   chapterId: number // 章节编号
   name: string // 课时名称
   type: number // 课时类型
-  url?: string // 短期访问地址或外链地址
-  subtitleUrl?: string // 字幕短期访问地址
+  url?: string // 文件地址或外链地址
+  subtitleUrl?: string // 字幕地址
   content?: string // 图文正文或作业要求
   duration?: number // 音视频时长，单位：秒
 }

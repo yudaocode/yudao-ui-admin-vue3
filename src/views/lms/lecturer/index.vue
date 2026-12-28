@@ -8,6 +8,7 @@ import { deleteLecturer, getLecturerPage, updateLecturerStatus } from '@/api/lms
 import { CommonStatusEnum, DICT_TYPE, LmsLecturerTypeOptions } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+import { checkPermi } from '@/utils/permission'
 
 import LecturerForm from './modules/form.vue'
 
@@ -70,16 +71,18 @@ async function handleDelete(id: number) {
 }
 
 /** 更新讲师状态 */
-async function handleUpdateStatus(row: LmsLecturerRespVO) {
-  const status =
-    row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  const text = status === CommonStatusEnum.ENABLE ? '启用' : '停用'
+async function handleStatusChange(row: LmsLecturerRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await message.confirm(`确认要${text}讲师“${row.name}”吗？`)
+    // 发起更新状态
+    await updateLecturerStatus({ id: row.id, status: row.status })
   } catch {
+    // 取消或失败时恢复开关状态
+    row.status =
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  await updateLecturerStatus({ id: row.id, status })
   message.success(`${text}成功`)
   await handleRefresh()
 }
@@ -175,7 +178,13 @@ onMounted(handleQuery)
       <ElTableColumn align="center" label="显示顺序" prop="sort" width="80" />
       <ElTableColumn align="center" label="状态" width="76">
         <template #default="{ row }">
-          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
+          <ElSwitch
+            v-model="row.status"
+            :active-value="CommonStatusEnum.ENABLE"
+            :disabled="!checkPermi(['lms:lecturer:update'])"
+            :inactive-value="CommonStatusEnum.DISABLE"
+            @change="handleStatusChange(row)"
+          />
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -185,7 +194,7 @@ onMounted(handleQuery)
         prop="createTime"
         width="165"
       />
-      <ElTableColumn align="center" fixed="right" label="操作" width="150">
+      <ElTableColumn align="center" fixed="right" label="操作" width="120">
         <template #default="{ row }">
           <ElButton
             v-hasPermi="['lms:lecturer:update']"
@@ -194,14 +203,6 @@ onMounted(handleQuery)
             @click="handleForm(row.id)"
           >
             编辑
-          </ElButton>
-          <ElButton
-            v-hasPermi="['lms:lecturer:update']"
-            :type="row.status === CommonStatusEnum.ENABLE ? 'warning' : 'success'"
-            link
-            @click="handleUpdateStatus(row)"
-          >
-            {{ row.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
           </ElButton>
           <ElButton
             v-hasPermi="['lms:lecturer:delete']"
