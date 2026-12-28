@@ -1,1 +1,1 @@
-export { default as CustomerSelect } from './customer-select.vue'
+export { default as CustomerSelect } from './select.vue'

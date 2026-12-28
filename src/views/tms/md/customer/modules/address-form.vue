@@ -129,32 +129,6 @@ defineExpose({ open })
             <ElInput v-model="formData.address" maxlength="255" placeholder="请输入详细地址" />
           </ElFormItem>
         </ElCol>
-        <ElCol :span="12">
-          <ElFormItem label="经度" prop="longitude">
-            <ElInputNumber
-              v-model="formData.longitude"
-              :controls="false"
-              :max="180"
-              :min="-180"
-              :precision="6"
-              class="!w-1/1"
-              placeholder="请输入经度"
-            />
-          </ElFormItem>
-        </ElCol>
-        <ElCol :span="12">
-          <ElFormItem label="纬度" prop="latitude">
-            <ElInputNumber
-              v-model="formData.latitude"
-              :controls="false"
-              :max="90"
-              :min="-90"
-              :precision="6"
-              class="!w-1/1"
-              placeholder="请输入纬度"
-            />
-          </ElFormItem>
-        </ElCol>
         <ElCol :span="24">
           <ElFormItem label="备注" prop="remark">
             <ElInput

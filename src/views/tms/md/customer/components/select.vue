@@ -3,7 +3,6 @@
 import type { TmsCustomerRespVO } from '@/api/tms/md/customer'
 
 import { getSimpleCustomerList } from '@/api/tms/md/customer'
-import { CommonStatusEnum } from '@/utils/constants'
 import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'TmsCustomerSelect' })
@@ -11,8 +10,7 @@ defineOptions({ name: 'TmsCustomerSelect' })
 const props = withDefaults(
   defineProps<{
     modelValue?: number
-    includeDisabled?: boolean // 财务可选择已停用的往来方
-    enabledOnly?: boolean // 搜索或只需启用档案的场景
+    includeDisabled?: boolean // 搜索或财务可选择已停用的货主
     disabled?: boolean
     clearable?: boolean
     placeholder?: string
@@ -35,8 +33,7 @@ const selectValue = computed({
 async function loadList() {
   loading.value = true
   try {
-    const status = props.enabledOnly ? CommonStatusEnum.ENABLE : undefined
-    const options = await getSimpleCustomerList(undefined, status)
+    const options = await getSimpleCustomerList()
     list.value = buildStatusOptions(options)
   } finally {
     loading.value = false
@@ -51,16 +48,8 @@ function handleChange(value: number | undefined) {
   )
 }
 
-/** 格式化选中值 */
-function format(value?: number) {
-  return list.value.find((item) => item.id === value)?.name ?? ''
-}
-
 /** 初始化 */
 onMounted(loadList)
-
-/** 供父组件获取选项的显示文本 */
-defineExpose({ format })
 </script>
 
 <template>

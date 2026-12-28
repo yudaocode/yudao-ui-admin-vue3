@@ -1,4 +1,4 @@
-<!-- TMS 货主详情抽屉：基本信息、常用地址、协同账号 -->
+<!-- TMS 货主详情弹窗：基本信息、常用地址、协同账号 -->
 <script lang="ts" setup>
 import type { TmsCustomerRespVO } from '@/api/tms/md/customer'
 import type { TmsCustomerAddressRespVO } from '@/api/tms/md/customer/address'
@@ -18,30 +18,36 @@ const emit = defineEmits<{ change: [] }>()
 
 const message = useMessage()
 
-const drawerVisible = ref(false)
+const dialogVisible = ref(false)
 const loading = ref(false)
 const activeTab = ref('basic')
 const detailData = ref<TmsCustomerRespVO>()
 const addressList = ref<TmsCustomerAddressRespVO[]>([])
+const addressLoaded = ref(false)
+const addressLoading = ref(false)
 const addressFormRef = ref<InstanceType<typeof AddressForm>>()
 
-/** 打开抽屉，可指定默认页签 */
+/** 打开弹窗，可指定默认页签 */
 async function open(id: number, tab = 'basic') {
-  drawerVisible.value = true
+  dialogVisible.value = true
   activeTab.value = tab === 'account' && !checkPermi(['tms:party-user:query']) ? 'basic' : tab
   detailData.value = undefined
+  addressList.value = []
+  addressLoaded.value = false
   loading.value = true
   try {
     const data = await getCustomer(id)
     if (!data) {
       message.error('货主不存在')
-      drawerVisible.value = false
+      dialogVisible.value = false
       return
     }
     detailData.value = data
-    await loadAddressList()
+    if (activeTab.value === 'address') {
+      await loadAddressList()
+    }
   } catch (error) {
-    drawerVisible.value = false
+    dialogVisible.value = false
     throw error
   } finally {
     loading.value = false
@@ -50,8 +56,21 @@ async function open(id: number, tab = 'basic') {
 
 /** 加载常用地址 */
 async function loadAddressList() {
-  addressList.value = await getCustomerAddressList(detailData.value!.id)
+  addressLoading.value = true
+  try {
+    addressList.value = await getCustomerAddressList(detailData.value!.id)
+    addressLoaded.value = true
+  } finally {
+    addressLoading.value = false
+  }
 }
+
+/** 切到常用地址页签时按需加载 */
+watch(activeTab, (tab) => {
+  if (tab === 'address' && detailData.value && !addressLoaded.value) {
+    loadAddressList()
+  }
+})
 
 /** 删除常用地址 */
 async function handleDeleteAddress(id: number) {
@@ -66,57 +85,51 @@ async function handleDeleteAddress(id: number) {
   await loadAddressList()
 }
 
-/** 供父组件打开抽屉 */
+/** 供父组件打开货主详情弹窗 */
 defineExpose({ open })
 </script>
 
 <template>
-  <ElDrawer v-model="drawerVisible" :title="detailData?.name || '货主详情'" size="960px">
+  <Dialog v-model="dialogVisible" :title="detailData?.name || '货主详情'" width="960px">
     <div v-loading="loading">
       <ElTabs v-if="detailData" v-model="activeTab">
         <ElTabPane label="基本信息" name="basic">
           <ElDescriptions :column="2" border>
             <ElDescriptionsItem label="货主编码">{{ detailData.code }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="简称">{{ detailData.shortName || '-' }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="税号">{{ detailData.taxNo || '-' }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="联系人">{{
-              detailData.contactName || '-'
-            }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="联系手机">{{
-              detailData.contactMobile || '-'
-            }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="业务员">{{
-              detailData.principalUserName || '-'
-            }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="简称">{{ detailData.shortName }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="税号">{{ detailData.taxNo }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="联系人">{{ detailData.contactName }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="联系手机">{{ detailData.contactMobile }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="业务员">
+              {{ detailData.principalUserName }}
+            </ElDescriptionsItem>
             <ElDescriptionsItem label="结算方式">
               <DictTag
-                v-if="
-                  detailData.settlementMethod !== undefined && detailData.settlementMethod !== null
-                "
                 :type="DICT_TYPE.TMS_SETTLEMENT_METHOD"
                 :value="detailData.settlementMethod"
               />
             </ElDescriptionsItem>
-            <ElDescriptionsItem label="账期天数">{{
-              detailData.accountPeriodDays ? `${detailData.accountPeriodDays} 天` : '-'
-            }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="授信额度(元)">{{
-              detailData.creditLimit == null ? '不控制' : formatFenToYuan(detailData.creditLimit)
-            }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="状态">
-              <DictTag
-                v-if="detailData.status !== undefined && detailData.status !== null"
-                :type="DICT_TYPE.COMMON_STATUS"
-                :value="detailData.status"
-              />
+            <ElDescriptionsItem label="账期天数">
+              {{ detailData.accountPeriodDays ? `${detailData.accountPeriodDays} 天` : '' }}
             </ElDescriptionsItem>
-            <ElDescriptionsItem label="创建时间">{{
-              formatDateTime(detailData.createTime, '-')
-            }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="备注">{{ detailData.remark || '-' }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="授信额度(元)">
+              {{
+                detailData.creditLimit == null ? '不控制' : formatFenToYuan(detailData.creditLimit)
+              }}
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="状态">
+              <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="创建时间">
+              {{ formatDateTime(detailData.createTime) }}
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="备注">{{ detailData.remark }}</ElDescriptionsItem>
           </ElDescriptions>
         </ElTabPane>
-        <ElTabPane :label="`常用地址（${addressList.length}）`" name="address">
+        <ElTabPane
+          :label="addressLoaded ? `常用地址（${addressList.length}）` : '常用地址'"
+          name="address"
+        >
           <div class="mb-12px flex items-center justify-between">
             <span class="text-12px text-gray-500">
               修改或删除地址不影响已创建的订单，订单保存的是下单时的地址快照
@@ -131,7 +144,7 @@ defineExpose({ open })
               新增地址
             </ElButton>
           </div>
-          <ElTable :data="addressList" border>
+          <ElTable v-loading="addressLoading" :data="addressList" border>
             <ElTableColumn align="center" label="类型" width="130">
               <template #default="{ row }">
                 <DictTag :type="DICT_TYPE.TMS_CUSTOMER_ADDRESS_TYPE" :value="row.addressType" />
@@ -180,5 +193,5 @@ defineExpose({ open })
         </ElTabPane>
       </ElTabs>
     </div>
-  </ElDrawer>
+  </Dialog>
 </template>

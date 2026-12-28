@@ -13,7 +13,6 @@ export interface TmsCustomerSaveReqVO {
   accountPeriodDays?: number // 账期天数
   creditLimit?: number // 授信额度，单位：分；空为不控制
   principalUserId?: number // 负责业务员
-  status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
 }
 
@@ -46,7 +45,6 @@ export interface TmsCustomerRespVO {
 /** TMS 货主分页 Request VO */
 export interface TmsCustomerPageReqVO extends PageParam {
   keyword?: string // 名称或编码
-  contactMobile?: string // 联系手机
   settlementMethod?: number // 默认结算方式，参见 TmsSettlementMethodEnum 枚举
   principalUserId?: number // 负责业务员
   status?: number // 状态，参见 CommonStatusEnum 枚举
@@ -83,10 +81,10 @@ export const getCustomerPage = async (params: TmsCustomerPageReqVO) => {
 }
 
 /** 查询货主精简列表 */
-export const getSimpleCustomerList = async (keyword?: string, status?: number) => {
+export const getSimpleCustomerList = async (status?: number) => {
   return await request.get<TmsCustomerRespVO[]>({
     url: '/tms/customer/simple-list',
-    params: { status, keyword }
+    params: { status }
   })
 }
 

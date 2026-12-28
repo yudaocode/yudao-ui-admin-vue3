@@ -30,7 +30,6 @@ const queryParams = reactive<TmsCustomerPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   keyword: undefined,
-  contactMobile: undefined,
   settlementMethod: undefined,
   principalUserId: undefined,
   status: undefined
@@ -135,15 +134,6 @@ onMounted(handleRefresh)
           @keyup.enter="handleQuery"
         />
       </ElFormItem>
-      <ElFormItem label="联系手机" prop="contactMobile">
-        <ElInput
-          v-model="queryParams.contactMobile"
-          class="!w-200px"
-          clearable
-          placeholder="请输入联系手机"
-          @keyup.enter="handleQuery"
-        />
-      </ElFormItem>
       <ElFormItem label="结算方式" prop="settlementMethod">
         <ElSelect
           v-model="queryParams.settlementMethod"
@@ -222,17 +212,14 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn align="center" label="账期" width="90">
         <template #default="{ row }">
-          {{
-            row.settlementMethod === TmsSettlementMethodEnum.MONTHLY
-              ? `${row.accountPeriodDays} 天`
-              : '-'
-          }}
+          <span v-if="row.settlementMethod === TmsSettlementMethodEnum.MONTHLY">
+            {{ row.accountPeriodDays }} 天
+          </span>
         </template>
       </ElTableColumn>
       <ElTableColumn align="right" label="授信额度(元)" width="140">
         <template #default="{ row }">
           <span v-if="row.creditLimit === undefined || row.creditLimit === null">不控制</span>
-          <span v-else-if="row.creditLimit === 0">0.00（不允许赊欠）</span>
           <span v-else>{{ formatFenToYuan(row.creditLimit) }}</span>
         </template>
       </ElTableColumn>
@@ -249,7 +236,7 @@ onMounted(handleRefresh)
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" fixed="right" label="操作" width="230">
+      <ElTableColumn align="center" fixed="right" label="操作" width="170">
         <template #default="{ row }">
           <ElButton
             v-hasPermi="['tms:customer:update']"
@@ -258,14 +245,6 @@ onMounted(handleRefresh)
             @click="formRef?.open(row.id)"
           >
             编辑
-          </ElButton>
-          <ElButton
-            v-hasPermi="['tms:customer:query']"
-            link
-            type="primary"
-            @click="detailRef?.open(row.id, 'address')"
-          >
-            地址簿
           </ElButton>
           <ElButton
             v-hasPermi="['tms:customer:update']"
@@ -297,6 +276,6 @@ onMounted(handleRefresh)
 
   <!-- 表单弹窗 -->
   <CustomerForm ref="formRef" @success="handleRefresh" />
-  <!-- 详情抽屉 -->
+  <!-- 详情弹窗 -->
   <CustomerDetail ref="detailRef" @change="handleRefresh" />
 </template>

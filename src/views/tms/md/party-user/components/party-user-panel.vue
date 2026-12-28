@@ -73,14 +73,7 @@ watch(() => props.partyId, loadList, { immediate: true })
 
 <template>
   <div>
-    <div class="mb-12px flex items-center justify-between">
-      <span class="text-12px text-gray-500">
-        {{
-          isDriver
-            ? '未绑定账号不影响派车，由调度代为打卡；一个司机只能绑定一个账号'
-            : '一个货主可绑定多个账号；菜单与按钮权限在「系统管理 / 角色管理」手动分配'
-        }}
-      </span>
+    <div class="mb-12px flex justify-end">
       <ElButton
         v-if="!isDriver || list.length === 0"
         v-hasPermi="['tms:party-user:bind']"

@@ -3,7 +3,6 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TmsPartyUserBindReqVO } from '@/api/tms/md/party-user'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { bindPartyUser } from '@/api/tms/md/party-user'
 import { UserSelect } from '@/views/system/user/components'
@@ -33,11 +32,6 @@ function open() {
     partyId: props.partyId
   }
   nextTick(() => formRef.value?.clearValidate())
-}
-
-/** 记录选中的系统用户 */
-function handleUserChange(user: UserSimpleRespVO | UserSimpleRespVO[] | undefined) {
-  formData.value.userId = Array.isArray(user) ? user[0]?.id : user?.id
 }
 
 /** 提交表单 */
@@ -81,16 +75,7 @@ defineExpose({ open })
       label-width="90px"
     >
       <ElFormItem label="系统用户" prop="userId">
-        <UserSelect :model-value="formData.userId" @change="handleUserChange" />
-      </ElFormItem>
-      <ElFormItem label="备注" prop="remark">
-        <ElInput
-          v-model="formData.remark"
-          :rows="2"
-          maxlength="500"
-          placeholder="请输入备注"
-          type="textarea"
-        />
+        <UserSelect v-model="formData.userId" />
       </ElFormItem>
     </ElForm>
     <template #footer>

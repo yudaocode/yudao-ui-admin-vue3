@@ -82,6 +82,11 @@ export const isImageFile = (
   })
 }
 
+/** 判断文件是否为 PDF；支持文件名和 URL，忽略查询参数和锚点 */
+export const isPdf = (url: null | string | undefined): boolean => {
+  return !!url && /\.pdf(?:[?#]|$)/i.test(url)
+}
+
 const FILE_TYPE_ALIASES: Record<string, string[]> = {
   doc: ['docx'],
   ppt: ['pptx'],

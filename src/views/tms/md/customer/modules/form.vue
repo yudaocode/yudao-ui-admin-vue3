@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { TmsCustomerSaveReqVO } from '@/api/tms/md/customer'
 
 import { createCustomer, getCustomer, updateCustomer } from '@/api/tms/md/customer'
-import { CommonStatusEnum, DICT_TYPE, TmsSettlementMethodEnum } from '@/utils/constants'
+import { DICT_TYPE, TmsSettlementMethodEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { UserSelect } from '@/views/system/user/components'
@@ -31,15 +31,13 @@ const defaultData: Partial<TmsCustomerSaveReqVO> = {
   accountPeriodDays: 30,
   creditLimit: undefined,
   principalUserId: undefined,
-  status: CommonStatusEnum.ENABLE,
   remark: undefined
 }
 const formData = ref<Partial<TmsCustomerSaveReqVO>>({ ...defaultData }) // 授信额度在表单里以元为单位
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '货主名称不能为空', trigger: 'blur' }],
   settlementMethod: [{ required: true, message: '结算方式不能为空', trigger: 'change' }],
-  accountPeriodDays: [{ required: true, message: '账期天数不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
+  accountPeriodDays: [{ required: true, message: '账期天数不能为空', trigger: 'blur' }]
 })
 const isMonthly = computed(
   () => formData.value.settlementMethod === TmsSettlementMethodEnum.MONTHLY
@@ -120,7 +118,7 @@ defineExpose({ open })
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="110px"
+      label-width="120px"
     >
       <ElRow :gutter="20">
         <ElCol :span="24"><ElDivider content-position="left">基本信息</ElDivider></ElCol>
@@ -159,19 +157,6 @@ defineExpose({ open })
             <UserSelect v-model="formData.principalUserId" />
           </ElFormItem>
         </ElCol>
-        <ElCol :span="12">
-          <ElFormItem label="状态" prop="status">
-            <ElRadioGroup v-model="formData.status">
-              <ElRadio
-                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-                :key="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </ElRadio>
-            </ElRadioGroup>
-          </ElFormItem>
-        </ElCol>
         <ElCol :span="24"><ElDivider content-position="left">结算信息</ElDivider></ElCol>
         <ElCol :span="12">
           <ElFormItem label="结算方式" prop="settlementMethod">
@@ -202,6 +187,9 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="授信额度(元)" prop="creditLimit">
+            <template #label>
+              <Tooltip message="留空表示不控制；超额只预警，不拦截下单" title="授信额度(元)" />
+            </template>
             <ElInputNumber
               v-model="formData.creditLimit"
               :controls="false"
@@ -210,7 +198,6 @@ defineExpose({ open })
               class="!w-1/1"
               placeholder="留空表示不控制"
             />
-            <span class="text-12px text-gray-500">留空表示不控制；超额只预警，不拦截下单</span>
           </ElFormItem>
         </ElCol>
         <ElCol :span="24">
