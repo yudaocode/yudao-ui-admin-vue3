@@ -22,6 +22,13 @@ export const ExamQuestionTypeEnum = {
   ESSAY: 5 // 简答题
 } as const
 
+/** 试题难度枚举 */
+export const ExamQuestionDifficultyEnum = {
+  EASY: 1, // 简单
+  MEDIUM: 2, // 中等
+  HARD: 3 // 困难
+} as const
+
 /** 判断题作答枚举 */
 export const ExamJudgeAnswerEnum = {
   TRUE: 'TRUE', // 正确

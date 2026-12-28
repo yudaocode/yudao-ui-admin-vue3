@@ -125,7 +125,13 @@ defineExpose({ open })
         <ElInput v-model="formData.name" placeholder="请输入名称" />
       </ElFormItem>
       <ElFormItem label="显示顺序" prop="sort">
-        <ElInputNumber v-model="formData.sort" :min="0" :precision="0" controls-position="right" />
+        <ElInputNumber
+          v-model="formData.sort"
+          :min="0"
+          :precision="0"
+          class="!w-full"
+          controls-position="right"
+        />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElRadioGroup v-model="formData.status">

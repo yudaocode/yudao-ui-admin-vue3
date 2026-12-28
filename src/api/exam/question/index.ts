@@ -1,0 +1,206 @@
+import request from '@/config/axios'
+
+/** 考试试题新增/修改 Request VO */
+export interface ExamQuestionSaveReqVO {
+  id?: number // 编号
+  bankId: number // 题库编号
+  knowledgeId?: number // 知识点编号，0 表示未关联
+  type: number // 题型，参见 ExamQuestionTypeEnum 枚举
+  difficulty: number // 难度，参见 ExamQuestionDifficultyEnum 枚举
+  stem: string // 题干，填空题用 ___ 表示空位
+  options?: ExamQuestionOption[] // 选项列表，用于单选、多选
+  standardAnswer: ExamQuestionStandardAnswer // 标准答案
+  scoreRule?: ExamScoreRule // 判分规则
+  analysis?: string // 答案解析
+  allowAttachment?: boolean // 是否允许上传附件，用于简答
+  defaultScore: number // 默认分值
+  status: number // 状态，参见 CommonStatusEnum 枚举
+}
+
+/** 考试试题批量更新状态 Request VO */
+export interface ExamQuestionUpdateStatusReqVO {
+  ids: number[] // 试题编号列表
+  status: number // 状态，参见 CommonStatusEnum 枚举
+}
+
+/** 考试试题移动题库 Request VO */
+export interface ExamQuestionUpdateBankReqVO {
+  ids: number[] // 试题编号列表
+  bankId: number // 目标题库编号
+}
+
+/** 考试试题 Response VO */
+export interface ExamQuestionRespVO {
+  id: number // 编号
+  bankId: number // 题库编号
+  bankName?: string // 题库名称
+  knowledgeId?: number // 知识点编号
+  knowledgeName?: string // 知识点名称
+  type: number // 题型，参见 ExamQuestionTypeEnum 枚举
+  difficulty: number // 难度，参见 ExamQuestionDifficultyEnum 枚举
+  stem?: string // 题干，列表中不返回
+  stemText?: string // 题干的纯文本摘要
+  options?: ExamQuestionOption[] // 选项列表，列表中不返回
+  standardAnswer?: ExamQuestionStandardAnswer // 标准答案，列表中不返回
+  scoreRule?: ExamScoreRule // 判分规则
+  analysis?: string // 答案解析，列表中不返回
+  autoMark: boolean // 是否自动判分
+  allowAttachment: boolean // 是否允许上传附件
+  defaultScore: number // 默认分值
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  createTime: Date // 创建时间
+}
+
+/** 考试试题统计 Response VO */
+export interface ExamQuestionStatRespVO {
+  paperCount: number // 使用该试题的试卷数
+  answerCount: number // 已判分的作答人次
+  rightCount: number // 正确人次
+  partialCount: number // 部分正确人次
+  wrongUserCount: number // 错题本收录人数
+}
+
+/** 考试试题分页 Request VO */
+export interface ExamQuestionPageReqVO extends PageParam {
+  bankId?: number // 题库编号
+  stem?: string // 题干关键字
+  type?: number // 题型，参见 ExamQuestionTypeEnum 枚举
+  difficulty?: number // 难度，参见 ExamQuestionDifficultyEnum 枚举
+  knowledgeId?: number // 知识点编号，包含它的全部下级
+  status?: number // 状态，参见 CommonStatusEnum 枚举
+}
+
+/** 考试试题文本导入 Request VO */
+export interface ExamQuestionTextImportReqVO {
+  bankId: number // 题库编号
+  text: string // 试题文本
+  skipDuplicate?: boolean // 是否跳过疑似重复的试题
+}
+
+/** 考试试题导入 Response VO */
+export interface ExamQuestionImportRespVO {
+  items: ExamQuestionImportItemRespVO[] // 预检明细列表
+  validCount: number // 通过数，包含疑似重复
+  duplicateCount: number // 疑似重复数
+  errorCount: number // 错误数
+  importCount: number // 实际导入数，预检时为 0
+}
+
+/** 试题选项 */
+export interface ExamQuestionOption {
+  key?: string // 选项标识，例如 A、B；判断题固定为 TRUE、FALSE
+  content?: string // 选项内容
+}
+
+/** 试题标准答案 */
+export interface ExamQuestionStandardAnswer {
+  values?: string[] // 正确选项标识列表，用于单选、多选、判断
+  blanks?: string[][] // 每个空的可接受答案列表，用于填空
+  text?: string // 参考答案，用于简答
+  keywords?: string[] // 得分关键词，用于简答的关键词初评
+}
+
+/** 试题判分规则 */
+export interface ExamScoreRule {
+  partialScoreMode?: number // 多选题漏选判分方式，参见 ExamPartialScoreModeEnum 枚举
+  blankOrdered?: boolean // 填空题是否要求按空位顺序匹配
+  ignoreCase?: boolean // 是否忽略大小写
+  trimSpace?: boolean // 是否忽略首尾空格
+  keywordAutoScore?: boolean // 简答题是否按关键词初评
+}
+
+/** 考试试题导入预检明细 Response VO */
+export interface ExamQuestionImportItemRespVO {
+  startLine: number // 起始行号，从 1 开始
+  endLine: number // 结束行号
+  knowledgeName?: string // 知识点名称
+  question: ExamQuestionSaveReqVO // 解析出的试题
+  duplicate: boolean // 是否疑似重复
+  errors: string[] // 错误列表，为空表示通过
+}
+
+/** 新增试题 */
+export const createQuestion = async (data: ExamQuestionSaveReqVO) => {
+  return await request.post<number>({ url: '/exam/question/create', data })
+}
+
+/** 更新试题 */
+export const updateQuestion = async (data: ExamQuestionSaveReqVO) => {
+  return await request.put<boolean>({ url: '/exam/question/update', data })
+}
+
+/** 批量更新试题状态 */
+export const updateQuestionStatusList = async (data: ExamQuestionUpdateStatusReqVO) => {
+  return await request.put<boolean>({ url: '/exam/question/update-status-list', data })
+}
+
+/** 批量移动试题到其它题库 */
+export const updateQuestionBankList = async (data: ExamQuestionUpdateBankReqVO) => {
+  return await request.put<boolean>({ url: '/exam/question/update-bank-list', data })
+}
+
+/** 删除试题 */
+export const deleteQuestion = async (id: number) => {
+  return await request.delete<boolean>({ url: '/exam/question/delete?id=' + id })
+}
+
+/** 查询试题 */
+export const getQuestion = async (id: number) => {
+  return await request.get<ExamQuestionRespVO>({ url: '/exam/question/get?id=' + id })
+}
+
+/** 查询试题的使用与作答统计 */
+export const getQuestionStat = async (id: number) => {
+  return await request.get<ExamQuestionStatRespVO>({ url: '/exam/question/get-stat?id=' + id })
+}
+
+/** 查询试题分页 */
+export const getQuestionPage = async (params: ExamQuestionPageReqVO) => {
+  return await request.get<PageResult<ExamQuestionRespVO>>({ url: '/exam/question/page', params })
+}
+
+/** 导出试题 Excel */
+export const exportQuestionExcel = async (params: ExamQuestionPageReqVO) => {
+  return await request.download<Blob>({ url: '/exam/question/export-excel', params })
+}
+
+/** 预检文本中的试题 */
+export const parseQuestionText = async (data: ExamQuestionTextImportReqVO) => {
+  return await request.post<ExamQuestionImportRespVO>({ url: '/exam/question/parse-text', data })
+}
+
+/** 导入文本中的试题 */
+export const importQuestionText = async (data: ExamQuestionTextImportReqVO) => {
+  return await request.post<ExamQuestionImportRespVO>({ url: '/exam/question/import-text', data })
+}
+
+/** 查询试题导入模板 */
+export const getImportTemplate = async () => {
+  return await request.download<Blob>({ url: '/exam/question/get-import-template' })
+}
+
+/** 预检 Excel 中的试题 */
+export const parseQuestionExcel = async (data: FormData) => {
+  return await request.upload<{ data: ExamQuestionImportRespVO }>({
+    url: '/exam/question/parse-excel',
+    data
+  })
+}
+
+/** 导入 Excel 中的试题 */
+export const importQuestionExcel = async (data: FormData) => {
+  return await request.upload<{ data: ExamQuestionImportRespVO }>({
+    url: '/exam/question/import',
+    data
+  })
+}
+
+/** 导出 Excel 中预检未通过的行 */
+export const exportImportErrorExcel = async (data: FormData) => {
+  return await request.download<Blob>({
+    url: '/exam/question/export-import-error-excel',
+    method: 'POST',
+    headersType: 'multipart/form-data',
+    data
+  })
+}
