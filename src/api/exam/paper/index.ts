@@ -109,9 +109,9 @@ export interface ExamPaperComposeSaveQuestionReqVO {
 
 /** 试卷大题 */
 export interface ExamPaperSection {
-  key?: string // 大题标识，试卷内唯一
-  title?: string // 大题标题
-  mode?: number // 出题方式：固定、随机
+  key: string // 大题标识，试卷内唯一
+  title: string // 大题标题
+  mode: number // 出题方式：固定、随机
   sort?: number // 显示顺序
 }
 

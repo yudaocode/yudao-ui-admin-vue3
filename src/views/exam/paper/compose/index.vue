@@ -172,24 +172,12 @@ async function loadCompose() {
       return
     }
     paper.value = data.paper
-    // TODO @AI：加载这么高，是不是复杂了？agents md 里怎么约束这个情况的呀。
     sections.value = data.sections.map((section) => ({
-      key: section.key!,
-      title: section.title ?? '',
-      mode: section.mode!,
+      ...section,
       questions: data.questions.filter((item) => item.sectionKey === section.key),
       rules: data.rules
         .filter((rule) => rule.sectionKey === section.key)
-        .map((rule) => ({
-          bankId: rule.bankId,
-          bankName: rule.bankName,
-          knowledgeId: rule.knowledgeId ?? 0,
-          knowledgeName: rule.knowledgeName,
-          questionType: rule.questionType,
-          difficulty: rule.difficulty || undefined, // 0 表示不限，编辑时置空
-          questionCount: rule.questionCount,
-          score: rule.score
-        }))
+        .map((rule) => ({ ...rule, difficulty: rule.difficulty || undefined })) // 0 表示不限，编辑时置空
     }))
     if (!activeSection.value) {
       activeKey.value = sections.value[0]?.key ?? ''
@@ -397,7 +385,6 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
 watch(activeKey, () => (checkedIds.value = []))
 
 /** 抽题规则或固定试题变化时，重新试算可用题量 */
-// TODO @AI：下面的是不是要空行噢？useEventListener、onBeforeRouteLeave；agents md 怎么规定的？
 watch(
   () => JSON.stringify([saveData.value.rules, allQuestions.value.map((item) => item.questionId)]),
   () => {
@@ -412,7 +399,11 @@ watch(
     loadStocksDebounced()
   }
 )
+
+/** 有未保存的修改时，阻止关闭或刷新浏览器 */
 useEventListener(window, 'beforeunload', handleBeforeUnload)
+
+/** 有未保存的修改时，离开页面前确认 */
 onBeforeRouteLeave(async () => {
   if (!dirty.value) {
     return true

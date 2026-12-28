@@ -255,7 +255,7 @@ onMounted(getList)
       <!-- 列表 -->
       <ContentWrap>
         <ElTable v-loading="loading" :data="list">
-          <ElTableColumn label="试卷名称" min-width="160" show-overflow-tooltip>
+          <ElTableColumn label="试卷名称" min-width="240" fixed="left" show-overflow-tooltip>
             <template #default="scope">
               <ElButton link type="primary" @click="previewRef?.open(scope.row.id)">
                 {{ scope.row.name }}

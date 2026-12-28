@@ -1,0 +1,119 @@
+<!-- 考试详情：考生与成绩、在考监控、考情统计 -->
+<script lang="ts" setup>
+import type { ExamExaminationRespVO } from '@/api/exam/examination'
+
+import { getExam } from '@/api/exam/examination'
+import {
+  DICT_TYPE,
+  ExamStandardAnswerVisibleTypeOptions,
+  ExamDisplayStatusEnum,
+  ExamScoreVisibleTypeOptions,
+  getExamEnumLabel
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { checkPermi } from '@/utils/permission'
+
+import CandidateList from './modules/candidate-list.vue'
+import MonitorList from './modules/monitor-list.vue'
+import StatisticsPanel from './modules/statistics-panel.vue'
+
+defineOptions({ name: 'ExamExaminationDetail' })
+
+const route = useRoute()
+
+const examinationId = parseId(route.params.examinationId)!
+const loading = ref(true)
+const exam = ref<ExamExaminationRespVO>()
+const activeTab = ref('candidate')
+const readonly = computed(
+  () =>
+    exam.value?.displayStatus === ExamDisplayStatusEnum.DRAFT ||
+    exam.value?.displayStatus === ExamDisplayStatusEnum.ARCHIVED
+) // 草稿与归档只能查看
+
+/** 加载考试 */
+async function loadExam() {
+  loading.value = true
+  try {
+    exam.value = await getExam(examinationId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(loadExam)
+</script>
+
+<template>
+  <ContentWrap v-loading="loading">
+    <template v-if="exam">
+      <div class="mb-10px flex items-center gap-10px">
+        <span class="text-18px font-bold">{{ exam.name }}</span>
+        <DictTag :type="DICT_TYPE.EXAM_DISPLAY_STATUS" :value="exam.displayStatus" />
+      </div>
+      <ElDescriptions :column="4">
+        <ElDescriptionsItem label="试卷">{{ exam.paperName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="开考时间">
+          {{ formatDateTime(exam.startTime) }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="截止时间">{{ formatDateTime(exam.endTime) }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="作答限时">
+          {{ exam.durationMinutes ? `${exam.durationMinutes} 分钟` : '不限' }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="及格 / 满分">
+          {{ exam.passScore }} / {{ exam.fullScore }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="成绩公布">
+          {{ getExamEnumLabel(ExamScoreVisibleTypeOptions, exam.scoreVisibleType)
+          }}{{ exam.scorePublishTime ? '（已公布）' : '' }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="答案公布">
+          {{
+            getExamEnumLabel(ExamStandardAnswerVisibleTypeOptions, exam.standardAnswerVisibleType)
+          }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="证书模板">
+          {{ exam.certificateTemplateName }}
+        </ElDescriptionsItem>
+      </ElDescriptions>
+    </template>
+  </ContentWrap>
+
+  <ContentWrap v-if="exam">
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="考生与成绩" lazy name="candidate">
+        <CandidateList
+          :active="activeTab === 'candidate'"
+          :examination-id="examinationId"
+          :readonly="readonly"
+        />
+      </ElTabPane>
+      <ElTabPane
+        v-if="checkPermi(['exam:examination:monitor'])"
+        label="在考监控"
+        lazy
+        name="monitor"
+      >
+        <MonitorList
+          :active="activeTab === 'monitor'"
+          :examination-id="examinationId"
+          :readonly="readonly"
+        />
+      </ElTabPane>
+      <ElTabPane
+        v-if="checkPermi(['exam:examination:query'])"
+        label="统计与勘误"
+        lazy
+        name="statistics"
+      >
+        <StatisticsPanel
+          :active="activeTab === 'statistics'"
+          :examination-id="examinationId"
+          :readonly="readonly"
+        />
+      </ElTabPane>
+    </ElTabs>
+  </ContentWrap>
+</template>
