@@ -42,7 +42,7 @@ export interface LmsCourseRespVO {
   introduction?: string // 课程短简介
   description?: string // 课程详情，富文本
   status: number // 课程状态
-  publishTime?: number // 最近发布时间
+  publishTime?: Date // 最近发布时间
   disableSelfLearning: boolean // 是否禁止自主选课
   sequential: boolean // 是否按顺序解锁课时
   allowDrag: boolean // 是否允许拖动进度
@@ -55,7 +55,7 @@ export interface LmsCourseRespVO {
   lecturerIds?: number[] // 讲师编号列表
   lecturerNames?: string[] // 讲师姓名列表
   sort: number // 显示顺序
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** LMS 课程更新状态 Request VO */

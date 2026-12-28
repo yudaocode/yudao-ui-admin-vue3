@@ -1,4 +1,4 @@
-import type { LmsCourseLessonSimpleRespVO } from '@/api/lms/course/lesson'
+import type { LmsCourseLessonRespVO } from '@/api/lms/course/lesson'
 
 import request from '@/config/axios'
 
@@ -17,10 +17,10 @@ export interface LmsCourseChapterRespVO {
   name: string // 章节名称
   description?: string // 章节说明
   sort: number // 显示顺序
-  lessons: LmsCourseLessonSimpleRespVO[] // 课时列表
+  lessons: LmsCourseLessonRespVO[] // 课时列表
 }
 
-/** 查询课程大纲 */
+/** 查询课程章节列表 */
 export const getChapterList = async (courseId: number) => {
   return await request.get<LmsCourseChapterRespVO[]>({
     url: '/lms/course-chapter/list?courseId=' + courseId
