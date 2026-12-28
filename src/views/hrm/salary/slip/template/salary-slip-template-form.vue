@@ -50,6 +50,7 @@ const optionEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>
 async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
+  formData.value.id = id
   await nextTick()
   dialogTitle.value = t(id ? 'action.update' : 'action.create')
   formLoading.value = true

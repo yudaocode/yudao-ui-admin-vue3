@@ -34,6 +34,7 @@ async function open(workItemId: number, id?: number, remainingHours = 0) {
     formData.value.remainingHours = Math.max(remainingHours - formData.value.actualHours, 0)
     return
   }
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getWorkItemWorkLog(id)
