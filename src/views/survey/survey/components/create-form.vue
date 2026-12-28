@@ -7,12 +7,14 @@ import type { SurveyCreateReqVO } from '@/api/survey/survey'
 import { createSurvey } from '@/api/survey/survey'
 
 import BaseFields from './base-fields.vue'
-import { useCreateDialog } from './use-create-dialog'
 
 defineOptions({ name: 'SurveyCreateForm' })
 
-// TODO @AI：不要搞这种封装吧，有点过度了。
-const { dialogVisible, formLoading, submitCreate } = useCreateDialog()
+const message = useMessage()
+const { push } = useRouter()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
 
 const defaultData: Partial<SurveyCreateReqVO> = {
   title: '',
@@ -37,7 +39,18 @@ async function submitForm() {
   if (!valid) {
     return
   }
-  await submitCreate(() => createSurvey(formData.value as SurveyCreateReqVO))
+  let id: number
+  formLoading.value = true
+  try {
+    // 提交请求
+    id = await createSurvey(formData.value as SurveyCreateReqVO)
+    message.success('操作成功')
+    dialogVisible.value = false
+  } finally {
+    formLoading.value = false
+  }
+  // 进入设计页
+  await push({ name: 'SurveyDetail', params: { id }, query: { tab: 'design' } })
 }
 
 /** 重置表单 */
