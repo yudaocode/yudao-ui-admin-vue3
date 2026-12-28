@@ -2,15 +2,6 @@ import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/
 
 import request from '@/config/axios'
 
-/** 考生端的刷题统计 Response VO */
-export interface ExamPracticeStatRespVO {
-  totalCount: number // 累计刷题数
-  practiceDays: number // 近 90 天的打卡天数
-  continuousDays: number // 连续打卡天数；今天未刷题时，从昨天开始计算
-  rightRate?: number // 正确率，单位：%；没有刷题时为空
-  days: ExamPracticeStatDayRespVO[] // 近 90 天的每日刷题数，按日期正序
-}
-
 /** 考生端的刷题题库 Response VO */
 export interface ExamPracticeBankRespVO {
   id: number // 题库编号
@@ -55,7 +46,6 @@ export interface ExamPracticeAnswerReqVO {
   mode: number // 模式，参见 ExamPracticeModeEnum 枚举
   questionId: number // 试题编号
   userAnswer?: string[] // 作答：选择、判断为选项标识；填空为每个空的内容；简答的第 1 个元素为正文
-  durationSeconds?: number // 用时，单位：秒
 }
 
 /** 考生端的刷题判分 Response VO */
@@ -76,41 +66,33 @@ export interface ExamPracticeSelfJudgeReqVO {
   right: boolean // 是否答对
 }
 
-/** 每日刷题数 */
-export interface ExamPracticeStatDayRespVO {
-  date: string // 日期，格式为 yyyy-MM-dd
-  count: number // 刷题数
-}
-
-/** 查询刷题统计 */
-export const getPracticeStat = async () => {
-  return await request.get<ExamPracticeStatRespVO>({ url: '/exam/practice/get-stat' })
-}
-
 /** 查询对本人开放刷题的题库列表 */
 export const getPracticeBankList = async () => {
-  return await request.get<ExamPracticeBankRespVO[]>({ url: '/exam/practice/bank-list' })
+  return await request.get<ExamPracticeBankRespVO[]>({ url: '/exam/portal/practice/bank-list' })
 }
 
 /** 开始刷题 */
 export const startPractice = async (data: ExamPracticeStartReqVO) => {
-  return await request.post<ExamPracticeStartRespVO>({ url: '/exam/practice/start', data })
+  return await request.post<ExamPracticeStartRespVO>({ url: '/exam/portal/practice/start', data })
 }
 
 /** 查询刷题的试题 */
 export const getPracticeQuestion = async (questionId: number, mode: number) => {
   return await request.get<ExamPracticeQuestionRespVO>({
-    url: '/exam/practice/get-question',
+    url: '/exam/portal/practice/get-question',
     params: { questionId, mode }
   })
 }
 
 /** 刷题作答 */
 export const answerPractice = async (data: ExamPracticeAnswerReqVO) => {
-  return await request.post<ExamPracticeAnswerRespVO>({ url: '/exam/practice/answer', data })
+  return await request.post<ExamPracticeAnswerRespVO>({ url: '/exam/portal/practice/answer', data })
 }
 
 /** 简答题自评 */
 export const selfJudgePractice = async (data: ExamPracticeSelfJudgeReqVO) => {
-  return await request.put<ExamPracticeAnswerRespVO>({ url: '/exam/practice/self-judge', data })
+  return await request.put<ExamPracticeAnswerRespVO>({
+    url: '/exam/portal/practice/self-judge',
+    data
+  })
 }

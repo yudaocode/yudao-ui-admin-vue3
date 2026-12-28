@@ -124,6 +124,11 @@ export const checkFileType = (file: File, accepts: string[]): boolean => {
   })
 }
 
+/** 判断文件是否为 Excel：xls、xlsx */
+export const isExcelFile = (file: File): boolean => {
+  return checkFileType(file, ['xls'])
+}
+
 /** 判断文件大小是否在上限内：maxSize 单位 MB，等于上限放行，不传或非正数不限制 */
 export const checkFileSize = (file: { size?: number }, maxSize?: number): boolean => {
   if (!maxSize || maxSize <= 0 || file.size === undefined) {

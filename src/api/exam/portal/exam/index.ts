@@ -108,25 +108,25 @@ export interface ExamPortalAnswerDetailQuestionRespVO {
 
 /** 查询我的考试概览 */
 export const getExamOverview = async () => {
-  return await request.get<ExamPortalExamOverviewRespVO>({ url: '/exam/portal-exam/get-overview' })
+  return await request.get<ExamPortalExamOverviewRespVO>({ url: '/exam/portal/exam/get-overview' })
 }
 
 /** 查询考前确认信息 */
 export const getPreCheck = async (examinationId: number) => {
   return await request.get<ExamPortalPreCheckRespVO>({
-    url: '/exam/portal-exam/get-pre-check?examinationId=' + examinationId
+    url: '/exam/portal/exam/get-pre-check?examinationId=' + examinationId
   })
 }
 
 /** 开考 */
 export const startAnswer = async (data: ExamPortalAnswerStartReqVO) => {
-  return await request.post<number>({ url: '/exam/portal-exam/start-answer', data })
+  return await request.post<number>({ url: '/exam/portal/exam/start-answer', data })
 }
 
 /** 查询我的历史答卷分页 */
 export const getAnswerPage = async (params: PageParam) => {
   return await request.get<PageResult<ExamPortalAnswerRespVO>>({
-    url: '/exam/portal-exam/answer-page',
+    url: '/exam/portal/exam/answer-page',
     params
   })
 }
@@ -134,6 +134,6 @@ export const getAnswerPage = async (params: PageParam) => {
 /** 查询我的答卷详情 */
 export const getAnswerDetail = async (id: number) => {
   return await request.get<ExamPortalAnswerDetailRespVO>({
-    url: '/exam/portal-exam/get-answer-detail?id=' + id
+    url: '/exam/portal/exam/get-answer-detail?id=' + id
   })
 }

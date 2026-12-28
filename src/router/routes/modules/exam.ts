@@ -23,7 +23,7 @@ const routes: AppRouteRecordRaw[] = [
         path: 'manage/paper-compose/:paperId(\\d+)',
         name: 'ExamPaperCompose',
         meta: {
-          title: '组卷',
+          title: '试卷组卷',
           noCache: true,
           hidden: true,
           activeMenu: '/exam/manage/paper'

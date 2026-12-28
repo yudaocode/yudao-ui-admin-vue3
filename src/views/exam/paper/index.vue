@@ -268,12 +268,12 @@ onMounted(getList)
               <DictTag :type="DICT_TYPE.EXAM_PAPER_MODE" :value="scope.row.mode" />
             </template>
           </ElTableColumn>
-          <ElTableColumn label="总分 / 自动判分" align="center" width="120">
+          <ElTableColumn label="总分 / 自动判分" align="center" width="145">
             <template #default="scope">
               {{ scope.row.totalScore }} / {{ scope.row.objectiveScore }}
             </template>
           </ElTableColumn>
-          <ElTableColumn label="题数 / 时长" align="center" width="120">
+          <ElTableColumn label="题数 / 时长" align="center" width="145">
             <template #default="scope">
               {{ scope.row.questionCount }} 题 / {{ scope.row.suggestMinutes }} 分钟
             </template>

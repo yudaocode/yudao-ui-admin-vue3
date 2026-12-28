@@ -43,7 +43,6 @@ export interface ExamMonitorAnswerRespVO {
 export interface ExamAnswerEventRespVO {
   id: number // 编号
   eventType: number // 事件类型，参见 ExamEventTypeEnum 枚举
-  durationMs?: number // 离开时长，单位：毫秒
   payload?: ExamAnswerEventPayload // 事件内容
   operatorUserId?: number // 操作人编号，为空表示系统或考生触发
   operatorUserName?: string // 操作人姓名

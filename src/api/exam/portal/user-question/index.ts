@@ -33,22 +33,15 @@ export interface ExamUserQuestionRespVO {
 /** 查询个人题本分页 */
 export const getUserQuestionPage = async (params: ExamUserQuestionPageReqVO) => {
   return await request.get<PageResult<ExamUserQuestionRespVO>>({
-    url: '/exam/user-question/page',
+    url: '/exam/portal/user-question/page',
     params
-  })
-}
-
-/** 查询个人题本 */
-export const getUserQuestion = async (questionId: number) => {
-  return await request.get<ExamUserQuestionRespVO>({
-    url: '/exam/user-question/get?questionId=' + questionId
   })
 }
 
 /** 更新收藏 */
 export const updateFavorite = async (questionId: number, favorite: boolean) => {
   return await request.put<boolean>({
-    url: '/exam/user-question/update-favorite',
+    url: '/exam/portal/user-question/update-favorite',
     params: { questionId, favorite }
   })
 }
@@ -56,6 +49,6 @@ export const updateFavorite = async (questionId: number, favorite: boolean) => {
 /** 移出错题 */
 export const removeWrongQuestion = async (questionId: number) => {
   return await request.put<boolean>({
-    url: '/exam/user-question/remove-wrong?questionId=' + questionId
+    url: '/exam/portal/user-question/remove-wrong?questionId=' + questionId
   })
 }
