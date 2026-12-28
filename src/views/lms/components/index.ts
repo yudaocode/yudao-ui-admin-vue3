@@ -1,5 +1,1 @@
 export { default as AttachmentList } from './attachment-list.vue'
-export { default as HomeworkHistory } from './homework-history.vue'
-export { default as LessonViewer } from './lesson-viewer.vue'
-export { default as QaContent } from './qa-content.vue'
-export { default as ReasonForm } from './reason-form.vue'

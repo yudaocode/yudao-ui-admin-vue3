@@ -1,21 +1,13 @@
 <!-- 证书验真公开页，无需登录 -->
 <script lang="ts" setup>
-import type { LmsCertificateVerifyRespVO } from '@/api/lms/cert/certificate'
+import type { LmsCertificateVerifyRespVO } from '@/api/lms/certificate'
 
-import { verifyCertificate } from '@/api/lms/cert/certificate'
-import { LmsCertificateStatus } from '@/utils/constants'
+import { verifyCertificate } from '@/api/lms/certificate'
 import { formatDate } from '@/utils/date'
 
-defineOptions({ name: 'LmsCertificateVerify' })
+import { CERTIFICATE_VERIFY_STATUS_MAP } from './constants'
 
-// TODO @AI：应该有字典的吧。。。。
-// TODO @AI：如果没有字典，是不是应该 constants 里枚举噢。就是自己页面的，模块里的 constants 里；
-const STATUS_MAP: Record<number, { icon: 'error' | 'success' | 'warning'; title: string }> = {
-  [LmsCertificateStatus.VALID]: { icon: 'success', title: '证书有效' },
-  [LmsCertificateStatus.EXPIRING]: { icon: 'success', title: '证书有效，即将到期' },
-  [LmsCertificateStatus.EXPIRED]: { icon: 'warning', title: '证书已过期' },
-  [LmsCertificateStatus.REVOKED]: { icon: 'error', title: '证书已撤销' }
-} // 未登录时不加载字典，状态文案在页面内维护
+defineOptions({ name: 'LmsCertificateVerify' })
 
 const route = useRoute()
 
@@ -23,7 +15,7 @@ const loading = ref(true)
 const certificate = ref<LmsCertificateVerifyRespVO>()
 const verifyCode = computed(() => String(route.params.verifyCode ?? ''))
 const status = computed(() =>
-  certificate.value ? STATUS_MAP[certificate.value.status] : undefined
+  certificate.value ? CERTIFICATE_VERIFY_STATUS_MAP[certificate.value.status] : undefined
 )
 
 /** 查询证书；验真码不存在或请求过于频繁时，由请求层提示原因 */

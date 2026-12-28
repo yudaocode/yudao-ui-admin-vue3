@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 /** LMS 证书模板保存 Request VO */
-export interface LmsCertTemplateSaveReqVO {
+export interface LmsCertificateTemplateSaveReqVO {
   id?: number // 模板编号，修改时必填
   name: string // 模板名称
   title: string // 证书主标题
@@ -15,7 +15,7 @@ export interface LmsCertTemplateSaveReqVO {
 }
 
 /** LMS 证书模板 Response VO */
-export interface LmsCertTemplateRespVO {
+export interface LmsCertificateTemplateRespVO {
   id: number // 模板编号
   name: string // 模板名称
   title: string // 证书主标题
@@ -30,29 +30,31 @@ export interface LmsCertTemplateRespVO {
 }
 
 /** 查询证书模板列表 */
-export const getCertTemplateList = async (name?: string) => {
-  return await request.get<LmsCertTemplateRespVO[]>({
-    url: '/lms/cert-template/list',
+export const getCertificateTemplateList = async (name?: string) => {
+  return await request.get<LmsCertificateTemplateRespVO[]>({
+    url: '/lms/certificate-template/list',
     params: { name }
   })
 }
 
 /** 查询证书模板 */
-export const getCertTemplate = async (id: number) => {
-  return await request.get<LmsCertTemplateRespVO>({ url: '/lms/cert-template/get?id=' + id })
+export const getCertificateTemplate = async (id: number) => {
+  return await request.get<LmsCertificateTemplateRespVO>({
+    url: '/lms/certificate-template/get?id=' + id
+  })
 }
 
 /** 新增证书模板 */
-export const createCertTemplate = async (data: LmsCertTemplateSaveReqVO) => {
-  return await request.post<number>({ url: '/lms/cert-template/create', data })
+export const createCertificateTemplate = async (data: LmsCertificateTemplateSaveReqVO) => {
+  return await request.post<number>({ url: '/lms/certificate-template/create', data })
 }
 
 /** 更新证书模板 */
-export const updateCertTemplate = async (data: LmsCertTemplateSaveReqVO) => {
-  return await request.put<boolean>({ url: '/lms/cert-template/update', data })
+export const updateCertificateTemplate = async (data: LmsCertificateTemplateSaveReqVO) => {
+  return await request.put<boolean>({ url: '/lms/certificate-template/update', data })
 }
 
 /** 删除证书模板 */
-export const deleteCertTemplate = async (id: number) => {
-  return await request.delete<boolean>({ url: '/lms/cert-template/delete?id=' + id })
+export const deleteCertificateTemplate = async (id: number) => {
+  return await request.delete<boolean>({ url: '/lms/certificate-template/delete?id=' + id })
 }

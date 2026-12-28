@@ -7,7 +7,7 @@ import type { LmsCourseSaveReqVO } from '@/api/lms/course'
 import { createCourse, getCourse, updateCourse } from '@/api/lms/course'
 import { FileUpload, ImageUpload } from '@/components/upload'
 import { CategorySelect } from '@/views/lms/category/components'
-import { CertTemplateSelect } from '@/views/lms/cert/components'
+import { CertificateTemplateSelect } from '@/views/lms/certificate/template/components'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
 import { buildAttachment } from '@/views/lms/utils'
 
@@ -173,7 +173,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="完课证书" prop="certificateTemplateId">
-            <CertTemplateSelect v-model="formData.certificateTemplateId" class="!w-full" />
+            <CertificateTemplateSelect v-model="formData.certificateTemplateId" class="!w-full" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

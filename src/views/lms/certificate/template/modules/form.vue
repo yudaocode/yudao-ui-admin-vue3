@@ -1,31 +1,26 @@
 <!-- 证书模板新增和编辑表单 -->
 <script lang="ts" setup>
-// TODO @AI：整个页面的结构，需要调整下噢；
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { LmsCertTemplateSaveReqVO } from '@/api/lms/cert/template'
+import type { LmsCertificateTemplateSaveReqVO } from '@/api/lms/certificate/template'
 
-import { createCertTemplate, getCertTemplate, updateCertTemplate } from '@/api/lms/cert/template'
+import {
+  createCertificateTemplate,
+  getCertificateTemplate,
+  updateCertificateTemplate
+} from '@/api/lms/certificate/template'
 import { ImageUpload } from '@/components/upload'
-import { CertCard } from '@/views/lms/cert/components'
+import { CertificateCard } from '@/views/lms/certificate/components'
 
-defineOptions({ name: 'LmsCertTemplateForm' })
+defineOptions({ name: 'LmsCertificateTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
 
-// TODO @AI：我们项目里，一般不通过这样的方式噢。agents md 里搞下；都是手写的哈；不要 for 循环这种；
-const IMAGE_FIELDS = [
-  { prop: 'backgroundUrl', label: '底图' },
-  { prop: 'logoUrl', label: 'Logo' },
-  { prop: 'sealUrl', label: '公章' },
-  { prop: 'signatureUrl', label: '签名' }
-] as const // 图片字段
-
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}证书模板`)
 const formLoading = ref(false)
-const defaultData: LmsCertTemplateSaveReqVO = {
+const defaultData: LmsCertificateTemplateSaveReqVO = {
   name: '',
   title: '',
   content: '',
@@ -36,7 +31,7 @@ const defaultData: LmsCertTemplateSaveReqVO = {
   signatureUrl: '',
   signerName: ''
 }
-const formData = ref<LmsCertTemplateSaveReqVO>({ ...defaultData })
+const formData = ref<LmsCertificateTemplateSaveReqVO>({ ...defaultData })
 const formRules = reactive<FormRules>({
   name: [{ required: true, whitespace: true, message: '模板名称不能为空', trigger: 'blur' }],
   title: [{ required: true, whitespace: true, message: '证书主标题不能为空', trigger: 'blur' }],
@@ -46,7 +41,7 @@ const formRules = reactive<FormRules>({
   ]
 })
 const formRef = ref<FormInstance>()
-const certCardRef = ref<InstanceType<typeof CertCard>>()
+const certificateCardRef = ref<InstanceType<typeof CertificateCard>>()
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -58,7 +53,7 @@ async function open(id?: number) {
   formData.value.id = id
   formLoading.value = true
   try {
-    formData.value = await getCertTemplate(id)
+    formData.value = await getCertificateTemplate(id)
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -73,7 +68,7 @@ async function handlePreview() {
   if (!valid) {
     return
   }
-  certCardRef.value?.openPreview(formData.value)
+  certificateCardRef.value?.openPreview(formData.value)
 }
 
 /** 提交表单 */
@@ -87,9 +82,9 @@ async function submitForm() {
   try {
     // 提交请求
     if (formData.value.id) {
-      await updateCertTemplate(formData.value)
+      await updateCertificateTemplate(formData.value)
     } else {
-      await createCertTemplate(formData.value)
+      await createCertificateTemplate(formData.value)
     }
     message.success('操作成功')
     dialogVisible.value = false
@@ -117,8 +112,8 @@ defineExpose({ open })
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      data-testid="lms-cert-tpl-form"
-      label-width="100px"
+      data-testid="lms-certificate-template-form"
+      label-width="110px"
     >
       <ElFormItem label="模板名称" prop="name">
         <ElInput v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
@@ -127,6 +122,12 @@ defineExpose({ open })
         <ElInput v-model="formData.title" maxlength="30" placeholder="请输入证书主标题" />
       </ElFormItem>
       <ElFormItem label="正文文案" prop="content">
+        <template #label>
+          <Tooltip
+            message="支持占位符：{userName} 持证人、{courseName} 课程或计划、{issueDate} 发证日期"
+            title="正文文案"
+          />
+        </template>
         <ElInput
           v-model="formData.content"
           :rows="4"
@@ -135,10 +136,6 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-        <!-- TODO @AI：tips 里；类似这种的，都处理掉噢；agents md 里面应该有的吧 。 -->
-        <div class="text-12px text-[var(--el-text-color-secondary)]">
-          支持占位符：{userName} 持证人、{courseName} 课程或计划、{issueDate} 发证日期
-        </div>
       </ElFormItem>
       <ElFormItem label="颁发机构" prop="issuerName">
         <ElInput v-model="formData.issuerName" maxlength="50" placeholder="请输入颁发机构" />
@@ -151,10 +148,40 @@ defineExpose({ open })
         />
       </ElFormItem>
       <ElRow :gutter="16">
-        <ElCol v-for="item in IMAGE_FIELDS" :key="item.prop" :md="12" :xs="24">
-          <ElFormItem :label="item.label" :prop="item.prop">
+        <ElCol :md="12" :xs="24">
+          <ElFormItem label="底图" prop="backgroundUrl">
             <ImageUpload
-              v-model="formData[item.prop]"
+              v-model="formData.backgroundUrl"
+              :accept="['png', 'jpg', 'jpeg']"
+              height="90px"
+              width="140px"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :md="12" :xs="24">
+          <ElFormItem label="Logo" prop="logoUrl">
+            <ImageUpload
+              v-model="formData.logoUrl"
+              :accept="['png', 'jpg', 'jpeg']"
+              height="90px"
+              width="140px"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :md="12" :xs="24">
+          <ElFormItem label="公章" prop="sealUrl">
+            <ImageUpload
+              v-model="formData.sealUrl"
+              :accept="['png', 'jpg', 'jpeg']"
+              height="90px"
+              width="140px"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :md="12" :xs="24">
+          <ElFormItem label="签名" prop="signatureUrl">
+            <ImageUpload
+              v-model="formData.signatureUrl"
               :accept="['png', 'jpg', 'jpeg']"
               height="90px"
               width="140px"
@@ -170,5 +197,5 @@ defineExpose({ open })
     </template>
   </Dialog>
   <!-- 预览弹窗 -->
-  <CertCard ref="certCardRef" />
+  <CertificateCard ref="certificateCardRef" />
 </template>

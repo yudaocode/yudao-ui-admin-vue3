@@ -1,34 +1,35 @@
 <!-- 证书模板页 -->
 <script lang="ts" setup>
-// TODO @AI：有点不太对，应该有个 index.ts？然后 template 可以放到 /Users/yunai/Java/yudao-lms/yudao-ui-admin-vue3/src/views/lms/cert/template 里？index 对应的是 /Users/yunai/Java/yudao-lms/yudao-ui-admin-vue3/src/views/lms/cert/certificate.vue？
-// TODO @AI：cert 是不是应该全称噢。我们项目，貌似缩写的比较少噢；
 import type { FormInstance } from 'element-plus'
 
-import type { LmsCertTemplateRespVO } from '@/api/lms/cert/template'
+import type { LmsCertificateTemplateRespVO } from '@/api/lms/certificate/template'
 
-import { deleteCertTemplate, getCertTemplateList } from '@/api/lms/cert/template'
+import {
+  deleteCertificateTemplate,
+  getCertificateTemplateList
+} from '@/api/lms/certificate/template'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import { CertCard } from '@/views/lms/cert/components'
+import { CertificateCard } from '@/views/lms/certificate/components'
 
-import TemplateForm from './modules/template-form.vue'
+import TemplateForm from './modules/form.vue'
 
-defineOptions({ name: 'LmsCertTemplate' })
+defineOptions({ name: 'LmsCertificateTemplate' })
 
 const message = useMessage()
 
 const loading = ref(true)
-const list = ref<LmsCertTemplateRespVO[]>([])
+const list = ref<LmsCertificateTemplateRespVO[]>([])
 const queryParams = reactive<{ name?: string }>({ name: undefined })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof TemplateForm>>()
-const certCardRef = ref<InstanceType<typeof CertCard>>()
+const certificateCardRef = ref<InstanceType<typeof CertificateCard>>()
 
 /** 查询模板列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await getCertTemplateList(queryParams.name)
+    list.value = await getCertificateTemplateList(queryParams.name)
   } finally {
     loading.value = false
   }
@@ -46,8 +47,8 @@ function handleForm(id?: number) {
 }
 
 /** 预览模板 */
-function handlePreview(row: LmsCertTemplateRespVO) {
-  certCardRef.value?.openPreview(row)
+function handlePreview(row: LmsCertificateTemplateRespVO) {
+  certificateCardRef.value?.openPreview(row)
 }
 
 /** 删除模板 */
@@ -57,7 +58,7 @@ async function handleDelete(id: number) {
   } catch {
     return
   }
-  await deleteCertTemplate(id)
+  await deleteCertificateTemplate(id)
   message.success('删除成功')
   await getList()
 }
@@ -96,7 +97,7 @@ onMounted(getList)
           重置
         </ElButton>
         <ElButton
-          v-hasPermi="['lms:cert-template:create']"
+          v-hasPermi="['lms:certificate-template:create']"
           plain
           type="primary"
           @click="handleForm()"
@@ -114,7 +115,7 @@ onMounted(getList)
       <ElTableColumn label="模板名称" min-width="160" show-overflow-tooltip>
         <template #default="{ row }">
           <ElLink
-            v-if="checkPermi(['lms:cert-template:query'])"
+            v-if="checkPermi(['lms:certificate-template:query'])"
             type="primary"
             underline="never"
             @click="handlePreview(row)"
@@ -133,7 +134,7 @@ onMounted(getList)
       <ElTableColumn align="center" fixed="right" label="操作" width="120">
         <template #default="{ row }">
           <ElButton
-            v-hasPermi="['lms:cert-template:update']"
+            v-hasPermi="['lms:certificate-template:update']"
             link
             type="primary"
             @click="handleForm(row.id)"
@@ -141,7 +142,7 @@ onMounted(getList)
             编辑
           </ElButton>
           <ElButton
-            v-hasPermi="['lms:cert-template:delete']"
+            v-hasPermi="['lms:certificate-template:delete']"
             link
             type="danger"
             @click="handleDelete(row.id)"
@@ -153,8 +154,8 @@ onMounted(getList)
     </ElTable>
   </ContentWrap>
 
-  <!-- 表单弹窗 -->
+  <!-- 表单弹窗：新增或编辑证书模板 -->
   <TemplateForm ref="formRef" @success="getList" />
   <!-- 预览弹窗 -->
-  <CertCard ref="certCardRef" />
+  <CertificateCard ref="certificateCardRef" />
 </template>

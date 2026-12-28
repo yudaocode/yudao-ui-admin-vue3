@@ -1,4 +1,4 @@
-import type { LmsCertificateRespVO } from '@/api/lms/cert/certificate'
+import type { LmsCertificateRespVO } from '@/api/lms/certificate'
 import type { LmsCreditRecordRespVO } from '@/api/lms/study/credit-record'
 
 import request from '@/config/axios'
@@ -116,9 +116,9 @@ export const signIn = async (data: LmsPortalSignInReqVO) => {
 }
 
 /** 查询我的证书分页 */
-export const getMyCertPage = async (params: PageParam) => {
+export const getMyCertificatePage = async (params: PageParam) => {
   return await request.get<PageResult<LmsCertificateRespVO>>({
-    url: '/lms/portal/cert/page',
+    url: '/lms/portal/certificate/page',
     params
   })
 }

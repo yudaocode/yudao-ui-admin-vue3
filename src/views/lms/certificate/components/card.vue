@@ -1,15 +1,14 @@
 <!-- 证书弹窗：按横向 A4 版式展示证书，支持打印或另存 PDF -->
 <script lang="ts" setup>
-// TODO @AI：这个应该放在哪里合适点？
-import type { LmsCertificateRespVO } from '@/api/lms/cert/certificate'
-import type { LmsCertTemplateSaveReqVO } from '@/api/lms/cert/template'
+import type { LmsCertificateRespVO } from '@/api/lms/certificate'
+import type { LmsCertificateTemplateSaveReqVO } from '@/api/lms/certificate/template'
 
 import { useResizeObserver } from '@vueuse/core'
 
 import { LmsCertificateStatus } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
-defineOptions({ name: 'LmsCertCard' })
+defineOptions({ name: 'LmsCertificateCard' })
 
 const message = useMessage()
 const { resolve } = useRouter()
@@ -40,7 +39,7 @@ const content = computed(() => {
     issueDate: formatDate(certificate.value.issueTime, DATE_FORMAT)
   }
   return (template.value?.content ?? '').replace(
-    /\{(userName|courseName|issueDate)\}/g, // TODO @AI：“\”多余了？
+    /{(userName|courseName|issueDate)}/g,
     (_, name: string) => variables[name]
   )
 }) // 替换占位符后的正文
@@ -60,7 +59,7 @@ function open(data: LmsCertificateRespVO) {
 }
 
 /** 使用示例数据预览模板 */
-function openPreview(data: LmsCertTemplateSaveReqVO) {
+function openPreview(data: LmsCertificateTemplateSaveReqVO) {
   const now = new Date()
   certificate.value = {
     userName: '张三',
@@ -129,7 +128,7 @@ defineExpose({ open, openPreview })
     <div
       v-if="template"
       ref="cardRef"
-      data-testid="lms-cert-card"
+      data-testid="lms-certificate-card"
       style="
         position: relative;
         width: 100%;

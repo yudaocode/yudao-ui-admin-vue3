@@ -2,20 +2,17 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { LmsCertificatePageReqVO, LmsCertificateRespVO } from '@/api/lms/cert/certificate'
+import type { LmsCertificatePageReqVO, LmsCertificateRespVO } from '@/api/lms/certificate'
 
-import {
-  getCertificatePage,
-  restoreCertificate,
-  revokeCertificate
-} from '@/api/lms/cert/certificate'
+import { getCertificatePage, restoreCertificate } from '@/api/lms/certificate'
 import { LMS_DICT_TYPE } from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
-import { CertCard } from '@/views/lms/cert/components'
-import { ReasonForm } from '@/views/lms/components'
+import { CertificateCard } from '@/views/lms/certificate/components'
 import { CourseSelect } from '@/views/lms/course/components'
+
+import RevokeForm from './modules/revoke-form.vue'
 
 defineOptions({ name: 'LmsCertificate' })
 
@@ -33,8 +30,8 @@ const queryParams = reactive<LmsCertificatePageReqVO>({
   issueTime: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const certCardRef = ref<InstanceType<typeof CertCard>>()
-const revokeFormRef = ref<InstanceType<typeof ReasonForm>>()
+const certificateCardRef = ref<InstanceType<typeof CertificateCard>>()
+const revokeFormRef = ref<InstanceType<typeof RevokeForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -62,12 +59,12 @@ async function handleReset() {
 
 /** 查看证书 */
 function handlePreview(row: LmsCertificateRespVO) {
-  certCardRef.value?.open(row)
+  certificateCardRef.value?.open(row)
 }
 
 /** 撤销证书 */
 function handleRevoke(row: LmsCertificateRespVO) {
-  revokeFormRef.value?.open((reason) => revokeCertificate({ id: row.id, reason }))
+  revokeFormRef.value?.open(row.id)
 }
 
 /** 恢复已撤销的证书 */
@@ -212,14 +209,7 @@ onMounted(handleQuery)
   </ContentWrap>
 
   <!-- 证书弹窗 -->
-  <CertCard ref="certCardRef" />
+  <CertificateCard ref="certificateCardRef" />
   <!-- 表单弹窗：撤销证书 -->
-  <!-- TODO @AI：这种是不是不应该用通用组件噢，还是独立会好点噢。 -->
-  <ReasonForm
-    ref="revokeFormRef"
-    label="撤销原因"
-    tip="撤销后证书不能打印，验真页显示已撤销"
-    title="撤销证书"
-    @success="handleRefresh"
-  />
+  <RevokeForm ref="revokeFormRef" @success="handleRefresh" />
 </template>

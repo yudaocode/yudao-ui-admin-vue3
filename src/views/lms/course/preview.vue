@@ -10,7 +10,7 @@ import { previewLesson } from '@/api/lms/course/lesson'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { LMS_DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils'
-import { LessonViewer } from '@/views/lms/components'
+import { LessonViewer } from '@/views/lms/course/components'
 
 defineOptions({ name: 'LmsCoursePreview' })
 

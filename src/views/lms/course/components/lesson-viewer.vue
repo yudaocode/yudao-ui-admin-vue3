@@ -1,6 +1,5 @@
 <!-- 课时内容查看器：视频、音频、PDF、图文、外链与作业要求 -->
 <script lang="ts" setup>
-// TODO @AI：这个是不是放到对应的模块噢。
 import { FilePreview } from '@/components/file-preview'
 import { LmsLessonType } from '@/utils/constants'
 

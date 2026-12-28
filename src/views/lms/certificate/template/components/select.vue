@@ -1,22 +1,21 @@
 <!-- 证书模板选择器，0 表示不发证 -->
 <script lang="ts" setup>
-// TODO @AI：这个是不是应该放到后续的 template/components 啥里？
-import type { LmsCertTemplateRespVO } from '@/api/lms/cert/template'
+import type { LmsCertificateTemplateRespVO } from '@/api/lms/certificate/template'
 
-import { getCertTemplateList } from '@/api/lms/cert/template'
+import { getCertificateTemplateList } from '@/api/lms/certificate/template'
 import { checkPermi } from '@/utils/permission'
 
-defineOptions({ name: 'LmsCertTemplateSelect' })
+defineOptions({ name: 'LmsCertificateTemplateSelect' })
 
 const modelValue = defineModel<number>()
 
-const list = ref<LmsCertTemplateRespVO[]>([])
-const hasQueryPermission = checkPermi(['lms:cert-template:query'])
+const list = ref<LmsCertificateTemplateRespVO[]>([])
+const hasQueryPermission = checkPermi(['lms:certificate-template:query'])
 
 /** 初始化 */
 onMounted(async () => {
   if (hasQueryPermission) {
-    list.value = await getCertTemplateList()
+    list.value = await getCertificateTemplateList()
   }
 })
 </script>
