@@ -8,10 +8,11 @@ import {
   deleteFileConfig,
   deleteFileConfigList,
   getFileConfigPage,
+  rebuildFileUrls,
   testFileConfig,
   updateFileConfigMaster
 } from '@/api/infra/file-config'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, InfraFileStorageEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { openWindow } from '@/utils/window'
@@ -23,6 +24,7 @@ defineOptions({ name: 'InfraFileConfig' })
 const message = useMessage()
 
 const loading = ref(true)
+const rebuildingId = ref<number>()
 const total = ref(0)
 const list = ref<FileConfigRespVO[]>([])
 const queryParams = reactive<FileConfigPageReqVO>({
@@ -109,6 +111,29 @@ async function handleMaster(id: number) {
   await updateFileConfigMaster(id)
   message.success('操作成功')
   await handleRefresh()
+}
+
+/** 重建当前配置下的历史文件地址 */
+async function handleRebuild(row: FileConfigRespVO) {
+  if (rebuildingId.value !== undefined) {
+    return
+  }
+  rebuildingId.value = row.id
+  try {
+    await message.confirm(
+      `将按「${row.name}」当前配置重建历史文件地址，不会迁移文件。请确认文件已按原路径存放在目标桶中。`,
+      '重建文件地址'
+    )
+  } catch {
+    rebuildingId.value = undefined
+    return
+  }
+  try {
+    const count = await rebuildFileUrls(row.id)
+    message.success(count ? `已更新 ${count} 条文件地址` : '没有需要更新的文件地址')
+  } finally {
+    rebuildingId.value = undefined
+  }
 }
 
 /** 测试文件配置，上传成功后可访问测试文件 */
@@ -221,7 +246,7 @@ onMounted(handleQuery)
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <ElTableColumn label="操作" align="center" width="240px">
+      <ElTableColumn label="操作" align="center" width="320px">
         <template #default="scope">
           <ElButton
             link
@@ -241,6 +266,17 @@ onMounted(handleQuery)
             主配置
           </ElButton>
           <ElButton link type="primary" @click="handleTest(scope.row.id)"> 测试 </ElButton>
+          <ElButton
+            v-if="scope.row.storage === InfraFileStorageEnum.S3"
+            v-hasPermi="['infra:file-config:update']"
+            link
+            type="primary"
+            :loading="rebuildingId === scope.row.id"
+            :disabled="rebuildingId !== undefined"
+            @click="handleRebuild(scope.row)"
+          >
+            重建文件地址
+          </ElButton>
           <ElButton
             link
             type="danger"

@@ -121,6 +121,18 @@ async function handleDeleteBatch() {
 
 /** 初始化 */
 onMounted(handleQuery)
+
+// 从文件配置页切回缓存的列表时，保留筛选和分页，重新获取地址及私有桶签名
+let refreshOnActivate = false
+onDeactivated(() => {
+  refreshOnActivate = true
+})
+onActivated(() => {
+  if (refreshOnActivate) {
+    refreshOnActivate = false
+    return handleRefresh()
+  }
+})
 </script>
 
 <template>

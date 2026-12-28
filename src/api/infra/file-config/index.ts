@@ -70,7 +70,16 @@ export const createFileConfig = async (data: FileConfigSaveReqVO) => {
 
 /** 更新文件配置 */
 export const updateFileConfig = async (data: FileConfigSaveReqVO) => {
-  return await request.put<boolean>({ url: '/infra/file-config/update', data })
+  return await request.put<boolean>({ url: '/infra/file-config/update', data, timeout: 300000 })
+}
+
+/** 按当前 S3 配置重建历史文件地址，返回更新条数 */
+export const rebuildFileUrls = async (id: number) => {
+  return await request.put<number>({
+    url: '/infra/file-config/rebuild-urls',
+    params: { id },
+    timeout: 300000
+  })
 }
 
 /** 删除文件配置 */

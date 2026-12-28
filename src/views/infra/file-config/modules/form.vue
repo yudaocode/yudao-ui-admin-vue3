@@ -196,6 +196,14 @@ defineExpose({ open })
         </ElRadioGroup>
       </ElFormItem>
       <!-- S3 -->
+      <ElAlert
+        v-if="formData.id && formData.storage === InfraFileStorageEnum.S3"
+        class="mb-16px"
+        type="warning"
+        show-icon
+        :closable="false"
+        title="访问地址变更后，保存时会自动更新历史文件地址。更换存储桶前，请先按原路径迁移文件。"
+      />
       <ElFormItem
         v-if="formData.storage === InfraFileStorageEnum.S3"
         label="节点地址"
