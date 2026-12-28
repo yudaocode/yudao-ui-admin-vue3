@@ -2,13 +2,12 @@ import request from '@/config/axios'
 
 /** 在考监控汇总 Response VO */
 export interface ExamMonitorSummaryRespVO {
-  serverTime: Date // 服务器时间，用于校准倒计时
   candidateCount: number // 应考人数
   notStartedCount: number // 未开考人数
   answeringCount: number // 答题中的答卷数
   onlineCount: number // 答题中且在线的答卷数
   submittedCount: number // 已交卷，且没有再次答题的人数
-  warnCount: number // 切屏次数达到 2 次的在考答卷数
+  warnCount: number // 切屏次数达到告警阈值的在考答卷数
 }
 
 /** 在考监控答卷分页 Request VO */

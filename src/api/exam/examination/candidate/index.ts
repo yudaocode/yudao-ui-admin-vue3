@@ -41,8 +41,9 @@ export interface ExamCandidateAddReqVO {
 export interface ExamCandidateAdjustReqVO {
   examinationId: number // 考试编号
   ids: number[] // 考生编号列表
-  extraMinutes: number // 个人加时，单位：分钟；是调整后的值，不是增量
-  extraAttempts: number // 个人加考次数；是调整后的值，不是增量
+  extraMinutes?: number // 个人加时，单位：分钟；是调整后的值，不是增量；为空表示不修改
+  extraAttempts?: number // 个人加考次数；是调整后的值，不是增量；为空表示不修改
+  updateCustomEndTime: boolean // 是否修改个人截止时间
   customEndTime?: Date // 个人截止时间，为空表示使用考试的截止时间
   reason: string // 调整原因
 }

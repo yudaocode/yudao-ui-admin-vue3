@@ -18,16 +18,9 @@ export interface ExamPaperSaveReqVO {
 /** 考试试卷组卷保存 Request VO */
 export interface ExamPaperComposeSaveReqVO {
   id: number // 试卷编号
-  version: number // 乐观锁版本号
   sections: ExamPaperComposeSaveSectionReqVO[] // 大题列表
   rules: ExamPaperComposeSaveRuleReqVO[] // 抽题规则列表
   questions: ExamPaperComposeSaveQuestionReqVO[] // 固定试题列表
-}
-
-/** 考试试卷复制 Response VO */
-export interface ExamPaperCopyRespVO {
-  id: number // 新试卷编号
-  invalidQuestionIds: number[] // 已停用或已删除的试题编号列表，需要在组卷时替换
 }
 
 /** 考试试卷 Response VO */
@@ -44,7 +37,6 @@ export interface ExamPaperRespVO {
   status: number // 状态，参见 ExamPaperStatusEnum 枚举
   publishTime?: Date // 发布时间
   examCount?: number // 使用该试卷的考试数
-  version: number // 乐观锁版本号
   remark?: string // 试卷说明
   createTime: Date // 创建时间
 }
@@ -84,7 +76,6 @@ export interface ExamPaperPreviewRespVO {
   name: string // 试卷名称
   status: number // 状态，参见 ExamPaperStatusEnum 枚举
   remark?: string // 试卷说明
-  seed: number // 抽题种子，相同种子的试题相同
   totalScore: number // 总分
   suggestMinutes: number // 建议作答时长，单位：分钟
   sections: ExamPaperPreviewSectionRespVO[] // 大题列表
@@ -103,7 +94,7 @@ export interface ExamPaperComposeSaveRuleReqVO {
   bankId: number // 题库编号
   knowledgeId?: number // 知识点编号，0 表示不限
   questionType: number // 题型，参见 ExamQuestionTypeEnum 枚举
-  difficulty?: number // 难度，参见 ExamQuestionDifficultyEnum 枚举；0 表示不限
+  difficulty?: number // 难度，参见 ExamQuestionDifficultyEnum 枚举；为空表示不限
   questionCount: number // 抽题数
   score: number // 每题分值
 }
@@ -166,9 +157,9 @@ export interface ExamPaperPreviewQuestionRespVO {
   stem: string // 题干
   options?: ExamQuestionOption[] // 选项列表
   allowAttachment?: boolean // 是否允许上传附件
-  standardAnswer?: ExamQuestionStandardAnswer // 标准答案；不需要答案时为空
-  scoreRule?: ExamScoreRule // 判分规则；不需要答案时为空
-  analysis?: string // 答案解析；不需要答案时为空
+  standardAnswer?: ExamQuestionStandardAnswer // 标准答案
+  scoreRule?: ExamScoreRule // 判分规则
+  analysis?: string // 答案解析
 }
 
 /** 新增试卷 */
@@ -183,7 +174,7 @@ export const updatePaper = async (data: ExamPaperSaveReqVO) => {
 
 /** 更新试卷的大题、抽题规则与固定试题 */
 export const updatePaperCompose = async (data: ExamPaperComposeSaveReqVO) => {
-  return await request.put<number>({ url: '/exam/paper/update-compose', data })
+  return await request.put<boolean>({ url: '/exam/paper/update-compose', data })
 }
 
 /** 更新试卷状态 */
@@ -192,13 +183,13 @@ export const updatePaperStatus = async (id: number, status: number) => {
 }
 
 /** 发布试卷 */
-export const publishPaper = async (id: number, version: number) => {
-  return await request.put<boolean>({ url: '/exam/paper/publish', params: { id, version } })
+export const publishPaper = async (id: number) => {
+  return await request.put<boolean>({ url: '/exam/paper/publish?id=' + id })
 }
 
 /** 复制试卷 */
 export const copyPaper = async (id: number) => {
-  return await request.post<ExamPaperCopyRespVO>({ url: '/exam/paper/copy?id=' + id })
+  return await request.post<number>({ url: '/exam/paper/copy?id=' + id })
 }
 
 /** 删除试卷 */
@@ -234,23 +225,7 @@ export const getPaperRuleStockList = async (data: ExamPaperRuleStockReqVO) => {
   })
 }
 
-/** 查询试卷使用的、已开放刷题的题库列表 */
-export const getPracticeBankNameList = async (id: number) => {
-  return await request.get<string[]>({ url: '/exam/paper/practice-bank-list?id=' + id })
-}
-
 /** 查询试卷预览 */
-export const getPaperPreview = async (id: number, seed?: number) => {
-  return await request.get<ExamPaperPreviewRespVO>({
-    url: '/exam/paper/get-preview',
-    params: { id, seed }
-  })
-}
-
-/** 查询试卷打印数据 */
-export const getPaperPrint = async (id: number, withAnswer: boolean, seed?: number) => {
-  return await request.get<ExamPaperPreviewRespVO>({
-    url: '/exam/paper/get-print',
-    params: { id, withAnswer, seed }
-  })
+export const getPaperPreview = async (id: number) => {
+  return await request.get<ExamPaperPreviewRespVO>({ url: '/exam/paper/get-preview?id=' + id })
 }

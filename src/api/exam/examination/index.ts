@@ -3,7 +3,6 @@ import request from '@/config/axios'
 /** 考试场次新增/修改 Request VO */
 export interface ExamExaminationSaveReqVO {
   id?: number // 编号
-  version?: number // 乐观锁版本号，修改时必填
   name: string // 考试名称
   categoryId?: number // 分类编号，0 表示未分类
   paperId: number // 试卷编号
@@ -32,7 +31,6 @@ export interface ExamExaminationSaveReqVO {
 /** 考试场次 Response VO */
 export interface ExamExaminationRespVO {
   id: number // 编号
-  version: number // 乐观锁版本号
   name: string // 考试名称
   categoryId?: number // 分类编号，0 表示未分类
   categoryName?: string // 分类名称
@@ -79,26 +77,12 @@ export interface ExamExaminationPageReqVO extends PageParam {
   startTime?: string[] // 开考时间
 }
 
-/** 考试发布预览 Response VO */
-export interface ExamExaminationScopePreviewRespVO {
-  userCount: number // 将生成的考生人数
-  depts: ExamExaminationScopePreviewDeptRespVO[] // 部门人数列表
-  skippedUserNames: string[] // 被跳过的指定人员，已停用或已删除
-  practiceBankNames: string[] // 试卷使用的、已开放刷题的题库名称，存在泄题风险
-}
-
 /** 考试防作弊与乱序配置 */
 export interface ExamAntiCheatConfig {
   shuffleQuestion?: boolean // 是否打乱大题内的试题顺序
   shuffleOption?: boolean // 是否打乱选项顺序
   maxSwitchCount?: number // 最多切屏次数，超过后自动收卷；0 表示不限制
   singleSession?: boolean // 是否只允许一个设备作答
-}
-
-/** 部门人数 */
-export interface ExamExaminationScopePreviewDeptRespVO {
-  deptName?: string // 部门名称
-  userCount: number // 人数
 }
 
 /** 新增考试 */
@@ -116,9 +100,9 @@ export const deleteExam = async (id: number) => {
   return await request.delete<boolean>({ url: '/exam/examination/delete?id=' + id })
 }
 
-/** 发布考试 */
-export const publishExam = async (id: number, version: number) => {
-  return await request.put<boolean>({ url: '/exam/examination/publish', params: { id, version } })
+/** 发布考试，返回生成的考生人数 */
+export const publishExam = async (id: number) => {
+  return await request.put<number>({ url: '/exam/examination/publish?id=' + id })
 }
 
 /** 撤回考试 */
@@ -157,11 +141,4 @@ export const getExamPage = async (params: ExamExaminationPageReqVO) => {
 /** 查询考试精简列表 */
 export const getSimpleExamList = async () => {
   return await request.get<ExamExaminationRespVO[]>({ url: '/exam/examination/simple-list' })
-}
-
-/** 查询参考范围预览 */
-export const getExamScopePreview = async (id: number) => {
-  return await request.get<ExamExaminationScopePreviewRespVO>({
-    url: '/exam/examination/get-scope-preview?id=' + id
-  })
 }
