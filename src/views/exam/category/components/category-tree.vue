@@ -15,26 +15,41 @@ const emit = defineEmits<{ change: [categoryId: number | undefined] }>()
 const treeRef = ref<TreeInstance>()
 const treeData = ref<Tree[]>([])
 const filterText = ref('')
+let currentNodeId: number | undefined // 当前选中的分类编号
 
 /** 按名称过滤 */
 function filterNode(name: string, data: Recordable) {
   return !name || data.name.includes(name)
 }
 
-/** 选中分类；0 表示全部 */
+/** 选中分类；再次点击已选中的分类时取消选中，回到查询全部 */
 function handleNodeClick(data: Recordable) {
-  emit('change', data.id || undefined)
+  if (currentNodeId === data.id) {
+    treeRef.value?.setCurrentKey(undefined)
+    currentNodeId = undefined
+    emit('change', undefined)
+  } else {
+    currentNodeId = data.id
+    emit('change', data.id)
+  }
+}
+
+/** 清空选中状态与搜索条件 */
+function reset() {
+  currentNodeId = undefined
+  filterText.value = ''
+  treeRef.value?.setCurrentKey(undefined)
 }
 
 watch(filterText, (value) => treeRef.value?.filter(value))
 
 /** 初始化 */
 onMounted(async () => {
-  const data = await getSimpleCategoryList(props.type)
-  treeData.value = [{ id: 0, name: '全部分类', children: handleTree(data) }] as unknown as Tree[]
-  await nextTick()
-  treeRef.value?.setCurrentKey(0)
+  treeData.value = handleTree(await getSimpleCategoryList(props.type))
 })
+
+/** 供父组件清空选中状态 */
+defineExpose({ reset })
 </script>
 
 <template>

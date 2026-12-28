@@ -17,7 +17,6 @@ const bank = defineModel<ExamBankRespVO>('bank') // 选中的题库，由组件�
 
 const treeRef = ref<TreeInstance>()
 const bankList = ref<ExamBankRespVO[]>([])
-const treeData = computed(() => [{ id: 0, name: '全部题库', children: bankList.value }])
 const filterText = ref('')
 
 /** 按名称过滤 */
@@ -25,19 +24,25 @@ function filterNode(name: string, data: Recordable) {
   return !name || data.name.includes(name)
 }
 
-/** 选中题库；0 表示全部 */
+/** 选中题库；再次点击已选中的题库时取消选中，回到查询全部 */
 function handleNodeClick(data: Recordable) {
-  const bankId = data.id || undefined
-  modelValue.value = bankId
-  bank.value = bankList.value.find((item) => item.id === bankId)
-  emit('change', bankId, bank.value)
+  if (modelValue.value === data.id) {
+    modelValue.value = undefined
+    bank.value = undefined
+    treeRef.value?.setCurrentKey(undefined)
+    emit('change', undefined, undefined)
+  } else {
+    modelValue.value = data.id
+    bank.value = bankList.value.find((item) => item.id === data.id)
+    emit('change', data.id, bank.value)
+  }
 }
 
-/** 按选中的编号高亮节点，并回填完整的题库 */
+/** 按选中的编号高亮节点，并回填完整的题库；编号为空时不高亮 */
 async function syncCurrent() {
   bank.value = bankList.value.find((item) => item.id === modelValue.value)
   await nextTick()
-  treeRef.value?.setCurrentKey(modelValue.value ?? 0)
+  treeRef.value?.setCurrentKey(modelValue.value)
 }
 
 watch(filterText, (value) => treeRef.value?.filter(value))
@@ -61,7 +66,7 @@ onMounted(async () => {
     </ElInput>
     <ElTree
       ref="treeRef"
-      :data="treeData"
+      :data="bankList"
       :expand-on-click-node="false"
       :filter-node-method="filterNode"
       :props="{ label: 'name', children: 'children' }"
