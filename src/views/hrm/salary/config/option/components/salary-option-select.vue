@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryOptionSelect' })
@@ -43,7 +43,7 @@ async function init() {
   if (optionList.value.length === 0) {
     loading.value = true
     try {
-      optionList.value = await getSalaryOptionSimpleList(props.adjustable)
+      optionList.value = await getSimpleSalaryOptionList(props.adjustable)
     } finally {
       loading.value = false
     }
@@ -51,11 +51,24 @@ async function init() {
   return optionList.value
 }
 
-defineExpose({ init })
+/** 格式化选中值 */
+function format(value?: number[]) {
+  const codes = (arguments.length > 0 ? value : props.modelValue) ?? []
+  return codes
+    .map((code) => {
+      const option = selectableOptionList.value.find((item) => item.code === code)
+      return option ? `${option.name} / ${option.code}` : ''
+    })
+    .filter(Boolean)
+    .join('、')
+}
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, init })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectedCodes"
     :loading="loading"
     :placeholder="placeholder"
@@ -63,12 +76,12 @@ defineExpose({ init })
     filterable
     multiple
   >
-    <el-option
+    <ElOption
       v-for="option in selectableOptionList"
       :key="option.code"
       :disabled="disabledCodes.includes(option.code)"
       :label="`${option.name} / ${option.code}`"
       :value="option.code"
     />
-  </el-select>
+  </ElSelect>
 </template>

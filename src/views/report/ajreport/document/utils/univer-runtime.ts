@@ -343,7 +343,10 @@ export const checkUniverEntry = async (
           : `资源包 ${version} 的 ${name} 入口接口版本 ${api}，前端需要 ${UNIVER_RUNTIME_API[name]}，请更换对应版本的资源包`
     }
   } catch (error) {
-    return { available: false, reason: (error as Error).message }
+    return {
+      available: false,
+      reason: (error as Error).message
+    }
   }
 }
 

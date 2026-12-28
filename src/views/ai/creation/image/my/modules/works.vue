@@ -13,7 +13,6 @@ defineOptions({ name: 'AiImageWorks' })
 const emit = defineEmits(['regenerate'])
 
 const message = useMessage()
-const { t } = useI18n()
 const { push } = useRouter()
 
 const POLL_INTERVAL = 3000 // 有生成中任务时的刷新间隔
@@ -60,7 +59,7 @@ async function handleDelete(image: AiImageRespVO) {
     return
   }
   await deleteImageMy(image.id)
-  message.success(t('common.delSuccess'))
+  message.success('删除成功')
   await getList()
 }
 
@@ -121,16 +120,16 @@ defineExpose({ refreshMine })
         共 {{ total }} 条<template v-if="hasRunning"> · 有生成中任务时每 3 秒刷新</template>
       </span>
       <div class="flex items-center gap-8px">
-        <el-button link type="primary" :loading="loading" @click="getList()">
+        <ElButton link type="primary" :loading="loading" @click="getList()">
           <Icon icon="ep:refresh" class="mr-4px" /> 刷新
-        </el-button>
-        <el-button @click="push({ name: 'AiImageMarket' })">
+        </ElButton>
+        <ElButton @click="push({ name: 'AiImageMarket' })">
           <Icon icon="ep:shop" class="mr-5px" /> 图片市场
-        </el-button>
+        </ElButton>
       </div>
     </div>
     <div v-loading="loading" class="min-h-0 flex-1 overflow-y-auto pr-4px">
-      <el-empty v-if="list.length === 0" description="暂无作品，在左侧开始创作吧～" />
+      <ElEmpty v-if="list.length === 0" description="暂无作品，在左侧开始创作吧～" />
       <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-12px">
         <ImageCard
           v-for="item in list"

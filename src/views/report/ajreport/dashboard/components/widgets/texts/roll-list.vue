@@ -25,10 +25,8 @@ defineOptions({ name: 'RollList' })
 const props = withDefaults(
   defineProps<{
     options?: Record<string, any>
-    // 原始列表行数（不含 loop 追加的副本）
-    count?: number
-    // 单行高度（CSS 值，如 50px）
-    rowHeight?: string
+    count?: number // 原始列表行数（不含 loop 追加的副本）
+    rowHeight?: string // 单行高度（CSS 值，如 50px）
   }>(),
   {
     options: () => ({}),

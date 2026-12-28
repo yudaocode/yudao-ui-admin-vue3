@@ -63,7 +63,7 @@ export interface HrmPerformanceAssessmentTemplateRespVO {
   updateTime?: Date // 更新时间
 }
 
-/** 创建绩效考核模板 */
+/** 新增绩效考核模板 */
 export const createPerformanceAssessmentTemplate = async (
   data: HrmPerformanceAssessmentTemplateSaveReqVO
 ) => {
@@ -73,7 +73,7 @@ export const createPerformanceAssessmentTemplate = async (
   })
 }
 
-/** 修改绩效考核模板 */
+/** 更新绩效考核模板 */
 export const updatePerformanceAssessmentTemplate = async (
   data: HrmPerformanceAssessmentTemplateSaveReqVO
 ) => {
@@ -98,14 +98,14 @@ export const deletePerformanceAssessmentTemplateList = async (ids: number[]) => 
   })
 }
 
-/** 获得绩效考核模板详情 */
+/** 查询绩效考核模板 */
 export const getPerformanceAssessmentTemplate = async (id: number) => {
   return await request.get<HrmPerformanceAssessmentTemplateRespVO>({
     url: '/hrm/performance/assessment-template/get?id=' + id
   })
 }
 
-/** 获得绩效考核模板分页 */
+/** 查询绩效考核模板分页 */
 export const getPerformanceAssessmentTemplatePage = async (
   params: HrmPerformanceAssessmentTemplatePageReqVO
 ) => {
@@ -115,8 +115,8 @@ export const getPerformanceAssessmentTemplatePage = async (
   })
 }
 
-/** 获得绩效考核模板精简列表 */
-export const getPerformanceAssessmentTemplateSimpleList = async () => {
+/** 查询绩效考核模板精简列表 */
+export const getSimplePerformanceAssessmentTemplateList = async () => {
   return await request.get<HrmPerformanceAssessmentTemplateRespVO[]>({
     url: '/hrm/performance/assessment-template/simple-list'
   })

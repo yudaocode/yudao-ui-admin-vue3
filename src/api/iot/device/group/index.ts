@@ -53,8 +53,9 @@ export const deleteDeviceGroup = async (id: number) => {
 }
 
 /** 查询设备分组精简列表 */
-export const getSimpleDeviceGroupList = async () => {
+export const getSimpleDeviceGroupList = async (status?: number) => {
   return await request.get<IotDeviceGroupRespVO[]>({
-    url: `/iot/device-group/simple-list`
+    url: `/iot/device-group/simple-list`,
+    params: { status }
   })
 }

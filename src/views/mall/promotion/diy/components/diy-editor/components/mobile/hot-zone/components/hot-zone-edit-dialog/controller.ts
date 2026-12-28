@@ -4,15 +4,15 @@ import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-e
 
 export const HOT_ZONE_MIN_SIZE = 100 // 热区的最小宽高
 
-// 控制的类型
+/** 控制的类型 */
 export enum CONTROL_TYPE_ENUM {
-  LEFT,
-  TOP,
-  WIDTH,
-  HEIGHT
+  LEFT, // 左侧位置
+  TOP, // 顶部位置
+  WIDTH, // 宽度
+  HEIGHT // 高度
 }
 
-// 定义热区的控制点
+/** 定义热区的控制点 */
 export interface ControlDot {
   position: string
   types: CONTROL_TYPE_ENUM[]

@@ -1,4 +1,5 @@
 import type { RouteMeta } from 'vue-router'
+
 import { watch, ref, computed, effectScope } from 'vue'
 
 import { isString } from '@/utils'

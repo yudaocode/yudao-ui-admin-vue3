@@ -300,7 +300,7 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -324,38 +324,38 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
         <div class="divide-line"></div>
       </div>
     </template>
-    <el-tabs type="border-card" v-model="activeTabName">
-      <el-tab-pane label="子流程" name="child">
+    <ElTabs type="border-card" v-model="activeTabName">
+      <ElTabPane label="子流程" name="child">
         <div>
-          <el-form ref="formRef" :model="configForm" label-position="top" :rules="formRules">
-            <el-form-item label="是否异步" prop="async">
-              <el-switch v-model="configForm.async" active-text="异步" inactive-text="不异步" />
-            </el-form-item>
-            <el-form-item label="选择子流程" prop="calledProcessDefinitionKey">
-              <el-select
+          <ElForm ref="formRef" :model="configForm" label-position="top" :rules="formRules">
+            <ElFormItem label="是否异步" prop="async">
+              <ElSwitch v-model="configForm.async" active-text="异步" inactive-text="不异步" />
+            </ElFormItem>
+            <ElFormItem label="选择子流程" prop="calledProcessDefinitionKey">
+              <ElSelect
                 v-model="configForm.calledProcessDefinitionKey"
                 clearable
                 @change="handleCalledElementChange"
               >
-                <el-option
+                <ElOption
                   v-for="(item, index) in childProcessOptions"
                   :key="index"
                   :label="item.name"
                   :value="item.key"
                 />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="是否自动跳过子流程发起节点" prop="skipStartUserNode">
-              <el-switch
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem label="是否自动跳过子流程发起节点" prop="skipStartUserNode">
+              <ElSwitch
                 v-model="configForm.skipStartUserNode"
                 active-text="跳过"
                 inactive-text="不跳过"
               />
-            </el-form-item>
-            <el-form-item label="主→子变量传递" prop="inVariables">
+            </ElFormItem>
+            <ElFormItem label="主→子变量传递" prop="inVariables">
               <div class="flex pt-2" v-for="(item, index) in configForm.inVariables" :key="index">
                 <div class="mr-2">
-                  <el-form-item
+                  <ElFormItem
                     :prop="`inVariables.${index}.source`"
                     :rules="{
                       required: true,
@@ -363,18 +363,18 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                       trigger: 'blur'
                     }"
                   >
-                    <el-select class="w-200px!" v-model="item.source">
-                      <el-option
+                    <ElSelect class="w-200px!" v-model="item.source">
+                      <ElOption
                         v-for="(field, fIdx) in formFieldOptions"
                         :key="fIdx"
                         :label="field.title"
                         :value="field.field"
                       />
-                    </el-select>
-                  </el-form-item>
+                    </ElSelect>
+                  </ElFormItem>
                 </div>
                 <div class="mr-2">
-                  <el-form-item
+                  <ElFormItem
                     :prop="`inVariables.${index}.target`"
                     :rules="{
                       required: true,
@@ -382,15 +382,15 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                       trigger: 'blur'
                     }"
                   >
-                    <el-select class="w-200px!" v-model="item.target">
-                      <el-option
+                    <ElSelect class="w-200px!" v-model="item.target">
+                      <ElOption
                         v-for="(field, fIdx) in childFormFieldOptions"
                         :key="fIdx"
                         :label="field.title"
                         :value="field.field"
                       />
-                    </el-select>
-                  </el-form-item>
+                    </ElSelect>
+                  </ElFormItem>
                 </div>
                 <div class="mr-1 flex items-center">
                   <Icon
@@ -400,18 +400,14 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                   />
                 </div>
               </div>
-              <el-button type="primary" text @click="addVariable(configForm.inVariables)">
+              <ElButton type="primary" text @click="addVariable(configForm.inVariables)">
                 <Icon icon="ep:plus" class="mr-5px" />添加一行
-              </el-button>
-            </el-form-item>
-            <el-form-item
-              v-if="configForm.async === false"
-              label="子→主变量传递"
-              prop="outVariables"
-            >
+              </ElButton>
+            </ElFormItem>
+            <ElFormItem v-if="configForm.async === false" label="子→主变量传递" prop="outVariables">
               <div class="flex pt-2" v-for="(item, index) in configForm.outVariables" :key="index">
                 <div class="mr-2">
-                  <el-form-item
+                  <ElFormItem
                     :prop="`outVariables.${index}.source`"
                     :rules="{
                       required: true,
@@ -419,18 +415,18 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                       trigger: 'blur'
                     }"
                   >
-                    <el-select class="w-200px!" v-model="item.source">
-                      <el-option
+                    <ElSelect class="w-200px!" v-model="item.source">
+                      <ElOption
                         v-for="(field, fIdx) in childFormFieldOptions"
                         :key="fIdx"
                         :label="field.title"
                         :value="field.field"
                       />
-                    </el-select>
-                  </el-form-item>
+                    </ElSelect>
+                  </ElFormItem>
                 </div>
                 <div class="mr-2">
-                  <el-form-item
+                  <ElFormItem
                     :prop="`outVariables.${index}.target`"
                     :rules="{
                       required: true,
@@ -438,15 +434,15 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                       trigger: 'blur'
                     }"
                   >
-                    <el-select class="w-200px!" v-model="item.target">
-                      <el-option
+                    <ElSelect class="w-200px!" v-model="item.target">
+                      <ElOption
                         v-for="(field, fIdx) in formFieldOptions"
                         :key="fIdx"
                         :label="field.title"
                         :value="field.field"
                       />
-                    </el-select>
-                  </el-form-item>
+                    </ElSelect>
+                  </ElFormItem>
                 </div>
                 <div class="mr-1 flex items-center">
                   <Icon
@@ -456,197 +452,193 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                   />
                 </div>
               </div>
-              <el-button type="primary" text @click="addVariable(configForm.outVariables)">
+              <ElButton type="primary" text @click="addVariable(configForm.outVariables)">
                 <Icon icon="ep:plus" class="mr-5px" />添加一行
-              </el-button>
-            </el-form-item>
-            <el-form-item label="子流程发起人" prop="startUserType">
-              <el-radio-group v-model="configForm.startUserType">
-                <el-radio
+              </ElButton>
+            </ElFormItem>
+            <ElFormItem label="子流程发起人" prop="startUserType">
+              <ElRadioGroup v-model="configForm.startUserType">
+                <ElRadio
                   v-for="item in CHILD_PROCESS_START_USER_TYPE"
                   :key="item.value"
                   :value="item.value"
                 >
                   {{ item.label }}
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item
+                </ElRadio>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.startUserType === BpmChildProcessStartUserTypeEnum.FROM_FORM"
               label="当子流程发起人为空时"
               prop="startUserType"
             >
-              <el-radio-group v-model="configForm.startUserEmptyType">
-                <el-radio
+              <ElRadioGroup v-model="configForm.startUserEmptyType">
+                <ElRadio
                   v-for="item in CHILD_PROCESS_START_USER_EMPTY_TYPE"
                   :key="item.value"
                   :value="item.value"
                 >
                   {{ item.label }}
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item
+                </ElRadio>
+              </ElRadioGroup>
+            </ElFormItem>
+            <ElFormItem
               v-if="configForm.startUserType === 2"
               label="发起人表单"
               prop="startUserFormField"
             >
-              <el-select class="w-200px!" v-model="configForm.startUserFormField">
-                <el-option
+              <ElSelect class="w-200px!" v-model="configForm.startUserFormField">
+                <ElOption
                   v-for="(field, fIdx) in formFieldOptions"
                   :key="fIdx"
                   :label="field.title"
                   :value="field.field"
                 />
-              </el-select>
-            </el-form-item>
+              </ElSelect>
+            </ElFormItem>
 
-            <el-divider content-position="left">超时设置</el-divider>
-            <el-form-item label="启用开关" prop="timeoutEnable">
-              <el-switch
+            <ElDivider content-position="left">超时设置</ElDivider>
+            <ElFormItem label="启用开关" prop="timeoutEnable">
+              <ElSwitch
                 v-model="configForm.timeoutEnable"
                 active-text="开启"
                 inactive-text="关闭"
               />
-            </el-form-item>
+            </ElFormItem>
             <div v-if="configForm.timeoutEnable">
-              <el-form-item prop="timeoutType">
-                <el-radio-group v-model="configForm.timeoutType">
-                  <el-radio-button
+              <ElFormItem prop="timeoutType">
+                <ElRadioGroup v-model="configForm.timeoutType">
+                  <ElRadioButton
                     v-for="item in DELAY_TYPE"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item
+                </ElRadioGroup>
+              </ElFormItem>
+              <ElFormItem
                 v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION"
               >
-                <el-form-item prop="timeDuration">
-                  <el-input-number
+                <ElFormItem prop="timeDuration">
+                  <ElInputNumber
                     class="mr-2"
                     :style="{ width: '100px' }"
                     v-model="configForm.timeDuration"
                     :min="1"
                     controls-position="right"
                   />
-                </el-form-item>
-                <el-select v-model="configForm.timeUnit" class="mr-2" :style="{ width: '100px' }">
-                  <el-option
+                </ElFormItem>
+                <ElSelect v-model="configForm.timeUnit" class="mr-2" :style="{ width: '100px' }">
+                  <ElOption
                     v-for="item in TIME_UNIT_TYPES"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
-                <el-text>后进入下一节点</el-text>
-              </el-form-item>
-              <el-form-item
+                </ElSelect>
+                <ElText>后进入下一节点</ElText>
+              </ElFormItem>
+              <ElFormItem
                 v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
                 prop="dateTime"
               >
-                <el-date-picker
+                <ElDatePicker
                   class="mr-2"
                   v-model="configForm.dateTime"
                   type="datetime"
                   placeholder="请选择日期和时间"
                   value-format="YYYY-MM-DDTHH:mm:ss"
                 />
-                <el-text>后进入下一节点</el-text>
-              </el-form-item>
+                <ElText>后进入下一节点</ElText>
+              </ElFormItem>
             </div>
 
-            <el-divider content-position="left">多实例设置</el-divider>
-            <el-form-item label="启用开关" prop="multiInstanceEnable">
-              <el-switch
+            <ElDivider content-position="left">多实例设置</ElDivider>
+            <ElFormItem label="启用开关" prop="multiInstanceEnable">
+              <ElSwitch
                 v-model="configForm.multiInstanceEnable"
                 active-text="开启"
                 inactive-text="关闭"
               />
-            </el-form-item>
+            </ElFormItem>
             <div v-if="configForm.multiInstanceEnable">
-              <el-form-item prop="sequential">
-                <el-switch
-                  v-model="configForm.sequential"
-                  active-text="串行"
-                  inactive-text="并行"
-                />
-              </el-form-item>
-              <el-form-item prop="approveRatio">
-                <el-text>完成比例(%)</el-text>
-                <el-input-number
+              <ElFormItem prop="sequential">
+                <ElSwitch v-model="configForm.sequential" active-text="串行" inactive-text="并行" />
+              </ElFormItem>
+              <ElFormItem prop="approveRatio">
+                <ElText>完成比例(%)</ElText>
+                <ElInputNumber
                   class="ml-10px"
                   v-model="configForm.approveRatio"
                   :min="10"
                   :max="100"
                   :step="10"
                 />
-              </el-form-item>
-              <el-form-item prop="multiInstanceSourceType">
-                <el-text>多实例来源</el-text>
-                <el-select
+              </ElFormItem>
+              <ElFormItem prop="multiInstanceSourceType">
+                <ElText>多实例来源</ElText>
+                <ElSelect
                   class="ml-10px w-200px!"
                   v-model="configForm.multiInstanceSourceType"
                   @change="handleMultiInstanceSourceTypeChange"
                 >
-                  <el-option
+                  <ElOption
                     v-for="item in CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem
                 v-if="
                   configForm.multiInstanceSourceType ===
                   BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY
                 "
               >
-                <el-input-number v-model="multiInstanceSourceNumber" :min="1" />
-              </el-form-item>
-              <el-form-item
+                <ElInputNumber v-model="multiInstanceSourceNumber" :min="1" />
+              </ElFormItem>
+              <ElFormItem
                 v-if="
                   configForm.multiInstanceSourceType ===
                   BpmChildProcessMultiInstanceSourceTypeEnum.NUMBER_FORM
                 "
               >
-                <el-select class="w-200px!" v-model="configForm.multiInstanceSource">
-                  <el-option
+                <ElSelect class="w-200px!" v-model="configForm.multiInstanceSource">
+                  <ElOption
                     v-for="(field, fIdx) in digitalFormFieldOptions"
                     :key="fIdx"
                     :label="field.title"
                     :value="field.field"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem
                 v-if="
                   configForm.multiInstanceSourceType ===
                   BpmChildProcessMultiInstanceSourceTypeEnum.MULTIPLE_FORM
                 "
               >
-                <el-select class="w-200px!" v-model="configForm.multiInstanceSource">
-                  <el-option
+                <ElSelect class="w-200px!" v-model="configForm.multiInstanceSource">
+                  <ElOption
                     v-for="(field, fIdx) in multiFormFieldOptions"
                     :key="fIdx"
                     :label="field.title"
                     :value="field.field"
                   />
-                </el-select>
-              </el-form-item>
+                </ElSelect>
+              </ElFormItem>
             </div>
-          </el-form>
+          </ElForm>
         </div>
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="closeDrawer">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="closeDrawer">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

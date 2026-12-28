@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { ShortcutAction } from '../utils'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount } from 'vue'
 
 import { hasOpenOverlay, isMacPlatform, isTextEditingTarget, matchShortcut } from '../utils'
 
@@ -172,5 +172,9 @@ export const useShortcuts = (ctx: {
     boundContainer = undefined
   })
 
-  return { mac, spaceHeld, panning }
+  return {
+    mac,
+    spaceHeld,
+    panning
+  }
 }

@@ -1,4 +1,5 @@
 import type { App } from 'vue'
+
 import { Icon } from './icon'
 import { Permission } from './permission'
 

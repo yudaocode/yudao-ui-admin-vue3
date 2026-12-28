@@ -3,16 +3,13 @@
 import type { FormInstance } from 'element-plus'
 
 import type { CrmStatisticsCustomerReqVO } from '@/api/crm/statistics/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getSimpleDeptList } from '@/api/system/dept'
-import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
 
+import { DeptUserSelect } from '../components'
 import CustomerConversionStat from './modules/customer-conversion-stat.vue'
 import CustomerDealCycleByArea from './modules/customer-deal-cycle-by-area.vue'
 import CustomerDealCycleByProduct from './modules/customer-deal-cycle-by-product.vue'
@@ -35,14 +32,6 @@ const queryParams = reactive<CrmStatisticsCustomerReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
-
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((u: UserSimpleRespVO) => u.deptId === queryParams.deptId)
-    : []
-)
 
 const activeTab = ref('customerSummary')
 const customerSummaryRef = ref<InstanceType<typeof CustomerSummary>>()
@@ -93,27 +82,22 @@ function handleReset() {
 watch(activeTab, () => {
   handleQuery()
 })
-
-/** 初始化 */
-onMounted(async () => {
-  deptList.value = handleTree(await getSimpleDeptList())
-  userList.value = handleTree(await getSimpleUserList())
-})
 </script>
 
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="时间范围" prop="orderDate">
-        <el-date-picker
+      <ElFormItem label="时间范围" prop="times">
+        <ElDatePicker
           v-model="queryParams.times"
+          :clearable="false"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           :shortcuts="defaultShortcuts"
           class="!w-240px"
@@ -123,96 +107,73 @@ onMounted(async () => {
           value-format="YYYY-MM-DD HH:mm:ss"
           @change="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="时间间隔" prop="interval">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="时间间隔" prop="interval">
+        <ElSelect
           v-model="queryParams.interval"
           class="!w-240px"
           placeholder="间隔类型"
           @change="handleQuery"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.DATE_INTERVAL)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="归属部门" prop="deptId">
-        <el-tree-select
-          v-model="queryParams.deptId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          class="!w-240px"
-          node-key="id"
-          placeholder="请选择归属部门"
-          @change="((queryParams.userId = undefined), handleQuery())"
-        />
-      </el-form-item>
-      <el-form-item label="员工" prop="userId">
-        <el-select
-          v-model="queryParams.userId"
-          class="!w-240px"
-          clearable
-          placeholder="员工"
-          @change="handleQuery"
-        >
-          <el-option
-            v-for="(user, index) in userListByDeptId"
-            :key="index"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+        </ElSelect>
+      </ElFormItem>
+      <DeptUserSelect
+        v-model:dept-id="queryParams.deptId"
+        v-model:user-id="queryParams.userId"
+        @change="handleQuery"
+      />
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           查询
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 客户统计 -->
-  <el-col>
-    <el-tabs v-model="activeTab">
+  <ElCol>
+    <ElTabs v-model="activeTab">
       <!-- 客户总量分析 -->
-      <el-tab-pane label="客户总量分析" lazy name="customerSummary">
+      <ElTabPane label="客户总量分析" lazy name="customerSummary">
         <CustomerSummary ref="customerSummaryRef" :query-params="queryParams" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 客户跟进次数分析 -->
-      <el-tab-pane label="客户跟进次数分析" lazy name="followUpSummary">
+      <ElTabPane label="客户跟进次数分析" lazy name="followUpSummary">
         <CustomerFollowUpSummary ref="followUpSummaryRef" :query-params="queryParams" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 客户跟进方式分析 -->
-      <el-tab-pane label="客户跟进方式分析" lazy name="followUpType">
+      <ElTabPane label="客户跟进方式分析" lazy name="followUpType">
         <CustomerFollowUpType ref="followUpTypeRef" :query-params="queryParams" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 客户转化率分析 -->
-      <el-tab-pane label="客户转化率分析" lazy name="conversionStat">
+      <ElTabPane label="客户转化率分析" lazy name="conversionStat">
         <CustomerConversionStat ref="conversionStatRef" :query-params="queryParams" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 公海客户分析 -->
-      <el-tab-pane label="公海客户分析" lazy name="poolSummary">
+      <ElTabPane label="公海客户分析" lazy name="poolSummary">
         <CustomerPoolSummary ref="customerPoolSummaryRef" :query-params="queryParams" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 成交周期分析 -->
-      <el-tab-pane label="员工客户成交周期分析" lazy name="dealCycleByUser">
+      <ElTabPane label="员工客户成交周期分析" lazy name="dealCycleByUser">
         <CustomerDealCycleByUser ref="dealCycleByUserRef" :query-params="queryParams" />
-      </el-tab-pane>
-      <el-tab-pane label="地区客户成交周期分析" lazy name="dealCycleByArea">
+      </ElTabPane>
+      <ElTabPane label="地区客户成交周期分析" lazy name="dealCycleByArea">
         <CustomerDealCycleByArea ref="dealCycleByAreaRef" :query-params="queryParams" />
-      </el-tab-pane>
-      <el-tab-pane label="产品客户成交周期分析" lazy name="dealCycleByProduct">
+      </ElTabPane>
+      <ElTabPane label="产品客户成交周期分析" lazy name="dealCycleByProduct">
         <CustomerDealCycleByProduct ref="dealCycleByProductRef" :query-params="queryParams" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

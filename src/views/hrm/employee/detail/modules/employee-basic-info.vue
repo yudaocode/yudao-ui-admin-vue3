@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+
 import EmployeeCertificateList from './employee-certificate-list.vue'
 import EmployeeContactList from './employee-contact-list.vue'
 import EmployeeDetailsInfo from './employee-details-info.vue'

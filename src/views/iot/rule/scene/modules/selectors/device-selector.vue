@@ -1,6 +1,6 @@
 <!-- 设备选择器组件 -->
 <script setup lang="ts">
-import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { DEVICE_SELECTOR_OPTIONS, DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'DeviceSelector' })
@@ -32,7 +32,7 @@ async function getDeviceList() {
 
   try {
     deviceLoading.value = true
-    const data = await getDeviceListByProductId(props.productId)
+    const data = await getSimpleDeviceList(undefined, props.productId)
     deviceList.value = [DEVICE_SELECTOR_OPTIONS.ALL_DEVICES, ...(data || [])]
   } catch (error) {
     console.error('获取设备列表失败:', error)
@@ -62,7 +62,7 @@ watch(
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     @update:model-value="handleChange"
     placeholder="请选择设备"
@@ -72,7 +72,7 @@ watch(
     :loading="deviceLoading"
     :disabled="!productId"
   >
-    <el-option
+    <ElOption
       v-for="device in deviceList"
       :key="device.id"
       :label="device.deviceName"
@@ -89,6 +89,6 @@ watch(
           <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />
         </div>
       </div>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

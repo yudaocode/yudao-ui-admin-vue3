@@ -20,7 +20,17 @@ export interface AiWorkflowSaveReqVO {
   status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
-/** AI 工作流 Response VO */
+/** AI 工作流图引用资源的名称，画布显示用：键为资源编号，值为名称 */
+export interface AiWorkflowResourceNames {
+  models?: Record<string, string> // 模型名称
+  agents?: Record<string, string> // Agent 名称
+  knowledges?: Record<string, string> // 知识库名称
+  mcps?: Record<string, string> // MCP 服务名称
+  tools?: Record<string, string> // 工具名称
+  channels?: Record<string, string> // 消息渠道名称
+}
+
+/** AI 工作流 Response VO；图引用资源的名称只在查询单个工作流时返回，键为资源编号 */
 export interface AiWorkflowRespVO {
   id: number // 编号
   code: string // 工作流标识
@@ -35,6 +45,12 @@ export interface AiWorkflowRespVO {
   nodeCount?: number // 节点数量
   edgeCount?: number // 连线数量
   draftChanged?: boolean // 草稿是否有未发布的修改；只在查询单个工作流、并且是所有者或管理员时返回
+  models?: Record<string, string> // 模型名称
+  agents?: Record<string, string> // Agent 名称
+  knowledges?: Record<string, string> // 知识库名称
+  mcps?: Record<string, string> // MCP 服务名称
+  tools?: Record<string, string> // 工具名称
+  channels?: Record<string, string> // 消息渠道名称
   createTime: Date // 创建时间
   updateTime: Date // 更新时间
 }
@@ -64,12 +80,18 @@ export interface AiWorkflowValidateRespVO {
   errors: AiWorkflowGraphError[] // 错误列表，通过时为空数组
 }
 
-/** AI 工作流版本 Response VO */
+/** AI 工作流版本 Response VO；含快照图引用资源的名称，键为资源编号 */
 export interface AiWorkflowVersionRespVO {
   id: number // 编号
   workflowId: number // 工作流编号
   version: number // 版本号
   graph: string // 图 JSON：发布时的快照
+  models?: Record<string, string> // 模型名称
+  agents?: Record<string, string> // Agent 名称
+  knowledges?: Record<string, string> // 知识库名称
+  mcps?: Record<string, string> // MCP 服务名称
+  tools?: Record<string, string> // 工具名称
+  channels?: Record<string, string> // 消息渠道名称
   remark?: string // 发布说明
   creator?: string // 发布人编号
   creatorNickname?: string // 发布人昵称

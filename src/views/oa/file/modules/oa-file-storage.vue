@@ -41,7 +41,7 @@ defineExpose({ getStorage })
           <div class="text-12px leading-16px">
             {{ formatFileSize(storage.usedSize) }} / {{ formatFileSize(storage.totalSize) }}
           </div>
-          <el-progress
+          <ElProgress
             :percentage="Math.min(100, (storage.usedSize / storage.totalSize) * 100)"
             :show-text="false"
             :stroke-width="4"

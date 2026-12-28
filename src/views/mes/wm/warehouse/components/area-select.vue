@@ -3,6 +3,7 @@
 import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
 
 import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false })
 
@@ -28,6 +29,7 @@ const emit = defineEmits<{
 
 const allList = ref<MesWmWarehouseAreaRespVO[]>([])
 const filteredList = ref<MesWmWarehouseAreaRespVO[]>([])
+const areaOptions = computed(() => buildStatusOptions(filteredList.value)) // 下拉选项，停用项置底并禁用
 const filterQuery = ref('')
 const selectedItem = ref<MesWmWarehouseAreaRespVO | undefined>() // 当前选中的库位对象（用于 tooltip 展示）
 
@@ -72,6 +74,12 @@ async function loadList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return allList.value.find((item) => item.id === id)?.name ?? ''
+}
+
 watch(
   () => props.modelValue,
   (val) => {
@@ -94,10 +102,13 @@ watch(
 
 /** 初始化 */
 onMounted(loadList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+  <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
         <div>编码：{{ selectedItem.code }}</div>
@@ -106,7 +117,7 @@ onMounted(loadList)
         <div>所属库区：{{ selectedItem.locationName }}</div>
       </div>
     </template>
-    <el-select
+    <ElSelect
       v-bind="$attrs"
       v-model="selectValue"
       :placeholder="placeholder"
@@ -117,14 +128,20 @@ onMounted(loadList)
       class="!w-1/1"
       @change="handleChange"
     >
-      <el-option v-for="item in filteredList" :key="item.id" :label="item.name" :value="item.id">
+      <ElOption
+        v-for="item in areaOptions"
+        :key="item.id"
+        :disabled="item.disabled"
+        :label="item.name"
+        :value="item.id"
+      >
         <div class="flex items-center gap-8px">
           <span>{{ item.name }}</span>
-          <el-tag v-if="item.code" size="small" type="info" class="ml-4px">
+          <ElTag v-if="item.code" size="small" type="info" class="ml-4px">
             编号: {{ item.code }}
-          </el-tag>
+          </ElTag>
         </div>
-      </el-option>
-    </el-select>
-  </el-tooltip>
+      </ElOption>
+    </ElSelect>
+  </ElTooltip>
 </template>

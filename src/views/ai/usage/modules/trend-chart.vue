@@ -156,19 +156,19 @@ defineExpose({ loadData })
   <ContentWrap title="趋势">
     <!-- 按日 / 按小时：放在标题行右侧 -->
     <template #header>
-      <el-radio-group v-model="granularity" class="ml-auto" @change="loadData">
-        <el-radio-button :value="AiUsageGranularityEnum.DAY">按日</el-radio-button>
-        <el-radio-button :value="AiUsageGranularityEnum.HOUR">按小时</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="granularity" class="ml-auto" @change="loadData">
+        <ElRadioButton :value="AiUsageGranularityEnum.DAY">按日</ElRadioButton>
+        <ElRadioButton :value="AiUsageGranularityEnum.HOUR">按小时</ElRadioButton>
+      </ElRadioGroup>
     </template>
-    <el-tabs v-model="trendTab" class="mb-8px">
-      <el-tab-pane label="用户与会话" name="user" />
-      <el-tab-pane label="Token" name="token" />
-      <el-tab-pane label="请求" name="request" />
-    </el-tabs>
+    <ElTabs v-model="trendTab" class="mb-8px">
+      <ElTabPane label="用户与会话" name="user" />
+      <ElTabPane label="Token" name="token" />
+      <ElTabPane label="请求" name="request" />
+    </ElTabs>
     <div v-loading="loading">
-      <el-empty v-if="error" description="趋势暂不可用，请稍后重试" :image-size="80" />
-      <el-empty v-else-if="empty" description="范围内暂无记录，请调整筛选条件" :image-size="80" />
+      <ElEmpty v-if="error" description="趋势暂不可用，请稍后重试" :image-size="80" />
+      <ElEmpty v-else-if="empty" description="范围内暂无记录，请调整筛选条件" :image-size="80" />
       <Echart v-else :options="options" :height="320" />
     </div>
   </ContentWrap>

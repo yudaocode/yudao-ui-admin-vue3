@@ -1,8 +1,9 @@
 import type { OaVehiclePageReqVO, OaVehicleRespVO } from '../index'
 import request from '@/config/axios'
 
+/** 用车申请 Response VO */
 export interface OaVehicleApplyRespVO {
-  id?: number // 编号
+  id: number // 编号
   no?: string // 申请单号
   vehicleId?: number // 车辆编号
   vehicleNo?: string // 车牌号
@@ -14,8 +15,8 @@ export interface OaVehicleApplyRespVO {
   endLocation?: string // 预计回车地点
   reason?: string // 用车事由
   passenger?: string // 随行人
-  status?: number // 审批状态
-  returnStatus?: number // 还车状态
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
+  returnStatus?: number // 还车状态，字典 oa_vehicle_return_status
   processInstanceId?: string // 流程实例编号
   remark?: string // 备注
   fileUrls: string[] // 附件地址列表
@@ -24,7 +25,7 @@ export interface OaVehicleApplyRespVO {
   createTime?: Date // 创建时间
 }
 
-// 用车申请新增/修改 Request VO
+/** 用车申请新增/修改 Request VO */
 export interface OaVehicleApplySaveReqVO {
   id?: number // 编号
   vehicleId?: number // 车辆编号
@@ -68,7 +69,7 @@ export const createVehicleApply = (data: OaVehicleApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/vehicle-apply/create', data })
 }
 
-/** 修改用车申请草稿 */
+/** 更新用车申请草稿 */
 export const updateVehicleApply = (data: OaVehicleApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/vehicle-apply/update', data })
 }

@@ -82,7 +82,7 @@ const items = computed<
         v-if="item.divided"
         class="mx-4px my-2px border-t border-t-solid border-[var(--el-border-color-lighter)]"
       ></div>
-      <el-tooltip :content="item.label" placement="right" :show-after="300">
+      <ElTooltip :content="item.label" placement="right" :show-after="300">
         <!-- 原生按钮：支持 Tab 聚焦，Enter、Space 触发 -->
         <button
           type="button"
@@ -98,7 +98,7 @@ const items = computed<
         >
           <Icon :icon="item.icon" :size="16" />
         </button>
-      </el-tooltip>
+      </ElTooltip>
     </template>
   </div>
 </template>

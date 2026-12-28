@@ -72,7 +72,6 @@ defineOptions({ name: 'AiSession' })
 const route = useRoute()
 const { resolve, beforeEach } = useRouter()
 const message = useMessage()
-const { t } = useI18n()
 const { wsCache } = useCache()
 
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID' // 缓存 Key：上次选择的 Agent 编号
@@ -135,8 +134,7 @@ function selectAgent(agentId: number) {
   wsCache.set(AGENT_ID_CACHE_KEY, agentId)
 }
 
-/** Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换 */
-const agentLocked = computed(() => !!activeSessionId.value || streaming.value)
+const agentLocked = computed(() => !!activeSessionId.value || streaming.value) // Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换
 
 /** 右上角选择器切换 Agent：只在新会话、未开始发送时生效，避免会话绑错 Agent */
 function handleAgentChange(agentId: number) {
@@ -227,7 +225,7 @@ async function selectSession(sessionId: number) {
 async function handleSessionRename(session: AiSessionRespVO, title: string) {
   await updateSessionMy({ id: session.id, title })
   session.title = title
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
 }
 
 /** 置顶、取消置顶会话 */
@@ -245,7 +243,7 @@ function handleMenuCommand(command: string) {
   } else if (command === 'pin' && activeSession.value) {
     handleSessionPin(activeSession.value)
   } else if (command === 'delete' && activeSession.value) {
-    handleSessionDelete(activeSession.value)
+    return handleSessionDelete(activeSession.value)
   }
 }
 
@@ -253,13 +251,15 @@ function handleMenuCommand(command: string) {
 async function handleSessionDelete(session: AiSessionRespVO) {
   try {
     await message.delConfirm(`确认删除会话「${session.title}」？`)
-    await deleteSessionMy(session.id)
-    if (session.id === activeSessionId.value) {
-      resetSession()
-    }
-    message.success(t('common.delSuccess'))
-    await getSessionList()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSessionMy(session.id)
+  if (session.id === activeSessionId.value) {
+    resetSession()
+  }
+  message.success('删除成功')
+  await getSessionList()
 }
 
 // ==================== 输入区：模型、思考档位、联网、附件 ====================
@@ -349,7 +349,7 @@ async function handleModelChange(modelId?: number) {
   // 服务端同时把思考档位恢复为模型默认
   session.modelId = modelId
   session.reasoningLevel = undefined
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
 }
 
 // ==================== 消息 ====================
@@ -751,7 +751,10 @@ async function refreshSessionMessages() {
     messageList.value = keepFinishedSubAgents(list).map((item) => {
       const local = locals.get(item.id)
       if (item.status === AiSessionMessageStatusEnum.FAILED && local?.errorMessage) {
-        return { ...item, errorMessage: local.errorMessage }
+        return {
+          ...item,
+          errorMessage: local.errorMessage
+        }
       }
       if (
         item.status === AiSessionMessageStatusEnum.GENERATING &&
@@ -791,10 +794,9 @@ function findLatestGeneratingMessage() {
 const sourceTarget = shallowRef<AiSessionMessageItem>() // 来源栏查看的消息
 const sourceType = ref<string>(AiSessionSourceTypeEnum.WEB) // 来源栏查看的来源类型
 let sourceTrigger: HTMLElement | undefined // 打开来源栏的入口，关闭后把焦点还给它
-/** 来源栏实际展示的消息：消息不在当前列表（切换会话、新会话）时不展示 */
 const sourceMessage = computed(() =>
   messageList.value.find((item) => item.id === sourceTarget.value?.id)
-)
+) // 来源栏实际展示的消息：消息不在当前列表（切换会话、新会话）时不展示
 
 /** 打开来源栏；再次点击同一入口时收起 */
 function handleSourceToggle(item: AiSessionMessageItem, type: string) {
@@ -1100,8 +1102,7 @@ const answeringMessageIds = reactive(new Map<number, number>()) // 会话编号 
 const answeringMessageId = computed(() =>
   activeSessionId.value ? answeringMessageIds.get(activeSessionId.value) : undefined
 ) // 当前会话正在提交回答的助手消息编号
-/** 当前会话是否正在提交回答：与发送、重新生成互斥；切到其它会话不受影响 */
-const answering = computed(() => answeringMessageId.value !== undefined)
+const answering = computed(() => answeringMessageId.value !== undefined) // 当前会话是否正在提交回答：与发送、重新生成互斥；切到其它会话不受影响
 
 const confirmingTool = ref<{ messageId: number; partId: string }>() // 正在提交确认的工具调用
 
@@ -1965,7 +1966,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <el-container
+  <ElContainer
     class="left-0 top-0 h-full w-full flex-1 bg-[var(--el-bg-color)]"
     :class="pageFullscreen ? 'fixed z-1000 h-100vh w-100vw' : 'absolute'"
   >
@@ -1985,13 +1986,13 @@ onBeforeUnmount(() => {
     />
 
     <!-- 右侧：会话 -->
-    <el-container class="min-w-0 flex-col bg-[var(--el-bg-color)]">
+    <ElContainer class="min-w-0 flex-col bg-[var(--el-bg-color)]">
       <DocAlert title="Agent 对话" url="https://doc.iocoder.cn/ai/session/" />
-      <el-header
+      <ElHeader
         class="flex flex-row items-center gap-8px border-b border-b-[var(--el-border-color-lighter)] border-b-solid !h-52px !px-16px"
       >
-        <el-tooltip :content="collapsed ? '展开会话列表' : '收起会话列表'" placement="bottom">
-          <el-button
+        <ElTooltip :content="collapsed ? '展开会话列表' : '收起会话列表'" placement="bottom">
+          <ElButton
             text
             circle
             class="flex-shrink-0"
@@ -1999,20 +2000,20 @@ onBeforeUnmount(() => {
             @click="collapsed = !collapsed"
           >
             <Icon :icon="collapsed ? 'ep:expand' : 'ep:fold'" :size="17" />
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
         <!-- 左上角：会话标题 -->
         <div class="min-w-0 flex-1 truncate text-15px font-600 text-[var(--el-text-color-primary)]">
           {{ activeSession?.title || '新会话' }}
         </div>
         <!-- 右上角：新会话可选 Agent；首条消息开始发送后固定，只展示当前 Agent 名称 -->
         <div v-if="!agentLocked && agentList.length > 0" class="min-w-0 flex flex-shrink-0">
-          <el-tooltip
+          <ElTooltip
             content="发出首条消息后，会话固定使用该 Agent"
             placement="bottom"
             :show-after="600"
           >
-            <el-select
+            <ElSelect
               :model-value="activeAgent?.id"
               filterable
               placeholder="选择 Agent"
@@ -2022,16 +2023,16 @@ onBeforeUnmount(() => {
               @change="handleAgentChange"
             >
               <template v-if="activeAgent" #prefix>
-                <el-avatar
+                <ElAvatar
                   :size="20"
                   :src="activeAgent.avatar || undefined"
                   class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
                 >
                   <Icon icon="ep:cpu" :size="12" />
-                </el-avatar>
+                </ElAvatar>
               </template>
               <!-- 带描述的选项为两行，放开默认的单行高度 -->
-              <el-option
+              <ElOption
                 v-for="item in agentList"
                 :key="item.id"
                 :label="item.name"
@@ -2039,13 +2040,13 @@ onBeforeUnmount(() => {
                 class="!h-auto !min-h-34px !py-4px"
               >
                 <div class="max-w-320px flex items-center gap-8px overflow-hidden">
-                  <el-avatar
+                  <ElAvatar
                     :size="24"
                     :src="item.avatar || undefined"
                     class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
                   >
                     <Icon icon="ep:cpu" :size="14" />
-                  </el-avatar>
+                  </ElAvatar>
                   <div class="min-w-0 flex-1 overflow-hidden">
                     <div class="truncate leading-18px">{{ item.name }}</div>
                     <div
@@ -2057,30 +2058,30 @@ onBeforeUnmount(() => {
                     </div>
                   </div>
                 </div>
-              </el-option>
-            </el-select>
-          </el-tooltip>
+              </ElOption>
+            </ElSelect>
+          </ElTooltip>
         </div>
         <div
           v-else-if="activeSession?.agentName || activeAgent"
           class="max-w-240px min-w-0 flex flex-shrink-0 items-center gap-6px text-13px text-[var(--el-text-color-regular)]"
         >
-          <el-avatar
+          <ElAvatar
             :size="20"
             :src="activeAgent?.avatar || undefined"
             class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
           >
             <Icon icon="ep:cpu" :size="12" />
-          </el-avatar>
+          </ElAvatar>
           <span class="truncate">{{ activeSession?.agentName || activeAgent?.name }}</span>
         </div>
         <!-- 工作空间：Agent 开启了代码沙箱、或会话已有沙箱实例时提供 -->
-        <el-tooltip
+        <ElTooltip
           v-if="workspaceEnabled"
           :content="workspaceVisible ? '收起工作空间' : '工作空间'"
           placement="bottom"
         >
-          <el-button
+          <ElButton
             text
             class="flex-shrink-0 !px-8px"
             :type="workspaceVisible ? 'primary' : undefined"
@@ -2088,32 +2089,32 @@ onBeforeUnmount(() => {
             @click="toggleWorkspace"
           >
             <Icon icon="ep:folder-opened" :size="16" class="mr-4px" /> 工作空间
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
         <!-- 右上角菜单：我的记忆、置顶、删除 -->
-        <el-dropdown trigger="click" @command="handleMenuCommand">
-          <el-button text circle aria-label="更多操作">
+        <ElDropdown trigger="click" @command="handleMenuCommand">
+          <ElButton text circle aria-label="更多操作">
             <Icon icon="ep:more-filled" />
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item v-if="activeAgent?.memoryEnabled" command="memory">
+            <ElDropdownMenu>
+              <ElDropdownItem v-if="activeAgent?.memoryEnabled" command="memory">
                 <Icon icon="ep:collection" class="mr-4px" /> 我的记忆
-              </el-dropdown-item>
-              <el-dropdown-item v-if="activeSession" command="pin">
+              </ElDropdownItem>
+              <ElDropdownItem v-if="activeSession" command="pin">
                 <Icon :icon="activeSession.pinned ? 'ep:star-filled' : 'ep:star'" class="mr-4px" />
                 {{ activeSession.pinned ? '取消置顶' : '置顶会话' }}
-              </el-dropdown-item>
-              <el-dropdown-item v-if="activeSession" command="delete" divided>
+              </ElDropdownItem>
+              <ElDropdownItem v-if="activeSession" command="delete" divided>
                 <Icon icon="ep:delete" class="mr-4px" /> 删除会话
-              </el-dropdown-item>
-              <el-dropdown-item v-if="!activeSession && !activeAgent?.memoryEnabled" disabled>
+              </ElDropdownItem>
+              <ElDropdownItem v-if="!activeSession && !activeAgent?.memoryEnabled" disabled>
                 暂无可用操作
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-      </el-header>
+        </ElDropdown>
+      </ElHeader>
 
       <!-- 主体：新会话时欢迎区与输入框成组居中，可整体滚动；有消息时消息区滚动、输入框贴底 -->
       <div
@@ -2121,7 +2122,7 @@ onBeforeUnmount(() => {
         :class="welcomeVisible ? 'overflow-y-auto' : 'overflow-hidden'"
       >
         <!-- 情况一：没有可用的 Agent -->
-        <el-empty
+        <ElEmpty
           v-if="!agentLoading && agentList.length === 0"
           class="flex-1"
           description="暂无可用的 Agent，请先在「Agent 配置」中创建，或到市场挑选"
@@ -2151,13 +2152,13 @@ onBeforeUnmount(() => {
           v-else-if="activeAgent"
           class="mx-auto mt-auto box-border w-full max-w-800px flex flex-col items-center px-20px pb-20px pt-32px text-center"
         >
-          <el-avatar
+          <ElAvatar
             :size="56"
             :src="activeAgent.avatar || undefined"
             class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
           >
             <Icon icon="ep:cpu" :size="28" />
-          </el-avatar>
+          </ElAvatar>
           <div
             class="mt-12px max-w-full truncate text-22px font-600 text-[var(--el-text-color-primary)]"
           >
@@ -2173,7 +2174,7 @@ onBeforeUnmount(() => {
             v-if="activeAgent.presetQuestions?.length"
             class="mt-20px max-w-full flex flex-wrap justify-center gap-8px"
           >
-            <el-button
+            <ElButton
               v-for="question in activeAgent.presetQuestions"
               :key="question"
               round
@@ -2182,7 +2183,7 @@ onBeforeUnmount(() => {
               @click="sendPresetQuestion(question)"
             >
               <span class="truncate">{{ question }}</span>
-            </el-button>
+            </ElButton>
           </div>
         </div>
         <!-- 兜底占位：Agent 加载中等 -->
@@ -2220,7 +2221,7 @@ onBeforeUnmount(() => {
         <!-- 新会话：底部留白，欢迎区与输入框整组略偏上 -->
         <div v-if="welcomeVisible" class="mb-auto flex-shrink-0 pb-12vh"></div>
       </div>
-    </el-container>
+    </ElContainer>
 
     <!-- 来源栏：整个会话共用一个，展示单条消息的网页、知识引用 -->
     <SessionMessageSources
@@ -2239,5 +2240,5 @@ onBeforeUnmount(() => {
 
     <!-- 我的记忆 -->
     <SessionMemoryDrawer ref="memoryRef" :agent-id="activeAgentId" />
-  </el-container>
+  </ElContainer>
 </template>

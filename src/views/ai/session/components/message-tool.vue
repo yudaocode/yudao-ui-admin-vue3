@@ -5,7 +5,7 @@ import type { SessionMessageToolCall } from '@/api/ai/session/message'
 
 import { AiToolCallStatusEnum, AiToolConfirmStatusEnum } from '@/utils/constants'
 import { formatMsDuration } from '@/utils/date'
-import { AI_SHOW_TOOL_PROCESS_KEY } from '@/views/ai/utils/session'
+import { AI_SHOW_TOOL_PROCESS_KEY } from '@/views/ai/utils'
 
 defineOptions({ name: 'AiSessionMessageTool' })
 
@@ -44,32 +44,56 @@ watch(
 
 const statusInfo = computed(() => {
   if (pending.value) {
-    return { label: '已失效', class: 'text-[var(--el-color-info)]' }
+    return {
+      label: '已失效',
+      class: 'text-[var(--el-color-info)]'
+    }
   }
   // 发起确认的分块只记录决定：允许后的执行过程在续接的回复里
   if (
     props.toolCall.ask?.confirm &&
     props.toolCall.confirmStatus === AiToolConfirmStatusEnum.APPROVED
   ) {
-    return { label: '已允许', class: 'text-[var(--el-color-success)]' }
+    return {
+      label: '已允许',
+      class: 'text-[var(--el-color-success)]'
+    }
   }
   switch (props.toolCall.confirmStatus) {
     case AiToolConfirmStatusEnum.REJECTED:
-      return { label: '已拒绝', class: 'text-[var(--el-color-warning)]' }
+      return {
+        label: '已拒绝',
+        class: 'text-[var(--el-color-warning)]'
+      }
     case AiToolConfirmStatusEnum.EXPIRED:
-      return { label: '已失效', class: 'text-[var(--el-color-info)]' }
+      return {
+        label: '已失效',
+        class: 'text-[var(--el-color-info)]'
+      }
     case AiToolConfirmStatusEnum.CANCELED:
-      return { label: '未执行', class: 'text-[var(--el-color-info)]' }
+      return {
+        label: '未执行',
+        class: 'text-[var(--el-color-info)]'
+      }
   }
   switch (props.toolCall.status) {
     case AiToolCallStatusEnum.SUCCESS:
       return undefined
     case AiToolCallStatusEnum.RUNNING:
-      return { label: '执行中', class: 'text-[var(--el-color-primary)]' }
+      return {
+        label: '执行中',
+        class: 'text-[var(--el-color-primary)]'
+      }
     case AiToolCallStatusEnum.FAILED:
-      return { label: '失败', class: 'text-[var(--el-color-danger)]' }
+      return {
+        label: '失败',
+        class: 'text-[var(--el-color-danger)]'
+      }
     default:
-      return { label: '结果未知', class: 'text-[var(--el-color-warning)]' }
+      return {
+        label: '结果未知',
+        class: 'text-[var(--el-color-warning)]'
+      }
   }
 }) // 状态展示：成功时不展示；没有执行的（用户拒绝、没有确认就发了新消息、等待确认时停止）给出原因
 
@@ -107,17 +131,17 @@ const costText = computed(() => {
         {{ confirmable ? '等待你的确认…' : '等待确认…' }}
       </span>
       <template v-if="confirmable">
-        <el-button size="small" :disabled="confirming" @click="emit('confirm', false)">
+        <ElButton size="small" :disabled="confirming" @click="emit('confirm', false)">
           拒绝
-        </el-button>
-        <el-button size="small" type="primary" :loading="confirming" @click="emit('confirm', true)">
+        </ElButton>
+        <ElButton size="small" type="primary" :loading="confirming" @click="emit('confirm', true)">
           允许
-        </el-button>
+        </ElButton>
       </template>
     </div>
   </div>
   <div v-else>
-    <el-button
+    <ElButton
       text
       type="info"
       size="small"
@@ -139,7 +163,7 @@ const costText = computed(() => {
         {{ statusInfo.label }}
       </span>
       <span v-else-if="costText" class="ml-6px flex-shrink-0">{{ costText }}</span>
-    </el-button>
+    </ElButton>
     <!-- 入参与结果 -->
     <div v-if="showProcess" v-show="expanded" class="session-process-detail">
       <div class="mb-4px">

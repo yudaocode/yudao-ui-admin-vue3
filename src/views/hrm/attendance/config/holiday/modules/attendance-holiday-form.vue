@@ -1,7 +1,7 @@
 <!-- 考勤节假日表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
+import type { HrmAttendanceHolidaySaveReqVO } from '@/api/hrm/attendance/holiday'
 import { DICT_TYPE, HrmAttendanceHolidayType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import {
@@ -16,13 +16,12 @@ const emit = defineEmits<{
   success: []
 }>() // 定义组件事件
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}节假日`) // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<HrmAttendanceHolidayRespVO>({
+const formData = ref<HrmAttendanceHolidaySaveReqVO>({
   id: undefined,
   date: undefined,
   type: HrmAttendanceHolidayType.REST
@@ -36,7 +35,6 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
     formData.value.id = id
@@ -65,11 +63,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createAttendanceHoliday(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAttendanceHoliday(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -93,37 +90,37 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="520">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="520">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="88px"
     >
-      <el-form-item label="日期" prop="date">
-        <el-date-picker
+      <ElFormItem label="日期" prop="date">
+        <ElDatePicker
           v-model="formData.date"
           type="date"
           value-format="x"
           placeholder="请选择日期"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="日期类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择日期类型" class="!w-1/1">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="日期类型" prop="type">
+        <ElSelect v-model="formData.type" placeholder="请选择日期类型" class="!w-1/1">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

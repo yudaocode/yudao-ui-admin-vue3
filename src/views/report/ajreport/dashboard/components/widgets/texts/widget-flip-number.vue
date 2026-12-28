@@ -25,10 +25,9 @@ const ALIGN_MAP: Record<string, string> = {
 
 const dynamicValue = ref<unknown>(null) // 动态数据最近一次取到的值；只在数据类型为动态数据时显示
 
-/** 当前显示的原始值（未格式化）：按当前数据类型取静态数值或动态取数结果，切到静态后动态回调写入的值不显示 */
 const displayValue = computed(() =>
   optionsData.value.dataType === 'dynamicData' ? dynamicValue.value : optionsData.value.staticData
-)
+) // 当前显示的原始值（未格式化）：按当前数据类型取静态数值或动态取数结果，切到静态后动态回调写入的值不显示
 
 const text = computed(() =>
   formatFlipNumber(displayValue.value, {
@@ -71,7 +70,6 @@ watch([displayValue, text], ([value, next], [prevValue, prev]) => {
   flipKeys.value = keys
 })
 
-/** 外层：useWidget 的容器样式（预览时绝对定位），再加字号、颜色、对齐 */
 const boxStyle = computed(() => {
   const setup = optionsSetup.value
   return {
@@ -81,7 +79,7 @@ const boxStyle = computed(() => {
     fontWeight: setup.fontWeight,
     justifyContent: ALIGN_MAP[setup.textAlign] || 'center'
   }
-})
+}) // 外层样式：在 useWidget 容器样式（预览时绝对定位）上叠加字号、颜色、对齐
 
 const cardStyle = computed(() => ({ background: optionsSetup.value.cardBackground })) // 每张牌的背景
 

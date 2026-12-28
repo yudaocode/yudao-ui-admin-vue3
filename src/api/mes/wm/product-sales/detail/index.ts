@@ -50,7 +50,7 @@ export const getProductSalesDetailListByLineId = async (lineId: number) => {
 
 /** 查询销售出库明细 */
 export const getProductSalesDetail = async (id: number) => {
-  return await request.get<MesWmProductSalesDetailRespVO>({
+  return await request.get<MesWmProductSalesDetailRespVO | null>({
     url: '/mes/wm/product-sales-detail/get?id=' + id
   })
 }

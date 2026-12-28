@@ -1,7 +1,7 @@
 <!-- 收件箱页 -->
 <script setup lang="ts">
 import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
-import type { MailMessageVO } from '@/api/oa/mail/message'
+import type { OaMailMessageComposeRespVO, OaMailMessageRespVO } from '@/api/oa/mail/message'
 import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
 
 import { getMailAccountList } from '@/api/oa/mail/account'
@@ -32,10 +32,10 @@ const syncing = ref(false)
 const operating = ref(false) // 远端操作中
 const accounts = ref<OaMailAccountRespVO[]>([]) // 本人邮箱账号
 const folders = ref<OaMailFolderRespVO[]>([]) // 已同步的文件夹
-const list = ref<MailMessageVO[]>([]) // 当前页索引
+const list = ref<OaMailMessageRespVO[]>([]) // 当前页索引
 const total = ref(0)
-const detail = ref<MailMessageVO>()
-const composeData = ref<MailMessageVO>()
+const detail = ref<OaMailMessageRespVO>()
+const composeData = ref<OaMailMessageComposeRespVO>()
 const composeKey = ref(0) // 表单重新初始化标识
 const listError = ref('')
 const detailError = ref('')
@@ -135,7 +135,7 @@ async function handleSync() {
 }
 
 /** 点击邮件读取正文，成功后同步已读状态 */
-async function handleDetail(row: MailMessageVO) {
+async function handleDetail(row: OaMailMessageRespVO) {
   if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS) {
     detail.value = row
     await openForm(OA_MAIL_COMPOSE_MODE.DRAFT)
@@ -145,12 +145,12 @@ async function handleDetail(row: MailMessageVO) {
   detailError.value = ''
   detail.value = undefined
   try {
-    const data = await getMailMessage(row.id!)
+    const data = await getMailMessage(row.id)
     detail.value = data
     // 正文读取成功才标记已读，远端更新失败时保留正文和原状态
     if (!data.readStatus) {
       try {
-        await updateMailMessageRead(data.id!, true)
+        await updateMailMessageRead(data.id, true)
         data.readStatus = true
         row.readStatus = true
         folders.value = await getMailFolderList(data.accountId)
@@ -186,7 +186,7 @@ async function openForm(mode: string) {
   } else if (detail.value) {
     detailLoading.value = true
     try {
-      composeData.value = await getMailMessageCompose(detail.value.id!, mode)
+      composeData.value = await getMailMessageCompose(detail.value.id, mode)
     } finally {
       detailLoading.value = false
     }
@@ -202,13 +202,13 @@ async function handleRead() {
   const current = detail.value
   operating.value = true
   try {
-    await updateMailMessageRead(current.id!, !current.readStatus)
+    await updateMailMessageRead(current.id, !current.readStatus)
     current.readStatus = !current.readStatus
     const row = list.value.find((mail) => mail.id === current.id)
     if (row) {
       row.readStatus = current.readStatus
     }
-    message.success('修改成功')
+    message.success('操作成功')
     folders.value = await getMailFolderList(current.accountId)
     if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.UNREAD || filter.value === 'unread') {
       await handleRefresh()
@@ -223,12 +223,16 @@ async function handleDelete() {
   if (!detail.value) {
     return
   }
-  const id = detail.value.id!
-  await message.confirm(
-    queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
-      ? '确认彻底删除这封邮件？此操作无法恢复。'
-      : '确认将这封邮件移至已删除？'
-  )
+  const id = detail.value.id
+  try {
+    await message.confirm(
+      queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
+        ? '确认彻底删除这封邮件？此操作无法恢复。'
+        : '确认将这封邮件移至已删除？'
+    )
+  } catch {
+    return
+  }
   operating.value = true
   try {
     await deleteMailMessage(id)
@@ -246,7 +250,7 @@ async function handleRestore() {
   }
   operating.value = true
   try {
-    await restoreMailMessage(detail.value.id!)
+    await restoreMailMessage(detail.value.id)
     message.success('已恢复到收件箱')
     await handleSync()
   } finally {
@@ -271,7 +275,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
+  <DocAlert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
   <div
     class="h-[calc(100vh-150px)] min-h-580px overflow-x-auto rounded border border-solid border-[var(--el-border-color-light)] bg-[var(--el-bg-color)]"
   >

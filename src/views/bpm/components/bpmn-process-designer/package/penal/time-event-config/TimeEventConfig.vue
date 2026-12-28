@@ -224,26 +224,26 @@ onMounted(syncFromBusinessObject)
   <div class="panel-tab__content">
     <div style="margin-top: 10px">
       <span>类型：</span>
-      <el-button-group>
-        <el-button size="small" :type="type === 'time' ? 'primary' : ''" @click="setType('time')">
+      <ElButtonGroup>
+        <ElButton size="small" :type="type === 'time' ? 'primary' : ''" @click="setType('time')">
           时间
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           size="small"
           :type="type === 'duration' ? 'primary' : ''"
           @click="setType('duration')"
         >
           持续
-        </el-button>
-        <el-button size="small" :type="type === 'cycle' ? 'primary' : ''" @click="setType('cycle')">
+        </ElButton>
+        <ElButton size="small" :type="type === 'cycle' ? 'primary' : ''" @click="setType('cycle')">
           循环
-        </el-button>
-      </el-button-group>
-      <el-icon v-if="valid" color="green" style="margin-left: 8px"><CircleCheckFilled /></el-icon>
+        </ElButton>
+      </ElButtonGroup>
+      <ElIcon v-if="valid" color="green" style="margin-left: 8px"><CircleCheckFilled /></ElIcon>
     </div>
     <div style="display: flex; margin-top: 10px; align-items: center">
       <span>条件：</span>
-      <el-input
+      <ElInput
         v-model="condition"
         :placeholder="placeholder"
         style="width: calc(100% - 100px)"
@@ -252,15 +252,15 @@ onMounted(syncFromBusinessObject)
         @blur="updateNode"
       >
         <template #suffix>
-          <el-tooltip v-if="!valid" content="格式错误" placement="top">
-            <el-icon color="orange"><WarningFilled /></el-icon>
-          </el-tooltip>
-          <el-tooltip :content="helpText" placement="top">
-            <el-icon color="#409EFF" style="cursor: pointer" @click="showHelp = true">
+          <ElTooltip v-if="!valid" content="格式错误" placement="top">
+            <ElIcon color="orange"><WarningFilled /></ElIcon>
+          </ElTooltip>
+          <ElTooltip :content="helpText" placement="top">
+            <ElIcon color="#409EFF" style="cursor: pointer" @click="showHelp = true">
               <QuestionFilled />
-            </el-icon>
-          </el-tooltip>
-          <el-button
+            </ElIcon>
+          </ElTooltip>
+          <ElButton
             v-if="type === 'time'"
             @click="showDatePicker = true"
             style="margin-left: 4px"
@@ -268,8 +268,8 @@ onMounted(syncFromBusinessObject)
             size="small"
           >
             <Icon icon="ep:calendar" />
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="type === 'duration'"
             @click="showDurationDialog = true"
             style="margin-left: 4px"
@@ -277,8 +277,8 @@ onMounted(syncFromBusinessObject)
             size="small"
           >
             <Icon icon="ep:timer" />
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="type === 'cycle'"
             @click="showCycleDialog = true"
             style="margin-left: 4px"
@@ -286,18 +286,18 @@ onMounted(syncFromBusinessObject)
             size="small"
           >
             <Icon icon="ep:setting" />
-          </el-button>
+          </ElButton>
         </template>
-      </el-input>
+      </ElInput>
     </div>
     <!-- 时间选择器 -->
-    <el-dialog
+    <ElDialog
       v-model="showDatePicker"
       title="选择时间"
       width="400px"
       @close="showDatePicker = false"
     >
-      <el-date-picker
+      <ElDatePicker
         v-model="dateValue"
         type="datetime"
         placeholder="选择日期时间"
@@ -305,12 +305,12 @@ onMounted(syncFromBusinessObject)
         @change="onDateChange"
       />
       <template #footer>
-        <el-button @click="showDatePicker = false">取消</el-button>
-        <el-button type="primary" @click="onDateConfirm">确定</el-button>
+        <ElButton @click="showDatePicker = false">取消</ElButton>
+        <ElButton type="primary" @click="onDateConfirm">确定</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
     <!-- 持续时长选择器 -->
-    <el-dialog
+    <ElDialog
       v-model="showDurationDialog"
       title="时间配置"
       width="600px"
@@ -318,12 +318,12 @@ onMounted(syncFromBusinessObject)
     >
       <DurationConfig :value="condition" @change="onDurationChange" />
       <template #footer>
-        <el-button @click="showDurationDialog = false">取消</el-button>
-        <el-button type="primary" @click="onDurationConfirm">确定</el-button>
+        <ElButton @click="showDurationDialog = false">取消</ElButton>
+        <ElButton type="primary" @click="onDurationConfirm">确定</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
     <!-- 循环配置器 -->
-    <el-dialog
+    <ElDialog
       v-model="showCycleDialog"
       title="时间配置"
       width="800px"
@@ -331,17 +331,17 @@ onMounted(syncFromBusinessObject)
     >
       <CycleConfig :value="condition" @change="onCycleChange" />
       <template #footer>
-        <el-button @click="showCycleDialog = false">取消</el-button>
-        <el-button type="primary" @click="onCycleConfirm">确定</el-button>
+        <ElButton @click="showCycleDialog = false">取消</ElButton>
+        <ElButton type="primary" @click="onCycleConfirm">确定</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
     <!-- 帮助说明 -->
-    <el-dialog v-model="showHelp" title="格式说明" width="600px" @close="showHelp = false">
+    <ElDialog v-model="showHelp" title="格式说明" width="600px" @close="showHelp = false">
       <div v-html="helpHtml"></div>
       <template #footer>
-        <el-button @click="showHelp = false">关闭</el-button>
+        <ElButton @click="showHelp = false">关闭</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>
 

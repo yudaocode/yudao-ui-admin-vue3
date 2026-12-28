@@ -55,7 +55,7 @@ export const removeGroupMember = (data: ImGroupMemberRemoveReqVO) => {
 
 /** 查询群成员 */
 export const getGroupMember = (groupId: number, userId: number) => {
-  return request.get<ImGroupMemberRespVO>({
+  return request.get<ImGroupMemberRespVO | null>({
     url: '/im/group-member/get',
     params: { groupId, userId }
   })

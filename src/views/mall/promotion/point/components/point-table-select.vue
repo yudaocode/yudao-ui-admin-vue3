@@ -179,108 +179,108 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :appendToBody="true" title="选择活动" width="70%">
     <ContentWrap>
       <!-- 搜索 -->
-      <el-form
+      <ElForm
         ref="queryFormRef"
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
         label-width="68px"
       >
-        <el-form-item label="活动状态" prop="status">
-          <el-select
+        <ElFormItem label="活动状态" prop="status">
+          <ElSelect
             v-model="queryParams.status"
             class="!w-240px"
             clearable
             placeholder="请选择活动状态"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-      <el-table v-loading="loading" :data="list" show-overflow-tooltip>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
+      <ElTable v-loading="loading" :data="list" show-overflow-tooltip>
         <!-- 1. 多选模式（不能使用type="selection"，Element会忽略Header插槽） -->
-        <el-table-column v-if="multiple" width="55">
+        <ElTableColumn v-if="multiple" width="55">
           <template #header>
-            <el-checkbox
+            <ElCheckbox
               v-model="isCheckAll"
               :indeterminate="isIndeterminate"
               @change="handleCheckAll"
             />
           </template>
           <template #default="{ row }">
-            <el-checkbox
+            <ElCheckbox
               v-model="checkedStatus[row.id]"
               @change="(checked: boolean) => handleCheckOne(checked, row, true)"
             />
           </template>
-        </el-table-column>
+        </ElTableColumn>
         <!-- 2. 单选模式 -->
-        <el-table-column v-else label="#" width="55">
+        <ElTableColumn v-else label="#" width="55">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedActivityId"
               :value="row.id"
               @change="handleSingleSelected(row)"
             >
               <!-- 空格不能省略，是为了让单选框不显示label，如果不指定label不会有选中的效果 -->
               &nbsp;
-            </el-radio>
+            </ElRadio>
           </template>
-        </el-table-column>
-        <el-table-column label="活动编号" min-width="80" prop="id" />
-        <el-table-column label="商品图片" min-width="80" prop="spuName">
+        </ElTableColumn>
+        <ElTableColumn label="活动编号" min-width="80" prop="id" />
+        <ElTableColumn label="商品图片" min-width="80" prop="spuName">
           <template #default="scope">
-            <el-image
+            <ElImage
               :preview-src-list="[scope.row.picUrl]"
               :src="scope.row.picUrl"
               class="h-40px w-40px"
               preview-teleported
             />
           </template>
-        </el-table-column>
-        <el-table-column label="商品标题" min-width="300" prop="spuName" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn label="商品标题" min-width="300" prop="spuName" />
+        <ElTableColumn
           :formatter="fenToYuanFormatter"
           label="原价"
           min-width="100"
           prop="marketPrice"
         />
-        <el-table-column label="原价" min-width="100" prop="marketPrice" />
-        <el-table-column align="center" label="活动状态" min-width="100" prop="status">
+        <ElTableColumn label="原价" min-width="100" prop="marketPrice" />
+        <ElTableColumn align="center" label="活动状态" min-width="100" prop="status">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="库存" min-width="80" prop="stock" />
-        <el-table-column align="center" label="总库存" min-width="80" prop="totalStock" />
-        <el-table-column align="center" label="已兑换数量" min-width="100" prop="redeemedQuantity">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="库存" min-width="80" prop="stock" />
+        <ElTableColumn align="center" label="总库存" min-width="80" prop="totalStock" />
+        <ElTableColumn align="center" label="已兑换数量" min-width="100" prop="redeemedQuantity">
           <template #default="{ row }">
             {{ getRedeemedQuantity(row) }}
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           align="center"
           label="创建时间"
           prop="createTime"
           width="180px"
         />
-      </el-table>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
@@ -290,8 +290,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template v-if="multiple" #footer>
-      <el-button type="primary" @click="handleEmitChange">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="handleEmitChange">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

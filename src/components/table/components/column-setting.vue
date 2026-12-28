@@ -19,7 +19,7 @@ import { Icon } from '@/components/icon'
 
 import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed } from '../helper'
 
-// 列设置的一项草稿：只保存设置需要的字段，不引用、不修改调用方的列对象
+/** 列设置的一项草稿：只保存设置需要的字段，不引用、不修改调用方的列对象 */
 interface SettingItem {
   key: string
   label: string

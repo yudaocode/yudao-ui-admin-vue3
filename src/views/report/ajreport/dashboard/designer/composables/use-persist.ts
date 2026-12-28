@@ -7,7 +7,7 @@ import type {
   AjDashboardWidgetVO
 } from '@/api/report/ajreport/dashboard'
 
-import { provide, ref } from 'vue'
+import { provide } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { cloneDeep, isPlainObject } from '@/utils'

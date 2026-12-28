@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaFileNodeRespVO } from '@/api/oa/file/node'
+import type { OaFileNodeRespVO, OaFileNodeSaveReqVO } from '@/api/oa/file/node'
 import {
   copyFileNode,
   createFileNode,
@@ -17,14 +17,13 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于操作成功后的回调
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）目录加载；2）提交的按钮禁用
 const formType = ref('') // 表单类型：create - 新建文件夹；rename - 重命名；move - 移动；copy - 复制
-const formData = ref<OaFileNodeRespVO>({
+const formData = ref<OaFileNodeSaveReqVO & { id?: number }>({
   id: undefined,
   name: '',
   parentId: OA_FILE_PARENT_ID_ROOT,
@@ -40,8 +39,7 @@ const directoryList = ref<Tree[]>([]) // 可移动的目录树
 /** 打开弹窗 */
 async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
   dialogVisible.value = true
-  dialogTitle.value =
-    { create: '新建文件夹', move: '移动', copy: '复制', rename: '重命名' }[type] || ''
+  title.value = { create: '新建文件夹', move: '移动', copy: '复制', rename: '重命名' }[type] || ''
   formType.value = type
   resetForm()
   // 重命名、移动时回显当前节点
@@ -81,7 +79,7 @@ async function submitForm() {
   try {
     if (formType.value === 'create') {
       await createFileNode(formData.value)
-      message.success(t('common.createSuccess'))
+      message.success('操作成功')
     } else if (formType.value === 'move') {
       await updateFileNodeParent(formData.value.id!, formData.value.parentId)
       message.success('移动成功')
@@ -102,13 +100,13 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = {
     id: undefined,
     name: '',
     parentId: OA_FILE_PARENT_ID_ROOT,
     type: OA_FILE_NODE_TYPE.FOLDER
   }
+  formRef.value?.resetFields()
   directoryList.value = []
 }
 
@@ -117,19 +115,19 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="500px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item v-if="formType === 'create' || formType === 'rename'" label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" maxlength="255" />
-      </el-form-item>
-      <el-form-item v-else label="目标目录" prop="parentId">
-        <el-tree-select
+      <ElFormItem v-if="formType === 'create' || formType === 'rename'" label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名称" maxlength="255" />
+      </ElFormItem>
+      <ElFormItem v-else label="目标目录" prop="parentId">
+        <ElTreeSelect
           v-model="formData.parentId"
           :data="directoryList"
           node-key="id"
@@ -139,11 +137,11 @@ defineExpose({ open })
           placeholder="请选择目标目录"
           class="!w-1/1"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

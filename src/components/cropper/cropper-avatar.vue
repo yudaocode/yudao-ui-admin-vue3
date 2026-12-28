@@ -31,7 +31,10 @@ const sourceValue = ref(props.value) // 当前展示的图片 URL
 const cropperModalRef = ref<InstanceType<typeof CropperModal>>()
 const getImageStyle = computed((): CSSProperties => {
   const width = `${`${props.width}`.replace(/px/, '')}px`
-  return { width, height: width }
+  return {
+    width,
+    height: width
+  }
 })
 
 watchEffect(() => {
@@ -68,16 +71,16 @@ defineExpose({ open, close })
 <template>
   <div :class="prefixCls">
     <div class="user-info-head" @click="open()">
-      <el-avatar
+      <ElAvatar
         :src="sourceValue || avatar"
         :style="getImageStyle"
         alt="avatar"
         class="img-circle"
       />
     </div>
-    <el-button v-if="showBtn" :class="`${prefixCls}-upload-btn`" v-bind="btnProps" @click="open()">
+    <ElButton v-if="showBtn" :class="`${prefixCls}-upload-btn`" v-bind="btnProps" @click="open()">
       {{ btnText ? btnText : t('cropper.selectImage') }}
-    </el-button>
+    </ElButton>
     <CropperModal
       ref="cropperModalRef"
       :size="size"

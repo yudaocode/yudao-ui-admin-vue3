@@ -42,11 +42,21 @@ async function loadWorkItemList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  const item = workItemList.value.find((option) => option.id === id)
+  return item ? `#${item.serialNumber} ${item.name}` : ''
+}
+
 watch(() => [props.projectId, props.type, props.excludeId], loadWorkItemList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     clearable
     filterable
@@ -54,11 +64,11 @@ watch(() => [props.projectId, props.type, props.excludeId], loadWorkItemList, { 
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option
+    <ElOption
       v-for="workItem in workItemList"
       :key="workItem.id"
       :label="`#${workItem.serialNumber} ${workItem.name}`"
       :value="workItem.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

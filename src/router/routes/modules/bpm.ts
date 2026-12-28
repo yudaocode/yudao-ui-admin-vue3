@@ -64,7 +64,7 @@ const routes: AppRouteRecordRaw[] = [
       },
       {
         path: 'oa/leave/create',
-        component: () => import('@/views/bpm/oa/leave/create.vue'),
+        component: () => import('@/views/bpm/oa/leave/create/index.vue'),
         name: 'OALeaveCreate',
         meta: {
           noCache: true,
@@ -76,7 +76,7 @@ const routes: AppRouteRecordRaw[] = [
       },
       {
         path: 'oa/leave/detail',
-        component: () => import('@/views/bpm/oa/leave/detail.vue'),
+        component: () => import('@/views/bpm/oa/leave/detail/index.vue'),
         name: 'OALeaveDetail',
         meta: {
           noCache: true,

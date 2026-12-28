@@ -7,8 +7,7 @@ export interface UseResizeOptions {
   onHeightChange: (height: number) => void // 内容高度变化：拖拽中实时回调
 }
 
-// 距离对话框边缘多少像素内可以拖拽调整尺寸
-const EDGE_SIZE = 8
+const EDGE_SIZE = 8 // 距离对话框边缘多少像素内可以拖拽调整尺寸
 
 // 内容区最大高度需要给标题栏、底部按钮及上下边距预留的空间
 const RESERVED_HEIGHT = 165

@@ -47,9 +47,9 @@ async function handlePrint() {
 </script>
 
 <template>
-  <el-button v-hasPermi="[`${permissionPrefix}:print`]" type="primary" plain @click="handlePrint">
+  <ElButton v-hasPermi="[`${permissionPrefix}:print`]" type="primary" plain @click="handlePrint">
     <Icon icon="ep:printer" /> 打印
-  </el-button>
+  </ElButton>
 
   <!-- 打印预览 -->
   <FmsPrintPreview ref="printPreviewRef" />

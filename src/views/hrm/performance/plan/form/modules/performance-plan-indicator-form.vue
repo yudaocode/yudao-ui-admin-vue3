@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
 import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
 import {
   PerformanceAssessmentConfigEditor,
@@ -13,7 +13,7 @@ defineProps<{
   disabled: boolean
 }>()
 
-const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true }) // 绩效计划表单数据
 const templateLoading = ref(false)
 const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEditor>>()
 const assessmentConfig = computed({
@@ -61,15 +61,15 @@ defineExpose({ validate })
         target-value-readonly
       >
         <template #after-score-config>
-          <el-form-item label="考核指标模板" prop="assessmentTemplateId">
+          <ElFormItem label="考核指标模板" prop="assessmentTemplateId">
             <PerformanceAssessmentTemplateSelect
               v-model="model.assessmentTemplateId"
               @change="handleAssessmentTemplateChange"
             />
-          </el-form-item>
+          </ElFormItem>
         </template>
       </PerformanceAssessmentConfigEditor>
-      <el-empty
+      <ElEmpty
         v-if="!model.assessmentTemplateId"
         :image-size="96"
         description="请选择考核指标模板"

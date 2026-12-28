@@ -62,7 +62,9 @@ export const getTaskIssuePage = async (params: MesProTaskIssuePageReqVO) => {
 
 /** 查询生产任务投料 */
 export const getTaskIssue = async (id: number) => {
-  return await request.get<MesProTaskIssueRespVO>({ url: `/mes/pro/task-issue/get?id=` + id })
+  return await request.get<MesProTaskIssueRespVO | null>({
+    url: `/mes/pro/task-issue/get?id=` + id
+  })
 }
 
 /** 新增生产任务投料 */

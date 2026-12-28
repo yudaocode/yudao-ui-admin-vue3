@@ -16,10 +16,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考核结果设置`)
 const formLoading = ref(false)
 const formData = ref<HrmPerformanceResultTemplateSaveReqVO>({
   id: undefined,
@@ -27,7 +26,7 @@ const formData = ref<HrmPerformanceResultTemplateSaveReqVO>({
   levels: []
 })
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '结果设置名称不能为空', trigger: 'blur' }]
+  name: [{ required: true, whitespace: true, message: '结果设置名称不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>()
@@ -35,7 +34,6 @@ const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>(
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
     formData.value.id = id
@@ -72,11 +70,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createPerformanceResultTemplate(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePerformanceResultTemplate(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -105,32 +102,28 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="920">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="结果设置名称" prop="name">
-            <el-input
-              v-model.trim="formData.name"
-              maxlength="255"
-              placeholder="请输入结果设置名称"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="结果等级" prop="levels">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="结果设置名称" prop="name">
+            <ElInput v-model="formData.name" maxlength="255" placeholder="请输入结果设置名称" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="结果等级" prop="levels">
         <PerformanceResultLevelForm ref="resultLevelFormRef" v-model="formData.levels" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

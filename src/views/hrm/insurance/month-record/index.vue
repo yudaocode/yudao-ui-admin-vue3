@@ -57,7 +57,7 @@ function handleCreate() {
     firstMonthFormRef.value?.open()
     return
   }
-  handleCreateNext()
+  return handleCreateNext()
 }
 
 /** 首月社保表创建成功 */
@@ -70,7 +70,11 @@ function handleCreateFirstSuccess(year: number) {
 async function handleCreateNext() {
   try {
     await message.confirm('新建次月社保后，本月数据将不可修改。请确认要新建次月社保吗？')
-    createLoading.value = true
+  } catch {
+    return
+  }
+  createLoading.value = true
+  try {
     const id = await createNextInsuranceMonthRecord()
     message.success('新建成功')
     handleDetail(id)
@@ -86,12 +90,14 @@ async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
   }
   try {
     await message.delConfirm(`确认删除“${row.title}”吗？`)
-    // 发起删除
-    await deleteInsuranceMonthRecord(row.id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteInsuranceMonthRecord(row.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 是否为可删除的最近社保表 */
@@ -106,11 +112,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
+  <DocAlert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
 
   <ContentWrap>
     <div class="mb-16px flex items-center justify-between">
-      <el-date-picker
+      <ElDatePicker
         v-model="queryYear"
         :clearable="false"
         class="!w-140px"
@@ -119,7 +125,7 @@ onMounted(() => {
         value-format="YYYY"
         @change="handleRefresh()"
       />
-      <el-button
+      <ElButton
         v-hasPermi="['hrm:insurance:month-record:create']"
         :loading="createLoading"
         plain
@@ -128,42 +134,42 @@ onMounted(() => {
       >
         <Icon icon="ep:plus" class="mr-5px" />
         {{ latestRecord ? '新建次月社保表' : '新建首月社保表' }}
-      </el-button>
+      </ElButton>
     </div>
 
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column fixed="left" label="社保表" min-width="190" prop="title">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn fixed="left" label="社保表" min-width="190" prop="title">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
+          <ElLink underline="never" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="参保人数" prop="insuredEmployeeCount" width="100" />
-      <el-table-column align="center" label="停保人数" prop="stoppedEmployeeCount" width="100" />
-      <el-table-column align="right" label="个人社保" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="参保人数" prop="insuredEmployeeCount" width="100" />
+      <ElTableColumn align="center" label="停保人数" prop="stoppedEmployeeCount" width="100" />
+      <ElTableColumn align="right" label="个人社保" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.personalInsuranceAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司社保" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="公司社保" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.corporateInsuranceAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="个人公积金" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="个人公积金" width="130">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.personalProvidentFundAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司公积金" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="公司公积金" width="130">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.corporateProvidentFundAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="80">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="80">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="isLatestEditableRecord(scope.row)"
             v-hasPermi="['hrm:insurance:month-record:delete']"
             link
@@ -171,10 +177,10 @@ onMounted(() => {
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <InsuranceFirstMonthForm ref="firstMonthFormRef" @success="handleCreateFirstSuccess" />

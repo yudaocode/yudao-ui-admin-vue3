@@ -21,7 +21,6 @@ import AutomationLogList from './modules/log-list.vue'
 defineOptions({ name: 'AiAutomation' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -71,12 +70,14 @@ function handleForm(id?: number) {
 async function handleDelete(row: AiAutomationRespVO) {
   try {
     await message.delConfirm(`是否确认删除任务【${row.name}】？执行日志会一起删除。`)
-    // 发起删除
-    await deleteAutomation(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAutomation(row.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 启用、暂停定时任务 */
@@ -89,20 +90,20 @@ async function handleStatusChange(row: AiAutomationRespVO) {
         : `确认要暂停任务【${row.name}】吗？暂停后不再定时执行，仍可以手动执行一次。`
     )
     await updateAutomationStatus(row.id, row.status)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
   } catch {
     // 取消或失败后，恢复开关
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 执行「更多」下拉中的操作 */
 function handleCommand(command: string | number | object, row: AiAutomationRespVO) {
   switch (command) {
     case 'handleExecute':
-      handleExecute(row)
-      break
+      return handleExecute(row)
     case 'handleLog':
       handleLog(row)
       break
@@ -145,88 +146,88 @@ onMounted(handleQuery)
   <DocAlert title="AI 定时任务" url="https://doc.iocoder.cn/ai/automation/" />
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="任务名称" prop="name">
-        <el-input
+      <ElFormItem label="任务名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入任务名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="执行对象" prop="targetType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="执行对象" prop="targetType">
+        <ElSelect
           v-model="queryParams.targetType"
           placeholder="请选择执行对象"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AUTOMATION_TARGET_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AUTOMATION_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button v-hasPermi="['ai:automation:create']" type="primary" plain @click="handleForm()">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton v-hasPermi="['ai:automation:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="任务编号" align="center" prop="id" width="100" />
-      <el-table-column label="任务名称" align="center" prop="name" min-width="160" />
-      <el-table-column label="执行对象" align="center" prop="targetType" width="100">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="任务编号" align="center" prop="id" width="100" />
+      <ElTableColumn label="任务名称" align="center" prop="name" min-width="160" />
+      <ElTableColumn label="执行对象" align="center" prop="targetType" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_AUTOMATION_TARGET_TYPE" :value="scope.row.targetType" />
         </template>
-      </el-table-column>
-      <el-table-column label="对象名称" align="center" prop="targetName" min-width="140" />
-      <el-table-column label="CRON 表达式" align="center" prop="cronExpression" min-width="140" />
-      <el-table-column label="推送渠道" align="center" prop="notifyChannelName" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="对象名称" align="center" prop="targetName" min-width="140" />
+      <ElTableColumn label="CRON 表达式" align="center" prop="cronExpression" min-width="140" />
+      <ElTableColumn label="推送渠道" align="center" prop="notifyChannelName" min-width="120" />
+      <ElTableColumn
         label="最近执行时间"
         align="center"
         prop="lastExecuteTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="最近执行状态" align="center" prop="lastExecuteStatus" width="110">
+      <ElTableColumn label="最近执行状态" align="center" prop="lastExecuteStatus" width="110">
         <template #default="scope">
           <DictTag
             :type="DICT_TYPE.AI_AUTOMATION_LOG_STATUS"
             :value="scope.row.lastExecuteStatus"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="90">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.status"
             :active-value="CommonStatusEnum.ENABLE"
             :inactive-value="CommonStatusEnum.DISABLE"
@@ -234,49 +235,49 @@ onMounted(handleQuery)
             @change="handleStatusChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="170" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="170" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['ai:automation:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['ai:automation:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             v-hasPermi="['ai:automation:execute', 'ai:automation:query']"
             class="ml-12px"
             @command="(command) => handleCommand(command, scope.row)"
           >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
+              <ElDropdownMenu>
+                <ElDropdownItem
                   v-if="checkPermi(['ai:automation:execute'])"
                   command="handleExecute"
                   :disabled="executingId === scope.row.id"
                 >
                   执行一次
-                </el-dropdown-item>
-                <el-dropdown-item v-if="checkPermi(['ai:automation:query'])" command="handleLog">
+                </ElDropdownItem>
+                <ElDropdownItem v-if="checkPermi(['ai:automation:query'])" command="handleLog">
                   执行日志
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

@@ -216,7 +216,7 @@ defineExpose({ open })
     :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type)}状态设置`"
     width="900px"
   >
-    <el-alert
+    <ElAlert
       class="!mb-16px"
       :closable="false"
       :description="
@@ -227,9 +227,9 @@ defineExpose({ open })
       type="info"
       show-icon
     />
-    <el-tabs v-model="activeTab" v-loading="loading">
-      <el-tab-pane label="状态管理" name="status">
-        <el-form label-width="0">
+    <ElTabs v-model="activeTab" v-loading="loading">
+      <ElTabPane label="状态管理" name="status">
+        <ElForm label-width="0">
           <draggable v-model="statusList" handle=".status-drag-handle" item-key="id">
             <template #item="{ element }">
               <div class="mb-12px flex items-center gap-12px">
@@ -237,44 +237,44 @@ defineExpose({ open })
                   class="status-drag-handle w-24px cursor-move text-[var(--el-text-color-secondary)]"
                   icon="ep:rank"
                 />
-                <el-input
+                <ElInput
                   v-model="element.name"
                   class="min-w-120px flex-1"
                   maxlength="50"
                   placeholder="状态名称"
                 />
-                <el-select v-model="element.statusType" class="!w-120px">
-                  <el-option
+                <ElSelect v-model="element.statusType" class="!w-120px">
+                  <ElOption
                     v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE)"
                     :key="option.value"
                     :label="option.label"
                     :value="option.value"
                   />
-                </el-select>
-                <el-input
+                </ElSelect>
+                <ElInput
                   v-model="element.description"
                   class="min-w-150px flex-1"
                   maxlength="255"
                   placeholder="状态描述"
                 />
-                <el-radio v-model="defaultStatusId" class="!mr-0px !w-64px" :value="element.id">
+                <ElRadio v-model="defaultStatusId" class="!mr-0px !w-64px" :value="element.id">
                   初始
-                </el-radio>
-                <el-button
+                </ElRadio>
+                <ElButton
                   :disabled="element.id === defaultStatusId"
                   link
                   type="danger"
                   @click="handleDelete(element)"
                 >
                   删除
-                </el-button>
+                </ElButton>
               </div>
             </template>
           </draggable>
-          <el-button class="mt-8px" plain type="primary" @click="handleAdd">添加状态</el-button>
-        </el-form>
-      </el-tab-pane>
-      <el-tab-pane label="看板配置" name="board">
+          <ElButton class="mt-8px" plain type="primary" @click="handleAdd">添加状态</ElButton>
+        </ElForm>
+      </ElTabPane>
+      <ElTabPane label="看板配置" name="board">
         <div class="mb-14px rounded-6px bg-[var(--el-fill-color-light)] p-12px">
           <div class="mb-8px text-13px font-600">未放入看板</div>
           <draggable
@@ -284,7 +284,7 @@ defineExpose({ open })
             item-key="id"
           >
             <template #item="{ element }">
-              <el-tag class="cursor-move" effect="plain">{{ element.name }}</el-tag>
+              <ElTag class="cursor-move" effect="plain">{{ element.name }}</ElTag>
             </template>
           </draggable>
         </div>
@@ -298,8 +298,8 @@ defineExpose({ open })
                   class="board-drag-handle cursor-move text-[var(--el-text-color-secondary)]"
                   icon="ep:rank"
                 />
-                <el-input v-model="element.name" maxlength="50" placeholder="请输入看板列名称" />
-                <el-button link type="danger" @click="handleRemoveBoard(index)">删除列</el-button>
+                <ElInput v-model="element.name" maxlength="50" placeholder="请输入看板列名称" />
+                <ElButton link type="danger" @click="handleRemoveBoard(index)">删除列</ElButton>
               </div>
               <draggable
                 v-model="element.statuses"
@@ -308,20 +308,20 @@ defineExpose({ open })
                 item-key="id"
               >
                 <template #item="{ element: status }">
-                  <el-tag class="cursor-move" effect="plain">{{ status.name }}</el-tag>
+                  <ElTag class="cursor-move" effect="plain">{{ status.name }}</ElTag>
                 </template>
               </draggable>
             </div>
           </template>
         </draggable>
-        <el-button plain type="primary" @click="handleAddBoard">
+        <ElButton plain type="primary" @click="handleAddBoard">
           <Icon class="mr-4px" icon="ep:plus" />添加看板列
-        </el-button>
-      </el-tab-pane>
-    </el-tabs>
+        </ElButton>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button :disabled="loading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="loading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

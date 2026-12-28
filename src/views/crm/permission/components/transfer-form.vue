@@ -3,16 +3,15 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmCustomerTransferReqVO } from '@/api/crm/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { transferBusiness } from '@/api/crm/business'
 import { transferClue } from '@/api/crm/clue'
 import { transferContact } from '@/api/crm/contact'
 import { transferContract } from '@/api/crm/contract'
 import { transferCustomer } from '@/api/crm/customer'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, BizTypeEnum, PermissionLevelEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CrmTransferForm' })
 
@@ -41,15 +40,14 @@ const title = computed(() => {
   }
 })
 const formLoading = ref(false)
-const formData = ref<CrmCustomerTransferReqVO>({} as CrmCustomerTransferReqVO)
+const formData = ref<Partial<CrmCustomerTransferReqVO>>({})
 const formRules = reactive<FormRules>({
-  newOwnerUserId: [{ required: true, message: '新负责人不能为空', trigger: 'blur' }],
+  newOwnerUserId: [{ required: true, message: '新负责人不能为空', trigger: 'change' }],
   oldOwnerPermissionLevel: [
     { required: true, message: '老负责人加入团队后的权限级别不能为空', trigger: 'blur' }
   ]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
 const oldOwnerHandler = ref(false) // 老负责人的处理方式：false 移除；true 加入团队
 
 /** 打开表单 */
@@ -74,11 +72,14 @@ async function submitForm() {
   if (!valid) {
     return
   }
+  const { id, newOwnerUserId } = formData.value
+  if (id === undefined || newOwnerUserId === undefined) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value
-    await transfer(unref(data))
+    await transfer({ ...formData.value, id, newOwnerUserId })
     message.success(title.value + '成功')
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -109,15 +110,9 @@ async function transfer(data: CrmCustomerTransferReqVO) {
 
 /** 重置表单 */
 function resetForm() {
+  formData.value = {}
   formRef.value?.resetFields()
-  formData.value = {} as CrmCustomerTransferReqVO
 }
-
-/** 初始化 */
-onMounted(async () => {
-  // 加载负责人选项
-  userOptions.value = await getSimpleUserList()
-})
 
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
@@ -125,52 +120,49 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="30%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="150px"
     >
-      <el-form-item label="选择新负责人" prop="newOwnerUserId">
-        <el-select v-model="formData.newOwnerUserId">
-          <el-option
-            v-for="item in userOptions"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="老负责人">
-        <el-radio-group v-model="oldOwnerHandler" @change="handleOwnerChange">
-          <el-radio :value="false" size="large">移除</el-radio>
-          <el-radio :value="true" size="large">加入团队</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="oldOwnerHandler" label="老负责人权限级别" prop="oldOwnerPermissionLevel">
-        <el-radio-group v-model="formData.oldOwnerPermissionLevel">
+      <ElFormItem label="选择新负责人" prop="newOwnerUserId">
+        <UserSelect
+          v-model="formData.newOwnerUserId"
+          :clearable="false"
+          placeholder="请选择新负责人"
+        />
+      </ElFormItem>
+      <ElFormItem label="老负责人">
+        <ElRadioGroup v-model="oldOwnerHandler" @change="handleOwnerChange">
+          <ElRadio :value="false" size="large">移除</ElRadio>
+          <ElRadio :value="true" size="large">加入团队</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="oldOwnerHandler" label="老负责人权限级别" prop="oldOwnerPermissionLevel">
+        <ElRadioGroup v-model="formData.oldOwnerPermissionLevel">
           <template
             v-for="dict in getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL)"
             :key="dict.value"
           >
-            <el-radio v-if="dict.value != PermissionLevelEnum.OWNER" :value="dict.value">
+            <ElRadio v-if="dict.value != PermissionLevelEnum.OWNER" :value="dict.value">
               {{ dict.label }}
-            </el-radio>
+            </ElRadio>
           </template>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="bizType === BizTypeEnum.CRM_CUSTOMER" label="同时转移">
-        <el-checkbox-group v-model="formData.toBizTypes">
-          <el-checkbox :value="BizTypeEnum.CRM_CONTACT">联系人</el-checkbox>
-          <el-checkbox :value="BizTypeEnum.CRM_BUSINESS">商机</el-checkbox>
-          <el-checkbox :value="BizTypeEnum.CRM_CONTRACT">合同</el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-    </el-form>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="bizType === BizTypeEnum.CRM_CUSTOMER" label="同时转移">
+        <ElCheckboxGroup v-model="formData.toBizTypes">
+          <ElCheckbox :value="BizTypeEnum.CRM_CONTACT">联系人</ElCheckbox>
+          <ElCheckbox :value="BizTypeEnum.CRM_BUSINESS">商机</ElCheckbox>
+          <ElCheckbox :value="BizTypeEnum.CRM_CONTRACT">合同</ElCheckbox>
+        </ElCheckboxGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

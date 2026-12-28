@@ -182,21 +182,21 @@ onMounted(handleTimeRangeTypeChange)
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <div class="flex flex-row items-center justify-between">
         <CardTitle title="交易量趋势" />
         <!-- 查询条件 -->
         <div class="flex flex-row items-center gap-2">
-          <el-radio-group v-model="timeRangeType" @change="handleTimeRangeTypeChange">
-            <el-radio-button v-for="[key, value] in timeRange.entries()" :key="key" :value="key">
+          <ElRadioGroup v-model="timeRangeType" @change="handleTimeRangeTypeChange">
+            <ElRadioButton v-for="[key, value] in timeRange.entries()" :key="key" :value="key">
               {{ value.name }}
-            </el-radio-button>
-          </el-radio-group>
+            </ElRadioButton>
+          </ElRadioGroup>
         </div>
       </div>
     </template>
     <!-- 折线图 -->
     <Echart :height="300" :options="eChartOptions" />
-  </el-card>
+  </ElCard>
 </template>

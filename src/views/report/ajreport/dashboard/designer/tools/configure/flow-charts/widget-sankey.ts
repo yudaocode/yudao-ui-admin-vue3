@@ -2,6 +2,7 @@
  * 桑基图 json：数据为「源节点、目标节点、数值」的行，同一源、目标的多行合并为一条边（见 flowChartData.ts）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

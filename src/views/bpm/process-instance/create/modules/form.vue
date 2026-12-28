@@ -11,11 +11,7 @@ import {
   createProcessInstance,
   getApprovalDetail as getApprovalDetailApi
 } from '@/api/bpm/process-instance'
-import {
-  applySubFormsPermission,
-  hasSubForm,
-  isSubFieldPermissionField
-} from '@/views/bpm/components/simple-process-design/utils'
+import { applySubFormsPermission, hasSubForm, isSubFieldPermissionField } from '@/views/bpm/utils'
 import { useFormCreate } from '@/plugins/form-create'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import {
@@ -298,18 +294,18 @@ defineExpose({ initProcessInfo })
 <template>
   <ContentWrap :bodyStyle="{ padding: '10px 20px 0' }">
     <div class="processInstance-wrap-main">
-      <el-scrollbar>
+      <ElScrollbar>
         <div class="text-#878c93 h-15px">流程：{{ selectProcessDefinition.name }}</div>
-        <el-divider class="!my-8px" />
+        <ElDivider class="!my-8px" />
 
         <!-- 中间主要内容 tab 栏 -->
-        <el-tabs v-model="activeTab">
+        <ElTabs v-model="activeTab">
           <!-- 表单信息 -->
-          <el-tab-pane label="表单填写" name="form">
+          <ElTabPane label="表单填写" name="form">
             <div class="form-scroll-area" v-loading="processInstanceStartLoading">
-              <el-scrollbar>
-                <el-row>
-                  <el-col :span="17">
+              <ElScrollbar>
+                <ElRow>
+                  <ElCol :span="17">
                     <form-create
                       v-if="detailForm.rule.length"
                       :rule="detailForm.rule"
@@ -318,9 +314,9 @@ defineExpose({ initProcessInfo })
                       :option="detailForm.option"
                       @submit="submitForm"
                     />
-                  </el-col>
+                  </ElCol>
 
-                  <el-col :span="6" :offset="1">
+                  <ElCol :span="6" :offset="1">
                     <!-- 流程时间线 -->
                     <ProcessInstanceTimeline
                       ref="timelineRef"
@@ -328,13 +324,13 @@ defineExpose({ initProcessInfo })
                       :show-status-icon="false"
                       @select-user-confirm="selectUserConfirm"
                     />
-                  </el-col>
-                </el-row>
-              </el-scrollbar>
+                  </ElCol>
+                </ElRow>
+              </ElScrollbar>
             </div>
-          </el-tab-pane>
+          </ElTabPane>
           <!-- 流程图 -->
-          <el-tab-pane label="流程图" name="diagram" lazy>
+          <ElTabPane label="流程图" name="diagram" lazy>
             <div class="form-scroll-area">
               <!-- BPMN 流程图预览 -->
               <ProcessInstanceBpmnViewer
@@ -348,8 +344,8 @@ defineExpose({ initProcessInfo })
                 v-if="BpmModelType.SIMPLE === selectProcessDefinition.modelType"
               />
             </div>
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
 
         <!-- 底部操作栏 -->
         <div class="b-t-solid border-t-1px border-[var(--el-border-color)]">
@@ -358,15 +354,15 @@ defineExpose({ initProcessInfo })
             v-if="activeTab === 'form'"
             class="h-50px bottom-10 text-14px flex items-center color-#32373c dark:color-#fff font-bold btn-container"
           >
-            <el-button plain type="success" @click="submitForm">
+            <ElButton plain type="success" @click="submitForm">
               <Icon icon="ep:select" />&nbsp; 发起
-            </el-button>
-            <el-button plain type="danger" @click="handleCancel">
+            </ElButton>
+            <ElButton plain type="danger" @click="handleCancel">
               <Icon icon="ep:close" />&nbsp; 取消
-            </el-button>
+            </ElButton>
           </div>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
   </ContentWrap>
 </template>

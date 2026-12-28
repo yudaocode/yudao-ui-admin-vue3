@@ -62,20 +62,20 @@ defineExpose({ open })
 
 <template>
   <Dialog title="审核" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="驳回原因" prop="auditReason">
-        <el-input v-model="formData.auditReason" type="textarea" placeholder="请输入驳回原因" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="驳回原因" prop="auditReason">
+        <ElInput v-model="formData.auditReason" type="textarea" placeholder="请输入驳回原因" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

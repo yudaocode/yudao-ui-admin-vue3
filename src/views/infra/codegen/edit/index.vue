@@ -2,11 +2,7 @@
 <script lang="ts" setup>
 import type { CodegenDetailRespVO, CodegenUpdateReqVO } from '@/api/infra/codegen'
 
-import {
-  createEmptyCodegenTableRespVO,
-  getCodegenDetail,
-  updateCodegenTable
-} from '@/api/infra/codegen'
+import { createEmptyCodegenTable, getCodegenDetail, updateCodegenTable } from '@/api/infra/codegen'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { parseId } from '@/utils'
 
@@ -16,7 +12,6 @@ import GenerateInfoForm from '../modules/generation-info.vue'
 
 defineOptions({ name: 'InfraCodegenEditTable' })
 
-const { t } = useI18n()
 const message = useMessage()
 const { push, currentRoute } = useRouter()
 const { query } = useRoute()
@@ -27,7 +22,7 @@ const activeName = ref('colum')
 const basicInfoRef = ref<InstanceType<typeof BasicInfoForm>>()
 const generateInfoRef = ref<InstanceType<typeof GenerateInfoForm>>()
 const formData = ref<CodegenDetailRespVO>({
-  table: createEmptyCodegenTableRespVO(),
+  table: createEmptyCodegenTable(),
   columns: []
 })
 
@@ -61,7 +56,7 @@ async function submitForm() {
   try {
     // 提交请求
     await updateCodegenTable(formData.value as CodegenUpdateReqVO)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     handleClose()
   } finally {
     formLoading.value = false
@@ -80,26 +75,26 @@ onMounted(getDetail)
 
 <template>
   <ContentWrap v-loading="formLoading">
-    <el-tabs v-model="activeName">
-      <el-tab-pane label="基本信息" name="basicInfo">
+    <ElTabs v-model="activeName">
+      <ElTabPane label="基本信息" name="basicInfo">
         <basic-info-form ref="basicInfoRef" :table="formData.table" />
-      </el-tab-pane>
-      <el-tab-pane label="字段信息" name="colum">
+      </ElTabPane>
+      <ElTabPane label="字段信息" name="colum">
         <colum-info-form ref="columInfoRef" :columns="formData.columns" />
-      </el-tab-pane>
-      <el-tab-pane label="生成信息" name="generateInfo">
+      </ElTabPane>
+      <ElTabPane label="生成信息" name="generateInfo">
         <generate-info-form
           ref="generateInfoRef"
           :table="formData.table"
           :columns="formData.columns"
         />
-      </el-tab-pane>
-    </el-tabs>
-    <el-form>
-      <el-form-item style="float: right">
-        <el-button :loading="formLoading" type="primary" @click="submitForm">保存</el-button>
-        <el-button @click="handleClose">返回</el-button>
-      </el-form-item>
-    </el-form>
+      </ElTabPane>
+    </ElTabs>
+    <ElForm>
+      <ElFormItem style="float: right">
+        <ElButton :loading="formLoading" type="primary" @click="submitForm">保存</ElButton>
+        <ElButton @click="handleClose">返回</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 </template>

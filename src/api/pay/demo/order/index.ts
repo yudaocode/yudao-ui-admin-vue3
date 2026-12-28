@@ -23,12 +23,12 @@ export interface PayDemoOrderRespVO {
 }
 
 /** 新增示例订单 */
-export async function createDemoOrder(data: PayDemoOrderCreateReqVO) {
+export const createDemoOrder = async (data: PayDemoOrderCreateReqVO) => {
   return await request.post<number>({ url: '/pay/demo-order/create', data })
 }
 
 /** 查询示例订单分页 */
-export async function getDemoOrderPage(params: PageParam) {
+export const getDemoOrderPage = async (params: PageParam) => {
   return await request.get<PageResult<PayDemoOrderRespVO>>({
     url: '/pay/demo-order/page',
     params
@@ -36,6 +36,6 @@ export async function getDemoOrderPage(params: PageParam) {
 }
 
 /** 发起示例订单的退款 */
-export async function refundDemoOrder(id: number) {
+export const refundDemoOrder = async (id: number) => {
   return await request.put<boolean>({ url: '/pay/demo-order/refund?id=' + id })
 }

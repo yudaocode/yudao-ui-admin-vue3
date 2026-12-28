@@ -9,7 +9,7 @@ import { IOT_PROVIDE_KEY } from '@/views/iot/utils'
 defineOptions({ name: 'ThingModelTSL' })
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('物模型 TSL')
+const title = ref('物模型 TSL')
 const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT) // 注入产品信息
 const viewMode = ref('code') // 查看模式：code 代码视图；editor 编辑器视图
 const thingModelTSL = ref<any>({})
@@ -44,10 +44,10 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle">
+  <Dialog v-model="dialogVisible" :title="title">
     <!-- 代码视图：只读的 JSON 树 -->
     <template v-if="viewMode === 'code'">
-      <el-alert
+      <ElAlert
         v-if="tslError"
         type="warning"
         show-icon
@@ -75,10 +75,10 @@ defineExpose({ open })
       </div>
     </template>
     <template #footer>
-      <el-radio-group v-model="viewMode" size="small">
-        <el-radio-button label="code">代码视图</el-radio-button>
-        <el-radio-button label="editor">编辑器视图</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="viewMode" size="small">
+        <ElRadioButton label="code">代码视图</ElRadioButton>
+        <ElRadioButton label="editor">编辑器视图</ElRadioButton>
+      </ElRadioGroup>
     </template>
   </Dialog>
 </template>

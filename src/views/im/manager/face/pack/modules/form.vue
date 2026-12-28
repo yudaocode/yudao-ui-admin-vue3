@@ -16,7 +16,6 @@ defineOptions({ name: 'ImManagerFacePackForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}表情包`)
@@ -67,11 +66,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createManagerFacePack(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateManagerFacePack(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -92,49 +90,49 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="500">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="封面" prop="icon">
+      <ElFormItem label="封面" prop="icon">
         <ImageUpload v-model="formData.icon" />
-      </el-form-item>
-      <el-form-item label="名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="formData.name"
           placeholder="请输入表情包名称"
           maxlength="64"
           show-word-limit
           class="w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sort">
+        <ElInputNumber
           v-model="formData.sort"
           :min="0"
           :max="9999"
           controls-position="right"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status" class="w-1/1">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status" class="w-1/1">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

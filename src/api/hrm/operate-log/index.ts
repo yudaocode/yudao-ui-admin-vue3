@@ -1,7 +1,8 @@
 import request from '@/config/axios'
 
-export interface OperateLogVO extends PageParam {
-  bizType: number // 业务类型
+/** HRM 操作日志分页 Request VO */
+export interface HrmOperateLogPageReqVO extends PageParam {
+  bizType: number // 业务类型，参见 HrmBizTypeEnum 枚举
   bizId: number // 业务编号
 }
 
@@ -19,8 +20,8 @@ export interface HrmOperateLogRespVO {
   createTime: Date // 操作时间
 }
 
-/** 获得操作日志 */
-export const getOperateLogPage = async (params: OperateLogVO) => {
+/** 查询操作日志分页 */
+export const getOperateLogPage = async (params: HrmOperateLogPageReqVO) => {
   return await request.get<PageResult<HrmOperateLogRespVO>>({
     url: '/hrm/operate-log/page',
     params

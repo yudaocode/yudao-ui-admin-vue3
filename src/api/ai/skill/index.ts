@@ -78,13 +78,13 @@ export interface AiSkillImportGitRespVO {
 export interface AiSkillFileRespVO {
   id: number // 编号
   skillId: number // 技能编号
-  parentId: number // 父目录编号
+  parentId: number // 父目录编号，0 为根级
   name: string // 名称
   type: number // 类型，参见 AiSkillFileTypeEnum 枚举
   fileType?: string // 文件扩展名
   content?: string // 文件内容
   fileSize: number // 内容字节数
-  locked: boolean // 是否固定
+  locked: boolean // 是否固定：固定节点不可删除、改名、移动
   sort: number // 排序
   createTime: Date // 创建时间
   updateTime: Date // 更新时间

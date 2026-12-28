@@ -134,9 +134,9 @@ function recursiveFindParentNode(
       >
         <span class="iconfont icon-exclusive icon-size condition"></span>
       </div>
-      <el-button v-else class="branch-node-add" color="#67c23a" @click="addCondition" plain>
+      <ElButton v-else class="branch-node-add" color="#67c23a" @click="addCondition" plain>
         添加条件
-      </el-button>
+      </ElButton>
 
       <div
         class="branch-node-item"

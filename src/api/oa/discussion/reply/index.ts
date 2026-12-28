@@ -1,5 +1,6 @@
 import request from '@/config/axios'
 
+/** OA 讨论回复 Response VO */
 export interface OaDiscussionReplyRespVO {
   id?: number // 回复编号
   discussionId: number // 讨论编号
@@ -16,7 +17,7 @@ export interface OaDiscussionReplyRespVO {
   children?: OaDiscussionReplyRespVO[] // 楼层内的子回复
 }
 
-// OA 讨论回复新增 Request VO
+/** OA 讨论回复新增 Request VO */
 export interface OaDiscussionReplyCreateReqVO {
   discussionId: number // 讨论编号
   parentId?: number // 父回复编号

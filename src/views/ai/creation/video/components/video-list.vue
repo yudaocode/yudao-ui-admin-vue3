@@ -24,7 +24,7 @@ const emit = defineEmits<{
 
 <template>
   <div v-loading="loading" class="min-h-200px">
-    <el-empty
+    <ElEmpty
       v-if="!loading && !list.length"
       :description="square ? '暂无公开作品' : '暂无作品，在左侧开始创作吧'"
     />
@@ -87,9 +87,9 @@ const emit = defineEmits<{
           </div>
           <div class="mt-8px flex items-center justify-between">
             <div class="flex items-center gap-4px">
-              <el-button link type="primary" @click="emit('detail', item)">详情</el-button>
-              <el-button link type="primary" @click="emit('same', item)">做同款</el-button>
-              <el-button
+              <ElButton link type="primary" @click="emit('detail', item)">详情</ElButton>
+              <ElButton link type="primary" @click="emit('same', item)">做同款</ElButton>
+              <ElButton
                 v-if="!square"
                 link
                 type="danger"
@@ -97,7 +97,7 @@ const emit = defineEmits<{
                 @click="emit('delete', item)"
               >
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </div>

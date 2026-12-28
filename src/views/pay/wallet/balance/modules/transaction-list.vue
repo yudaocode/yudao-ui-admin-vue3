@@ -49,24 +49,24 @@ onMounted(handleRefresh)
 
 <template>
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="编号" prop="id" />
-      <el-table-column align="center" label="钱包编号" prop="walletId" />
-      <el-table-column align="center" label="关联业务标题" prop="title" />
-      <el-table-column align="center" label="交易金额" prop="price">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="编号" prop="id" />
+      <ElTableColumn align="center" label="钱包编号" prop="walletId" />
+      <ElTableColumn align="center" label="关联业务标题" prop="title" />
+      <ElTableColumn align="center" label="交易金额" prop="price">
         <template #default="{ row }"> {{ formatFenToYuan(row.price) }} 元</template>
-      </el-table-column>
-      <el-table-column align="center" label="钱包余额" prop="balance">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="钱包余额" prop="balance">
         <template #default="{ row }"> {{ formatFenToYuan(row.balance) }} 元</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="交易时间"
         prop="createTime"
         width="180px"
       />
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

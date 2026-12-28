@@ -20,7 +20,7 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="差旅报销详情" width="1200px">
     <TravelReimbursementDetail v-if="dialogVisible && detailId" :key="detailId" :id="detailId" />
     <template #footer>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

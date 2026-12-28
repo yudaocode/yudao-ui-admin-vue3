@@ -268,7 +268,9 @@ export const createSqlCompleter = (
           endLineNumber: position.lineNumber,
           endColumn: position.column + (nextChar === '}' ? 1 : 0)
         }
-        return { suggestions: buildParamSuggestions(kinds, paramHints, range) }
+        return {
+          suggestions: buildParamSuggestions(kinds, paramHints, range)
+        }
       }
       // 2. 其他位置：同源的关键字、文本提示，加上参数
       return {

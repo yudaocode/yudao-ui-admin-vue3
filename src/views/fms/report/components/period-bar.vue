@@ -67,15 +67,15 @@ function emitQuery() {
 
 <template>
   <!-- 报表周期与会计期间 -->
-  <el-form class="-mb-15px" :inline="true" label-width="68px">
-    <el-form-item label="报表周期">
-      <el-radio-group v-model="periodType" @change="emitQuery">
-        <el-radio-button value="month">月报</el-radio-button>
-        <el-radio-button value="quarter">季报</el-radio-button>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item label="会计期间">
-      <el-date-picker
+  <ElForm class="-mb-15px" :inline="true" label-width="68px">
+    <ElFormItem label="报表周期">
+      <ElRadioGroup v-model="periodType" @change="emitQuery">
+        <ElRadioButton value="month">月报</ElRadioButton>
+        <ElRadioButton value="quarter">季报</ElRadioButton>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem label="会计期间">
+      <ElDatePicker
         v-model="reportMonth"
         type="month"
         value-format="YYYY-MM"
@@ -84,10 +84,10 @@ function emitQuery() {
         :placeholder="periodType === 'month' ? '选择月份' : '选择季度内月份'"
         @change="emitQuery"
       />
-    </el-form-item>
-    <el-form-item>
-      <el-button @click="emitQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 刷新 </el-button>
+    </ElFormItem>
+    <ElFormItem>
+      <ElButton @click="emitQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 刷新 </ElButton>
       <slot></slot>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>

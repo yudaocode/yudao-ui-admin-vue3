@@ -3,12 +3,11 @@ import type { InputInstance } from 'element-plus'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { User } from '../../types'
 
-import { computed, h, nextTick, ref, watch } from 'vue'
+import { computed, h, nextTick, watch } from 'vue'
 
 import { ElCheckbox, ElMessageBox } from 'element-plus'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { getSimpleUser } from '@/api/system/user'
 import { DICT_TYPE, ImFriendAddSource } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
@@ -65,10 +64,9 @@ const deptText = computed(() => full.value?.deptName)
 const genderIcon = computed(() => getGenderIcon(full.value?.sex))
 const genderColor = computed(() => getGenderColor(full.value?.sex))
 
-/** 好友关系记录：来源 / 添加时间 / 是否拉黑从这里取（仅 friend 态下才有意义） */
 const friendInfo = computed(() =>
   props.user?.id ? friendStore.getFriend(props.user.id) : undefined
-)
+) // 好友关系记录：来源 / 添加时间 / 是否拉黑从这里取（仅 friend 态下才有意义）
 
 const isBlocked = computed(() => !!friendInfo.value?.blocked) // 是否已拉黑：菜单项「加入黑名单 / 移出黑名单」按这个切换
 
@@ -89,7 +87,10 @@ watch(
     if (!id) {
       return
     }
-    const data = (await getSimpleUser(id)) as User
+    const data = await getSimpleUser(id)
+    if (!data) {
+      return
+    }
     full.value = { ...props.user, ...data }
   },
   { immediate: true }
@@ -243,12 +244,7 @@ async function handleDeleteFriend() {
   } catch {
     return
   }
-  try {
-    await friendStore.deleteFriend(target.id, clearConversation.value)
-  } catch (error) {
-    console.warn('[IM UserInfo] 删除好友失败', error)
-    return
-  }
+  await friendStore.deleteFriend(target.id, clearConversation.value)
   message.success('已删除好友')
   emit('deleted', target)
 }
@@ -297,27 +293,27 @@ async function handleDeleteFriend() {
       </div>
       <!-- 右上 "..." 菜单：仅 friend 态展示；含「加入/移出黑名单」 + 「删除联系人」 -->
       <div v-if="relation === 'friend'" class="flex-shrink-0">
-        <el-dropdown trigger="click" placement="bottom-end" popper-class="im-user-info__more-menu">
+        <ElDropdown trigger="click" placement="bottom-end" popper-class="im-user-info__more-menu">
           <div
             class="flex items-center justify-center w-7 h-7 rounded cursor-pointer hover:bg-[var(--el-fill-color-light)]"
           >
             <Icon icon="ep:more-filled" :size="18" class="text-[var(--el-text-color-secondary)]" />
           </div>
           <template #dropdown>
-            <el-dropdown-menu>
+            <ElDropdownMenu>
               <!-- 把他推荐给朋友：以个人名片消息形式发到选中的会话 -->
-              <el-dropdown-item @click="handleRecommend">把他推荐给朋友</el-dropdown-item>
+              <ElDropdownItem @click="handleRecommend">把他推荐给朋友</ElDropdownItem>
               <!-- 拉黑 / 移出黑名单：按 friendInfo.blocked 切换文案 -->
-              <el-dropdown-item v-if="!isBlocked" divided @click="handleBlock"
-                >加入黑名单</el-dropdown-item
+              <ElDropdownItem v-if="!isBlocked" divided @click="handleBlock"
+                >加入黑名单</ElDropdownItem
               >
-              <el-dropdown-item v-else divided @click="handleUnblock">移出黑名单</el-dropdown-item>
-              <el-dropdown-item divided @click="handleDeleteFriend">
+              <ElDropdownItem v-else divided @click="handleUnblock">移出黑名单</ElDropdownItem>
+              <ElDropdownItem divided @click="handleDeleteFriend">
                 <span class="text-[var(--el-color-danger)]">删除联系人</span>
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
       </div>
     </div>
 
@@ -336,7 +332,7 @@ async function handleDeleteFriend() {
         <span class="flex-shrink-0 w-16 whitespace-nowrap text-[var(--el-text-color-secondary)]"
           >备注</span
         >
-        <el-input
+        <ElInput
           v-if="editingRemark"
           ref="remarkInputRef"
           v-model="remarkInput"
@@ -419,10 +415,10 @@ async function handleDeleteFriend() {
         </div>
       </div>
       <div v-else-if="relation === 'self'" class="flex justify-center">
-        <el-button type="primary" disabled>不能和自己聊天</el-button>
+        <ElButton type="primary" disabled>不能和自己聊天</ElButton>
       </div>
       <div v-else class="flex justify-center">
-        <el-button type="primary" @click="handleAddFriend">加为好友</el-button>
+        <ElButton type="primary" @click="handleAddFriend">加为好友</ElButton>
       </div>
     </template>
 

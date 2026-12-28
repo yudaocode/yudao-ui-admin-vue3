@@ -12,8 +12,8 @@ import { getProcessDefinition } from '@/api/bpm/definition'
 import { getSimpleFormList } from '@/api/bpm/form'
 import { createModel, deployModel, getModel, updateModel } from '@/api/bpm/model'
 import { getSimpleDeptList } from '@/api/system/dept'
+import { buildStatusOptions } from '@/utils/format'
 import { getSimpleUserList } from '@/api/system/user'
-import { useMessage } from '@/hooks/web/useMessage'
 import { useTagsView } from '@/hooks/web/useTagsView'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getCurrentUserId } from '@/utils/auth'
@@ -124,6 +124,11 @@ async function initData() {
     // 情况一：流程定义场景（恢复）
     const definitionId = route.params.id as string
     const data = await getProcessDefinition(definitionId)
+    if (!data) {
+      message.error('流程定义不存在')
+      handleBack()
+      return
+    }
     // 将 definition => model，最终赋值：modelType => type、modelId => id
     // 流程定义可能没有关联模型，此时 id 保留 undefined
     const { modelType, modelId, ...definitionData } = data
@@ -164,9 +169,9 @@ async function initData() {
   }
 
   // 获取表单列表
-  formList.value = await getSimpleFormList()
+  formList.value = buildStatusOptions(await getSimpleFormList())
   // 获取分类列表
-  categoryList.value = await getSimpleCategoryList()
+  categoryList.value = buildStatusOptions(await getSimpleCategoryList())
   // 获取用户列表
   userList.value = await getSimpleUserList()
   // 获取部门列表
@@ -276,12 +281,16 @@ async function handleDeploy() {
   if (deployLoading.value) {
     return
   }
-  try {
-    // 修改场景下直接发布，新增场景下需要先确认
-    if (!formData.value.id) {
+  // 修改场景下直接发布，新增场景下需要先确认
+  if (!formData.value.id) {
+    try {
       await message.confirm('是否确认发布该流程？')
+    } catch {
+      return
     }
-    deployLoading.value = true
+  }
+  deployLoading.value = true
+  try {
     // 校验所有步骤
     if (!(await checkAllSteps())) {
       return
@@ -304,7 +313,6 @@ async function handleDeploy() {
     message.success('发布成功')
     // 返回列表页
     await router.push({ name: 'BpmModel' })
-  } catch {
   } finally {
     deployLoading.value = false
   }
@@ -410,7 +418,7 @@ onBeforeUnmount(() => {
 
         <!-- 右侧按钮 -->
         <div class="w-200px flex items-center justify-end gap-2">
-          <el-button
+          <ElButton
             v-if="actionType === 'update'"
             type="success"
             :loading="deployLoading"
@@ -418,8 +426,8 @@ onBeforeUnmount(() => {
             @click="handleDeploy"
           >
             发 布
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="primary"
             :loading="saveLoading"
             :disabled="currentStep < 0"
@@ -427,7 +435,7 @@ onBeforeUnmount(() => {
           >
             <span v-if="actionType === 'definition'">恢 复</span>
             <span v-else>保 存</span>
-          </el-button>
+          </ElButton>
         </div>
       </div>
 

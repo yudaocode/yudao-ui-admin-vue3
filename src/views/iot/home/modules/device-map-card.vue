@@ -159,7 +159,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <el-card class="chart-card" shadow="never">
+  <ElCard class="chart-card" shadow="never">
     <template #header>
       <div class="flex items-center justify-between">
         <span class="text-base font-medium text-gray-600">设备分布地图</span>
@@ -175,11 +175,11 @@ onUnmounted(() => {
       </div>
     </template>
     <div v-if="loading" class="h-[500px] flex justify-center items-center">
-      <el-empty description="加载中..." />
+      <ElEmpty description="加载中..." />
     </div>
     <div v-else-if="!hasData" class="h-[500px] flex justify-center items-center">
-      <el-empty description="暂无设备位置数据" />
+      <ElEmpty description="暂无设备位置数据" />
     </div>
     <div v-show="hasData && !loading" ref="mapContainerRef" class="h-[500px] w-full"></div>
-  </el-card>
+  </ElCard>
 </template>

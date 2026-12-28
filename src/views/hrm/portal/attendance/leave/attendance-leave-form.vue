@@ -92,43 +92,43 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="请假申请" width="600px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="请假类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择请假类型" clearable class="!w-100%">
-          <el-option
+      <ElFormItem label="请假类型" prop="type">
+        <ElSelect v-model="formData.type" placeholder="请选择请假类型" clearable class="!w-100%">
+          <ElOption
             v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始时间" prop="startTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="开始时间" prop="startTime">
+        <ElDatePicker
           v-model="formData.startTime"
           type="datetime"
           value-format="x"
           placeholder="请选择开始时间"
           class="!w-100%"
         />
-      </el-form-item>
-      <el-form-item label="结束时间" prop="endTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="结束时间" prop="endTime">
+        <ElDatePicker
           v-model="formData.endTime"
           type="datetime"
           value-format="x"
           placeholder="请选择结束时间"
           class="!w-100%"
         />
-      </el-form-item>
-      <el-form-item label="请假天数" prop="day">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="请假天数" prop="day">
+        <ElInputNumber
           v-model="formData.day"
           :min="0.01"
           :precision="2"
@@ -137,9 +137,9 @@ defineExpose({ open })
           placeholder="请输入请假天数"
           class="!w-100%"
         />
-      </el-form-item>
-      <el-form-item label="请假事由" prop="reason">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="请假事由" prop="reason">
+        <ElInput
           v-model="formData.reason"
           type="textarea"
           :rows="3"
@@ -147,9 +147,9 @@ defineExpose({ open })
           show-word-limit
           placeholder="请输入请假事由"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           :rows="2"
@@ -157,11 +157,11 @@ defineExpose({ open })
           show-word-limit
           placeholder="请输入备注"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

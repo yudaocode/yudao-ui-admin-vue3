@@ -54,22 +54,22 @@ onMounted(handleRefresh)
 <template>
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       class="-mb-15px"
       :model="queryParams"
       :inline="true"
       label-width="85px"
     >
-      <el-form-item label="用户类型" prop="level">
-        <el-radio-group v-model="queryParams.level" @change="handleQuery">
-          <el-radio-button>全部</el-radio-button>
-          <el-radio-button :value="1">一级推广人</el-radio-button>
-          <el-radio-button :value="2">二级推广人</el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="绑定时间" prop="bindUserTime">
-        <el-date-picker
+      <ElFormItem label="用户类型" prop="level">
+        <ElRadioGroup v-model="queryParams.level" @change="handleQuery">
+          <ElRadioButton>全部</ElRadioButton>
+          <ElRadioButton :value="1">一级推广人</ElRadioButton>
+          <ElRadioButton :value="2">二级推广人</ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="绑定时间" prop="bindUserTime">
+        <ElDatePicker
           v-model="queryParams.bindUserTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -78,44 +78,44 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon icon="ep:search" class="mr-5px" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="用户编号" align="center" prop="id" min-width="80px" />
-      <el-table-column label="头像" align="center" prop="avatar" width="70px">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="用户编号" align="center" prop="id" min-width="80px" />
+      <ElTableColumn label="头像" align="center" prop="avatar" width="70px">
         <template #default="scope">
-          <el-avatar :src="scope.row.avatar" />
+          <ElAvatar :src="scope.row.avatar" />
         </template>
-      </el-table-column>
-      <el-table-column label="昵称" align="center" prop="nickname" min-width="80px" />
-      <el-table-column label="等级" align="center" prop="level" min-width="80px">
+      </ElTableColumn>
+      <ElTableColumn label="昵称" align="center" prop="nickname" min-width="80px" />
+      <ElTableColumn label="等级" align="center" prop="level" min-width="80px">
         <template #default="scope">
-          <el-tag v-if="scope.row.bindUserId === bindUserId">一级</el-tag>
-          <el-tag v-else>二级</el-tag>
+          <ElTag v-if="scope.row.bindUserId === bindUserId">一级</ElTag>
+          <ElTag v-else>二级</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="绑定时间"
         align="center"
         prop="bindUserTime"
         :formatter="dateTimeColumnFormatter"
         width="170px"
       />
-    </el-table>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

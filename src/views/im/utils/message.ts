@@ -288,9 +288,15 @@ export function getCardLabelInfo(card: { targetType?: number } | null | undefine
   icon: string
 } {
   if (card?.targetType === ImConversationType.GROUP) {
-    return { label: '群名片', icon: 'ant-design:usergroup-outlined' }
+    return {
+      label: '群名片',
+      icon: 'ant-design:usergroup-outlined'
+    }
   }
-  return { label: '个人名片', icon: 'ant-design:user-outlined' }
+  return {
+    label: '个人名片',
+    icon: 'ant-design:user-outlined'
+  }
 }
 
 /** 表情消息 payload（Unicode emoji 仍走 TEXT，本类型只承载贴图 / 自定义表情包） */
@@ -439,14 +445,23 @@ export function extractAddableFace(message: Message): AddableFacePayload | null 
     if (!face?.url) {
       return null
     }
-    return { url: face.url, width: face.width || 200, height: face.height || 200, name: face.name }
+    return {
+      url: face.url,
+      width: face.width || 200,
+      height: face.height || 200,
+      name: face.name
+    }
   }
   if (message.type === ImContentType.IMAGE) {
     const image = parseMessage<ImageMessage>(message.content)
     if (!image?.url) {
       return null
     }
-    return { url: image.url, width: image.width || 200, height: image.height || 200 }
+    return {
+      url: image.url,
+      width: image.width || 200,
+      height: image.height || 200
+    }
   }
   return null
 }
@@ -504,7 +519,10 @@ export const withQuotePayload = <T extends Quotable>(payload: T, quote?: QuoteMe
   if (!quote) {
     return payload
   }
-  return { ...payload, quote }
+  return {
+    ...payload,
+    quote
+  }
 }
 
 /**
@@ -603,33 +621,63 @@ export const playAudioTip = () => {
 export function getFileIconInfo(filename: string | undefined): { icon: string; color: string } {
   const ext = (filename || '').split('.').pop()?.toLowerCase() || ''
   if (ext === 'pdf') {
-    return { icon: 'ant-design:file-pdf-filled', color: '#ed5757' }
+    return {
+      icon: 'ant-design:file-pdf-filled',
+      color: '#ed5757'
+    }
   }
   if (['doc', 'docx'].includes(ext)) {
-    return { icon: 'ant-design:file-word-filled', color: '#2b7cd3' }
+    return {
+      icon: 'ant-design:file-word-filled',
+      color: '#2b7cd3'
+    }
   }
   if (['xls', 'xlsx'].includes(ext)) {
-    return { icon: 'ant-design:file-excel-filled', color: '#1f7244' }
+    return {
+      icon: 'ant-design:file-excel-filled',
+      color: '#1f7244'
+    }
   }
   if (['ppt', 'pptx'].includes(ext)) {
-    return { icon: 'ant-design:file-ppt-filled', color: '#d24726' }
+    return {
+      icon: 'ant-design:file-ppt-filled',
+      color: '#d24726'
+    }
   }
   if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) {
-    return { icon: 'ant-design:file-zip-filled', color: '#f0ad4e' }
+    return {
+      icon: 'ant-design:file-zip-filled',
+      color: '#f0ad4e'
+    }
   }
   if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(ext)) {
-    return { icon: 'ant-design:file-image-filled', color: '#9c27b0' }
+    return {
+      icon: 'ant-design:file-image-filled',
+      color: '#9c27b0'
+    }
   }
   if (['mp4', 'mov', 'avi', 'mkv', 'wmv', 'flv'].includes(ext)) {
-    return { icon: 'ant-design:video-camera-filled', color: '#9c27b0' }
+    return {
+      icon: 'ant-design:video-camera-filled',
+      color: '#9c27b0'
+    }
   }
   if (['mp3', 'wav', 'ogg', 'flac', 'aac'].includes(ext)) {
-    return { icon: 'ant-design:audio-filled', color: '#9c27b0' }
+    return {
+      icon: 'ant-design:audio-filled',
+      color: '#9c27b0'
+    }
   }
   if (['txt', 'md', 'log', 'json', 'xml'].includes(ext)) {
-    return { icon: 'ant-design:file-text-filled', color: '#909399' }
+    return {
+      icon: 'ant-design:file-text-filled',
+      color: '#909399'
+    }
   }
-  return { icon: 'ant-design:file-filled', color: '#909399' }
+  return {
+    icon: 'ant-design:file-filled',
+    color: '#909399'
+  }
 }
 
 // ==================== 管理后台展示工具 ====================
@@ -648,7 +696,7 @@ export const formatJson = (content?: string): string => {
 
 // ==================== 群广播事件 payload + 文案 ====================
 
-// 群广播事件 payload：各类群通知的字段合集
+/** 群广播事件 payload：各类群通知的字段合集 */
 export type GroupNotificationPayload = {
   operatorUserId?: number
   memberUserIds?: number[]
@@ -663,15 +711,11 @@ export type GroupNotificationPayload = {
   newJoinApproval?: boolean
   displayUserName?: string
   messageId?: number
-  // 禁言事件
-  mutedUserId?: number
-  muteEndTime?: Date
-  // 全群封禁
-  banned?: boolean
-  // 自由进群事件
-  entrantUserId?: number
-  addSource?: number
-  // PIN 事件携带的被置顶消息展示数据
+  mutedUserId?: number // 禁言事件：被禁言的用户编号
+  muteEndTime?: Date // 禁言事件：禁言结束时间
+  banned?: boolean // 全群封禁
+  entrantUserId?: number // 自由进群事件：进群的用户编号
+  addSource?: number // 自由进群事件：进群来源
   message?: {
     id: number
     senderId: number
@@ -681,7 +725,7 @@ export type GroupNotificationPayload = {
     sendTime: string
     atUserIds?: number[]
     receiverUserIds?: number[]
-  }
+  } // PIN 事件携带的被置顶消息展示数据
 }
 
 /**
@@ -813,7 +857,7 @@ export function resolveFriendNotificationText(message: { type?: number }): strin
 
 // ==================== RTC 通话事件 ====================
 
-// RTC_CALL_START payload；仅群聊；用于聊天 tip 文案「{inviter} 发起了{voice/video}通话」
+/** RTC_CALL_START payload；仅群聊；用于聊天 tip 文案「{inviter} 发起了{voice/video}通话」 */
 export type RtcCallStartPayload = {
   room?: string
   conversationType?: number
@@ -823,7 +867,7 @@ export type RtcCallStartPayload = {
   inviterAvatar?: string
 }
 
-// RTC_CALL_END payload；私聊准气泡 + 群聊「通话已结束 [时长 X]」共用
+/** RTC_CALL_END payload；私聊准气泡 + 群聊「通话已结束 [时长 X]」共用 */
 export type RtcCallEndPayload = {
   room?: string
   conversationType?: number

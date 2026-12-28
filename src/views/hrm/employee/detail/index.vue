@@ -41,7 +41,7 @@ const { delView } = useTagsViewStore()
 
 const employeeId = parseId(route.params.id) as number
 const detailLoading = ref(true)
-const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO)
+const employee = ref<HrmEmployeeRespVO>()
 const logList = ref<HrmOperateLogRespVO[]>([])
 const activeTab = ref('post')
 const changeableEntryStatuses: number[] = [
@@ -55,7 +55,7 @@ const changeActionOptions = computed(() => {
     { label: '晋升', changeType: HrmEmployeeChangeType.PROMOTION, icon: 'ep:top' },
     { label: '降级', changeType: HrmEmployeeChangeType.DEMOTION, icon: 'ep:bottom' }
   ]
-  if (employee.value.status === HrmEmployeeStatus.PROBATION) {
+  if (employee.value?.status === HrmEmployeeStatus.PROBATION) {
     actions.unshift({
       label: '办理转正',
       changeType: HrmEmployeeChangeType.REGULAR,
@@ -63,8 +63,8 @@ const changeActionOptions = computed(() => {
     })
   }
   if (
-    employee.value.status === HrmEmployeeStatus.INTERN ||
-    employee.value.status === HrmEmployeeStatus.PART_TIME
+    employee.value?.status === HrmEmployeeStatus.INTERN ||
+    employee.value?.status === HrmEmployeeStatus.PART_TIME
   ) {
     actions.push({
       label: '转为全职',
@@ -78,19 +78,19 @@ const changeActionOptions = computed(() => {
 const moreActionOptions = computed(() => {
   const actions: Array<{ label: string; command: string; icon: string }> = []
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
     checkPermi(['hrm:employee:update'])
   ) {
     actions.push({ label: '设置离职', command: 'quit', icon: 'ep:remove' })
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
     checkPermi(['hrm:employee:update'])
   ) {
     actions.push({ label: '取消离职', command: 'cancelQuit', icon: 'ep:refresh-left' })
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
     checkPermi(['hrm:employee:update'])
   ) {
     actions.push({ label: '修改离职信息', command: 'quit', icon: 'ep:edit' })
@@ -155,25 +155,29 @@ const fullTimeFormRef = ref<InstanceType<typeof EmployeeFullTimeForm>>()
 
 /** 打开员工异动表单 */
 function openChangeAction(command: string | number | object) {
+  const currentEmployee = employee.value
+  if (!currentEmployee) {
+    return
+  }
   const changeType = Number(command)
   if (changeType === HrmEmployeeChangeType.REGULAR) {
-    regularFormRef.value?.open(employee.value)
+    regularFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.TRANSFER) {
-    transferFormRef.value?.open(employee.value)
+    transferFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.PROMOTION) {
-    promoteFormRef.value?.open(employee.value)
+    promoteFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.DEMOTION) {
-    demoteFormRef.value?.open(employee.value)
+    demoteFormRef.value?.open(currentEmployee)
     return
   }
   if (changeType === HrmEmployeeChangeType.FULL_TIME) {
-    fullTimeFormRef.value?.open(employee.value)
+    fullTimeFormRef.value?.open(currentEmployee)
   }
 }
 
@@ -181,14 +185,17 @@ const quitFormRef = ref<InstanceType<typeof EmployeeQuitForm>>()
 
 /** 打开员工离职表单 */
 function openQuit() {
-  quitFormRef.value?.open(employee.value)
+  if (employee.value) {
+    quitFormRef.value?.open(employee.value)
+  }
 }
 
 /** 取消离职 */
 async function handleCancelQuit() {
+  let cancelReason: string
   try {
     const { value } = await ElMessageBox.prompt(
-      `请输入取消员工“${employee.value.name}”离职安排的原因`,
+      `请输入取消员工“${employee.value?.name}”离职安排的原因`,
       '取消离职',
       {
         inputValidator: (reason: string) => {
@@ -199,15 +206,22 @@ async function handleCancelQuit() {
         }
       }
     )
-    await cancelEmployeeQuit({ employeeId, reason: value })
-    message.success('已取消离职')
-    await handleEmployeeQuitSuccess()
-  } catch {}
+    cancelReason = value
+  } catch {
+    return
+  }
+  await cancelEmployeeQuit({ employeeId, reason: cancelReason })
+  message.success('已取消离职')
+  await handleEmployeeQuitSuccess()
 }
 
 /** 删除员工档案 */
 async function handleDelete() {
-  await message.delConfirm(`确认删除员工“${employee.value.name}”的档案吗？`)
+  try {
+    await message.delConfirm(`确认删除员工“${employee.value?.name}”的档案吗？`)
+  } catch {
+    return
+  }
   // 发起删除
   await deleteEmployee(employeeId)
   message.success('删除成功')
@@ -219,9 +233,9 @@ function handleMoreCommand(command: string) {
   if (command === 'quit') {
     openQuit()
   } else if (command === 'cancelQuit') {
-    handleCancelQuit()
+    return handleCancelQuit()
   } else if (command === 'delete') {
-    handleDelete()
+    return handleDelete()
   }
 }
 
@@ -249,104 +263,105 @@ onMounted(async () => {
 </script>
 
 <template>
-  <EmployeeDetailsHeader :employee="employee" :loading="detailLoading">
-    <el-space wrap>
-      <el-button
+  <EmployeeDetailsHeader :employee="employee || {}" :loading="detailLoading">
+    <ElSpace wrap>
+      <ElButton
         v-hasPermi="['hrm:employee:update']"
-        :disabled="!employee.id"
+        :disabled="!employee?.id"
         type="primary"
         @click="openEmployeeForm"
       >
         <Icon icon="ep:edit" class="mr-5px" />编辑
-      </el-button>
-      <el-button
-        v-if="employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY"
+      </ElButton>
+      <ElButton
+        v-if="employee?.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY"
         v-hasPermi="['hrm:employee:update']"
         type="success"
         plain
         @click="handleConfirmEntry"
       >
         <Icon icon="ep:circle-check" class="mr-5px" />确认入职
-      </el-button>
-      <el-button
-        v-if="employee.entryStatus === HrmEmployeeEntryStatus.LEFT"
+      </ElButton>
+      <ElButton
+        v-if="employee?.entryStatus === HrmEmployeeEntryStatus.LEFT"
         v-hasPermi="['hrm:employee:update']"
         type="warning"
         plain
         @click="openRehire"
       >
         <Icon icon="ep:refresh" class="mr-5px" />办理再入职
-      </el-button>
-      <el-dropdown
-        v-if="changeableEntryStatuses.includes(employee.entryStatus || 0)"
+      </ElButton>
+      <ElDropdown
+        v-if="changeableEntryStatuses.includes(employee?.entryStatus || 0)"
         v-hasPermi="['hrm:employee:update']"
         trigger="click"
         @command="openChangeAction"
       >
-        <el-button type="primary" plain>
+        <ElButton type="primary" plain>
           <Icon icon="ep:sort" class="mr-5px" />办理异动
           <Icon icon="ep:arrow-down" class="ml-5px" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
+          <ElDropdownMenu>
+            <ElDropdownItem
               v-for="action in changeActionOptions"
               :key="action.changeType"
               :command="action.changeType"
             >
               <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
-      <el-dropdown v-if="moreActionOptions.length" trigger="click" @command="handleMoreCommand">
-        <el-button plain> 更多<Icon icon="ep:arrow-down" class="ml-5px" /> </el-button>
+      </ElDropdown>
+      <ElDropdown v-if="moreActionOptions.length" trigger="click" @command="handleMoreCommand">
+        <ElButton plain> 更多<Icon icon="ep:arrow-down" class="ml-5px" /> </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
+          <ElDropdownMenu>
+            <ElDropdownItem
               v-for="(action, index) in moreActionOptions"
               :key="action.command"
               :command="action.command"
               :divided="index > 0 && action.command === 'delete'"
             >
               <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
-    </el-space>
+      </ElDropdown>
+    </ElSpace>
   </EmployeeDetailsHeader>
 
-  <el-col v-loading="detailLoading">
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="岗位信息" name="post">
+  <ElCol v-loading="detailLoading">
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="岗位信息" name="post">
         <EmployeePostInfo
+          v-if="employee"
           ref="postInfoRef"
           :employee="employee"
           :employee-id="employeeId"
           @edit-quit="openQuit"
           @refresh="getEmployeeData"
         />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息" name="basic" lazy>
-        <EmployeeBasicInfo :employee="employee" :employee-id="employeeId" />
-      </el-tab-pane>
-      <el-tab-pane label="员工合同" name="contract" lazy>
+      </ElTabPane>
+      <ElTabPane label="基本信息" name="basic" lazy>
+        <EmployeeBasicInfo v-if="employee" :employee="employee" :employee-id="employeeId" />
+      </ElTabPane>
+      <ElTabPane label="员工合同" name="contract" lazy>
         <ContentWrap title="合同信息">
           <EmployeeContractList :employee-id="employeeId" />
         </ContentWrap>
-      </el-tab-pane>
-      <el-tab-pane label="工资社保" name="salary" lazy>
+      </ElTabPane>
+      <ElTabPane label="工资社保" name="salary" lazy>
         <EmployeeSalarySocialSecurity :employee-id="employeeId" />
-      </el-tab-pane>
-      <el-tab-pane label="材料附件" name="file" lazy>
+      </ElTabPane>
+      <ElTabPane label="材料附件" name="file" lazy>
         <EmployeeMaterialFiles :employee-id="employeeId" @success="getOperateLog" />
-      </el-tab-pane>
-      <el-tab-pane label="操作记录" name="operateLog">
+      </ElTabPane>
+      <ElTabPane label="操作记录" name="operateLog">
         <OperateLog :loading="detailLoading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗：添加/修改 -->
   <EmployeeForm ref="employeeFormRef" @success="getEmployeeData" />

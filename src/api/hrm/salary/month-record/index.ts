@@ -1,28 +1,30 @@
-import type { SalaryOptionValueVO, HrmSalaryOptionRespVO } from '../config/option'
+import type { HrmSalaryOptionValueVO, HrmSalaryOptionRespVO } from '../config/option'
 import request from '@/config/axios'
 
 // 月度工资表 VO
+/** HRM 月度工资表 Response VO */
 export interface HrmSalaryMonthRecordRespVO {
-  id?: number // 月度工资表编号
+  id?: number // 编号
   title?: string // 标题
   year?: number // 年份
   month?: number // 月份
-  employeeCount?: number // 计薪人数
-  startTime?: Date // 计薪开始时间
-  endTime?: Date // 计薪结束时间
+  employeeCount?: number // 员工数量
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   expectedPaySalary?: number // 应发工资
-  personalInsuranceAmount?: number // 个人社保
-  personalProvidentFundAmount?: number // 个人公积金
+  personalInsuranceAmount?: number // 个人社保金额
+  personalProvidentFundAmount?: number // 个人公积金金额
   personalTax?: number // 个人所得税
   realPaySalary?: number // 实发工资
-  corporateInsuranceAmount?: number // 公司社保
-  corporateProvidentFundAmount?: number // 公司公积金
+  corporateInsuranceAmount?: number // 公司社保金额
+  corporateProvidentFundAmount?: number // 公司公积金金额
   status?: number // 工资表状态
-  optionHeaders?: HrmSalaryOptionRespVO[] // 工资项表头
+  optionHeaders?: HrmSalaryOptionRespVO[] // 薪资项表头
   createTime?: Date // 创建时间
 }
 
 // 薪资核算就绪员工 VO
+/** HRM 薪资核算准备员工 Response VO */
 export interface SalaryPayrollReadinessEmployeeVO {
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -36,22 +38,23 @@ export interface SalaryPayrollReadinessEmployeeVO {
 }
 
 // 薪资核算就绪状态 VO
+/** HRM 薪资核算准备 Response VO */
 export interface HrmSalaryPayrollReadinessRespVO {
-  monthRecordId?: number // 月度工资表编号
-  title?: string // 工资表标题
+  monthRecordId?: number // 工资表编号
+  title?: string // 标题
   year?: number // 年份
   month?: number // 月份
-  startTime?: Date // 计薪开始时间
-  endTime?: Date // 计薪结束时间
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   socialSecurityYearMonth?: string // 社保年月
-  payrollEmployeeCount?: number // 计薪人数
-  salaryEmployeeCount?: number // 已定薪人数
-  noSalaryEmployeeCount?: number // 未定薪人数
-  noSalaryGroupEmployeeCount?: number // 未分配薪资组人数
-  changeEmployeeCount?: number // 异动人数
-  changeTypeCountMap?: Record<number, number> // 异动类型数量
-  noSalaryEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未定薪员工
-  noSalaryGroupEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未分配薪资组员工
+  payrollEmployeeCount?: number // 计薪员工人数
+  salaryEmployeeCount?: number // 已定薪员工人数
+  noSalaryEmployeeCount?: number // 未定薪员工人数
+  noSalaryGroupEmployeeCount?: number // 未分配薪资组员工人数
+  changeEmployeeCount?: number // 异动员工人数
+  changeTypeCountMap?: Record<number, number> // 变更类型数量映射
+  noSalaryEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未定薪员工列表
+  noSalaryGroupEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未分配薪资组员工列表
 }
 
 /** HRM 员工工资列表 Request VO */
@@ -61,14 +64,14 @@ export interface HrmSalaryMonthEmployeeRecordListReqVO {
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
   deptId?: number // 部门编号
-  employeeChangeType?: number // 员工异动类型
+  employeeChangeType?: number // 员工异动类型，参见 HrmSalaryEmployeeChangeTypeEnum 枚举
 }
 
 /** HRM 月度工资表分页 Request VO */
 export interface HrmSalaryMonthRecordPageReqVO extends PageParam {
   year?: number // 年份
   month?: number // 月份
-  status?: number // 核算状态
+  status?: number // 核算状态，参见 HrmSalaryMonthRecordStatusEnum 枚举
 }
 
 /** 创建下月工资表 */
@@ -91,7 +94,7 @@ export const deleteSalaryMonthRecord = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/month-record/delete?id=' + id })
 }
 
-/** 获得月度工资表分页 */
+/** 查询月度工资表分页 */
 export const getSalaryMonthRecordPage = async (params: HrmSalaryMonthRecordPageReqVO) => {
   return await request.get<PageResult<HrmSalaryMonthRecordRespVO>>({
     url: '/hrm/salary/month-record/page',
@@ -99,7 +102,7 @@ export const getSalaryMonthRecordPage = async (params: HrmSalaryMonthRecordPageR
   })
 }
 
-/** 获得月度工资表详情 */
+/** 查询月度工资表 */
 export const getSalaryMonthRecord = async (id: number) => {
   return await request.get<HrmSalaryMonthRecordRespVO>({
     url: '/hrm/salary/month-record/get?id=' + id
@@ -113,7 +116,7 @@ export const getLastSalaryMonthRecord = async () => {
 
 /** 获得薪资核算就绪状态 */
 export const getSalaryPayrollReadiness = async (monthRecordId?: number) => {
-  return await request.get<HrmSalaryPayrollReadinessRespVO>({
+  return await request.get<HrmSalaryPayrollReadinessRespVO | null>({
     url: '/hrm/salary/month-record/payroll-readiness',
     params: { monthRecordId }
   })
@@ -147,7 +150,7 @@ export const getSalaryAdditionalDeductionImportTemplate = async (monthRecordId?:
 export const getSalaryMonthOptionSummary = async (
   params: HrmSalaryMonthEmployeeRecordListReqVO
 ) => {
-  return await request.get<SalaryOptionValueVO[]>({
+  return await request.get<HrmSalaryOptionValueVO[]>({
     url: '/hrm/salary/month-record/option-summary',
     params
   })

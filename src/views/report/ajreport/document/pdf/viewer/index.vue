@@ -567,7 +567,7 @@ onBeforeUnmount(() => {
     class="w-full flex flex-col overflow-hidden bg-white"
     :class="embedded ? 'h-full' : 'h-100vh'"
   >
-    <el-result
+    <ElResult
       v-if="!hasViewPermission"
       class="w-full"
       icon="warning"
@@ -578,7 +578,7 @@ onBeforeUnmount(() => {
       <div
         class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
       >
-        <el-button
+        <ElButton
           v-if="paramGroups.length"
           class="mr-16px !text-[#444]"
           link
@@ -586,31 +586,31 @@ onBeforeUnmount(() => {
         >
           <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
           查询条件
-        </el-button>
+        </ElButton>
         <!-- 导出 PDF：浏览器处理保存屏幕上这一份；服务端处理按当前查询条件重新取数生成 -->
-        <el-dropdown
+        <ElDropdown
           v-if="canExport"
           trigger="click"
           :disabled="exporting || loading"
           @command="handleExport"
         >
-          <el-button class="mr-16px !text-[#444]" link :loading="exporting" :disabled="loading">
+          <ElButton class="mr-16px !text-[#444]" link :loading="exporting" :disabled="loading">
             <Icon icon="ep:download" class="mr-4px" />导出PDF
             <Icon icon="ep:arrow-down" class="ml-2px" />
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item :command="IO_MODE.BROWSER" :disabled="!rendered">
+            <ElDropdownMenu>
+              <ElDropdownItem :command="IO_MODE.BROWSER" :disabled="!rendered">
                 浏览器处理：保存屏幕上的预览（同一份浏览器生成的 PDF）
-              </el-dropdown-item>
-              <el-dropdown-item :command="IO_MODE.SERVER">
+              </ElDropdownItem>
+              <ElDropdownItem :command="IO_MODE.SERVER">
                 服务端处理：按当前查询条件重新取数，由服务端生成
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
+        </ElDropdown>
         <!-- 打印：打印屏幕上这一份 PDF（隐藏 iframe），不重新请求 -->
-        <el-button
+        <ElButton
           v-if="canExport"
           class="mr-16px !text-[#444]"
           link
@@ -618,7 +618,7 @@ onBeforeUnmount(() => {
           @click="handlePrint"
         >
           <Icon icon="ep:printer" class="mr-4px" />打印
-        </el-button>
+        </ElButton>
         <span class="ml-auto truncate text-12px text-[#909399]" :title="fontLabel">
           只读预览 · 浏览器生成
         </span>
@@ -634,24 +634,24 @@ onBeforeUnmount(() => {
               : 'flex-[0_0_200px] w-200px overflow-y-auto p-20px border-r border-r-[#e8eaec] border-r-solid shadow-[2px_0_8px_rgba(0,0,0,0.1)]'
           "
         >
-          <el-form @submit.prevent>
+          <ElForm @submit.prevent>
             <h2 class="text-14px leading-30px">查询条件</h2>
             <div v-for="group in paramGroups" :key="group.name">
               <h4 class="text-12px">{{ group.name }}</h4>
               <div v-for="param in group.children" :key="param.name" class="mb-10px text-12px">
                 <label class="leading-20px">{{ param.name }}：</label>
-                <el-input v-model="param.value" />
+                <ElInput v-model="param.value" />
               </div>
             </div>
-            <el-button
+            <ElButton
               class="w-full"
               :loading="loading"
               :disabled="exporting"
               @click="searchPreview"
             >
               查询
-            </el-button>
-          </el-form>
+            </ElButton>
+          </ElForm>
         </div>
         <!-- 浏览器生成的 PDF：资源包 pdf 入口的只读查看；不可用时退回浏览器自带的 PDF 查看（对象地址，换版或离开页面时释放） -->
         <div
@@ -661,7 +661,7 @@ onBeforeUnmount(() => {
         >
           <div v-show="!rendered?.fallback" ref="containerRef" class="wh-full"></div>
           <div v-if="rendered?.fallback" class="absolute inset-0 flex flex-col">
-            <el-alert
+            <ElAlert
               class="flex-none"
               type="warning"
               show-icon
@@ -675,7 +675,7 @@ onBeforeUnmount(() => {
               :title="fileName || currentReportCode || 'PDF'"
             ></iframe>
           </div>
-          <el-empty
+          <ElEmpty
             v-else-if="!rendered && !loading"
             class="absolute inset-0"
             :description="previewError || '暂无预览'"

@@ -6,7 +6,7 @@ let activeImShellOwner: object | null = null // 模块级单例协调前后两�
 <script lang="ts" setup>
 import type { Conversation } from './types'
 
-import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
+import { onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useAppStore } from '@/store/modules/app'

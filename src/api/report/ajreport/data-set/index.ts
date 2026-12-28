@@ -29,13 +29,13 @@ export interface AjDataSetRespVO {
   code: string // 数据集编码
   name: string // 数据集名称
   description?: string // 数据集描述
-  type: string // sql / http
-  sourceCode?: string // SQL 类型必填
-  query?: string // SQL 文本；HTTP 类型时为 { apiUrl, method, header, body } 的 JSON 字符串
-  sampleResult?: string // 结果样例 JSON 字符串，只保留第一行
-  status?: number // 状态，参见 CommonStatusEnum 枚举：0 开启；1 关闭
+  type: string // 数据集类型，参见 AjDataSetTypeEnum 枚举
+  sourceCode?: string // 数据源编码
+  query?: string // 查询内容：sql 类型为查询 SQL，http 类型为 { apiUrl, method, header, body } 的 JSON
+  sampleResult?: string // 结果样例 JSON
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   cacheTime?: number // 结果缓存时长，单位：秒；0 或空不缓存
-  version?: number // 乐观锁版本号，修改时必须带回
+  version?: number // 版本号，修改时带回
   params?: AjDataSetParam[] // 查询参数，仅详情返回
   transforms?: AjDataSetTransform[] // 数据转换，仅详情返回
   createTime?: Date // 创建时间
@@ -52,7 +52,7 @@ export interface AjDataSetSaveReqVO {
   sourceCode?: string // SQL 类型必填
   query?: string // SQL 文本；HTTP 类型时为 { apiUrl, method, header, body } 的 JSON 字符串
   sampleResult?: string // 结果样例 JSON 字符串，只保留第一行
-  status?: number // 状态，参见 CommonStatusEnum 枚举：0 开启；1 关闭
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   cacheTime?: number // 结果缓存时长，单位：秒；0 或空不缓存
   version?: number // 乐观锁版本号，修改时必须带回
   params?: AjDataSetParam[] // 查询参数：按编号比对，带回原编号的修改，没有编号的新增，未提交的删除

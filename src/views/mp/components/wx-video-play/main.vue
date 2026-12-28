@@ -40,8 +40,8 @@ function playVideo() {
     </div>
 
     <!-- 弹窗播放 -->
-    <el-dialog v-model="dialogVideo" title="视频播放" append-to-body>
-      <video-player
+    <ElDialog v-model="dialogVideo" title="视频播放" append-to-body>
+      <VideoPlayer
         v-if="dialogVideo"
         class="video-player vjs-big-play-centered"
         :src="props.url"
@@ -65,6 +65,6 @@ function playVideo() {
       <!--        @canplay="handleEvent($event)"-->
       <!--        @canplaythrough="handleEvent($event)"-->
       <!--        @timeupdate="handleEvent(player?.currentTime())"-->
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

@@ -155,7 +155,7 @@ function formatCurrentMonth() {
         :options="structureChartOptions"
         :not-merge="true"
       />
-      <el-empty v-else class="h-360px justify-center" description="暂无科目构成数据" />
+      <ElEmpty v-else class="h-360px justify-center" description="暂无科目构成数据" />
     </div>
   </div>
 </template>

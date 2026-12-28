@@ -75,12 +75,12 @@ defineExpose({ getList })
       <div class="text-18px font-bold text-[var(--el-text-color-primary)]">流程评论</div>
       <div class="text-13px text-[var(--el-text-color-secondary)]">共 {{ comments.length }} 条</div>
     </div>
-    <el-empty v-if="!comments.length" description="暂无评论" />
-    <el-timeline
+    <ElEmpty v-if="!comments.length" description="暂无评论" />
+    <ElTimeline
       v-else
       class="mt-24px pl-8px [&_.el-timeline-item]:pl-42px [&_.el-timeline-item__tail]:left-16px [&_.el-timeline-item__dot]:left-0 [&_.el-timeline-item__wrapper]:top-0 [&_.el-timeline-item__wrapper]:pl-0"
     >
-      <el-timeline-item
+      <ElTimelineItem
         v-for="comment in comments"
         :key="comment.id"
         :color="getCommentColor(comment.type)"
@@ -98,10 +98,10 @@ defineExpose({ getList })
             <div
               class="flex items-center gap-8px shrink-0 font-bold text-[var(--el-text-color-primary)]"
             >
-              <el-avatar v-if="comment.user?.avatar" :size="28" :src="comment.user.avatar" />
-              <el-avatar v-else :size="28">
+              <ElAvatar v-if="comment.user?.avatar" :size="28" :src="comment.user.avatar" />
+              <ElAvatar v-else :size="28">
                 {{ comment.user?.nickname?.substring(0, 1) || '?' }}
-              </el-avatar>
+              </ElAvatar>
               <span>{{ comment.user?.nickname || '系统' }}</span>
             </div>
             <DictTag class="shrink-0" :type="DICT_TYPE.BPM_COMMENT_TYPE" :value="comment.type" />
@@ -129,7 +129,7 @@ defineExpose({ getList })
             {{ comment.message }}
           </div>
         </div>
-      </el-timeline-item>
-    </el-timeline>
+      </ElTimelineItem>
+    </ElTimeline>
   </div>
 </template>

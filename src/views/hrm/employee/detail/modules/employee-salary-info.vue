@@ -11,7 +11,7 @@ const props = defineProps<{
 }>()
 
 const loading = ref(true) // 薪资档案的加载中
-const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO>() // 薪资档案
+const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO | null>() // 薪资档案
 
 /** 获取薪资档案 */
 async function getSalaryInfo() {
@@ -29,32 +29,32 @@ onMounted(getSalaryInfo)
 
 <template>
   <ContentWrap v-loading="loading" title="当前薪资档案">
-    <el-descriptions v-if="salaryInfo" :column="3" border>
-      <el-descriptions-item label="转正工资">
+    <ElDescriptions v-if="salaryInfo" :column="3" border>
+      <ElDescriptionsItem label="转正工资">
         {{ formatHrmMoney(salaryInfo.regularSalary) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="试用工资">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="试用工资">
         {{ formatHrmMoney(salaryInfo.probationSalary) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="调整日期">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="调整日期">
         {{ formatHrmDate(salaryInfo.effectTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="调整类型">
-        <dict-tag
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="调整类型">
+        <DictTag
           v-if="salaryInfo.changeType != null"
           :type="DICT_TYPE.HRM_SALARY_CHANGE_TYPE"
           :value="salaryInfo.changeType"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="调整原因">
-        <dict-tag
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="调整原因">
+        <DictTag
           v-if="salaryInfo.changeReason != null"
           :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
           :value="salaryInfo.changeReason"
         />
-      </el-descriptions-item>
-      <el-descriptions-item label="备注">{{ salaryInfo.remark }}</el-descriptions-item>
-    </el-descriptions>
-    <el-empty v-else description="暂无薪资档案" />
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="备注">{{ salaryInfo.remark }}</ElDescriptionsItem>
+    </ElDescriptions>
+    <ElEmpty v-else description="暂无薪资档案" />
   </ContentWrap>
 </template>

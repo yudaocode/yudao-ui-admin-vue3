@@ -35,53 +35,53 @@ function handleTypeSelect(index: string) {
       class="mb-12px flex items-center justify-between gap-8px border-b border-[var(--el-border-color-lighter)] pb-12px font-semibold"
     >
       <span>分类</span>
-      <el-button type="primary" link @click="emit('manage')">管理分类</el-button>
+      <ElButton type="primary" link @click="emit('manage')">管理分类</ElButton>
     </div>
-    <el-menu
+    <ElMenu
       class="!border-r-0"
       :default-active="String(categoryId ?? 'all')"
       aria-label="笔记分类"
       @select="handleCategorySelect"
     >
-      <el-menu-item
+      <ElMenuItem
         class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
         index="all"
       >
         最近
-      </el-menu-item>
-      <el-menu-item
+      </ElMenuItem>
+      <ElMenuItem
         class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
         v-for="category in categories"
         :key="category.id"
         :index="String(category.id)"
       >
         <span class="truncate" :title="category.name">{{ category.name }}</span>
-      </el-menu-item>
-    </el-menu>
+      </ElMenuItem>
+    </ElMenu>
 
     <!-- 类型导航，与分类组合筛选 -->
-    <el-divider class="!my-16px" />
+    <ElDivider class="!my-16px" />
     <div class="mb-12px font-semibold">类型</div>
-    <el-menu
+    <ElMenu
       class="!border-r-0"
       :default-active="String(type ?? 'all')"
       aria-label="笔记类型"
       @select="handleTypeSelect"
     >
-      <el-menu-item
+      <ElMenuItem
         class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
         index="all"
       >
         全部类型
-      </el-menu-item>
-      <el-menu-item
+      </ElMenuItem>
+      <ElMenuItem
         class="my-4px !h-40px rounded !px-12px !leading-40px [&.is-active]:bg-[var(--el-color-primary-light-9)] [&.is-active]:font-semibold"
         v-for="dict in getIntDictOptions(DICT_TYPE.OA_NOTE_TYPE)"
         :key="dict.value"
         :index="String(dict.value)"
       >
         {{ dict.label }}
-      </el-menu-item>
-    </el-menu>
+      </ElMenuItem>
+    </ElMenu>
   </div>
 </template>

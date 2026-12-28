@@ -51,16 +51,16 @@ watch(() => props.workItemId, loadWorkLogSummary, { immediate: true })
 </script>
 
 <template>
-  <el-divider v-if="showTitle" content-position="left">工时记录</el-divider>
+  <ElDivider v-if="showTitle" content-position="left">工时记录</ElDivider>
   <div v-loading="loading">
     <!-- 汇总 -->
     <div class="mb-12px flex items-center justify-between">
-      <el-space :size="24">
+      <ElSpace :size="24">
         <span>预估：{{ formatWorkHours(summary.estimatedHours) }}</span>
         <span>已登记：{{ formatWorkHours(summary.actualHours) }}</span>
         <span>剩余：{{ formatWorkHours(summary.remainingHours) }}</span>
-      </el-space>
-      <el-button
+      </ElSpace>
+      <ElButton
         v-if="editable"
         v-hasPermi="['pms:pm:work-item:update']"
         plain
@@ -68,38 +68,38 @@ watch(() => props.workItemId, loadWorkLogSummary, { immediate: true })
         @click="handleForm()"
       >
         登记工时
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 列表 -->
-    <el-table :data="summary.records" max-height="260" size="small">
-      <el-table-column align="center" label="投入工时" prop="actualHours" width="100">
+    <ElTable :data="summary.records" max-height="260" size="small">
+      <ElTableColumn align="center" label="投入工时" prop="actualHours" width="100">
         <template #default="scope">{{ formatWorkHours(scope.row.actualHours) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="登记后剩余" prop="remainingHours" width="110">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="登记后剩余" prop="remainingHours" width="110">
         <template #default="scope">{{ formatWorkHours(scope.row.remainingHours) }}</template>
-      </el-table-column>
-      <el-table-column label="说明" min-width="180" prop="description" />
-      <el-table-column label="登记人" prop="creatorUserName" width="110" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="说明" min-width="180" prop="description" />
+      <ElTableColumn label="登记人" prop="creatorUserName" width="110" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         label="登记时间"
         prop="createTime"
         width="170"
       />
-      <el-table-column v-if="editable" align="center" label="操作" width="70">
+      <ElTableColumn v-if="editable" align="center" label="操作" width="70">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['pms:pm:work-item:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
 
   <!-- 表单弹窗 -->

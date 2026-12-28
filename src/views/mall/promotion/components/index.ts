@@ -1,4 +1,5 @@
 import type { PropertyAndValues } from '@/views/mall/product/spu/components'
+
 import SpuSelect from './spu-select.vue'
 import SpuAndSkuList from './spu-and-sku-list.vue'
 

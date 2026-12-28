@@ -88,7 +88,12 @@ export const BOUNDARY_NAME = '境界线'
 
 /** 境界线的区域配置：geo 组件放进 regions，map 系列追加到 data 末尾（map 系列的区域样式取 data 项） */
 export function boundaryRegion() {
-  return { name: BOUNDARY_NAME, silent: true, label: { show: false }, tooltip: { show: false } }
+  return {
+    name: BOUNDARY_NAME,
+    silent: true,
+    label: { show: false },
+    tooltip: { show: false }
+  }
 }
 
 /**

@@ -163,34 +163,34 @@ watch(
 <template>
   <div class="w-full min-w-0">
     <!-- 布尔值选择 -->
-    <el-select
+    <ElSelect
       v-if="propertyType === IoTDataSpecsDataTypeEnum.BOOL"
       v-model="localValue"
       placeholder="请选择布尔值"
       class="w-full!"
     >
-      <el-option label="真 (true)" value="true" />
-      <el-option label="假 (false)" value="false" />
-    </el-select>
+      <ElOption label="真 (true)" value="true" />
+      <ElOption label="假 (false)" value="false" />
+    </ElSelect>
 
     <!-- 枚举值选择 -->
-    <el-select
+    <ElSelect
       v-else-if="propertyType === IoTDataSpecsDataTypeEnum.ENUM && enumOptions.length > 0"
       v-model="localValue"
       placeholder="请选择枚举值"
       class="w-full!"
     >
-      <el-option
+      <ElOption
         v-for="option in enumOptions"
         :key="option.value"
         :label="option.label"
         :value="option.value"
       />
-    </el-select>
+    </ElSelect>
 
     <!-- 范围输入 (between 操作符) -->
     <div v-else-if="isRangeOperator" class="w-full! flex items-center gap-8px">
-      <el-input
+      <ElInput
         v-model="rangeStart"
         :type="getInputType()"
         placeholder="最小值"
@@ -199,7 +199,7 @@ watch(
         style="width: auto !important"
       />
       <span class="text-12px text-[var(--el-text-color-secondary)] whitespace-nowrap">至</span>
-      <el-input
+      <ElInput
         v-model="rangeEnd"
         :type="getInputType()"
         placeholder="最大值"
@@ -213,26 +213,26 @@ watch(
       v-else-if="operator === IotRuleSceneTriggerConditionParameterOperatorEnum.IN.value"
       class="w-full!"
     >
-      <el-input v-model="localValue" placeholder="请输入值列表，用逗号分隔" class="w-full!">
+      <ElInput v-model="localValue" placeholder="请输入值列表，用逗号分隔" class="w-full!">
         <template #suffix>
-          <el-tooltip content="多个值用逗号分隔，如：1,2,3" placement="top">
+          <ElTooltip content="多个值用逗号分隔，如：1,2,3" placement="top">
             <Icon
               icon="ep:question-filled"
               class="text-[var(--el-text-color-placeholder)] cursor-help"
             />
-          </el-tooltip>
+          </ElTooltip>
         </template>
-      </el-input>
+      </ElInput>
       <div v-if="listPreview.length > 0" class="mt-8px flex items-center gap-6px flex-wrap">
         <span class="text-12px text-[var(--el-text-color-secondary)]">解析结果：</span>
-        <el-tag v-for="(item, index) in listPreview" :key="index" size="small" class="m-0">
+        <ElTag v-for="(item, index) in listPreview" :key="index" size="small" class="m-0">
           {{ item }}
-        </el-tag>
+        </ElTag>
       </div>
     </div>
 
     <!-- 日期时间输入 -->
-    <el-date-picker
+    <ElDatePicker
       v-else-if="propertyType === IoTDataSpecsDataTypeEnum.DATE"
       v-model="dateValue"
       type="datetime"
@@ -244,7 +244,7 @@ watch(
     />
 
     <!-- 数字输入 -->
-    <el-input-number
+    <ElInputNumber
       v-else-if="isNumericType()"
       v-model="numberValue"
       :precision="getPrecision()"
@@ -257,7 +257,7 @@ watch(
     />
 
     <!-- 文本输入 -->
-    <el-input
+    <ElInput
       v-else
       v-model="localValue"
       :type="getInputType()"
@@ -265,7 +265,7 @@ watch(
       class="w-full!"
     >
       <template #suffix>
-        <el-tooltip
+        <ElTooltip
           v-if="propertyConfig?.unit"
           :content="`单位：${propertyConfig.unit}`"
           placement="top"
@@ -273,8 +273,8 @@ watch(
           <span class="text-12px text-[var(--el-text-color-secondary)] px-4px">
             {{ propertyConfig.unit }}
           </span>
-        </el-tooltip>
+        </ElTooltip>
       </template>
-    </el-input>
+    </ElInput>
   </div>
 </template>

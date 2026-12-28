@@ -60,49 +60,49 @@ onMounted(handleRefresh)
   <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="Agent 名称" prop="name">
-        <el-input
+      <ElFormItem label="Agent 名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入 Agent 名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="分类" prop="category">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="分类" prop="category">
+        <ElSelect
           v-model="queryParams.category"
           placeholder="请选择分类"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-row :gutter="16">
-        <el-col
+      <ElRow :gutter="16">
+        <ElCol
           v-for="item in list"
           :key="item.id"
           :xs="24"
@@ -121,13 +121,13 @@ onMounted(handleRefresh)
               <DictTag :type="DICT_TYPE.AI_AGENT_CATEGORY" :value="item.category ?? 0" />
             </template>
             <template #actions>
-              <el-button type="primary" link @click="startChat(item)">
+              <ElButton type="primary" link @click="startChat(item)">
                 <Icon icon="ep:chat-dot-round" class="mr-4px" /> 开始对话
-              </el-button>
+              </ElButton>
             </template>
           </MarketCard>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </div>
     <!-- 分页 -->
     <Pagination

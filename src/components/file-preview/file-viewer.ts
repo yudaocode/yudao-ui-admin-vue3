@@ -101,11 +101,16 @@ let enginePromise: Promise<FileViewerEngine> | null = null // 正在加载或已
 const resolveAssetSource = (): { baseUrl: string; integrity?: string } => {
   const customBaseUrl = import.meta.env.VITE_FILE_VIEWER_ASSET_BASE_URL?.trim()
   if (!customBaseUrl) {
-    return { baseUrl: DEFAULT_ASSET_BASE_URL, integrity: DEFAULT_ENTRY_INTEGRITY }
+    return {
+      baseUrl: DEFAULT_ASSET_BASE_URL,
+      integrity: DEFAULT_ENTRY_INTEGRITY
+    }
   }
   const normalized = customBaseUrl.endsWith('/') ? customBaseUrl : `${customBaseUrl}/`
   try {
-    return { baseUrl: new URL(normalized, document.baseURI).href }
+    return {
+      baseUrl: new URL(normalized, document.baseURI).href
+    }
   } catch {
     throw new FileViewerLoadError('invalid', 'VITE_FILE_VIEWER_ASSET_BASE_URL 不是有效地址')
   }

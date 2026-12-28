@@ -27,16 +27,16 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-    <el-table-column label="物料编码" align="center" prop="itemCode" width="120" />
-    <el-table-column label="物料名称" align="center" prop="itemName" min-width="150" />
-    <el-table-column label="规格型号" align="center" prop="itemSpecification" width="120" />
-    <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-    <el-table-column label="物料/产品" align="center" prop="itemOrProduct" width="100">
+  <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+    <ElTableColumn label="物料编码" align="center" prop="itemCode" width="120" />
+    <ElTableColumn label="物料名称" align="center" prop="itemName" min-width="150" />
+    <ElTableColumn label="规格型号" align="center" prop="itemSpecification" width="120" />
+    <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+    <ElTableColumn label="物料/产品" align="center" prop="itemOrProduct" width="100">
       <template #default="scope">
         <DictTag :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="scope.row.itemOrProduct" />
       </template>
-    </el-table-column>
-    <el-table-column label="需求数量" align="center" prop="quantity" width="120" />
-  </el-table>
+    </ElTableColumn>
+    <ElTableColumn label="需求数量" align="center" prop="quantity" width="120" />
+  </ElTable>
 </template>

@@ -112,7 +112,7 @@ defineExpose({ openDrawer, showDelayTimerNodeConfig })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -137,58 +137,58 @@ defineExpose({ openDrawer, showDelayTimerNodeConfig })
       </div>
     </template>
     <div>
-      <el-form ref="formRef" :model="configForm" label-position="top" :rules="formRules">
-        <el-form-item label="延迟时间" prop="delayType">
-          <el-radio-group v-model="configForm.delayType">
-            <el-radio-button
+      <ElForm ref="formRef" :model="configForm" label-position="top" :rules="formRules">
+        <ElFormItem label="延迟时间" prop="delayType">
+          <ElRadioGroup v-model="configForm.delayType">
+            <ElRadioButton
               v-for="item in DELAY_TYPE"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION">
-          <el-form-item prop="timeDuration">
-            <el-input-number
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION">
+          <ElFormItem prop="timeDuration">
+            <ElInputNumber
               class="mr-2"
               :style="{ width: '100px' }"
               v-model="configForm.timeDuration"
               :min="1"
               controls-position="right"
             />
-          </el-form-item>
-          <el-select v-model="configForm.timeUnit" class="mr-2" :style="{ width: '100px' }">
-            <el-option
+          </ElFormItem>
+          <ElSelect v-model="configForm.timeUnit" class="mr-2" :style="{ width: '100px' }">
+            <ElOption
               v-for="item in TIME_UNIT_TYPES"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-          <el-text>后进入下一节点</el-text>
-        </el-form-item>
-        <el-form-item
+          </ElSelect>
+          <ElText>后进入下一节点</ElText>
+        </ElFormItem>
+        <ElFormItem
           v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
           prop="dateTime"
         >
-          <el-date-picker
+          <ElDatePicker
             class="mr-2"
             v-model="configForm.dateTime"
             type="datetime"
             placeholder="请选择日期和时间"
             value-format="YYYY-MM-DDTHH:mm:ss"
           />
-          <el-text>后进入下一节点</el-text>
-        </el-form-item>
-      </el-form>
+          <ElText>后进入下一节点</ElText>
+        </ElFormItem>
+      </ElForm>
     </div>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="closeDrawer">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="closeDrawer">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

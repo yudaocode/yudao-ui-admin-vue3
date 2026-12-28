@@ -24,7 +24,7 @@ const message = useMessage()
 
 const id = parseId(route.params.id) as number
 const loading = ref(true)
-const detailData = ref<IotProductRespVO>({} as IotProductRespVO)
+const detailData = ref<IotProductRespVO & { deviceCount?: number }>() // 设备数量单独查询后填充
 const activeTab = ref('info') // 当前标签页，默认 info
 
 /** 提供产品信息给产品详情页的所有子组件 */
@@ -34,17 +34,26 @@ provide(IOT_PROVIDE_KEY.PRODUCT, detailData)
 async function getDetail(id: number) {
   loading.value = true
   try {
-    detailData.value = await getProduct(id)
+    const data = await getProduct(id)
+    if (!data) {
+      detailData.value = undefined
+      message.warning('产品不存在')
+      delView(unref(currentRoute))
+      return
+    }
+    detailData.value = data
   } finally {
     loading.value = false
   }
 }
 
-/** 刷新产品详情（保留已查询的设备数量），用于数据解析脚本保存、启停后 */
+/** 刷新产品详情，保留已查询的设备数量 */
 async function refreshProductData() {
-  const deviceCount = detailData.value.deviceCount
+  const deviceCount = detailData.value?.deviceCount
   await getDetail(id)
-  detailData.value.deviceCount = deviceCount
+  if (detailData.value?.id) {
+    detailData.value.deviceCount = deviceCount
+  }
 }
 
 /** 查询设备数量 */
@@ -71,25 +80,34 @@ onMounted(async () => {
     activeTab.value = tab as string
   }
   // 查询设备数量
-  if (detailData.value.id) {
+  if (detailData.value?.id) {
     detailData.value.deviceCount = await loadDeviceCount(detailData.value.id)
   }
 })
 </script>
 
 <template>
-  <ProductDetailsHeader :loading="loading" :product="detailData" @refresh="() => getDetail(id)" />
-  <el-col>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="产品信息" name="info">
-        <ProductDetailsInfo v-if="activeTab === 'info'" :product="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="物模型（功能定义）" lazy name="thingModel">
-        <IoTProductThingModel ref="thingModelRef" />
-      </el-tab-pane>
-      <el-tab-pane label="数据解析" lazy name="script">
-        <ProductDetailsScript :product="detailData" @refresh="refreshProductData" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+  <ProductDetailsHeader
+    v-if="detailData?.id"
+    :loading="loading"
+    :product="detailData"
+    @refresh="refreshProductData"
+  />
+  <ElCol>
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="产品信息" name="info">
+        <ProductDetailsInfo v-if="activeTab === 'info' && detailData" :product="detailData" />
+      </ElTabPane>
+      <ElTabPane label="物模型（功能定义）" lazy name="thingModel">
+        <IoTProductThingModel v-if="detailData" ref="thingModelRef" />
+      </ElTabPane>
+      <ElTabPane label="数据解析" lazy name="script">
+        <ProductDetailsScript
+          v-if="detailData?.id"
+          :product="detailData"
+          @refresh="refreshProductData"
+        />
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

@@ -128,35 +128,35 @@ defineExpose({ open })
     width="640px"
     :before-close="handleClose"
   >
-    <el-alert
+    <ElAlert
       type="info"
       :closable="false"
       class="mb-12px"
       title="选择单人视频，在浏览器中识别关节动作，生成可编辑的白模关键帧。遮挡、转身和近景中看不到的肢体需手动修正。"
     />
-    <el-form label-width="90px">
-      <el-form-item label="视频来源">
-        <el-radio-group v-model="sourceType" :disabled="running">
-          <el-radio-button value="local">本地视频</el-radio-button>
-          <el-radio-button value="project">项目中的视频</el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="sourceType === 'local'" label="本地视频">
-        <el-upload
+    <ElForm label-width="90px">
+      <ElFormItem label="视频来源">
+        <ElRadioGroup v-model="sourceType" :disabled="running">
+          <ElRadioButton value="local">本地视频</ElRadioButton>
+          <ElRadioButton value="project">项目中的视频</ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="sourceType === 'local'" label="本地视频">
+        <ElUpload
           :auto-upload="false"
           :show-file-list="false"
           accept="video/*"
           :disabled="running"
           :on-change="handleFileChange"
         >
-          <el-button :disabled="running">选择视频</el-button>
-        </el-upload>
+          <ElButton :disabled="running">选择视频</ElButton>
+        </ElUpload>
         <span class="ml-8px truncate text-12px text-[var(--el-text-color-secondary)]">
           {{ fileName || '不超过 200MB，只在本机读取' }}
         </span>
-      </el-form-item>
-      <el-form-item v-else label="项目视频">
-        <el-select
+      </ElFormItem>
+      <ElFormItem v-else label="项目视频">
+        <ElSelect
           v-model="projectVideoUrl"
           placeholder="动作参考或已完成的镜头视频"
           filterable
@@ -164,15 +164,15 @@ defineExpose({ open })
           :disabled="running"
           @change="handleProjectVideoChange"
         >
-          <el-option
+          <ElOption
             v-for="item in projectVideos"
             :key="item.url"
             :label="item.label"
             :value="item.url"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-if="source" label="预览">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem v-if="source" label="预览">
         <video
           :src="source"
           controls
@@ -180,9 +180,9 @@ defineExpose({ open })
           class="max-h-220px w-full rounded-4px bg-black"
           :crossorigin="sourceType === 'project' ? 'anonymous' : undefined"
         ></video>
-      </el-form-item>
-      <el-form-item label="区间（秒）">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="区间（秒）">
+        <ElInputNumber
           v-model="start"
           :min="0"
           :step="0.1"
@@ -191,7 +191,7 @@ defineExpose({ open })
           :disabled="running"
         />
         <span class="mx-8px">至</span>
-        <el-input-number
+        <ElInputNumber
           v-model="end"
           :min="2"
           :max="600"
@@ -203,28 +203,28 @@ defineExpose({ open })
         <div class="w-full text-12px text-[var(--el-text-color-secondary)]">
           2~60 秒，每秒采样 12 次，输出 24 fps；应用会替换当前导演工程，未保存的修改先下载备份
         </div>
-      </el-form-item>
-      <el-form-item v-if="running" label="进度">
-        <el-progress :percentage="Math.round(progress * 100)" class="flex-1" />
-        <el-button link class="ml-8px" @click="controller?.abort()">取消</el-button>
-      </el-form-item>
-      <el-form-item v-if="result" label="结果">
+      </ElFormItem>
+      <ElFormItem v-if="running" label="进度">
+        <ElProgress :percentage="Math.round(progress * 100)" class="flex-1" />
+        <ElButton link class="ml-8px" @click="controller?.abort()">取消</ElButton>
+      </ElFormItem>
+      <ElFormItem v-if="result" label="结果">
         <span class="text-13px">
           已识别 {{ result.detected }} / {{ result.samples }} 次采样；{{ result.document.duration }}
           秒，
           {{ result.document.objects[0]?.keys.length }}
           个可编辑关键帧。应用后请检查脚底、转体与遮挡部位
         </span>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="handleClose()">取 消</el-button>
-      <el-button :disabled="!source || running" :loading="running" @click="handleCapture">
+      <ElButton @click="handleClose()">取 消</ElButton>
+      <ElButton :disabled="!source || running" :loading="running" @click="handleCapture">
         解析动作
-      </el-button>
-      <el-button type="primary" :disabled="!result || running" @click="handleApply">
+      </ElButton>
+      <ElButton type="primary" :disabled="!result || running" @click="handleApply">
         应用为导演工程
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
 </template>

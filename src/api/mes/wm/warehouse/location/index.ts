@@ -49,7 +49,7 @@ export const getSimpleWarehouseLocationList = async (warehouseId?: number) => {
 
 /** 查询库区 */
 export const getWarehouseLocation = async (id: number) => {
-  return await request.get<MesWmWarehouseLocationRespVO>({
+  return await request.get<MesWmWarehouseLocationRespVO | null>({
     url: '/mes/wm/warehouse-location/get?id=' + id
   })
 }

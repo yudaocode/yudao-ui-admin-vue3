@@ -29,7 +29,7 @@ defineExpose({
       <a v-if="index === 0" :href="article.url" target="_blank">
         <div class="news-main">
           <div class="news-content">
-            <el-image
+            <ElImage
               :src="article.picUrl || article.thumbUrl"
               class="material-img"
               style="width: 100%; height: 120px"

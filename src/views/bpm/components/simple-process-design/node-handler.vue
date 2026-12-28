@@ -229,7 +229,7 @@ function addNode(type: number) {
 <template>
   <div class="node-handler-wrapper">
     <div class="node-handler">
-      <el-popover
+      <ElPopover
         trigger="hover"
         v-model:visible="popoverShow"
         placement="right-start"
@@ -301,7 +301,7 @@ function addNode(type: number) {
         <template #reference>
           <div class="add-icon"><Icon icon="ep:plus" /></div>
         </template>
-      </el-popover>
+      </ElPopover>
     </div>
   </div>
 </template>

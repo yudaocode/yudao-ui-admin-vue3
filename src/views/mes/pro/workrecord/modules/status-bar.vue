@@ -29,25 +29,25 @@ async function handleClockIn() {
   if (!selectedWorkstationId.value) {
     return
   }
-  try {
-    await clockInWorkRecord(selectedWorkstationId.value)
-    message.success('上工成功')
-    clockInPopoverVisible.value = false
-    selectedWorkstationId.value = undefined
-    await loadMyWorkstation()
-    emit('change')
-  } catch {}
+  await clockInWorkRecord(selectedWorkstationId.value)
+  message.success('上工成功')
+  clockInPopoverVisible.value = false
+  selectedWorkstationId.value = undefined
+  await loadMyWorkstation()
+  emit('change')
 }
 
 /** 下工 */
 async function handleClockOut() {
   try {
     await message.confirm('确认下工当前工作站？')
-    await clockOutWorkRecord()
-    message.success('下工成功')
-    await loadMyWorkstation()
-    emit('change')
-  } catch {}
+  } catch {
+    return
+  }
+  await clockOutWorkRecord()
+  message.success('下工成功')
+  await loadMyWorkstation()
+  emit('change')
 }
 
 /** 初始化 */
@@ -60,22 +60,22 @@ onMounted(loadMyWorkstation)
   >
     <div class="flex items-center gap-8px">
       <span class="font-600 text-14px text-[var(--el-text-color-primary)]">我的工作站</span>
-      <el-divider direction="vertical" />
+      <ElDivider direction="vertical" />
       <template v-if="isClockIn">
-        <el-tag type="success" effect="plain" round class="!inline-flex !items-center">
+        <ElTag type="success" effect="plain" round class="!inline-flex !items-center">
           <Icon icon="ep:check" class="mr-4px" />
           {{ myWorkstation!.workstationCode }} - {{ myWorkstation!.workstationName }}
-        </el-tag>
+        </ElTag>
         <span class="ml-4px text-13px text-[var(--el-text-color-secondary)]">
           上工时间：{{ formatDateTime(myWorkstation!.clockInTime) }}
         </span>
       </template>
       <template v-else>
-        <el-tag type="info" effect="plain" round>当前未上工</el-tag>
+        <ElTag type="info" effect="plain" round>当前未上工</ElTag>
       </template>
     </div>
     <div class="flex-shrink-0" v-hasPermi="['mes:pro-workrecord:clock']">
-      <el-popover
+      <ElPopover
         v-if="!isClockIn"
         :visible="clockInPopoverVisible"
         placement="bottom-end"
@@ -83,9 +83,9 @@ onMounted(loadMyWorkstation)
         trigger="click"
       >
         <template #reference>
-          <el-button type="success" plain @click="clockInPopoverVisible = true">
+          <ElButton type="success" plain @click="clockInPopoverVisible = true">
             <Icon icon="ep:video-play" class="mr-5px" /> 上工
-          </el-button>
+          </ElButton>
         </template>
         <div>
           <p class="mb-8px font-bold">选择工作站</p>
@@ -95,21 +95,21 @@ onMounted(loadMyWorkstation)
             class="w-full"
           />
           <div class="mt-12px text-right">
-            <el-button size="small" @click="clockInPopoverVisible = false">取消</el-button>
-            <el-button
+            <ElButton size="small" @click="clockInPopoverVisible = false">取消</ElButton>
+            <ElButton
               size="small"
               type="success"
               :disabled="!selectedWorkstationId"
               @click="handleClockIn"
             >
               确认上工
-            </el-button>
+            </ElButton>
           </div>
         </div>
-      </el-popover>
-      <el-button v-if="isClockIn" type="danger" plain @click="handleClockOut">
+      </ElPopover>
+      <ElButton v-if="isClockIn" type="danger" plain @click="handleClockOut">
         <Icon icon="ep:video-pause" class="mr-5px" /> 下工
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

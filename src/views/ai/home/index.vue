@@ -83,7 +83,6 @@ function openSession(session: AiSessionRespVO) {
 const agentLoading = ref(true)
 const agentList = ref<AiAgentRespVO[]>([]) // 当前可用的 Agent
 
-/** 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐；只包含当前可用的 Agent */
 const commonAgents = computed(() => {
   const result: AiAgentRespVO[] = []
   const add = (agent?: AiAgentRespVO) => {
@@ -97,7 +96,7 @@ const commonAgents = computed(() => {
   sessions.forEach((session) => add(agentList.value.find((item) => item.id === session.agentId)))
   agentList.value.forEach(add)
   return result
-})
+}) // 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐；只包含当前可用的 Agent
 
 /** 加载当前可用的 Agent */
 async function getAgentList() {
@@ -142,8 +141,8 @@ onActivated(() => {
   <div class="ai-home">
     <DocAlert title="AI 大模型演示" url="https://doc.iocoder.cn/ai-preview/" />
     <!-- 顶部两栏：左侧继续会话，右侧从 Agent 新建；窄屏先会话后 Agent 堆叠 -->
-    <el-row :gutter="16">
-      <el-col :xs="24" :lg="12" class="ai-home__col mb-16px">
+    <ElRow :gutter="16">
+      <ElCol :xs="24" :lg="12" class="ai-home__col mb-16px">
         <RecentList
           :sessions="recentSessions"
           :total="sessionList.length"
@@ -152,8 +151,8 @@ onActivated(() => {
           @more="openSessionList"
           @open-session="openSession"
         />
-      </el-col>
-      <el-col :xs="24" :lg="12" class="ai-home__col mb-16px">
+      </ElCol>
+      <ElCol :xs="24" :lg="12" class="ai-home__col mb-16px">
         <AgentList
           :agents="commonAgents"
           :loading="agentLoading"
@@ -161,8 +160,8 @@ onActivated(() => {
           @new="handleNewSession"
           @open-agent="openAgent"
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
 
     <QuickEntryList ref="quickEntryListRef" />
 

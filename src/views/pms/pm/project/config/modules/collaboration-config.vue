@@ -25,23 +25,23 @@ const configurationList = computed(() =>
 
 <template>
   <div>
-    <el-table :data="configurationList">
-      <el-table-column label="事项类型" prop="name" width="180" />
-      <el-table-column label="适用项目" prop="projectTypeName" min-width="220" />
-      <el-table-column label="说明" prop="description" min-width="360" />
-      <el-table-column align="center" fixed="right" label="操作" width="120">
+    <ElTable :data="configurationList">
+      <ElTableColumn label="事项类型" prop="name" width="180" />
+      <ElTableColumn label="适用项目" prop="projectTypeName" min-width="220" />
+      <ElTableColumn label="说明" prop="description" min-width="360" />
+      <ElTableColumn align="center" fixed="right" label="操作" width="120">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['pms:pm:work-item:update']"
             link
             type="primary"
             @click="statusListRef?.open(projectId, scope.row.type)"
           >
             状态设置
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <WorkItemStatusList ref="statusListRef" />
   </div>
 </template>

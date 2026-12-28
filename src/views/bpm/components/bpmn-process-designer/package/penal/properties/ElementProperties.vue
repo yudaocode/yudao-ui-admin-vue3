@@ -2,6 +2,9 @@
 import type { FormInstance } from 'element-plus'
 
 import { ElMessageBox } from 'element-plus'
+
+import { getOtherExtensions } from '../../utils'
+
 defineOptions({ name: 'ElementProperties' })
 const props = defineProps({
   id: String,
@@ -14,7 +17,6 @@ const elementPropertyList = ref<any[]>([])
 const propertyForm = ref<any>({})
 const editingPropertyIndex = ref(-1)
 const propertyFormModelVisible = ref(false)
-const otherExtensionList = ref()
 const bpmnElementProperties = ref()
 const bpmnElementPropertyList = ref()
 const attributeFormRef = ref<FormInstance>()
@@ -35,14 +37,10 @@ function resetAttributesList() {
   const bpmnElement = instances.bpmnElement
   const businessObject = bpmnElement.businessObject
 
-  otherExtensionList.value = [] // 其他扩展配置
   bpmnElementProperties.value =
-    businessObject?.extensionElements?.values?.filter((ex) => {
-      if (ex.$type !== `${prefix}:Properties`) {
-        otherExtensionList.value.push(ex)
-      }
-      return ex.$type === `${prefix}:Properties`
-    }) ?? []
+    businessObject?.extensionElements?.values?.filter(
+      (ex) => ex.$type === `${prefix}:Properties`
+    ) ?? []
 
   // 保存所有的 扩展属性字段
   bpmnElementPropertyList.value = bpmnElementProperties.value.reduce(
@@ -66,23 +64,24 @@ function openAttributesForm(attr, index) {
 }
 
 /** 移除扩展属性 */
-function removeAttributes(attr, index) {
+async function removeAttributes(attr, index) {
   console.log(attr, 'attr')
-  ElMessageBox.confirm('确认移除该属性吗？', '提示', {
-    confirmButtonText: '确 认',
-    cancelButtonText: '取 消'
-  })
-    .then(() => {
-      elementPropertyList.value.splice(index, 1)
-      bpmnElementPropertyList.value.splice(index, 1)
-      // 新建一个属性字段的保存列表
-      const propertiesObject = bpmnInstances().moddle.create(`${prefix}:Properties`, {
-        values: bpmnElementPropertyList.value
-      })
-      updateElementExtensions(propertiesObject)
-      resetAttributesList()
+  try {
+    await ElMessageBox.confirm('确认移除该属性吗？', '提示', {
+      confirmButtonText: '确 认',
+      cancelButtonText: '取 消'
     })
-    .catch(() => console.info('操作取消'))
+  } catch {
+    return
+  }
+  elementPropertyList.value.splice(index, 1)
+  bpmnElementPropertyList.value.splice(index, 1)
+  // 新建一个属性字段的保存列表
+  const propertiesObject = bpmnInstances().moddle.create(`${prefix}:Properties`, {
+    values: bpmnElementPropertyList.value
+  })
+  updateElementExtensions(propertiesObject)
+  resetAttributesList()
 }
 
 /** 保存扩展属性 */
@@ -130,7 +129,7 @@ function updateElementExtensions(properties) {
 
   const bpmnElement = instances.bpmnElement
   const extensions = instances.moddle.create('bpmn:ExtensionElements', {
-    values: otherExtensionList.value.concat([properties])
+    values: [...getOtherExtensions(bpmnElement, [`${prefix}:Properties`]), properties]
   })
   instances.modeling.updateProperties(bpmnElement, {
     extensionElements: extensions
@@ -150,52 +149,52 @@ watch(
 
 <template>
   <div class="panel-tab__content">
-    <el-table :data="elementPropertyList" max-height="240" fit border>
-      <el-table-column label="序号" width="50px" type="index" />
-      <el-table-column label="属性名" prop="name" min-width="100px" show-overflow-tooltip />
-      <el-table-column label="属性值" prop="value" min-width="100px" show-overflow-tooltip />
-      <el-table-column label="操作" width="110px">
+    <ElTable :data="elementPropertyList" max-height="240" fit border>
+      <ElTableColumn label="序号" width="50px" type="index" />
+      <ElTableColumn label="属性名" prop="name" min-width="100px" show-overflow-tooltip />
+      <ElTableColumn label="属性值" prop="value" min-width="100px" show-overflow-tooltip />
+      <ElTableColumn label="操作" width="110px">
         <template #default="scope">
-          <el-button link @click="openAttributesForm(scope.row, scope.$index)" size="small">
+          <ElButton link @click="openAttributesForm(scope.row, scope.$index)" size="small">
             编辑
-          </el-button>
-          <el-divider direction="vertical" />
-          <el-button
+          </ElButton>
+          <ElDivider direction="vertical" />
+          <ElButton
             link
             size="small"
             style="color: #ff4d4f"
             @click="removeAttributes(scope.row, scope.$index)"
           >
             移除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div class="element-drawer__button">
-      <el-button type="primary" @click="openAttributesForm(null, -1)">
+      <ElButton type="primary" @click="openAttributesForm(null, -1)">
         <Icon icon="ep:plus" class="mr-1px" /> 添加属性
-      </el-button>
+      </ElButton>
     </div>
 
-    <el-dialog
+    <ElDialog
       v-model="propertyFormModelVisible"
       title="属性配置"
       width="600px"
       append-to-body
       destroy-on-close
     >
-      <el-form :model="propertyForm" label-width="80px" ref="attributeFormRef">
-        <el-form-item label="属性名：" prop="name">
-          <el-input v-model="propertyForm.name" clearable />
-        </el-form-item>
-        <el-form-item label="属性值：" prop="value">
-          <el-input v-model="propertyForm.value" clearable />
-        </el-form-item>
-      </el-form>
+      <ElForm :model="propertyForm" label-width="80px" ref="attributeFormRef">
+        <ElFormItem label="属性名：" prop="name">
+          <ElInput v-model="propertyForm.name" clearable />
+        </ElFormItem>
+        <ElFormItem label="属性值：" prop="value">
+          <ElInput v-model="propertyForm.value" clearable />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="propertyFormModelVisible = false">取 消</el-button>
-        <el-button type="primary" @click="saveAttribute">确 定</el-button>
+        <ElButton @click="propertyFormModelVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="saveAttribute">确 定</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

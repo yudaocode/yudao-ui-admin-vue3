@@ -1,9 +1,7 @@
 <!-- AI 工作流：文字识别、语音识别节点配置。复用图片识别、语音识别的同一条识别链路，只有模型类型、文件类型不同 -->
 <script setup lang="ts">
-import type { AiModelRespVO } from '@/api/ai/model'
-
-import { getSimpleModelList } from '@/api/ai/model'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { ModelSelect } from '@/views/ai/model/components'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
 
 import NodeReferenceTags from './node-reference-tags.vue'
@@ -13,6 +11,10 @@ defineOptions({ name: 'AiWorkflowFileRecognizeNodeForm' })
 const props = defineProps<{
   type: string // 节点类型：ocr 文字识别、asr 语音识别
   references: string[] // 可引用变量
+}>()
+
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择模型后回传名称，用于节点卡片摘要
 }>()
 
 const config = defineModel<Record<string, any>>('config', { required: true })
@@ -41,53 +43,45 @@ const meta = computed(() =>
 const timeout = computed(() => WORKFLOW_MEDIA_TIMEOUTS[props.type])
 const idReference = computed(() => `{{ 节点编号.${meta.value.idField} }}`) // 记录编号的引用写法，例如 {{节点编号.ocrId}}
 
-const models = ref<AiModelRespVO[]>([])
-const modelLoading = ref(false)
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>()
+
+/** 选择模型：回传名称 */
+function handleModelChange(id?: number) {
+  const name = modelSelectRef.value?.format(id)
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
 
 /** 点击变量：追加到文件地址 */
 function handleInsert(reference: string) {
   config.value.fileUrl = (config.value.fileUrl || '') + reference
 }
-
-/** 初始化 */
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    models.value = await getSimpleModelList(meta.value.modelType)
-  } finally {
-    modelLoading.value = false
-  }
-})
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item :label="meta.modelLabel" required>
-      <el-select
+  <ElForm label-position="top" size="default">
+    <ElFormItem :label="meta.modelLabel" required>
+      <ModelSelect
         v-model="config.modelId"
         class="w-full"
         :placeholder="`请选择${meta.modelLabel}`"
-        filterable
-        :loading="modelLoading"
-      >
-        <el-option v-for="model in models" :key="model.id" :label="model.name" :value="model.id!">
-          <span>{{ model.name }}</span>
-          <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
-            {{ model.platform }}
-          </span>
-        </el-option>
-      </el-select>
-    </el-form-item>
-    <el-form-item :label="meta.fileLabel" required>
-      <el-input
+        @change="handleModelChange"
+        ref="modelSelectRef"
+        :type="meta.modelType"
+        show-platform
+      />
+    </ElFormItem>
+    <ElFormItem :label="meta.fileLabel" required>
+      <ElInput
         v-model="config.fileUrl"
         :placeholder="meta.placeholder"
         maxlength="1024"
         clearable
       />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -97,7 +91,7 @@ onMounted(async () => {
         controls-position="right"
         :placeholder="`默认 ${timeout.default}`"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       复用 {{ meta.creationName }}：识别记录在「{{
         meta.recordName
@@ -109,5 +103,5 @@ onMounted(async () => {
       >（识别文本）、<code>{{ idReference }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

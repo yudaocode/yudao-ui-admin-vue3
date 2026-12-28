@@ -46,9 +46,9 @@ async function handleUpload(options: UploadRequestOptions) {
 
 <template>
   <!-- 上传文件并登记云盘节点 -->
-  <el-upload :show-file-list="false" :http-request="handleUpload" :disabled="uploadLoading">
-    <el-button type="primary" :loading="uploadLoading">
+  <ElUpload :show-file-list="false" :http-request="handleUpload" :disabled="uploadLoading">
+    <ElButton type="primary" :loading="uploadLoading">
       <Icon icon="ep:upload" /> 上传文件
-    </el-button>
-  </el-upload>
+    </ElButton>
+  </ElUpload>
 </template>

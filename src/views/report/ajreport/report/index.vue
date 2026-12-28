@@ -78,7 +78,7 @@ watch(reportCode, (code) => load(code), { immediate: true })
 <template>
   <!-- 看表宿主页：按报表编码取类型，再渲染对应类型的查看器（内嵌模式）。容器高度按布局的 CSS 变量计算 -->
   <div class="overflow-hidden bg-white" :style="{ height: hostHeight }" v-loading="loading">
-    <el-empty
+    <ElEmpty
       v-if="!loading && errorMessage"
       class="h-full"
       :description="errorMessage || '报表不存在或没有查看权限'"

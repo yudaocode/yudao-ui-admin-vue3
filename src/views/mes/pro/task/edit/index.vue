@@ -47,7 +47,11 @@ async function handleSave() {
       changes.map(async (change) => {
         const task = await getTask(change.id)
         const workOrder = task?.workOrderId ? await getWorkOrder(task.workOrderId) : undefined
-        return { change, task, workOrder }
+        return {
+          change,
+          task,
+          workOrder
+        }
       })
     )
     const updates = checkedChanges.filter(
@@ -112,17 +116,17 @@ onMounted(loadGanttData)
         可直接拖拽/拉伸任务条，或双击编辑开始时间和时长，修改后点击"批量保存"
       </span>
       <div>
-        <el-badge :value="pendingCount" :hidden="pendingCount === 0" class="mr-10px">
-          <el-button
+        <ElBadge :value="pendingCount" :hidden="pendingCount === 0" class="mr-10px">
+          <ElButton
             type="primary"
             @click="handleSave"
             :loading="formLoading"
             :disabled="pendingCount === 0"
           >
             批量保存
-          </el-button>
-        </el-badge>
-        <el-button @click="handleRefresh">刷新</el-button>
+          </ElButton>
+        </ElBadge>
+        <ElButton @click="handleRefresh">刷新</ElButton>
       </div>
     </div>
     <GanttChart

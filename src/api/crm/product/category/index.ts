@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 /** 产品分类新增/修改 Request VO */
-export interface CrmProductCategoryCreateReqVO {
+export interface CrmProductCategorySaveReqVO {
   id?: number // 分类编号
   name: string // 分类名称
   parentId: number // 父级编号
@@ -30,12 +30,12 @@ export const getProductCategory = async (id: number) => {
 }
 
 /** 新增产品分类 */
-export const createProductCategory = async (data: CrmProductCategoryCreateReqVO) => {
+export const createProductCategory = async (data: CrmProductCategorySaveReqVO) => {
   return await request.post<number>({ url: `/crm/product-category/create`, data })
 }
 
 /** 更新产品分类 */
-export const updateProductCategory = async (data: CrmProductCategoryCreateReqVO) => {
+export const updateProductCategory = async (data: CrmProductCategorySaveReqVO) => {
   return await request.put<boolean>({ url: `/crm/product-category/update`, data })
 }
 

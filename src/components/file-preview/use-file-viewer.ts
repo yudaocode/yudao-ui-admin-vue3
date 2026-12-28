@@ -71,12 +71,11 @@ export function useFileViewer(
 
   const extension = computed(() => resolveFileExtension(props.fileName, props.fileType, props.url))
   const fileName = computed(() => resolveFileName(extension.value, props.fileName, props.url))
-  /** 当前文件是否因受限预览而不渲染 */
   const restrictedUnsupported = computed(
     () =>
       RESTRICTED_UNSUPPORTED_EXTENSIONS.has(extension.value) &&
       (!props.downloadable || !!props.downloadHandler)
-  )
+  ) // 当前文件是否因受限预览而不渲染
 
   const errorTitle = computed(() => {
     if (status.value === 'engine-error') {
@@ -262,7 +261,7 @@ export function useFileViewer(
     }
   })
 
-  onMounted(() => loadPreview())
+  onMounted(loadPreview)
 
   /** 卸载时销毁 viewer，不保留文档 */
   onBeforeUnmount(() => {

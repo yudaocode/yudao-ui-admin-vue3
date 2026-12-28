@@ -37,16 +37,16 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="循环模式" required>
-      <el-radio-group v-model="config.mode">
-        <el-radio-button v-for="item in WORKFLOW_LOOP_MODES" :key="item.value" :value="item.value">
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="循环模式" required>
+      <ElRadioGroup v-model="config.mode">
+        <ElRadioButton v-for="item in WORKFLOW_LOOP_MODES" :key="item.value" :value="item.value">
           {{ item.label }}
-        </el-radio-button>
-      </el-radio-group>
-    </el-form-item>
-    <el-form-item v-if="config.mode === 'COUNT'" label="循环次数" required>
-      <el-input-number
+        </ElRadioButton>
+      </ElRadioGroup>
+    </ElFormItem>
+    <ElFormItem v-if="config.mode === 'COUNT'" label="循环次数" required>
+      <ElInputNumber
         v-model="config.count"
         class="!w-full"
         :min="1"
@@ -55,16 +55,16 @@ function handleInsert(reference: string) {
         :value-on-clear="null"
         controls-position="right"
       />
-    </el-form-item>
-    <el-form-item v-else label="循环数组" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem v-else label="循环数组" required>
+      <ElInput
         v-model="config.items"
         placeholder="例如：{{start.list}}，值为数组或 JSON 数组文本"
         @focus="focused = 'items'"
       />
-    </el-form-item>
-    <el-form-item label="最大轮数">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="最大轮数">
+      <ElInputNumber
         v-model="config.maxIterations"
         class="!w-full"
         :min="1"
@@ -77,7 +77,7 @@ function handleInsert(reference: string) {
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         数组超过最大轮数时循环失败；体内节点数 × 最大轮数不超过 1000
       </div>
-    </el-form-item>
+    </ElFormItem>
 
     <div class="mb-8px text-13px">输出（每轮结束时计算，逐轮收集为数组）</div>
     <div
@@ -85,17 +85,17 @@ function handleInsert(reference: string) {
       :key="index"
       class="mb-8px flex items-center gap-8px"
     >
-      <el-input v-model="item.name" class="w-100px!" placeholder="名称" />
-      <el-input
+      <ElInput v-model="item.name" class="w-100px!" placeholder="名称" />
+      <ElInput
         v-model="item.value"
         placeholder="例如：{{llm_1.text}}"
         @focus="focused = Number(index)"
       />
-      <el-button link type="danger" @click="config.outputs.splice(index, 1)">
+      <ElButton link type="danger" @click="config.outputs.splice(index, 1)">
         <Icon icon="ep:delete" />
-      </el-button>
+      </ElButton>
     </div>
-    <el-button plain @click="handleAddOutput">添加输出</el-button>
+    <ElButton plain @click="handleAddOutput">添加输出</ElButton>
 
     <div class="mt-12px text-12px leading-20px text-[var(--el-text-color-secondary)]">
       <div>
@@ -111,5 +111,5 @@ function handleInsert(reference: string) {
       <div>体内只有一个入口，不能并行、不能嵌套循环；可以放人工确认，每轮都会等待确认</div>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

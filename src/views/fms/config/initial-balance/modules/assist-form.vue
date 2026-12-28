@@ -85,12 +85,12 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="添加明细" width="520px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="110px">
-      <el-form-item label="科目">
-        <el-input :model-value="`${subject?.subjectCode} ${subject?.subjectName}`" disabled />
-      </el-form-item>
-      <el-divider content-position="left">辅助核算</el-divider>
-      <el-form-item
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="110px">
+      <ElFormItem label="科目">
+        <ElInput :model-value="`${subject?.subjectCode} ${subject?.subjectName}`" disabled />
+      </ElFormItem>
+      <ElDivider content-position="left">辅助核算</ElDivider>
+      <ElFormItem
         v-for="config in subject?.auxiliaryConfigs || []"
         :key="config.auxiliaryTypeId"
         :label="config.name"
@@ -103,11 +103,11 @@ defineExpose({ open })
           :placeholder="`请选择${config.name}`"
           @change="(items) => handleItemsChange(config.auxiliaryTypeId, items)"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确定</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton type="primary" @click="submitForm">确定</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

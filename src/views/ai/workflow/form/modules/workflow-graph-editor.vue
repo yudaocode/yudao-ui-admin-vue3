@@ -1,12 +1,7 @@
 <!-- AI 工作流：Vue Flow 图编辑器。节点配置保存在 data.config，条件分支、意图识别的出边用 sourceHandle 区分出口 -->
 <script setup lang="ts">
 import type { Connection, EdgeMouseEvent, GraphNode, NodeMouseEvent } from '@vue-flow/core'
-import type { AiAgentRespVO } from '@/api/ai/agent'
-import type { AiChannelRespVO } from '@/api/ai/channel'
-import type { AiKnowledgeRespVO } from '@/api/ai/knowledge'
-import type { AiMcpRespVO } from '@/api/ai/mcp'
-import type { AiModelRespVO } from '@/api/ai/model'
-import type { AiToolRespVO } from '@/api/ai/tool'
+import type { AiWorkflowResourceNames } from '@/api/ai/workflow'
 import type {
   WorkflowGraph,
   WorkflowGraphError,
@@ -22,13 +17,7 @@ import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import { onClickOutside, useClipboard, useEventListener, watchDebounced } from '@vueuse/core'
 
-import { getSimpleAgentList } from '@/api/ai/agent'
-import { getSimpleChannelList } from '@/api/ai/channel'
-import { getSimpleKnowledgeList } from '@/api/ai/knowledge'
-import { getSimpleMcpList } from '@/api/ai/mcp'
-import { getSimpleModelList } from '@/api/ai/model'
-import { getSimpleToolList } from '@/api/ai/tool'
-import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import {
   AiWorkflowNodeTypeLabels,
   WORKFLOW_ADDABLE_NODE_TYPES,
@@ -56,7 +45,6 @@ import {
   nextWorkflowNodeId,
   normalizeEdgeIds,
   sortParentNodesFirst,
-  summarizeWorkflowExtraNode,
   summarizeWorkflowNode,
   useWorkflowHistory
 } from '@/views/ai/workflow/utils'
@@ -92,6 +80,7 @@ defineOptions({ name: 'AiWorkflowGraphEditor' })
 
 const props = defineProps<{
   graph?: any // 存量图；不是 Vue Flow 图时使用默认图
+  resourceNames?: AiWorkflowResourceNames // 存量图引用资源的名称，与 graph 对应；只在创建时读取
   fullscreen?: boolean // 设计页是否全屏，由设计页控制
 }>()
 
@@ -200,51 +189,16 @@ const runStatusMap = ref<Record<string, number>>({}) // 最近一次运行中各
 const selectedNode = computed(() => (selectedId.value ? findNode(selectedId.value) : undefined)) // 选中的节点；已删除时为空
 const selectedMeta = computed(() => getWorkflowNodeMeta(selectedNode.value?.type)) // 选中节点的展示信息：配置面板标题的颜色、图标、说明
 
-const SUMMARY_MODEL_TYPES = [
-  AiModelTypeEnum.CHAT,
-  AiModelTypeEnum.IMAGE,
-  AiModelTypeEnum.VOICE,
-  AiModelTypeEnum.VIDEO,
-  AiModelTypeEnum.MUSIC,
-  AiModelTypeEnum.OCR,
-  AiModelTypeEnum.ASR
-] // 节点卡片摘要中需要模型名称的模型类型：对话（大模型、思维导图）、图片及多媒体节点
+const resourceNames = ref<AiWorkflowResourceNames>({ ...props.resourceNames }) // 节点卡片摘要用到的资源名称：初始为存量图的，配置面板选择资源后补充；只用于展示，不写入图
 
-/** 模型、知识库、Agent、MCP、工具、消息渠道名称，用于节点卡片摘要 */
-const modelNames = ref(new Map<number, string>())
-const knowledgeNames = ref(new Map<number, string>())
-const agentNames = ref(new Map<number, string>())
-const mcpNames = ref(new Map<number, string>())
-const toolNames = ref(new Map<number, string>())
-const channelNames = ref(new Map<number, string>())
+/** 配置面板选择资源后，记下名称用于节点卡片摘要 */
+function setResourceName(kind: keyof AiWorkflowResourceNames, id: number, name: string) {
+  resourceNames.value[kind] = { ...resourceNames.value[kind], [id]: name }
+}
 
 /** 节点卡片摘要：选择了模型、知识库、Agent、MCP、工具、消息渠道的节点显示其名称，其它节点按配置生成 */
 function summaryOf(type: string, config: Record<string, any>) {
-  return [
-    AiWorkflowNodeTypeEnum.LLM,
-    AiWorkflowNodeTypeEnum.KNOWLEDGE,
-    AiWorkflowNodeTypeEnum.AGENT,
-    AiWorkflowNodeTypeEnum.IMAGE,
-    AiWorkflowNodeTypeEnum.OCR,
-    AiWorkflowNodeTypeEnum.ASR,
-    AiWorkflowNodeTypeEnum.SPEECH,
-    AiWorkflowNodeTypeEnum.VIDEO,
-    AiWorkflowNodeTypeEnum.MUSIC,
-    AiWorkflowNodeTypeEnum.MINDMAP,
-    AiWorkflowNodeTypeEnum.MCP,
-    AiWorkflowNodeTypeEnum.TOOL,
-    AiWorkflowNodeTypeEnum.INTENT,
-    AiWorkflowNodeTypeEnum.CHANNEL
-  ].includes(type)
-    ? summarizeWorkflowExtraNode(type, config, {
-        models: modelNames.value,
-        knowledges: knowledgeNames.value,
-        agents: agentNames.value,
-        mcps: mcpNames.value,
-        tools: toolNames.value,
-        channels: channelNames.value
-      })
-    : summarizeWorkflowNode(type, config)
+  return summarizeWorkflowNode(type, config, resourceNames.value)
 }
 
 /** 沿连线逆向可达的节点编号，不含自身 */
@@ -315,7 +269,6 @@ function outputFieldsOf(node: GraphNode, inside = false): string[] {
   ]
 }
 
-/** 可引用变量；条件、并行分支内的节点能否在汇合后引用，由后端校验 */
 const references = computed(() => {
   const selected = selectedNode.value
   return upstreamNodes.value.flatMap((node: GraphNode) =>
@@ -323,7 +276,7 @@ const references = computed(() => {
       (field) => `{{${node.id}.${field}}}`
     )
   )
-})
+}) // 可引用变量；条件、并行分支内的节点能否在汇合后引用，由后端校验
 
 const selectedOutputs = computed(() => {
   const node = selectedNode.value
@@ -385,14 +338,13 @@ function handleConnect({ source, target, sourceHandle }: Connection) {
   })
 }
 
-/** 添加节点的目标循环：选中循环或循环体内的节点时，新节点放进该循环（循环不能嵌套） */
 const targetLoopId = computed(() => {
   const node = selectedNode.value
   if (!node) {
     return undefined
   }
   return node.type === AiWorkflowNodeTypeEnum.LOOP ? node.id : node.parentNode || undefined
-})
+}) // 添加节点的目标循环：选中循环或循环体内的节点时，新节点放进该循环（循环不能嵌套）
 
 const locked = ref(false) // 画布锁定：不能拖动、连线、删除、添加节点
 const libraryOpen = ref(false) // 工具栏打开的节点库
@@ -1015,26 +967,6 @@ function handlePaneClick() {
   contextMenu.value = undefined
 }
 
-/** 加载节点卡片摘要用到的模型、知识库、Agent、MCP、工具、消息渠道名称 */
-async function getSummaryNames() {
-  const [modelLists, knowledges, agents, mcps, tools, channels] = await Promise.all([
-    Promise.all(
-      SUMMARY_MODEL_TYPES.map((type) => getSimpleModelList(type).catch((): AiModelRespVO[] => []))
-    ),
-    getSimpleKnowledgeList().catch((): AiKnowledgeRespVO[] => []),
-    getSimpleAgentList().catch((): AiAgentRespVO[] => []),
-    getSimpleMcpList().catch((): AiMcpRespVO[] => []),
-    getSimpleToolList().catch((): AiToolRespVO[] => []),
-    getSimpleChannelList().catch((): AiChannelRespVO[] => [])
-  ])
-  modelNames.value = new Map(modelLists.flat().map((item) => [item.id, item.name]))
-  knowledgeNames.value = new Map(knowledges.map((item) => [item.id, item.name]))
-  agentNames.value = new Map(agents.map((item) => [item.id, item.name]))
-  mcpNames.value = new Map(mcps.map((item) => [item.id, item.name]))
-  toolNames.value = new Map(tools.map((item) => [item.id, item.name]))
-  channelNames.value = new Map(channels.map((item) => [item.id, item.name]))
-}
-
 /** 节点卡片的操作：从连接点插入节点、单节点试跑 */
 provide(WORKFLOW_NODE_CARD_ACTIONS_KEY, {
   openInsert,
@@ -1072,9 +1004,6 @@ onEdgesChange(() => {
 
 onClickOutside(insertLibraryRef, () => (insertState.value = undefined))
 useEventListener(window, 'keydown', handleKeydown)
-
-/** 初始化 */
-onMounted(getSummaryNames)
 
 /** 供设计页读取图、标记校验错误、定位节点、回显运行状态 */
 defineExpose({ getData, markErrors, selectNode, setRunStatus })
@@ -1171,10 +1100,10 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
       class="absolute bottom-12px left-12px z-10 flex items-center border border-solid border-[var(--el-border-color-light)] rounded-8px bg-[var(--el-bg-color-overlay)] p-4px shadow-[var(--el-box-shadow-light)]"
       data-testid="workflow-zoom"
     >
-      <el-button link class="!h-24px !w-24px" aria-label="缩小" @click="zoomOut()">
+      <ElButton link class="!h-24px !w-24px" aria-label="缩小" @click="zoomOut()">
         <Icon icon="ep:minus" />
-      </el-button>
-      <el-tooltip content="恢复 100%" placement="top" :show-after="300">
+      </ElButton>
+      <ElTooltip content="恢复 100%" placement="top" :show-after="300">
         <button
           type="button"
           class="w-48px cursor-pointer border-none bg-transparent text-center text-12px text-[var(--el-text-color-regular)]"
@@ -1183,10 +1112,10 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
         >
           {{ Math.round(viewport.zoom * 100) }}%
         </button>
-      </el-tooltip>
-      <el-button link class="!ml-0 !h-24px !w-24px" aria-label="放大" @click="zoomIn()">
+      </ElTooltip>
+      <ElButton link class="!ml-0 !h-24px !w-24px" aria-label="放大" @click="zoomIn()">
         <Icon icon="ep:plus" />
-      </el-button>
+      </ElButton>
     </div>
     <!-- 操作提示：没有选中节点时显示 -->
     <div
@@ -1233,19 +1162,19 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
             {{ selectedMeta.description }}
           </div>
         </div>
-        <el-tag type="info" size="small">{{ selectedNode.id }}</el-tag>
-        <el-button
+        <ElTag type="info" size="small">{{ selectedNode.id }}</ElTag>
+        <ElButton
           link
           aria-label="关闭配置面板"
           data-testid="workflow-config-panel-close"
           @click="selectedId = undefined"
         >
           <Icon icon="ep:close" />
-        </el-button>
+        </ElButton>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto px-14px py-12px">
         <!-- 最近一次校验中该节点的错误 -->
-        <el-alert
+        <ElAlert
           v-for="(item, index) in errorsOf(selectedNode.id)"
           :key="index"
           class="mb-8px"
@@ -1254,7 +1183,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :closable="false"
           show-icon
         />
-        <el-input
+        <ElInput
           v-model="selectedNode.data.name"
           class="mb-12px"
           :placeholder="`节点名称，默认「${nodeTypeLabelOf(selectedNode.type)}」`"
@@ -1288,12 +1217,14 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`llm-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <KnowledgeNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.KNOWLEDGE"
           :key="`knowledge-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('knowledges', id, name)"
         />
         <ConditionNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.CONDITION"
@@ -1320,6 +1251,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`agent-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('agents', id, name)"
         />
         <!-- 联网搜索、循环、人工确认、生图 -->
         <SearchNodeForm
@@ -1345,6 +1277,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`image-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <!-- 文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图 -->
         <FileRecognizeNodeForm
@@ -1356,30 +1289,35 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           v-model:config="selectedNode.data.config"
           :type="selectedNode.type"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <SpeechNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.SPEECH"
           :key="`speech-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <VideoNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.VIDEO"
           :key="`video-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <MusicNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.MUSIC"
           :key="`music-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <MindMapNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.MINDMAP"
           :key="`mindmap-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('models', id, name)"
         />
         <!-- MCP 调用、工具执行、意图识别、渠道消息 -->
         <McpNodeForm
@@ -1387,12 +1325,14 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`mcp-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('mcps', id, name)"
         />
         <ToolNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.TOOL"
           :key="`tool-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('tools', id, name)"
         />
         <IntentNodeForm
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.INTENT"
@@ -1406,6 +1346,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           :key="`channel-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
           :references="references"
+          @resource-name="(id, name) => setResourceName('channels', id, name)"
         />
         <div
           v-if="selectedNode.parentNode"
@@ -1429,20 +1370,20 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
         >
           <div class="mb-8px text-13px font-600">输出变量</div>
           <div class="flex flex-wrap gap-6px">
-            <el-tooltip
+            <ElTooltip
               v-for="item in selectedOutputs"
               :key="item"
               content="点击复制引用"
               placement="top"
               :show-after="300"
             >
-              <el-tag class="cursor-pointer" type="info" @click="handleCopyReference(item)">
+              <ElTag class="cursor-pointer" type="info" @click="handleCopyReference(item)">
                 {{ item }}
-              </el-tag>
-            </el-tooltip>
+              </ElTag>
+            </ElTooltip>
           </div>
         </div>
-        <el-button
+        <ElButton
           v-if="isRemovable(selectedNode.type)"
           class="mt-16px"
           type="danger"
@@ -1451,7 +1392,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus })
           @click="handleRemoveNode"
         >
           删除节点
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </div>

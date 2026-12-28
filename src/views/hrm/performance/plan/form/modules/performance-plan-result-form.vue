@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
+
 import { PerformanceResultLevelForm } from '../../../config/result-template/components'
 
 defineOptions({ name: 'HrmPerformancePlanResultForm' })
@@ -10,7 +11,7 @@ const props = defineProps<{
   resultTemplateList: HrmPerformanceResultTemplateRespVO[]
 }>()
 
-const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true }) // 绩效计划表单数据
 const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>()
 const resultLevels = computed({
   get: () => model.value.resultConfig?.levels || [],
@@ -54,40 +55,40 @@ defineExpose({ validate })
 
 <template>
   <div class="mx-auto max-w-1100px">
-    <el-form-item label="考核结果模板" prop="resultTemplateId">
-      <el-select
+    <ElFormItem label="考核结果模板" prop="resultTemplateId">
+      <ElSelect
         v-model="model.resultTemplateId"
         class="!w-1/1"
         filterable
         placeholder="请选择考核结果模板"
         @change="handleResultTemplateChange"
       >
-        <el-option
+        <ElOption
           v-for="template in resultTemplateList"
           :key="template.id"
           :label="template.name"
           :value="template.id"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item label="同步到薪资" prop="syncToSalary">
-      <el-switch v-model="syncToSalary" />
-    </el-form-item>
-    <el-form-item v-if="model.syncToSalary" label="参与计薪月份" prop="paidForMonth" required>
-      <el-date-picker
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="同步到薪资" prop="syncToSalary">
+      <ElSwitch v-model="syncToSalary" />
+    </ElFormItem>
+    <ElFormItem v-if="model.syncToSalary" label="参与计薪月份" prop="paidForMonth" required>
+      <ElDatePicker
         v-model="model.paidForMonth"
         class="!w-1/1"
         placeholder="请选择参与计薪月份"
         type="month"
         value-format="YYYY-MM"
       />
-    </el-form-item>
-    <el-form-item label="结果等级" prop="resultConfig">
+    </ElFormItem>
+    <ElFormItem label="结果等级" prop="resultConfig">
       <PerformanceResultLevelForm
         ref="resultLevelFormRef"
         v-model="resultLevels"
         :disabled="props.disabled"
       />
-    </el-form-item>
+    </ElFormItem>
   </div>
 </template>

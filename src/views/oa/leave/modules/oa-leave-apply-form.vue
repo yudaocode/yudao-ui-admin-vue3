@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
+import type { OaLeaveApplySaveReqVO } from '@/api/oa/leave'
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 
@@ -13,13 +13,12 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于操作成功后的回调
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}请假申请`) // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaLeaveApplyRespVO>({ fileUrls: [] }) // 表单数据
+const formData = ref<OaLeaveApplySaveReqVO>({ fileUrls: [] }) // 表单数据
 const formRules = reactive<FormRules>({
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
   urgency: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
@@ -45,7 +44,6 @@ const days = computed(() => {
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -74,11 +72,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createLeaveApply(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateLeaveApply(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -98,76 +95,76 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="800px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="150px"
     >
-      <el-form-item label="标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入标题" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="紧急程度" prop="urgency">
-        <el-select v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
-          <el-option
+      <ElFormItem label="标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入标题" maxlength="255" />
+      </ElFormItem>
+      <ElFormItem label="紧急程度" prop="urgency">
+        <ElSelect v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="请假类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择请假类型" class="!w-full">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="请假类型" prop="type">
+        <ElSelect v-model="formData.type" placeholder="请选择请假类型" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_LEAVE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始时间" prop="startTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="开始时间" prop="startTime">
+        <ElDatePicker
           v-model="formData.startTime"
           type="datetime"
           value-format="x"
           placeholder="请选择开始时间"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="结束时间" prop="endTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="结束时间" prop="endTime">
+        <ElDatePicker
           v-model="formData.endTime"
           type="datetime"
           value-format="x"
           placeholder="请选择结束时间"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="申请原因" prop="reason">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="申请原因" prop="reason">
+        <ElInput
           v-model="formData.reason"
           maxlength="5000"
           placeholder="请输入申请原因"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" :show-description="false" />
-      </el-form-item>
-      <el-form-item label="天数">
-        <el-input :model-value="days" disabled>
+      </ElFormItem>
+      <ElFormItem label="天数">
+        <ElInput :model-value="days" disabled>
           <template #append>天</template>
-        </el-input>
-      </el-form-item>
-    </el-form>
+        </ElInput>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

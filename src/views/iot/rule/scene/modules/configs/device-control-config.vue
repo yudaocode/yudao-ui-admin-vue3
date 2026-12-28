@@ -314,34 +314,34 @@ defineExpose({ validate, clearValidate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="innerFormRef"
     :model="action"
     :rules="formRules"
     label-width="110px"
     class="flex flex-col gap-16px"
   >
-    <el-row :gutter="16">
-      <el-col :span="12">
-        <el-form-item label="产品" prop="productId" required>
+    <ElRow :gutter="16">
+      <ElCol :span="12">
+        <ElFormItem label="产品" prop="productId" required>
           <ProductSelector v-model="action.productId" @change="handleProductChange" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="设备" prop="deviceId" required>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem label="设备" prop="deviceId" required>
           <DeviceSelector
             v-model="action.deviceId"
             :product-id="action.productId"
             @change="handleDeviceChange"
           />
-        </el-form-item>
-      </el-col>
-    </el-row>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
 
     <!-- 服务选择 - 服务调用类型时显示 -->
     <div v-if="action.productId && isServiceInvokeAction" class="space-y-16px">
-      <el-form-item label="服务" prop="identifier" required>
-        <el-select
+      <ElFormItem label="服务" prop="identifier" required>
+        <ElSelect
           v-model="action.identifier"
           placeholder="请选择服务"
           filterable
@@ -350,7 +350,7 @@ defineExpose({ validate, clearValidate })
           :loading="loadingServices"
           @change="handleServiceChange"
         >
-          <el-option
+          <ElOption
             v-for="service in serviceList"
             :key="service.identifier"
             :label="service.name"
@@ -358,36 +358,36 @@ defineExpose({ validate, clearValidate })
           >
             <div class="flex items-center justify-between">
               <span>{{ service.name }}</span>
-              <el-tag :type="service.callType === 'sync' ? 'primary' : 'success'" size="small">
+              <ElTag :type="service.callType === 'sync' ? 'primary' : 'success'" size="small">
                 {{ service.callType === 'sync' ? '同步' : '异步' }}
-              </el-tag>
+              </ElTag>
             </div>
-          </el-option>
-        </el-select>
-      </el-form-item>
+          </ElOption>
+        </ElSelect>
+      </ElFormItem>
 
       <div v-if="action.identifier" class="space-y-16px">
-        <el-form-item label="服务参数" prop="params" required>
+        <ElFormItem label="服务参数" prop="params" required>
           <JsonParamsInput
             v-model="paramsValue"
             type="service"
             :config="{ service: selectedService } as any"
             placeholder="请输入 JSON 格式的服务参数"
           />
-        </el-form-item>
+        </ElFormItem>
       </div>
     </div>
 
     <!-- 控制参数配置 - 属性设置类型时显示 -->
     <div v-if="action.productId && isPropertySetAction" class="space-y-16px">
-      <el-form-item label="参数" prop="params" required>
+      <ElFormItem label="参数" prop="params" required>
         <JsonParamsInput
           v-model="paramsValue"
           type="property"
           :config="{ properties: thingModelProperties }"
           placeholder="请输入 JSON 格式的控制参数"
         />
-      </el-form-item>
+      </ElFormItem>
     </div>
-  </el-form>
+  </ElForm>
 </template>

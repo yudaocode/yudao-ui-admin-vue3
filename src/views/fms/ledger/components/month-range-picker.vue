@@ -22,7 +22,7 @@ function disabledDate(date: Date) {
 </script>
 
 <template>
-  <el-date-picker
+  <ElDatePicker
     v-model="monthRange"
     type="monthrange"
     value-format="YYYY-MM"

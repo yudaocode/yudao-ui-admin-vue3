@@ -69,7 +69,13 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getCard(id)
+      const data = await getCard(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -108,14 +114,14 @@ async function submitForm() {
     const data = formData.value as MesProCardSaveReqVO
     if (formType.value === 'create') {
       const res = await createCard(data)
-      message.success('新增成功')
+      message.success('操作成功')
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesProCardStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateCard(data)
-      message.success('修改成功')
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)
@@ -135,7 +141,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该流转卡？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesProCardSaveReqVO
@@ -147,7 +157,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -157,13 +166,16 @@ async function handleSubmit() {
 async function handleFinish() {
   try {
     await message.confirm('确认完成该流转卡？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishCard(formData.value.id!)
     message.success('完成成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -181,7 +193,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -189,99 +201,99 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="流转卡编码" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="流转卡编码" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入流转卡编码"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="生产工单" prop="workOrderId">
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="生产工单" prop="workOrderId">
             <ProWorkOrderSelect
               v-model="formData.workOrderId"
               :status="MesProWorkOrderStatusEnum.CONFIRMED"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="产品" prop="itemId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="产品" prop="itemId">
             <MdItemSelect v-model="formData.itemId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="流转数量" prop="transferedQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="流转数量" prop="transferedQuantity">
+            <ElInputNumber
               v-model="formData.transferedQuantity"
               :min="0"
               :precision="2"
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="批次号" prop="batchCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="批次号" prop="batchCode">
+            <ElInput
               v-model="formData.batchCode"
               placeholder="请输入批次号"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               type="textarea"
               v-model="formData.remark"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 工序记录子表：非新建模式显示 -->
     <template v-if="formData.id">
-      <el-divider content-position="center">工序记录</el-divider>
+      <ElDivider content-position="center">工序记录</ElDivider>
       <CardProcessList :card-id="formData.id" :disabled="!isEditable" />
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesProCardStatusEnum.PREPARE"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
         完 成
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="formType === 'detail' && formData.id"
         type="primary"
         plain
         @click="handleBarcode"
       >
         查看条码
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

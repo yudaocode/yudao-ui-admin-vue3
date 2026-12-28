@@ -15,10 +15,9 @@ const emit = defineEmits<{
 }>() // 定义 success 事件，用于操作成功后的回调
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const cancelMode = ref(false) // 是否取消面试
 const formData = ref<HrmRecruitInterviewResultReqVO>({
@@ -55,7 +54,7 @@ function open(
   result: number = HrmRecruitInterviewResult.PASS
 ) {
   cancelMode.value = result === HrmRecruitInterviewResult.CANCELED
-  dialogTitle.value = cancelMode.value ? '取消面试' : '登记面试结果'
+  title.value = cancelMode.value ? '取消面试' : '登记面试结果'
   dialogVisible.value = true
   resetForm(interview, result)
 }
@@ -77,7 +76,7 @@ async function submitForm() {
       evaluate: canceled ? '' : formData.value.evaluate,
       cancelReason: canceled ? formData.value.cancelReason : ''
     })
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -102,30 +101,30 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="640">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="96px"
     >
-      <el-form-item v-if="!cancelMode" label="面试结果" prop="result">
-        <el-select v-model="formData.result" class="!w-1/1" placeholder="请选择面试结果">
-          <el-option
+      <ElFormItem v-if="!cancelMode" label="面试结果" prop="result">
+        <ElSelect v-model="formData.result" class="!w-1/1" placeholder="请选择面试结果">
+          <ElOption
             v-for="dict in resultOptions"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.result === HrmRecruitInterviewResult.CANCELED"
         label="取消原因"
         prop="cancelReason"
       >
-        <el-input
+        <ElInput
           v-model="formData.cancelReason"
           :rows="3"
           maxlength="255"
@@ -133,9 +132,9 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item v-else label="面试评价" prop="evaluate">
-        <el-input
+      </ElFormItem>
+      <ElFormItem v-else label="面试评价" prop="evaluate">
+        <ElInput
           v-model="formData.evaluate"
           :rows="4"
           maxlength="255"
@@ -143,11 +142,11 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

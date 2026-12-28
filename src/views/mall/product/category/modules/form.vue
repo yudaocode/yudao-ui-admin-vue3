@@ -12,11 +12,11 @@ import {
 } from '@/api/mall/product/category'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ProductCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -31,7 +31,7 @@ const formData = ref<Partial<ProductCategorySaveReqVO>>({
   status: CommonStatusEnum.ENABLE
 })
 const formRules = reactive<FormRules<ProductCategorySaveReqVO>>({
-  parentId: [{ required: true, message: '请选择上级分类', trigger: 'blur' }],
+  parentId: [{ required: true, message: '请选择上级分类', trigger: 'change' }],
   name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
   picUrl: [{ required: true, message: '分类图片不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '分类排序不能为空', trigger: 'blur' }],
@@ -76,11 +76,10 @@ async function submitForm() {
     const data = formData.value as ProductCategorySaveReqVO
     if (!formData.value.id) {
       await createCategory(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateCategory(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
@@ -107,49 +106,50 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="上级分类" prop="parentId">
-        <el-select v-model="formData.parentId" placeholder="请选择上级分类">
-          <el-option :key="0" label="顶级分类" :value="0" />
-          <el-option
-            v-for="item in categoryList"
+      <ElFormItem label="上级分类" prop="parentId">
+        <ElSelect v-model="formData.parentId" placeholder="请选择上级分类">
+          <ElOption :key="0" label="顶级分类" :value="0" />
+          <ElOption
+            v-for="item in buildStatusOptions(categoryList)"
             :key="item.id"
             :label="item.name"
             :value="item.id"
+            :disabled="item.disabled"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="分类名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入分类名称" />
-      </el-form-item>
-      <el-form-item label="移动端分类图" prop="picUrl">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="分类名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入分类名称" />
+      </ElFormItem>
+      <ElFormItem label="移动端分类图" prop="picUrl">
         <ImageUpload v-model="formData.picUrl" />
         <div style="font-size: 10px" class="pl-10px">推荐 180x180 图片分辨率</div>
-      </el-form-item>
-      <el-form-item label="分类排序" prop="sort">
-        <el-input-number v-model="formData.sort" controls-position="right" :min="0" />
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="分类排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" controls-position="right" :min="0" />
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

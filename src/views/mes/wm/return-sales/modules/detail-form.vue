@@ -26,11 +26,10 @@ const props = defineProps<{
   returnId: number
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑上架明细' : '添加上架明细'))
 const formLoading = ref(false)
 const currentLineId = ref<number>()
 const defaultData: Partial<MesWmReturnSalesDetailRespVO> = {
@@ -57,7 +56,6 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = detailId ? '编辑上架明细' : '添加上架明细'
   currentLineId.value = lineId
   resetForm()
   // 修改时，设置数据
@@ -65,7 +63,13 @@ async function open(lineId: number, itemId?: number, detailId?: number) {
     formData.value.id = detailId
     formLoading.value = true
     try {
-      formData.value = await getReturnSalesDetail(detailId)
+      const data = await getReturnSalesDetail(detailId)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -94,11 +98,10 @@ async function submitForm() {
     } as MesWmReturnSalesDetailSaveReqVO
     if (!formData.value.id) {
       await createReturnSalesDetail(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateReturnSalesDetail(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', currentLineId.value!)
@@ -118,45 +121,45 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
-    <el-form
+  <Dialog :title="title" v-model="dialogVisible" width="600px">
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-form-item label="物料" prop="itemId">
+      <ElFormItem label="物料" prop="itemId">
         <MdItemSelect v-model="formData.itemId" disabled />
-      </el-form-item>
-      <el-form-item label="入库仓库" prop="warehouseId">
+      </ElFormItem>
+      <ElFormItem label="入库仓库" prop="warehouseId">
         <WmWarehouseSelect v-model="formData.warehouseId" />
-      </el-form-item>
-      <el-form-item label="库区" prop="locationId" v-if="formData.warehouseId">
+      </ElFormItem>
+      <ElFormItem label="库区" prop="locationId" v-if="formData.warehouseId">
         <WmWarehouseLocationSelect
           v-model="formData.locationId"
           :warehouse-id="formData.warehouseId"
         />
-      </el-form-item>
-      <el-form-item label="库位" prop="areaId" v-if="formData.locationId">
+      </ElFormItem>
+      <ElFormItem label="库位" prop="areaId" v-if="formData.locationId">
         <WmWarehouseAreaSelect v-model="formData.areaId" :location-id="formData.locationId" />
-      </el-form-item>
-      <el-form-item label="批次号" prop="batchCode">
-        <el-input v-model="formData.batchCode" placeholder="请输入批次号" />
-      </el-form-item>
-      <el-form-item label="数量" prop="quantity">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="批次号" prop="batchCode">
+        <ElInput v-model="formData.batchCode" placeholder="请输入批次号" />
+      </ElFormItem>
+      <ElFormItem label="数量" prop="quantity">
+        <ElInputNumber
           v-model="formData.quantity"
           :precision="2"
           :min="0"
           controls-position="right"
           class="!w-1/1"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

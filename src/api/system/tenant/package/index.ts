@@ -31,6 +31,7 @@ export interface TenantPackageRespVO {
 export interface TenantPackageSimpleRespVO {
   id: number // 套餐编号
   name: string // 套餐名
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 查询租户套餐分页 */
@@ -72,6 +73,6 @@ export const deleteTenantPackageList = async (ids: number[]) => {
 /** 查询租户套餐精简列表 */
 export const getSimpleTenantPackageList = async () => {
   return await request.get<TenantPackageSimpleRespVO[]>({
-    url: '/system/tenant-package/get-simple-list'
+    url: '/system/tenant-package/simple-list'
   })
 }

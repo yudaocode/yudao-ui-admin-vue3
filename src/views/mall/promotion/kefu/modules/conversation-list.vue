@@ -44,7 +44,6 @@ function openRightMessage(item: KeFuConversationRespVO) {
   emits('change', item)
 }
 
-/** 获得会话最后一条消息的展示文本：文本消息显示内容，其它类型显示类型标签 */
 const getConversationDisplayText = computed(
   () => (lastMessageContentType: number, lastMessageContent: string) => {
     switch (lastMessageContentType) {
@@ -66,13 +65,13 @@ const getConversationDisplayText = computed(
         return ''
     }
   }
-)
+) // 会话最后一条消息的展示文本：文本消息显示内容，其它显示类型标签
 
 //======================= 右键菜单 =======================
 
 const showRightMenu = ref(false)
 const rightMenuStyle = ref<any>({})
-const rightClickConversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
+const rightClickConversation = ref<KeFuConversationRespVO>()
 
 /** 打开右键菜单 */
 function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
@@ -92,6 +91,9 @@ function closeRightMenu() {
 
 /** 置顶会话 */
 async function handleUpdateConversationPinned(adminPinned: boolean) {
+  if (!rightClickConversation.value) {
+    return
+  }
   // 1. 会话置顶/取消置顶
   await updateConversationPinned({
     id: rightClickConversation.value.id,
@@ -105,8 +107,15 @@ async function handleUpdateConversationPinned(adminPinned: boolean) {
 
 /** 删除会话 */
 async function handleDeleteConversation() {
+  if (!rightClickConversation.value) {
+    return
+  }
   // 1. 删除会话
-  await message.confirm('您确定要删除该会话吗？')
+  try {
+    await message.confirm('您确定要删除该会话吗？')
+  } catch {
+    return
+  }
   await deleteConversation(rightClickConversation.value.id)
   // 2. 关闭右键菜单，更新会话列表
   closeRightMenu()
@@ -138,7 +147,7 @@ defineExpose({ calculationLastMessageTime })
 </script>
 
 <template>
-  <el-aside class="kefu pt-5px h-100%" width="260px">
+  <ElAside class="kefu pt-5px h-100%" width="260px">
     <div class="color-[#999] font-bold my-10px">
       会话记录({{ kefuStore.getConversationList.length }})
     </div>
@@ -153,13 +162,13 @@ defineExpose({ calculationLastMessageTime })
       <div class="flex justify-center items-center w-100%">
         <div class="flex justify-center items-center w-50px h-50px">
           <!-- 头像 + 未读 -->
-          <el-badge
+          <ElBadge
             :hidden="item.adminUnreadMessageCount === 0"
             :max="99"
             :value="item.adminUnreadMessageCount"
           >
-            <el-avatar :src="item.userAvatar" alt="avatar" />
-          </el-badge>
+            <ElAvatar :src="item.userAvatar" alt="avatar" />
+          </ElBadge>
         </div>
         <div class="ml-10px w-100%">
           <div class="flex justify-between items-center w-100%">
@@ -183,7 +192,7 @@ defineExpose({ calculationLastMessageTime })
     <!-- 右键，进行操作（类似微信） -->
     <ul v-show="showRightMenu" :style="rightMenuStyle" class="right-menu-ul">
       <li
-        v-show="!rightClickConversation.adminPinned"
+        v-show="!rightClickConversation?.adminPinned"
         class="flex items-center"
         @click.stop="handleUpdateConversationPinned(true)"
       >
@@ -191,7 +200,7 @@ defineExpose({ calculationLastMessageTime })
         置顶会话
       </li>
       <li
-        v-show="rightClickConversation.adminPinned"
+        v-show="rightClickConversation?.adminPinned"
         class="flex items-center"
         @click.stop="handleUpdateConversationPinned(false)"
       >
@@ -207,7 +216,7 @@ defineExpose({ calculationLastMessageTime })
         取消
       </li>
     </ul>
-  </el-aside>
+  </ElAside>
 </template>
 
 <style lang="scss" scoped>

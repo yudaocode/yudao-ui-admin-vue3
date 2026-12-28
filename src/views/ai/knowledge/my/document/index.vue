@@ -29,7 +29,6 @@ import KnowledgeDocumentImages from './modules/images.vue'
 defineOptions({ name: 'KnowledgeDocument' })
 
 const message = useMessage()
-const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -90,10 +89,12 @@ async function handleDelete(row: AiKnowledgeDocumentRespVO) {
     await message.delConfirm(
       `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`
     )
-    await deleteKnowledgeDocument(row.id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocument(row.id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 跳转到导入文档页面 */
@@ -140,41 +141,43 @@ function handleCommand(command: string, row: AiKnowledgeDocumentRespVO) {
       openImages(row)
       break
     case 'reparse':
-      handleReparse(row)
-      break
+      return handleReparse(row)
     case 'rechunk':
-      handleRechunk(row)
-      break
+      return handleRechunk(row)
   }
 }
 
 /** 重新解析 */
 async function handleReparse(row: AiKnowledgeDocumentRespVO) {
+  const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
   try {
-    const tip = row.processErrorMessage ? `上次失败原因：${row.processErrorMessage}。` : ''
     await message.confirm(
       `${tip}将按知识库当前的解析设置重新读取原文，分段规则不变；分段、索引和已提取图片按新结果更新。确认重新解析【${row.name}】吗？`
     )
-    await reprocessKnowledgeDocumentList([row.id])
-    message.success('已开始重新解析')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await reprocessKnowledgeDocumentList([row.id])
+  message.success('已开始重新解析')
+  await handleRefresh()
 }
 
 /** 重新分段 */
 async function handleRechunk(row: AiKnowledgeDocumentRespVO) {
+  const smartTip =
+    row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
+      ? '智能分段会重新调用分段模型（会产生模型费用）。'
+      : ''
   try {
-    const smartTip =
-      row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
-        ? '智能分段会重新调用分段模型（会产生模型费用）。'
-        : ''
     await message.confirm(
       `将按该文档保存的分段规则、Token 上限和分段重叠重建正文分段，原件与图片仍可预览。${smartTip}确认重新分段【${row.name}】吗？`
     )
-    await rechunkKnowledgeDocument(row.id)
-    message.success('已开始重新分段')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await rechunkKnowledgeDocument(row.id)
+  message.success('已开始重新分段')
+  await handleRefresh()
 }
 
 /** 批量重新处理：处理中的文档由后端自动跳过 */
@@ -183,10 +186,12 @@ async function handleBatchReprocess() {
     await message.confirm(
       `确认重新处理选中的 ${selectedIds.value.length} 份文档吗？处理中的文档将自动跳过。`
     )
-    await reprocessKnowledgeDocumentList(selectedIds.value)
-    message.success('已开始重新处理')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await reprocessKnowledgeDocumentList(selectedIds.value)
+  message.success('已开始重新处理')
+  await handleRefresh()
 }
 
 /** 记录勾选的文档编号 */
@@ -200,10 +205,13 @@ async function handleDeleteBatch() {
     await message.delConfirm(
       `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`
     )
-    await deleteKnowledgeDocumentList(selectedIds.value)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocumentList(selectedIds.value)
+  selectedIds.value = []
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -228,46 +236,46 @@ onBeforeUnmount(() => {
   <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="文件名称" prop="name">
-        <el-input
+      <ElFormItem label="文件名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入文件名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="处理状态" prop="processStatus">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="处理状态" prop="processStatus">
+        <ElSelect
           v-model="queryParams.processStatus"
           placeholder="请选择处理状态"
           clearable
           class="!w-160px"
         >
-          <el-option
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleCreate">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleCreate">
           <Icon icon="ep:plus" class="mr-5px" /> 导入文档
-        </el-button>
-        <el-button @click="handleBack"><Icon icon="ep:back" class="mr-5px" /> 返回知识库</el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+        <ElButton @click="handleBack"><Icon icon="ep:back" class="mr-5px" /> 返回知识库</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
@@ -275,11 +283,11 @@ onBeforeUnmount(() => {
     <!-- 批量操作工具条 -->
     <div v-if="selectedIds.length" class="mb-12px flex items-center">
       <span class="mr-12px text-13px">已选 {{ selectedIds.length }} 项</span>
-      <el-button size="small" @click="handleBatchReprocess">批量重新处理</el-button>
-      <el-button size="small" type="danger" plain @click="handleDeleteBatch">批量删除</el-button>
-      <el-button size="small" link @click="tableRef?.clearSelection()">取消选择</el-button>
+      <ElButton size="small" @click="handleBatchReprocess">批量重新处理</ElButton>
+      <ElButton size="small" type="danger" plain @click="handleDeleteBatch">批量删除</ElButton>
+      <ElButton size="small" link @click="tableRef?.clearSelection()">取消选择</ElButton>
     </div>
-    <el-table
+    <ElTable
       ref="tableRef"
       v-loading="loading"
       :data="list"
@@ -287,42 +295,42 @@ onBeforeUnmount(() => {
       :show-overflow-tooltip="true"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column type="selection" width="45" />
-      <el-table-column label="文档名称" prop="name" min-width="200" />
-      <el-table-column label="来源" align="center" width="100">
+      <ElTableColumn type="selection" width="45" />
+      <ElTableColumn label="文档名称" prop="name" min-width="200" />
+      <ElTableColumn label="来源" align="center" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_DOCUMENT_SOURCE" :value="scope.row.source" />
         </template>
-      </el-table-column>
-      <el-table-column label="类型" align="center" prop="fileType" width="80" />
-      <el-table-column label="大小" align="center" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="类型" align="center" prop="fileType" width="80" />
+      <ElTableColumn label="大小" align="center" width="90">
         <template #default="scope">{{ formatFileSize(scope.row.fileSize) }}</template>
-      </el-table-column>
-      <el-table-column label="页数" align="center" prop="pageCount" width="70" />
-      <el-table-column label="分段数" align="center" prop="chunkCount" width="80" />
-      <el-table-column label="图片" align="center" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="页数" align="center" prop="pageCount" width="70" />
+      <ElTableColumn label="分段数" align="center" prop="chunkCount" width="80" />
+      <ElTableColumn label="图片" align="center" width="110">
         <template #default="scope">
-          <el-button v-if="scope.row.imageCount" link type="primary" @click="openImages(scope.row)">
+          <ElButton v-if="scope.row.imageCount" link type="primary" @click="openImages(scope.row)">
             查看图片（{{ scope.row.imageCount }}）
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="处理状态" align="center" width="150">
+      </ElTableColumn>
+      <ElTableColumn label="处理状态" align="center" width="150">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS" :value="scope.row.processStatus" />
-          <el-tooltip
+          <ElTooltip
             v-if="scope.row.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
             :content="scope.row.processErrorMessage || '处理失败'"
             placement="top"
           >
             <Icon icon="ep:warning" class="ml-4px text-[var(--el-color-danger)]" />
-          </el-tooltip>
+          </ElTooltip>
         </template>
-      </el-table-column>
-      <el-table-column label="耗时" align="center" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="耗时" align="center" width="90">
         <template #default="scope">{{ formatMsDuration(scope.row.processDuration) }}</template>
-      </el-table-column>
-      <el-table-column label="失败原因" prop="processErrorMessage" min-width="160">
+      </ElTableColumn>
+      <ElTableColumn label="失败原因" prop="processErrorMessage" min-width="160">
         <template #default="scope">
           <span
             v-if="scope.row.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
@@ -331,65 +339,65 @@ onBeforeUnmount(() => {
             {{ scope.row.processErrorMessage }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="上传时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="260px" fixed="right">
+      <ElTableColumn label="操作" align="right" width="260px" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="scope.row.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
             link
             type="warning"
             @click="handleReparse(scope.row)"
           >
             重试
-          </el-button>
-          <el-button link type="primary" @click="handleUpdate(scope.row.id)">编辑</el-button>
-          <el-button link type="primary" @click="handleChunk(scope.row.id)">分段</el-button>
-          <el-button
+          </ElButton>
+          <ElButton link type="primary" @click="handleUpdate(scope.row.id)">编辑</ElButton>
+          <ElButton link type="primary" @click="handleChunk(scope.row.id)">分段</ElButton>
+          <ElButton
             link
             type="danger"
             :disabled="isKnowledgeDocumentProcessing(scope.row)"
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             class="ml-12px align-middle"
             @command="(command: string) => handleCommand(command, scope.row)"
           >
-            <el-button link type="primary">更多</el-button>
+            <ElButton link type="primary">更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="preview">预览原文</el-dropdown-item>
-                <el-dropdown-item command="download">下载文档</el-dropdown-item>
-                <el-dropdown-item command="images" :disabled="!scope.row.imageCount">
+              <ElDropdownMenu>
+                <ElDropdownItem command="preview">预览原文</ElDropdownItem>
+                <ElDropdownItem command="download">下载文档</ElDropdownItem>
+                <ElDropdownItem command="images" :disabled="!scope.row.imageCount">
                   查看图片
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   command="reparse"
                   divided
                   :disabled="isKnowledgeDocumentProcessing(scope.row)"
                 >
                   重新解析
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   command="rechunk"
                   :disabled="isKnowledgeDocumentProcessing(scope.row)"
                 >
                   重新分段
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -2,16 +2,15 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { DictDataSaveReqVO } from '@/api/system/dict/dict.data'
+import type { DictDataSaveReqVO } from '@/api/system/dict/data'
 
-import { createDictData, getDictData, updateDictData } from '@/api/system/dict/dict.data'
+import { createDictData, getDictData, updateDictData } from '@/api/system/dict/data'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemDictDataForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -29,8 +28,14 @@ const defaultData: Partial<DictDataSaveReqVO> = {
 }
 const formData = ref<Partial<DictDataSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<DictDataSaveReqVO>>({
-  label: [{ required: true, message: '数据标签不能为空', trigger: 'blur' }],
-  value: [{ required: true, message: '数据键值不能为空', trigger: 'blur' }],
+  label: [
+    { required: true, message: '数据标签不能为空', trigger: 'blur' },
+    { max: 100, message: '数据标签长度不能超过 100 个字符', trigger: 'blur' }
+  ],
+  value: [
+    { required: true, message: '数据键值不能为空', trigger: 'blur' },
+    { max: 100, message: '数据键值长度不能超过 100 个字符', trigger: 'blur' }
+  ],
   sort: [{ required: true, message: '数据顺序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
@@ -99,11 +104,10 @@ async function submitForm() {
     const data = formData.value as DictDataSaveReqVO
     if (data.id) {
       await updateDictData(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDictData(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -124,60 +128,60 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="字典类型" prop="type">
-        <el-input
+      <ElFormItem label="字典类型" prop="type">
+        <ElInput
           v-model="formData.dictType"
           :disabled="typeof formData.id !== 'undefined'"
           placeholder="请输入参数名称"
         />
-      </el-form-item>
-      <el-form-item label="数据标签" prop="label">
-        <el-input v-model="formData.label" placeholder="请输入数据标签" />
-      </el-form-item>
-      <el-form-item label="数据键值" prop="value">
-        <el-input v-model="formData.value" placeholder="请输入数据键值" />
-      </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
-        <el-input-number v-model="formData.sort" :min="0" controls-position="right" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="数据标签" prop="label">
+        <ElInput v-model="formData.label" placeholder="请输入数据标签" />
+      </ElFormItem>
+      <ElFormItem label="数据键值" prop="value">
+        <ElInput v-model="formData.value" placeholder="请输入数据键值" />
+      </ElFormItem>
+      <ElFormItem label="显示排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" controls-position="right" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="颜色类型" prop="colorType">
-        <el-select v-model="formData.colorType">
-          <el-option
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="颜色类型" prop="colorType">
+        <ElSelect v-model="formData.colorType">
+          <ElOption
             v-for="item in colorTypeOptions"
             :key="item.value"
             :label="item.label + '(' + item.value + ')'"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="CSS Class" prop="cssClass">
-        <el-input v-model="formData.cssClass" placeholder="请输入 CSS Class" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入内容" type="textarea" />
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="CSS Class" prop="cssClass">
+        <ElInput v-model="formData.cssClass" placeholder="请输入 CSS Class" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入内容" type="textarea" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

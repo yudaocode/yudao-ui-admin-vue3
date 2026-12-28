@@ -120,9 +120,9 @@ function handleSkip() {
       :class="{ 'mt-14px': !paged && index > 0 }"
     >
       <div class="mb-8px flex items-start gap-6px text-14px leading-[1.6]">
-        <el-tag v-if="question.header" size="small" type="info" class="flex-shrink-0">
+        <ElTag v-if="question.header" size="small" type="info" class="flex-shrink-0">
           {{ question.header }}
-        </el-tag>
+        </ElTag>
         <span class="text-[var(--el-text-color-primary)]">{{ question.question }}</span>
         <span
           v-if="question.multiSelect"
@@ -130,14 +130,9 @@ function handleSkip() {
         >
           （可多选）
         </span>
-        <el-tag
-          v-if="paged && drafts[index].skipped"
-          size="small"
-          type="info"
-          class="flex-shrink-0"
-        >
+        <ElTag v-if="paged && drafts[index].skipped" size="small" type="info" class="flex-shrink-0">
           已跳过
-        </el-tag>
+        </ElTag>
       </div>
       <!-- 已回答：按题序展示回答，跳过的题为未回答 -->
       <div
@@ -173,7 +168,7 @@ function handleSkip() {
             </span>
           </button>
         </div>
-        <el-input
+        <ElInput
           v-model="drafts[index].text"
           class="mt-6px"
           size="small"
@@ -194,7 +189,7 @@ function handleSkip() {
     <!-- 待回答：左侧翻题，右侧跳过、下一题、提交回答 -->
     <div v-else-if="paged" class="mt-12px flex items-center gap-8px">
       <div v-if="total > 1" class="flex items-center gap-4px">
-        <el-button
+        <ElButton
           size="small"
           text
           :disabled="current === 0"
@@ -202,17 +197,17 @@ function handleSkip() {
           @click="current--"
         >
           <Icon icon="ep:arrow-left" :size="14" />
-        </el-button>
+        </ElButton>
         <span class="text-12px text-[var(--el-text-color-secondary)]">
           {{ current + 1 }}/{{ total }}
         </span>
-        <el-button size="small" text :disabled="isLast" aria-label="下一题" @click="current++">
+        <ElButton size="small" text :disabled="isLast" aria-label="下一题" @click="current++">
           <Icon icon="ep:arrow-right" :size="14" />
-        </el-button>
+        </ElButton>
       </div>
       <div class="ml-auto flex items-center">
-        <el-button size="small" :disabled="!editable" @click="handleSkip">跳过</el-button>
-        <el-button
+        <ElButton size="small" :disabled="!editable" @click="handleSkip">跳过</ElButton>
+        <ElButton
           v-if="!isLast"
           type="primary"
           size="small"
@@ -220,8 +215,8 @@ function handleSkip() {
           @click="current++"
         >
           下一题
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-else
           type="primary"
           size="small"
@@ -230,7 +225,7 @@ function handleSkip() {
           @click="handleSubmit"
         >
           提交回答
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </div>

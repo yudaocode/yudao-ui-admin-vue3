@@ -50,15 +50,24 @@ function handleChange(val: number | undefined) {
   emit('change', item)
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return allList.value.find((item) => item.id === id)?.reason ?? ''
+}
+
 /** 加载配置列表 */
 onMounted(async () => {
   allList.value = await getAndonConfigList()
   filteredList.value = allList.value
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :placeholder="placeholder"
     :disabled="disabled"
@@ -68,11 +77,11 @@ onMounted(async () => {
     class="!w-1/1"
     @change="handleChange"
   >
-    <el-option v-for="item in filteredList" :key="item.id" :label="item.reason" :value="item.id">
+    <ElOption v-for="item in filteredList" :key="item.id" :label="item.reason" :value="item.id">
       <div class="flex items-center gap-8px">
         <span>{{ item.reason }}</span>
         <DictTag :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="item.level!" />
       </div>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

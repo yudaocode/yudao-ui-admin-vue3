@@ -60,17 +60,17 @@ function selectMaterial(item: any) {
 
 <template>
   <div>
-    <el-row align="middle" justify="center">
-      <el-col :span="6">
-        <el-row align="middle" justify="center" class="thumb-div">
-          <el-col :span="24">
-            <el-row align="middle" justify="center">
+    <ElRow align="middle" justify="center">
+      <ElCol :span="6">
+        <ElRow align="middle" justify="center" class="thumb-div">
+          <ElCol :span="24">
+            <ElRow align="middle" justify="center">
               <img style="width: 100px" v-if="reply.thumbMediaUrl" :src="reply.thumbMediaUrl" />
               <Icon v-else icon="ep:plus" />
-            </el-row>
-            <el-row align="middle" justify="center" style="margin-top: 2%">
+            </ElRow>
+            <ElRow align="middle" justify="center" style="margin-top: 2%">
               <div class="thumb-but">
-                <el-upload
+                <ElUpload
                   :http-request="uploadRequest"
                   multiple
                   :limit="1"
@@ -79,44 +79,33 @@ function selectMaterial(item: any) {
                   :on-success="onUploadSuccess"
                 >
                   <template #trigger>
-                    <el-button type="primary" link>本地上传</el-button>
+                    <ElButton type="primary" link>本地上传</ElButton>
                   </template>
-                  <el-button
-                    type="primary"
-                    link
-                    @click="showDialog = true"
-                    style="margin-left: 5px"
-                  >
+                  <ElButton type="primary" link @click="showDialog = true" style="margin-left: 5px">
                     素材库选择
-                  </el-button>
-                </el-upload>
+                  </ElButton>
+                </ElUpload>
               </div>
-            </el-row>
-          </el-col>
-        </el-row>
-        <el-dialog
-          title="选择图片"
-          v-model="showDialog"
-          width="80%"
-          append-to-body
-          destroy-on-close
-        >
+            </ElRow>
+          </ElCol>
+        </ElRow>
+        <ElDialog title="选择图片" v-model="showDialog" width="80%" append-to-body destroy-on-close>
           <WxMaterialSelect
             type="image"
             :account-id="reply.accountId"
             @select-material="selectMaterial"
           />
-        </el-dialog>
-      </el-col>
-      <el-col :span="18">
-        <el-input v-model="reply.title" placeholder="请输入标题" />
+        </ElDialog>
+      </ElCol>
+      <ElCol :span="18">
+        <ElInput v-model="reply.title" placeholder="请输入标题" />
         <div style="margin: 20px 0"></div>
-        <el-input v-model="reply.description" placeholder="请输入描述" />
-      </el-col>
-    </el-row>
+        <ElInput v-model="reply.description" placeholder="请输入描述" />
+      </ElCol>
+    </ElRow>
     <div style="margin: 20px 0"></div>
-    <el-input v-model="reply.musicUrl" placeholder="请输入音乐链接" />
+    <ElInput v-model="reply.musicUrl" placeholder="请输入音乐链接" />
     <div style="margin: 20px 0"></div>
-    <el-input v-model="reply.hqMusicUrl" placeholder="请输入高质量音乐链接" />
+    <ElInput v-model="reply.hqMusicUrl" placeholder="请输入高质量音乐链接" />
   </div>
 </template>

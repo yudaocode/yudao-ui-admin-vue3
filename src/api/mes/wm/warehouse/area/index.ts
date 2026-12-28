@@ -68,7 +68,9 @@ export const getSimpleWarehouseAreaList = async (locationId?: number) => {
 
 /** 查询库位 */
 export const getWarehouseArea = async (id: number) => {
-  return await request.get<MesWmWarehouseAreaRespVO>({ url: '/mes/wm/warehouse-area/get?id=' + id })
+  return await request.get<MesWmWarehouseAreaRespVO | null>({
+    url: '/mes/wm/warehouse-area/get?id=' + id
+  })
 }
 
 /** 新增库位 */

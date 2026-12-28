@@ -33,21 +33,21 @@ export interface PayChannelRespVO {
 }
 
 /** 查询支付渠道 */
-export async function getChannel(appId: number, code: string) {
+export const getChannel = async (appId: number, code: string) => {
   return await request.get<PayChannelRespVO>({ url: '/pay/channel/get', params: { appId, code } })
 }
 
 /** 新增支付渠道 */
-export async function createChannel(data: PayChannelCreateReqVO) {
+export const createChannel = async (data: PayChannelCreateReqVO) => {
   return await request.post<number>({ url: '/pay/channel/create', data })
 }
 
 /** 更新支付渠道 */
-export async function updateChannel(data: PayChannelUpdateReqVO) {
+export const updateChannel = async (data: PayChannelUpdateReqVO) => {
   return await request.put<boolean>({ url: '/pay/channel/update', data })
 }
 
 /** 删除支付渠道 */
-export async function deleteChannel(id: number) {
+export const deleteChannel = async (id: number) => {
   return await request.delete<boolean>({ url: '/pay/channel/delete?id=' + id })
 }

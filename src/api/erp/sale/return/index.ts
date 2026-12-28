@@ -7,7 +7,7 @@ export interface ErpSaleReturnPageReqVO extends PageParam {
   returnTime?: string[] // 退货时间
   remark?: string // 备注
   status?: number // 退货状态，参见 ErpAuditStatus 枚举
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
   accountId?: number // 结算账号编号
@@ -100,7 +100,7 @@ export const getSaleReturnPage = async (params: ErpSaleReturnPageReqVO) => {
 
 /** 查询销售退货 */
 export const getSaleReturn = async (id: number) => {
-  return await request.get<ErpSaleReturnRespVO>({ url: `/erp/sale-return/get?id=` + id })
+  return await request.get<ErpSaleReturnRespVO | null>({ url: `/erp/sale-return/get?id=` + id })
 }
 
 /** 新增销售退货 */
@@ -124,7 +124,7 @@ export const updateSaleReturnStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除销售退货 */
+/** 批量删除销售退货 */
 export const deleteSaleReturn = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/sale-return/delete`,

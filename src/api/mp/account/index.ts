@@ -70,7 +70,7 @@ export const getAccountPage = async (query: MpAccountPageReqVO) => {
 
 /** 查询公众号账号精简列表 */
 export const getSimpleAccountList = async () => {
-  return request.get<MpAccountSimpleRespVO[]>({ url: '/mp/account/list-all-simple' })
+  return request.get<MpAccountSimpleRespVO[]>({ url: '/mp/account/simple-list' })
 }
 
 /** 生成公众号二维码 */

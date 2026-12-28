@@ -96,12 +96,12 @@ defineExpose({ isVisible, reset })
 </script>
 
 <template>
-  <el-button v-bind="$attrs" @click="drawerVisible = true">
+  <ElButton v-bind="$attrs" @click="drawerVisible = true">
     <Icon class="mr-5px" icon="ep:setting" />
     {{ buttonText }}
-  </el-button>
-  <el-drawer v-model="drawerVisible" :size="drawerSize" :title="buttonText" append-to-body>
-    <el-checkbox-group
+  </ElButton>
+  <ElDrawer v-model="drawerVisible" :size="drawerSize" :title="buttonText" append-to-body>
+    <ElCheckboxGroup
       v-model="checkedColumns"
       class="flex flex-col border-t border-[var(--el-border-color-lighter)]"
       @change="save"
@@ -111,19 +111,19 @@ defineExpose({ isVisible, reset })
         :key="column.prop"
         class="h-48px flex items-center border-b border-[var(--el-border-color-lighter)] px-4px"
       >
-        <el-checkbox :value="column.prop" class="!mr-0 !h-full !w-full">
+        <ElCheckbox :value="column.prop" class="!mr-0 !h-full !w-full">
           {{ column.label }}
-        </el-checkbox>
+        </ElCheckbox>
       </div>
-    </el-checkbox-group>
+    </ElCheckboxGroup>
     <template #footer>
       <div class="flex justify-between">
-        <el-button @click="reset">
+        <ElButton @click="reset">
           <Icon class="mr-5px" icon="ep:refresh-left" />
           恢复默认
-        </el-button>
-        <el-button type="primary" @click="drawerVisible = false">确定</el-button>
+        </ElButton>
+        <ElButton type="primary" @click="drawerVisible = false">确定</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

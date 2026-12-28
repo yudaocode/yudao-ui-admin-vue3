@@ -226,7 +226,7 @@ defineExpose({ render, print, downloadPdf, destroy, getHost })
 
 <template>
   <div class="aj-print-preview">
-    <el-alert
+    <ElAlert
       v-if="errorMessage"
       class="aj-print-preview__error"
       type="error"
@@ -234,8 +234,8 @@ defineExpose({ render, print, downloadPdf, destroy, getHost })
       :closable="false"
       show-icon
     >
-      <el-button size="small" type="primary" plain @click="render">重试</el-button>
-    </el-alert>
+      <ElButton size="small" type="primary" plain @click="render">重试</ElButton>
+    </ElAlert>
     <div ref="hostRef" v-loading="loading" class="aj-print-preview__host"></div>
   </div>
 </template>

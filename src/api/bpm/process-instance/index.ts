@@ -29,19 +29,25 @@ export interface BpmProcessInstanceTask {
 export interface BpmProcessInstancePageReqVO extends PageParam {
   name?: string // 流程名称
   processDefinitionKey?: string // 流程定义的标识
-  status?: number // 流程实例的状态
+  status?: number // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
   category?: string // 流程分类
-  createTime?: string[] // 发起时间
+  createTime?: string[] // 创建时间
   endTime?: string[] // 结束时间
   startUserId?: number // 发起用户编号
-  formFieldsParams?: string // 动态表单字段查询 JSON Str
+  formFieldsParams?: string // 动态表单字段查询 JSON 字符串
+}
+
+/** 流程摘要项 */
+export interface BpmProcessInstanceSummary {
+  key: string // 表单字段标题
+  value: string // 表单字段值
 }
 
 /** 流程实例 Response VO */
 export interface BpmProcessInstanceRespVO {
-  id: string // 流程实例编号
+  id: string // 流程实例的编号
   name: string // 流程名称
-  summary?: { key: string; value: string }[] // 流程摘要
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
   category: string // 流程分类
   categoryName?: string // 流程分类名称
   status: number // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
@@ -54,14 +60,13 @@ export interface BpmProcessInstanceRespVO {
   processDefinitionId: string // 流程定义的编号
   processDefinition?: BpmProcessDefinitionRespVO // 流程定义
   tasks: BpmProcessInstanceTask[] // 当前审批中的任务
-  createTime: string // 创建时间
 }
 
 /** 流程实例创建 Request VO */
 export interface BpmProcessInstanceCreateReqVO {
   processDefinitionId: string // 流程定义的编号
   variables?: Record<string, any> // 变量实例（动态表单）
-  startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
+  startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人 Map
 }
 
 /** 流程实例取消 Request VO */
@@ -73,7 +78,7 @@ export interface BpmProcessInstanceCancelReqVO {
 /** 审批详情 Request VO */
 export interface BpmApprovalDetailReqVO {
   processDefinitionId?: string // 流程定义的编号
-  processVariablesStr?: string // 流程变量 JSON 字符串
+  processVariablesStr?: string // 流程变量
   processInstanceId?: string // 流程实例的编号
   activityId?: string // 流程活动编号
   taskId?: string // 流程任务编号
@@ -86,7 +91,7 @@ export interface BpmApprovalDetailActivityNodeTask {
   assigneeUser: UserSimpleBaseVO // 任务分配人
   revisionTargetNode?: string // 退回修改的目标节点
   revisionTargetNodeName?: string // 退回修改的目标节点名称
-  revisionAssigneeUser?: UserSimpleBaseVO // 退回修改的修改人
+  revisionAssigneeUser?: UserSimpleBaseVO // 退回修改的处理人
   status: number // 任务状态，参见 BpmTaskStatusEnum 枚举
   reason: string // 审批意见
   attachments?: string[] // 审批附件
@@ -97,8 +102,8 @@ export interface BpmApprovalDetailActivityNodeTask {
 export interface BpmApprovalDetailActivityNode {
   id: string // 节点编号
   name: string // 节点名称
-  nodeType: number // 节点类型，参见 BpmNodeTypeEnum 枚举
-  candidateStrategy?: number // 候选人策略，参见 BpmCandidateStrategyEnum 枚举
+  nodeType: number // 节点类型，参见 BpmSimpleModelNodeTypeEnum 枚举
+  candidateStrategy?: number // 候选人策略，参见 BpmTaskCandidateStrategyEnum 枚举
   candidateUserIds?: number[] // 候选人编号数组
   status: number // 节点状态，参见 BpmTaskStatusEnum 枚举
   startTime?: Date // 开始时间
@@ -110,12 +115,12 @@ export interface BpmApprovalDetailActivityNode {
 
 /** 审批详情 Response VO */
 export interface BpmApprovalDetailRespVO {
-  status: number // 流程实例的状态
+  status: number // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
   activityNodes: BpmApprovalDetailActivityNode[] // 活动节点列表
   formFieldsPermission?: Record<string, string> // 表单字段权限
   todoTask?: BpmTaskRespVO // 待办任务
-  revisionTaskId?: string // 退回修改的任务编号
-  revisionId?: string // 退回修改的批次编号
+  revisionTaskId?: string // 退回修改中的任务编号，当前用户是修改人时返回
+  revisionId?: string // 退回修改的批次编号，重新提交时传递
   processDefinition?: BpmProcessDefinitionRespVO // 流程定义
   processInstance?: BpmProcessInstanceRespVO // 流程实例
 }
@@ -159,15 +164,15 @@ export interface BpmProcessInstanceCopyRespVO {
   id: number // 抄送主键
   startUser?: UserSimpleBaseVO // 发起人
   processInstanceId: string // 流程实例编号
-  processInstanceName: string // 流程实例名称
+  processInstanceName: string // 流程实例的名称
   processInstanceStartTime: Date // 流程实例的发起时间
-  activityId?: string // 发起抄送的节点编号
-  activityName?: string // 发起抄送的节点名称
-  taskId?: string // 发起抄送的任务编号
+  activityId?: string // 流程活动的编号
+  activityName?: string // 流程活动的名字
+  taskId?: string // 流程任务的编号
   reason?: string // 抄送意见
   createUser?: UserSimpleBaseVO // 抄送人
   createTime: Date // 抄送时间
-  summary?: { key: string; value: string }[] // 流程摘要
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
 }
 
 /** 查询我的流程实例分页 */
@@ -214,7 +219,7 @@ export const cancelProcessInstanceByAdmin = async (id: string, reason: string) =
 
 /** 查询流程实例 */
 export const getProcessInstance = async (id: string) => {
-  return await request.get<BpmProcessInstanceRespVO>({
+  return await request.get<BpmProcessInstanceRespVO | null>({
     url: '/bpm/process-instance/get?id=' + id
   })
 }

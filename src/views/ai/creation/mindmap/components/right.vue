@@ -209,7 +209,7 @@ defineExpose({
 </script>
 
 <template>
-  <el-card
+  <ElCard
     class="h-full flex flex-col flex-grow"
     body-class="flex-grow min-h-0 !p-0 overflow-hidden box-border"
     shadow="never"
@@ -218,9 +218,9 @@ defineExpose({
       <div class="m-0 px-7 shrink-0 flex items-center justify-between gap-12px">
         <div class="flex items-center gap-8px min-w-0">
           <span class="text-16px font-bold">思维导图预览</span>
-          <el-tag v-if="statusTag" :type="statusTag.type" size="small" disable-transitions>
+          <ElTag v-if="statusTag" :type="statusTag.type" size="small" disable-transitions>
             {{ statusTag.label }}
-          </el-tag>
+          </ElTag>
         </div>
         <!-- 展示在右上角 -->
         <div class="flex items-center gap-8px">
@@ -238,13 +238,13 @@ defineExpose({
             :total-tokens="totalTokens"
           />
           <template v-if="showDownload">
-            <el-tooltip
+            <ElTooltip
               content="PNG 只保证文字节点完整；导图中的外链图片可能缺失"
               placement="bottom"
             >
               <Icon icon="ep:info-filled" class="text-[var(--el-text-color-secondary)]" />
-            </el-tooltip>
-            <el-button
+            </ElTooltip>
+            <ElButton
               size="small"
               type="primary"
               :disabled="!canDownload"
@@ -255,7 +255,7 @@ defineExpose({
                 <Icon icon="ep:download" />
               </template>
               下载 PNG
-            </el-button>
+            </ElButton>
           </template>
         </div>
       </div>
@@ -287,7 +287,7 @@ defineExpose({
         <div v-show="showCanvas" ref="toolBarRef" class="absolute bottom-[10px] right-5"></div>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped>

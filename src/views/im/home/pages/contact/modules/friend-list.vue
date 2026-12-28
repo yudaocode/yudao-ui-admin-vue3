@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../../types'
-import { ref, toRef } from 'vue'
+
+import { toRef } from 'vue'
 
 import { Icon } from '@/components/icon'
 

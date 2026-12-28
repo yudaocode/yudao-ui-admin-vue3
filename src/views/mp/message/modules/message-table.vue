@@ -19,74 +19,74 @@ const emit = defineEmits<{ send: [userId: number] }>()
 
 <template>
   <div>
-    <el-table v-loading="props.loading" :data="props.list">
-      <el-table-column
+    <ElTable v-loading="props.loading" :data="props.list">
+      <ElTableColumn
         label="发送时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="消息类型" align="center" prop="type" width="80" />
-      <el-table-column label="发送方" align="center" prop="sendFrom" width="80">
+      <ElTableColumn label="消息类型" align="center" prop="type" width="80" />
+      <ElTableColumn label="发送方" align="center" prop="sendFrom" width="80">
         <template #default="scope">
-          <el-tag v-if="scope.row.sendFrom === 1" type="success">粉丝</el-tag>
-          <el-tag v-else type="info">公众号</el-tag>
+          <ElTag v-if="scope.row.sendFrom === 1" type="success">粉丝</ElTag>
+          <ElTag v-else type="info">公众号</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="用户标识" align="center" prop="openid" width="300" />
-      <el-table-column label="内容" prop="content">
+      </ElTableColumn>
+      <ElTableColumn label="用户标识" align="center" prop="openid" width="300" />
+      <ElTableColumn label="内容" prop="content">
         <template #default="scope">
           <!-- 【事件】区域 -->
           <div v-if="scope.row.type === MpMsgType.Event && scope.row.event === 'subscribe'">
-            <el-tag type="success">关注</el-tag>
+            <ElTag type="success">关注</ElTag>
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'unsubscribe'">
-            <el-tag type="danger">取消关注</el-tag>
+            <ElTag type="danger">取消关注</ElTag>
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'CLICK'">
-            <el-tag>点击菜单</el-tag>
+            <ElTag>点击菜单</ElTag>
             【{{ scope.row.eventKey }}】
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'VIEW'">
-            <el-tag>点击菜单链接</el-tag>
+            <ElTag>点击菜单链接</ElTag>
             【{{ scope.row.eventKey }}】
           </div>
           <div
             v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'scancode_waitmsg'"
           >
-            <el-tag>扫码结果</el-tag>
+            <ElTag>扫码结果</ElTag>
             【{{ scope.row.eventKey }}】
           </div>
           <div
             v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'scancode_push'"
           >
-            <el-tag>扫码结果</el-tag>
+            <ElTag>扫码结果</ElTag>
             【{{ scope.row.eventKey }}】
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'pic_sysphoto'">
-            <el-tag>系统拍照发图</el-tag>
+            <ElTag>系统拍照发图</ElTag>
           </div>
           <div
             v-else-if="
               scope.row.type === MpMsgType.Event && scope.row.event === 'pic_photo_or_album'
             "
           >
-            <el-tag>拍照或者相册</el-tag>
+            <ElTag>拍照或者相册</ElTag>
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'pic_weixin'">
-            <el-tag>微信相册</el-tag>
+            <ElTag>微信相册</ElTag>
           </div>
           <div
             v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'location_select'"
           >
-            <el-tag>选择地理位置</el-tag>
+            <ElTag>选择地理位置</ElTag>
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Event && scope.row.event === 'SCAN'">
-            <el-tag type="success">扫码</el-tag>
+            <ElTag type="success">扫码</ElTag>
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Event">
-            <el-tag type="danger">未知事件类型</el-tag>
+            <ElTag type="danger">未知事件类型</ElTag>
           </div>
           <!-- 【消息】区域 -->
           <div v-else-if="scope.row.type === MpMsgType.Text">{{ scope.row.content }}</div>
@@ -102,7 +102,7 @@ const emit = defineEmits<{ send: [userId: number] }>()
             <WxVideoPlayer :url="scope.row.mediaUrl" style="margin-top: 10px" />
           </div>
           <div v-else-if="scope.row.type === MpMsgType.Link">
-            <el-tag>链接</el-tag>
+            <ElTag>链接</ElTag>
             ：
             <a :href="scope.row.url" target="_blank">{{ scope.row.title }}</a>
           </div>
@@ -126,22 +126,22 @@ const emit = defineEmits<{ send: [userId: number] }>()
             <WxNews :articles="scope.row.articles" />
           </div>
           <div v-else>
-            <el-tag type="danger">未知消息类型</el-tag>
+            <ElTag type="danger">未知消息类型</ElTag>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="emit('send', scope.row.userId)"
             v-hasPermi="['mp:message:send']"
           >
             消息
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
 </template>

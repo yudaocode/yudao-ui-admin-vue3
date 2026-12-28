@@ -1,17 +1,14 @@
 <!-- 表单字段权限设置：用于发起人、审批、抄送节点，以及 BPMN 设计器的用户任务 -->
 <script setup lang="ts">
 import { BpmFieldPermissionType } from '@/utils/constants'
-
-import { getSubFieldPermission } from '../../utils'
+import { getSubFieldPermission } from '@/views/bpm/utils'
 
 defineOptions({ name: 'FieldsPermissionSetting' })
 
 const props = withDefaults(
   defineProps<{
-    // 标题，为空时不展示
-    title?: string
-    // 是否允许「可编辑」。例如说：抄送节点仅能查看
-    writable?: boolean
+    title?: string // 标题，为空时不展示
+    writable?: boolean // 是否允许「可编辑」。例如说：抄送节点仅能查看
   }>(),
   {
     title: '',
@@ -79,41 +76,41 @@ function updateSubFieldPermission(
     <template v-for="item in fieldsPermission" :key="item.field">
       <div class="field-setting-item">
         <div class="field-setting-item-label"> {{ item.title }} </div>
-        <el-radio-group
+        <ElRadioGroup
           v-model="item.permission"
           class="field-setting-item-group"
           @change="emit('change')"
         >
           <div v-for="option in PERMISSION_OPTIONS" :key="option.value" class="item-radio-wrap">
-            <el-radio
+            <ElRadio
               :value="option.value"
               size="large"
               :disabled="isPermissionDisabled(option.value)"
             >
               <span></span>
-            </el-radio>
+            </ElRadio>
           </div>
-        </el-radio-group>
+        </ElRadioGroup>
       </div>
       <!-- 子表单的子字段：未单独设置时继承子表单，子表单的权限是上限 -->
       <div v-for="child in item.children" :key="child.field" class="field-setting-item">
         <div class="field-setting-item-label pl-16px"> {{ child.title }} </div>
-        <el-radio-group
+        <ElRadioGroup
           class="field-setting-item-group"
           :model-value="getSubFieldPermission(item.permission, child.permission)"
           :disabled="item.permission === BpmFieldPermissionType.NONE"
           @change="(value) => updateSubFieldPermission(item, child, value)"
         >
           <div v-for="option in PERMISSION_OPTIONS" :key="option.value" class="item-radio-wrap">
-            <el-radio
+            <ElRadio
               :value="option.value"
               size="large"
               :disabled="isPermissionDisabled(option.value, item.permission)"
             >
               <span></span>
-            </el-radio>
+            </ElRadio>
           </div>
-        </el-radio-group>
+        </ElRadioGroup>
       </div>
     </template>
   </div>

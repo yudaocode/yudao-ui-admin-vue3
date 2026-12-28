@@ -26,7 +26,7 @@ export const parseHex = (hex: string): number[] | undefined => {
 }
 
 /** 字节数组转为大写、空格分隔的 HEX 字符串 */
-export const bytesToHex = (bytes: ArrayLike<number>): string => {
+const bytesToHex = (bytes: ArrayLike<number>): string => {
   return Array.from(bytes)
     .map((b) => (b & 0xff).toString(16).toUpperCase().padStart(2, '0'))
     .join(' ')

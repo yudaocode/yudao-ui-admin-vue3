@@ -21,7 +21,7 @@ withDefaults(
 </script>
 
 <template>
-  <el-table
+  <ElTable
     :data="tools || []"
     :stripe="true"
     border
@@ -29,17 +29,17 @@ withDefaults(
     :show-overflow-tooltip="true"
   >
     <template #empty>
-      <el-empty :description="emptyText" />
+      <ElEmpty :description="emptyText" />
     </template>
-    <el-table-column label="序号" type="index" width="60" align="center" />
-    <el-table-column label="工具名称" prop="name" min-width="140" align="center" />
-    <el-table-column label="介绍" prop="description" min-width="220" align="center" />
-    <el-table-column v-if="showAllowed" label="允许使用" width="90" align="center">
+    <ElTableColumn label="序号" type="index" width="60" align="center" />
+    <ElTableColumn label="工具名称" prop="name" min-width="140" align="center" />
+    <ElTableColumn label="介绍" prop="description" min-width="220" align="center" />
+    <ElTableColumn v-if="showAllowed" label="允许使用" width="90" align="center">
       <template #default="scope">
-        <el-tag :type="allowedTools?.includes(scope.row.name) ? 'success' : 'info'">
+        <ElTag :type="allowedTools?.includes(scope.row.name) ? 'success' : 'info'">
           {{ allowedTools?.includes(scope.row.name) ? '是' : '否' }}
-        </el-tag>
+        </ElTag>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

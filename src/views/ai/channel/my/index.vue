@@ -18,7 +18,6 @@ import ChannelForm from './modules/form.vue'
 defineOptions({ name: 'AiChannelMy' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiChannelRespVO[]>([])
@@ -83,22 +82,25 @@ async function handleStatusChange(row: AiChannelRespVO) {
   try {
     await message.confirm(`确认要${enable ? '启用' : '停用'}渠道【${row.name}】吗？`)
     await updateChannelStatusMy(row.id!, row.status)
-    message.success(t('common.updateSuccess'))
-    await handleRefresh()
   } catch {
     // 取消或失败后，恢复开关
     row.status = enable ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    return
   }
+  message.success('操作成功')
+  await handleRefresh()
 }
 
 /** 删除按钮操作 */
 async function handleDelete(row: AiChannelRespVO) {
   try {
     await message.delConfirm(`是否确认删除渠道【${row.name}】？`)
-    await deleteChannelMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteChannelMy(row.id!)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -109,73 +111,73 @@ onMounted(handleRefresh)
   <DocAlert title="AI 消息渠道" url="https://doc.iocoder.cn/ai/channel/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="渠道名称" prop="name">
-        <el-input
+      <ElFormItem label="渠道名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入渠道名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="渠道类型" prop="type">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="渠道类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择渠道类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_CHANNEL_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['ai:channel:create']">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['ai:channel:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-alert
+    <ElAlert
       title="渠道用于工作流「渠道消息」节点与定时任务结果推送：只推送，不接收入站消息。"
       type="info"
       :closable="false"
       show-icon
       class="!mb-16px"
     />
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
     >
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="渠道名称" align="center" prop="name" min-width="140" />
-      <el-table-column label="渠道类型" align="center" prop="type" width="100">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="渠道名称" align="center" prop="name" min-width="140" />
+      <ElTableColumn label="渠道类型" align="center" prop="type" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.AI_CHANNEL_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.AI_CHANNEL_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="90">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.status"
             :active-value="CommonStatusEnum.ENABLE"
             :inactive-value="CommonStatusEnum.DISABLE"
@@ -183,11 +185,11 @@ onMounted(handleRefresh)
             @change="handleStatusChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" min-width="140" />
-      <el-table-column label="操作" align="right" width="180" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="140" />
+      <ElTableColumn label="操作" align="right" width="180" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             :loading="checkingId === scope.row.id"
@@ -195,26 +197,26 @@ onMounted(handleRefresh)
             v-hasPermi="['ai:channel:update']"
           >
             检测连接
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['ai:channel:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row)"
             v-hasPermi="['ai:channel:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

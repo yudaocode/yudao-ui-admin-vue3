@@ -102,7 +102,10 @@ export function jsonParseObject(str?: string): Record<string, any> | undefined {
  * @param order 顺序
  */
 export function buildSortingField({ prop, order }) {
-  return { field: prop, order: order === 'ascending' ? 'asc' : 'desc' }
+  return {
+    field: prop,
+    order: order === 'ascending' ? 'asc' : 'desc'
+  }
 }
 
 /**

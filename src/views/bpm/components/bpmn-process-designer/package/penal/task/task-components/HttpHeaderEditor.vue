@@ -96,7 +96,7 @@ watch(
 </script>
 
 <template>
-  <el-dialog
+  <ElDialog
     v-model="dialogVisible"
     title="编辑请求头"
     width="600px"
@@ -106,34 +106,28 @@ watch(
     <div class="header-editor">
       <div class="header-list">
         <div v-for="(item, index) in headerList" :key="index" class="header-item">
-          <el-input v-model="item.key" placeholder="请输入参数名" class="header-key" clearable />
+          <ElInput v-model="item.key" placeholder="请输入参数名" class="header-key" clearable />
           <span class="separator">:</span>
-          <el-input
+          <ElInput
             v-model="item.value"
             placeholder="请输入参数值 (支持表达式 ${变量名})"
             class="header-value"
             clearable
           />
-          <el-button
-            type="danger"
-            :icon="Delete"
-            circle
-            size="small"
-            @click="removeHeader(index)"
-          />
+          <ElButton type="danger" :icon="Delete" circle size="small" @click="removeHeader(index)" />
         </div>
       </div>
-      <el-button type="primary" :icon="Plus" class="add-btn" @click="addHeader">
+      <ElButton type="primary" :icon="Plus" class="add-btn" @click="addHeader">
         添加请求头
-      </el-button>
+      </ElButton>
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="handleClose">取消</el-button>
-        <el-button type="primary" @click="handleSave">保存</el-button>
+        <ElButton @click="handleClose">取消</ElButton>
+        <ElButton type="primary" @click="handleSave">保存</ElButton>
       </span>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style lang="scss" scoped>

@@ -46,7 +46,7 @@ export const getOutsourceReceiptDetailListByLineId = async (lineId: number) => {
 
 /** 查询外协入库明细 */
 export const getOutsourceReceiptDetail = async (id: number) => {
-  return await request.get<MesWmOutsourceReceiptDetailRespVO>({
+  return await request.get<MesWmOutsourceReceiptDetailRespVO | null>({
     url: '/mes/wm/outsource-receipt-detail/get?id=' + id
   })
 }

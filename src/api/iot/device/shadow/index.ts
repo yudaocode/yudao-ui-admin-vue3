@@ -1,3 +1,4 @@
+import type { ThingModelDataSpecs, ThingModelPropertyDataSpecs } from '@/api/iot/thing-model'
 import request from '@/config/axios'
 
 /** IoT 设备影子属性对比 Response VO */
@@ -5,10 +6,10 @@ export interface IotDeviceShadowPropertyRespVO {
   identifier?: string // 标识符
   name?: string // 属性名称
   dataType?: string // 数据类型，参见 IotDataSpecsDataTypeEnum 枚举
-  dataSpecs?: any // 数据定义
-  dataSpecsList?: any[] // 数据定义列表
-  desiredValue?: any // 期望值
-  reportedValue?: any // 上报值
+  dataSpecs?: ThingModelDataSpecs // 数据定义
+  dataSpecsList?: ThingModelPropertyDataSpecs[] // 数据定义列表
+  desiredValue?: unknown // 期望值
+  reportedValue?: unknown // 上报值
   desiredTime?: number // 期望更新时间（epoch 秒）
   reportedTime?: number // 上报更新时间（epoch 秒）
 }

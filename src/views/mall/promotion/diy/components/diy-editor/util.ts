@@ -32,24 +32,21 @@ export interface ComponentStyle {
   bgType: 'color' | 'img' // 背景类型
   bgColor: string // 背景颜色
   bgImg: string // 背景图片
-  // 外边距
-  margin: number
-  marginTop: number
-  marginRight: number
-  marginBottom: number
-  marginLeft: number
-  // 内边距
-  padding: number
-  paddingTop: number
-  paddingRight: number
-  paddingBottom: number
-  paddingLeft: number
-  // 边框圆角
-  borderRadius: number
-  borderTopLeftRadius: number
-  borderTopRightRadius: number
-  borderBottomRightRadius: number
-  borderBottomLeftRadius: number
+  margin: number // 外边距
+  marginTop: number // 上外边距
+  marginRight: number // 右外边距
+  marginBottom: number // 下外边距
+  marginLeft: number // 左外边距
+  padding: number // 内边距
+  paddingTop: number // 上内边距
+  paddingRight: number // 右内边距
+  paddingBottom: number // 下内边距
+  paddingLeft: number // 左内边距
+  borderRadius: number // 边框圆角
+  borderTopLeftRadius: number // 左上圆角
+  borderTopRightRadius: number // 右上圆角
+  borderBottomRightRadius: number // 右下圆角
+  borderBottomLeftRadius: number // 左下圆角
 }
 
 /** 页面配置 */

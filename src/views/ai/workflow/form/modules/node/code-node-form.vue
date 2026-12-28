@@ -1,6 +1,7 @@
 <!-- AI 工作流：JS 代码节点配置 -->
 <script setup lang="ts">
 import type { WorkflowNameValue } from '@/views/ai/workflow/utils'
+
 import NameValueList from './name-value-list.vue'
 import NodeReferenceTags from './node-reference-tags.vue'
 
@@ -30,8 +31,8 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="输入变量">
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="输入变量">
       <NameValueList
         v-model="config.inputs"
         field="inputs"
@@ -42,9 +43,9 @@ function handleInsert(reference: string) {
       <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
         在代码中以 input.变量名 读取；值只是一个引用时保留原始类型（对象、数字等）
       </div>
-    </el-form-item>
-    <el-form-item label="代码" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="代码" required>
+      <ElInput
         v-model="config.code"
         class="font-mono"
         type="textarea"
@@ -56,9 +57,9 @@ function handleInsert(reference: string) {
         只做 JSON 数据转换：main 必须返回对象，不能访问 Java、文件、网络；返回值序列化后不超过 64K
         字符
       </div>
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -68,10 +69,10 @@ function handleInsert(reference: string) {
         controls-position="right"
         placeholder="默认 5"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="text-12px text-[var(--el-text-color-secondary)]">
       输出：main 返回对象的字段，例如 <code v-pre>{{ 节点编号.result }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

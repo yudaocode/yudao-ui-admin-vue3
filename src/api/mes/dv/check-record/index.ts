@@ -52,7 +52,9 @@ export const getCheckRecordPage = async (params: MesDvCheckRecordPageReqVO) => {
 
 /** 查询设备点检记录 */
 export const getCheckRecord = async (id: number) => {
-  return await request.get<MesDvCheckRecordRespVO>({ url: `/mes/dv/check-record/get?id=` + id })
+  return await request.get<MesDvCheckRecordRespVO | null>({
+    url: `/mes/dv/check-record/get?id=` + id
+  })
 }
 
 /** 新增设备点检记录 */

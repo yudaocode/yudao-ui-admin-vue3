@@ -35,7 +35,10 @@ const adjustedPosition = computed(() => {
     }
   }
   // 视口很小 / 菜单项很多时上面减法会算出负值，把菜单顶 / 左边推到 0 兜底
-  return { x: Math.max(0, x), y: Math.max(0, y) }
+  return {
+    x: Math.max(0, x),
+    y: Math.max(0, y)
+  }
 })
 
 type MenuItem = (typeof contextMenu.value.items)[number]
@@ -45,8 +48,9 @@ function handleSelect(item: MenuItem) {
   if (item.disabled) {
     return
   }
-  uiStore.contextMenu.onSelect?.(item)
+  const result = uiStore.contextMenu.onSelect?.(item)
   uiStore.closeContextMenu()
+  return result
 }
 
 /** 关闭菜单：点遮罩 / 在遮罩上再次右键都会触发 */

@@ -16,6 +16,7 @@ type EmployeeCreateFieldConfigVO = HrmEmployeeFieldConfigRespVO & {
 }
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const loading = ref(true) // 列表的加载中
 const list = ref<EmployeeCreateFieldConfigVO[]>([]) // 列表的数据
 
@@ -54,7 +55,7 @@ async function submitForm() {
     entryStatus: HrmEmployeeEntryStatus.PENDING_ENTRY,
     fields: getVisibleFields('pendingEntryVisible')
   })
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   await handleRefresh()
 }
 
@@ -71,21 +72,21 @@ defineExpose({ submitForm })
 
 <template>
   <!-- 列表 -->
-  <el-table v-loading="loading" :data="list" border>
-    <el-table-column label="字段分组" prop="groupName" width="180" />
-    <el-table-column label="字段名称" prop="title" min-width="220" />
-    <el-table-column label="新建在职员工" align="center" width="180">
+  <ElTable v-loading="loading" :data="list" border>
+    <ElTableColumn label="字段分组" prop="groupName" width="180" />
+    <ElTableColumn label="字段名称" prop="title" min-width="220" />
+    <ElTableColumn label="新建在职员工" align="center" width="180">
       <template #default="scope">
-        <el-switch v-model="scope.row.activeVisible" :disabled="scope.row.activeVisibleLocked" />
+        <ElSwitch v-model="scope.row.activeVisible" :disabled="scope.row.activeVisibleLocked" />
       </template>
-    </el-table-column>
-    <el-table-column label="新建待入职员工" align="center" width="180">
+    </ElTableColumn>
+    <ElTableColumn label="新建待入职员工" align="center" width="180">
       <template #default="scope">
-        <el-switch
+        <ElSwitch
           v-model="scope.row.pendingEntryVisible"
           :disabled="scope.row.pendingEntryVisibleLocked"
         />
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

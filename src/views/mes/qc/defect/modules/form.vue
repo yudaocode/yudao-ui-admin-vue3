@@ -12,7 +12,6 @@ import { getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'DefectForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -72,11 +71,10 @@ async function submitForm() {
     const data = formData.value as MesQcDefectSaveReqVO
     if (formData.value.id) {
       await updateDefect(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDefect(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -97,50 +95,50 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="缺陷编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入缺陷编码">
+      <ElFormItem label="缺陷编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入缺陷编码">
           <template #append>
-            <el-button @click="handleGenerateCode"> 生成 </el-button>
+            <ElButton @click="handleGenerateCode"> 生成 </ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="缺陷描述" prop="name">
-        <el-input type="textarea" v-model="formData.name" placeholder="请输入缺陷描述" />
-      </el-form-item>
-      <el-form-item label="检测项类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择检测项类型" clearable class="!w-1/1">
-          <el-option
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="缺陷描述" prop="name">
+        <ElInput type="textarea" v-model="formData.name" placeholder="请输入缺陷描述" />
+      </ElFormItem>
+      <ElFormItem label="检测项类型" prop="type">
+        <ElSelect v-model="formData.type" placeholder="请选择检测项类型" clearable class="!w-1/1">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="缺陷等级" prop="level">
-        <el-select v-model="formData.level" placeholder="请选择缺陷等级" clearable class="!w-1/1">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="缺陷等级" prop="level">
+        <ElSelect v-model="formData.level" placeholder="请选择缺陷等级" clearable class="!w-1/1">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

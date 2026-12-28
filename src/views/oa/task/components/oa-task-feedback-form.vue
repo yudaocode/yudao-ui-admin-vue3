@@ -67,25 +67,25 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="新增反馈" width="600px" :close-on-click-modal="false">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="任务状态" prop="status">
-        <el-select v-model="formData.status" class="w-full">
-          <el-option
+      <ElFormItem label="任务状态" prop="status">
+        <ElSelect v-model="formData.status" class="w-full">
+          <ElOption
             v-for="item in statusOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="反馈内容" prop="content">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="反馈内容" prop="content">
+        <ElInput
           v-model="formData.content"
           :rows="5"
           maxlength="1000"
@@ -93,12 +93,12 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button :disabled="formLoading" @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton :disabled="formLoading" @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

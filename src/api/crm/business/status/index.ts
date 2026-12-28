@@ -82,7 +82,9 @@ export const updateBusinessStatus = async (data: CrmBusinessStatusSaveReqVO) => 
 
 /** 查询商机状态 */
 export const getBusinessStatus = async (id: number) => {
-  return await request.get<CrmBusinessStatusRespVO>({ url: `/crm/business-status/get?id=` + id })
+  return await request.get<CrmBusinessStatusRespVO | null>({
+    url: `/crm/business-status/get?id=` + id
+  })
 }
 
 /** 删除商机状态 */

@@ -310,7 +310,11 @@ export const useGroupStore = defineStore('imGroupStore', {
             this.groups = visibleGroups.map((group) => {
               const existing = groupMap.get(group.id)
               if (!existing) {
-                return { ...group, activeCallExpired: true, infoLoaded: true }
+                return {
+                  ...group,
+                  activeCallExpired: true,
+                  infoLoaded: true
+                }
               }
               return {
                 ...group,
@@ -788,7 +792,10 @@ export const useGroupStore = defineStore('imGroupStore', {
           return member
         }
         changed = true
-        return { ...member, role }
+        return {
+          ...member,
+          role
+        }
       })
       // 有变化才整组替换，让响应式只在真有更新时通知下游
       if (changed) {

@@ -278,19 +278,19 @@ defineExpose({ setValues })
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <!-- 参数区单独滚动；生成按钮在下方单独占一行（与 AI 对话左侧底栏的布局方式一致） -->
-    <el-form label-position="top" class="min-h-0 flex-1 overflow-y-auto">
+    <ElForm label-position="top" class="min-h-0 flex-1 overflow-y-auto">
       <!-- 模式 -->
-      <el-form-item label="模式">
-        <el-radio-group v-model="mode">
-          <el-radio-button v-for="item in MJ_MODES" :key="item.mode" :value="item.mode">
+      <ElFormItem label="模式">
+        <ElRadioGroup v-model="mode">
+          <ElRadioButton v-for="item in MJ_MODES" :key="item.mode" :value="item.mode">
             {{ item.name }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
 
       <!-- 融图 -->
       <template v-if="mode === AiImageModeEnum.MIDJOURNEY_BLEND">
-        <el-form-item label="融图图片（2–5 张）">
+        <ElFormItem label="融图图片（2–5 张）">
           <ImageUpload
             multiple
             v-model="blendImageUrls"
@@ -300,24 +300,24 @@ defineExpose({ setValues })
             width="80px"
             height="80px"
           />
-        </el-form-item>
-        <el-form-item label="尺寸">
-          <el-radio-group v-model="dimensions">
-            <el-radio-button
+        </ElFormItem>
+        <ElFormItem label="尺寸">
+          <ElRadioGroup v-model="dimensions">
+            <ElRadioButton
               v-for="item in MJ_BLEND_DIMENSIONS"
               :key="item.value"
               :value="item.value"
             >
               {{ item.label }}
-            </el-radio-button>
-          </el-radio-group>
-        </el-form-item>
+            </ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
       </template>
 
       <!-- 换脸 -->
       <template v-else-if="mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE">
         <div class="flex gap-16px">
-          <el-form-item label="来源脸">
+          <ElFormItem label="来源脸">
             <ImageUpload
               v-model="swapSourceUrl"
               :max-size="MJ_IMAGE_MAX_MB"
@@ -325,8 +325,8 @@ defineExpose({ setValues })
               width="120px"
               height="120px"
             />
-          </el-form-item>
-          <el-form-item label="目标图">
+          </ElFormItem>
+          <ElFormItem label="目标图">
             <ImageUpload
               v-model="swapTargetUrl"
               :max-size="MJ_IMAGE_MAX_MB"
@@ -334,7 +334,7 @@ defineExpose({ setValues })
               width="120px"
               height="120px"
             />
-          </el-form-item>
+          </ElFormItem>
         </div>
         <div class="mb-16px text-12px text-[var(--el-text-color-secondary)]">
           把来源脸换到目标图上；换脸结果没有 U / V 按钮
@@ -343,8 +343,8 @@ defineExpose({ setValues })
 
       <!-- 文生图、图生图、一致性 -->
       <template v-else>
-        <el-form-item label="画面描述">
-          <el-input
+        <ElFormItem label="画面描述">
+          <ElInput
             v-model="formData.prompt"
             type="textarea"
             :rows="5"
@@ -353,7 +353,7 @@ defineExpose({ setValues })
             placeholder="例如：a cinematic shot of an ancient Chinese city at night"
           />
           <div class="mt-8px w-full flex flex-wrap items-center gap-6px">
-            <el-button
+            <ElButton
               size="small"
               type="primary"
               plain
@@ -361,9 +361,9 @@ defineExpose({ setValues })
               @click="handleOptimizePrompt"
             >
               生成专业绘画指令
-            </el-button>
-            <el-button size="small" @click="handleRandomHotWord">随机热词</el-button>
-            <el-tag
+            </ElButton>
+            <ElButton size="small" @click="handleRandomHotWord">随机热词</ElButton>
+            <ElTag
               v-for="hotWord in ImageHotEnglishWords"
               :key="hotWord"
               class="cursor-pointer"
@@ -371,11 +371,11 @@ defineExpose({ setValues })
               @click="formData.prompt = hotWord"
             >
               {{ hotWord }}
-            </el-tag>
+            </ElTag>
           </div>
-        </el-form-item>
-        <el-form-item label="不希望出现的内容（--no）">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="不希望出现的内容（--no）">
+          <ElInput
             v-model="formData.negativePrompt"
             type="textarea"
             :rows="2"
@@ -383,10 +383,10 @@ defineExpose({ setValues })
             show-word-limit
             placeholder="例如：text, watermark"
           />
-        </el-form-item>
+        </ElFormItem>
 
         <!-- 图生图：参考图 -->
-        <el-form-item v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" label="参考图（1–5 张）">
+        <ElFormItem v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" label="参考图（1–5 张）">
           <ImageUpload
             multiple
             v-model="formData.referenceImageUrls"
@@ -396,10 +396,10 @@ defineExpose({ setValues })
             width="80px"
             height="80px"
           />
-        </el-form-item>
+        </ElFormItem>
 
         <!-- 版本 -->
-        <el-form-item label="版本">
+        <ElFormItem label="版本">
           <div class="grid grid-cols-2 w-full gap-8px">
             <div
               v-for="item in MJ_VERSIONS"
@@ -411,20 +411,20 @@ defineExpose({ setValues })
               <span class="text-12px text-[var(--el-text-color-secondary)]">{{ item.badge }}</span>
             </div>
           </div>
-        </el-form-item>
+        </ElFormItem>
 
         <!-- 比例 -->
-        <el-form-item label="比例">
-          <el-radio-group v-model="formData.aspectRatio" size="small">
-            <el-radio-button v-for="ratio in MJ_RATIOS" :key="ratio" :value="ratio">
+        <ElFormItem label="比例">
+          <ElRadioGroup v-model="formData.aspectRatio" size="small">
+            <ElRadioButton v-for="ratio in MJ_RATIOS" :key="ratio" :value="ratio">
               {{ ratio }}
-            </el-radio-button>
-          </el-radio-group>
-        </el-form-item>
+            </ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
 
         <!-- 图生图：图片权重 -->
-        <el-form-item v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" label="图片权重（--iw）">
-          <el-slider
+        <ElFormItem v-if="mode === AiImageModeEnum.MIDJOURNEY_IMAGE" label="图片权重（--iw）">
+          <ElSlider
             v-if="version.iw"
             v-model="formData.imageWeight"
             :min="version.iw.min"
@@ -436,11 +436,11 @@ defineExpose({ setValues })
           <div v-else class="text-12px text-[var(--el-text-color-secondary)]">
             {{ version.why?.iw }}
           </div>
-        </el-form-item>
+        </ElFormItem>
 
         <!-- 一致性：角色参考、风格参考 -->
         <template v-if="mode === AiImageModeEnum.MIDJOURNEY_CONSISTENCY">
-          <el-form-item label="角色参考（--cref）">
+          <ElFormItem label="角色参考（--cref）">
             <template v-if="version.cref">
               <ImageUpload
                 v-model="formData.crefUrl"
@@ -451,14 +451,14 @@ defineExpose({ setValues })
               />
               <div class="w-full">
                 <span class="text-12px">角色权重（--cw）</span>
-                <el-slider v-model="formData.characterWeight" :min="0" :max="100" show-input />
+                <ElSlider v-model="formData.characterWeight" :min="0" :max="100" show-input />
               </div>
             </template>
             <div v-else class="text-12px text-[var(--el-text-color-secondary)]">
               {{ version.why?.cref || '--cref 是旧版角色参考，仅 V6.1、Niji 6 可用' }}
             </div>
-          </el-form-item>
-          <el-form-item label="风格参考（--sref）">
+          </ElFormItem>
+          <ElFormItem label="风格参考（--sref）">
             <ImageUpload
               v-model="formData.srefUrl"
               :max-size="MJ_IMAGE_MAX_MB"
@@ -468,17 +468,17 @@ defineExpose({ setValues })
             />
             <div class="w-full">
               <span class="text-12px">风格权重（--sw）</span>
-              <el-slider v-model="formData.styleWeight" :min="0" :max="1000" show-input />
+              <ElSlider v-model="formData.styleWeight" :min="0" :max="1000" show-input />
             </div>
             <div v-if="version.sv" class="w-full">
-              <el-checkbox
+              <ElCheckbox
                 v-if="version.sv.min === version.sv.max"
                 v-model="styleVersionEnabled"
                 :label="`附加 --sv ${version.sv.min}`"
               />
               <template v-else>
-                <el-checkbox v-model="styleVersionEnabled" label="风格版本（--sv）" />
-                <el-input-number
+                <ElCheckbox v-model="styleVersionEnabled" label="风格版本（--sv）" />
+                <ElInputNumber
                   v-if="styleVersionEnabled"
                   v-model="formData.styleVersion"
                   :min="version.sv.min"
@@ -488,7 +488,7 @@ defineExpose({ setValues })
                 />
               </template>
             </div>
-          </el-form-item>
+          </ElFormItem>
           <!-- 官方新能力：中转未适配，禁用并说明 -->
           <div
             v-if="version.omni"
@@ -507,29 +507,29 @@ defineExpose({ setValues })
         </template>
 
         <!-- 按版本的参数 -->
-        <el-collapse class="mb-16px">
-          <el-collapse-item title="更多参数" name="more">
-            <el-form-item v-if="version.quality.length" label="画质（--q）">
-              <el-radio-group v-model="formData.quality">
-                <el-radio-button :value="0">默认</el-radio-button>
-                <el-radio-button v-for="quality in version.quality" :key="quality" :value="quality">
+        <ElCollapse class="mb-16px">
+          <ElCollapseItem title="更多参数" name="more">
+            <ElFormItem v-if="version.quality.length" label="画质（--q）">
+              <ElRadioGroup v-model="formData.quality">
+                <ElRadioButton :value="0">默认</ElRadioButton>
+                <ElRadioButton v-for="quality in version.quality" :key="quality" :value="quality">
                   {{ quality }}
-                </el-radio-button>
-              </el-radio-group>
-            </el-form-item>
+                </ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
             <div class="flex flex-wrap gap-x-24px">
-              <el-form-item label="平铺（--tile）">
-                <el-switch v-model="formData.tile" />
-              </el-form-item>
-              <el-form-item v-if="version.raw" label="RAW（--raw）">
-                <el-switch v-model="formData.raw" />
-              </el-form-item>
-              <el-form-item v-if="version.hd" label="HD（--hd）">
-                <el-switch v-model="formData.hd" active-text="HD" inactive-text="SD" />
-              </el-form-item>
+              <ElFormItem label="平铺（--tile）">
+                <ElSwitch v-model="formData.tile" />
+              </ElFormItem>
+              <ElFormItem v-if="version.raw" label="RAW（--raw）">
+                <ElSwitch v-model="formData.raw" />
+              </ElFormItem>
+              <ElFormItem v-if="version.hd" label="HD（--hd）">
+                <ElSwitch v-model="formData.hd" active-text="HD" inactive-text="SD" />
+              </ElFormItem>
             </div>
-            <el-form-item label="创意度（--c，0–100）">
-              <el-input-number
+            <ElFormItem label="创意度（--c，0–100）">
+              <ElInputNumber
                 v-model="formData.chaos"
                 :min="0"
                 :max="100"
@@ -537,9 +537,9 @@ defineExpose({ setValues })
                 controls-position="right"
                 class="!w-full"
               />
-            </el-form-item>
-            <el-form-item label="风格化（--s，0–1000）">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem label="风格化（--s，0–1000）">
+              <ElInputNumber
                 v-model="formData.stylize"
                 :min="0"
                 :max="1000"
@@ -547,21 +547,21 @@ defineExpose({ setValues })
                 controls-position="right"
                 class="!w-full"
               />
-            </el-form-item>
-            <el-form-item label="随机种子（--seed，-1 表示随机）">
-              <el-input-number
+            </ElFormItem>
+            <ElFormItem label="随机种子（--seed，-1 表示随机）">
+              <ElInputNumber
                 v-model="formData.seed"
                 :min="-1"
                 :max="4294967295"
                 controls-position="right"
                 class="!w-full"
               />
-            </el-form-item>
+            </ElFormItem>
             <div class="text-12px text-[var(--el-text-color-secondary)] leading-18px">
               <div v-for="(reason, key) in version.why" :key="key">{{ reason }}</div>
             </div>
-          </el-collapse-item>
-        </el-collapse>
+          </ElCollapseItem>
+        </ElCollapse>
 
         <!-- 提交预览 -->
         <div
@@ -571,10 +571,10 @@ defineExpose({ setValues })
           {{ finalPrompt }}
         </div>
       </template>
-    </el-form>
+    </ElForm>
     <!-- 生成按钮：在参数区下方单独占一行，不随参数滚动 -->
     <div class="flex-shrink-0 pt-12px">
-      <el-button
+      <ElButton
         type="primary"
         size="large"
         class="w-full"
@@ -582,7 +582,7 @@ defineExpose({ setValues })
         @click="handleSubmit"
       >
         生成图片
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

@@ -2,11 +2,11 @@ import { PmsProjectType, PmsWorkItemType } from '@/utils/constants'
 
 /** PMS 工作台页签 */
 export const PmsWorkbenchTab = {
-  ALL: 'all',
-  REQUIREMENT: 'requirement',
-  TASK: 'task',
-  DEFECT: 'defect',
-  ITERATION: 'iteration'
+  ALL: 'all', // 全部事项
+  REQUIREMENT: 'requirement', // 需求
+  TASK: 'task', // 任务
+  DEFECT: 'defect', // 缺陷
+  ITERATION: 'iteration' // 迭代
 } as const
 
 export const PmsWorkbenchTabOptions = [

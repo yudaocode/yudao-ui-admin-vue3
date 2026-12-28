@@ -1,4 +1,5 @@
 import type { FriendLite } from '../home/types'
+
 import { loadImage } from './image'
 import { getAvatarBgColor, getAvatarText } from './user'
 
@@ -116,7 +117,10 @@ async function resolveCell(member: GroupAvatarMember): Promise<Cell> {
   if (member.avatar) {
     const img = await loadImage(member.avatar)
     if (img) {
-      return { kind: 'image', img }
+      return {
+        kind: 'image',
+        img
+      }
     }
   }
   return {

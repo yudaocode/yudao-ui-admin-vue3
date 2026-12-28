@@ -1,7 +1,8 @@
 import request from '@/config/axios'
 
+/** OA 公告 Response VO */
 export interface OaAnnouncementRespVO {
-  id?: number // 公告编号
+  id: number // 公告编号
   publisherUserId?: number // 发布人用户编号
   publisherUserName?: string // 发布人用户昵称
   publisherDeptId?: number // 发布人部门编号
@@ -19,7 +20,7 @@ export interface OaAnnouncementRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 公告新增/修改 Request VO
+/** OA 公告新增/修改 Request VO */
 export interface OaAnnouncementSaveReqVO {
   id?: number // 公告编号
   type: number // 公告类型
@@ -65,7 +66,7 @@ export const createAnnouncement = (data: OaAnnouncementSaveReqVO) => {
   return request.post<number>({ url: '/oa/announcement/create', data })
 }
 
-/** 修改公告 */
+/** 更新公告 */
 export const updateAnnouncement = (data: OaAnnouncementSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/announcement/update', data })
 }

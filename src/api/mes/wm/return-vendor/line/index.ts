@@ -42,7 +42,7 @@ export const getReturnVendorLinePage = async (params: MesWmReturnVendorLinePageR
 
 /** 查询供应商退货单行 */
 export const getReturnVendorLine = async (id: number) => {
-  return await request.get<MesWmReturnVendorLineRespVO>({
+  return await request.get<MesWmReturnVendorLineRespVO | null>({
     url: '/mes/wm/return-vendor-line/get?id=' + id
   })
 }

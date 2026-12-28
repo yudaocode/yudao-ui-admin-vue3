@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount } from 'vue'
 
 defineOptions({ name: 'ImResizableAside' })
 

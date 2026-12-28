@@ -21,16 +21,10 @@ const appStore = useAppStore()
 const props = withDefaults(
   defineProps<{
     options: EChartsOption
-    // 默认铺满容器，flex 等父容器中不会因无内容而宽度为 0
-    width?: number | string
-    // 默认高度 300，数字按 px 处理
-    height?: number | string
-    // 默认整体替换配置（notMerge=true），配置更新时图例选中、区域缩放等交互状态重置为配置初值；
-    // 显式传 false 时按 ECharts 普通合并，保留已有组件与交互状态；
-    // 传 'auto' 时按 options 对象判断：换了一个对象就整体替换，同一个对象内部修改则合并
-    notMerge?: boolean | 'auto'
-    // 固定的 ECharts 主题名（如 'default'）：不随后台明暗切换，也不注入 darkMode；不传时跟随明暗
-    theme?: string
+    width?: number | string // 默认铺满容器，flex 等父容器中不会因无内容而宽度为 0
+    height?: number | string // 默认高度 300，数字按 px 处理
+    notMerge?: boolean | 'auto' // 默认整体替换，配置更新时图例选中、区域缩放等交互状态重置；false 按 ECharts 普通合并，保留交互状态；'auto' 换了 options 对象才整体替换，同一对象内部修改则合并
+    theme?: string // 固定的 ECharts 主题名（如 'default'）：不随后台明暗切换，也不注入 darkMode；不传时跟随明暗
   }>(),
   { width: '100%', height: 300, notMerge: true }
 )
@@ -43,8 +37,7 @@ const darkMode = computed(() => {
   return echartTheme
 })
 
-/** ECharts 内置主题：暗色 'dark'、浅色 'default'；指定了固定主题时用固定主题 */
-const echartThemeName = computed(() => props.theme ?? (unref(isDark) ? 'dark' : 'default'))
+const echartThemeName = computed(() => props.theme ?? (unref(isDark) ? 'dark' : 'default')) // ECharts 内置主题：暗色 'dark'、浅色 'default'；指定了固定主题时用固定主题
 
 // 浅拷贝后再设置 darkMode，不原地修改父组件传入的 options；固定主题时不注入 darkMode
 // 背景默认透明，调用方设置了背景时以调用方为准
@@ -114,8 +107,7 @@ let wordCloudReady = false
 // 当前实例使用的 ECharts 主题
 let chartThemeName: string | undefined
 
-// 本组件传给 ECharts 的配置累计结果（未补默认值与主题样式）：ECharts setTheme 只按首次 setOption 的配置重建，
-// 之后合并进来的系列、坐标轴等会丢失，切换主题时据此重建。timeline、media 与 ECharts 一样整体替换
+/** 本组件传给 ECharts 的累计配置（未补默认值与主题样式），供切换主题时重建；timeline、media 整体替换 */
 interface MergedOption {
   base: Recordable
   timeline?: any[]
@@ -223,7 +215,11 @@ function recordOption(option: EChartsOption, replace: boolean) {
 
 function getMergedOption({ base, timeline, media }: MergedOption) {
   if (timeline?.length || media?.length) {
-    return { baseOption: base, options: timeline, media } as EChartsOption
+    return {
+      baseOption: base,
+      options: timeline,
+      media
+    } as EChartsOption
   }
   return base as EChartsOption
 }

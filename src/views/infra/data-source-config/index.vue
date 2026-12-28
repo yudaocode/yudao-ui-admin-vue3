@@ -14,7 +14,6 @@ import DataSourceConfigForm from './modules/form.vue'
 defineOptions({ name: 'InfraDataSourceConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<DataSourceConfigRespVO[]>([])
@@ -40,12 +39,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDataSourceConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDataSourceConfig(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的数据源配置编号 */
@@ -58,13 +59,15 @@ function handleRowCheckboxChange(rows: DataSourceConfigRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteDataSourceConfigList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteDataSourceConfigList(checkedIds.value)
+  checkedIds.value = []
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -74,17 +77,17 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 操作栏 -->
-    <el-form class="-mb-15px" :inline="true">
-      <el-form-item>
-        <el-button
+    <ElForm class="-mb-15px" :inline="true">
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['infra:data-source-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -92,29 +95,29 @@ onMounted(handleRefresh)
           v-hasPermi="['infra:data-source-config:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="主键编号" align="center" prop="id" />
-      <el-table-column label="数据源名称" align="center" prop="name" />
-      <el-table-column label="数据源连接" align="center" prop="url" :show-overflow-tooltip="true" />
-      <el-table-column label="用户名" align="center" prop="username" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="主键编号" align="center" prop="id" />
+      <ElTableColumn label="数据源名称" align="center" prop="name" />
+      <ElTableColumn label="数据源连接" align="center" prop="url" :show-overflow-tooltip="true" />
+      <ElTableColumn label="用户名" align="center" prop="username" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
@@ -122,8 +125,8 @@ onMounted(handleRefresh)
             :disabled="scope.row.id === 0"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -131,10 +134,10 @@ onMounted(handleRefresh)
             :disabled="scope.row.id === 0"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗 -->

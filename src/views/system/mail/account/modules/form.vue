@@ -5,13 +5,13 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MailAccountSaveReqVO } from '@/api/system/mail/account'
 
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/system/mail/account'
+import { EMAIL_REGEX } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemMailAccountForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -31,7 +31,7 @@ const formData = ref<Partial<MailAccountSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<MailAccountSaveReqVO>>({
   mail: [
     { required: true, message: '邮箱不能为空', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: ['blur', 'change'] }
+    { pattern: EMAIL_REGEX, message: '请输入正确的邮箱格式', trigger: ['blur', 'change'] }
   ],
   username: [{ required: true, message: '用户名不能为空', trigger: 'blur' }],
   password: [{ required: true, message: '密码不能为空', trigger: 'blur' }],
@@ -75,11 +75,10 @@ async function submitForm() {
     const data = formData.value as MailAccountSaveReqVO
     if (data.id) {
       await updateMailAccount(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createMailAccount(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -100,68 +99,68 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="150px"
     >
-      <el-form-item label="邮箱" prop="mail">
-        <el-input v-model="formData.mail" placeholder="请输入邮箱" />
-      </el-form-item>
-      <el-form-item label="用户名" prop="username">
-        <el-input v-model="formData.username" placeholder="请输入用户名" />
-      </el-form-item>
-      <el-form-item label="密码" prop="password">
-        <el-input
+      <ElFormItem label="邮箱" prop="mail">
+        <ElInput v-model="formData.mail" placeholder="请输入邮箱" />
+      </ElFormItem>
+      <ElFormItem label="用户名" prop="username">
+        <ElInput v-model="formData.username" placeholder="请输入用户名" />
+      </ElFormItem>
+      <ElFormItem label="密码" prop="password">
+        <ElInput
           v-model="formData.password"
           placeholder="请输入密码"
           type="password"
           show-password
         />
-      </el-form-item>
-      <el-form-item label="SMTP 服务器域名" prop="host">
-        <el-input v-model="formData.host" placeholder="请输入 SMTP 服务器域名" />
-      </el-form-item>
-      <el-form-item label="SMTP 服务器端口" prop="port">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="SMTP 服务器域名" prop="host">
+        <ElInput v-model="formData.host" placeholder="请输入 SMTP 服务器域名" />
+      </ElFormItem>
+      <ElFormItem label="SMTP 服务器端口" prop="port">
+        <ElInputNumber
           v-model="formData.port"
           placeholder="请输入 SMTP 服务器端口"
           :min="1"
           :max="65535"
         />
-      </el-form-item>
-      <el-form-item label="是否开启 SSL">
-        <el-radio-group v-model="formData.sslEnable">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="是否开启 SSL">
+        <ElRadioGroup v-model="formData.sslEnable">
+          <ElRadio
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="是否开启 STARTTLS">
-        <el-radio-group v-model="formData.starttlsEnable">
-          <el-radio
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="是否开启 STARTTLS">
+        <ElRadioGroup v-model="formData.starttlsEnable">
+          <ElRadio
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="SMTP 读取超时" prop="timeout">
-        <el-input-number v-model="formData.timeout" :min="0" :max="65535" />
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="SMTP 读取超时" prop="timeout">
+        <ElInputNumber v-model="formData.timeout" :min="0" :max="65535" />
         <span class="ml-10px text-gray-400">单位：毫秒，0 表示不限制</span>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -34,35 +34,35 @@ function onDelete() {
 
 <template>
   <div>
-    <el-row>
+    <ElRow>
       <div class="select-item" v-if="reply.articles && reply.articles.length > 0">
         <WxNews :articles="reply.articles" />
-        <el-col class="ope-row">
-          <el-button type="danger" circle @click="onDelete">
+        <ElCol class="ope-row">
+          <ElButton type="danger" circle @click="onDelete">
             <Icon icon="ep:delete" />
-          </el-button>
-        </el-col>
+          </ElButton>
+        </ElCol>
       </div>
       <!-- 选择素材 -->
-      <el-col :span="24" v-if="!reply.content">
-        <el-row style="text-align: center" align="middle">
-          <el-col :span="24">
-            <el-button type="success" @click="showDialog = true">
+      <ElCol :span="24" v-if="!reply.content">
+        <ElRow style="text-align: center" align="middle">
+          <ElCol :span="24">
+            <ElButton type="success" @click="showDialog = true">
               {{ newsType === NewsType.Published ? '选择已发布图文' : '选择草稿箱图文' }}
               <Icon icon="ep:circle-check" />
-            </el-button>
-          </el-col>
-        </el-row>
-      </el-col>
-      <el-dialog title="选择图文" v-model="showDialog" width="90%" append-to-body destroy-on-close>
+            </ElButton>
+          </ElCol>
+        </ElRow>
+      </ElCol>
+      <ElDialog title="选择图文" v-model="showDialog" width="90%" append-to-body destroy-on-close>
         <WxMaterialSelect
           type="news"
           :account-id="reply.accountId"
           :newsType="newsType"
           @select-material="selectMaterial"
         />
-      </el-dialog>
-    </el-row>
+      </ElDialog>
+    </ElRow>
   </div>
 </template>
 

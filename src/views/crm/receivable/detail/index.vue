@@ -25,7 +25,7 @@ const { currentRoute } = useRouter()
 
 const receivableId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmReceivableRespVO>({} as CrmReceivableRespVO)
+const detailData = ref<Partial<CrmReceivableRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表，提供写权限判断
 const formRef = ref<InstanceType<typeof ReceivableForm>>()
@@ -78,23 +78,23 @@ onMounted(async () => {
 
 <template>
   <ReceivableDetailsHeader v-loading="loading" :receivable="detailData">
-    <el-button
+    <ElButton
       v-if="permissionListRef?.validateWrite && detailData.auditStatus === CrmAuditStatusEnum.DRAFT"
       v-hasPermi="['crm:receivable:update']"
       @click="handleEdit"
     >
       编辑
-    </el-button>
+    </ElButton>
   </ReceivableDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="详细资料">
+  <ElCol>
+    <ElTabs>
+      <ElTabPane label="详细资料">
         <ReceivableDetailsInfo :receivable="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
+      </ElTabPane>
+      <ElTabPane label="操作日志">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-      <el-tab-pane label="团队成员">
+      </ElTabPane>
+      <ElTabPane label="团队成员">
         <PermissionList
           ref="permissionListRef"
           :biz-id="detailData.id!"
@@ -102,10 +102,10 @@ onMounted(async () => {
           :show-action="true"
           @quit-team="handleClose"
         />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗 -->
-  <ReceivableForm ref="formRef" @success="getDetail(detailData.id)" />
+  <ReceivableForm ref="formRef" @success="getDetail(receivableId)" />
 </template>

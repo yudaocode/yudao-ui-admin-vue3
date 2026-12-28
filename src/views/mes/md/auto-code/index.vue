@@ -22,7 +22,6 @@ import AutoCodeRuleForm from './modules/form.vue'
 defineOptions({ name: 'MesAutoCode' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesMdAutoCodeRuleRespVO[]>([])
@@ -71,23 +70,28 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteAutoCodeRule(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAutoCodeRule(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出编码规则 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportAutoCodeRule(queryParams)
     download.excel(data, '编码规则.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -102,53 +106,53 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="规则编码" prop="code">
-        <el-input
+      <ElFormItem label="规则编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入规则编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="规则名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="规则名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入规则名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
-          <el-option
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </el-button>
-        <el-button @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+        <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['mes:auto-code-rule:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -156,57 +160,57 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:auto-code-rule:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="规则编码" align="center" prop="code" width="150" />
-      <el-table-column label="规则名称" align="center" prop="name" width="200" />
-      <el-table-column label="规则描述" align="center" prop="description" show-overflow-tooltip />
-      <el-table-column label="最大长度" align="center" prop="maxLength" width="100" />
-      <el-table-column label="是否补齐" align="center" prop="padded" width="100">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="规则编码" align="center" prop="code" width="150" />
+      <ElTableColumn label="规则名称" align="center" prop="name" width="200" />
+      <ElTableColumn label="规则描述" align="center" prop="description" show-overflow-tooltip />
+      <ElTableColumn label="最大长度" align="center" prop="maxLength" width="100" />
+      <ElTableColumn label="是否补齐" align="center" prop="padded" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.padded" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" prop="remark" show-overflow-tooltip />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+      <ElTableColumn label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:auto-code-rule:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mes:auto-code-rule:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

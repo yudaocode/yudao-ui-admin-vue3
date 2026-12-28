@@ -9,7 +9,6 @@ import { createAccount, getAccount, updateAccount } from '@/api/mp/account'
 defineOptions({ name: 'MpAccountForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -65,11 +64,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createAccount(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAccount(data as MpAccountUpdateReqVO)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -98,71 +96,71 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" />
-      </el-form-item>
-      <el-form-item label="微信号" prop="account">
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名称" />
+      </ElFormItem>
+      <ElFormItem label="微信号" prop="account">
         <template #label>
           <span>
-            <el-tooltip
+            <ElTooltip
               content="在微信公众平台（mp.weixin.qq.com）的菜单 [设置与开发 - 公众号设置 - 账号详情] 中能找到「微信号」"
               placement="top"
             >
               <Icon icon="ep:question-filled" style="vertical-align: middle" />
-            </el-tooltip>
+            </ElTooltip>
             微信号
           </span>
         </template>
-        <el-input v-model="formData.account" placeholder="请输入微信号" />
-      </el-form-item>
-      <el-form-item label="appId" prop="appId">
+        <ElInput v-model="formData.account" placeholder="请输入微信号" />
+      </ElFormItem>
+      <ElFormItem label="appId" prop="appId">
         <template #label>
           <span>
-            <el-tooltip
+            <ElTooltip
               content="在微信公众平台（mp.weixin.qq.com）的菜单 [设置与开发 - 公众号设置 - 基本设置] 中能找到「开发者ID(AppID)」"
               placement="top"
             >
               <Icon icon="ep:question-filled" style="vertical-align: middle" />
-            </el-tooltip>
+            </ElTooltip>
             appId
           </span>
         </template>
-        <el-input v-model="formData.appId" placeholder="请输入公众号 appId" />
-      </el-form-item>
-      <el-form-item label="appSecret" prop="appSecret">
+        <ElInput v-model="formData.appId" placeholder="请输入公众号 appId" />
+      </ElFormItem>
+      <ElFormItem label="appSecret" prop="appSecret">
         <template #label>
           <span>
-            <el-tooltip
+            <ElTooltip
               content="在微信公众平台（mp.weixin.qq.com）的菜单 [设置与开发 - 公众号设置 - 基本设置] 中能找到「开发者密码(AppSecret)」"
               placement="top"
             >
               <Icon icon="ep:question-filled" style="vertical-align: middle" />
-            </el-tooltip>
+            </ElTooltip>
             appSecret
           </span>
         </template>
-        <el-input v-model="formData.appSecret" placeholder="请输入公众号 appSecret" />
-      </el-form-item>
-      <el-form-item label="token" prop="token">
-        <el-input v-model="formData.token" placeholder="请输入公众号token" />
-      </el-form-item>
-      <el-form-item label="消息加解密密钥" prop="aesKey">
-        <el-input v-model="formData.aesKey" placeholder="请输入消息加解密密钥" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
-      </el-form-item>
-    </el-form>
+        <ElInput v-model="formData.appSecret" placeholder="请输入公众号 appSecret" />
+      </ElFormItem>
+      <ElFormItem label="token" prop="token">
+        <ElInput v-model="formData.token" placeholder="请输入公众号token" />
+      </ElFormItem>
+      <ElFormItem label="消息加解密密钥" prop="aesKey">
+        <ElInput v-model="formData.aesKey" placeholder="请输入消息加解密密钥" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入备注" type="textarea" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

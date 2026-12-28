@@ -13,7 +13,7 @@ export interface SearchProperty {
   style: ComponentStyle
 }
 
-// 文字位置
+/** 文字位置 */
 export type PlaceholderPosition = 'left' | 'center'
 
 // 定义组件

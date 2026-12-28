@@ -117,15 +117,15 @@ function cancelEditTitle() {
 </script>
 
 <template>
-  <el-aside
+  <ElAside
     width="240px"
     class="h-full flex flex-col overflow-hidden border-r border-r-[var(--el-border-color-lighter)] border-r-solid bg-[var(--el-fill-color-light)]"
   >
     <!-- 新会话 -->
     <div class="px-12px pb-8px pt-12px">
-      <el-button type="primary" plain class="!w-1/1" @click="emit('create')">
+      <ElButton type="primary" plain class="!w-1/1" @click="emit('create')">
         <Icon icon="ep:plus" class="mr-5px" /> 新会话
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 会话列表 -->
@@ -149,7 +149,7 @@ function cancelEditTitle() {
           @keydown.enter.self="emit('select', item)"
         >
           <!-- 编辑标题 -->
-          <el-input
+          <ElInput
             v-if="editingId === item.id"
             :ref="setTitleInputRef"
             v-model="editingTitle"
@@ -202,7 +202,7 @@ function cancelEditTitle() {
           </template>
         </div>
       </div>
-      <el-empty
+      <ElEmpty
         v-if="!loading && sessionList.length === 0"
         description="暂无会话"
         :image-size="60"
@@ -211,8 +211,8 @@ function cancelEditTitle() {
 
     <!-- 底部：全屏切换 -->
     <div class="flex items-center justify-end px-12px py-8px">
-      <el-tooltip :content="fullscreen ? '退出全屏' : '全屏'" placement="top">
-        <el-button
+      <ElTooltip :content="fullscreen ? '退出全屏' : '全屏'" placement="top">
+        <ElButton
           text
           circle
           size="small"
@@ -220,10 +220,10 @@ function cancelEditTitle() {
           @click="emit('toggle-fullscreen')"
         >
           <Icon :icon="fullscreen ? 'zmdi:fullscreen-exit' : 'zmdi:fullscreen'" :size="16" />
-        </el-button>
-      </el-tooltip>
+        </ElButton>
+      </ElTooltip>
     </div>
-  </el-aside>
+  </ElAside>
 </template>
 
 <style scoped>

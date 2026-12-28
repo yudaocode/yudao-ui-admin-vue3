@@ -61,7 +61,9 @@ export const getAndonRecordPage = async (params: MesProAndonRecordPageReqVO) => 
 
 /** 查询安灯呼叫记录 */
 export const getAndonRecord = async (id: number) => {
-  return await request.get<MesProAndonRecordRespVO>({ url: `/mes/pro/andon-record/get?id=` + id })
+  return await request.get<MesProAndonRecordRespVO | null>({
+    url: `/mes/pro/andon-record/get?id=` + id
+  })
 }
 
 /** 新增安灯呼叫记录 */

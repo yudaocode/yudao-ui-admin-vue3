@@ -45,23 +45,18 @@ const { errorMessage, errorTitle, messages, reload, status, unsupportedMessage }
       element-loading-background="transparent"
       :element-loading-text="messages.engineLoading"
     >
-      <el-empty v-if="status === 'empty'" :description="messages.empty" :image-size="96" />
-      <el-result
+      <ElEmpty v-if="status === 'empty'" :description="messages.empty" :image-size="96" />
+      <ElResult
         v-else-if="status === 'unsupported'"
         icon="info"
         :sub-title="unsupportedMessage"
         :title="messages.unsupportedTitle"
       />
-      <el-result
-        v-else-if="errorTitle"
-        icon="warning"
-        :sub-title="errorMessage"
-        :title="errorTitle"
-      >
+      <ElResult v-else-if="errorTitle" icon="warning" :sub-title="errorMessage" :title="errorTitle">
         <template #extra>
-          <el-button type="primary" @click="reload">{{ messages.retry }}</el-button>
+          <ElButton type="primary" @click="reload">{{ messages.retry }}</ElButton>
         </template>
-      </el-result>
+      </ElResult>
     </div>
   </div>
 </template>

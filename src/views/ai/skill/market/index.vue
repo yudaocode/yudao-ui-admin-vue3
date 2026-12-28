@@ -60,34 +60,34 @@ onMounted(handleRefresh)
   <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="技能名称" prop="name">
-        <el-input
+      <ElFormItem label="技能名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入技能名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 卡片列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-row :gutter="16">
-        <el-col
+      <ElRow :gutter="16">
+        <ElCol
           v-for="item in list"
           :key="item.id"
           :xs="24"
@@ -98,19 +98,19 @@ onMounted(handleRefresh)
         >
           <MarketCard :title="item.name" :description="item.description" icon="ep:magic-stick">
             <template #meta>
-              <el-tag size="small" type="info">v{{ item.version }}</el-tag>
+              <ElTag size="small" type="info">v{{ item.version }}</ElTag>
               <span class="flex items-center gap-2px">
                 <Icon icon="ep:document" :size="12" /> {{ item.fileCount ?? 0 }} 个文件
               </span>
             </template>
             <template #actions>
-              <el-button type="primary" link @click="handleView(item)">
+              <ElButton type="primary" link @click="handleView(item)">
                 <Icon icon="ep:view" class="mr-4px" /> 查看
-              </el-button>
+              </ElButton>
             </template>
           </MarketCard>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </div>
     <!-- 分页 -->
     <Pagination

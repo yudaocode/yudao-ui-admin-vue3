@@ -203,7 +203,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-form
+  <ElForm
     v-show="getShow"
     ref="formLogin"
     :model="loginData.loginForm"
@@ -213,15 +213,15 @@ onMounted(() => {
     label-width="120px"
     size="large"
   >
-    <el-row class="mx-[-10px]">
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
+    <ElRow class="mx-[-10px]">
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
           <LoginFormTitle class="w-full" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item v-if="tenantEnable" prop="tenantId">
-          <el-select
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem v-if="tenantEnable" prop="tenantId">
+          <ElSelect
             v-model="loginData.loginForm.tenantId"
             :placeholder="t('login.tenantNamePlaceholder')"
             class="w-full"
@@ -230,28 +230,28 @@ onMounted(() => {
             <template #prefix>
               <Icon icon="ep:house" />
             </template>
-            <el-option
+            <ElOption
               v-for="item in tenantList"
               :key="item.id"
               :label="item.name"
               :value="item.id"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="username">
-          <el-input
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="username">
+          <ElInput
             v-model="loginData.loginForm.username"
             :placeholder="t('login.usernamePlaceholder')"
             autocomplete="username"
             :prefix-icon="iconAvatar"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="password">
-          <el-input
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="password">
+          <ElInput
             v-model="loginData.loginForm.password"
             :placeholder="t('login.passwordPlaceholder')"
             autocomplete="current-password"
@@ -260,35 +260,35 @@ onMounted(() => {
             type="password"
             @keyup.enter.stop="getCode()"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px mt-[-20px] mb-[-20px]">
-        <el-form-item>
-          <el-row justify="space-between" style="width: 100%">
-            <el-col :span="6">
-              <el-checkbox v-model="loginData.loginForm.rememberMe">
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px mt-[-20px] mb-[-20px]">
+        <ElFormItem>
+          <ElRow justify="space-between" style="width: 100%">
+            <ElCol :span="6">
+              <ElCheckbox v-model="loginData.loginForm.rememberMe">
                 {{ t('login.remember') }}
-              </el-checkbox>
-            </el-col>
-            <el-col :offset="6" :span="12">
-              <el-link
+              </ElCheckbox>
+            </ElCol>
+            <ElCol :offset="6" :span="12">
+              <ElLink
                 class="float-right"
                 type="primary"
                 @click="setLoginState(LoginStateEnum.RESET_PASSWORD)"
               >
                 {{ t('login.forgetPassword') }}
-              </el-link>
-            </el-col>
-          </el-row>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <el-button :loading="loginLoading" class="w-full" type="primary" @click="getCode()">
+              </ElLink>
+            </ElCol>
+          </ElRow>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
+          <ElButton :loading="loginLoading" class="w-full" type="primary" @click="getCode()">
             {{ t('login.login') }}
-          </el-button>
-        </el-form-item>
-      </el-col>
+          </ElButton>
+        </ElFormItem>
+      </ElCol>
       <Verify
         v-if="loginData.captchaEnable === 'true'"
         ref="verify"
@@ -297,30 +297,30 @@ onMounted(() => {
         mode="pop"
         @success="handleLogin"
       />
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <el-row :gutter="5" justify="space-between" style="width: 100%">
-            <el-col :span="8">
-              <el-button class="w-full" @click="setLoginState(LoginStateEnum.MOBILE)">
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
+          <ElRow :gutter="5" justify="space-between" style="width: 100%">
+            <ElCol :span="8">
+              <ElButton class="w-full" @click="setLoginState(LoginStateEnum.MOBILE)">
                 {{ t('login.btnMobile') }}
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button class="w-full" @click="handleQrcodeLogin">
+              </ElButton>
+            </ElCol>
+            <ElCol :span="8">
+              <ElButton class="w-full" @click="handleQrcodeLogin">
                 {{ t('login.btnQRCode') }}
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button class="w-full" @click="setLoginState(LoginStateEnum.REGISTER)">
+              </ElButton>
+            </ElCol>
+            <ElCol :span="8">
+              <ElButton class="w-full" @click="setLoginState(LoginStateEnum.REGISTER)">
                 {{ t('login.btnRegister') }}
-              </el-button>
-            </el-col>
-          </el-row>
-        </el-form-item>
-      </el-col>
-      <el-divider content-position="center">{{ t('login.otherLogin') }}</el-divider>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
+              </ElButton>
+            </ElCol>
+          </ElRow>
+        </ElFormItem>
+      </ElCol>
+      <ElDivider content-position="center">{{ t('login.otherLogin') }}</ElDivider>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
           <div class="w-full flex justify-between">
             <Icon
               v-for="(item, key) in socialList"
@@ -332,25 +332,25 @@ onMounted(() => {
               @click="doSocialLogin(item.type)"
             />
           </div>
-        </el-form-item>
-      </el-col>
-      <el-divider content-position="center">萌新必读</el-divider>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
+        </ElFormItem>
+      </ElCol>
+      <ElDivider content-position="center">萌新必读</ElDivider>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
           <div class="w-full flex justify-between">
-            <el-link href="https://doc.iocoder.cn/" target="_blank">📚开发指南</el-link>
-            <el-link href="https://doc.iocoder.cn/video/" target="_blank">🔥视频教程</el-link>
-            <el-link href="https://www.iocoder.cn/Interview/good-collection/" target="_blank">
+            <ElLink href="https://doc.iocoder.cn/" target="_blank">📚开发指南</ElLink>
+            <ElLink href="https://doc.iocoder.cn/video/" target="_blank">🔥视频教程</ElLink>
+            <ElLink href="https://www.iocoder.cn/Interview/good-collection/" target="_blank">
               ⚡面试手册
-            </el-link>
-            <el-link href="http://static.yudao.iocoder.cn/mp/Aix9975.jpeg" target="_blank">
+            </ElLink>
+            <ElLink href="http://static.yudao.iocoder.cn/mp/Aix9975.jpeg" target="_blank">
               🤝外包咨询
-            </el-link>
+            </ElLink>
           </div>
-        </el-form-item>
-      </el-col>
-    </el-row>
-  </el-form>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+  </ElForm>
 </template>
 
 <style lang="scss" scoped>

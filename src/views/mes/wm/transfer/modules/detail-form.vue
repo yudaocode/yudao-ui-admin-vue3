@@ -26,11 +26,10 @@ const props = defineProps<{
   transferId: number
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑调拨明细' : '添加调拨明细'))
 const formLoading = ref(false)
 const currentLineId = ref<number>()
 const defaultData: Partial<MesWmTransferDetailRespVO> = {
@@ -58,7 +57,6 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = detailId ? '编辑调拨明细' : '添加调拨明细'
   currentLineId.value = lineId
   resetForm()
   // 修改时，设置数据
@@ -66,7 +64,13 @@ async function open(lineId: number, itemId?: number, detailId?: number) {
     formData.value.id = detailId
     formLoading.value = true
     try {
-      formData.value = await getTransferDetail(detailId)
+      const data = await getTransferDetail(detailId)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -95,11 +99,10 @@ async function submitForm() {
     } as MesWmTransferDetailSaveReqVO
     if (!formData.value.id) {
       await createTransferDetail(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateTransferDetail(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', currentLineId.value!)
@@ -119,45 +122,45 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
-    <el-form
+  <Dialog :title="title" v-model="dialogVisible" width="600px">
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-form-item label="物料" prop="itemId">
+      <ElFormItem label="物料" prop="itemId">
         <MdItemSelect v-model="formData.itemId" disabled />
-      </el-form-item>
-      <el-form-item label="移入仓库" prop="toWarehouseId">
+      </ElFormItem>
+      <ElFormItem label="移入仓库" prop="toWarehouseId">
         <WmWarehouseSelect v-model="formData.toWarehouseId" />
-      </el-form-item>
-      <el-form-item label="移入库区" prop="toLocationId" v-if="formData.toWarehouseId">
+      </ElFormItem>
+      <ElFormItem label="移入库区" prop="toLocationId" v-if="formData.toWarehouseId">
         <WmWarehouseLocationSelect
           v-model="formData.toLocationId"
           :warehouse-id="formData.toWarehouseId"
         />
-      </el-form-item>
-      <el-form-item label="移入库位" prop="toAreaId" v-if="formData.toLocationId">
+      </ElFormItem>
+      <ElFormItem label="移入库位" prop="toAreaId" v-if="formData.toLocationId">
         <WmWarehouseAreaSelect v-model="formData.toAreaId" :location-id="formData.toLocationId" />
-      </el-form-item>
-      <el-form-item label="数量" prop="quantity">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="数量" prop="quantity">
+        <ElInputNumber
           v-model="formData.quantity"
           :precision="2"
           :min="0"
           controls-position="right"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -1,8 +1,7 @@
 <script lang="ts" setup>
 import type { ImGroupRequestRespVO } from '@/api/im/group/request'
-import { computed, ref, watch } from 'vue'
 
-import { useMessage } from '@/hooks/web/useMessage'
+import { computed, watch } from 'vue'
 
 import { getGroupRequestListByGroupId } from '@/api/im/group/request'
 import { ImGroupRequestHandleResult } from '@/utils/constants'
@@ -21,10 +20,9 @@ const loading = ref(false)
 const groupList = ref<ImGroupRequestRespVO[]>([])
 const actingId = ref<number | null>(null)
 
-/** 数据源：单群模式用 fetch 回来的 groupList；全局模式直接读 store.unhandledList，处理后 store 自动 reactive 同步 */
 const list = computed<ImGroupRequestRespVO[]>(() =>
   groupId.value ? groupList.value : groupRequestStore.unhandledList
-)
+) // 数据源：单群模式用 fetch 回来的 groupList；全局模式直接读 store.unhandledList，处理后 store 自动 reactive 同步
 
 const latest = computed(() => list.value[0] || null) // 顶部卡片：最新一条；空数组时为 null
 const histories = computed(() => list.value.slice(1)) // 历史列表：除最新一条外的其余
@@ -155,7 +153,7 @@ defineExpose({
     - 顶部最新一条卡片化突出（带申请理由），其余按 id 倒序紧凑列表
     - 同意 / 拒绝走 groupRequestStore 的 action，处理后本地更新 handleResult 让按钮转灰态
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     title="进群申请"
     width="560px"
@@ -164,7 +162,7 @@ defineExpose({
   >
     <div v-loading="loading" class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-1">
       <!-- 空态 -->
-      <el-empty v-if="!loading && list.length === 0" description="暂无进群申请" />
+      <ElEmpty v-if="!loading && list.length === 0" description="暂无进群申请" />
 
       <!-- 顶部卡片：最新一条 -->
       <div
@@ -313,7 +311,7 @@ defineExpose({
         </div>
       </div>
     </div>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped>

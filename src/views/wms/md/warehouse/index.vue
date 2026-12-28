@@ -13,7 +13,6 @@ import WarehouseForm from './modules/form.vue'
 defineOptions({ name: 'WmsWarehouse' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<WmsWarehouseRespVO[]>([])
@@ -61,23 +60,28 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteWarehouse(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteWarehouse(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出仓库 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportWarehouse(queryParams)
     download.excel(data, '仓库.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -92,45 +96,45 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="仓库名称" prop="name">
-        <el-input
+      <ElFormItem label="仓库名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           class="!w-240px"
           clearable
           placeholder="请输入仓库名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="仓库编号" prop="code">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="仓库编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           class="!w-240px"
           clearable
           placeholder="请输入仓库编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['wms:warehouse:create']" plain type="primary" @click="handleForm()">
+        </ElButton>
+        <ElButton v-hasPermi="['wms:warehouse:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['wms:warehouse:export']"
           :loading="exportLoading"
           plain
@@ -139,46 +143,46 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:download" />
           导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="仓库名称" prop="name" />
-      <el-table-column align="center" label="仓库编号" prop="code" />
-      <el-table-column align="center" label="备注" prop="remark" />
-      <el-table-column align="center" label="排序" prop="sort" width="100" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="仓库名称" prop="name" />
+      <ElTableColumn align="center" label="仓库编号" prop="code" />
+      <ElTableColumn align="center" label="备注" prop="remark" />
+      <ElTableColumn align="center" label="排序" prop="sort" width="100" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作" width="210">
+      <ElTableColumn align="center" label="操作" width="210">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['wms:warehouse:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['wms:warehouse:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

@@ -29,7 +29,7 @@ export const getConversationList = async () => {
 
 /** 查询客服会话 */
 export const getConversation = async (id: number) => {
-  return await request.get<KeFuConversationRespVO>({
+  return await request.get<KeFuConversationRespVO | null>({
     url: '/promotion/kefu-conversation/get?id=' + id
   })
 }

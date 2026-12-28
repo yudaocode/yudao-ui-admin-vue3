@@ -3,13 +3,12 @@
 import type { MpFreePublishItem, MpFreePublishPageReqVO } from '@/api/mp/free-publish'
 
 import { deleteFreePublish, getFreePublishPage } from '@/api/mp/free-publish'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 import { WxNews } from '@/views/mp/components/wx-news'
 
 defineOptions({ name: 'MpFreePublish' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -43,12 +42,14 @@ async function handleRefresh() {
 async function handleDelete(item: MpFreePublishItem) {
   try {
     await message.delConfirm('删除后用户将无法访问此页面，确定删除？')
-    // 发起删除
-    await deleteFreePublish(queryParams.accountId, item.articleId)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteFreePublish(queryParams.accountId, item.articleId)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 </script>
 
@@ -57,17 +58,17 @@ async function handleDelete(item: MpFreePublishItem) {
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="公众号" prop="accountId">
+        <MpAccountSelect auto-select @change="onAccountChanged" />
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
@@ -80,16 +81,16 @@ async function handleDelete(item: MpFreePublishItem) {
         :key="item.articleId"
       >
         <WxNews :articles="item.content.newsItem" />
-        <el-row justify="center" class="ope-row">
-          <el-button
+        <ElRow justify="center" class="ope-row">
+          <ElButton
             type="danger"
             circle
             @click="handleDelete(item)"
             v-hasPermi="['mp:free-publish:delete']"
           >
             <Icon icon="ep:delete" />
-          </el-button>
-        </el-row>
+          </ElButton>
+        </ElRow>
       </div>
     </div>
     <!-- 分页 -->

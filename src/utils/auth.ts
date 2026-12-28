@@ -1,5 +1,6 @@
+import type { AuthLoginRespVO } from '@/api/login/types'
+
 import { useCache, CACHE_KEY } from '@/hooks/web/useCache'
-import { TokenType } from '@/api/login/types'
 
 const { wsCache } = useCache()
 
@@ -17,7 +18,7 @@ export const getRefreshToken = () => {
 }
 
 /** 设置token */
-export const setToken = (token: TokenType) => {
+export const setToken = (token: AuthLoginRespVO) => {
   wsCache.set(RefreshTokenKey, token.refreshToken)
   wsCache.set(AccessTokenKey, token.accessToken)
 }
@@ -61,7 +62,9 @@ const getLoginFormExpireSeconds = (): number => {
     if (typeof expireTime === 'number') {
       return Math.floor((expireTime - Date.now()) / 1000)
     }
-  } catch {}
+  } catch {
+    return LOGIN_FORM_EXPIRE_SECONDS
+  }
   return LOGIN_FORM_EXPIRE_SECONDS
 }
 

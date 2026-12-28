@@ -170,7 +170,7 @@ function handleExceed() {
 <template>
   <!-- 多图 -->
   <div v-if="multiple" class="upload-box is-multiple" :style="uploadStyle">
-    <el-upload
+    <ElUpload
       v-model:file-list="fileList"
       :accept="acceptString"
       :action="uploadUrl"
@@ -203,7 +203,7 @@ function handleExceed() {
           </div>
         </div>
       </template>
-    </el-upload>
+    </ElUpload>
     <div class="el-upload__tip">
       <slot name="tip"></slot>
     </div>
@@ -211,7 +211,7 @@ function handleExceed() {
 
   <!-- 单图 -->
   <div v-else class="upload-box is-single" :style="uploadStyle">
-    <el-upload
+    <ElUpload
       :id="uuid"
       :accept="acceptString"
       :action="uploadUrl"
@@ -248,7 +248,7 @@ function handleExceed() {
           </slot>
         </div>
       </template>
-    </el-upload>
+    </ElUpload>
     <div class="el-upload__tip">
       <slot name="tip"></slot>
     </div>

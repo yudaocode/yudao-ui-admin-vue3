@@ -45,7 +45,7 @@ function cancelEdit() {
   jsonError.value = '' // 重置错误状态
 }
 
-/** 保存设备配置：JSON 合法才回写解析后的配置并提交 */
+/** 保存设备配置 */
 async function saveConfig() {
   let value: any
   try {
@@ -54,54 +54,47 @@ async function saveConfig() {
     message.error(`JSON格式错误，请修正后再提交！${(error as Error).message}`)
     return
   }
-  config.value = value
-  await updateDeviceConfig()
-  isEditing.value = false
+  loading.value = true
+  try {
+    // 提交请求
+    await updateDevice({
+      id: props.device.id,
+      config: JSON.stringify(value)
+    } as IotDeviceRespVO)
+    config.value = value
+    isEditing.value = false
+    message.success('更新成功！')
+    emit('success')
+  } finally {
+    loading.value = false
+  }
 }
 
 /** 推送设备配置 */
 async function handleConfigPush() {
   try {
     await message.confirm('确定要推送配置到设备吗？此操作将远程更新设备配置。', '配置推送确认')
-
-    pushLoading.value = true
-
+  } catch {
+    return
+  }
+  pushLoading.value = true
+  try {
     // 发起推送
     await sendDeviceMessage({
       deviceId: props.device.id,
       method: IotDeviceMessageMethodEnum.CONFIG_PUSH.method,
       params: config.value
     })
-
     message.success('配置推送成功！')
-  } catch {
   } finally {
     pushLoading.value = false
-  }
-}
-
-/** 更新设备配置 */
-async function updateDeviceConfig() {
-  try {
-    // 提交请求
-    loading.value = true
-    await updateDevice({
-      id: props.device.id,
-      config: JSON.stringify(config.value)
-    } as IotDeviceRespVO)
-    message.success('更新成功！')
-    emit('success')
-  } catch (error) {
-    console.error(error)
-  } finally {
-    loading.value = false
   }
 }
 </script>
 
 <template>
   <div>
-    <el-alert
+    <ElAlert
       title="支持远程更新设备的配置文件(JSON 格式)，可以在下方编辑配置模板，对设备的系统参数、网络参数等进行远程配置。配置完成后，需点击「下发」按钮，设备即可进行远程配置。"
       type="info"
       show-icon
@@ -130,8 +123,8 @@ async function updateDeviceConfig() {
       <JsonViewer :value="viewerConfig" copyable expanded />
     </div>
     <div class="mt-5 text-center">
-      <el-button v-if="isEditing" @click="cancelEdit">取消</el-button>
-      <el-button
+      <ElButton v-if="isEditing" @click="cancelEdit">取消</ElButton>
+      <ElButton
         v-if="isEditing"
         type="primary"
         @click="saveConfig"
@@ -139,9 +132,9 @@ async function updateDeviceConfig() {
         v-hasPermi="['iot:device:update']"
       >
         保存
-      </el-button>
-      <el-button v-else @click="enableEdit" v-hasPermi="['iot:device:update']">编辑</el-button>
-      <el-button
+      </ElButton>
+      <ElButton v-else @click="enableEdit" v-hasPermi="['iot:device:update']">编辑</ElButton>
+      <ElButton
         v-if="!isEditing"
         type="success"
         @click="handleConfigPush"
@@ -149,7 +142,7 @@ async function updateDeviceConfig() {
         v-hasPermi="['iot:device:message-send']"
       >
         配置推送
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

@@ -1,4 +1,5 @@
 import type { MessageDO, SettingDO } from '../home/types'
+
 import { toRaw } from 'vue'
 
 import { isPositiveId, parseId, compareId } from '@/utils'
@@ -373,7 +374,14 @@ export class DbClient {
       } catch (e) {
         try {
           tx.abort()
-        } catch {}
+        } catch (abortError) {
+          // 事务已提交或已自动中止（如请求失败）时 abort 会抛 InvalidStateError，无需再中止
+          const finished =
+            abortError instanceof DOMException && abortError.name === 'InvalidStateError'
+          if (!finished) {
+            throw abortError
+          }
+        }
         await done.catch(() => undefined)
         throw e
       }
@@ -474,7 +482,10 @@ export function parseClientConversationId(
   if (!Number.isFinite(type) || !isPositiveId(targetId)) {
     return null
   }
-  return { type, targetId }
+  return {
+    type,
+    targetId
+  }
 }
 
 /** 服务端消息主键 */

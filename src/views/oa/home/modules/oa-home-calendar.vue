@@ -71,14 +71,14 @@ onMounted(getList)
 <template>
   <OaHomePanel title="行事历" v-loading="loading">
     <template #actions>
-      <el-button link type="primary" @click="push('/oa/schedule/calendar')">日程管理</el-button>
+      <ElButton link type="primary" @click="push('/oa/schedule/calendar')">日程管理</ElButton>
     </template>
 
     <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
       加载失败，
-      <el-button link type="primary" @click="getList">重新加载</el-button>
+      <ElButton link type="primary" @click="getList">重新加载</ElButton>
     </div>
-    <el-calendar v-model="selectedDate" class="home-calendar">
+    <ElCalendar v-model="selectedDate" class="home-calendar">
       <template #header>
         <strong>{{ formatDate(selectedDate, 'YYYY 年 MM 月') }}</strong>
       </template>
@@ -92,12 +92,12 @@ onMounted(getList)
           </i>
         </div>
       </template>
-    </el-calendar>
+    </ElCalendar>
 
     <!-- 选中日期的日程 -->
     <div class="min-h-90px border-t border-[var(--el-border-color-lighter)] pt-12px">
       <div class="mb-8px text-13px font-600">{{ formatDate(selectedDate, 'MM 月 DD 日日程') }}</div>
-      <el-empty v-if="selectedSchedules.length === 0" :image-size="48" description="暂无日程" />
+      <ElEmpty v-if="selectedSchedules.length === 0" :image-size="48" description="暂无日程" />
       <div
         v-for="item in selectedSchedules"
         v-else

@@ -48,7 +48,7 @@ const emit = defineEmits<{
 const dialogRef = ref<InstanceType<typeof DvMachinerySelectDialog>>()
 const hovering = ref(false)
 
-const selectedItem = ref<MesDvMachineryRespVO | undefined>()
+const selectedItem = ref<MesDvMachineryRespVO | null>()
 
 const displayLabel = computed(() => selectedItem.value?.name ?? '') // 输入框显示文本：只展示设备名称，保持简洁
 
@@ -122,7 +122,7 @@ function handleSelected(rows: MesDvMachineryRespVO[]) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+    <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
           <div>设备编码：{{ selectedItem.code }}</div>
@@ -131,7 +131,7 @@ function handleSelected(rows: MesDvMachineryRespVO[]) {
           <div v-if="selectedItem.specification">规格型号：{{ selectedItem.specification }}</div>
         </div>
       </template>
-      <el-input
+      <ElInput
         :model-value="displayLabel"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -139,7 +139,7 @@ function handleSelected(rows: MesDvMachineryRespVO[]) {
         :suffix-icon="suffixIcon"
         :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
       />
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 弹窗必须放在 div 外部，否则弹窗内的点击事件会冒泡到 div 触发 handleClick -->
   <DvMachinerySelectDialog ref="dialogRef" :multiple="false" @selected="handleSelected" />

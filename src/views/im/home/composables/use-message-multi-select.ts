@@ -1,5 +1,6 @@
 import type { Message } from '../types'
-import { computed, reactive } from 'vue'
+
+import { computed } from 'vue'
 
 /**
  * 消息多选模式
@@ -16,8 +17,7 @@ const state = reactive({
   selectedClientMessageIds: [] as string[]
 })
 
-/** 已选 clientMessageId 集合；MessageItem 大量 has 查询走它，避免 array.includes O(N²) */
-const selectedIdSet = computed(() => new Set(state.selectedClientMessageIds))
+const selectedIdSet = computed(() => new Set(state.selectedClientMessageIds)) // 已选 clientMessageId 集合；MessageItem 大量 has 查询走它，避免 array.includes O(N²)
 
 /** 进入多选模式，可附带初始勾选项 */
 function enter(initialMessage?: Message) {
@@ -44,5 +44,11 @@ function toggle(message: Message) {
 
 /** 消息多选（模块级共享状态） */
 export function useMessageMultiSelect() {
-  return { state, selectedIdSet, enter, exit, toggle }
+  return {
+    state,
+    selectedIdSet,
+    enter,
+    exit,
+    toggle
+  }
 }

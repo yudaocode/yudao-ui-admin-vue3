@@ -11,7 +11,6 @@ import {
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -63,11 +62,10 @@ async function submitForm() {
     const data = formData.value
     if (data.id) {
       await updateDemo03Course(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDemo03Course(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -87,23 +85,23 @@ defineExpose({ open })
 </script>
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名字" />
-      </el-form-item>
-      <el-form-item label="分数" prop="score">
-        <el-input v-model="formData.score" placeholder="请输入分数" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="名字" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名字" />
+      </ElFormItem>
+      <ElFormItem label="分数" prop="score">
+        <ElInput v-model="formData.score" placeholder="请输入分数" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

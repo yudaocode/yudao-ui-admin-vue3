@@ -9,7 +9,6 @@ import { createProperty, getProperty, updateProperty } from '@/api/mall/product/
 defineOptions({ name: 'ProductPropertyForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -56,11 +55,10 @@ async function submitForm() {
     const data = formData.value
     if (!formData.value.id) {
       await createProperty(data as ProductPropertySaveReqVO)
-      message.success(t('common.createSuccess'))
     } else {
       await updateProperty(data as ProductPropertySaveReqVO)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
@@ -84,23 +82,23 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入内容" type="textarea" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名称" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入内容" type="textarea" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

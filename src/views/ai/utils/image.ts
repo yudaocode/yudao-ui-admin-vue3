@@ -227,7 +227,10 @@ export function getSizeRatio(width: number, height: number) {
 /** 解析 宽x高 */
 export function parseSize(size: string) {
   const [width, height] = size.split('x').map(Number)
-  return { width, height }
+  return {
+    width,
+    height
+  }
 }
 
 // ========== Midjourney ==========
@@ -477,15 +480,4 @@ export function isMjHiddenButton(customId: string) {
 /** 是否 Midjourney 局部重绘按钮 */
 export function isMjInpaintButton(customId: string) {
   return customId.includes('Inpaint')
-}
-
-/** 生成方式标签的颜色 */
-export function getImageModeTagType(mode: number) {
-  if (mode === AiImageModeEnum.DRAW) {
-    return 'primary'
-  }
-  if (mode === AiImageModeEnum.MIDJOURNEY_ACTION || mode === AiImageModeEnum.MIDJOURNEY_MODAL) {
-    return 'warning'
-  }
-  return 'success'
 }

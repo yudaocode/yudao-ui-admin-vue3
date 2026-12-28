@@ -127,10 +127,10 @@ defineExpose({ load })
 </script>
 
 <template>
-  <el-skeleton :loading="loading" animated>
+  <ElSkeleton :loading="loading" animated>
     <template #template>
       <div class="mb-16px grid grid-cols-4 gap-16px lt-sm:grid-cols-1 lt-xl:grid-cols-2">
-        <el-skeleton-item
+        <ElSkeletonItem
           v-for="item in 4"
           :key="item"
           class="h-174px w-full rounded-[var(--wms-card-radius)]"
@@ -151,7 +151,7 @@ defineExpose({ load })
             <span class="h-8px w-8px rounded-full" :style="{ backgroundColor: item.color }"></span>
             {{ item.title }}
           </div>
-          <el-button link type="primary" @click="handleNavigate(item.routeName)">查看</el-button>
+          <ElButton link type="primary" @click="handleNavigate(item.routeName)">查看</ElButton>
         </div>
         <div class="mt-18px flex items-baseline gap-8px">
           <em class="not-italic text-[var(--el-text-color-secondary)]">合计</em>
@@ -185,5 +185,5 @@ defineExpose({ load })
         </div>
       </div>
     </div>
-  </el-skeleton>
+  </ElSkeleton>
 </template>

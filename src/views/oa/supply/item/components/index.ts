@@ -1,1 +1,1 @@
-export { default as OaSupplyItemSelect } from './oa-supply-item-select.vue'
+export { default as OaSupplyItemSelectDialog } from './select-dialog.vue'

@@ -25,7 +25,7 @@ export interface AiWorkflowNodeDebugReqVO {
 
 /** AI 工作流单节点试跑 Response VO */
 export interface AiWorkflowNodeDebugRespVO {
-  status: number // 节点状态，参见 AiWorkflowNodeRunStatusEnum 枚举：成功或失败
+  status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举：成功、失败
   inputs?: Record<string, unknown> | null // 解析引用后的输入
   outputs?: Record<string, unknown> | null // 输出，仅成功时有值
   errorMessage?: string | null // 失败原因

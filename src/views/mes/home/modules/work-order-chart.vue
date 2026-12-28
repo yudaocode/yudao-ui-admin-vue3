@@ -46,12 +46,12 @@ onMounted(loadData)
 </script>
 
 <template>
-  <el-card shadow="hover" class="h-full">
+  <ElCard shadow="hover" class="h-full">
     <template #header>
       <div class="flex justify-between items-center">
         <span class="text-16px font-600">工单状态分布</span>
       </div>
     </template>
     <Echart :options="workOrderChartOptions" :height="280" />
-  </el-card>
+  </ElCard>
 </template>

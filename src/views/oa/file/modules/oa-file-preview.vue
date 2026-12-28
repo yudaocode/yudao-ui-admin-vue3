@@ -76,10 +76,10 @@ defineExpose({ open })
       />
     </div>
     <template #footer>
-      <el-button :disabled="loading || !fileUrl" type="primary" @click="handleDownload">
+      <ElButton :disabled="loading || !fileUrl" type="primary" @click="handleDownload">
         下 载
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

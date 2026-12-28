@@ -1,17 +1,15 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 import type { TradeOrderDeliveryReqVO, TradeOrderDetailRespVO } from '@/api/mall/trade/order'
 
-import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { deliveryOrder } from '@/api/mall/trade/order'
 import { assignExistingKeys } from '@/utils'
+import { ExpressSelect } from '@/views/mall/trade/delivery/express/components'
 
 defineOptions({ name: 'OrderDeliveryForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -26,7 +24,6 @@ const formRules = reactive<FormRules<TradeOrderDeliveryReqVO>>({
   logisticsId: [{ required: true, message: '发货物流公司不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(row: TradeOrderDetailRespVO) {
@@ -56,7 +53,7 @@ async function submitForm() {
       data.logisticsNo = ''
     }
     await deliveryOrder(data as TradeOrderDeliveryReqVO)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success', true)
   } finally {
@@ -74,49 +71,41 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 初始化 */
-onMounted(async () => {
-  deliveryExpressList.value = await getSimpleDeliveryExpressList()
-})
-
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 
 <template>
   <Dialog v-model="dialogVisible" title="订单发货" width="25%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="发货方式">
-        <el-radio-group v-model="expressType">
-          <el-radio border value="express">快递物流</el-radio>
-          <el-radio border value="none">无需发货</el-radio>
-        </el-radio-group>
-      </el-form-item>
+      <ElFormItem label="发货方式">
+        <ElRadioGroup v-model="expressType">
+          <ElRadio border value="express">快递物流</ElRadio>
+          <ElRadio border value="none">无需发货</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
       <template v-if="expressType === 'express'">
-        <el-form-item label="物流公司" prop="logisticsId">
-          <el-select v-model="formData.logisticsId" placeholder="请选择" style="width: 100%">
-            <el-option
-              v-for="item in deliveryExpressList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id!"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="物流单号">
-          <el-input v-model="formData.logisticsNo" />
-        </el-form-item>
+        <ElFormItem label="物流公司" prop="logisticsId">
+          <ExpressSelect
+            v-model="formData.logisticsId"
+            placeholder="请选择"
+            style="width: 100%"
+          />
+        </ElFormItem>
+        <ElFormItem label="物流单号">
+          <ElInput v-model="formData.logisticsNo" />
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

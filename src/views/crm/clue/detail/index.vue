@@ -25,7 +25,7 @@ const { params } = useRoute()
 
 const clueId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmClueRespVO>({} as CrmClueRespVO)
+const detailData = ref<Partial<CrmClueRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>()
 const formRef = ref<InstanceType<typeof ClueForm>>()
@@ -63,7 +63,11 @@ function handleTransfer() {
 
 /** 线索转化为客户 */
 async function handleTransform() {
-  await message.confirm(`确定将【${detailData.value.name}】转化为客户吗？`)
+  try {
+    await message.confirm(`确定将【${detailData.value.name}】转化为客户吗？`)
+  } catch {
+    return
+  }
   await transformClue(clueId.value)
   message.success(`转化客户【${detailData.value.name}】成功`)
   await getDetail()
@@ -89,41 +93,41 @@ onMounted(() => {
 
 <template>
   <ClueDetailsHeader :clue="detailData" :loading="loading">
-    <el-button
+    <ElButton
       v-if="permissionListRef?.validateWrite"
       v-hasPermi="['crm:clue:update']"
       type="primary"
       @click="handleEdit"
     >
       编辑
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="permissionListRef?.validateOwnerUser"
       v-hasPermi="['crm:clue:update']"
       type="primary"
       @click="handleTransfer"
     >
       转移
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="permissionListRef?.validateOwnerUser && !detailData.transformStatus"
       v-hasPermi="['crm:clue:update']"
       type="success"
       @click="handleTransform"
     >
       转化为客户
-    </el-button>
-    <el-button v-if="detailData.transformStatus" disabled type="success">已转化客户</el-button>
+    </ElButton>
+    <ElButton v-if="detailData.transformStatus" disabled type="success">已转化客户</ElButton>
   </ClueDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="跟进记录">
+  <ElCol>
+    <ElTabs>
+      <ElTabPane label="跟进记录">
         <FollowUpList :biz-id="clueId" :biz-type="BizTypeEnum.CRM_CLUE" />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息">
+      </ElTabPane>
+      <ElTabPane label="基本信息">
         <ClueDetailsInfo :clue="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="团队成员">
+      </ElTabPane>
+      <ElTabPane label="团队成员">
         <PermissionList
           ref="permissionListRef"
           :biz-id="detailData.id!"
@@ -131,12 +135,12 @@ onMounted(() => {
           :show-action="true"
           @quit-team="handleClose"
         />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
+      </ElTabPane>
+      <ElTabPane label="操作日志">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗 -->
   <ClueForm ref="formRef" @success="getDetail" />

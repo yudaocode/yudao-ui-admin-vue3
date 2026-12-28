@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type {
   DiyPagePropertyRespVO,
-  DiyPagePropertyUpdateRequestVO
+  DiyPagePropertyUpdateReqVO
 } from '@/api/mall/promotion/diy/page'
 
 import { ElLoading } from 'element-plus'
@@ -14,6 +14,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 defineOptions({ name: 'DiyPageDecorate' })
 
 const message = useMessage()
+const { t } = useI18n()
 const { currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 const route = useRoute()
@@ -41,8 +42,8 @@ async function submitForm() {
   // 提交请求：用全屏遮罩代替卸载编辑器，保留当前选中的组件
   const loadingInstance = ElLoading.service({ text: '保存中...' })
   try {
-    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateRequestVO)
-    message.success('保存成功')
+    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateReqVO)
+    message.success(t('common.saveSuccess'))
   } finally {
     loadingInstance.close()
   }

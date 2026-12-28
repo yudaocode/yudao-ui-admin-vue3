@@ -74,7 +74,7 @@ export const deletePackage = async (id: number) => {
 
 /** 查询装箱单 */
 export const getPackage = async (id: number) => {
-  return await request.get<MesWmPackageRespVO>({ url: '/mes/wm/package/get?id=' + id })
+  return await request.get<MesWmPackageRespVO | null>({ url: '/mes/wm/package/get?id=' + id })
 }
 
 /** 查询装箱单分页 */

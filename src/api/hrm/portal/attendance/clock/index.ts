@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 员工端考勤记录 VO
+/** 员工端考勤记录 VO */
 export interface HrmPortalAttendanceRecordRespVO {
   id: number // 打卡记录编号
   employeeId: number // 打卡员工编号
@@ -18,7 +18,7 @@ export interface HrmPortalAttendanceRecordRespVO {
   remark?: string // 备注
 }
 
-/** 获得我的考勤记录列表 */
+/** 查询我的考勤记录列表 */
 export const getAttendanceRecordList = async (year?: number, month?: number) => {
   return await request.get<HrmPortalAttendanceRecordRespVO[]>({
     url: '/hrm/portal/attendance/clock/list',

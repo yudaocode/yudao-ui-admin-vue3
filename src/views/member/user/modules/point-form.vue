@@ -8,7 +8,6 @@ import { getUser, updateUserPoint } from '@/api/member/user'
 defineOptions({ name: 'UpdatePointForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -40,6 +39,11 @@ async function open(id?: number) {
   formLoading.value = true
   try {
     const user = await getUser(id)
+    if (!user) {
+      message.error('会员用户不存在')
+      dialogVisible.value = false
+      return
+    }
     formData.value = {
       id: user.id,
       nickname: user.nickname,
@@ -75,7 +79,7 @@ async function submitForm() {
       point: formData.value.changePoint * formData.value.changeType
     }
     await updateUserPoint(data)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -96,38 +100,38 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="修改用户积分" width="600">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="用户编号" prop="id">
-        <el-input v-model="formData.id" class="!w-240px" disabled />
-      </el-form-item>
-      <el-form-item label="用户昵称" prop="nickname">
-        <el-input v-model="formData.nickname" class="!w-240px" disabled />
-      </el-form-item>
-      <el-form-item label="变动前积分" prop="point">
-        <el-input-number v-model="formData.point" class="!w-240px" disabled />
-      </el-form-item>
-      <el-form-item label="变动类型" prop="changeType">
-        <el-radio-group v-model="formData.changeType">
-          <el-radio :value="1">增加</el-radio>
-          <el-radio :value="-1">减少</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="变动积分" prop="changePoint">
-        <el-input-number v-model="formData.changePoint" :min="0" :precision="0" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="变动后积分">
-        <el-input-number v-model="pointResult" class="!w-240px" disabled />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="用户编号" prop="id">
+        <ElInput v-model="formData.id" class="!w-240px" disabled />
+      </ElFormItem>
+      <ElFormItem label="用户昵称" prop="nickname">
+        <ElInput v-model="formData.nickname" class="!w-240px" disabled />
+      </ElFormItem>
+      <ElFormItem label="变动前积分" prop="point">
+        <ElInputNumber v-model="formData.point" class="!w-240px" disabled />
+      </ElFormItem>
+      <ElFormItem label="变动类型" prop="changeType">
+        <ElRadioGroup v-model="formData.changeType">
+          <ElRadio :value="1">增加</ElRadio>
+          <ElRadio :value="-1">减少</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="变动积分" prop="changePoint">
+        <ElInputNumber v-model="formData.changePoint" :min="0" :precision="0" class="!w-240px" />
+      </ElFormItem>
+      <ElFormItem label="变动后积分">
+        <ElInputNumber v-model="pointResult" class="!w-240px" disabled />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -179,7 +179,7 @@ defineExpose({ uploading })
     @mouseleave="hideTooltipHandler"
   >
     <!-- 文件上传按钮 -->
-    <el-button
+    <ElButton
       circle
       class="upload-btn relative transition-all-200ms"
       :class="{ 'has-files': fileList.length > 0 }"
@@ -196,7 +196,7 @@ defineExpose({ uploading })
       >
         {{ fileList.length }}
       </span>
-    </el-button>
+    </ElButton>
 
     <!-- 隐藏的文件输入框 -->
     <input
@@ -241,14 +241,14 @@ defineExpose({ uploading })
             </span>
           </div>
           <div class="flex items-center gap-1 flex-shrink-0 ml-2">
-            <el-progress
+            <ElProgress
               v-if="file.uploading"
               :percentage="file.progress || 0"
               :show-text="false"
               size="small"
               class="w-60px"
             />
-            <el-button
+            <ElButton
               v-else-if="!disabled"
               link
               type="danger"
@@ -256,7 +256,7 @@ defineExpose({ uploading })
               @click="removeFile(index)"
             >
               <Icon icon="ep:close" :size="12" />
-            </el-button>
+            </ElButton>
           </div>
         </div>
       </div>

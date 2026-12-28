@@ -10,11 +10,10 @@ defineOptions({ name: 'OaDiscussionForm' })
 
 const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const isUpdate = ref(false) // 是否修改
 const formData = ref<OaDiscussionSaveReqVO>(createDefaultFormData()) // 表单数据
@@ -30,7 +29,7 @@ const discussionTypeOptions = getIntDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE) //
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '发布讨论' : '修改讨论'
+  title.value = type === 'create' ? '发布讨论' : '修改讨论'
   isUpdate.value = type === 'update'
   resetForm()
   // 修改时，加载讨论详情
@@ -108,7 +107,7 @@ async function submitForm() {
       message.success('发布成功')
     } else {
       await updateDiscussion(data)
-      message.success(t('common.updateSuccess'))
+      message.success('操作成功')
     }
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -151,8 +150,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="850px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="850px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -160,76 +159,76 @@ defineExpose({ open })
       label-width="90px"
     >
       <!-- 讨论内容 -->
-      <el-form-item label="讨论类型" prop="type">
-        <el-select v-model="formData.type" :disabled="isUpdate" placeholder="请选择讨论类型">
-          <el-option
+      <ElFormItem label="讨论类型" prop="type">
+        <ElSelect v-model="formData.type" :disabled="isUpdate" placeholder="请选择讨论类型">
+          <ElOption
             v-for="item in discussionTypeOptions"
             :key="item.value"
             :value="item.value"
             :label="item.label"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="标题" prop="title">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="标题" prop="title">
+        <ElInput
           v-model="formData.title"
           placeholder="请输入讨论标题"
           maxlength="255"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="正文" prop="content">
+      </ElFormItem>
+      <ElFormItem label="正文" prop="content">
         <Editor v-model="formData.content" height="280px" />
-      </el-form-item>
-      <el-form-item label="附件">
+      </ElFormItem>
+      <ElFormItem label="附件">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
+      </ElFormItem>
 
       <!-- 投票配置 -->
       <template v-if="formData.type === OA_DISCUSSION_TYPE.VOTE">
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <el-form-item label="允许多选" prop="voteMultiple">
-              <el-switch v-model="formData.voteMultiple" :disabled="isUpdate" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="开始时间" prop="voteStartTime">
-              <el-date-picker
+        <ElRow :gutter="20">
+          <ElCol :span="8">
+            <ElFormItem label="允许多选" prop="voteMultiple">
+              <ElSwitch v-model="formData.voteMultiple" :disabled="isUpdate" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="开始时间" prop="voteStartTime">
+              <ElDatePicker
                 v-model="formData.voteStartTime"
                 type="datetime"
                 value-format="x"
                 class="!w-full"
                 :disabled="isUpdate"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="结束时间" prop="voteEndTime">
-              <el-date-picker
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="结束时间" prop="voteEndTime">
+              <ElDatePicker
                 v-model="formData.voteEndTime"
                 type="datetime"
                 value-format="x"
                 class="!w-full"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="投票选项">
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElFormItem label="投票选项">
           <div class="w-full">
             <div
               v-for="(option, index) in formData.voteOptions"
               :key="index"
               class="mb-10px flex gap-10px"
             >
-              <el-input
+              <ElInput
                 v-model="option.title"
                 :placeholder="`选项 ${index + 1}`"
                 maxlength="200"
                 :disabled="isUpdate"
               />
-              <el-color-picker v-model="option.color" :disabled="isUpdate" />
-              <el-button
+              <ElColorPicker v-model="option.color" :disabled="isUpdate" />
+              <ElButton
                 v-if="!isUpdate"
                 type="danger"
                 link
@@ -237,18 +236,18 @@ defineExpose({ open })
                 @click="handleDeleteVoteOption(index)"
               >
                 删除
-              </el-button>
+              </ElButton>
             </div>
-            <el-button v-if="!isUpdate" plain @click="handleAddVoteOption">
+            <ElButton v-if="!isUpdate" plain @click="handleAddVoteOption">
               <Icon icon="ep:plus" /> 新增选项
-            </el-button>
+            </ElButton>
           </div>
-        </el-form-item>
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

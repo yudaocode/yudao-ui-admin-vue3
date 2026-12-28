@@ -115,18 +115,18 @@ defineExpose({ chooseFile })
         <span class="mr-4px text-[var(--el-color-danger)]">*</span>图片
       </span>
       <div v-if="src" class="flex flex-shrink-0 items-center gap-4px">
-        <el-button-group>
-          <el-button size="small" :disabled="fit || scale <= MIN_SCALE" @click="zoom(-STEP)">
+        <ElButtonGroup>
+          <ElButton size="small" :disabled="fit || scale <= MIN_SCALE" @click="zoom(-STEP)">
             <Icon icon="ep:zoom-out" />
-          </el-button>
-          <el-button size="small" class="!w-56px" @click="toggleFit">
+          </ElButton>
+          <ElButton size="small" class="!w-56px" @click="toggleFit">
             {{ fit ? '适应' : `${Math.round(scale * 100)}%` }}
-          </el-button>
-          <el-button size="small" :disabled="!fit && scale >= MAX_SCALE" @click="zoom(STEP)">
+          </ElButton>
+          <ElButton size="small" :disabled="!fit && scale >= MAX_SCALE" @click="zoom(STEP)">
             <Icon icon="ep:zoom-in" />
-          </el-button>
-        </el-button-group>
-        <el-button size="small" :disabled="disabled" @click="chooseFile">更换图片</el-button>
+          </ElButton>
+        </ElButtonGroup>
+        <ElButton size="small" :disabled="disabled" @click="chooseFile">更换图片</ElButton>
       </div>
     </div>
     <!-- 文件名单独一行，过长时省略 -->

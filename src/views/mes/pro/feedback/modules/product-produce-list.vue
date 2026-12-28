@@ -48,19 +48,19 @@ watch(
 
 <template>
   <div class="overflow-hidden">
-    <el-table v-loading="loading" :data="list" stripe>
-      <el-table-column label="物资编码" align="center" prop="itemCode" min-width="120" />
-      <el-table-column label="物资名称" align="center" prop="itemName" min-width="140" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="产出数量" align="center" prop="quantity" min-width="100" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" min-width="80" />
-      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
-      <el-table-column label="质量状态" align="center" prop="qualityStatus" min-width="100">
+    <ElTable v-loading="loading" :data="list" stripe>
+      <ElTableColumn label="物资编码" align="center" prop="itemCode" min-width="120" />
+      <ElTableColumn label="物资名称" align="center" prop="itemName" min-width="140" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="产出数量" align="center" prop="quantity" min-width="100" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" min-width="80" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" min-width="120" />
+      <ElTableColumn label="质量状态" align="center" prop="qualityStatus" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="scope.row.qualityStatus" />
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

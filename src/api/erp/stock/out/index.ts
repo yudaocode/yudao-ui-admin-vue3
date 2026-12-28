@@ -7,7 +7,7 @@ export interface ErpStockOutPageReqVO extends PageParam {
   outTime?: string[] // 出库时间
   status?: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
 }
@@ -95,7 +95,7 @@ export const getStockOutPage = async (params: ErpStockOutPageReqVO) => {
 
 /** 查询其它出库单 */
 export const getStockOut = async (id: number) => {
-  return await request.get<ErpStockOutRespVO>({ url: `/erp/stock-out/get?id=` + id })
+  return await request.get<ErpStockOutRespVO | null>({ url: `/erp/stock-out/get?id=` + id })
 }
 
 /** 新增其它出库单 */
@@ -119,7 +119,7 @@ export const updateStockOutStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除其它出库单 */
+/** 批量删除其它出库单 */
 export const deleteStockOut = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/stock-out/delete`,

@@ -2,7 +2,6 @@
 <script setup lang="ts">
 import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai/sandbox'
 import type { FormInstance } from 'element-plus'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { getIntDictOptions } from '@/utils/dict'
 import {
@@ -19,18 +18,17 @@ import {
   testSandboxConfig,
   updateSandboxConfig
 } from '@/api/ai/sandbox'
-import { getSimpleUserList } from '@/api/system/user'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AiSandboxForm' })
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}沙箱配置`)
+const formLoading = ref(false)
 /** 默认表单数据 */
 function createFormData(): AiSandboxConfigSaveReqVO {
   return {
@@ -138,7 +136,6 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([]) // 可选用户：本租户
 const testLoading = ref(false)
 const testResult = ref<AiSandboxConfigTestRespVO>()
 let loadedCredential: { password?: string; privateKey?: string } | undefined // 编辑时回显的口令、私钥
@@ -174,7 +171,6 @@ async function open(id?: number) {
   resetForm()
   formLoading.value = true
   try {
-    userList.value = await getSimpleUserList()
     // 修改时，设置数据
     if (id) {
       formData.value.id = id
@@ -211,7 +207,10 @@ function buildRequestData(): AiSandboxConfigSaveReqVO {
   const config = backendConfig!
   if (isDocker.value) {
     const { image, cpus, memoryMb, pidsLimit, networkEnabled } = config
-    return { ...data, backendConfig: { image, cpus, memoryMb, pidsLimit, networkEnabled } }
+    return {
+      ...data,
+      backendConfig: { image, cpus, memoryMb, pidsLimit, networkEnabled }
+    }
   }
   if (isRemote.value) {
     return {
@@ -275,11 +274,10 @@ async function submitForm() {
     }
     if (!formData.value.id) {
       await createSandboxConfig(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSandboxConfig(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -302,24 +300,24 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="720px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="120px"
       v-loading="formLoading"
     >
-      <el-form-item label="配置名称" prop="name">
-        <el-input
+      <ElFormItem label="配置名称" prop="name">
+        <ElInput
           v-model="formData.name"
           placeholder="请输入配置名称，例如：Python 沙箱"
           maxlength="64"
         />
-      </el-form-item>
-      <el-form-item label="执行后端" prop="backendType">
+      </ElFormItem>
+      <ElFormItem label="执行后端" prop="backendType">
         <template #label>
           <span>执行后端</span>
-          <el-tooltip placement="top" :trigger="['hover', 'focus']">
+          <ElTooltip placement="top" :trigger="['hover', 'focus']">
             <template #content>
               <div class="max-w-320px leading-20px">
                 创建后不能修改。本机、远程 Runner
@@ -329,40 +327,40 @@ defineExpose({ open })
             <span tabindex="0" aria-label="执行后端说明" class="ml-1px cursor-help">
               <Icon icon="ep:question-filled" class="relative top-1px" />
             </span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
-        <el-radio-group v-model="formData.backendType" :disabled="!!formData.id">
-          <el-radio
+        <ElRadioGroup v-model="formData.backendType" :disabled="!!formData.id">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="isDocker" label="容器镜像" prop="backendConfig.image">
-        <el-input
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="isDocker" label="容器镜像" prop="backendConfig.image">
+        <ElInput
           v-model="formData.backendConfig!.image"
           placeholder="请输入容器镜像，例如：python:3.12-slim"
           maxlength="255"
         />
-      </el-form-item>
+      </ElFormItem>
       <template v-if="isRemote">
-        <el-row>
-          <el-col :span="16">
-            <el-form-item label="远程主机" prop="backendConfig.host">
-              <el-input
+        <ElRow>
+          <ElCol :span="16">
+            <ElFormItem label="远程主机" prop="backendConfig.host">
+              <ElInput
                 v-model="formData.backendConfig!.host"
                 placeholder="Linux 或 Windows 主机的域名或 IP，例如：10.0.0.8"
                 maxlength="255"
                 @input="clearLoadedCredential"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="端口" prop="backendConfig.port" label-width="60px">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="8">
+            <ElFormItem label="端口" prop="backendConfig.port" label-width="60px">
+              <ElInputNumber
                 v-model="formData.backendConfig!.port"
                 :min="1"
                 :max="65535"
@@ -371,28 +369,25 @@ defineExpose({ open })
                 class="!w-1/1"
                 @change="clearLoadedCredential"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="用户名" prop="backendConfig.username">
-          <el-input
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElFormItem label="用户名" prop="backendConfig.username">
+          <ElInput
             v-model="formData.backendConfig!.username"
             placeholder="SSH 登录用户，建议使用专用的非 root、非管理员用户"
             maxlength="64"
             @input="clearLoadedCredential"
           />
-        </el-form-item>
-        <el-form-item label="认证方式" prop="backendConfig.authType">
-          <el-radio-group
-            v-model="formData.backendConfig!.authType"
-            @change="clearLoadedCredential"
-          >
-            <el-radio :value="AiSandboxSshAuthTypeEnum.PASSWORD">口令</el-radio>
-            <el-radio :value="AiSandboxSshAuthTypeEnum.PRIVATE_KEY">私钥</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-if="isPasswordAuth" label="口令" prop="backendConfig.password">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="认证方式" prop="backendConfig.authType">
+          <ElRadioGroup v-model="formData.backendConfig!.authType" @change="clearLoadedCredential">
+            <ElRadio :value="AiSandboxSshAuthTypeEnum.PASSWORD">口令</ElRadio>
+            <ElRadio :value="AiSandboxSshAuthTypeEnum.PRIVATE_KEY">私钥</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem v-if="isPasswordAuth" label="口令" prop="backendConfig.password">
+          <ElInput
             v-model="formData.backendConfig!.password"
             type="password"
             show-password
@@ -400,9 +395,9 @@ defineExpose({ open })
             placeholder="请输入 SSH 口令"
             maxlength="256"
           />
-        </el-form-item>
-        <el-form-item v-else label="私钥" prop="backendConfig.privateKey">
-          <el-input
+        </ElFormItem>
+        <ElFormItem v-else label="私钥" prop="backendConfig.privateKey">
+          <ElInput
             v-model="formData.backendConfig!.privateKey"
             type="textarea"
             :rows="4"
@@ -410,11 +405,11 @@ defineExpose({ open })
             placeholder="粘贴无口令保护的私钥，以 -----BEGIN 开头的完整内容"
             maxlength="16384"
           />
-        </el-form-item>
-        <el-form-item label="主机指纹" prop="backendConfig.hostKeyFingerprint">
+        </ElFormItem>
+        <ElFormItem label="主机指纹" prop="backendConfig.hostKeyFingerprint">
           <template #label>
             <span>主机指纹</span>
-            <el-tooltip placement="top" :trigger="['hover', 'focus']">
+            <ElTooltip placement="top" :trigger="['hover', 'focus']">
               <template #content>
                 <div class="max-w-320px leading-20px">
                   连接时校验远程主机的公钥，不一致即拒绝连接。可在远程主机执行 ssh-keygen -lf
@@ -426,26 +421,26 @@ defineExpose({ open })
               <span tabindex="0" aria-label="主机指纹说明" class="ml-1px cursor-help">
                 <Icon icon="ep:question-filled" class="relative top-1px" />
               </span>
-            </el-tooltip>
+            </ElTooltip>
           </template>
-          <el-input
+          <ElInput
             v-model="formData.backendConfig!.hostKeyFingerprint"
             placeholder="例如：SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s"
             maxlength="64"
             @input="clearLoadedCredential"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
-      <el-form-item label="工作目录根" prop="workspaceRoot">
-        <el-input
+      <ElFormItem label="工作目录根" prop="workspaceRoot">
+        <ElInput
           v-model="formData.workspaceRoot"
           placeholder="部署配置的工作目录基准下直属的目录，例如：/data/ai-sandbox/dev"
           maxlength="512"
         />
-      </el-form-item>
+      </ElFormItem>
       <template v-if="isDocker">
-        <el-form-item label="闲置回收" prop="idleTimeoutSeconds">
-          <el-input-number
+        <ElFormItem label="闲置回收" prop="idleTimeoutSeconds">
+          <ElInputNumber
             v-model="formData.idleTimeoutSeconds"
             :min="1"
             :step="60"
@@ -453,11 +448,11 @@ defineExpose({ open })
             class="!w-200px"
           />
           <span class="ml-8px text-[var(--el-text-color-secondary)]">秒</span>
-        </el-form-item>
-        <el-form-item label="复用容器" prop="reuseEnabled">
+        </ElFormItem>
+        <ElFormItem label="复用容器" prop="reuseEnabled">
           <template #label>
             <span>复用容器</span>
-            <el-tooltip placement="top" :trigger="['hover', 'focus']">
+            <ElTooltip placement="top" :trigger="['hover', 'focus']">
               <template #content>
                 <div class="max-w-320px leading-20px">
                   同一用户在同一 Agent
@@ -467,14 +462,14 @@ defineExpose({ open })
               <span tabindex="0" aria-label="复用容器说明" class="ml-1px cursor-help">
                 <Icon icon="ep:question-filled" class="relative top-1px" />
               </span>
-            </el-tooltip>
+            </ElTooltip>
           </template>
-          <el-switch v-model="formData.reuseEnabled" />
-        </el-form-item>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="CPU 上限" prop="backendConfig.cpus">
-              <el-input-number
+          <ElSwitch v-model="formData.reuseEnabled" />
+        </ElFormItem>
+        <ElRow>
+          <ElCol :span="12">
+            <ElFormItem label="CPU 上限" prop="backendConfig.cpus">
+              <ElInputNumber
                 v-model="formData.backendConfig!.cpus"
                 :min="0.1"
                 :max="64"
@@ -484,11 +479,11 @@ defineExpose({ open })
                 controls-position="right"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="内存上限（MB）" prop="backendConfig.memoryMb">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="内存上限（MB）" prop="backendConfig.memoryMb">
+              <ElInputNumber
                 v-model="formData.backendConfig!.memoryMb"
                 :min="64"
                 :max="262144"
@@ -497,11 +492,11 @@ defineExpose({ open })
                 controls-position="right"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="进程数上限" prop="backendConfig.pidsLimit">
-              <el-input-number
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="进程数上限" prop="backendConfig.pidsLimit">
+              <ElInputNumber
                 v-model="formData.backendConfig!.pidsLimit"
                 :min="16"
                 :max="65536"
@@ -510,24 +505,24 @@ defineExpose({ open })
                 controls-position="right"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="允许外网" prop="backendConfig.networkEnabled">
-              <el-switch v-model="formData.backendConfig!.networkEnabled" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="允许外网" prop="backendConfig.networkEnabled">
+              <ElSwitch v-model="formData.backendConfig!.networkEnabled" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
       </template>
-      <el-form-item label="提供的工具" required>
-        <el-checkbox v-model="formData.shellEnabled">命令执行</el-checkbox>
-        <el-checkbox v-model="formData.readEnabled">文件读取</el-checkbox>
-        <el-checkbox v-model="formData.writeEnabled">文件写入</el-checkbox>
-      </el-form-item>
-      <el-form-item v-if="formData.shellEnabled" label="允许的命令" prop="allowedShellCommands">
+      <ElFormItem label="提供的工具" required>
+        <ElCheckbox v-model="formData.shellEnabled">命令执行</ElCheckbox>
+        <ElCheckbox v-model="formData.readEnabled">文件读取</ElCheckbox>
+        <ElCheckbox v-model="formData.writeEnabled">文件写入</ElCheckbox>
+      </ElFormItem>
+      <ElFormItem v-if="formData.shellEnabled" label="允许的命令" prop="allowedShellCommands">
         <template #label>
           <span>允许的命令</span>
-          <el-tooltip placement="top" :trigger="['hover', 'focus']">
+          <ElTooltip placement="top" :trigger="['hover', 'focus']">
             <template #content>
               <div class="max-w-320px leading-20px">
                 这只是对模型的约束，不是安全边界：加入 bash、sh、env、xargs
@@ -537,9 +532,9 @@ defineExpose({ open })
             <span tabindex="0" aria-label="允许的命令说明" class="ml-1px cursor-help">
               <Icon icon="ep:question-filled" class="relative top-1px" />
             </span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
-        <el-select
+        <ElSelect
           v-model="formData.allowedShellCommands"
           multiple
           filterable
@@ -552,51 +547,41 @@ defineExpose({ open })
           no-data-text="输入命令名后回车"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="可用用户" prop="userIds">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="可用用户" prop="userIds">
+        <UserSelect
           v-model="formData.userIds"
           multiple
-          filterable
-          clearable
           placeholder="请选择本租户的用户；为空表示不授权任何用户"
-          class="!w-1/1"
-        >
-          <el-option
-            v-for="user in userList"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+        />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="testResult" label="测试结果">
-        <el-alert
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="testResult" label="测试结果">
+        <ElAlert
           :type="testResult.success ? 'success' : 'error'"
           :title="testResult.success ? '测试通过' : '测试未通过'"
           :description="`${testResult.message}（耗时 ${formatMsDuration(testResult.elapsedMs)}）`"
           :closable="false"
           show-icon
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="handleTest" :loading="testLoading" :disabled="formLoading">
+      <ElButton @click="handleTest" :loading="testLoading" :disabled="formLoading">
         测 试
-      </el-button>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

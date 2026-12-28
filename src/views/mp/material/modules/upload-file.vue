@@ -43,7 +43,7 @@ const onUploadSuccess: UploadProps['onSuccess'] = () => {
 </script>
 
 <template>
-  <el-upload
+  <ElUpload
     :http-request="uploadRequest"
     multiple
     :limit="1"
@@ -52,13 +52,13 @@ const onUploadSuccess: UploadProps['onSuccess'] = () => {
     :on-success="onUploadSuccess"
     :disabled="accountId === -1"
   >
-    <el-button type="primary" plain :disabled="accountId === -1"> 点击上传 </el-button>
+    <ElButton type="primary" plain :disabled="accountId === -1"> 点击上传 </ElButton>
     <template #tip>
       <span class="el-upload__tip" style="margin-left: 5px">
         <slot></slot>
       </span>
     </template>
-  </el-upload>
+  </ElUpload>
 </template>
 
 <style lang="scss" scoped>

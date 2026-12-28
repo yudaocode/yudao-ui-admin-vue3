@@ -25,7 +25,7 @@ watch(
 
 <template>
   <div v-if="reasoning">
-    <el-button
+    <ElButton
       text
       type="info"
       size="small"
@@ -40,7 +40,7 @@ watch(
         :class="{ 'rotate-90': expanded }"
       />
       {{ active ? '思考中' : '思考过程' }}
-    </el-button>
+    </ElButton>
     <div
       v-show="expanded"
       class="session-process-detail whitespace-pre-wrap break-words"

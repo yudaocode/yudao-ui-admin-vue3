@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { TenantRespVO } from '@/api/system/tenant'
+
 import { ref, onMounted } from 'vue'
 
 import { getSimpleTenantList } from '@/api/system/tenant'
@@ -36,7 +37,7 @@ onMounted(async () => {
 
 <template>
   <div>
-    <el-select
+    <ElSelect
       filterable
       placeholder="请选择租户"
       class="!w-180px"
@@ -44,7 +45,7 @@ onMounted(async () => {
       @change="handleChange"
       clearable
     >
-      <el-option v-for="item in tenants" :key="item.id" :label="item.name" :value="item.id" />
-    </el-select>
+      <ElOption v-for="item in tenants" :key="item.id" :label="item.name" :value="item.id" />
+    </ElSelect>
   </div>
 </template>

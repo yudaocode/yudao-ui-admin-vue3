@@ -25,10 +25,10 @@ function handleChange(val: string) {
 </script>
 
 <template>
-  <el-form-item label="元素类型" prop="property.dataSpecs.childDataType">
-    <el-radio-group v-model="dataSpecs.childDataType" @change="handleChange">
+  <ElFormItem label="元素类型" prop="property.dataSpecs.childDataType">
+    <ElRadioGroup v-model="dataSpecs.childDataType" @change="handleChange">
       <template v-for="item in getDataTypeOptions()" :key="item.value">
-        <el-radio
+        <ElRadio
           v-if="
             !(
               [
@@ -42,13 +42,13 @@ function handleChange(val: string) {
           class="w-1/3"
         >
           {{ `${item.value}(${item.label})` }}
-        </el-radio>
+        </ElRadio>
       </template>
-    </el-radio-group>
-  </el-form-item>
-  <el-form-item label="元素个数" prop="property.dataSpecs.size">
-    <el-input v-model="dataSpecs.size" placeholder="请输入数组中的元素个数" />
-  </el-form-item>
+    </ElRadioGroup>
+  </ElFormItem>
+  <ElFormItem label="元素个数" prop="property.dataSpecs.size">
+    <ElInput v-model="dataSpecs.size" placeholder="请输入数组中的元素个数" />
+  </ElFormItem>
   <!-- Struct 型配置-->
   <ThingModelStructDataSpecs
     v-if="dataSpecs.childDataType === IoTDataSpecsDataTypeEnum.STRUCT"

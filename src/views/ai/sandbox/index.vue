@@ -25,16 +25,16 @@ function handleTabChange() {
 <template>
   <DocAlert title="Agent 沙箱" url="https://doc.iocoder.cn/ai/sandbox/" />
   <ContentWrap>
-    <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-      <el-tab-pane label="沙箱配置" name="config">
+    <ElTabs v-model="activeTab" @tab-change="handleTabChange">
+      <ElTabPane label="沙箱配置" name="config">
         <SandboxConfigList v-if="activeTab === 'config'" @open-instance="openInstance" />
-      </el-tab-pane>
-      <el-tab-pane label="沙箱实例" name="instance">
+      </ElTabPane>
+      <ElTabPane label="沙箱实例" name="instance">
         <SandboxInstanceList
           v-if="activeTab === 'instance'"
           :sandbox-config-id="instanceConfigId"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

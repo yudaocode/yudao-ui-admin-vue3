@@ -44,7 +44,9 @@ export const getAndonConfigList = async () => {
 
 /** 查询安灯呼叫配置 */
 export const getAndonConfig = async (id: number) => {
-  return await request.get<MesProAndonConfigRespVO>({ url: `/mes/pro/andon-config/get?id=` + id })
+  return await request.get<MesProAndonConfigRespVO | null>({
+    url: `/mes/pro/andon-config/get?id=` + id
+  })
 }
 
 /** 新增安灯呼叫配置 */

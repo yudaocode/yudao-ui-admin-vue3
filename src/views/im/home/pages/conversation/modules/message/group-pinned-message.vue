@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { Message } from '../../../../types'
-import { computed, ref, watch } from 'vue'
+
+import { computed, watch } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType, ImGroupMemberRole } from '@/utils/constants'
 import { unpinGroupMessage as apiUnpinGroupMessage } from '@/api/im/group'
 import { getSenderDisplayName, isGroupQuit, resolveConversationLastContent } from '@/views/im/utils'

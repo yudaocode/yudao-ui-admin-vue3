@@ -99,24 +99,24 @@ defineExpose({ validate })
       <span class="text-13px text-[var(--el-text-color-secondary)]">
         分数区间须从 0 到 100 连续且不重叠；绩效系数不小于 0，分数和系数最多保留两位小数。
       </span>
-      <el-button plain :disabled="disabled" @click="addLevel">
+      <ElButton plain :disabled="disabled" @click="addLevel">
         <Icon icon="ep:plus" class="mr-5px" />新增结果等级
-      </el-button>
+      </ElButton>
     </div>
-    <el-table :data="modelValue" border empty-text="暂无结果等级">
-      <el-table-column label="等级" min-width="140">
+    <ElTable :data="modelValue" border empty-text="暂无结果等级">
+      <ElTableColumn label="等级" min-width="140">
         <template #default="scope">
-          <el-input
+          <ElInput
             v-model.trim="scope.row.name"
             :disabled="disabled"
             maxlength="255"
             placeholder="请输入等级"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="最低分数" width="150">
+      </ElTableColumn>
+      <ElTableColumn label="最低分数" width="150">
         <template #default="scope">
-          <el-input-number
+          <ElInputNumber
             v-model="scope.row.minScore"
             :disabled="disabled"
             :min="0"
@@ -127,10 +127,10 @@ defineExpose({ validate })
             placeholder="0~100"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="最高分数" width="150">
+      </ElTableColumn>
+      <ElTableColumn label="最高分数" width="150">
         <template #default="scope">
-          <el-input-number
+          <ElInputNumber
             v-model="scope.row.maxScore"
             :disabled="disabled"
             :min="0"
@@ -141,10 +141,10 @@ defineExpose({ validate })
             placeholder="0~100"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="绩效系数" width="150">
+      </ElTableColumn>
+      <ElTableColumn label="绩效系数" width="150">
         <template #default="scope">
-          <el-input-number
+          <ElInputNumber
             v-model="scope.row.coefficient"
             :disabled="disabled"
             :min="0"
@@ -154,10 +154,10 @@ defineExpose({ validate })
             placeholder="请输入系数"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="72">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="72">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="danger"
             title="删除结果等级"
@@ -165,9 +165,9 @@ defineExpose({ validate })
             @click="removeLevel(scope.$index)"
           >
             <Icon icon="ep:delete" />
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
 </template>

@@ -3,14 +3,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesMdWorkstationRespVO, MesMdWorkstationSaveReqVO } from '@/api/mes/md/workstation'
-import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
-import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
-import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWorkstation, getWorkstation, updateWorkstation } from '@/api/mes/md/workstation'
-import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
-import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 import {
   DICT_TYPE,
   CommonStatusEnum,
@@ -21,7 +16,11 @@ import { getIntDictOptions } from '@/utils/dict'
 import { MdWorkshopSelect } from '@/views/mes/md/workstation/workshop/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
-import { WmWarehouseSelect } from '@/views/mes/wm/warehouse/components'
+import {
+  WmWarehouseAreaSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseSelect
+} from '@/views/mes/wm/warehouse/components'
 
 import WorkstationMachineList from './machine-list.vue'
 import WorkstationToolList from './tool-list.vue'
@@ -34,13 +33,11 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail')
 const activeTab = ref('machine')
-const locationList = ref<MesWmWarehouseLocationRespVO[]>([]) // 库区下拉列表
-const areaList = ref<MesWmWarehouseAreaRespVO[]>([]) // 库位下拉列表
 const defaultData: Partial<MesMdWorkstationRespVO> = {
   id: undefined,
   code: undefined,
@@ -80,42 +77,21 @@ async function generateCode() {
   formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.MD_WORKSTATION_CODE)
 }
 
-/** 加载库区列表 */
-async function loadLocationList(warehouseId?: number) {
-  if (!warehouseId) {
-    locationList.value = []
-    return
-  }
-  locationList.value = await getSimpleWarehouseLocationList(warehouseId)
-}
-
-/** 加载库位列表 */
-async function loadAreaList(locationId?: number) {
-  if (!locationId) {
-    areaList.value = []
-    return
-  }
-  areaList.value = await getSimpleWarehouseAreaList(locationId)
-}
-
 /** 仓库选择变化：重置库区和库位 */
-async function handleWarehouseSelectChange(item: MesWmWarehouseRespVO | undefined) {
+function handleWarehouseSelectChange() {
   formData.value.locationId = undefined
   formData.value.areaId = undefined
-  areaList.value = []
-  await loadLocationList(item?.id)
 }
 
 /** 库区改变时，重置库位 */
-async function handleLocationChange(locationId?: number) {
+function handleLocationChange() {
   formData.value.areaId = undefined
-  await loadAreaList(locationId)
 }
 
 /** 打开表单 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   formType.value = type
   resetForm()
   if (!id) {
@@ -125,9 +101,6 @@ async function open(type: string, id?: number) {
   formLoading.value = true
   try {
     formData.value = await getWorkstation(id)
-    // 修改时会回显仓库和库区，所以需要加载对应的列表
-    await loadLocationList(formData.value.warehouseId)
-    await loadAreaList(formData.value.locationId)
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -149,11 +122,10 @@ async function submitForm() {
     const data = formData.value as MesMdWorkstationSaveReqVO
     if (formType.value === 'create') {
       await createWorkstation(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateWorkstation(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -165,8 +137,6 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   formData.value = { ...defaultData }
-  locationList.value = []
-  areaList.value = []
   formRef.value?.resetFields()
 }
 
@@ -175,8 +145,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
-    <el-form
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -184,134 +154,118 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="工作站编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入工作站编码">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="工作站编码" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入工作站编码">
               <template #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="工作站名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入工作站名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="所在车间" prop="workshopId">
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="工作站名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入工作站名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="所在车间" prop="workshopId">
             <MdWorkshopSelect v-model="formData.workshopId" placeholder="请选择车间" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="工作站地点" prop="address">
-            <el-input v-model="formData.address" placeholder="请输入工作站地点" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="所属工序" prop="processId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="工作站地点" prop="address">
+            <ElInput v-model="formData.address" placeholder="请输入工作站地点" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="所属工序" prop="processId">
             <ProProcessSelect
               v-model="formData.processId"
               placeholder="请选择所属工序"
               clearable
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="仓库" prop="warehouseId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="仓库" prop="warehouseId">
             <WmWarehouseSelect
               v-model="formData.warehouseId"
               placeholder="请选择仓库"
               clearable
               @change="handleWarehouseSelectChange"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="库区" prop="locationId">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="库区" prop="locationId">
+            <WmWarehouseLocationSelect
               v-model="formData.locationId"
+              :warehouse-id="formData.warehouseId"
               placeholder="请选择库区"
-              clearable
-              class="!w-1/1"
               :disabled="!formData.warehouseId"
               @change="handleLocationChange"
-            >
-              <el-option
-                v-for="location in locationList"
-                :key="location.id"
-                :label="location.name"
-                :value="location.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="库位" prop="areaId">
-            <el-select
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="库位" prop="areaId">
+            <WmWarehouseAreaSelect
               v-model="formData.areaId"
+              :location-id="formData.locationId"
               placeholder="请选择库位"
-              clearable
-              class="!w-1/1"
               :disabled="!formData.locationId"
-            >
-              <el-option
-                v-for="area in areaList"
-                :key="area.id"
-                :label="area.name"
-                :value="area.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 编辑时显示子资源 Tab -->
-    <el-tabs v-if="formType !== 'create'" v-model="activeTab" class="mt-10px">
-      <el-tab-pane label="设备资源" name="machine">
+    <ElTabs v-if="formType !== 'create'" v-model="activeTab" class="mt-10px">
+      <ElTabPane label="设备资源" name="machine">
         <WorkstationMachineList :workstation-id="formData.id!" :formType="formType" />
-      </el-tab-pane>
-      <el-tab-pane label="工装夹具" name="tool">
+      </ElTabPane>
+      <ElTabPane label="工装夹具" name="tool">
         <WorkstationToolList :workstation-id="formData.id!" :formType="formType" />
-      </el-tab-pane>
-      <el-tab-pane label="人力资源" name="worker">
+      </ElTabPane>
+      <ElTabPane label="人力资源" name="worker">
         <WorkstationWorkerList :workstation-id="formData.id!" :formType="formType" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-button v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
+      <ElButton v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
         查看条码
-      </el-button>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
+      </ElButton>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

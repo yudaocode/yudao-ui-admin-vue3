@@ -14,13 +14,14 @@ const emit = defineEmits<{
 }>() // 定义 success 事件，用于操作成功后的回调
 
 const message = useMessage() // 消息弹窗
+const { t } = useI18n()
 const canUpdate = checkPermi(['hrm:employee:update']) // 是否可编辑材料附件
 const fileTypes = ['png', 'jpg', 'jpeg', 'pdf', 'doc', 'docx', 'xls', 'xlsx'] // 支持的文件类型
 const loading = ref(false) // 列表的加载中
 const saving = ref(false) // 保存按钮的加载中
 const fileList = ref<HrmEmployeeFileRespVO[]>([]) // 材料附件列表
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const selectedType = ref<number>() // 当前附件类型
 const dialogFileUrls = ref<string[]>([]) // 当前类型的附件地址数组
 
@@ -42,7 +43,7 @@ async function getFileList() {
 /** 打开弹窗 */
 function openFileDialog(option: { label: string; value: number }) {
   selectedType.value = option.value
-  dialogTitle.value = option.label
+  title.value = option.label
   dialogFileUrls.value = [...getFileUrls(option.value)]
   dialogVisible.value = true
 }
@@ -60,7 +61,7 @@ async function saveFiles() {
       type: selectedType.value,
       fileUrls: dialogFileUrls.value
     })
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     await getFileList()
     // 发送操作成功的事件
@@ -77,20 +78,20 @@ onMounted(getFileList)
 <template>
   <div v-loading="loading">
     <ContentWrap v-for="group in HrmEmployeeFileGroups" :key="group.label" :title="group.label">
-      <el-row :gutter="12">
-        <el-col v-for="option in group.options" :key="option.value" :span="6">
+      <ElRow :gutter="12">
+        <ElCol v-for="option in group.options" :key="option.value" :span="6">
           <button class="file-category" type="button" @click="openFileDialog(option)">
             <Icon icon="ep:folder-opened" :size="28" />
             <span class="file-category__name">{{ option.label }}</span>
             <span class="file-category__count">{{ getFileUrls(option.value).length }}</span>
           </button>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </ContentWrap>
   </div>
 
   <!-- 表单弹窗：材料附件 -->
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="620px">
+  <Dialog v-model="dialogVisible" :title="title" width="620px">
     <FileUpload
       v-model="dialogFileUrls"
       :disabled="!canUpdate"
@@ -99,10 +100,10 @@ onMounted(getFileList)
       :max-size="20"
     />
     <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button v-if="canUpdate" type="primary" :loading="saving" @click="saveFiles">
+      <ElButton @click="dialogVisible = false">取消</ElButton>
+      <ElButton v-if="canUpdate" type="primary" :loading="saving" @click="saveFiles">
         保存
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
 </template>

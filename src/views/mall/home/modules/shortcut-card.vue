@@ -58,7 +58,7 @@ function handleMenuClick(routerName: string) {
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <CardTitle title="快捷入口" />
     </template>
@@ -78,5 +78,5 @@ function handleMenuClick(routerName: string) {
         <span>{{ menu.name }}</span>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>

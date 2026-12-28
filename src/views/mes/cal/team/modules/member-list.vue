@@ -3,14 +3,13 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesCalTeamMemberRespVO, MesCalTeamMemberSaveReqVO } from '@/api/mes/cal/team/member'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import {
   createTeamMember,
   deleteTeamMember,
   getTeamMemberListByTeam
 } from '@/api/mes/cal/team/member'
-import { getSimpleUserList } from '@/api/system/user'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'CalTeamMemberList' })
 
@@ -40,18 +39,19 @@ async function handleRefresh() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteTeamMember(id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteTeamMember(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
 const formData = ref({
   teamId: undefined as number | undefined,
   userId: undefined as number | undefined,
@@ -62,11 +62,10 @@ const formRules = reactive<FormRules>({
 })
 
 /** 添加班组成员 */
-async function handleForm() {
+function handleForm() {
   dialogVisible.value = true
   formData.value = { teamId: props.teamId, userId: undefined, remark: undefined }
   formRef.value?.resetFields()
-  userList.value = await getSimpleUserList()
 }
 
 /** 提交表单 */
@@ -103,7 +102,7 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-button
+    <ElButton
       v-if="isEditable"
       type="primary"
       plain
@@ -112,46 +111,39 @@ watch(
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加成员
-    </el-button>
+    </ElButton>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="用户编号" align="center" prop="userId" width="100" />
-      <el-table-column label="用户昵称" align="center" prop="nickname" min-width="120" />
-      <el-table-column label="手机号" align="center" prop="telephone" min-width="120" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="150" />
-      <el-table-column v-if="isEditable" label="操作" align="center" width="80">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="用户编号" align="center" prop="userId" width="100" />
+      <ElTableColumn label="用户昵称" align="center" prop="nickname" min-width="120" />
+      <ElTableColumn label="手机号" align="center" prop="telephone" min-width="120" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="150" />
+      <ElTableColumn v-if="isEditable" label="操作" align="center" width="80">
         <template #default="scope">
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
     <Dialog title="添加成员" v-model="dialogVisible" width="500px">
-      <el-form
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="80px"
         v-loading="formLoading"
       >
-        <el-form-item label="用户" prop="userId">
-          <el-select v-model="formData.userId" placeholder="请选择用户" filterable class="!w-1/1">
-            <el-option
-              v-for="user in userList"
-              :key="user.id"
-              :label="user.nickname"
-              :value="user.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        <ElFormItem label="用户" prop="userId">
+          <UserSelect v-model="formData.userId" :clearable="false" />
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

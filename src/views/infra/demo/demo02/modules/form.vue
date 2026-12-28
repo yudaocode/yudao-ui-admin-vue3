@@ -14,7 +14,6 @@ import { defaultProps, handleTree } from '@/utils/tree'
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -27,7 +26,7 @@ const defaultData: Partial<Demo02CategorySaveReqVO> = {
 const formData = ref<Partial<Demo02CategorySaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<Demo02CategorySaveReqVO>>({
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-  parentId: [{ required: true, message: '父级编号不能为空', trigger: 'blur' }]
+  parentId: [{ required: true, message: '父级编号不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const demo02CategoryTree = ref<Tree[]>([]) // 上级选项，含虚拟的顶级节点
@@ -67,11 +66,10 @@ async function submitForm() {
     const data = formData.value as Demo02CategorySaveReqVO
     if (data.id) {
       await updateDemo02Category(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createDemo02Category(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -100,18 +98,18 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名字" />
-      </el-form-item>
-      <el-form-item label="父级编号" prop="parentId">
-        <el-tree-select
+      <ElFormItem label="名字" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名字" />
+      </ElFormItem>
+      <ElFormItem label="父级编号" prop="parentId">
+        <ElTreeSelect
           v-model="formData.parentId"
           :data="demo02CategoryTree"
           :props="defaultProps"
@@ -119,11 +117,11 @@ defineExpose({ open })
           default-expand-all
           placeholder="请选择父级编号"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

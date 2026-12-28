@@ -18,6 +18,7 @@ import {
   ProcessVariableEnum
 } from '@/utils/constants'
 import { parseFormFields } from '@/components/form-create'
+import { getSubFieldPermissionField } from '@/views/bpm/utils'
 
 import {
   SimpleFlowNode,
@@ -26,7 +27,6 @@ import {
   ConditionGroup,
   COMPARISON_OPERATORS
 } from './consts'
-import { getSubFieldPermissionField } from './utils'
 
 /** 监听节点属性变化并同步到本地节点 */
 export function useWatchNode(props: { flowNode: SimpleFlowNode }): Ref<SimpleFlowNode> {
@@ -153,6 +153,7 @@ export type UserTaskFormType = {
   assignEmptyHandlerType?: BpmUserTaskAssignEmptyHandlerTypeEnum
   assignEmptyHandlerUserIds?: number[]
   assignStartUserHandlerType?: BpmUserTaskAssignStartUserHandlerTypeEnum
+  autoApprovalType?: number | '' // 自动去重类型，空串表示跟随流程设置
   timeDuration?: number
   maxRemindCount?: number
   buttonsSetting: any[]
@@ -197,10 +198,16 @@ export type CopyTaskFormType = {
  */
 export function useNodeForm(nodeType: BpmNodeTypeEnum) {
   const roleOptions = inject<Ref<RoleRespVO[]>>('roleList', ref([]))
-  const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([]))
+  const postOptions = inject<Ref<(PostSimpleRespVO & { disabled?: boolean })[]>>(
+    'postList',
+    ref([])
+  )
   const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList', ref([]))
   const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList', ref([]))
-  const userGroupOptions = inject<Ref<BpmUserGroupRespVO[]>>('userGroupList', ref([]))
+  const userGroupOptions = inject<Ref<(BpmUserGroupRespVO & { disabled?: boolean })[]>>(
+    'userGroupList',
+    ref([])
+  )
   const deptTreeOptions = inject('deptTree', ref())
   const formFields = inject<Ref<string[]>>('formFields', ref([]))
   const configForm = ref<UserTaskFormType | CopyTaskFormType>()

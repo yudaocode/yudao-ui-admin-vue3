@@ -12,7 +12,6 @@ import FmsVoucherWordForm from './modules/form.vue'
 defineOptions({ name: 'FmsVoucherWord' })
 
 const message = useMessage()
-const { t } = useI18n()
 const fmsStore = useFmsStore()
 
 const accountSetId = computed(() => fmsStore.getAccountSetId)
@@ -54,12 +53,14 @@ async function handleDelete(row: FmsVoucherWordRespVO) {
   }
   try {
     await message.confirm(`是否确认删除凭证字“${row.name}”？`)
-    // 发起删除
-    await deleteVoucherWord(accountSetId.value, row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteVoucherWord(accountSetId.value, row.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(accountSetId, handleRefresh)
@@ -69,15 +70,15 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】凭证字、常用摘要、凭证模板"
     url="https://doc.iocoder.cn/fms/config/voucher/"
   />
   <!-- 操作工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true">
-      <el-form-item>
-        <el-button
+    <ElForm class="-mb-15px" :inline="true">
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
@@ -85,31 +86,31 @@ onMounted(handleRefresh)
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
-      <el-table-column label="凭证字" prop="name" min-width="180" />
-      <el-table-column label="打印标题" prop="printTitle" min-width="260" />
-      <el-table-column label="是否默认" align="center" width="130">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
+      <ElTableColumn label="凭证字" prop="name" min-width="180" />
+      <ElTableColumn label="打印标题" prop="printTitle" min-width="260" />
+      <ElTableColumn label="是否默认" align="center" width="130">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.defaultStatus" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.defaultStatus" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-      <el-table-column label="操作" align="center" width="160">
+      <ElTableColumn label="操作" align="center" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row)"
@@ -117,8 +118,8 @@ onMounted(handleRefresh)
             v-if="fmsStore.isAccountSetWritable"
           >
             <Icon icon="ep:edit" />编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row)"
@@ -126,10 +127,10 @@ onMounted(handleRefresh)
             v-if="fmsStore.isAccountSetWritable"
           >
             <Icon icon="ep:delete" />删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 添加或修改凭证字对话框 -->

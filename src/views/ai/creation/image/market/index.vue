@@ -39,7 +39,7 @@ onMounted(handleRefresh)
   <DocAlert title="AI 图片生成" url="https://doc.iocoder.cn/ai/image/" />
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-empty v-if="!loading && list.length === 0" description="暂无公开作品" />
+      <ElEmpty v-if="!loading && list.length === 0" description="暂无公开作品" />
       <div class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-16px">
         <ImageCard
           v-for="item in list"

@@ -8,7 +8,6 @@ import { disagreeAfterSale } from '@/api/mall/trade/after-sale'
 defineOptions({ name: 'AfterSaleDisagreeForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -43,7 +42,7 @@ async function submitForm() {
     // 提交请求
     const data = unref(formData)
     await disagreeAfterSale(data as AfterSaleDisagreeReqVO)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success', true)
   } finally {
@@ -66,25 +65,25 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="拒绝售后" width="45%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="审批备注" prop="auditReason">
-        <el-input
+      <ElFormItem label="审批备注" prop="auditReason">
+        <ElInput
           v-model="formData.auditReason"
           :rows="3"
           placeholder="请输入审批备注"
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

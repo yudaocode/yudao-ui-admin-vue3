@@ -2,11 +2,10 @@
 <script lang="ts" setup>
 import type { FriendLite, FriendRequest, Group, GroupLite, User } from '../../types'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType } from '@/utils/constants'
 
 import { ResizableAside } from '../../components'
@@ -38,14 +37,13 @@ type Selection =
 const selection = ref<Selection | null>(null)
 const keyword = ref('')
 
-/** 选中申请详情：详情用 store 里的最新副本（同意 / 拒绝后状态会变） */
 const currentRequest = computed<FriendRequest>(() => {
   const req = selection.value?.type === 'request' ? selection.value.request : null
   if (!req) {
     return {} as FriendRequest
   }
   return friendStore.getFriendRequest(req.id) || req
-})
+}) // 选中申请详情：详情用 store 里的最新副本（同意 / 拒绝后状态会变）
 
 const friendRequests = computed<FriendRequest[]>(() => friendStore.friendRequests) // 我相关的申请列表（用 friendStore 里的实时副本，便于通知到达后自动刷新）
 
@@ -196,13 +194,8 @@ async function handleDeleteFriend(friend: FriendLite) {
   } catch {
     return
   }
-  try {
-    // friendStore.deleteFriend 内部已经级联清理对应私聊会话
-    await friendStore.deleteFriend(friendId)
-  } catch (error) {
-    console.warn('[IM contact] 删除好友失败', error)
-    return
-  }
+  // friendStore.deleteFriend 内部已经级联清理对应私聊会话
+  await friendStore.deleteFriend(friendId)
   if (selection.value?.type === 'friend' && selection.value.friend.id === friendId) {
     selection.value = null
   }
@@ -239,15 +232,15 @@ onMounted(async () => {
       <div
         class="flex flex-shrink-0 items-center h-14 px-4 border-b border-b-solid border-[var(--el-border-color-lighter)]"
       >
-        <el-input v-model="keyword" placeholder="搜索" clearable class="flex-1">
+        <ElInput v-model="keyword" placeholder="搜索" clearable class="flex-1">
           <template #prefix>
             <Icon icon="ant-design:search-outlined" />
           </template>
-        </el-input>
+        </ElInput>
       </div>
 
       <!-- 列表主体：拆 FriendRequestList / GroupList / FriendList 三个子组件，各自管理折叠 + 过滤；本页只透传选中态 -->
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <FriendRequestList
           :requests="friendRequests"
           :active-id="selection?.type === 'request' ? selection.request.id : undefined"
@@ -267,7 +260,7 @@ onMounted(async () => {
           @chat="handleChatFriend"
           @delete="handleDeleteFriend"
         />
-      </el-scrollbar>
+      </ElScrollbar>
     </ResizableAside>
 
     <!-- 右侧详情区 -->

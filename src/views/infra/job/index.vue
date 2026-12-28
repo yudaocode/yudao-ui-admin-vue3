@@ -82,12 +82,14 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteJob(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteJob(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的定时任务编号 */
@@ -99,24 +101,29 @@ function handleRowCheckboxChange(rows: JobRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteJobList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteJobList(checkedIds.value)
+  checkedIds.value = []
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出定时任务 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportJob(queryParams)
     download.excel(data, '定时任务.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -126,11 +133,14 @@ async function handleExport() {
 async function handleSyncJob() {
   try {
     await message.confirm('确认要同步所有任务到调度器?', t('common.reminder'))
-    syncLoading.value = true
+  } catch {
+    return
+  }
+  syncLoading.value = true
+  try {
     await syncJob()
     message.success('同步成功')
     await handleRefresh()
-  } catch {
   } finally {
     syncLoading.value = false
   }
@@ -138,27 +148,28 @@ async function handleSyncJob() {
 
 /** 开启或暂停定时任务 */
 async function handleChangeStatus(row: JobRespVO) {
+  const text = row.status === InfraJobStatusEnum.STOP ? '开启' : '关闭'
   try {
-    const text = row.status === InfraJobStatusEnum.STOP ? '开启' : '关闭'
     await message.confirm(
       '确认要' + text + '定时任务编号为"' + row.id + '"的数据项?',
       t('common.reminder')
     )
-    const status =
-      row.status === InfraJobStatusEnum.STOP ? InfraJobStatusEnum.NORMAL : InfraJobStatusEnum.STOP
-    await updateJobStatus(row.id, status)
-    message.success(text + '成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  const status =
+    row.status === InfraJobStatusEnum.STOP ? InfraJobStatusEnum.NORMAL : InfraJobStatusEnum.STOP
+  await updateJobStatus(row.id, status)
+  message.success(text + '成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 处理「更多」下拉的操作 */
 function handleCommand(command: string, row: JobRespVO) {
   switch (command) {
     case 'handleRun':
-      handleRun(row)
-      break
+      return handleRun(row)
     case 'handleDetail':
       handleDetail(row.id)
       break
@@ -174,12 +185,14 @@ function handleCommand(command: string, row: JobRespVO) {
 async function handleRun(row: JobRespVO) {
   try {
     await message.confirm('确认要立即执行一次' + row.name + '?', t('common.reminder'))
-    // 发起执行
-    await triggerJob(row.id)
-    message.success('执行成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起执行
+  await triggerJob(row.id)
+  message.success('执行成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 跳转定时任务日志，带任务编号时只看该任务 */
@@ -192,59 +205,59 @@ onMounted(handleQuery)
 </script>
 
 <template>
-  <doc-alert title="定时任务" url="https://doc.iocoder.cn/job/" />
-  <doc-alert title="异步任务" url="https://doc.iocoder.cn/async-task/" />
-  <doc-alert title="消息队列" url="https://doc.iocoder.cn/message-queue/" />
+  <DocAlert title="定时任务" url="https://doc.iocoder.cn/job/" />
+  <DocAlert title="异步任务" url="https://doc.iocoder.cn/async-task/" />
+  <DocAlert title="消息队列" url="https://doc.iocoder.cn/message-queue/" />
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="任务名称" prop="name">
-        <el-input
+      <ElFormItem label="任务名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入任务名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="任务状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="任务状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择任务状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_JOB_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="处理器的名字" prop="handlerName">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="处理器的名字" prop="handlerName">
+        <ElInput
           v-model="queryParams.handlerName"
           placeholder="请输入处理器的名字"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['infra:job:create']">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['infra:job:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -252,8 +265,8 @@ onMounted(handleQuery)
           v-hasPermi="['infra:job:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -261,11 +274,11 @@ onMounted(handleQuery)
           v-hasPermi="['infra:job:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-        <el-button type="info" plain @click="handleJobLog()" v-hasPermi="['infra:job:query']">
+        </ElButton>
+        <ElButton type="info" plain @click="handleJobLog()" v-hasPermi="['infra:job:query']">
           <Icon icon="ep:zoom-in" class="mr-5px" /> 执行日志
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="warning"
           plain
           @click="handleSyncJob"
@@ -273,73 +286,73 @@ onMounted(handleQuery)
           v-hasPermi="['infra:job:create']"
         >
           <Icon icon="ep:refresh" class="mr-5px" /> 同步任务
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="任务编号" align="center" prop="id" />
-      <el-table-column label="任务名称" align="center" prop="name" />
-      <el-table-column label="任务状态" align="center" prop="status">
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="任务编号" align="center" prop="id" />
+      <ElTableColumn label="任务名称" align="center" prop="name" />
+      <ElTableColumn label="任务状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="处理器的名字" align="center" prop="handlerName" />
-      <el-table-column label="处理器的参数" align="center" prop="handlerParam" />
-      <el-table-column label="CRON 表达式" align="center" prop="cronExpression" />
-      <el-table-column label="操作" align="center" width="200">
+      </ElTableColumn>
+      <ElTableColumn label="处理器的名字" align="center" prop="handlerName" />
+      <ElTableColumn label="处理器的参数" align="center" prop="handlerParam" />
+      <ElTableColumn label="CRON 表达式" align="center" prop="cronExpression" />
+      <ElTableColumn label="操作" align="center" width="200">
         <template #default="scope">
-          <el-button
+          <ElButton
             type="primary"
             link
             @click="handleForm(scope.row.id)"
             v-hasPermi="['infra:job:update']"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="primary"
             link
             @click="handleChangeStatus(scope.row)"
             v-hasPermi="['infra:job:update']"
           >
             {{ scope.row.status === InfraJobStatusEnum.STOP ? '开启' : '暂停' }}
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             type="danger"
             link
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['infra:job:delete']"
           >
             删除
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             @command="(command: string) => handleCommand(command, scope.row)"
             v-hasPermi="['infra:job:trigger', 'infra:job:query']"
           >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="handleRun" v-if="checkPermi(['infra:job:trigger'])">
+              <ElDropdownMenu>
+                <ElDropdownItem command="handleRun" v-if="checkPermi(['infra:job:trigger'])">
                   执行一次
-                </el-dropdown-item>
-                <el-dropdown-item command="handleDetail" v-if="checkPermi(['infra:job:query'])">
+                </ElDropdownItem>
+                <ElDropdownItem command="handleDetail" v-if="checkPermi(['infra:job:query'])">
                   任务详细
-                </el-dropdown-item>
-                <el-dropdown-item command="handleJobLog" v-if="checkPermi(['infra:job:query'])">
+                </ElDropdownItem>
+                <ElDropdownItem command="handleJobLog" v-if="checkPermi(['infra:job:query'])">
                   调度日志
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

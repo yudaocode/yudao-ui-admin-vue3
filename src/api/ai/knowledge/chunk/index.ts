@@ -208,7 +208,10 @@ const toCompareResponse = (raw: any) => {
     }
   }
   if (data && typeof data.code === 'number' && data.code !== 0 && data.code !== 401) {
-    return { code: 0, data: { failed: true, code: data.code, msg: data.msg || '检索失败' } }
+    return {
+      code: 0,
+      data: { failed: true, code: data.code, msg: data.msg || '检索失败' }
+    }
   }
   return data
 }

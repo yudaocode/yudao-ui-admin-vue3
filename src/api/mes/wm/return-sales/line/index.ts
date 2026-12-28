@@ -47,7 +47,7 @@ export const getReturnSalesLinePage = async (params: MesWmReturnSalesLinePageReq
 
 /** 查询销售退货单行 */
 export const getReturnSalesLine = async (id: number) => {
-  return await request.get<MesWmReturnSalesLineRespVO>({
+  return await request.get<MesWmReturnSalesLineRespVO | null>({
     url: '/mes/wm/return-sales-line/get?id=' + id
   })
 }

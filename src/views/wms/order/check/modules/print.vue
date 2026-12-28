@@ -21,6 +21,8 @@ import {
 
 defineOptions({ name: 'WmsCheckOrderPrint' })
 
+const message = useMessage()
+
 const printData = ref<Partial<WmsCheckOrderRespVO>>({})
 const printButtonRef = ref<HTMLButtonElement>()
 const tableColumnCount = 8
@@ -109,6 +111,10 @@ async function print(id: number) {
     printData.value = {}
     await nextTick()
     const data = await getCheckOrder(id)
+    if (!data) {
+      message.error('盘库单不存在')
+      return
+    }
     printData.value = data
 
     // 等待新条码 DOM 重建并完成绘制，避免打印到上一张条码

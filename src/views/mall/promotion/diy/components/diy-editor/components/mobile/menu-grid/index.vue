@@ -21,7 +21,7 @@ defineProps<{ property: MenuGridProperty }>()
       >
         {{ item.badge.text }}
       </span>
-      <el-image v-if="item.iconUrl" class="h-28px w-28px" :src="item.iconUrl" />
+      <ElImage v-if="item.iconUrl" class="h-28px w-28px" :src="item.iconUrl" />
       <span class="m-t-8px h-16px text-12px leading-16px" :style="{ color: item.titleColor }">
         {{ item.title }}
       </span>

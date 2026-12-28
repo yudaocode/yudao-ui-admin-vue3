@@ -22,7 +22,7 @@ const { currentRoute } = useRouter()
 
 const id = parseId(route.params.id) as number
 const loading = ref(true)
-const detailData = ref<CrmProductRespVO>({} as CrmProductRespVO)
+const detailData = ref<Partial<CrmProductRespVO>>({})
 const logList = ref<CrmOperateLogRespVO[]>([])
 
 /** 加载产品详情 */
@@ -61,14 +61,14 @@ onMounted(async () => {
 
 <template>
   <ProductDetailsHeader :loading="loading" :product="detailData" @refresh="getDetail(id)" />
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="详细资料">
+  <ElCol>
+    <ElTabs>
+      <ElTabPane label="详细资料">
         <ProductDetailsInfo :product="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
+      </ElTabPane>
+      <ElTabPane label="操作日志">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

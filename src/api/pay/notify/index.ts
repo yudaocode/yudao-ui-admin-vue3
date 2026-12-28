@@ -43,11 +43,13 @@ export interface PayNotifyTaskDetailRespVO extends PayNotifyTaskRespVO {
 }
 
 /** 查询回调通知详情 */
-export async function getNotifyTaskDetail(id: number) {
-  return await request.get<PayNotifyTaskDetailRespVO>({ url: '/pay/notify/get-detail?id=' + id })
+export const getNotifyTaskDetail = async (id: number) => {
+  return await request.get<PayNotifyTaskDetailRespVO | null>({
+    url: '/pay/notify/get-detail?id=' + id
+  })
 }
 
 /** 查询回调通知分页 */
-export async function getNotifyTaskPage(params: PayNotifyTaskPageReqVO) {
+export const getNotifyTaskPage = async (params: PayNotifyTaskPageReqVO) => {
   return await request.get<PageResult<PayNotifyTaskRespVO>>({ url: '/pay/notify/page', params })
 }

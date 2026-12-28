@@ -32,7 +32,6 @@ const processNodeTree = useWatchNode(props)
 provide('readonly', props.readonly)
 
 // TODO 可优化：拖拽有点卡顿
-/** 拖拽、放大缩小等操作 */
 let scaleValue = ref(100)
 const MAX_SCALE_VALUE = 200
 const MIN_SCALE_VALUE = 50
@@ -215,14 +214,14 @@ defineExpose({
 <template>
   <div class="simple-process-model-container position-relative">
     <div class="position-absolute top-0px right-0px bg-#fff z-index-button-group">
-      <el-row type="flex" justify="end">
-        <el-button-group key="scale-control" size="default">
-          <el-button v-if="!readonly" size="default" @click="exportJson">
+      <ElRow type="flex" justify="end">
+        <ElButtonGroup key="scale-control" size="default">
+          <ElButton v-if="!readonly" size="default" @click="exportJson">
             <Icon icon="ep:download" /> 导出
-          </el-button>
-          <el-button v-if="!readonly" size="default" @click="importJson">
+          </ElButton>
+          <ElButton v-if="!readonly" size="default" @click="importJson">
             <Icon icon="ep:upload" />导入
-          </el-button>
+          </ElButton>
           <!-- 用于打开本地文件-->
           <input
             v-if="!readonly"
@@ -233,13 +232,13 @@ defineExpose({
             accept=".json"
             @change="importLocalFile"
           />
-          <el-button size="default" :icon="ScaleToOriginal" @click="processReZoom()" />
-          <el-button size="default" :plain="true" :icon="ZoomOut" @click="zoomOut()" />
-          <el-button size="default" class="w-80px"> {{ scaleValue }}% </el-button>
-          <el-button size="default" :plain="true" :icon="ZoomIn" @click="zoomIn()" />
-          <el-button size="default" @click="resetPosition">重置</el-button>
-        </el-button-group>
-      </el-row>
+          <ElButton size="default" :icon="ScaleToOriginal" @click="processReZoom()" />
+          <ElButton size="default" :plain="true" :icon="ZoomOut" @click="zoomOut()" />
+          <ElButton size="default" class="w-80px"> {{ scaleValue }}% </ElButton>
+          <ElButton size="default" :plain="true" :icon="ZoomIn" @click="zoomIn()" />
+          <ElButton size="default" @click="resetPosition">重置</ElButton>
+        </ElButtonGroup>
+      </ElRow>
     </div>
     <div
       class="simple-process-model"
@@ -267,7 +266,7 @@ defineExpose({
       {{ item.name }} : {{ NODE_DEFAULT_TEXT.get(item.type) }}
     </div>
     <template #footer>
-      <el-button type="primary" @click="errorDialogVisible = false">知道了</el-button>
+      <ElButton type="primary" @click="errorDialogVisible = false">知道了</ElButton>
     </template>
   </Dialog>
 </template>

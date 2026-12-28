@@ -1,5 +1,6 @@
 <!-- AI 工作流：画布设计。画布编辑、完整校验、按当前画布调试与运行记录；校验、调试、运行记录的入口在设计页顶栏 -->
 <script setup lang="ts">
+import type { AiWorkflowResourceNames } from '@/api/ai/workflow'
 import type { AiWorkflowRunRespVO } from '@/api/ai/workflow/run'
 import type { WorkflowGraph, WorkflowGraphError } from '@/views/ai/workflow/utils'
 
@@ -14,6 +15,7 @@ import { WorkflowRunDrawer, WorkflowRunRecordList } from '../../components'
 defineOptions({ name: 'AiWorkflowDesign' })
 
 defineProps<{
+  resourceNames?: AiWorkflowResourceNames // 工作流图引用资源的名称，用于节点卡片摘要
   fullscreen?: boolean // 设计页是否全屏
 }>()
 
@@ -139,6 +141,7 @@ defineExpose({ validateGraph, openDebug, openRecords, getData: getEditorData })
     <WorkflowGraphEditor
       ref="graphEditorRef"
       :graph="workflowData"
+      :resource-names="resourceNames"
       :fullscreen="fullscreen"
       @ready="emit('ready')"
       @change="emit('change')"
@@ -153,10 +156,10 @@ defineExpose({ validateGraph, openDebug, openRecords, getData: getEditorData })
       data-testid="workflow-graph-errors"
     >
       <div class="mb-8px flex items-center justify-between">
-        <el-text type="danger">校验未通过，共 {{ graphErrors.length }} 处问题</el-text>
-        <el-button link @click="clearErrors"><Icon icon="ep:close" /></el-button>
+        <ElText type="danger">校验未通过，共 {{ graphErrors.length }} 处问题</ElText>
+        <ElButton link @click="clearErrors"><Icon icon="ep:close" /></ElButton>
       </div>
-      <el-alert
+      <ElAlert
         v-for="(item, index) in graphErrors"
         :key="index"
         class="mb-6px"

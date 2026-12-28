@@ -69,9 +69,9 @@ const validateStep: any = (_: any, __: any) => {
 </script>
 
 <template>
-  <el-form-item label="取值范围">
+  <ElFormItem label="取值范围">
     <div class="flex items-center justify-between">
-      <el-form-item
+      <ElFormItem
         :rules="[
           { required: true, message: '最小值不能为空' },
           { validator: validateMin, trigger: 'blur' }
@@ -79,10 +79,10 @@ const validateStep: any = (_: any, __: any) => {
         class="mb-0"
         prop="property.dataSpecs.min"
       >
-        <el-input v-model="dataSpecs.min" placeholder="请输入最小值" />
-      </el-form-item>
+        <ElInput v-model="dataSpecs.min" placeholder="请输入最小值" />
+      </ElFormItem>
       <span class="mx-2">~</span>
-      <el-form-item
+      <ElFormItem
         :rules="[
           { required: true, message: '最大值不能为空' },
           { validator: validateMax, trigger: 'blur' }
@@ -90,11 +90,11 @@ const validateStep: any = (_: any, __: any) => {
         class="mb-0"
         prop="property.dataSpecs.max"
       >
-        <el-input v-model="dataSpecs.max" placeholder="请输入最大值" />
-      </el-form-item>
+        <ElInput v-model="dataSpecs.max" placeholder="请输入最大值" />
+      </ElFormItem>
     </div>
-  </el-form-item>
-  <el-form-item
+  </ElFormItem>
+  <ElFormItem
     :rules="[
       { required: true, message: '步长不能为空' },
       { validator: validateStep, trigger: 'blur' }
@@ -102,28 +102,28 @@ const validateStep: any = (_: any, __: any) => {
     label="步长"
     prop="property.dataSpecs.step"
   >
-    <el-input v-model="dataSpecs.step" placeholder="请输入步长" />
-  </el-form-item>
-  <el-form-item
+    <ElInput v-model="dataSpecs.step" placeholder="请输入步长" />
+  </ElFormItem>
+  <ElFormItem
     :rules="[{ required: true, message: '请选择单位' }]"
     label="单位"
     prop="property.dataSpecs.unit"
   >
-    <el-select
+    <ElSelect
       :model-value="dataSpecs.unit ? dataSpecs.unitName + '-' + dataSpecs.unit : ''"
       filterable
       placeholder="请选择单位"
       class="w-1/1"
       @change="unitChange"
     >
-      <el-option
+      <ElOption
         v-for="(item, index) in getStringDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT)"
         :key="index"
         :label="item.label + '-' + item.value"
         :value="item.label + '-' + item.value"
       />
-    </el-select>
-  </el-form-item>
+    </ElSelect>
+  </ElFormItem>
 </template>
 
 <style lang="scss" scoped>

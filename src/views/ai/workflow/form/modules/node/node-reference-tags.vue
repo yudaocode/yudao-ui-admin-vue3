@@ -16,7 +16,7 @@ const emit = defineEmits<{
     <div class="mb-6px text-13px text-[var(--el-text-color-secondary)]">
       可引用变量（点击插入到最近编辑的输入框）
     </div>
-    <el-tag
+    <ElTag
       v-for="reference in references"
       :key="reference"
       class="mb-6px mr-6px cursor-pointer"
@@ -24,6 +24,6 @@ const emit = defineEmits<{
       @click="emit('insert', reference)"
     >
       {{ reference }}
-    </el-tag>
+    </ElTag>
   </div>
 </template>

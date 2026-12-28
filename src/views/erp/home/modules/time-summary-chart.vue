@@ -79,11 +79,11 @@ watch(
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <CardTitle :title="props.title" />
     </template>
     <!-- 折线图 -->
     <Echart :height="300" :options="lineChartOptions" />
-  </el-card>
+  </ElCard>
 </template>

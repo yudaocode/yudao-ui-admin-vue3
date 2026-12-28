@@ -166,7 +166,7 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="设置热区" width="780" @close="handleClose">
     <div ref="container" class="relative h-full w-750px">
-      <el-image :src="imgUrl" class="pointer-events-none h-full w-750px select-none" />
+      <ElImage :src="imgUrl" class="pointer-events-none h-full w-750px select-none" />
       <div
         v-for="(item, hotZoneIndex) in formData"
         :key="hotZoneIndex"
@@ -194,14 +194,14 @@ defineExpose({ open })
       </div>
     </div>
     <template #footer>
-      <el-button @click="handleAdd" type="primary" plain>
+      <ElButton @click="handleAdd" type="primary" plain>
         <Icon icon="ep:plus" class="mr-5px" />
         添加热区
-      </el-button>
-      <el-button @click="handleSubmit" type="primary" plain>
+      </ElButton>
+      <ElButton @click="handleSubmit" type="primary" plain>
         <Icon icon="ep:check" class="mr-5px" />
         确定
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
   <AppLinkSelectDialog ref="appLinkDialogRef" @app-link-change="handleAppLinkChange" />

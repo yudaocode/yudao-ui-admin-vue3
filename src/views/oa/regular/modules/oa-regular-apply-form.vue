@@ -13,13 +13,12 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于操作成功后的回调
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}转正申请`) // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaRegularApplyRespVO>({}) // 表单数据
+const formData = ref<Partial<OaRegularApplyRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   title: [{ required: true, whitespace: true, message: '标题不能为空', trigger: 'blur' }],
   urgency: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
@@ -55,7 +54,6 @@ const days = computed(() => {
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -84,11 +82,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createRegularApply(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRegularApply(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -108,104 +105,104 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="800px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="150px"
     >
-      <el-form-item label="标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入标题" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="紧急程度" prop="urgency">
-        <el-select v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
-          <el-option
+      <ElFormItem label="标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入标题" maxlength="255" />
+      </ElFormItem>
+      <ElFormItem label="紧急程度" prop="urgency">
+        <ElSelect v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始时间" prop="startTime">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="开始时间" prop="startTime">
+        <ElDatePicker
           v-model="formData.startTime"
           type="datetime"
           value-format="x"
           placeholder="请选择开始时间"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="结束时间" prop="endTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="结束时间" prop="endTime">
+        <ElDatePicker
           v-model="formData.endTime"
           type="datetime"
           value-format="x"
           placeholder="请选择结束时间"
           class="!w-full"
         />
-      </el-form-item>
-      <el-form-item label="试用期心得" prop="experience">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="试用期心得" prop="experience">
+        <ElInput
           v-model="formData.experience"
           maxlength="255"
           placeholder="请输入试用期心得"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="岗位职责理解" prop="understanding">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="岗位职责理解" prop="understanding">
+        <ElInput
           v-model="formData.understanding"
           maxlength="255"
           placeholder="请输入岗位职责理解"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="试用期成长" prop="growth">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="试用期成长" prop="growth">
+        <ElInput
           v-model="formData.growth"
           maxlength="255"
           placeholder="请输入试用期成长"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="目前不足" prop="deficiency">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="目前不足" prop="deficiency">
+        <ElInput
           v-model="formData.deficiency"
           maxlength="255"
           placeholder="请输入目前不足"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="工作改进" prop="improvement">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="工作改进" prop="improvement">
+        <ElInput
           v-model="formData.improvement"
           maxlength="255"
           placeholder="请输入工作改进"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="产品意见建议" prop="suggestion">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="产品意见建议" prop="suggestion">
+        <ElInput
           v-model="formData.suggestion"
           maxlength="255"
           placeholder="请输入产品意见建议"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="天数"><el-input :model-value="days" disabled /></el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="天数"><ElInput :model-value="days" disabled /></ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

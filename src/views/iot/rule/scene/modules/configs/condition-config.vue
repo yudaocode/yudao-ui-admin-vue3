@@ -165,7 +165,7 @@ defineExpose({ validate, clearValidate })
 </script>
 
 <template>
-  <el-form
+  <ElForm
     ref="innerFormRef"
     :model="condition"
     :rules="conditionRules"
@@ -173,92 +173,92 @@ defineExpose({ validate, clearValidate })
     class="flex flex-col gap-16px"
   >
     <!-- 条件类型选择 -->
-    <el-row :gutter="16">
-      <el-col :span="8">
-        <el-form-item label="条件类型" prop="type" required>
-          <el-select
+    <ElRow :gutter="16">
+      <ElCol :span="8">
+        <ElFormItem label="条件类型" prop="type" required>
+          <ElSelect
             :model-value="condition.type"
             @update:model-value="(value) => updateConditionField('type', value)"
             @change="handleConditionTypeChange"
             placeholder="请选择条件类型"
             class="w-full"
           >
-            <el-option
+            <ElOption
               v-for="option in getConditionTypeOptions()"
               :key="option.value"
               :label="option.label"
               :value="option.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-    </el-row>
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
 
     <!-- 产品设备选择 - 设备相关条件的公共部分 -->
-    <el-row v-if="isDeviceCondition" :gutter="16">
-      <el-col :span="12">
-        <el-form-item label="产品" prop="productId" required>
+    <ElRow v-if="isDeviceCondition" :gutter="16">
+      <ElCol :span="12">
+        <ElFormItem label="产品" prop="productId" required>
           <ProductSelector
             :model-value="condition.productId"
             @update:model-value="(value) => updateConditionField('productId', value)"
             @change="handleProductChange"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="设备" prop="deviceId" required>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="12">
+        <ElFormItem label="设备" prop="deviceId" required>
           <DeviceSelector
             :model-value="condition.deviceId"
             @update:model-value="(value) => updateConditionField('deviceId', value)"
             :product-id="condition.productId"
             @change="handleDeviceChange"
           />
-        </el-form-item>
-      </el-col>
-    </el-row>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
 
     <!-- 设备状态条件配置 -->
     <div
       v-if="condition.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_STATUS"
       class="flex flex-col gap-16px"
     >
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="操作符" prop="operator" required>
-            <el-select
+      <ElRow :gutter="16">
+        <ElCol :span="12">
+          <ElFormItem label="操作符" prop="operator" required>
+            <ElSelect
               :model-value="condition.operator"
               @update:model-value="(value) => updateConditionField('operator', value)"
               placeholder="请选择操作符"
               class="w-full"
             >
-              <el-option
+              <ElOption
                 v-for="option in statusOperatorOptions"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
 
-        <el-col :span="12">
-          <el-form-item label="设备状态" prop="param" required>
-            <el-select
+        <ElCol :span="12">
+          <ElFormItem label="设备状态" prop="param" required>
+            <ElSelect
               :model-value="condition.param"
               @update:model-value="(value) => updateConditionField('param', value)"
               placeholder="请选择设备状态"
               class="w-full"
             >
-              <el-option
+              <ElOption
                 v-for="option in deviceStatusOptions"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
     </div>
 
     <!-- 设备属性条件配置 -->
@@ -266,9 +266,9 @@ defineExpose({ validate, clearValidate })
       v-else-if="condition.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY"
       class="space-y-16px"
     >
-      <el-row :gutter="16">
-        <el-col :span="6">
-          <el-form-item label="监控项" prop="identifier" required>
+      <ElRow :gutter="16">
+        <ElCol :span="6">
+          <ElFormItem label="监控项" prop="identifier" required>
             <PropertySelector
               :model-value="condition.identifier"
               @update:model-value="(value) => updateConditionField('identifier', value)"
@@ -277,22 +277,22 @@ defineExpose({ validate, clearValidate })
               :device-id="condition.deviceId"
               @change="handlePropertyChange"
             />
-          </el-form-item>
-        </el-col>
+          </ElFormItem>
+        </ElCol>
 
-        <el-col :span="6">
-          <el-form-item label="操作符" prop="operator" required>
+        <ElCol :span="6">
+          <ElFormItem label="操作符" prop="operator" required>
             <OperatorSelector
               :model-value="condition.operator"
               @update:model-value="(value) => updateConditionField('operator', value)"
               :property-type="propertyType"
               @change="handleOperatorChange"
             />
-          </el-form-item>
-        </el-col>
+          </ElFormItem>
+        </ElCol>
 
-        <el-col :span="12">
-          <el-form-item label="比较值" prop="param" required>
+        <ElCol :span="12">
+          <ElFormItem label="比较值" prop="param" required>
             <ValueInput
               :model-value="condition.param"
               @update:model-value="(value) => updateConditionField('param', value)"
@@ -300,9 +300,9 @@ defineExpose({ validate, clearValidate })
               :operator="condition.operator"
               :property-config="propertyConfig"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
     </div>
 
     <!-- 当前时间条件配置 -->
@@ -312,7 +312,7 @@ defineExpose({ validate, clearValidate })
       @update:model-value="updateCondition"
       @field-change="handleCurrentTimeFieldChange"
     />
-  </el-form>
+  </ElForm>
 </template>
 
 <style scoped>

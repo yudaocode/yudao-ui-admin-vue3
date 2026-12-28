@@ -1,6 +1,10 @@
 <!-- AI 工作流：设计页。单页：顶栏（名称、发布状态、保存状态、基本信息 / 运行记录 / 校验 / 调试 / 版本 / 发布 / 保存）+ 画布 -->
 <script setup lang="ts">
-import type { AiWorkflowRespVO, AiWorkflowVersionRespVO } from '@/api/ai/workflow'
+import type {
+  AiWorkflowResourceNames,
+  AiWorkflowRespVO,
+  AiWorkflowVersionRespVO
+} from '@/api/ai/workflow'
 
 import { onBeforeRouteLeave } from 'vue-router'
 
@@ -13,7 +17,11 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai/workflow'
-import { isVueFlowGraph, validateWorkflowGraph } from '@/views/ai/workflow/utils'
+import {
+  isVueFlowGraph,
+  pickWorkflowResourceNames,
+  validateWorkflowGraph
+} from '@/views/ai/workflow/utils'
 
 import BasicInfo from './modules/basic-info.vue'
 import WorkflowDesign from './modules/workflow-design.vue'
@@ -30,6 +38,7 @@ const route = useRoute()
 const appStore = useAppStore()
 const { delView } = useTagsViewStore()
 const message = useMessage()
+const { t } = useI18n()
 
 const basicInfoRef = ref<InstanceType<typeof BasicInfo>>()
 const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>()
@@ -46,6 +55,7 @@ const formData: any = ref({
 })
 const workflowData = ref<any>({}) // 画布加载时使用的工作流图，提供给画布设计
 provide('workflowData', workflowData)
+const resourceNames = ref<AiWorkflowResourceNames>() // 画布加载时使用的图所引用资源的名称，只用于节点卡片摘要，不随保存提交
 const designKey = ref(0) // 画布的 key：恢复版本后加 1，让画布按新的草稿重新加载
 const loaded = ref(false) // 数据是否加载完成
 const fullscreen = ref(false) // 是否全屏：设计页铺满整个窗口
@@ -68,9 +78,12 @@ const graphUnreadable = ref(false) // 已保存的图非空但无法读取：禁
  * 1. 空图（空串、null、没有节点）：按新图继续设计
  * 2. Vue Flow 图：正常编辑
  * 3. 其它（解析失败、不是对象、节点无法读取）：标记为无法读取
+ *
+ * @param names 该图引用资源的名称，与图一起读取
  */
-function loadWorkflowGraph(graph?: string) {
+function loadWorkflowGraph(graph?: string, names?: AiWorkflowResourceNames) {
   workflowData.value = {}
+  resourceNames.value = names
   if (!graph?.trim()) {
     return
   }
@@ -119,7 +132,7 @@ async function loadCopyData(copyId: number) {
   formData.value.name =
     workflow.name.slice(0, NAME_MAX_LENGTH - COPY_NAME_SUFFIX.length) + COPY_NAME_SUFFIX
   formData.value.remark = workflow.remark
-  loadWorkflowGraph(workflow.graph)
+  loadWorkflowGraph(workflow.graph, pickWorkflowResourceNames(workflow))
   checkGraphUnreadable()
   return true
 }
@@ -134,7 +147,7 @@ async function initData() {
       return
     }
     formData.value = await getWorkflow(workflowId)
-    loadWorkflowGraph(formData.value.graph)
+    loadWorkflowGraph(formData.value.graph, pickWorkflowResourceNames(formData.value))
     checkGraphUnreadable()
   } else if (route.query.copyId) {
     const copyId = parseId(route.query.copyId)
@@ -355,7 +368,7 @@ async function handleSave() {
   if (!(await saveWorkflow())) {
     return
   }
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   if (created) {
     skipLeaveConfirm = true
     delView(unref(router.currentRoute))
@@ -412,7 +425,7 @@ function handleRestored(version: AiWorkflowVersionRespVO) {
   graphUnreadable.value = false
   dirty.value = false
   saveFailed.value = false
-  loadWorkflowGraph(version.graph)
+  loadWorkflowGraph(version.graph, pickWorkflowResourceNames(version))
   designKey.value++
 }
 
@@ -476,10 +489,10 @@ onBeforeUnmount(cancelAutoSave)
       >
         <!-- 左侧：返回、名称、发布状态、保存状态 -->
         <div class="min-w-0 flex flex-1 items-center gap-8px">
-          <el-button link aria-label="返回列表" @click="handleBack">
+          <ElButton link aria-label="返回列表" @click="handleBack">
             <Icon icon="ep:arrow-left" :size="16" />
-          </el-button>
-          <el-input
+          </ElButton>
+          <ElInput
             v-if="nameEditing"
             ref="nameInputRef"
             v-model="formData.name"
@@ -489,7 +502,7 @@ onBeforeUnmount(cancelAutoSave)
             @blur="nameEditing = false"
             @keyup.enter="nameEditing = false"
           />
-          <el-tooltip v-else content="点击修改名称" placement="bottom" :show-after="400">
+          <ElTooltip v-else content="点击修改名称" placement="bottom" :show-after="400">
             <button
               type="button"
               class="min-w-0 flex cursor-pointer items-center gap-6px border-none rounded-4px bg-transparent px-4px py-2px text-16px text-[var(--el-text-color-primary)] font-600 hover:bg-[var(--el-fill-color-light)]"
@@ -503,21 +516,21 @@ onBeforeUnmount(cancelAutoSave)
                 class="shrink-0 text-[var(--el-text-color-placeholder)]"
               />
             </button>
-          </el-tooltip>
+          </ElTooltip>
           <!-- 发布状态：线上版本号、草稿是否有未发布的修改 -->
           <template v-if="loaded && isUpdate">
-            <el-tag v-if="formData.version" type="success" size="small" class="shrink-0">
+            <ElTag v-if="formData.version" type="success" size="small" class="shrink-0">
               已发布 v{{ formData.version }}
-            </el-tag>
-            <el-tag v-else type="info" size="small" class="shrink-0">未发布</el-tag>
-            <el-tag
+            </ElTag>
+            <ElTag v-else type="info" size="small" class="shrink-0">未发布</ElTag>
+            <ElTag
               v-if="formData.version && formData.draftChanged"
               type="warning"
               size="small"
               class="shrink-0"
             >
               草稿有未发布修改
-            </el-tag>
+            </ElTag>
           </template>
           <span
             v-if="saveStatusText"
@@ -534,24 +547,24 @@ onBeforeUnmount(cancelAutoSave)
 
         <!-- 右侧：操作 -->
         <div class="flex shrink-0 items-center">
-          <el-button data-testid="workflow-basic-info" @click="openBasicInfo">
+          <ElButton data-testid="workflow-basic-info" @click="openBasicInfo">
             <Icon icon="ep:setting" class="mr-4px" />基本信息
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['ai:workflow:query']"
             :disabled="!isUpdate"
             @click="workflowDesignRef?.openRecords()"
           >
             <Icon icon="ep:list" class="mr-4px" />运行记录
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             :disabled="!workflowDesignRef"
             data-testid="workflow-validate"
             @click="workflowDesignRef?.validateGraph()"
           >
             <Icon icon="ep:circle-check" class="mr-4px" />校验
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['ai:workflow:test']"
             :disabled="!workflowDesignRef"
             type="primary"
@@ -560,39 +573,40 @@ onBeforeUnmount(cancelAutoSave)
             @click="workflowDesignRef?.openDebug()"
           >
             <Icon icon="ep:video-play" class="mr-4px" />调试
-          </el-button>
+          </ElButton>
           <template v-if="isUpdate">
-            <el-button v-hasPermi="['ai:workflow:query']" @click="openVersion">版本</el-button>
-            <el-button
+            <ElButton v-hasPermi="['ai:workflow:query']" @click="openVersion">版本</ElButton>
+            <ElButton
               v-hasPermi="['ai:workflow:update']"
               type="success"
               plain
               @click="handlePublish"
             >
               发布
-            </el-button>
+            </ElButton>
           </template>
-          <el-button
+          <ElButton
             type="primary"
             :loading="saving"
             data-testid="workflow-save"
             @click="handleSave"
           >
             保存
-          </el-button>
+          </ElButton>
         </div>
       </div>
 
       <!-- 画布 -->
       <div v-loading="!loaded" class="min-h-0 flex-1">
         <div v-if="graphUnreadable" class="p-16px">
-          <el-alert type="error" :title="GRAPH_UNREADABLE_MESSAGE" :closable="false" show-icon />
+          <ElAlert type="error" :title="GRAPH_UNREADABLE_MESSAGE" :closable="false" show-icon />
         </div>
         <WorkflowDesign
           v-else-if="loaded"
           :key="designKey"
           ref="workflowDesignRef"
           v-model="formData"
+          :resource-names="resourceNames"
           :fullscreen="fullscreen"
           @ready="handleGraphReady"
           @change="handleGraphChange"
@@ -606,7 +620,7 @@ onBeforeUnmount(cancelAutoSave)
   <Dialog v-model="basicInfoVisible" title="基本信息" width="560px">
     <BasicInfo ref="basicInfoRef" v-model="formData" />
     <template #footer>
-      <el-button type="primary" @click="confirmBasicInfo">确 定</el-button>
+      <ElButton type="primary" @click="confirmBasicInfo">确 定</ElButton>
     </template>
   </Dialog>
   <!-- 发布：校验已保存的草稿，填写发布说明 -->

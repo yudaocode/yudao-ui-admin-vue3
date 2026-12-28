@@ -121,7 +121,7 @@ defineExpose({ loadData })
 
 <template>
   <!-- 汇总：12 张卡在同一 el-row 流式排列，大屏 4 列、中屏 3 列、小屏 2 列都能整行排满 -->
-  <el-alert
+  <ElAlert
     v-if="error"
     type="warning"
     :closable="false"
@@ -129,20 +129,20 @@ defineExpose({ loadData })
     class="mb-12px"
     title="汇总暂不可用，请稍后重试"
   />
-  <el-row v-loading="loading" :gutter="16" class="mb-8px">
-    <el-col v-for="card in cards" :key="card.label" :xs="12" :sm="8" :lg="6">
-      <el-card shadow="never" class="mb-8px">
+  <ElRow v-loading="loading" :gutter="16" class="mb-8px">
+    <ElCol v-for="card in cards" :key="card.label" :xs="12" :sm="8" :lg="6">
+      <ElCard shadow="never" class="mb-8px">
         <div class="flex items-center text-13px text-[var(--el-text-color-secondary)]">
           {{ card.label }}
-          <el-tooltip :content="card.description" placement="top">
+          <ElTooltip :content="card.description" placement="top">
             <Icon icon="ep:info-filled" :size="12" class="ml-4px cursor-help" />
-          </el-tooltip>
+          </ElTooltip>
         </div>
         <div class="mt-6px text-22px font-bold">{{ card.value }}</div>
         <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
           {{ card.tip }}
         </div>
-      </el-card>
-    </el-col>
-  </el-row>
+      </ElCard>
+    </ElCol>
+  </ElRow>
 </template>

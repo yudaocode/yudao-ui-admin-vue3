@@ -16,7 +16,12 @@ import {
   getInitialBalanceList,
   saveInitialBalance
 } from '@/api/fms/config/initial-balance'
-import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE } from '@/utils/constants'
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_TYPE
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { useFmsStore } from '@/views/fms/store/fms'
@@ -91,6 +96,7 @@ const AmountInput = defineComponent({
 })
 
 const message = useMessage()
+const { t } = useI18n()
 const fmsStore = useFmsStore()
 const loading = ref(false)
 const saving = ref(false)
@@ -221,20 +227,27 @@ function buildAssistViewRow(subject: ViewRow, assist: AssistViewData, index: num
   }
 }
 
-/** 判断是否可编辑：辅助明细行，或未启用辅助核算的末级科目行 */
+/** 判断科目是否已停用：停用科目及其辅助明细只展示和汇总，不允许编辑和提交 */
+function isSubjectDisabled(row: ViewRow) {
+  return row.subjectStatus === CommonStatusEnum.DISABLE
+}
+
+/** 判断是否可编辑：启用科目的辅助明细行，或未启用辅助核算的末级科目行 */
 function canEdit(row: ViewRow) {
   return (
     fmsStore.isAccountSetWritable &&
     editable.value &&
+    !isSubjectDisabled(row) &&
     (row.isAssist || (row.isLeaf && !row.auxiliaryAccounting))
   )
 }
 
-/** 判断是否可添加明细：启用辅助核算的末级科目行 */
+/** 判断是否可添加明细：科目未停用，且为启用辅助核算的末级科目行 */
 function canAddAssist(row: ViewRow) {
   return (
     fmsStore.isAccountSetWritable &&
     editable.value &&
+    !isSubjectDisabled(row) &&
     !row.isAssist &&
     row.isLeaf &&
     row.auxiliaryAccounting
@@ -378,7 +391,7 @@ async function handleSave() {
   }
   const assistRows = tableData.value.filter((row) => row.isAssist)
   const balances: (FmsInitialBalanceBalanceSaveReqVO & InitialAmounts)[] = tableData.value
-    .filter((row) => !row.isAssist && row.isLeaf)
+    .filter((row) => !row.isAssist && row.isLeaf && !isSubjectDisabled(row))
     .map((row) => ({
       subjectId: row.subjectId,
       ...pickAmounts(row),
@@ -389,6 +402,10 @@ async function handleSave() {
           ...pickAmounts(item)
         }))
     }))
+  if (!balances.length) {
+    message.warning('当前科目类别暂无可保存的启用末级科目')
+    return
+  }
   if (
     subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS &&
     balances.some((item) => Math.abs(item.yearOpeningAmount) >= 0.005)
@@ -399,7 +416,7 @@ async function handleSave() {
   saving.value = true
   try {
     await saveInitialBalance(accountSetId.value, balances)
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     await loadPage()
   } finally {
     saving.value = false
@@ -475,24 +492,24 @@ onBeforeRouteLeave(async () => {
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】币别、科目、辅助核算、初始余额"
     url="https://doc.iocoder.cn/fms/config/accounting/"
   />
   <ContentWrap>
-    <el-form class="-mb-15px" :inline="true" label-width="68px">
-      <el-form-item label="科目类别">
-        <el-select v-model="subjectType" class="!w-240px" @change="changeSubjectType">
-          <el-option
+    <ElForm class="-mb-15px" :inline="true" label-width="68px">
+      <ElFormItem label="科目类别">
+        <ElSelect v-model="subjectType" class="!w-240px" @change="changeSubjectType">
+          <ElOption
             v-for="item in subjectTypeOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton
           v-if="editable && fmsStore.isAccountSetWritable"
           type="primary"
           :loading="saving"
@@ -500,16 +517,16 @@ onBeforeRouteLeave(async () => {
           v-hasPermi="['fms:config:initial-balance:update']"
         >
           保存
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="primary"
           plain
           @click="openTrialBalance"
           v-hasPermi="['fms:config:initial-balance:query']"
         >
           试算平衡
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="editable && fmsStore.isAccountSetWritable"
           type="warning"
           plain
@@ -517,8 +534,8 @@ onBeforeRouteLeave(async () => {
           v-hasPermi="['fms:config:initial-balance:import']"
         >
           <Icon icon="ep:upload" class="mr-5px" /> 导入
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           :loading="exportLoading"
@@ -526,13 +543,13 @@ onBeforeRouteLeave(async () => {
           v-hasPermi="['fms:config:initial-balance:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
-    <el-alert
+    <ElAlert
       v-if="isJanuary"
       class="mb-16px"
       :closable="false"
@@ -540,7 +557,7 @@ onBeforeRouteLeave(async () => {
       title="账套从一月启用，只需录入期初余额"
       type="info"
     />
-    <el-alert
+    <ElAlert
       v-if="accountStartTime && !editable"
       class="mb-16px"
       :closable="false"
@@ -548,7 +565,7 @@ onBeforeRouteLeave(async () => {
       title="账套已结账，初始余额不可修改"
       type="warning"
     />
-    <el-alert
+    <ElAlert
       v-if="edited"
       class="mb-16px"
       :closable="false"
@@ -557,15 +574,15 @@ onBeforeRouteLeave(async () => {
       type="warning"
     />
 
-    <el-table v-loading="loading" :data="tableData" border stripe>
-      <el-table-column fixed="left" label="科目编码" min-width="140">
+    <ElTable v-loading="loading" :data="tableData" border stripe>
+      <ElTableColumn fixed="left" label="科目编码" min-width="140">
         <template #default="scope">
           <span :class="{ 'assist-row-text': scope.row.isAssist }">
             {{ scope.row.subjectCode }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column fixed="left" label="科目名称" min-width="240">
+      </ElTableColumn>
+      <ElTableColumn fixed="left" label="科目名称" min-width="240">
         <template #default="scope">
           <span
             :class="{ 'assist-row-text': scope.row.isAssist }"
@@ -573,7 +590,8 @@ onBeforeRouteLeave(async () => {
           >
             {{ getRowName(scope.row) }}
           </span>
-          <el-button
+          <ElTag v-if="isSubjectDisabled(scope.row)" class="ml-8px" type="info">已停用</ElTag>
+          <ElButton
             v-if="canAddAssist(scope.row)"
             class="ml-8px"
             link
@@ -581,26 +599,26 @@ onBeforeRouteLeave(async () => {
             @click="openAssistForm(scope.row)"
           >
             <Icon icon="ep:plus" /> 添加明细
-          </el-button>
-          <el-button
-            v-if="scope.row.isAssist && editable && fmsStore.isAccountSetWritable"
+          </ElButton>
+          <ElButton
+            v-if="scope.row.isAssist && canEdit(scope.row)"
             class="ml-8px"
             link
             type="danger"
             @click="handleRemove(scope.row)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="left" label="方向" width="72">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="left" label="方向" width="72">
         <template #default="scope">
           {{ scope.row.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }}
         </template>
-      </el-table-column>
+      </ElTableColumn>
 
-      <el-table-column label="期初余额" align="center">
-        <el-table-column align="right" label="数量" min-width="135">
+      <ElTableColumn label="期初余额" align="center">
+        <ElTableColumn align="right" label="数量" min-width="135">
           <template #default="scope">
             <AmountInput
               v-if="canEdit(scope.row) && scope.row.quantityAccounting"
@@ -612,8 +630,8 @@ onBeforeRouteLeave(async () => {
               {{ formatFmsQuantity(scope.row.openingQuantity, scope.row.quantityAccounting) }}
             </span>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="金额" min-width="145">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="金额" min-width="145">
           <template #default="scope">
             <AmountInput
               v-if="canEdit(scope.row)"
@@ -622,12 +640,12 @@ onBeforeRouteLeave(async () => {
             />
             <span v-else>{{ formatFmsAmount(scope.row.openingAmount) }}</span>
           </template>
-        </el-table-column>
-      </el-table-column>
+        </ElTableColumn>
+      </ElTableColumn>
 
       <template v-if="!isJanuary">
-        <el-table-column label="本年累计借方" align="center">
-          <el-table-column align="right" label="数量" min-width="135">
+        <ElTableColumn label="本年累计借方" align="center">
+          <ElTableColumn align="right" label="数量" min-width="135">
             <template #default="scope">
               <AmountInput
                 v-if="canEdit(scope.row) && scope.row.quantityAccounting"
@@ -639,8 +657,8 @@ onBeforeRouteLeave(async () => {
                 {{ formatFmsQuantity(scope.row.yearDebitQuantity, scope.row.quantityAccounting) }}
               </span>
             </template>
-          </el-table-column>
-          <el-table-column align="right" label="金额" min-width="145">
+          </ElTableColumn>
+          <ElTableColumn align="right" label="金额" min-width="145">
             <template #default="scope">
               <AmountInput
                 v-if="canEdit(scope.row)"
@@ -649,10 +667,10 @@ onBeforeRouteLeave(async () => {
               />
               <span v-else>{{ formatFmsAmount(scope.row.yearDebitAmount) }}</span>
             </template>
-          </el-table-column>
-        </el-table-column>
-        <el-table-column label="本年累计贷方" align="center">
-          <el-table-column align="right" label="数量" min-width="135">
+          </ElTableColumn>
+        </ElTableColumn>
+        <ElTableColumn label="本年累计贷方" align="center">
+          <ElTableColumn align="right" label="数量" min-width="135">
             <template #default="scope">
               <AmountInput
                 v-if="canEdit(scope.row) && scope.row.quantityAccounting"
@@ -664,8 +682,8 @@ onBeforeRouteLeave(async () => {
                 {{ formatFmsQuantity(scope.row.yearCreditQuantity, scope.row.quantityAccounting) }}
               </span>
             </template>
-          </el-table-column>
-          <el-table-column align="right" label="金额" min-width="145">
+          </ElTableColumn>
+          <ElTableColumn align="right" label="金额" min-width="145">
             <template #default="scope">
               <AmountInput
                 v-if="canEdit(scope.row)"
@@ -674,24 +692,24 @@ onBeforeRouteLeave(async () => {
               />
               <span v-else>{{ formatFmsAmount(scope.row.yearCreditAmount) }}</span>
             </template>
-          </el-table-column>
-        </el-table-column>
-        <el-table-column label="年初余额" align="center">
-          <el-table-column align="right" label="数量" min-width="135">
+          </ElTableColumn>
+        </ElTableColumn>
+        <ElTableColumn label="年初余额" align="center">
+          <ElTableColumn align="right" label="数量" min-width="135">
             <template #default="scope">
               {{ formatFmsQuantity(scope.row.yearOpeningQuantity, scope.row.quantityAccounting) }}
             </template>
-          </el-table-column>
-          <el-table-column align="right" label="金额" min-width="145">
+          </ElTableColumn>
+          <ElTableColumn align="right" label="金额" min-width="145">
             <template #default="scope">{{ formatFmsAmount(scope.row.yearOpeningAmount) }}</template>
-          </el-table-column>
-        </el-table-column>
-        <el-table-column
+          </ElTableColumn>
+        </ElTableColumn>
+        <ElTableColumn
           v-if="subjectType === FMS_SUBJECT_TYPE.PROFIT_LOSS"
           align="center"
           label="实际损益发生额"
         >
-          <el-table-column align="right" label="数量" min-width="135">
+          <ElTableColumn align="right" label="数量" min-width="135">
             <template #default="scope">
               <AmountInput
                 v-if="canEdit(scope.row) && scope.row.quantityAccounting"
@@ -703,8 +721,8 @@ onBeforeRouteLeave(async () => {
                 {{ formatFmsQuantity(scope.row.profitLossQuantity, scope.row.quantityAccounting) }}
               </span>
             </template>
-          </el-table-column>
-          <el-table-column align="right" label="金额" min-width="145">
+          </ElTableColumn>
+          <ElTableColumn align="right" label="金额" min-width="145">
             <template #default="scope">
               <AmountInput
                 v-if="canEdit(scope.row)"
@@ -713,10 +731,10 @@ onBeforeRouteLeave(async () => {
               />
               <span v-else>{{ formatFmsAmount(scope.row.profitLossAmount) }}</span>
             </template>
-          </el-table-column>
-        </el-table-column>
+          </ElTableColumn>
+        </ElTableColumn>
       </template>
-    </el-table>
+    </ElTable>
   </ContentWrap>
 
   <!-- 添加明细、导入和试算平衡弹窗 -->

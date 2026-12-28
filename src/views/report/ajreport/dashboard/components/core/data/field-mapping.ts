@@ -159,10 +159,16 @@ export function renameChartData<T>(
     if (!Array.isArray(value.series)) {
       return data
     }
-    return { ...value, series: value.series.map((item) => ({ ...item, name: rn(item?.name) })) }
+    return {
+      ...value,
+      series: value.series.map((item) => ({ ...item, name: rn(item?.name) }))
+    }
   }
   if (chartType === 'widget-radar') {
-    return { ...value, fieldNames: Object.fromEntries(rename) }
+    return {
+      ...value,
+      fieldNames: Object.fromEntries(rename)
+    }
   }
   return data
 }

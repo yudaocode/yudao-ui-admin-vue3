@@ -2,17 +2,16 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpStockRecordPageReqVO, ErpStockRecordRespVO } from '@/api/erp/stock/record'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
 import { exportStockRecord, getStockRecordPage } from '@/api/erp/stock/record'
 import { countFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
+import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 defineOptions({ name: 'ErpStockRecord' })
 
@@ -32,8 +31,6 @@ const queryParams = reactive<ErpStockRecordPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const productList = ref<ErpProductRespVO[]>([])
-const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -63,11 +60,14 @@ async function handleReset() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportStockRecord(queryParams)
     download.excel(data, '产品库存明细.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -77,12 +77,7 @@ async function handleExport() {
 onActivated(handleRefresh)
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  // 加载产品、仓库列表
-  productList.value = await getProductSimpleList()
-  await warehouseSelectRef.value?.load()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -90,62 +85,40 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="产品" prop="productId">
-        <el-select
-          v-model="queryParams.productId"
-          clearable
-          filterable
-          placeholder="请选择产品"
-          class="!w-240px"
-        >
-          <el-option
-            v-for="item in productList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="仓库" prop="warehouseId">
-        <WarehouseSelect
-          ref="warehouseSelectRef"
-          v-model="queryParams.warehouseId"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="类型" prop="bizType">
-        <el-select
-          v-model="queryParams.bizType"
-          placeholder="请选择类型"
-          clearable
-          class="!w-240px"
-        >
-          <el-option
+      <ElFormItem label="产品" prop="productId">
+        <ErpProductSelect v-model="queryParams.productId" class="!w-240px" />
+      </ElFormItem>
+      <ElFormItem label="仓库" prop="warehouseId">
+        <ErpWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
+      </ElFormItem>
+      <ElFormItem label="类型" prop="bizType">
+        <ElSelect v-model="queryParams.bizType" placeholder="请选择类型" clearable class="!w-240px">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.ERP_STOCK_RECORD_BIZ_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="业务单号" prop="bizNo">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="业务单号" prop="bizNo">
+        <ElInput
           v-model="queryParams.bizNo"
           placeholder="请输入业务单号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -154,11 +127,11 @@ onMounted(async () => {
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -166,40 +139,35 @@ onMounted(async () => {
           v-hasPermi="['erp:stock-record:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="产品名称" align="center" prop="productName" />
-      <el-table-column label="产品分类" align="center" prop="categoryName" />
-      <el-table-column label="产品单位" align="center" prop="unitName" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" />
-      <el-table-column label="类型" align="center" prop="bizType" min-width="100">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="产品名称" align="center" prop="productName" />
+      <ElTableColumn label="产品分类" align="center" prop="categoryName" />
+      <ElTableColumn label="产品单位" align="center" prop="unitName" />
+      <ElTableColumn label="仓库" align="center" prop="warehouseName" />
+      <ElTableColumn label="类型" align="center" prop="bizType" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.ERP_STOCK_RECORD_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
-      </el-table-column>
-      <el-table-column label="出入库单号" align="center" prop="bizNo" width="200" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="出入库单号" align="center" prop="bizNo" width="200" />
+      <ElTableColumn
         label="出入库日期"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="出入库数量" align="center" prop="count" :formatter="countFormatter" />
-      <el-table-column
-        label="库存量"
-        align="center"
-        prop="totalCount"
-        :formatter="countFormatter"
-      />
-      <el-table-column label="操作人" align="center" prop="creatorName" />
-    </el-table>
+      <ElTableColumn label="出入库数量" align="center" prop="count" :formatter="countFormatter" />
+      <ElTableColumn label="库存量" align="center" prop="totalCount" :formatter="countFormatter" />
+      <ElTableColumn label="操作人" align="center" prop="creatorName" />
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

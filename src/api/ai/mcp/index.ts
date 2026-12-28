@@ -28,7 +28,7 @@ export interface AiMcpSaveReqVO {
   description?: string // 描述
   requestTimeoutMs?: number // 请求超时时间，单位：毫秒
   allowedTools?: string[] // 允许使用的工具；null 表示不修改，[] 表示清空
-  confirmTools?: string[] // 调用前需要用户确认的工具名称，必须在允许使用的工具内
+  confirmTools?: string[] // 调用前需要用户确认的工具名列表，必须在允许的工具内；null 表示保持不变，空列表表示清空
 }
 
 /** AI MCP Response VO */
@@ -43,7 +43,7 @@ export interface AiMcpRespVO {
   description?: string // 描述
   requestTimeoutMs?: number // 请求超时时间，单位：毫秒
   allowedTools?: string[] // 允许使用的工具，为空表示没有勾选任何工具
-  confirmTools?: string[] // 调用前需要用户确认的工具名称，必须在允许使用的工具内
+  confirmTools?: string[] // 调用前需要用户确认的工具名列表
   toolSchemas?: AiMcpTool[] // 工具快照：最近一次测试连接发现的工具
   userId?: number // 所有者编号
   publicStatus?: boolean // 是否公开到市场（仅控制台使用，用户侧不展示）

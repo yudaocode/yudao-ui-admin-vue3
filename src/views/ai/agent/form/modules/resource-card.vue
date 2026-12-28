@@ -24,9 +24,9 @@ const enabled = defineModel<boolean>('enabled') // 是否启用
     <div class="mb-6px flex items-center gap-8px">
       <Icon :icon="icon" class="flex-shrink-0 text-[var(--el-color-primary)]" />
       <span class="truncate font-bold">{{ title }}</span>
-      <el-tag v-if="count" size="small" round>{{ count }}</el-tag>
+      <ElTag v-if="count" size="small" round>{{ count }}</ElTag>
       <div class="flex-1"></div>
-      <el-switch v-if="switchable" v-model="enabled" :aria-label="`启用${title}`" />
+      <ElSwitch v-if="switchable" v-model="enabled" :aria-label="`启用${title}`" />
     </div>
     <div class="mb-8px text-12px text-[var(--el-text-color-secondary)]">{{ description }}</div>
     <slot></slot>

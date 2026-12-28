@@ -31,7 +31,6 @@ const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / stock / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isStock = computed(() => formType.value === 'stock') // 是否为上架模式
@@ -48,6 +47,7 @@ const title = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmProductReceiptRespVO> = {
   id: undefined,
   code: undefined,
@@ -80,7 +80,13 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getProductReceipt(id)
+      const data = await getProductReceipt(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -105,14 +111,14 @@ async function submitForm() {
     const data = formData.value as MesWmProductReceiptSaveReqVO
     if (formType.value === 'create') {
       const res = await createProductReceipt(data)
-      message.success('新增成功')
+      message.success('操作成功')
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesWmProductReceiptStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateProductReceipt(data)
-      message.success('修改成功')
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)
@@ -132,7 +138,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该产品入库单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmProductReceiptSaveReqVO
@@ -144,7 +154,6 @@ async function handleSubmit() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -154,11 +163,19 @@ async function handleSubmit() {
 async function handleStock() {
   try {
     await message.confirm('确认执行上架？')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 校验明细数量与行收货数量是否一致
     const quantityMatch = await checkProductReceiptQuantity(formData.value.id!)
     if (!quantityMatch) {
-      await message.confirm('明细数量与行收货数量不一致，确认执行上架？')
+      try {
+        await message.confirm('明细数量与行收货数量不一致，确认执行上架？')
+      } catch {
+        return
+      }
     }
     // 执行上架
     await stockProductReceipt(formData.value.id!)
@@ -166,7 +183,6 @@ async function handleStock() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -176,13 +192,16 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行入库？执行后将更新库存台账。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishProductReceipt(formData.value.id!)
     message.success('入库成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -200,7 +219,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="960px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -208,32 +227,32 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="入库单编号" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="入库单编号" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入入库单编号"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode" :disabled="isHeaderReadonly"> 生成 </el-button>
+                <ElButton @click="generateCode" :disabled="isHeaderReadonly"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="入库单名称" prop="name">
-            <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="入库单名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入入库单名称"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="入库日期" prop="receiptDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="入库日期" prop="receiptDate">
+            <ElDatePicker
               v-model="formData.receiptDate"
               type="date"
               value-format="x"
@@ -241,57 +260,57 @@ defineExpose({ open })
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="生产工单" prop="workOrderId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="生产工单" prop="workOrderId">
             <ProWorkOrderSelect
               v-model="formData.workOrderId"
               :status="MesProWorkOrderStatusEnum.CONFIRMED"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 非新建模式展示行项目信息（收货物料） -->
     <template v-if="formData.id">
-      <el-divider content-position="center">物料信息</el-divider>
+      <ElDivider content-position="center">物料信息</ElDivider>
       <ProductReceiptLineList :receipt-id="formData.id" :form-type="formType" />
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesWmProductReceiptStatusEnum.PREPARE"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button v-if="isStock" @click="handleStock" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isStock" @click="handleStock" type="primary" :disabled="formLoading">
         执行上架
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
         执行入库
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

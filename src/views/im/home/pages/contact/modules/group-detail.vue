@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { GroupLite } from '../../../types'
+
 import { GroupInfo } from '../../../components/group'
 
 defineOptions({ name: 'ImContactGroupDetail' })

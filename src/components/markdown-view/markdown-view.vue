@@ -31,11 +31,14 @@ const md = computed(
         // 语言标记、代码正文均来自不可信输入，输出 HTML 前必须转义；复制原文只放序号，不写入属性
         const languageHtml = `<span style="position: absolute; left: 10px; top: 5px; color: #fff;">${escapeHtml(lang || 'text')}</span>`
         const copyHtml = `<div id="copy" data-copy-index="${copyTexts.push(str) - 1}" style="position: absolute; right: 10px; top: 5px; color: #fff;cursor: pointer;">复制</div>`
-        let codeHtml = escapeHtml(str)
-        if (lang && hljs.getLanguage(lang)) {
-          try {
-            codeHtml = hljs.highlight(str, { language: lang, ignoreIllegals: true }).value
-          } catch (__) {}
+        let codeHtml: string
+        try {
+          codeHtml =
+            lang && hljs.getLanguage(lang)
+              ? hljs.highlight(str, { language: lang, ignoreIllegals: true }).value
+              : escapeHtml(str)
+        } catch {
+          codeHtml = escapeHtml(str)
         }
         return `<pre style="position: relative;">${languageHtml}${copyHtml}<code class="hljs">${codeHtml}</code></pre>`
       }

@@ -73,27 +73,27 @@ onMounted(() => {
     <DocAlert title="AI 音乐生成" url="https://doc.iocoder.cn/ai/music/" />
     <ContentWrap class="flex-shrink-0">
       <!-- 搜索工作栏 -->
-      <el-form
+      <ElForm
         class="-mb-15px"
         :model="queryParams"
         ref="queryFormRef"
         :inline="true"
         label-width="68px"
       >
-        <el-form-item label="名称" prop="title">
-          <el-input
+        <ElFormItem label="名称" prop="title">
+          <ElInput
             v-model="queryParams.title"
             placeholder="请输入名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-240px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+          <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <!-- 列表：在卡片内滚动，底部播放器常驻 -->

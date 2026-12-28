@@ -1,4 +1,4 @@
-import type { DictDataSimpleRespVO } from '@/api/system/dict/dict.data'
+import type { DictDataSimpleRespVO } from '@/api/system/dict/data'
 
 import { defineStore } from 'pinia'
 
@@ -6,7 +6,7 @@ import { store } from '../index'
 
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 const { wsCache } = useCache('sessionStorage')
-import { getSimpleDictDataList } from '@/api/system/dict/dict.data'
+import { getSimpleDictDataList } from '@/api/system/dict/data'
 
 /** 将字典数据列表按 dictType 分组 */
 const buildDictMap = (dictDataList: DictDataSimpleRespVO[]) => {

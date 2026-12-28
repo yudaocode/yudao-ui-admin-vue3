@@ -2,6 +2,7 @@
  * 主题河流 json：数据为「日期、数值、主题」的行，缺的日期补 0 对齐（见 statChartData.ts 的 buildThemeRiverData）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

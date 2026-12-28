@@ -4,7 +4,7 @@ import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-temp
 
 defineOptions({ name: 'HrmSalaryChangeTemplateSelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: number
     disabled?: boolean
@@ -45,11 +45,18 @@ async function init() {
   return templateList.value
 }
 
-defineExpose({ init })
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return templateList.value.find((template) => template.id === id)?.name ?? ''
+}
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, init })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     :clearable="clearable"
     :disabled="disabled"
@@ -59,16 +66,14 @@ defineExpose({ init })
     filterable
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="template in templateList"
       :key="template.id"
       :label="template.name"
       :value="template.id as number"
     >
       <span>{{ template.name }}</span>
-      <el-tag v-if="template.defaultStatus" type="success" size="small" class="ml-8px">
-        默认
-      </el-tag>
-    </el-option>
-  </el-select>
+      <ElTag v-if="template.defaultStatus" type="success" size="small" class="ml-8px"> 默认 </ElTag>
+    </ElOption>
+  </ElSelect>
 </template>

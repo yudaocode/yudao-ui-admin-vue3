@@ -1,18 +1,15 @@
 <!-- AI 短剧：第 1 步，故事想法；没有项目时为新建。一套表单：名称、想法在前，模型与扩展设置收进默认折叠的高级设置，底部右侧保存想法、生成剧本 -->
 <script setup lang="ts">
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
-import type { AiSkillRespVO } from '@/api/ai/skill'
-import type { AiModelRespVO } from '@/api/ai/model'
 import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createDramaProject, updateDramaProjectMy } from '@/api/ai/creation/drama/project'
 import { generateDramaScript } from '@/api/ai/creation/drama/script'
-import { getSimpleSkillList } from '@/api/ai/skill'
-import { getSimpleModelList } from '@/api/ai/model'
 import { DRAMA_ASPECT_RATIOS } from '@/views/ai/utils'
 import { ModelSelect } from '@/views/ai/model/components'
+import { SkillSelect } from '@/views/ai/skill/components'
 
 import { readJsonField, useScriptCreate } from './use-script-create'
 
@@ -21,6 +18,7 @@ defineOptions({ name: 'AiDramaIdeaStep' })
 const props = defineProps<{ detail?: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: []; next: [step: number]; created: [id: number] }>()
 const message = useMessage()
+const { t } = useI18n()
 
 const formRef = ref<FormInstance>()
 const project = props.detail?.project
@@ -47,10 +45,8 @@ const {
   clear: clearCreate,
   watchJob
 } = useScriptCreate()
-/** 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载 */
-const creating = computed(() => !project && createRunning.value)
-const skillList = ref<AiSkillRespVO[]>([]) // 启用的技能
-const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型：高级设置的标题显示所选模型的名称
+const creating = computed(() => !project && createRunning.value) // 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>() // 对话模型选择器：高级设置的标题显示所选模型的名称
 const chatModelId = ref<number>()
 if (!project && createJob.value) {
   const { modelId, ...form } = createJob.value.form
@@ -63,14 +59,14 @@ const generating = ref(false)
 const advancedActive = ref<string[]>([]) // 高级设置：默认折叠，标题显示当前取值
 const styleOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_DRAMA_STYLE))
 const advancedSummary = computed(() => {
-  const model = chatModelList.value.find((item) => item.id === chatModelId.value)
+  const modelName = modelSelectRef.value?.format(chatModelId.value)
   const style = styleOptions.value.find((item) => item.value === formData.value.style)
   const skillCount =
     (formData.value.aestheticSkillId ? 1 : 0) +
     (formData.value.directorSkillId ? 1 : 0) +
     (formData.value.storyboardSkillIds?.length || 0)
   return [
-    model?.name || '默认对话模型',
+    modelName || '默认对话模型',
     style?.label,
     formData.value.composeAspectRatio,
     skillCount ? `技能：${skillCount} 个` : '技能：不使用'
@@ -109,7 +105,7 @@ async function handleSave() {
       return
     }
     if (project) {
-      message.success('保存成功')
+      message.success(t('common.saveSuccess'))
       emit('refresh')
     } else {
       message.success('创建成功')
@@ -120,7 +116,6 @@ async function handleSave() {
   }
 }
 
-/** 新建：生成状态 */
 const now = ref(Date.now())
 const createText = computed(() => createJob.value?.text || '')
 const createContent = computed(() => readJsonField(createText.value, 'content') || '')
@@ -145,7 +140,7 @@ if (!project) {
   watchJob()
   onMounted(() => (clock = setInterval(() => (now.value = Date.now()), 1000)))
   onBeforeUnmount(() => clock && clearInterval(clock))
-  // 生成成功：进入新项目的剧本审阅；离开新建页时只提示，不跳转（见 useScriptCreate）
+  /** 生成成功：进入新项目的剧本审阅；离开新建页时只提示，不跳转（见 useScriptCreate） */
   watch(
     () => createJob.value?.status,
     (status) => {
@@ -196,16 +191,6 @@ async function handleGenerate() {
     generating.value = false
   }
 }
-
-/** 初始化 */
-onMounted(async () => {
-  const [skills, models] = await Promise.all([
-    getSimpleSkillList(),
-    getSimpleModelList(AiModelTypeEnum.CHAT)
-  ])
-  skillList.value = skills
-  chatModelList.value = models
-})
 </script>
 
 <template>
@@ -213,7 +198,7 @@ onMounted(async () => {
   <ContentWrap v-if="creating && createJob">
     <div class="mb-8px flex items-center gap-8px">
       <span class="text-15px font-500">正在生成剧本</span>
-      <el-tag size="small">生成中</el-tag>
+      <ElTag size="small">生成中</ElTag>
     </div>
     <div class="mb-8px text-12px text-[var(--el-text-color-secondary)]">
       已用时 {{ formatSeconds(createElapsed) }} · 已接收 {{ createContent.length }} 字<template
@@ -223,7 +208,7 @@ onMounted(async () => {
       >
       · 模型正在撰写正文，完成后创建项目并打开剧本审阅
     </div>
-    <el-alert
+    <ElAlert
       v-if="createIdle >= 30 || (!createJob.lastTime && createElapsed >= 30)"
       type="info"
       :closable="false"
@@ -237,7 +222,7 @@ onMounted(async () => {
       <div v-if="createOutline" class="whitespace-pre-wrap break-all">
         <span class="font-500">剧情大纲：</span>{{ createOutline }}
       </div>
-      <el-divider v-if="createContent" content-position="left">剧本正文 · 实时追加</el-divider>
+      <ElDivider v-if="createContent" content-position="left">剧本正文 · 实时追加</ElDivider>
       <div class="max-h-560px overflow-auto whitespace-pre-wrap break-all">
         {{ createContent || (createTitle ? '' : '正在生成剧名、叙事基调与大纲…') }}
       </div>
@@ -246,7 +231,7 @@ onMounted(async () => {
 
   <ContentWrap v-else>
     <!-- 新建：生成失败；连接中断时结果不确定，不断言项目未创建 -->
-    <el-alert
+    <ElAlert
       v-if="!project && createJob?.status === 'fail'"
       type="error"
       :closable="false"
@@ -257,17 +242,17 @@ onMounted(async () => {
       "
       class="mb-16px"
     />
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-      <el-form-item label="项目名称" prop="name">
-        <el-input
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+      <ElFormItem label="项目名称" prop="name">
+        <ElInput
           v-model="formData.name"
           maxlength="64"
           show-word-limit
           :placeholder="project ? '' : '生成时选填，留空使用生成的剧名；保存想法时必填'"
         />
-      </el-form-item>
-      <el-form-item label="故事想法" prop="idea">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="故事想法" prop="idea">
+        <ElInput
           v-model="formData.idea"
           type="textarea"
           :rows="10"
@@ -275,89 +260,69 @@ onMounted(async () => {
           maxlength="5000"
           show-word-limit
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 高级设置：默认折叠，标题显示当前取值 -->
-      <el-collapse v-model="advancedActive" class="mb-16px">
-        <el-collapse-item name="advanced">
+      <ElCollapse v-model="advancedActive" class="mb-16px">
+        <ElCollapseItem name="advanced">
           <template #title>
             <span class="font-500">高级设置</span>
             <span class="ml-12px truncate text-12px text-[var(--el-text-color-secondary)]">
               {{ advancedSummary }}
             </span>
           </template>
-          <el-form-item label="对话模型">
+          <ElFormItem label="对话模型">
             <ModelSelect
+              ref="modelSelectRef"
               v-model="chatModelId"
               :type="AiModelTypeEnum.CHAT"
               placeholder="默认对话模型"
               clearable
               class="!w-full"
             />
-          </el-form-item>
-          <el-form-item label="项目简介" prop="description">
-            <el-input v-model="formData.description" maxlength="500" show-word-limit />
-          </el-form-item>
-          <el-form-item label="画风" prop="style">
-            <el-radio-group v-model="formData.style">
-              <el-radio-button v-for="dict in styleOptions" :key="dict.value" :value="dict.value">
+          </ElFormItem>
+          <ElFormItem label="项目简介" prop="description">
+            <ElInput v-model="formData.description" maxlength="500" show-word-limit />
+          </ElFormItem>
+          <ElFormItem label="画风" prop="style">
+            <ElRadioGroup v-model="formData.style">
+              <ElRadioButton v-for="dict in styleOptions" :key="dict.value" :value="dict.value">
                 {{ dict.label }}
-              </el-radio-button>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item label="画幅" prop="composeAspectRatio">
-            <el-radio-group v-model="formData.composeAspectRatio">
-              <el-radio-button v-for="item in DRAMA_ASPECT_RATIOS" :key="item" :value="item">
+              </ElRadioButton>
+            </ElRadioGroup>
+          </ElFormItem>
+          <ElFormItem label="画幅" prop="composeAspectRatio">
+            <ElRadioGroup v-model="formData.composeAspectRatio">
+              <ElRadioButton v-for="item in DRAMA_ASPECT_RATIOS" :key="item" :value="item">
                 {{ item }}
-              </el-radio-button>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item label="美学技能" prop="aestheticSkillId">
-            <el-select
+              </ElRadioButton>
+            </ElRadioGroup>
+          </ElFormItem>
+          <ElFormItem label="美学技能" prop="aestheticSkillId">
+            <SkillSelect
               v-model="formData.aestheticSkillId"
               placeholder="不使用"
               clearable
               class="!w-full"
-            >
-              <el-option
-                v-for="item in skillList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="导演技能" prop="directorSkillId">
-            <el-select
+            />
+          </ElFormItem>
+          <ElFormItem label="导演技能" prop="directorSkillId">
+            <SkillSelect
               v-model="formData.directorSkillId"
               placeholder="不使用"
               clearable
               class="!w-full"
-            >
-              <el-option
-                v-for="item in skillList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="分镜技能" prop="storyboardSkillIds">
-            <el-select
+            />
+          </ElFormItem>
+          <ElFormItem label="分镜技能" prop="storyboardSkillIds">
+            <SkillSelect
               v-model="formData.storyboardSkillIds"
               placeholder="不使用；按选择的顺序生效"
               multiple
               class="!w-full"
-            >
-              <el-option
-                v-for="item in skillList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </el-select>
-          </el-form-item>
-        </el-collapse-item>
-      </el-collapse>
+            />
+          </ElFormItem>
+        </ElCollapseItem>
+      </ElCollapse>
       <div class="flex items-center justify-end gap-12px">
         <span class="text-12px text-[var(--el-text-color-secondary)]">
           {{
@@ -369,18 +334,18 @@ onMounted(async () => {
           }}
         </span>
         <!-- 保存、生成互斥：新建时两者都会创建项目，避免重复创建 -->
-        <el-button :loading="saving" :disabled="generating || creating" @click="handleSave">
+        <ElButton :loading="saving" :disabled="generating || creating" @click="handleSave">
           保存想法
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="primary"
           :loading="generating || creating"
           :disabled="saving"
           @click="handleGenerate"
         >
           {{ !project ? '生成草稿剧本' : detail?.script?.content ? '重新生成剧本' : '生成剧本' }}
-        </el-button>
+        </ElButton>
       </div>
-    </el-form>
+    </ElForm>
   </ContentWrap>
 </template>

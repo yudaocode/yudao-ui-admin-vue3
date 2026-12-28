@@ -56,60 +56,60 @@ onMounted(handleRefresh)
   <DocAlert title="AI 短剧制作" url="https://doc.iocoder.cn/ai/drama/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="关键词" prop="keyword">
-        <el-input
+      <ElFormItem label="关键词" prop="keyword">
+        <ElInput
           v-model="queryParams.keyword"
           placeholder="请输入名称、画风"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="画幅" prop="aspectRatio">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="画幅" prop="aspectRatio">
+        <ElSelect
           v-model="queryParams.aspectRatio"
           placeholder="请选择画幅"
           clearable
           class="!w-240px"
         >
-          <el-option v-for="item in DRAMA_ASPECT_RATIOS" :key="item" :label="item" :value="item" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="时长" prop="durationType">
-        <el-select
+          <ElOption v-for="item in DRAMA_ASPECT_RATIOS" :key="item" :label="item" :value="item" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="时长" prop="durationType">
+        <ElSelect
           v-model="queryParams.durationType"
           placeholder="请选择时长"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="item in DRAMA_DURATION_TYPES"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-empty v-if="!loading && list.length === 0" description="暂无公开的短剧" />
+      <ElEmpty v-if="!loading && list.length === 0" description="暂无公开的短剧" />
       <div class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-16px">
-        <el-card
+        <ElCard
           v-for="item in list"
           :key="item.id"
           shadow="hover"
@@ -139,7 +139,7 @@ onMounted(handleRefresh)
               <span v-if="item.aspectRatio">{{ item.aspectRatio }}</span>
             </div>
           </div>
-        </el-card>
+        </ElCard>
       </div>
     </div>
     <!-- 分页 -->

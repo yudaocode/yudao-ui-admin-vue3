@@ -1,7 +1,6 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onUnmounted, useTemplateRef, watch } from 'vue'
 
-import { useMessage } from '@/hooks/web/useMessage'
 import { formatSeconds } from '@/utils/date'
 
 defineOptions({ name: 'ImVoiceRecorder' })
@@ -283,17 +282,17 @@ onUnmounted(() => {
     <!-- 操作按钮 -->
     <div class="flex justify-end gap-2 mt-3">
       <template v-if="status === 'idle'">
-        <el-button size="small" @click="handleCancel">取消</el-button>
-        <el-button size="small" type="primary" @click="startRecord">开始录制</el-button>
+        <ElButton size="small" @click="handleCancel">取消</ElButton>
+        <ElButton size="small" type="primary" @click="startRecord">开始录制</ElButton>
       </template>
       <template v-else-if="status === 'recording'">
-        <el-button size="small" @click="handleCancel">取消</el-button>
-        <el-button size="small" type="primary" @click="stopRecord">停止录制</el-button>
+        <ElButton size="small" @click="handleCancel">取消</ElButton>
+        <ElButton size="small" type="primary" @click="stopRecord">停止录制</ElButton>
       </template>
       <template v-else>
-        <el-button size="small" @click="handleCancel">取消</el-button>
-        <el-button size="small" @click="restart">重新录制</el-button>
-        <el-button size="small" type="primary" @click="handleSend">发送</el-button>
+        <ElButton size="small" @click="handleCancel">取消</ElButton>
+        <ElButton size="small" @click="restart">重新录制</ElButton>
+        <ElButton size="small" type="primary" @click="handleSend">发送</ElButton>
       </template>
     </div>
   </div>

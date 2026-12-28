@@ -50,8 +50,8 @@ defineExpose({ open, printHtml })
     class="fms-print-preview-dialog"
   >
     <div class="flex justify-end gap-8px pb-12px">
-      <el-button type="primary" @click="print">打印</el-button>
-      <el-button @click="dialogVisible = false">关闭</el-button>
+      <ElButton type="primary" @click="print">打印</ElButton>
+      <ElButton @click="dialogVisible = false">关闭</ElButton>
     </div>
     <iframe
       ref="previewIframeRef"

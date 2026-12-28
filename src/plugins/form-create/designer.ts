@@ -1,4 +1,5 @@
 import type { App } from 'vue'
+
 import { getCurrentInstance } from 'vue'
 
 import FcDesigner from '@form-create/designer'

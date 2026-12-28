@@ -33,16 +33,16 @@ function deleteHttpResponseSetting(responseSetting: Record<string, string>[], in
 </script>
 
 <template>
-  <el-form-item>
-    <el-alert
+  <ElFormItem>
+    <ElAlert
       title="仅支持 POST 请求，以请求体方式接收参数"
       type="warning"
       show-icon
       :closable="false"
     />
-  </el-form-item>
+  </ElFormItem>
   <!-- 请求地址-->
-  <el-form-item
+  <ElFormItem
     label-position="top"
     label="请求地址"
     :prop="`${formItemPrefix}.url`"
@@ -52,24 +52,24 @@ function deleteHttpResponseSetting(responseSetting: Record<string, string>[], in
       trigger: 'blur'
     }"
   >
-    <el-input v-model="setting.url" />
-  </el-form-item>
+    <ElInput v-model="setting.url" />
+  </ElFormItem>
   <!-- 请求头，请求体设置-->
   <HttpRequestParamSetting :header="setting.header" :body="setting.body" :bind="formItemPrefix" />
   <!-- 返回值设置-->
   <div v-if="responseEnable">
-    <el-form-item label="返回值" label-position="top">
-      <el-alert
+    <ElFormItem label="返回值" label-position="top">
+      <ElAlert
         title="通过请求返回值, 可以修改流程表单的值"
         type="warning"
         show-icon
         :closable="false"
       />
-    </el-form-item>
-    <el-form-item>
+    </ElFormItem>
+    <ElFormItem>
       <div class="flex pt-4" v-for="(item, index) in setting.response" :key="index">
         <div class="mr-2">
-          <el-form-item
+          <ElFormItem
             :prop="`${formItemPrefix}.response.${index}.key`"
             :rules="{
               required: true,
@@ -77,19 +77,19 @@ function deleteHttpResponseSetting(responseSetting: Record<string, string>[], in
               trigger: 'blur'
             }"
           >
-            <el-select class="w-160px!" v-model="item.key" placeholder="请选择表单字段">
-              <el-option
+            <ElSelect class="w-160px!" v-model="item.key" placeholder="请选择表单字段">
+              <ElOption
                 v-for="(field, fIdx) in formFields"
                 :key="fIdx"
                 :label="field.title"
                 :value="field.field"
                 :disabled="!field.required"
               />
-            </el-select>
-          </el-form-item>
+            </ElSelect>
+          </ElFormItem>
         </div>
         <div class="mr-2">
-          <el-form-item
+          <ElFormItem
             :prop="`${formItemPrefix}.response.${index}.value`"
             :rules="{
               required: true,
@@ -97,8 +97,8 @@ function deleteHttpResponseSetting(responseSetting: Record<string, string>[], in
               trigger: 'blur'
             }"
           >
-            <el-input class="w-160px" v-model="item.value" placeholder="请求返回字段" />
-          </el-form-item>
+            <ElInput class="w-160px" v-model="item.value" placeholder="请求返回字段" />
+          </ElFormItem>
         </div>
         <div class="mr-1 pt-1 cursor-pointer">
           <Icon
@@ -108,11 +108,11 @@ function deleteHttpResponseSetting(responseSetting: Record<string, string>[], in
           />
         </div>
       </div>
-    </el-form-item>
+    </ElFormItem>
     <div class="pt-1">
-      <el-button type="primary" text @click="addHttpResponseSetting(setting.response!)">
+      <ElButton type="primary" text @click="addHttpResponseSetting(setting.response!)">
         <Icon icon="ep:plus" class="mr-5px" />添加一行
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

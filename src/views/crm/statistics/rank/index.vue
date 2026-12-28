@@ -4,10 +4,9 @@ import type { FormInstance } from 'element-plus'
 
 import type { CrmStatisticsRankReqVO } from '@/api/crm/statistics/rank'
 
-import { getSimpleDeptList } from '@/api/system/dept'
 import { useUserStore } from '@/store/modules/user'
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { DeptSelect } from '@/views/system/dept/components'
 
 import ContactCountRank from './modules/contact-count-rank.vue'
 import ContractCountRank from './modules/contract-count-rank.vue'
@@ -29,7 +28,6 @@ const queryParams = reactive<CrmStatisticsRankReqVO>({
   ]
 })
 const queryFormRef = ref<FormInstance>()
-const deptList = ref<Tree[]>([])
 
 const activeTab = ref('contractPriceRank')
 const contractPriceRankRef = ref<InstanceType<typeof ContractPriceRank>>()
@@ -80,26 +78,22 @@ function handleReset() {
 watch(activeTab, () => {
   handleQuery()
 })
-
-/** 初始化 */
-onMounted(async () => {
-  deptList.value = handleTree(await getSimpleDeptList())
-})
 </script>
 
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="时间范围" prop="orderDate">
-        <el-date-picker
+      <ElFormItem label="时间范围" prop="times">
+        <ElDatePicker
           v-model="queryParams.times"
+          :clearable="false"
           :shortcuts="defaultShortcuts"
           class="!w-240px"
           end-placeholder="结束日期"
@@ -108,60 +102,57 @@ onMounted(async () => {
           value-format="YYYY-MM-DD HH:mm:ss"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
         />
-      </el-form-item>
-      <el-form-item label="归属部门" prop="deptId">
-        <el-tree-select
+      </ElFormItem>
+      <ElFormItem label="归属部门" prop="deptId">
+        <DeptSelect
           v-model="queryParams.deptId"
-          :data="deptList"
-          :props="defaultProps"
-          check-strictly
-          node-key="id"
+          :clearable="false"
           placeholder="请选择归属部门"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 排行数据 -->
-  <el-col>
-    <el-tabs v-model="activeTab">
+  <ElCol>
+    <ElTabs v-model="activeTab">
       <!-- 合同金额排行 -->
-      <el-tab-pane label="合同金额排行" name="contractPriceRank" lazy>
+      <ElTabPane label="合同金额排行" name="contractPriceRank" lazy>
         <ContractPriceRank :query-params="queryParams" ref="contractPriceRankRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 回款金额排行 -->
-      <el-tab-pane label="回款金额排行" name="receivablePriceRank" lazy>
+      <ElTabPane label="回款金额排行" name="receivablePriceRank" lazy>
         <ReceivablePriceRank :query-params="queryParams" ref="receivablePriceRankRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 签约合同排行 -->
-      <el-tab-pane label="签约合同排行" name="contractCountRank" lazy>
+      <ElTabPane label="签约合同排行" name="contractCountRank" lazy>
         <ContractCountRank :query-params="queryParams" ref="contractCountRankRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 产品销量排行 -->
-      <el-tab-pane label="产品销量排行" name="productSalesRank" lazy>
+      <ElTabPane label="产品销量排行" name="productSalesRank" lazy>
         <ProductSalesRank :query-params="queryParams" ref="productSalesRankRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 新增客户数排行 -->
-      <el-tab-pane label="新增客户数排行" name="customerCountRank" lazy>
+      <ElTabPane label="新增客户数排行" name="customerCountRank" lazy>
         <CustomerCountRank :query-params="queryParams" ref="customerCountRankRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 新增联系人数排行 -->
-      <el-tab-pane label="新增联系人数排行" name="contactCountRank" lazy>
+      <ElTabPane label="新增联系人数排行" name="contactCountRank" lazy>
         <ContactCountRank :query-params="queryParams" ref="contactCountRankRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 跟进次数排行 -->
-      <el-tab-pane label="跟进次数排行" name="followCountRank" lazy>
+      <ElTabPane label="跟进次数排行" name="followCountRank" lazy>
         <FollowCountRank :query-params="queryParams" ref="followCountRankRef" />
-      </el-tab-pane>
+      </ElTabPane>
       <!-- 跟进客户数排行 -->
-      <el-tab-pane label="跟进客户数排行" name="followCustomerCountRank" lazy>
+      <ElTabPane label="跟进客户数排行" name="followCustomerCountRank" lazy>
         <FollowCustomerCountRank :query-params="queryParams" ref="followCustomerCountRankRef" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 </template>

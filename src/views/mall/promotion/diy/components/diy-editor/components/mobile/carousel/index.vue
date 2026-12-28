@@ -23,7 +23,7 @@ function handleIndexChange(index: number) {
     <Icon icon="tdesign:image" class="text-gray-8 text-120px!" />
   </div>
   <div v-else class="relative">
-    <el-carousel
+    <ElCarousel
       :height="property.height + 'px'"
       :type="property.type === 'card' ? 'card' : ''"
       :autoplay="property.autoplay"
@@ -31,10 +31,10 @@ function handleIndexChange(index: number) {
       :indicator-position="property.indicator === 'number' ? 'none' : undefined"
       @change="handleIndexChange"
     >
-      <el-carousel-item v-for="(item, index) in property.items" :key="index">
-        <el-image class="h-full w-full" :src="item.imgUrl" />
-      </el-carousel-item>
-    </el-carousel>
+      <ElCarouselItem v-for="(item, index) in property.items" :key="index">
+        <ElImage class="h-full w-full" :src="item.imgUrl" />
+      </ElCarouselItem>
+    </ElCarousel>
     <div
       v-if="property.indicator === 'number'"
       class="absolute bottom-10px right-10px rounded-xl bg-black p-x-8px p-y-2px text-10px text-white opacity-40"

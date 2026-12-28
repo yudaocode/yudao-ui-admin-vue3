@@ -192,7 +192,9 @@ export const toEngineTemplate = (content: PrintContent, dropped: string[] = []) 
     })
     return result
   })
-  return { panels }
+  return {
+    panels
+  }
 }
 
 /** 空字段即未绑定：去掉 field 键（后端不接受空字段，如序号列、刚新增未选字段的列） */
@@ -619,7 +621,10 @@ export class PrintDesigner {
   historyState() {
     const list = this.template?.historyList || []
     const pos = this.template?.historyPos ?? 0
-    return { canUndo: pos > 0, canRedo: pos < list.length - 1 }
+    return {
+      canUndo: pos > 0,
+      canRedo: pos < list.length - 1
+    }
   }
 
   /** 画布缩放（只影响显示） */

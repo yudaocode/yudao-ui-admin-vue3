@@ -149,7 +149,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-form
+  <ElForm
     v-show="getShow"
     ref="formSmsResetPassword"
     :model="resetPasswordData"
@@ -159,16 +159,16 @@ onMounted(async () => {
     label-width="120px"
     size="large"
   >
-    <el-row class="mx-[-10px]">
+    <ElRow class="mx-[-10px]">
       <!-- 租户名 -->
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
           <LoginFormTitle class="w-full" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item v-if="tenantEnable" prop="tenantId">
-          <el-select
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem v-if="tenantEnable" prop="tenantId">
+          <ElSelect
             v-model="resetPasswordData.tenantId"
             :placeholder="t('login.tenantNamePlaceholder')"
             class="w-full"
@@ -177,25 +177,25 @@ onMounted(async () => {
             <template #prefix>
               <Icon icon="ep:house" />
             </template>
-            <el-option
+            <ElOption
               v-for="item in tenantList"
               :key="item.id"
               :label="item.name"
               :value="item.id"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
       <!-- 手机号 -->
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="mobile">
-          <el-input
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="mobile">
+          <ElInput
             v-model="resetPasswordData.mobile"
             :placeholder="t('login.mobileNumberPlaceholder')"
             :prefix-icon="iconCellphone"
           />
-        </el-form-item>
-      </el-col>
+        </ElFormItem>
+      </ElCol>
       <Verify
         ref="verify"
         v-if="resetPasswordData.captchaEnable === 'true'"
@@ -205,11 +205,11 @@ onMounted(async () => {
         @success="getSmsCode"
       />
       <!-- 验证码 -->
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="code">
-          <el-row :gutter="5" justify="space-between" style="width: 100%">
-            <el-col :span="24">
-              <el-input
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="code">
+          <ElRow :gutter="5" justify="space-between" style="width: 100%">
+            <ElCol :span="24">
+              <ElInput
                 v-model="resetPasswordData.code"
                 :placeholder="t('login.codePlaceholder')"
                 :prefix-icon="iconCircleCheck"
@@ -227,49 +227,49 @@ onMounted(async () => {
                     {{ mobileCodeTimer }}秒后可重新获取
                   </span>
                 </template>
-              </el-input>
+              </ElInput>
               <!-- </el-button> -->
-            </el-col>
-          </el-row>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="password">
+            </ElCol>
+          </ElRow>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="password">
           <InputPassword
             v-model="resetPasswordData.password"
             :placeholder="t('login.passwordPlaceholder')"
             class="w-full"
             :strength="true"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item prop="check_password">
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem prop="check_password">
           <InputPassword
             v-model="resetPasswordData.check_password"
             :placeholder="t('login.checkPassword')"
             class="w-full"
             :strength="true"
           />
-        </el-form-item>
-      </el-col>
+        </ElFormItem>
+      </ElCol>
       <!-- 登录按钮 / 返回按钮 -->
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <el-button :loading="loginLoading" class="w-full" type="primary" @click="resetPassword()">
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
+          <ElButton :loading="loginLoading" class="w-full" type="primary" @click="resetPassword()">
             {{ t('login.resetPassword') }}
-          </el-button>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24" class="px-10px">
-        <el-form-item>
-          <el-button :loading="loginLoading" class="w-full" @click="handleBackLogin()">
+          </ElButton>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24" class="px-10px">
+        <ElFormItem>
+          <ElButton :loading="loginLoading" class="w-full" @click="handleBackLogin()">
             {{ t('login.backLogin') }}
-          </el-button>
-        </el-form-item>
-      </el-col>
-    </el-row>
-  </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+  </ElForm>
 </template>
 
 <style lang="scss" scoped>

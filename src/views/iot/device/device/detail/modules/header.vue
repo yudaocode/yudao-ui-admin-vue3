@@ -44,34 +44,34 @@ function goToProductDetail(productId: number) {
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">{{ device.deviceName }}</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
-        <el-button
+        <ElButton
           @click="handleForm(device.id)"
           v-hasPermi="['iot:device:update']"
           v-if="product.status === 0"
         >
           编辑
-        </el-button>
+        </ElButton>
       </div>
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="horizontal">
-      <el-descriptions-item label="产品">
-        <el-link @click="goToProductDetail(product.id)">{{ product.name }}</el-link>
-      </el-descriptions-item>
-      <el-descriptions-item label="ProductKey">
+    <ElDescriptions :column="5" direction="horizontal">
+      <ElDescriptionsItem label="产品">
+        <ElLink @click="goToProductDetail(product.id)">{{ product.name }}</ElLink>
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="ProductKey">
         {{ product.productKey }}
-        <el-button @click="copyToClipboard(product.productKey)">复制</el-button>
-      </el-descriptions-item>
-    </el-descriptions>
+        <ElButton @click="copyToClipboard(product.productKey)">复制</ElButton>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
   <!-- 表单弹窗 -->
   <DeviceForm ref="formRef" @success="emit('refresh')" />

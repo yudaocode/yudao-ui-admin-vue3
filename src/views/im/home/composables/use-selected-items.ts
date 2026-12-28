@@ -1,4 +1,5 @@
 import type { ComputedRef, Ref } from 'vue'
+
 import { computed } from 'vue'
 
 /**
@@ -72,5 +73,8 @@ export function useSelectedItems<T>(
     return result
   })
 
-  return { selectedCount, selectedItems }
+  return {
+    selectedCount,
+    selectedItems
+  }
 }

@@ -3,17 +3,16 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TenantSaveReqVO } from '@/api/system/tenant'
-import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 
 import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
-import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
+import { MOBILE_REGEX } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { TenantPackageSelect } from '@/views/system/tenant/package/components'
 
 defineOptions({ name: 'SystemTenantForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -22,16 +21,29 @@ const formLoading = ref(false)
 const formData = ref<Partial<TenantSaveReqVO>>(buildDefaultData())
 const formRules = reactive<FormRules<TenantSaveReqVO>>({
   name: [{ required: true, message: '租户名不能为空', trigger: 'blur' }],
-  packageId: [{ required: true, message: '租户套餐不能为空', trigger: 'blur' }],
+  packageId: [{ required: true, message: '租户套餐不能为空', trigger: 'change' }],
   contactName: [{ required: true, message: '联系人不能为空', trigger: 'blur' }],
+  contactMobile: [
+    {
+      pattern: MOBILE_REGEX,
+      message: '联系手机格式不正确',
+      trigger: 'blur'
+    }
+  ],
   status: [{ required: true, message: '租户状态不能为空', trigger: 'blur' }],
   accountCount: [{ required: true, message: '账号额度不能为空', trigger: 'blur' }],
   expireTime: [{ required: true, message: '过期时间不能为空', trigger: 'blur' }],
-  username: [{ required: true, message: '用户名称不能为空', trigger: 'blur' }],
-  password: [{ required: true, message: '用户密码不能为空', trigger: 'blur' }]
+  username: [
+    { required: true, message: '用户名称不能为空', trigger: 'blur' },
+    { min: 4, max: 30, message: '用户名称长度为 4-30 个字符', trigger: 'blur' },
+    { pattern: /^[a-zA-Z0-9]+$/, message: '用户名称由数字、字母组成', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '用户密码不能为空', trigger: 'blur' },
+    { min: 4, max: 16, message: '密码长度为 4-16 位', trigger: 'blur' }
+  ]
 })
 const formRef = ref<FormInstance>()
-const packageList = ref<TenantPackageSimpleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData(): Partial<TenantSaveReqVO> {
@@ -66,8 +78,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载租户套餐选项
-  packageList.value = await getSimpleTenantPackageList()
 }
 
 /** 提交表单 */
@@ -83,11 +93,10 @@ async function submitForm() {
     const data = formData.value as TenantSaveReqVO
     if (data.id) {
       await updateTenant(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createTenant(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -108,82 +117,75 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="50%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="租户名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入租户名" />
-      </el-form-item>
-      <el-form-item label="租户套餐" prop="packageId">
-        <el-select v-model="formData.packageId" clearable placeholder="请选择租户套餐">
-          <el-option
-            v-for="item in packageList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="联系人" prop="contactName">
-        <el-input v-model="formData.contactName" placeholder="请输入联系人" />
-      </el-form-item>
-      <el-form-item label="联系手机" prop="contactMobile">
-        <el-input v-model="formData.contactMobile" placeholder="请输入联系手机" />
-      </el-form-item>
-      <el-form-item v-if="formData.id === undefined" label="用户名称" prop="username">
-        <el-input v-model="formData.username" placeholder="请输入用户名称" />
-      </el-form-item>
-      <el-form-item v-if="formData.id === undefined" label="用户密码" prop="password">
-        <el-input
+      <ElFormItem label="租户名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入租户名" />
+      </ElFormItem>
+      <ElFormItem label="租户套餐" prop="packageId">
+        <TenantPackageSelect v-model="formData.packageId" clearable />
+      </ElFormItem>
+      <ElFormItem label="联系人" prop="contactName">
+        <ElInput v-model="formData.contactName" placeholder="请输入联系人" />
+      </ElFormItem>
+      <ElFormItem label="联系手机" prop="contactMobile">
+        <ElInput v-model="formData.contactMobile" placeholder="请输入联系手机" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.id === undefined" label="用户名称" prop="username">
+        <ElInput v-model="formData.username" placeholder="请输入用户名称" />
+      </ElFormItem>
+      <ElFormItem v-if="formData.id === undefined" label="用户密码" prop="password">
+        <ElInput
           v-model="formData.password"
           placeholder="请输入用户密码"
           show-password
           type="password"
         />
-      </el-form-item>
-      <el-form-item label="账号额度" prop="accountCount">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="账号额度" prop="accountCount">
+        <ElInputNumber
           v-model="formData.accountCount"
           :min="0"
           controls-position="right"
           placeholder="请输入账号额度"
         />
-      </el-form-item>
-      <el-form-item label="过期时间" prop="expireTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="过期时间" prop="expireTime">
+        <ElDatePicker
           v-model="formData.expireTime"
           clearable
           placeholder="请选择过期时间"
           type="date"
           value-format="x"
         />
-      </el-form-item>
-      <el-form-item label="绑定域名" prop="websites">
-        <el-input-tag
+      </ElFormItem>
+      <ElFormItem label="绑定域名" prop="websites">
+        <ElInputTag
           v-model="formData.websites"
           placeholder="请输入绑定域名，按回车添加"
           class="w-full"
         />
-      </el-form-item>
-      <el-form-item label="租户状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="租户状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

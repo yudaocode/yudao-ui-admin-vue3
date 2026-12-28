@@ -16,22 +16,22 @@ const activeTab = ref('property') // 当前页签，默认选中设备属性
 
 <template>
   <ContentWrap>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="设备属性（运行状态）" name="property">
+    <ElTabs v-model="activeTab">
+      <ElTabPane label="设备属性（运行状态）" name="property">
         <DeviceDetailsThingModelProperty :device-id="deviceId" />
-      </el-tab-pane>
-      <el-tab-pane label="设备事件上报" name="event">
+      </ElTabPane>
+      <ElTabPane label="设备事件上报" name="event">
         <DeviceDetailsThingModelEvent
           :device-id="props.deviceId"
           :thing-model-list="props.thingModelList"
         />
-      </el-tab-pane>
-      <el-tab-pane label="设备服务调用" name="service">
+      </ElTabPane>
+      <ElTabPane label="设备服务调用" name="service">
         <DeviceDetailsThingModelService
           :device-id="deviceId"
           :thing-model-list="props.thingModelList"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

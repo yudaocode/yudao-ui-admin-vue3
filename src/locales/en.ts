@@ -65,6 +65,8 @@ export default {
     importMessage: 'Whether to confirm import data item?',
     createSuccess: 'Create Success',
     updateSuccess: 'Update Success',
+    saveSuccess: 'Save Success',
+    operationSuccess: 'Operation Success',
     delMessage: 'Delete the selected data?',
     delDataMessage: 'Delete the data?',
     delNoData: 'Please select the data to delete',

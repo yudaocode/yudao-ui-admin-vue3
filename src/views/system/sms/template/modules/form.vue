@@ -2,18 +2,16 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { SmsChannelSimpleRespVO } from '@/api/system/sms/channel'
 import type { SmsTemplateSaveReqVO } from '@/api/system/sms/template'
 
-import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
 import { createSmsTemplate, getSmsTemplate, updateSmsTemplate } from '@/api/system/sms/template'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
+import { SmsChannelSelect } from '@/views/system/sms/channel/components'
 
 defineOptions({ name: 'SystemSmsTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -40,7 +38,6 @@ const formRules = reactive<FormRules<SmsTemplateSaveReqVO>>({
   channelId: [{ required: true, message: '短信渠道编号不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const channelList = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -58,8 +55,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载短信渠道选项
-  channelList.value = await getSimpleSmsChannelList()
 }
 
 /** 提交表单 */
@@ -75,11 +70,10 @@ async function submitForm() {
     const data = formData.value as SmsTemplateSaveReqVO
     if (data.id) {
       await updateSmsTemplate(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createSmsTemplate(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -100,66 +94,56 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="短信渠道编号" prop="channelId">
-        <el-select v-model="formData.channelId" placeholder="请选择短信渠道编号">
-          <el-option
-            v-for="channel in channelList"
-            :key="channel.id"
-            :label="
-              channel.signature +
-              `【 ${getDictLabel(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE, channel.code)}】`
-            "
-            :value="channel.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="短信类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择短信类型">
-          <el-option
+      <ElFormItem label="短信渠道编号" prop="channelId">
+        <SmsChannelSelect v-model="formData.channelId" placeholder="请选择短信渠道编号" />
+      </ElFormItem>
+      <ElFormItem label="短信类型" prop="type">
+        <ElSelect v-model="formData.type" placeholder="请选择短信类型">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模板编号" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入模板编号" />
-      </el-form-item>
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-form-item label="模板内容" prop="content">
-        <el-input v-model="formData.content" placeholder="请输入模板内容" type="textarea" />
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模板编号" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入模板编号" />
+      </ElFormItem>
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入模板名称" />
+      </ElFormItem>
+      <ElFormItem label="模板内容" prop="content">
+        <ElInput v-model="formData.content" placeholder="请输入模板内容" type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="短信 API 模板编号" prop="apiTemplateId">
-        <el-input v-model="formData.apiTemplateId" placeholder="请输入短信 API 的模板编号" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="短信 API 模板编号" prop="apiTemplateId">
+        <ElInput v-model="formData.apiTemplateId" placeholder="请输入短信 API 的模板编号" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

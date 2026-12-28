@@ -2,11 +2,10 @@
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation, GroupLite } from '../../../../types'
 
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { compareId } from '@/utils'
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
@@ -52,6 +51,7 @@ const emit = defineEmits<{
 const conversationStore = useConversationStore()
 const groupStore = useGroupStore()
 const message = useMessage()
+const { t } = useI18n()
 
 const visible = computed({
   get: () => props.modelValue,
@@ -73,26 +73,23 @@ function handleOpenInvite() {
 }
 
 const myId = computed(() => getCurrentUserId())
-/** 历史退群群：禁所有群操作入口（邀请 / 移出 / 改资料 / 禁言 / 审批 / 退出等），只保留展示；props.group 是 GroupLite 无 joinStatus，回 store 取全量 */
 const isQuitGroup = computed(() => {
   const id = props.group?.id
   return id != null && isGroupQuit(groupStore.getGroup(id))
-})
+}) // 历史退群群：禁所有群操作入口（邀请 / 移出 / 改资料 / 禁言 / 审批 / 退出等），只保留展示；props.group 是 GroupLite 无 joinStatus，回 store 取全量
 const isOwner = computed(
   () => !isQuitGroup.value && props.group != null && props.group.ownerId === myId.value
 )
-/** 当前用户在群里的角色（来自 props.members 的 me 行）；用于判定是否可移出他人 */
-const myRole = computed(() => props.members.find((m) => m.userId === myId.value)?.role)
-/** 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限 */
+const myRole = computed(() => props.members.find((m) => m.userId === myId.value)?.role) // 当前用户在群里的角色（来自 props.members 的 me 行）；用于判定是否可移出他人
 const isOwnerOrAdmin = computed(
   () =>
     !isQuitGroup.value &&
     (myRole.value === ImGroupMemberRole.OWNER || myRole.value === ImGroupMemberRole.ADMIN)
-)
+) // 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限
 
 // 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定）
-const visibleMembers = computed(() => {
-  return props.members
+const visibleMembers = computed(() =>
+  props.members
     .filter(
       (member) =>
         member.status !== CommonStatusEnum.DISABLE &&
@@ -103,7 +100,7 @@ const visibleMembers = computed(() => {
       const roleB = b.role ?? ImGroupMemberRole.NORMAL
       return roleA !== roleB ? roleA - roleB : compareId(a.userId, b.userId)
     })
-})
+)
 
 const moreMembersHidden = computed(
   () =>
@@ -177,7 +174,7 @@ async function saveName() {
   }
   await updateGroup({ id: props.group.id, name: trimmed })
   namePopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -188,7 +185,7 @@ async function saveNotice() {
   }
   await updateGroup({ id: props.group.id, notice: editNotice.value })
   noticePopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -198,7 +195,7 @@ async function handleJoinApprovalChange(value: boolean | string | number) {
     return
   }
   await updateGroup({ id: props.group.id, joinApproval: !!value })
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -212,7 +209,7 @@ async function saveGroupRemark() {
     groupRemark: editGroupRemark.value.trim()
   })
   groupRemarkPopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -226,7 +223,7 @@ async function saveRemark() {
     displayUserName: editRemark.value
   })
   remarkPopoverVisible.value = false
-  message.success('保存成功')
+  message.success(t('common.saveSuccess'))
   emit('reload')
 }
 
@@ -324,13 +321,9 @@ async function handleQuit() {
   } catch {
     return
   }
-  try {
-    await groupStore.quitGroup(groupId)
-    message.success('已退出群聊')
-    visible.value = false
-  } catch (error) {
-    console.warn('[IM ConversationGroupSide] 退出群聊失败', error)
-  }
+  await groupStore.quitGroup(groupId)
+  message.success('已退出群聊')
+  visible.value = false
 }
 
 /** 解散群聊（仅群主入口） */
@@ -344,13 +337,9 @@ async function handleDissolve() {
   } catch {
     return
   }
-  try {
-    await groupStore.dissolveGroup(groupId)
-    message.success('群聊已解散')
-    visible.value = false
-  } catch (error) {
-    console.warn('[IM ConversationGroupSide] 解散群聊失败', error)
-  }
+  await groupStore.dissolveGroup(groupId)
+  message.success('群聊已解散')
+  visible.value = false
 }
 
 // ==================== 群主操作 ====================
@@ -424,7 +413,7 @@ function handleOpenTransferOwner() {
 
 <template>
   <!-- 聊天面板右侧群信息抽屉：成员宫格 + 群信息 + 开关 + 退出群聊，整体对齐微信 PC -->
-  <el-drawer
+  <ElDrawer
     v-model="visible"
     :with-header="false"
     direction="rtl"
@@ -437,14 +426,14 @@ function handleOpenTransferOwner() {
       <div class="flex-1 overflow-y-auto bg-[var(--el-fill-color-light)]">
         <!-- ==================== 群成员区 ==================== -->
         <div class="px-4 pt-4 pb-[10px] bg-[var(--el-bg-color)]">
-          <el-input v-model="searchText" placeholder="搜索群成员" clearable>
+          <ElInput v-model="searchText" placeholder="搜索群成员" clearable>
             <template #prefix>
               <Icon
                 icon="ant-design:search-outlined"
                 class="text-[var(--el-text-color-placeholder)]"
               />
             </template>
-          </el-input>
+          </ElInput>
 
           <div class="flex flex-wrap gap-x-1 gap-y-[14px] mt-[14px]">
             <GroupMemberGrid
@@ -510,7 +499,7 @@ function handleOpenTransferOwner() {
         <!-- label 在上、value 在下，纵向堆叠（对齐微信 PC 设计）；只有 "群公告" 因为内容长加 > chevron -->
         <div class="bg-[var(--el-bg-color)]">
           <!-- 群聊名称（群主可改） -->
-          <el-popover
+          <ElPopover
             v-if="isOwner"
             v-model:visible="namePopoverVisible"
             trigger="click"
@@ -531,13 +520,13 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input v-model="editName" maxlength="20" placeholder="请输入群聊名称" />
+              <ElInput v-model="editName" maxlength="20" placeholder="请输入群聊名称" />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="namePopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveName">保存</el-button>
+                <ElButton size="small" @click="namePopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveName">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
           <div
             v-else
             class="im-conversation-group-side__row flex flex-col items-stretch gap-1.5 px-4 py-[14px] text-14px min-h-6 transition-colors duration-150"
@@ -552,7 +541,7 @@ function handleOpenTransferOwner() {
           </div>
 
           <!-- 群公告（群主可改）：内容可能很长，加 > chevron 表示可展开编辑 -->
-          <el-popover
+          <ElPopover
             v-if="isOwner"
             v-model:visible="noticePopoverVisible"
             trigger="click"
@@ -585,7 +574,7 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input
+              <ElInput
                 v-model="editNotice"
                 type="textarea"
                 :rows="4"
@@ -594,11 +583,11 @@ function handleOpenTransferOwner() {
                 placeholder="请输入群公告"
               />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="noticePopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveNotice">保存</el-button>
+                <ElButton size="small" @click="noticePopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveNotice">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
           <div
             v-else
             class="im-conversation-group-side__row flex flex-col items-stretch gap-1.5 px-4 py-[14px] text-14px min-h-6 transition-colors duration-150"
@@ -616,7 +605,7 @@ function handleOpenTransferOwner() {
           </div>
 
           <!-- 备注（仅自己可见；保存后会替换会话列表 / 顶部群名展示）；历史退群群隐藏：改备注走 updateGroupMember，已退群会被后端拒 -->
-          <el-popover
+          <ElPopover
             v-if="!isQuitGroup"
             v-model:visible="groupRemarkPopoverVisible"
             trigger="click"
@@ -645,7 +634,7 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input
+              <ElInput
                 v-model="editGroupRemark"
                 type="textarea"
                 :rows="3"
@@ -654,14 +643,14 @@ function handleOpenTransferOwner() {
                 placeholder="仅自己可见"
               />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="groupRemarkPopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveGroupRemark">保存</el-button>
+                <ElButton size="small" @click="groupRemarkPopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveGroupRemark">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
 
           <!-- 我在本群的昵称（任何成员都能改自己的）；历史退群群隐藏：走 updateGroupMember，已退群会被后端拒 -->
-          <el-popover
+          <ElPopover
             v-if="!isQuitGroup"
             v-model:visible="remarkPopoverVisible"
             trigger="click"
@@ -687,13 +676,13 @@ function handleOpenTransferOwner() {
               </div>
             </template>
             <div class="flex flex-col gap-2">
-              <el-input v-model="editRemark" maxlength="20" placeholder="请输入本群昵称" />
+              <ElInput v-model="editRemark" maxlength="20" placeholder="请输入本群昵称" />
               <div class="flex justify-end gap-2">
-                <el-button size="small" @click="remarkPopoverVisible = false">取消</el-button>
-                <el-button size="small" type="primary" @click="saveRemark">保存</el-button>
+                <ElButton size="small" @click="remarkPopoverVisible = false">取消</ElButton>
+                <ElButton size="small" type="primary" @click="saveRemark">保存</ElButton>
               </div>
             </div>
-          </el-popover>
+          </ElPopover>
         </div>
 
         <div class="flex-shrink-0 h-[10px]"></div>
@@ -743,7 +732,7 @@ function handleOpenTransferOwner() {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >消息免打扰</span
             >
-            <el-switch :model-value="!!conversation?.silent" @change="onMutedChange" />
+            <ElSwitch :model-value="!!conversation?.silent" @change="onMutedChange" />
           </div>
           <div
             class="im-conversation-group-side__row flex items-center justify-between gap-3 px-4 py-[13px] text-14px min-h-6 transition-colors duration-150"
@@ -751,7 +740,7 @@ function handleOpenTransferOwner() {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >置顶聊天</span
             >
-            <el-switch :model-value="!!conversation?.top" @change="onTopChange" />
+            <ElSwitch :model-value="!!conversation?.top" @change="onTopChange" />
           </div>
           <!-- 全群禁言：仅群主或管理员可操作 -->
           <div
@@ -761,7 +750,7 @@ function handleOpenTransferOwner() {
             <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
               >全群禁言</span
             >
-            <el-switch :model-value="!!currentMutedAll" @change="onMuteAllChange" />
+            <ElSwitch :model-value="!!currentMutedAll" @change="onMuteAllChange" />
           </div>
         </div>
 
@@ -778,7 +767,7 @@ function handleOpenTransferOwner() {
               <span class="flex-shrink-0 text-14px text-[var(--el-text-color-primary)]"
                 >进群需要群主 / 群管理确认</span
               >
-              <el-switch :model-value="!!group.joinApproval" @change="handleJoinApprovalChange" />
+              <ElSwitch :model-value="!!group.joinApproval" @change="handleJoinApprovalChange" />
             </div>
             <!-- 进群申请子项：仅当开启审批 + 当前用户是 owner / admin 时出现；点击进列表 dialog -->
             <div
@@ -839,7 +828,7 @@ function handleOpenTransferOwner() {
         class="flex-shrink-0 px-4 pt-[14px] pb-[18px] bg-[var(--el-bg-color)] border-t border-t-solid border-[var(--el-border-color-lighter)]"
       >
         <!-- 群主：解散群聊 -->
-        <el-button
+        <ElButton
           v-if="isOwner"
           class="w-full !h-9 text-14px"
           type="danger"
@@ -847,11 +836,11 @@ function handleOpenTransferOwner() {
           @click="handleDissolve"
         >
           解散群聊
-        </el-button>
+        </ElButton>
         <!-- 非群主：退出群聊 -->
-        <el-button v-else class="w-full !h-9 text-14px" type="danger" plain @click="handleQuit">
+        <ElButton v-else class="w-full !h-9 text-14px" type="danger" plain @click="handleQuit">
           退出群聊
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
@@ -869,7 +858,7 @@ function handleOpenTransferOwner() {
 
     <!-- 分享群名片：把当前群作为名片消息推荐给其他会话 -->
     <RecommendCardDialog ref="recommendCardDialogRef" />
-  </el-drawer>
+  </ElDrawer>
 </template>
 
 <style scoped>

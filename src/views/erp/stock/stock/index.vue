@@ -2,14 +2,13 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpStockPageReqVO, ErpStockRespVO } from '@/api/erp/stock/stock'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
 import { exportStock, getStockPage } from '@/api/erp/stock/stock'
 import { countFormatter } from '@/utils'
 import download from '@/utils/download'
-import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+import { ErpProductSelect } from '@/views/erp/product/product/components'
+import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 defineOptions({ name: 'ErpStock' })
 
@@ -26,8 +25,6 @@ const queryParams = reactive<ErpStockPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const productList = ref<ErpProductRespVO[]>([])
-const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -57,23 +54,21 @@ async function handleReset() {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportStock(queryParams)
     download.excel(data, '产品库存.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  // 加载产品、仓库列表
-  productList.value = await getProductSimpleList()
-  await warehouseSelectRef.value?.load()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -81,40 +76,23 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="产品" prop="productId">
-        <el-select
-          v-model="queryParams.productId"
-          clearable
-          filterable
-          placeholder="请选择产品"
-          class="!w-240px"
-        >
-          <el-option
-            v-for="item in productList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="仓库" prop="warehouseId">
-        <WarehouseSelect
-          ref="warehouseSelectRef"
-          v-model="queryParams.warehouseId"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      <ElFormItem label="产品" prop="productId">
+        <ErpProductSelect v-model="queryParams.productId" class="!w-240px" />
+      </ElFormItem>
+      <ElFormItem label="仓库" prop="warehouseId">
+        <ErpWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -122,20 +100,20 @@ onMounted(async () => {
           v-hasPermi="['erp:stock:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="产品名称" align="center" prop="productName" />
-      <el-table-column label="产品单位" align="center" prop="unitName" />
-      <el-table-column label="产品分类" align="center" prop="categoryName" />
-      <el-table-column label="库存量" align="center" prop="count" :formatter="countFormatter" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" />
-    </el-table>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="产品名称" align="center" prop="productName" />
+      <ElTableColumn label="产品单位" align="center" prop="unitName" />
+      <ElTableColumn label="产品分类" align="center" prop="categoryName" />
+      <ElTableColumn label="库存量" align="center" prop="count" :formatter="countFormatter" />
+      <ElTableColumn label="仓库" align="center" prop="warehouseName" />
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

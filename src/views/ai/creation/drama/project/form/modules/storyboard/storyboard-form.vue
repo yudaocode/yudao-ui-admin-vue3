@@ -12,6 +12,7 @@ defineOptions({ name: 'AiDramaStoryboardForm' })
 defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ success: [id: number] }>()
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -43,7 +44,7 @@ async function submitForm() {
     } else {
       id = await createDramaStoryboard(data)
     }
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
     dialogVisible.value = false
     emit('success', id)
   } finally {
@@ -59,8 +60,8 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :title="editing ? '编辑镜头' : '新增镜头'" width="820px">
     <StoryboardFields ref="fieldsRef" :detail="detail" />
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

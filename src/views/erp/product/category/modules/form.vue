@@ -17,7 +17,6 @@ import { defaultProps, handleTree } from '@/utils/tree'
 defineOptions({ name: 'ProductCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -32,7 +31,7 @@ const defaultData: Partial<ErpProductCategorySaveReqVO> = {
 }
 const formData = ref<Partial<ErpProductCategorySaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<ErpProductCategorySaveReqVO>>({
-  parentId: [{ required: true, message: '上级编号不能为空', trigger: 'blur' }],
+  parentId: [{ required: true, message: '上级编号不能为空', trigger: 'change' }],
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
   code: [{ required: true, message: '编码不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
@@ -76,11 +75,10 @@ async function submitForm() {
     const data = formData.value as ErpProductCategorySaveReqVO
     if (!formData.value.id) {
       await createProductCategory(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateProductCategory(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -110,15 +108,15 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="上级编号" prop="parentId">
-        <el-tree-select
+      <ElFormItem label="上级编号" prop="parentId">
+        <ElTreeSelect
           v-model="formData.parentId"
           :data="productCategoryTree"
           :props="defaultProps"
@@ -126,31 +124,31 @@ defineExpose({ open })
           default-expand-all
           placeholder="请选择上级编号"
         />
-      </el-form-item>
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" />
-      </el-form-item>
-      <el-form-item label="编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入编码" />
-      </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input v-model="formData.sort" placeholder="请输入排序" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入名称" />
+      </ElFormItem>
+      <ElFormItem label="编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入编码" />
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sort">
+        <ElInput v-model="formData.sort" placeholder="请输入排序" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

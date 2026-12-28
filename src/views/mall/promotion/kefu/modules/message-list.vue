@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import type { KeFuMessageListReqVO, KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
+import type {
+  KeFuMessageListReqVO,
+  KeFuMessageRespVO,
+  KeFuMessageSendReqVO
+} from '@/api/mall/promotion/kefu/message'
 
 import type { Emoji } from './tools/emoji'
 
@@ -32,7 +36,7 @@ const message = ref('') // 输入框中的消息内容
 const { replaceEmoji } = useEmoji()
 const messageTool = useMessage()
 const messageList = ref<KeFuMessageRespVO[]>([])
-const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
+const conversation = ref<KeFuConversationRespVO>()
 const showNewMessageTip = ref(false)
 // limit 不传，使用后端默认值 10
 const queryParams = reactive<KeFuMessageListReqVO>({
@@ -108,7 +112,9 @@ async function refreshMessageList(message?: any) {
 /** 获得新会话的消息列表, 点击切换时，读取缓存；然后异步获取新消息，merge 下； */
 async function getNewMessageList(val: KeFuConversationRespVO) {
   // 1. 缓存当前会话消息列表
-  kefuStore.saveMessageList(conversation.value.id, messageList.value)
+  if (conversation.value) {
+    kefuStore.saveMessageList(conversation.value.id, messageList.value)
+  }
   // 2.1 会话切换,重置相关参数
   messageList.value = kefuStore.getConversationMessageList(val.id) || []
   total.value = messageList.value.length || 0
@@ -133,6 +139,9 @@ function handleEmojiSelect(item: Emoji) {
 
 /** 处理图片发送 */
 async function handleSendPicture(picUrl: string) {
+  if (!conversation.value) {
+    return
+  }
   // 组织发送消息
   const msg = {
     conversationId: conversation.value.id,
@@ -154,6 +163,9 @@ async function handleSendMessage(event: any) {
     message.value = ''
     return
   }
+  if (!conversation.value) {
+    return
+  }
   // 2. 组织发送消息
   const msg = {
     conversationId: conversation.value.id,
@@ -164,14 +176,14 @@ async function handleSendMessage(event: any) {
 }
 
 /** 真正发送消息 【共用】*/
-async function sendMessage(msg: any) {
+async function sendMessage(msg: KeFuMessageSendReqVO) {
   // 发送消息
   await sendKeFuMessage(msg)
   message.value = ''
   // 加载消息列表
   await refreshMessageList()
   // 更新会话缓存
-  await kefuStore.updateConversation(conversation.value.id)
+  await kefuStore.updateConversation(msg.conversationId)
 }
 
 const innerRef = ref<HTMLDivElement>()
@@ -187,7 +199,9 @@ async function scrollToBottom() {
   scrollbarRef.value!.setScrollTop(innerRef.value!.clientHeight)
   showNewMessageTip.value = false
   // 2.2 消息已读
-  await updateKeFuMessageReadStatus(conversation.value.id)
+  if (conversation.value) {
+    await updateKeFuMessageReadStatus(conversation.value.id)
+  }
 }
 
 /** 查看新消息 */
@@ -244,12 +258,12 @@ defineExpose({ getNewMessageList, refreshMessageList })
 </script>
 
 <template>
-  <el-container v-if="showKeFuMessageList" class="kefu">
-    <el-header class="kefu-header">
-      <div class="kefu-title">{{ conversation.userNickname }}</div>
-    </el-header>
-    <el-main class="kefu-content overflow-visible">
-      <el-scrollbar ref="scrollbarRef" always @scroll="handleScroll">
+  <ElContainer v-if="showKeFuMessageList" class="kefu">
+    <ElHeader class="kefu-header">
+      <div class="kefu-title">{{ conversation?.userNickname }}</div>
+    </ElHeader>
+    <ElMain class="kefu-content overflow-visible">
+      <ElScrollbar ref="scrollbarRef" always @scroll="handleScroll">
         <div v-if="refreshContent" ref="innerRef" class="w-[100%] px-10px">
           <!-- 消息列表 -->
           <div v-for="(item, index) in getMessageList0" :key="item.id" class="w-[100%]">
@@ -281,9 +295,9 @@ defineExpose({ getNewMessageList, refreshMessageList })
               ]"
               class="flex mb-20px w-[100%]"
             >
-              <el-avatar
+              <ElAvatar
                 v-if="item.senderType === UserTypeEnum.MEMBER"
-                :src="conversation.userAvatar"
+                :src="conversation?.userAvatar"
                 alt="avatar"
                 class="w-60px h-60px"
               />
@@ -303,7 +317,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
                 </MessageItem>
                 <!-- 图片消息 -->
                 <MessageItem :message="item">
-                  <el-image
+                  <ElImage
                     v-if="KeFuMessageContentTypeEnum.IMAGE === item.contentType"
                     :initial-index="0"
                     :preview-src-list="[getMessageContent(item).picUrl || item.content]"
@@ -335,7 +349,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
                   />
                 </MessageItem>
               </div>
-              <el-avatar
+              <ElAvatar
                 v-if="item.senderType === UserTypeEnum.ADMIN"
                 :src="item.senderAvatar"
                 alt="avatar"
@@ -343,7 +357,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
             </div>
           </div>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
       <div
         v-show="showNewMessageTip"
         class="newMessageTip flex items-center cursor-pointer"
@@ -352,8 +366,8 @@ defineExpose({ getNewMessageList, refreshMessageList })
         <span>有新消息</span>
         <Icon class="ml-5px" icon="ep:bottom" />
       </div>
-    </el-main>
-    <el-footer class="kefu-footer">
+    </ElMain>
+    <ElFooter class="kefu-footer">
       <div class="chat-tools flex items-center">
         <EmojiSelectPopover @select-emoji="handleEmojiSelect" />
         <PictureSelectUpload
@@ -361,7 +375,7 @@ defineExpose({ getNewMessageList, refreshMessageList })
           @send-picture="handleSendPicture"
         />
       </div>
-      <el-input
+      <ElInput
         v-model="message"
         :rows="6"
         placeholder="输入消息，Enter发送，Shift+Enter换行"
@@ -369,13 +383,13 @@ defineExpose({ getNewMessageList, refreshMessageList })
         type="textarea"
         @keyup.enter.prevent="handleSendMessage"
       />
-    </el-footer>
-  </el-container>
-  <el-container v-else class="kefu">
-    <el-main>
-      <el-empty description="请选择左侧的一个会话后开始" />
-    </el-main>
-  </el-container>
+    </ElFooter>
+  </ElContainer>
+  <ElContainer v-else class="kefu">
+    <ElMain>
+      <ElEmpty description="请选择左侧的一个会话后开始" />
+    </ElMain>
+  </ElContainer>
 </template>
 
 <style lang="scss" scoped>

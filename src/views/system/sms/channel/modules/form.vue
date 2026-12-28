@@ -11,7 +11,6 @@ import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 defineOptions({ name: 'SystemSmsChannelForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -29,7 +28,7 @@ const defaultData: Partial<SmsChannelSaveReqVO> = {
 const formData = ref<Partial<SmsChannelSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<SmsChannelSaveReqVO>>({
   signature: [{ required: true, message: '短信签名不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '渠道编码不能为空', trigger: 'blur' }],
+  code: [{ required: true, message: '渠道编码不能为空', trigger: 'change' }],
   status: [{ required: true, message: '启用状态不能为空', trigger: 'blur' }],
   apiKey: [{ required: true, message: '短信 API 的账号不能为空', trigger: 'blur' }]
 })
@@ -67,11 +66,10 @@ async function submitForm() {
     const data = formData.value as SmsChannelSaveReqVO
     if (data.id) {
       await updateSmsChannel(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createSmsChannel(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -92,53 +90,53 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="130px"
     >
-      <el-form-item label="短信签名" prop="signature">
-        <el-input v-model="formData.signature" placeholder="请输入短信签名" />
-      </el-form-item>
-      <el-form-item label="渠道编码" prop="code">
-        <el-select v-model="formData.code" clearable placeholder="请选择渠道编码">
-          <el-option
+      <ElFormItem label="短信签名" prop="signature">
+        <ElInput v-model="formData.signature" placeholder="请输入短信签名" />
+      </ElFormItem>
+      <ElFormItem label="渠道编码" prop="code">
+        <ElSelect v-model="formData.code" clearable placeholder="请选择渠道编码">
+          <ElOption
             v-for="dict in getStringDictOptions(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="启用状态">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="启用状态">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-      <el-form-item label="短信 API 的账号" prop="apiKey">
-        <el-input v-model="formData.apiKey" placeholder="请输入短信 API 的账号" />
-      </el-form-item>
-      <el-form-item label="短信 API 的密钥" prop="apiSecret">
-        <el-input v-model="formData.apiSecret" placeholder="请输入短信 API 的密钥" />
-      </el-form-item>
-      <el-form-item label="短信发送回调 URL" prop="callbackUrl">
-        <el-input v-model="formData.callbackUrl" placeholder="请输入短信发送回调 URL" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+      <ElFormItem label="短信 API 的账号" prop="apiKey">
+        <ElInput v-model="formData.apiKey" placeholder="请输入短信 API 的账号" />
+      </ElFormItem>
+      <ElFormItem label="短信 API 的密钥" prop="apiSecret">
+        <ElInput v-model="formData.apiSecret" placeholder="请输入短信 API 的密钥" />
+      </ElFormItem>
+      <ElFormItem label="短信发送回调 URL" prop="callbackUrl">
+        <ElInput v-model="formData.callbackUrl" placeholder="请输入短信发送回调 URL" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

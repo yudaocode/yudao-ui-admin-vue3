@@ -70,24 +70,24 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="流程名称" prop="processInstanceName">
-        <el-input
+      <ElFormItem label="流程名称" prop="processInstanceName">
+        <ElInput
           v-model="queryParams.processInstanceName"
           @keyup.enter="handleQuery"
           class="!w-240px"
           clearable
           placeholder="请输入流程名称"
         />
-      </el-form-item>
-      <el-form-item label="抄送时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="抄送时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -96,65 +96,60 @@ onMounted(handleRefresh)
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
+    <ElTable v-loading="loading" :data="list">
       <!-- TODO 芋艿：增加摘要 -->
-      <el-table-column align="center" label="流程名" prop="processInstanceName" min-width="180" />
-      <el-table-column label="摘要" prop="summary" min-width="180">
+      <ElTableColumn align="center" label="流程名" prop="processInstanceName" min-width="180" />
+      <ElTableColumn label="摘要" prop="summary" min-width="180">
         <template #default="scope">
           <div class="flex flex-col" v-if="scope.row.summary && scope.row.summary.length > 0">
             <div v-for="(item, index) in scope.row.summary" :key="index">
-              <el-text type="info"> {{ item.key }} : {{ item.value }} </el-text>
+              <ElText type="info"> {{ item.key }} : {{ item.value }} </ElText>
             </div>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column
-        align="center"
-        label="流程发起人"
-        prop="startUser.nickname"
-        min-width="100"
-      />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="流程发起人" prop="startUser.nickname" min-width="100" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="流程发起时间"
         prop="processInstanceStartTime"
         width="180"
       />
-      <el-table-column align="center" label="抄送节点" prop="activityName" min-width="180" />
-      <el-table-column align="center" label="抄送人" min-width="100">
+      <ElTableColumn align="center" label="抄送节点" prop="activityName" min-width="180" />
+      <ElTableColumn align="center" label="抄送人" min-width="100">
         <template #default="scope"> {{ scope.row.createUser?.nickname || '系统' }} </template>
-      </el-table-column>
-      <el-table-column align="center" label="抄送意见" prop="reason" width="150" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="抄送意见" prop="reason" width="150" />
+      <ElTableColumn
         align="center"
         label="抄送时间"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column align="center" label="操作" fixed="right" width="80">
+      <ElTableColumn align="center" label="操作" fixed="right" width="80">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row)">详情</el-button>
+          <ElButton link type="primary" @click="handleDetail(scope.row)">详情</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

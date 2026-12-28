@@ -157,34 +157,34 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="panel-tab__content">
-    <el-form label-width="90px" :model="needProps" :rules="rules">
+    <ElForm label-width="90px" :model="needProps" :rules="rules">
       <div v-if="needProps.type == 'bpmn:Process'">
         <!-- 如果是 Process 信息的时候，使用自定义表单 -->
-        <el-form-item label="流程标识" prop="id">
-          <el-input
+        <ElFormItem label="流程标识" prop="id">
+          <ElInput
             v-model="needProps.id"
             placeholder="请输入流标标识"
             :disabled="needProps.id !== undefined && needProps.id.length > 0"
             @change="handleKeyUpdate"
           />
-        </el-form-item>
-        <el-form-item label="流程名称" prop="name">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="流程名称" prop="name">
+          <ElInput
             v-model="needProps.name"
             placeholder="请输入流程名称"
             clearable
             @change="handleNameUpdate"
           />
-        </el-form-item>
+        </ElFormItem>
       </div>
       <div v-else>
-        <el-form-item label="ID">
-          <el-input v-model="elementBaseInfo.id" clearable @change="updateBaseInfo('id')" />
-        </el-form-item>
-        <el-form-item label="名称">
-          <el-input v-model="elementBaseInfo.name" clearable @change="updateBaseInfo('name')" />
-        </el-form-item>
+        <ElFormItem label="ID">
+          <ElInput v-model="elementBaseInfo.id" clearable @change="updateBaseInfo('id')" />
+        </ElFormItem>
+        <ElFormItem label="名称">
+          <ElInput v-model="elementBaseInfo.name" clearable @change="updateBaseInfo('name')" />
+        </ElFormItem>
       </div>
-    </el-form>
+    </ElForm>
   </div>
 </template>

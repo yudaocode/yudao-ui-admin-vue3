@@ -33,7 +33,7 @@ function openDetail(spuId: number) {
   <div class="product-warp" style="cursor: pointer" @click.stop="openDetail(spuId)">
     <!-- 左侧商品图片-->
     <div class="product-warp-left mr-24px">
-      <el-image
+      <ElImage
         :initial-index="0"
         :preview-src-list="[picUrl]"
         :src="picUrl"
@@ -52,7 +52,7 @@ function openDetail(spuId: number) {
       </div>
       <div class="flex justify-between items-center">
         <span class="price">￥{{ formatFenToYuan(price) }}</span>
-        <el-button size="small" text type="primary">详情</el-button>
+        <ElButton size="small" text type="primary">详情</ElButton>
       </div>
     </div>
   </div>

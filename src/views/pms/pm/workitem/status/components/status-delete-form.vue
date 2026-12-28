@@ -9,6 +9,8 @@ import {
   getWorkItemStatusList
 } from '@/api/pms/pm/workitem/status'
 
+import WorkItemStatusSelect from './work-item-status-select.vue'
+
 defineOptions({ name: 'PmsWorkItemStatusDeleteForm' })
 const emit = defineEmits<{ success: [] }>()
 
@@ -82,28 +84,26 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="迁移并删除状态" width="480px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="待删除状态">{{ formData.statusName }}</el-form-item>
-      <el-form-item label="迁移到" prop="transferStatusId">
-        <el-select v-model="formData.transferStatusId" class="!w-100%" placeholder="请选择目标状态">
-          <el-option
-            v-for="status in statusList"
-            :key="status.id"
-            :label="status.name"
-            :value="status.id"
-          />
-        </el-select>
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="待删除状态">{{ formData.statusName }}</ElFormItem>
+      <ElFormItem label="迁移到" prop="transferStatusId">
+        <WorkItemStatusSelect
+          v-model="formData.transferStatusId"
+          :options="statusList"
+          class="!w-100%"
+          placeholder="请选择目标状态"
+        />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

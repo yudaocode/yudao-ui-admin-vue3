@@ -7,7 +7,7 @@ export interface ErpStockCheckPageReqVO extends PageParam {
   checkTime?: string[] // 盘点时间
   status?: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
 }
 
@@ -98,7 +98,7 @@ export const getStockCheckPage = async (params: ErpStockCheckPageReqVO) => {
 
 /** 查询库存盘点单 */
 export const getStockCheck = async (id: number) => {
-  return await request.get<ErpStockCheckRespVO>({ url: `/erp/stock-check/get?id=` + id })
+  return await request.get<ErpStockCheckRespVO | null>({ url: `/erp/stock-check/get?id=` + id })
 }
 
 /** 新增库存盘点单 */
@@ -122,7 +122,7 @@ export const updateStockCheckStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除库存盘点单 */
+/** 批量删除库存盘点单 */
 export const deleteStockCheck = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/stock-check/delete`,

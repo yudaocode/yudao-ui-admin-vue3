@@ -3,12 +3,9 @@
 import { MenuSwiperProperty, MenuSwiperItemProperty } from './config'
 defineOptions({ name: 'MenuSwiper' })
 const props = defineProps<{ property: MenuSwiperProperty }>()
-// 标题的高度
-const TITLE_HEIGHT = 20
-// 图标的高度
-const ICON_SIZE = 32
-// 垂直间距：一行上下的间距
-const SPACE_Y = 16
+const TITLE_HEIGHT = 20 // 标题的高度
+const ICON_SIZE = 32 // 图标的高度
+const SPACE_Y = 16 // 垂直间距：一行上下的间距
 
 // 分页
 const pages = ref<MenuSwiperItemProperty[][]>([])
@@ -53,13 +50,13 @@ watch(
 </script>
 
 <template>
-  <el-carousel
+  <ElCarousel
     :height="`${carouselHeight}px`"
     :autoplay="false"
     arrow="hover"
     indicator-position="outside"
   >
-    <el-carousel-item v-for="(page, pageIndex) in pages" :key="pageIndex">
+    <ElCarouselItem v-for="(page, pageIndex) in pages" :key="pageIndex">
       <div class="flex flex-row flex-wrap">
         <div
           v-for="(item, index) in page"
@@ -77,7 +74,7 @@ watch(
             >
               {{ item.badge.text }}
             </span>
-            <el-image v-if="item.iconUrl" :src="item.iconUrl" class="h-full w-full" />
+            <ElImage v-if="item.iconUrl" :src="item.iconUrl" class="h-full w-full" />
           </div>
           <!-- 标题 -->
           <span
@@ -93,8 +90,8 @@ watch(
           </span>
         </div>
       </div>
-    </el-carousel-item>
-  </el-carousel>
+    </ElCarouselItem>
+  </ElCarousel>
 </template>
 
 <style lang="scss">

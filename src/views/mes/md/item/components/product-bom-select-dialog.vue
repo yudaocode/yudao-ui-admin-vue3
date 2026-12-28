@@ -86,7 +86,7 @@ defineExpose({ open })
 <template>
   <Dialog title="产品 BOM 物料选择" v-model="dialogVisible" width="800px">
     <!-- 数据表格 -->
-    <el-table
+    <ElTable
       ref="tableRef"
       v-loading="loading"
       :data="list"
@@ -98,37 +98,37 @@ defineExpose({ open })
       @row-dblclick="handleRowDblClick"
     >
       <!-- 单选 radio -->
-      <el-table-column width="50" align="center">
+      <ElTableColumn width="50" align="center">
         <template #default="{ row }">
-          <el-radio
+          <ElRadio
             v-model="selectedRadioId"
             :value="row.bomItemId"
             class="radio-no-label"
             @change="handleRadioChange(row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="物料编码" align="center" prop="bomItemCode" width="160" />
-      <el-table-column label="物料名称" align="left" prop="bomItemName" min-width="150" />
-      <el-table-column label="规格型号" align="left" prop="bomItemSpecification" min-width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="物料/产品" align="center" prop="itemOrProduct" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="物料编码" align="center" prop="bomItemCode" width="160" />
+      <ElTableColumn label="物料名称" align="left" prop="bomItemName" min-width="150" />
+      <ElTableColumn label="规格型号" align="left" prop="bomItemSpecification" min-width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="物料/产品" align="center" prop="itemOrProduct" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="scope.row.itemOrProduct" />
         </template>
-      </el-table-column>
-      <el-table-column label="用量比例" align="center" prop="quantity" width="100" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="用量比例" align="center" prop="quantity" width="100" />
+      <ElTableColumn
         label="备注"
         align="center"
         prop="remark"
         min-width="120"
         :show-overflow-tooltip="true"
       />
-    </el-table>
+    </ElTable>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

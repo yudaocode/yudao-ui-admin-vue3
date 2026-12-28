@@ -27,15 +27,15 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="确认提示" required>
-      <el-input
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="确认提示" required>
+      <ElInput
         v-model="config.message"
         type="textarea"
         :rows="4"
         placeholder="例如：请审核文案：{{llm_1.text}}"
       />
-    </el-form-item>
+    </ElFormItem>
 
     <div class="mb-8px text-13px">表单字段（确认人填写，作为节点输出）</div>
     <div
@@ -44,24 +44,24 @@ function handleInsert(reference: string) {
       class="mb-8px border border-solid border-[var(--el-border-color-lighter)] rounded-4px p-8px"
     >
       <div class="flex items-center gap-8px">
-        <el-input v-model="field.name" class="w-110px!" placeholder="字段名" />
-        <el-input v-model="field.label" placeholder="显示名称" />
-        <el-button link type="danger" @click="config.fields.splice(index, 1)">
+        <ElInput v-model="field.name" class="w-110px!" placeholder="字段名" />
+        <ElInput v-model="field.label" placeholder="显示名称" />
+        <ElButton link type="danger" @click="config.fields.splice(index, 1)">
           <Icon icon="ep:delete" />
-        </el-button>
+        </ElButton>
       </div>
       <div class="mt-8px flex items-center gap-8px">
-        <el-select v-model="field.type" class="w-110px!">
-          <el-option
+        <ElSelect v-model="field.type" class="w-110px!">
+          <ElOption
             v-for="item in WORKFLOW_CONFIRM_FIELD_TYPES"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-        <el-checkbox v-model="field.required">必填</el-checkbox>
+        </ElSelect>
+        <ElCheckbox v-model="field.required">必填</ElCheckbox>
       </div>
-      <el-select
+      <ElSelect
         v-if="field.type === 'select'"
         v-model="field.options"
         class="mt-8px w-full"
@@ -73,12 +73,12 @@ function handleInsert(reference: string) {
         placeholder="输入选项后回车"
       />
     </div>
-    <el-button plain :disabled="(config.fields || []).length >= 20" @click="handleAddField">
+    <ElButton plain :disabled="(config.fields || []).length >= 20" @click="handleAddField">
       添加字段
-    </el-button>
+    </ElButton>
 
-    <el-form-item class="mt-12px" label="超时（小时）">
-      <el-input-number
+    <ElFormItem class="mt-12px" label="超时（小时）">
+      <ElInputNumber
         v-model="config.timeoutHours"
         class="!w-full"
         :min="1"
@@ -91,7 +91,7 @@ function handleInsert(reference: string) {
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         超时未确认时运行失败；等待期间可以停止运行
       </div>
-    </el-form-item>
+    </ElFormItem>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       有「工作流确认」权限的用户都可以确认，第一个有效提交生效；不能放在并行分支中，可以放进循环
     </div>
@@ -100,5 +100,5 @@ function handleInsert(reference: string) {
       >、<code v-pre>{{ 节点编号.confirmTime }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

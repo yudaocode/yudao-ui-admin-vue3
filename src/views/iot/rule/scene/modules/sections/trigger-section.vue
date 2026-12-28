@@ -172,18 +172,18 @@ defineExpose({ validateAllTriggers, clearAllTriggerValidate })
 </script>
 
 <template>
-  <el-card class="border border-[var(--el-border-color-light)] rounded-8px mb-10px" shadow="never">
+  <ElCard class="border border-[var(--el-border-color-light)] rounded-8px mb-10px" shadow="never">
     <template #header>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-8px">
           <Icon icon="ep:lightning" class="text-[var(--el-color-primary)] text-18px" />
           <span class="text-16px font-600 text-[var(--el-text-color-primary)]">触发器配置</span>
-          <el-tag size="small" type="info">{{ triggers.length }} 个触发器</el-tag>
+          <ElTag size="small" type="info">{{ triggers.length }} 个触发器</ElTag>
         </div>
-        <el-button type="primary" size="small" @click="handleAdd">
+        <ElButton type="primary" size="small" @click="handleAdd">
           <Icon icon="ep:plus" />
           添加触发器
-        </el-button>
+        </ElButton>
       </div>
     </template>
 
@@ -208,12 +208,12 @@ defineExpose({ validateAllTriggers, clearAllTriggerValidate })
                 </div>
                 <span>触发器 {{ index + 1 }}</span>
               </div>
-              <el-tag size="small" :type="getTriggerTagType(triggerItem.type)" class="font-500">
+              <ElTag size="small" :type="getTriggerTagType(triggerItem.type)" class="font-500">
                 {{ getTriggerTypeLabel(triggerItem.type) }}
-              </el-tag>
+              </ElTag>
             </div>
             <div class="flex items-center gap-8px">
-              <el-button
+              <ElButton
                 v-if="triggers.length > 1"
                 type="danger"
                 size="small"
@@ -223,7 +223,7 @@ defineExpose({ validateAllTriggers, clearAllTriggerValidate })
               >
                 <Icon icon="ep:delete" />
                 删除
-              </el-button>
+              </ElButton>
             </div>
           </div>
 
@@ -257,13 +257,13 @@ defineExpose({ validateAllTriggers, clearAllTriggerValidate })
               <div
                 class="p-16px border border-[var(--el-border-color-lighter)] rounded-6px bg-[var(--el-fill-color-blank)]"
               >
-                <el-form-item label="CRON表达式" required>
+                <ElFormItem label="CRON表达式" required>
                   <CronTab
                     :model-value="triggerItem.cronExpression"
                     placeholder="如 0 0 12 * * ?"
                     @update:model-value="(value) => updateTriggerCronConfig(index, value)"
                   />
-                </el-form-item>
+                </ElFormItem>
               </div>
 
               <!-- 附加条件组配置 -->
@@ -279,7 +279,7 @@ defineExpose({ validateAllTriggers, clearAllTriggerValidate })
 
       <!-- 空状态 -->
       <div v-else class="py-40px text-center">
-        <el-empty description="暂无触发器">
+        <ElEmpty description="暂无触发器">
           <template #description>
             <div class="space-y-8px">
               <p class="text-[var(--el-text-color-secondary)]">暂无触发器配置</p>
@@ -288,8 +288,8 @@ defineExpose({ validateAllTriggers, clearAllTriggerValidate })
               </p>
             </div>
           </template>
-        </el-empty>
+        </ElEmpty>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>

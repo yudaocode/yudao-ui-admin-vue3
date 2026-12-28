@@ -46,7 +46,7 @@ function getData() {
 defineExpose({ load, validate, getData })
 </script>
 <template>
-  <el-form
+  <ElForm
     ref="formRef"
     :model="formData"
     :rules="formRules"
@@ -54,30 +54,30 @@ defineExpose({ load, validate, getData })
     label-width="0px"
     :inline-message="true"
   >
-    <el-table :data="formData" class="-mt-10px">
-      <el-table-column label="序号" type="index" width="100" />
-      <el-table-column label="名字" min-width="150">
+    <ElTable :data="formData" class="-mt-10px">
+      <ElTableColumn label="序号" type="index" width="100" />
+      <ElTableColumn label="名字" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.name`" :rules="formRules.name" class="mb-0px!">
-            <el-input v-model="row.name" placeholder="请输入名字" />
-          </el-form-item>
+          <ElFormItem :prop="`${$index}.name`" :rules="formRules.name" class="mb-0px!">
+            <ElInput v-model="row.name" placeholder="请输入名字" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column label="分数" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="分数" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.score`" :rules="formRules.score" class="mb-0px!">
-            <el-input v-model="row.score" placeholder="请输入分数" />
-          </el-form-item>
+          <ElFormItem :prop="`${$index}.score`" :rules="formRules.score" class="mb-0px!">
+            <ElInput v-model="row.score" placeholder="请输入分数" />
+          </ElFormItem>
         </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="60">
+      </ElTableColumn>
+      <ElTableColumn align="center" fixed="right" label="操作" width="60">
         <template #default="{ $index }">
-          <el-button @click="handleRemove($index)" link>—</el-button>
+          <ElButton @click="handleRemove($index)" link>—</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
-  </el-form>
-  <el-row justify="center" class="mt-3">
-    <el-button @click="handleAdd" round>+ 添加学生课程</el-button>
-  </el-row>
+      </ElTableColumn>
+    </ElTable>
+  </ElForm>
+  <ElRow justify="center" class="mt-3">
+    <ElButton @click="handleAdd" round>+ 添加学生课程</ElButton>
+  </ElRow>
 </template>

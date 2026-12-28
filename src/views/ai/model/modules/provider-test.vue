@@ -35,32 +35,32 @@ defineExpose({ open })
     <div v-loading="loading" class="min-h-120px">
       <template v-if="result">
         <!-- 连通结论 -->
-        <el-alert
+        <ElAlert
           :type="result.connectable ? 'success' : 'error'"
           :title="result.connectable ? '连接成功' : '连接失败'"
           :closable="false"
           show-icon
         />
         <!-- 测试明细 -->
-        <el-descriptions :column="2" :label-width="100" border class="mt-12px">
-          <el-descriptions-item label="模型供应商">{{ providerName }}</el-descriptions-item>
-          <el-descriptions-item label="耗时">
+        <ElDescriptions :column="2" :label-width="100" border class="mt-12px">
+          <ElDescriptionsItem label="模型供应商">{{ providerName }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="耗时">
             {{ formatMsDuration(result.elapsedMs) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="HTTP 状态码">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="HTTP 状态码">
             {{ result.httpCode === 0 ? '0（网络异常，未收到响应）' : result.httpCode }}
-          </el-descriptions-item>
-          <el-descriptions-item label="是否连通">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="是否连通">
             <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="result.connectable" />
-          </el-descriptions-item>
-          <el-descriptions-item label="测试过程" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="测试过程" :span="2">
             <span class="whitespace-pre-wrap break-all">{{ result.message }}</span>
-          </el-descriptions-item>
-        </el-descriptions>
+          </ElDescriptionsItem>
+        </ElDescriptions>
       </template>
     </div>
     <template #footer>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

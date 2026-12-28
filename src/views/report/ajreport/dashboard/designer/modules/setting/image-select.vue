@@ -8,9 +8,7 @@ defineOptions({ name: 'ImageSelect' })
 const props = withDefaults(
   defineProps<{
     value?: string
-    // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
-    // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
-    multiple?: boolean
+    multiple?: boolean // 多图位（如轮播图）时为 true：可勾选多张，提交时按勾选顺序发出 select-multiple，由表单从当前图片位起依次填入；为 false 时只选一张
   }>(),
   {
     value: '',
@@ -182,7 +180,7 @@ function closeDialog() {
 <template>
   <div>
     <!-- 输入时同步回表单值（同表单里的文本输入框），失焦、回车时再提交：切换组件后输入框随表单值换成新组件的地址 -->
-    <el-input
+    <ElInput
       clearable
       :model-value="imgUrl"
       size="small"
@@ -192,8 +190,8 @@ function closeDialog() {
       <template #append>
         <i class="iconfont iconfolder-o" @click="openFileDialog"></i>
       </template>
-    </el-input>
-    <el-dialog
+    </ElInput>
+    <ElDialog
       title="图片选择"
       width="60%"
       :close-on-click-modal="false"
@@ -205,7 +203,7 @@ function closeDialog() {
       <div v-if="isShow">
         <div class="mb-20px">
           <!-- 可一次选多张，每张分别走宿主文件服务上传 -->
-          <el-upload
+          <ElUpload
             ref="uploadRef"
             accept="image/*"
             multiple
@@ -213,10 +211,10 @@ function closeDialog() {
             :show-file-list="false"
             class="inline-block mr-12px align-top"
           >
-            <el-button type="primary"> <Icon icon="ep:upload" />文件上传 </el-button>
-          </el-upload>
-          <el-button type="primary" @click="submitSelect">提交</el-button>
-          <el-button @click="closeDialog">取消</el-button>
+            <ElButton type="primary"> <Icon icon="ep:upload" />文件上传 </ElButton>
+          </ElUpload>
+          <ElButton type="primary" @click="submitSelect">提交</ElButton>
+          <ElButton @click="closeDialog">取消</ElButton>
           <span v-if="multiple" class="ml-12px text-12px text-[#c0c4cc]">
             勾选多张时，从当前图片位起按勾选顺序依次填入后面的图片位
           </span>
@@ -224,7 +222,7 @@ function closeDialog() {
 
         <div>
           <div>
-            <el-table
+            <ElTable
               :data="records"
               border
               row-key="id"
@@ -234,15 +232,15 @@ function closeDialog() {
               @selection-change="handleSelectionChange"
             >
               <!-- 多图位（如轮播图）才可勾选多张；翻页后保留已勾选的 -->
-              <el-table-column v-if="multiple" type="selection" width="50" reserve-selection />
-              <el-table-column label="序号" width="80" align="center">
+              <ElTableColumn v-if="multiple" type="selection" width="50" reserve-selection />
+              <ElTableColumn label="序号" width="80" align="center">
                 <template #default="scope">
                   {{ (queryParams.pageNo - 1) * queryParams.pageSize + scope.$index + 1 }}
                 </template>
-              </el-table-column>
+              </ElTableColumn>
 
               <template v-for="(item, index) in columns" :key="index">
-                <el-table-column
+                <ElTableColumn
                   v-if="item.tableHide != true && item.columnType != 'expand'"
                   :prop="item.field"
                   :label="item.label"
@@ -251,7 +249,7 @@ function closeDialog() {
                 >
                   <template #default="scope">
                     <div v-if="item.columnType === 'imgPreview'">
-                      <el-image
+                      <ElImage
                         class="w-120px h-80px"
                         fit="contain"
                         :src="scope.row[item.field]"
@@ -261,12 +259,12 @@ function closeDialog() {
                     </div>
                     <span v-else>{{ scope.row[item.field] }}</span>
                   </template>
-                </el-table-column>
+                </ElTableColumn>
               </template>
-            </el-table>
+            </ElTable>
 
             <div class="mt-20px text-right">
-              <el-pagination
+              <ElPagination
                 v-show="total > 0"
                 background
                 v-model:current-page="queryParams.pageNo"
@@ -281,7 +279,7 @@ function closeDialog() {
           </div>
         </div>
       </div>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>
 

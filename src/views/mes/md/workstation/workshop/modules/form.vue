@@ -3,11 +3,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesMdWorkshopRespVO, MesMdWorkshopSaveReqVO } from '@/api/mes/md/workstation/workshop'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWorkshop, getWorkshop, updateWorkshop } from '@/api/mes/md/workstation/workshop'
-import { getSimpleUserList } from '@/api/system/user'
 import {
   DICT_TYPE,
   CommonStatusEnum,
@@ -16,18 +14,17 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'WorkshopForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail')
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增车间',
     update: '编辑车间',
@@ -35,7 +32,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
-const userList = ref<UserSimpleRespVO[]>([])
+const formLoading = ref(false)
 const defaultData: Partial<MesMdWorkshopRespVO> = {
   id: undefined,
   code: undefined,
@@ -74,15 +71,19 @@ async function open(type: string, id?: number) {
   dialogVisible.value = true
   formType.value = type
   resetForm()
-  // 加载用户列表
-  userList.value = await getSimpleUserList()
   if (!id) {
     return
   }
   // 修改时，设置数据
   formLoading.value = true
   try {
-    formData.value = await getWorkshop(id)
+    const data = await getWorkshop(id)
+    if (!data) {
+      message.warning('记录不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
+    formData.value = data
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -104,11 +105,10 @@ async function submitForm() {
     const data = formData.value as MesMdWorkshopSaveReqVO
     if (formType.value === 'create') {
       await createWorkshop(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateWorkshop(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -128,8 +128,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="700px">
-    <el-form
+  <Dialog :title="title" v-model="dialogVisible" width="700px">
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -137,87 +137,75 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="车间编码" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="车间编码" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入车间编码"
               :disabled="formType === 'update'"
             >
               <template v-if="formType === 'create'" #append>
-                <el-button @click="generateCode"> 生成 </el-button>
+                <ElButton @click="generateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="车间名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入车间名称" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="面积" prop="area">
-            <el-input-number
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="车间名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入车间名称" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="面积" prop="area">
+            <ElInputNumber
               v-model="formData.area"
               :precision="2"
               :min="0"
               controls-position="right"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="chargeUserId">
-            <el-select
-              v-model="formData.chargeUserId"
-              placeholder="请选择负责人"
-              clearable
-              class="!w-1/1"
-            >
-              <el-option
-                v-for="user in userList"
-                :key="user.id"
-                :label="user.nickname"
-                :value="user.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="状态" prop="status">
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="负责人" prop="chargeUserId">
+            <UserSelect v-model="formData.chargeUserId" placeholder="请选择负责人" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="状态" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
+      <ElButton v-if="isDetail && formData.id" type="primary" plain @click="handleBarcode">
         查看条码
-      </el-button>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <!-- 条码详情弹窗（详情模式下展示） -->

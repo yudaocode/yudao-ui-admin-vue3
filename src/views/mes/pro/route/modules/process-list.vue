@@ -4,7 +4,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
 
-import { getSimpleProcessList } from '@/api/mes/pro/process'
 import {
   createRouteProcess,
   deleteRouteProcess,
@@ -13,6 +12,7 @@ import {
 } from '@/api/mes/pro/route/process'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { ProProcessSelect } from '@/views/mes/pro/process/components'
 
 defineOptions({ name: 'RouteProcessList' })
 
@@ -21,13 +21,11 @@ const props = defineProps<{
   formType: string
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const isEditable = computed(() => ['create', 'update'].includes(props.formType))
 
 const loading = ref(false)
 const list = ref<MesProRouteProcessRespVO[]>([])
-const processList = ref<any[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -40,9 +38,8 @@ async function handleRefresh() {
 }
 
 const formVisible = ref(false)
-const formTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑工序' : '添加工序'))
 const formLoading = ref(false)
-const formType2 = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<any>({})
 const formRules = reactive<FormRules>({
   sort: [{ required: true, message: '序号不能为空', trigger: 'blur' }],
@@ -53,17 +50,12 @@ const formRules = reactive<FormRules>({
 })
 const formRef = ref<FormInstance>()
 
-/** 加载工序列表 */
-async function loadProcessList() {
-  processList.value = await getSimpleProcessList()
-}
-
 /** 新增或编辑工序 */
-function handleForm(type: string, row?: MesProRouteProcessRespVO) {
+function handleForm(row?: MesProRouteProcessRespVO) {
   formVisible.value = true
-  formTitle.value = type === 'create' ? '添加工序' : '编辑工序'
-  formType2.value = type
-  if (type === 'create') {
+  if (row) {
+    formData.value = { ...row }
+  } else {
     const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
     formData.value = {
       routeId: props.routeId,
@@ -75,8 +67,6 @@ function handleForm(type: string, row?: MesProRouteProcessRespVO) {
       prepareTime: 0,
       waitTime: 0
     }
-  } else {
-    formData.value = { ...row }
   }
   formRef.value?.resetFields()
 }
@@ -91,13 +81,12 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formType2.value === 'create') {
-      await createRouteProcess(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
+    if (formData.value.id) {
       await updateRouteProcess(formData.value)
-      message.success(t('common.updateSuccess'))
+    } else {
+      await createRouteProcess(formData.value)
     }
+    message.success('操作成功')
     formVisible.value = false
     await handleRefresh()
   } finally {
@@ -109,12 +98,14 @@ async function submitForm() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteRouteProcess(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteRouteProcess(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(
@@ -126,63 +117,48 @@ watch(
   },
   { immediate: true }
 )
-
-/** 初始化 */
-onMounted(loadProcessList)
 </script>
 
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-row v-if="isEditable" class="mb-10px">
-      <el-button type="primary" plain @click="handleForm('create')">
+    <ElRow v-if="isEditable" class="mb-10px">
+      <ElButton type="primary" plain @click="handleForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 添加工序
-      </el-button>
-    </el-row>
+      </ElButton>
+    </ElRow>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="序号" align="center" prop="sort" width="70" fixed="left" />
-      <el-table-column
-        label="工序编码"
-        align="center"
-        prop="processCode"
-        width="120"
-        fixed="left"
-      />
-      <el-table-column
-        label="工序名称"
-        align="center"
-        prop="processName"
-        width="120"
-        fixed="left"
-      />
-      <el-table-column label="下一道工序" align="center" prop="nextProcessName" width="120" />
-      <el-table-column label="与下一道工序关系" align="center" prop="linkType" width="150">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="序号" align="center" prop="sort" width="70" fixed="left" />
+      <ElTableColumn label="工序编码" align="center" prop="processCode" width="120" fixed="left" />
+      <ElTableColumn label="工序名称" align="center" prop="processName" width="120" fixed="left" />
+      <ElTableColumn label="下一道工序" align="center" prop="nextProcessName" width="120" />
+      <ElTableColumn label="与下一道工序关系" align="center" prop="linkType" width="150">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_PRO_LINK_TYPE" :value="scope.row.linkType" />
         </template>
-      </el-table-column>
-      <el-table-column label="关键工序" align="center" prop="keyFlag" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="关键工序" align="center" prop="keyFlag" width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.keyFlag" />
         </template>
-      </el-table-column>
-      <el-table-column label="质检确认" align="center" prop="checkFlag" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="质检确认" align="center" prop="checkFlag" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.checkFlag" />
         </template>
-      </el-table-column>
-      <el-table-column label="准备时间" align="center" prop="prepareTime" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="准备时间" align="center" prop="prepareTime" width="90">
         <template #default="scope">
           {{ scope.row.prepareTime ? scope.row.prepareTime + '分钟' : '' }}
         </template>
-      </el-table-column>
-      <el-table-column label="等待时间" align="center" prop="waitTime" width="90">
+      </ElTableColumn>
+      <ElTableColumn label="等待时间" align="center" prop="waitTime" width="90">
         <template #default="scope">
           {{ scope.row.waitTime ? scope.row.waitTime + '分钟' : '' }}
         </template>
-      </el-table-column>
-      <el-table-column label="甘特图颜色" align="center" prop="colorCode" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="甘特图颜色" align="center" prop="colorCode" width="100">
         <template #default="scope">
           <div v-if="scope.row.colorCode" class="flex items-center justify-center gap-4px">
             <div
@@ -192,92 +168,85 @@ onMounted(loadProcessList)
             <span>{{ scope.row.colorCode }}</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column v-if="isEditable" label="操作" align="center" width="130" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn v-if="isEditable" label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
-    <Dialog :title="formTitle" v-model="formVisible" width="960px">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="140px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="序号" prop="sort">
-              <el-input-number v-model="formData.sort" :min="1" controls-position="right" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="工序" prop="processId">
-              <el-select v-model="formData.processId" placeholder="请选择工序" filterable>
-                <el-option
-                  v-for="item in processList"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="与下道工序关系" prop="linkType">
-              <el-select v-model="formData.linkType" placeholder="请选择">
-                <el-option
+    <Dialog :title="title" v-model="formVisible" width="960px">
+      <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="140px">
+        <ElRow :gutter="20">
+          <ElCol :span="12">
+            <ElFormItem label="序号" prop="sort">
+              <ElInputNumber v-model="formData.sort" :min="1" controls-position="right" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="工序" prop="processId">
+              <ProProcessSelect v-model="formData.processId" :clearable="false" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow :gutter="20">
+          <ElCol :span="12">
+            <ElFormItem label="与下道工序关系" prop="linkType">
+              <ElSelect v-model="formData.linkType" placeholder="请选择">
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.MES_PRO_LINK_TYPE)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="甘特图颜色" prop="colorCode">
+              </ElSelect>
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="甘特图颜色" prop="colorCode">
               <div class="flex items-center gap-8px">
-                <el-color-picker v-model="formData.colorCode" />
+                <ElColorPicker v-model="formData.colorCode" />
                 <span v-if="formData.colorCode">{{ formData.colorCode }}</span>
               </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="是否关键工序" prop="keyFlag">
-              <el-switch v-model="formData.keyFlag" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="是否需要质检确认" prop="checkFlag">
-              <el-switch v-model="formData.checkFlag" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="准备时间" prop="prepareTime">
-              <el-input-number v-model="formData.prepareTime" :min="0" controls-position="right" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow :gutter="20">
+          <ElCol :span="12">
+            <ElFormItem label="是否关键工序" prop="keyFlag">
+              <ElSwitch v-model="formData.keyFlag" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="是否需要质检确认" prop="checkFlag">
+              <ElSwitch v-model="formData.checkFlag" />
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElRow :gutter="20">
+          <ElCol :span="12">
+            <ElFormItem label="准备时间" prop="prepareTime">
+              <ElInputNumber v-model="formData.prepareTime" :min="0" controls-position="right" />
               <span class="ml-5px">分钟</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="等待时间" prop="waitTime">
-              <el-input-number v-model="formData.waitTime" :min="0" controls-position="right" />
+            </ElFormItem>
+          </ElCol>
+          <ElCol :span="12">
+            <ElFormItem label="等待时间" prop="waitTime">
+              <ElInputNumber v-model="formData.waitTime" :min="0" controls-position="right" />
               <span class="ml-5px">分钟</span>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button type="primary" @click="submitForm" :disabled="formLoading">确 定</el-button>
-        <el-button @click="formVisible = false">取 消</el-button>
+        <ElButton type="primary" @click="submitForm" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="formVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

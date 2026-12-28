@@ -2,7 +2,7 @@
 import type { Friend, GroupLite, GroupMember } from '../../types'
 import type { GroupMemberLite } from './group-member.vue'
 
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum } from '@/utils/constants'
@@ -53,21 +53,18 @@ const isMember = computed(() => {
   }
   return true
 })
-/** 历史退群群：只读，动作区两个按钮都不渲染（既不「进入群聊」也不「加入群聊」） */
 const isQuitGroup = computed(() => {
   const id = props.group?.id
   return id != null && isGroupQuit(groupStore.getGroup(id))
-})
-/** 是否未加群：有 id、非成员、且非历史退群群；只有真·陌生人才给「加入群聊」 */
-const isStranger = computed(() => !!props.group?.id && !isMember.value && !isQuitGroup.value)
+}) // 历史退群群：只读，动作区两个按钮都不渲染（既不「进入群聊」也不「加入群聊」）
+const isStranger = computed(() => !!props.group?.id && !isMember.value && !isQuitGroup.value) // 是否未加群：有 id、非成员、且非历史退群群；只有真·陌生人才给「加入群聊」
 
-/** 成员数文案：member 优先用本地拉到的列表长度，stranger 用 props.group.memberCount 卡片快照 */
 const memberCountText = computed(() => {
   const count = isMember.value
     ? props.group.memberCount || members.value.length
     : props.group.memberCount
   return count ? `${count} 位成员` : ''
-})
+}) // 成员数文案：优先用 props.group.memberCount 卡片快照，member 缺快照时用本地拉到的列表长度
 
 /** member 切群 / 首挂：拉取群成员 */
 watch(
@@ -140,10 +137,10 @@ function convertGroupMemberLite(member: GroupMember, friend: Friend | undefined)
 
       <!-- 动作区：member 进入群聊 / stranger 加入群聊 / readonly 不渲染 -->
       <div v-if="isMember" class="mt-4">
-        <el-button type="primary" @click="emit('chat', group)">进入群聊</el-button>
+        <ElButton type="primary" @click="emit('chat', group)">进入群聊</ElButton>
       </div>
       <div v-else-if="isStranger" class="mt-4">
-        <el-button type="primary" @click="emit('apply', group)">加入群聊</el-button>
+        <ElButton type="primary" @click="emit('apply', group)">加入群聊</ElButton>
       </div>
     </div>
   </div>

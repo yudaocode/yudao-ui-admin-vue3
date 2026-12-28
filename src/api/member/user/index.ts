@@ -94,7 +94,7 @@ export const updateUserPoint = async (data: MemberUserUpdatePointReqVO) => {
 
 /** 查询会员用户 */
 export const getUser = async (id: number) => {
-  return await request.get<MemberUserRespVO>({ url: '/member/user/get?id=' + id })
+  return await request.get<MemberUserRespVO | null>({ url: '/member/user/get?id=' + id })
 }
 
 /** 查询会员用户分页 */

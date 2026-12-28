@@ -11,18 +11,17 @@ import { getIntDictOptions } from '@/utils/dict'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { QcIndicatorResultList } from '@/views/mes/qc/indicator-result/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import OqcLineList from './line-list.vue'
 
 defineOptions({ name: 'OqcForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles = {
     create: '新增出货检验单',
     update: '编辑出货检验单',
@@ -99,7 +98,13 @@ async function open(type: string, id?: number, data?: Partial<MesQcOqcRespVO>) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getOqc(id)
+      const detail = await getOqc(id)
+      if (!detail) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = detail
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -127,11 +132,10 @@ async function submitForm() {
     const data = formData.value as MesQcOqcSaveReqVO
     if (formType.value === 'create') {
       await createOqc(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateOqc(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -149,7 +153,11 @@ async function handleFinish() {
   }
   try {
     await message.confirm('是否完成出货检验单编制？【完成后将不能更改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesQcOqcSaveReqVO
       await updateOqc(data)
@@ -158,7 +166,6 @@ async function handleFinish() {
     message.success('完成成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -193,9 +200,9 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1080px">
+  <Dialog :title="title" v-model="dialogVisible" width="1080px">
     <!-- 基本信息表单 -->
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -203,77 +210,77 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row :gutter="16">
-        <el-col :span="24">
-          <el-form-item label="检验单编号" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入检验单编号">
+      <ElRow :gutter="16">
+        <ElCol :span="24">
+          <ElFormItem label="检验单编号" prop="code">
+            <ElInput v-model="formData.code" placeholder="请输入检验单编号">
               <template #append>
-                <el-button @click="handleGenerateCode"> 生成 </el-button>
+                <ElButton @click="handleGenerateCode"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="检验单名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入检验单名称" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="检验单名称" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入检验单名称" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
-      <el-row :gutter="16" v-if="formData.sourceDocType">
-        <el-col :span="8">
-          <el-form-item label="来源单据类型">
-            <el-select v-model="formData.sourceDocType" class="!w-1/1" disabled>
-              <el-option
+      <ElRow :gutter="16" v-if="formData.sourceDocType">
+        <ElCol :span="8">
+          <ElFormItem label="来源单据类型">
+            <ElSelect v-model="formData.sourceDocType" class="!w-1/1" disabled>
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="来源单据编号">
-            <el-input v-model="formData.sourceDocCode" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="来源单据编号">
+            <ElInput v-model="formData.sourceDocCode" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
-      <el-divider>物料与客户</el-divider>
-      <el-row :gutter="16">
-        <el-col :span="8">
-          <el-form-item label="产品物料" prop="itemId">
+      <ElDivider>物料与客户</ElDivider>
+      <ElRow :gutter="16">
+        <ElCol :span="8">
+          <ElFormItem label="产品物料" prop="itemId">
             <MdItemSelect
               v-model="formData.itemId"
               placeholder="请选择产品物料"
               class="!w-1/1"
               :disabled="isFromPendingTask"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="客户" prop="clientId">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="客户" prop="clientId">
             <MdClientSelect
               v-model="formData.clientId"
               placeholder="请选择客户"
               class="!w-1/1"
               :disabled="isFromPendingTask"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="批次号" prop="batchCode">
-            <el-input v-model="formData.batchCode" placeholder="请输入批次号" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="批次号" prop="batchCode">
+            <ElInput v-model="formData.batchCode" placeholder="请输入批次号" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
-      <el-divider>检测情况</el-divider>
-      <el-row :gutter="16">
-        <el-col :span="8">
-          <el-form-item label="发货数量" prop="outQuantity">
-            <el-input-number
+      <ElDivider>检测情况</ElDivider>
+      <ElRow :gutter="16">
+        <ElCol :span="8">
+          <ElFormItem label="发货数量" prop="outQuantity">
+            <ElInputNumber
               v-model="formData.outQuantity"
               :min="0"
               :precision="2"
@@ -281,153 +288,153 @@ defineExpose({ open })
               class="!w-1/1"
               :disabled="isFromPendingTask"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="检测数量" prop="checkQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="检测数量" prop="checkQuantity">
+            <ElInputNumber
               v-model="formData.checkQuantity"
               :min="0"
               placeholder="请输入检测数量"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="合格品数量" prop="qualifiedQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="合格品数量" prop="qualifiedQuantity">
+            <ElInputNumber
               v-model="formData.qualifiedQuantity"
               :min="0"
               placeholder="请输入合格品数量"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="16">
-        <el-col :span="8">
-          <el-form-item label="不合格品数量" prop="unqualifiedQuantity">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="16">
+        <ElCol :span="8">
+          <ElFormItem label="不合格品数量" prop="unqualifiedQuantity">
+            <ElInputNumber
               v-model="formData.unqualifiedQuantity"
               :min="0"
               placeholder="请输入不合格品数量"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="检测人员" prop="inspectorUserId">
-            <UserSelectV2
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="检测人员" prop="inspectorUserId">
+            <UserDialogSelect
               v-model="formData.inspectorUserId"
               placeholder="请选择检测人员"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="出货日期" prop="outDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="出货日期" prop="outDate">
+            <ElDatePicker
               v-model="formData.outDate"
               type="date"
               value-format="x"
               placeholder="请选择出货日期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="16">
-        <el-col :span="8">
-          <el-form-item label="检测日期" prop="inspectDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="16">
+        <ElCol :span="8">
+          <ElFormItem label="检测日期" prop="inspectDate">
+            <ElDatePicker
               v-model="formData.inspectDate"
               type="date"
               value-format="x"
               placeholder="请选择检测日期"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="检测结果" prop="checkResult">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="检测结果" prop="checkResult">
+            <ElSelect
               v-model="formData.checkResult"
               placeholder="请选择检测结果"
               clearable
               class="!w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
       <!-- 缺陷统计（只读） -->
-      <el-divider>缺陷情况</el-divider>
-      <el-row :gutter="16">
-        <el-col :span="8">
-          <el-form-item label="致命缺陷数">
-            <el-input :model-value="formData.criticalQuantity" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="严重缺陷数">
-            <el-input :model-value="formData.majorQuantity" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="轻微缺陷数">
-            <el-input :model-value="formData.minorQuantity" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="16">
-        <el-col :span="8">
-          <el-form-item label="致命缺陷率">
-            <el-input :model-value="formData.criticalRate + '%'" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="严重缺陷率">
-            <el-input :model-value="formData.majorRate + '%'" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="轻微缺陷率">
-            <el-input :model-value="formData.minorRate + '%'" disabled />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+      <ElDivider>缺陷情况</ElDivider>
+      <ElRow :gutter="16">
+        <ElCol :span="8">
+          <ElFormItem label="致命缺陷数">
+            <ElInput :model-value="formData.criticalQuantity" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="严重缺陷数">
+            <ElInput :model-value="formData.majorQuantity" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="轻微缺陷数">
+            <ElInput :model-value="formData.minorQuantity" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="16">
+        <ElCol :span="8">
+          <ElFormItem label="致命缺陷率">
+            <ElInput :model-value="formData.criticalRate + '%'" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="严重缺陷率">
+            <ElInput :model-value="formData.majorRate + '%'" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="轻微缺陷率">
+            <ElInput :model-value="formData.minorRate + '%'" disabled />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
 
     <!-- 子表标签页（编辑模式下显示） -->
     <template v-if="formData.id">
-      <el-divider />
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="检验项" name="line">
+      <ElDivider />
+      <ElTabs v-model="activeTab">
+        <ElTabPane label="检验项" name="line">
           <OqcLineList :oqc-id="formData.id" :form-type="formType" />
-        </el-tab-pane>
-        <el-tab-pane label="检测结果" name="result">
+        </ElTabPane>
+        <ElTabPane label="检测结果" name="result">
           <QcIndicatorResultList :qc-id="formData.id!" :qc-type="MesQcTypeEnum.OQC" />
-        </el-tab-pane>
-      </el-tabs>
+        </ElTabPane>
+      </ElTabs>
     </template>
 
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!isDetail">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         @click="handleFinish"
         type="success"
         :disabled="formLoading"
@@ -435,8 +442,8 @@ defineExpose({ open })
         v-hasPermi="['mes:qc-oqc:finish']"
       >
         完 成
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

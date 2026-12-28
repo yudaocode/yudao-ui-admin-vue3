@@ -323,11 +323,15 @@ async function handleExport(mode: string) {
       const snapshot = current.snapshot
       const runtime = await loadUniverDocsRuntime()
       const report = runtime.io.inspectDocx(snapshot)
-      await message.confirm(
-        `浏览器处理只把当前预览（${(report.snapshotByteSize / 1024).toFixed(1)} KiB，表格 ${report.tableCount}、图片 ${report.imageCount}、页眉 ${report.headerCount}、页脚 ${report.footerCount}）编码成 docx，不重新取数；` +
-          '复杂样式、多组页眉页脚、浮动对象的保真度不如服务端，要保真请用服务端处理。继续吗？',
-        '浏览器处理导出'
-      )
+      try {
+        await message.confirm(
+          `浏览器处理只把当前预览（${(report.snapshotByteSize / 1024).toFixed(1)} KiB，表格 ${report.tableCount}、图片 ${report.imageCount}、页眉 ${report.headerCount}、页脚 ${report.footerCount}）编码成 docx，不重新取数；` +
+            '复杂样式、多组页眉页脚、浮动对象的保真度不如服务端，要保真请用服务端处理。继续吗？',
+          '浏览器处理导出'
+        )
+      } catch {
+        return
+      }
       // 确认期间离开页面（换页、分享失效）时不下载；预览已换版时不编码旧快照
       if (unmounted) {
         return
@@ -344,10 +348,7 @@ async function handleExport(mode: string) {
     }
     download.file(blob, exportFileName('.docx'), DOCX_MIME_TYPE)
   } catch (error: any) {
-    // 取消确认时不提示；管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
-    if (error === 'cancel' || error === 'close') {
-      return
-    }
+    // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
     if (error instanceof Error && (props.shareToken || !(error as any).isAxiosError)) {
       const tip = mode === IO_MODE.BROWSER ? '；可以改用服务端处理再试' : ''
       message.error(`导出失败：${error.message}${tip}`)
@@ -433,7 +434,7 @@ onBeforeUnmount(() => {
     class="w-full flex flex-col overflow-hidden bg-white"
     :class="embedded ? 'h-full' : 'h-100vh'"
   >
-    <el-result
+    <ElResult
       v-if="!hasViewPermission"
       class="w-full"
       icon="warning"
@@ -444,7 +445,7 @@ onBeforeUnmount(() => {
       <div
         class="flex flex-[0_0_36px] items-center overflow-x-auto overflow-y-hidden border-b border-b-[#e8eaec] border-b-solid px-12px"
       >
-        <el-button
+        <ElButton
           v-if="paramGroups.length"
           class="mr-16px !text-[#444]"
           link
@@ -452,35 +453,30 @@ onBeforeUnmount(() => {
         >
           <Icon :icon="collapsed ? 'ep:d-arrow-right' : 'ep:d-arrow-left'" class="mr-4px" />
           查询条件
-        </el-button>
+        </ElButton>
         <!-- 导出 docx：浏览器处理只在资源包声明支持时出现（后台、匿名分享相同）；默认服务端 -->
-        <el-dropdown
+        <ElDropdown
           v-if="canExport && browserExportEnabled"
           trigger="click"
           :disabled="exporting || !outputReady"
           @command="handleExport"
         >
-          <el-button
-            class="mr-16px !text-[#444]"
-            link
-            :loading="exporting"
-            :disabled="!outputReady"
-          >
+          <ElButton class="mr-16px !text-[#444]" link :loading="exporting" :disabled="!outputReady">
             <Icon icon="ep:download" class="mr-4px" />导出docx
             <Icon icon="ep:arrow-down" class="ml-2px" />
-          </el-button>
+          </ElButton>
           <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item :command="IO_MODE.SERVER">
+            <ElDropdownMenu>
+              <ElDropdownItem :command="IO_MODE.SERVER">
                 服务端处理（默认）：按当前查询条件重新取数生成
-              </el-dropdown-item>
-              <el-dropdown-item :command="IO_MODE.BROWSER" :disabled="!rendered">
+              </ElDropdownItem>
+              <ElDropdownItem :command="IO_MODE.BROWSER" :disabled="!rendered">
                 浏览器处理：把当前预览编码成 docx，不重新取数
-              </el-dropdown-item>
-            </el-dropdown-menu>
+              </ElDropdownItem>
+            </ElDropdownMenu>
           </template>
-        </el-dropdown>
-        <el-button
+        </ElDropdown>
+        <ElButton
           v-else-if="canExport"
           class="mr-16px !text-[#444]"
           link
@@ -489,9 +485,9 @@ onBeforeUnmount(() => {
           @click="handleExport(IO_MODE.SERVER)"
         >
           <Icon icon="ep:download" class="mr-4px" />导出docx
-        </el-button>
+        </ElButton>
         <!-- 打印：服务端用同一份填好数据的文档生成 PDF，在浏览器打印预览里打印 -->
-        <el-button
+        <ElButton
           v-if="canExport"
           class="mr-16px !text-[#444]"
           link
@@ -500,7 +496,7 @@ onBeforeUnmount(() => {
           @click="handlePrint"
         >
           <Icon icon="ep:printer" class="mr-4px" />打印
-        </el-button>
+        </ElButton>
         <span class="ml-auto truncate text-12px text-[#909399]">只读预览</span>
       </div>
       <div class="relative min-h-0 flex flex-auto">
@@ -514,17 +510,17 @@ onBeforeUnmount(() => {
               : 'flex-[0_0_200px] w-200px overflow-y-auto p-20px border-r border-r-[#e8eaec] border-r-solid shadow-[2px_0_8px_rgba(0,0,0,0.1)]'
           "
         >
-          <el-form @submit.prevent>
+          <ElForm @submit.prevent>
             <h2 class="text-14px leading-30px">查询条件</h2>
             <div v-for="group in paramGroups" :key="group.name">
               <h4 class="text-12px">{{ group.name }}</h4>
               <div v-for="param in group.children" :key="param.name" class="mb-10px text-12px">
                 <label class="leading-20px">{{ param.name }}：</label>
-                <el-input v-model="param.value" />
+                <ElInput v-model="param.value" />
               </div>
             </div>
-            <el-button class="w-full" :loading="loading" @click="searchPreview">查询</el-button>
-          </el-form>
+            <ElButton class="w-full" :loading="loading" @click="searchPreview">查询</ElButton>
+          </ElForm>
         </div>
         <div class="relative min-w-0 flex-auto">
           <UniverDoc ref="docRef" />

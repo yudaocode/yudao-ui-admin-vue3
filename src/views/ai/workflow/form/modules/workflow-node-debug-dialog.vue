@@ -112,9 +112,9 @@ defineExpose({ open })
     <div data-testid="workflow-node-debug">
       <div class="mb-8px flex items-center justify-between">
         <span class="text-13px font-600">上游输出</span>
-        <el-button link type="primary" @click="resetState">按引用重新生成</el-button>
+        <ElButton link type="primary" @click="resetState">按引用重新生成</ElButton>
       </div>
-      <el-input
+      <ElInput
         v-model="stateText"
         type="textarea"
         :rows="8"
@@ -129,19 +129,19 @@ defineExpose({ open })
       </div>
 
       <template v-if="result">
-        <el-descriptions class="mt-12px" :column="2" border size="small">
-          <el-descriptions-item label="状态">
+        <ElDescriptions class="mt-12px" :column="2" border size="small">
+          <ElDescriptionsItem label="状态">
             <DictTag :type="DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS" :value="result.status" />
-          </el-descriptions-item>
-          <el-descriptions-item label="耗时">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="耗时">
             {{ formatMsDuration(result.duration) }}
-          </el-descriptions-item>
-          <el-descriptions-item v-if="result.errorMessage" label="错误信息" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="result.errorMessage" label="错误信息" :span="2">
             <span class="whitespace-pre-wrap break-all text-[var(--el-color-danger)]">
               {{ result.errorMessage }}
             </span>
-          </el-descriptions-item>
-        </el-descriptions>
+          </ElDescriptionsItem>
+        </ElDescriptions>
         <div class="mt-12px grid grid-cols-2 gap-12px">
           <div>
             <div class="mb-6px text-13px font-600">输入</div>
@@ -159,8 +159,8 @@ defineExpose({ open })
       </template>
     </div>
     <template #footer>
-      <el-button @click="visible = false">关 闭</el-button>
-      <el-button type="primary" :loading="running" @click="handleRun">试 跑</el-button>
+      <ElButton @click="visible = false">关 闭</ElButton>
+      <ElButton type="primary" :loading="running" @click="handleRun">试 跑</ElButton>
     </template>
   </Dialog>
 </template>

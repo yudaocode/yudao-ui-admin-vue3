@@ -14,7 +14,6 @@ import MemoryForm from './modules/form.vue'
 defineOptions({ name: 'AiMemory' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<AiAgentMemoryRespVO[]>([])
@@ -68,12 +67,14 @@ function handleDetail(row: AiAgentMemoryRespVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm('删除后将根据历史对话重新生成该记忆，是否确认删除？')
-    // 发起删除
-    await deleteMemory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteMemory(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的记忆编号 */
@@ -85,13 +86,15 @@ function handleRowCheckboxChange(rows: AiAgentMemoryRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？')
-    // 发起批量删除
-    await deleteMemoryList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteMemoryList(checkedIds.value)
+  checkedIds.value = []
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -102,25 +105,25 @@ onMounted(handleRefresh)
   <DocAlert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="Agent" prop="agentId">
+      <ElFormItem label="Agent" prop="agentId">
         <AgentSelect v-model="queryParams.agentId" clearable class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="用户" prop="userId">
+      </ElFormItem>
+      <ElFormItem label="用户" prop="userId">
         <div class="!w-240px">
           <UserSelect v-model="queryParams.userId" />
         </div>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -128,14 +131,14 @@ onMounted(handleRefresh)
           v-hasPermi="['ai:memory:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
@@ -143,51 +146,51 @@ onMounted(handleRefresh)
       :show-overflow-tooltip="true"
       @selection-change="handleRowCheckboxChange"
     >
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="Agent" align="center" prop="agentName" min-width="160">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="Agent" align="center" prop="agentName" min-width="160">
         <template #default="scope">{{ scope.row.agentName || scope.row.agentId }}</template>
-      </el-table-column>
-      <el-table-column label="用户" align="center" prop="userNickname" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="用户" align="center" prop="userNickname" min-width="140">
         <template #default="scope">{{ scope.row.userNickname || scope.row.userId }}</template>
-      </el-table-column>
-      <el-table-column label="已归档消息编号" align="center" prop="lastMessageId" width="140" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="已归档消息编号" align="center" prop="lastMessageId" width="140" />
+      <ElTableColumn
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="180px" fixed="right">
+      <ElTableColumn label="操作" align="right" width="180px" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row)"
             v-hasPermi="['ai:memory:query']"
           >
             查看
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['ai:memory:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['ai:memory:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { onMounted } from 'vue'
-
 import { MyProcessViewer } from '@/views/bpm/components/bpmn-process-designer/package'
 
 defineOptions({ name: 'BpmProcessInstanceBpmnViewer' })
@@ -55,9 +53,9 @@ onMounted(syncView)
 </script>
 
 <template>
-  <el-card v-loading="loading" class="box-card">
+  <ElCard v-loading="loading" class="box-card">
     <MyProcessViewer key="designer" :xml="view.bpmnXml || ''" :view="view" class="process-viewer" />
-  </el-card>
+  </ElCard>
 </template>
 
 <style lang="scss" scoped>

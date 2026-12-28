@@ -46,13 +46,13 @@ onMounted(handleRefresh)
 
 <template>
   <div class="app-container">
-    <el-table v-loading="loading" :data="batchList">
-      <el-table-column label="生产工单号" width="150px" align="center" prop="workOrderCode" />
-      <el-table-column label="批次编号" align="center" prop="code" />
-      <el-table-column label="产品物料编码" align="center" prop="itemCode" />
-      <el-table-column label="产品物料名称" align="center" prop="itemName" />
-      <el-table-column label="规格型号" align="center" prop="itemSpecification" />
-      <el-table-column label="单位" align="center" prop="unitName" />
-    </el-table>
+    <ElTable v-loading="loading" :data="batchList">
+      <ElTableColumn label="生产工单号" width="150px" align="center" prop="workOrderCode" />
+      <ElTableColumn label="批次编号" align="center" prop="code" />
+      <ElTableColumn label="产品物料编码" align="center" prop="itemCode" />
+      <ElTableColumn label="产品物料名称" align="center" prop="itemName" />
+      <ElTableColumn label="规格型号" align="center" prop="itemSpecification" />
+      <ElTableColumn label="单位" align="center" prop="unitName" />
+    </ElTable>
   </div>
 </template>

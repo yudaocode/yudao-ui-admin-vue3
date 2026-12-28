@@ -7,7 +7,7 @@ export interface ErpSaleOrderPageReqVO extends PageParam {
   orderTime?: string[] // 下单时间
   remark?: string // 备注
   status?: number // 销售状态，参见 ErpAuditStatus 枚举
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   outStatus?: number // 出库状态
   returnStatus?: number // 退货状态
@@ -92,25 +92,25 @@ export interface ErpSaleOrderItemSaveReqVO {
  * 销售订单、出库、退货表单共用的明细行，含前端计算与回填字段，不是后端 VO
  */
 export interface SaleOrderItemVO {
-  id?: number
-  orderItemId?: number
-  productId?: number
-  productName?: string
-  productUnitId?: number
-  productUnitName?: string
-  productBarCode?: string
-  productPrice?: number
-  stockCount?: number
-  count: number
-  totalCount?: number
-  outCount?: number
-  returnCount?: number
-  totalProductPrice?: number
-  taxPercent?: number
-  taxPrice?: number
-  totalPrice?: number
-  remark?: string
-  warehouseId?: number
+  id?: number // 明细编号
+  orderItemId?: number // 销售订单项编号
+  productId?: number // 产品编号
+  productName?: string // 产品名称
+  productUnitId?: number // 产品单位编号
+  productUnitName?: string // 产品单位名称
+  productBarCode?: string // 产品条码
+  productPrice?: number // 产品单价
+  stockCount?: number // 库存数量
+  count: number // 产品数量
+  totalCount?: number // 原订单项数量
+  outCount?: number // 销售出库数量
+  returnCount?: number // 销售退货数量
+  totalProductPrice?: number // 产品金额，单位：元
+  taxPercent?: number // 税率，百分比
+  taxPrice?: number // 税额，单位：元
+  totalPrice?: number // 总金额，单位：元
+  remark?: string // 备注
+  warehouseId?: number // 仓库编号
 }
 
 /** ERP 单据产品明细导入结果 VO */
@@ -144,7 +144,7 @@ export const getSaleOrderPage = async (params: ErpSaleOrderPageReqVO) => {
 
 /** 查询销售订单 */
 export const getSaleOrder = async (id: number) => {
-  return await request.get<ErpSaleOrderRespVO>({ url: `/erp/sale-order/get?id=` + id })
+  return await request.get<ErpSaleOrderRespVO | null>({ url: `/erp/sale-order/get?id=` + id })
 }
 
 /** 新增销售订单 */
@@ -168,7 +168,7 @@ export const updateSaleOrderStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除销售订单 */
+/** 批量删除销售订单 */
 export const deleteSaleOrder = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/sale-order/delete`,

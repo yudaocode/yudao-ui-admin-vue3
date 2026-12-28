@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaPlanRespVO } from '@/api/oa/plan'
+import type { OaPlanSaveReqVO } from '@/api/oa/plan'
 
 import dayjs from 'dayjs'
 
@@ -10,12 +10,11 @@ import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
 
 defineOptions({ name: 'OaPlanForm' })
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}工作计划`) // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaPlanRespVO>(createDefaultFormData()) // 表单数据
+const formData = ref<OaPlanSaveReqVO & { comment?: string }>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '计划类型不能为空', trigger: 'change' }],
   status: [{ required: true, message: '计划状态不能为空', trigger: 'change' }],
@@ -49,7 +48,6 @@ const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
 
   // 修改时，加载工作计划详情
@@ -86,11 +84,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createPlan(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePlan(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -115,13 +112,13 @@ function handlePlanTypeChange(type: number) {
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = createDefaultFormData()
+  formRef.value?.resetFields()
   handlePlanTypeChange(formData.value.type)
 }
 
 /** 创建工作计划默认表单数据 */
-function createDefaultFormData(): OaPlanRespVO {
+function createDefaultFormData(): OaPlanSaveReqVO {
   return {
     type: OA_PLAN_TYPE.DAY,
     status: OA_PLAN_STATUS.UNFINISHED,
@@ -140,8 +137,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="780px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="780px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -149,106 +146,101 @@ defineExpose({ open })
       label-width="80px"
     >
       <!-- 基础信息 -->
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="计划类型" prop="type">
-            <el-select
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="计划类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择计划类型"
               class="w-full"
               @change="handlePlanTypeChange"
             >
-              <el-option
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计划状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择计划状态" class="w-full">
-              <el-option
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="计划状态" prop="status">
+            <ElSelect v-model="formData.status" placeholder="请选择计划状态" class="w-full">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_STATUS)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="计划标题" prop="title">
-        <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="计划标题" prop="title">
+        <ElInput
           v-model="formData.title"
           placeholder="请输入计划标题"
           maxlength="50"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="计划标签" prop="label">
-        <el-input v-model="formData.label" maxlength="255" placeholder="例如：重点、销售" />
-      </el-form-item>
+      </ElFormItem>
+      <ElFormItem label="计划标签" prop="label">
+        <ElInput v-model="formData.label" maxlength="255" placeholder="例如：重点、销售" />
+      </ElFormItem>
       <!-- 计划周期 -->
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               placeholder="请选择开始时间"
               type="datetime"
               value-format="x"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               placeholder="请选择结束时间"
               type="datetime"
               value-format="x"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 计划内容 -->
-      <el-form-item label="计划内容" prop="content">
-        <el-input
+      <ElFormItem label="计划内容" prop="content">
+        <ElInput
           v-model="formData.content"
           placeholder="请输入计划内容"
           type="textarea"
           :rows="5"
         />
-      </el-form-item>
-      <el-form-item label="计划总结" prop="summary">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="计划总结" prop="summary">
+        <ElInput
           v-model="formData.summary"
           placeholder="请输入计划总结"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item v-if="!!formData.id" label="计划点评">
-        <el-input
-          :model-value="formData.comment || '暂无点评'"
-          type="textarea"
-          :rows="3"
-          readonly
-        />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem v-if="!!formData.id" label="计划点评">
+        <ElInput :model-value="formData.comment || '暂无点评'" type="textarea" :rows="3" readonly />
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

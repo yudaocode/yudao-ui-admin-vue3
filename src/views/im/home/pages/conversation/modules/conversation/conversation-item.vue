@@ -11,7 +11,6 @@ import {
 } from '@/views/im/utils'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType, ImContentType } from '@/utils/constants'
 
 import { useConversationStore } from '../../../../store/conversation-store'
@@ -23,8 +22,6 @@ import { UserAvatar } from '../../../../components/user'
 import { GroupAvatar } from '../../../../components/group'
 
 defineOptions({ name: 'ImConversationItem' })
-
-/** 周中文名（dayjs 的 day() 返回 0-6，0=周日）；项目没全局装 dayjs/locale/zh-cn，本地映射避免引副作用 */
 
 const props = defineProps<{
   conversation: Conversation
@@ -56,7 +53,6 @@ const draft = computed(() => {
 
 const isGroup = computed(() => props.conversation.type === ImConversationType.GROUP)
 
-/** 最后一条消息发送者的展示名：实时算 + 快照 fallback（getSenderDisplayName 算不出时兜底） */
 const lastSenderDisplayName = computed(() => {
   const senderId = props.conversation.lastSenderId
   if (!senderId) {
@@ -68,7 +64,7 @@ const lastSenderDisplayName = computed(() => {
     props.conversation.targetId,
     props.conversation.lastSenderDisplayName
   )
-})
+}) // 实时计算，算不出时用会话里的快照兜底
 
 /** 群聊 + 有最后发送者 + 最后一条是普通消息时，显示发送者前缀（FRIEND_* / GROUP_* / RECALL / 草稿态不带前缀） */
 const showSendName = computed(() => {
@@ -85,7 +81,6 @@ const showSendName = computed(() => {
   return lastType != null && isNormalMessage(lastType)
 })
 
-/** 列表展示文案：草稿优先（对齐微信 PC：有草稿时盖掉最后一条预览）→ 撤回实时算 → lastContent 兜底 */
 const lastContentDisplay = computed(() => {
   if (draft.value) {
     return draft.value.plain
@@ -103,9 +98,8 @@ const lastContentDisplay = computed(() => {
     )
   }
   return props.conversation.lastContent
-})
+}) // 列表展示文案：草稿优先（对齐微信 PC：有草稿时盖掉最后一条预览）→ 撤回实时算 → lastContent 兜底
 
-/** 会话列表 "[草稿]" / "@ 我" / "@ 全体成员" 红字提示；草稿优先（对齐微信 PC） */
 const atText = computed(() => {
   if (draft.value) {
     return '[草稿]'
@@ -117,7 +111,7 @@ const atText = computed(() => {
     return '[@全体成员]'
   }
   return ''
-})
+}) // 会话列表的红字提示，草稿优先
 
 const mutedUnreadText = computed(() => {
   if (!props.conversation.silent || props.conversation.unreadCount <= 0) {
@@ -127,7 +121,6 @@ const mutedUnreadText = computed(() => {
   return `[${count}条]`
 }) // 免打扰会话未读条数文案
 
-/** 群聊未处理加群申请红字前缀；store 已经按「我管理的群」过滤过，count > 0 即可显示 */
 const requestText = computed(() => {
   if (!isGroup.value) {
     return ''
@@ -135,7 +128,7 @@ const requestText = computed(() => {
   const count =
     groupRequestStore.getUnhandledGroupRequestCountMap.get(props.conversation.targetId) ?? 0
   return count > 0 ? `[${count}条进群申请]` : ''
-})
+}) // 群聊未处理加群申请红字前缀；store 已经按「我管理的群」过滤过，count > 0 即可显示
 
 /** 点击切会话 */
 function handleClick() {
@@ -177,11 +170,7 @@ async function handleDelete() {
   } catch {
     return
   }
-  try {
-    await conversationStore.removeConversation(type, targetId)
-  } catch (error) {
-    console.warn('[IM ConversationItem] 删除会话失败', error)
-  }
+  await conversationStore.removeConversation(type, targetId)
 }
 
 /** 右键菜单：置顶 / 免打扰 / 删除 */
@@ -193,13 +182,13 @@ function handleContextMenu(e: MouseEvent) {
       { key: 'MUTED', name: props.conversation.silent ? '允许消息通知' : '消息免打扰' },
       { key: 'DELETE', name: '删除', divided: true, danger: true }
     ],
-    (item) => {
+    async (item) => {
       if (item.key === 'TOP') {
         handleTop()
       } else if (item.key === 'MUTED') {
         handleMuted()
       } else if (item.key === 'DELETE') {
-        void handleDelete()
+        await handleDelete()
       }
     }
   )
@@ -250,7 +239,7 @@ function handleContextMenu(e: MouseEvent) {
           <span class="overflow-hidden text-sm truncate text-[var(--el-text-color-primary)]">
             {{ conversation.name }}
           </span>
-          <el-tag
+          <ElTag
             v-if="isGroup"
             type="primary"
             size="small"
@@ -258,7 +247,7 @@ function handleContextMenu(e: MouseEvent) {
             class="conversation-item__tag flex-shrink-0 !h-[18px] !px-1 !leading-4"
           >
             群
-          </el-tag>
+          </ElTag>
         </span>
         <span class="flex-shrink-0 ml-1 text-12px text-[var(--el-text-color-secondary)]">
           {{ formatConversationTime(conversation.lastSendTime) }}

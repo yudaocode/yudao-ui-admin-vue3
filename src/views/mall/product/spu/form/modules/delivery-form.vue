@@ -4,13 +4,12 @@ import type { FormInstance } from 'element-plus'
 import type { PropType } from 'vue'
 
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
-import type { DeliveryExpressTemplateSimpleRespVO } from '@/api/mall/trade/delivery/express-template'
 
-import { getSimpleDeliveryExpressTemplateList } from '@/api/mall/trade/delivery/express-template'
 import { useValidator } from '@/hooks/web/useValidator'
 import { assignExistingKeys } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { ExpressTemplateSelect } from '@/views/mall/trade/delivery/express-template/components'
 
 defineOptions({ name: 'ProductDeliveryForm' })
 
@@ -35,7 +34,6 @@ const rules = reactive({
   deliveryTypes: [required()],
   deliveryTemplateId: [required()]
 })
-const deliveryTemplateList = ref<DeliveryExpressTemplateSimpleRespVO[]>([])
 
 /** 表单校验 */
 async function validate() {
@@ -63,41 +61,28 @@ watch(
   }
 )
 
-/** 初始化 */
-onMounted(async () => {
-  // 加载运费模版
-  deliveryTemplateList.value = await getSimpleDeliveryExpressTemplateList()
-})
-
 defineExpose({ validate })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px" :disabled="isDetail">
-    <el-form-item label="配送方式" prop="deliveryTypes">
-      <el-checkbox-group v-model="formData.deliveryTypes" class="w-80">
-        <el-checkbox
+  <ElForm ref="formRef" :model="formData" :rules="rules" label-width="120px" :disabled="isDetail">
+    <ElFormItem label="配送方式" prop="deliveryTypes">
+      <ElCheckboxGroup v-model="formData.deliveryTypes" class="w-80">
+        <ElCheckbox
           v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE)"
           :key="dict.value"
           :value="dict.value"
         >
           {{ dict.label }}
-        </el-checkbox>
-      </el-checkbox-group>
-    </el-form-item>
-    <el-form-item
+        </ElCheckbox>
+      </ElCheckboxGroup>
+    </ElFormItem>
+    <ElFormItem
       label="运费模板"
       prop="deliveryTemplateId"
       v-if="formData.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS.type)"
     >
-      <el-select placeholder="请选择运费模板" v-model="formData.deliveryTemplateId" class="w-80">
-        <el-option
-          v-for="item in deliveryTemplateList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id!"
-        />
-      </el-select>
-    </el-form-item>
-  </el-form>
+      <ExpressTemplateSelect v-model="formData.deliveryTemplateId" class="w-80" />
+    </ElFormItem>
+  </ElForm>
 </template>

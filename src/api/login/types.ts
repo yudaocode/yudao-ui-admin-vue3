@@ -1,4 +1,4 @@
-export type UserLoginVO = {
+export type AuthLoginReqVO = {
   username: string
   password: string
   captchaVerification: string
@@ -7,7 +7,7 @@ export type UserLoginVO = {
   socialState?: string
 }
 
-export type TokenType = {
+export type AuthLoginRespVO = {
   accessToken: string // 访问令牌
   refreshToken: string // 刷新令牌
   userId: number // 用户编号
@@ -27,7 +27,7 @@ export type UserVO = {
   loginDate: Date
 }
 
-export type RegisterVO = {
+export type AuthRegisterReqVO = {
   username: string
   password: string
   captchaVerification: string

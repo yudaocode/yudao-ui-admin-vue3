@@ -596,7 +596,10 @@ export const resolveAjPdfFonts = async (
   if (!fonts?.length || fonts.some((font) => !font.url)) {
     throw new Error('资源包的默认字库没有返回字体地址')
   }
-  return { fonts, label: `默认字库 ${fonts.map((font) => font.url).join('、')}` }
+  return {
+    fonts,
+    label: `默认字库 ${fonts.map((font) => font.url).join('、')}`
+  }
 }
 
 /**

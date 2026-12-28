@@ -60,7 +60,7 @@ export const getStockTakingResultPage = async (params: MesWmStockTakingTaskResul
 
 /** 查询盘点结果 */
 export const getStockTakingResult = async (id: number) => {
-  return await request.get<MesWmStockTakingTaskResultRespVO>({
+  return await request.get<MesWmStockTakingTaskResultRespVO | null>({
     url: '/mes/wm/stocktaking-task-result/get',
     params: { id }
   })

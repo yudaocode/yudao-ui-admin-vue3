@@ -2,10 +2,9 @@
 import type { ImForwardModeValue } from '@/views/im/utils'
 import type { Conversation, FriendLite, Message } from '@/views/im/home/types'
 
-import { computed, reactive, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
@@ -55,7 +54,6 @@ const leaveMessage = ref('')
 const sending = ref(false)
 const emojiVisible = ref(false) // emoji picker 显隐：右侧笑脸按钮切换
 
-/** 弹窗标题：会话视图按 mode 区分「逐条 / 合并转发」；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
     return '选择好友'
@@ -67,7 +65,6 @@ const confirmButtonText = computed(() =>
   selectedKeys.value.length > 1 ? `分别发送（${selectedKeys.value.length}）` : '发送'
 ) // 确认按钮文案：单选「发送」、多选「分别发送(n)」
 
-/** 候选会话：从 store 拿排序后的列表（转发回原会话也允许，与微信一致）；公众号 / 频道单向消息不接受转发，从候选里剔除 */
 const candidateConversations = computed<Conversation[]>(() =>
   conversationStore.getSortedConversationList.filter(
     (conversation) =>
@@ -78,7 +75,7 @@ const candidateConversations = computed<Conversation[]>(() =>
         isGroupQuit(groupStore.getGroup(conversation.targetId))
       )
   )
-)
+) // 候选会话：允许转发回原会话，剔除不接受转发的公众号 / 频道
 
 const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList) // 好友视图候选列表：直接复用 friendStore Lite 视图
 
@@ -94,7 +91,6 @@ function handleEmojiSelect(emoji: string) {
   leaveMessage.value = `${leaveMessage.value}${emoji}`
 }
 
-/** 合并 payload + 序列化 content；merge 模式下一次构造，预览 / 发送共用 */
 const mergeBundle = computed(() => {
   if (
     state.mode !== ImForwardMode.MERGE ||
@@ -104,8 +100,11 @@ const mergeBundle = computed(() => {
     return null
   }
   const payload = buildMergeMessagePayload(state.messages, state.sourceConversation)
-  return { payload, content: serializeMessage(payload) }
-})
+  return {
+    payload,
+    content: serializeMessage(payload)
+  }
+}) // 合并 payload + 序列化 content；merge 模式下一次构造，预览 / 发送共用
 
 const mergePreview = computed(() => {
   const payload = mergeBundle.value?.payload
@@ -115,7 +114,10 @@ const mergePreview = computed(() => {
   const lines = payload.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
-  return { title: payload.title, lines }
+  return {
+    title: payload.title,
+    lines
+  }
 }) // 合并模式预览：从 messages 前 N 条派生「{昵称}：{摘要}」
 
 const singlePreviewLines = computed(() =>
@@ -177,10 +179,16 @@ async function handleSend() {
     const tasks = targets.map(async (target) => {
       const forwardOk = await forwardToTarget(target)
       if (!forwardOk) {
-        return { target, ok: false }
+        return {
+          target,
+          ok: false
+        }
       }
       const ok = leaveText ? await send(leaveText, { conversation: target }) : true
-      return { target, ok }
+      return {
+        target,
+        ok
+      }
     })
     const results = await Promise.all(tasks)
     const failedNames = results.filter((r) => !r.ok).map((r) => r.target.name || '未命名会话')
@@ -298,7 +306,7 @@ defineExpose({
     - footer slot 塞预览卡（合并 / 逐条不同视觉）+ 留言 + 提交按钮
     - 对外接口沿用：ref + open({ mode, messages, sourceConversation })
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     width="720px"
     :close-on-click-modal="false"
@@ -381,7 +389,7 @@ defineExpose({
 
             <!-- 留言（单行）：右侧表情按钮触发 FacePicker；选中 emoji 拼到末尾 -->
             <div class="relative">
-              <el-input v-model="leaveMessage" :maxlength="100" placeholder="给朋友留言">
+              <ElInput v-model="leaveMessage" :maxlength="100" placeholder="给朋友留言">
                 <template #suffix>
                   <Icon
                     icon="ant-design:smile-outlined"
@@ -390,7 +398,7 @@ defineExpose({
                     @click.stop="emojiVisible = !emojiVisible"
                   />
                 </template>
-              </el-input>
+              </ElInput>
               <FacePicker
                 v-model:visible="emojiVisible"
                 mode="emoji"
@@ -400,15 +408,15 @@ defineExpose({
             </div>
 
             <div class="flex gap-2 justify-end">
-              <el-button @click="visible = false">取消</el-button>
-              <el-button
+              <ElButton @click="visible = false">取消</ElButton>
+              <ElButton
                 type="primary"
                 :loading="sending"
                 :disabled="selectedKeys.length === 0"
                 @click="handleSend"
               >
                 {{ confirmButtonText }}
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </template>
@@ -420,17 +428,17 @@ defineExpose({
 
     <!-- 好友视图的 dialog footer：建群并转发 -->
     <template v-if="view === 'contact'" #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton
         type="primary"
         :loading="sending"
         :disabled="selectedFriendIds.length === 0"
         @click="handleCreateGroupAndSend"
       >
         创建群聊并发送
-      </el-button>
+      </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

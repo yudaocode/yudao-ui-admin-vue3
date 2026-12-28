@@ -18,8 +18,8 @@ import {
   getCheckOrder,
   updateCheckOrder
 } from '@/api/wms/order/check'
-import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsItemSkuSelect } from '@/views/wms/md/item/sku/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatYuan } from '@/utils'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import {
@@ -49,7 +49,6 @@ type CheckInventoryRow = WmsInventoryRespVO & { price?: number; availableQuantit
 defineOptions({ name: 'WmsCheckOrderForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -72,7 +71,7 @@ const formRules = reactive<FormRules>({
   warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const skuSelectRef = ref<InstanceType<typeof ItemSkuSelect>>()
+const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>()
 const warehouseFormRef = ref<FormInstance>()
 const warehouseFormData = reactive({
   warehouseId: undefined as number | undefined,
@@ -153,6 +152,11 @@ async function open(id?: number) {
   formLoading.value = true
   try {
     const order = await getCheckOrder(id)
+    if (!order) {
+      message.error('盘库单不存在')
+      dialogVisible.value = false
+      return
+    }
     formData.value = { ...order, details: normalizeDetails(order.details || []) }
   } catch (error) {
     dialogVisible.value = false
@@ -221,7 +225,11 @@ async function handleImportAllInventory() {
     return
   }
   if (formData.value.details?.length) {
-    await message.confirm('导入仓库库存会覆盖当前盘库明细，是否继续？')
+    try {
+      await message.confirm('导入仓库库存会覆盖当前盘库明细，是否继续？')
+    } catch {
+      return
+    }
   }
   formLoading.value = true
   try {
@@ -419,11 +427,10 @@ async function submitForm() {
     const data = buildSubmitData()
     if (formData.value.id) {
       await updateCheckOrder(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createCheckOrder(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
@@ -443,7 +450,11 @@ async function handleComplete() {
   }
   try {
     await message.confirm('确认完成盘库？完成后将更新库存。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     const data = buildSubmitData()
     if (JSON.stringify(data) !== originalFormData.value) {
       await updateCheckOrder(data)
@@ -452,8 +463,6 @@ async function handleComplete() {
     message.success('盘库成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
-    // 用户点击确认框取消按钮、或网络异常时跳过
   } finally {
     formLoading.value = false
   }
@@ -463,13 +472,15 @@ async function handleComplete() {
 async function handleCancel() {
   try {
     await message.confirm('确认作废该盘库单？作废后不可恢复。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await cancelCheckOrder(formData.value.id!)
     message.success('作废成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
-    // 用户点击确认框取消按钮、或网络异常时跳过
   } finally {
     formLoading.value = false
   }
@@ -496,75 +507,78 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="warehouseDialogVisible" title="选择盘库仓库" width="420px">
-    <el-form
+    <ElForm
       ref="warehouseFormRef"
       :model="warehouseFormData"
       :rules="warehouseFormRules"
       label-width="80px"
     >
-      <el-form-item label="仓库" prop="warehouseId">
-        <WarehouseSelect v-model="warehouseFormData.warehouseId" @change="handleWarehouseSelect" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="仓库" prop="warehouseId">
+        <WmsWarehouseSelect
+          v-model="warehouseFormData.warehouseId"
+          @change="handleWarehouseSelect"
+        />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="handleStartCheck">开始盘库</el-button>
-      <el-button @click="warehouseDialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="handleStartCheck">开始盘库</ElButton>
+      <ElButton @click="warehouseDialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 
   <Dialog v-model="dialogVisible" :title="title" width="1280px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="92px"
     >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="盘库单号" prop="no">
-            <el-input v-model="formData.no" maxlength="64" placeholder="请输入盘库单号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="仓库" prop="warehouseId">
-            <WarehouseSelect v-model="formData.warehouseId" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="单据日期" prop="orderTime">
-            <el-date-picker
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="盘库单号" prop="no">
+            <ElInput v-model="formData.no" maxlength="64" placeholder="请输入盘库单号" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="仓库" prop="warehouseId">
+            <WmsWarehouseSelect v-model="formData.warehouseId" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="单据日期" prop="orderTime">
+            <ElDatePicker
               v-model="formData.orderTime"
               class="!w-1/1"
               placeholder="请选择单据日期"
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="实际金额">
-            <el-input :model-value="formatYuan(actualPrice)" disabled />
-          </el-form-item>
-        </el-col>
-        <el-col :span="16">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="实际金额">
+            <ElInput :model-value="formatYuan(actualPrice)" disabled />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="16">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               maxlength="255"
               placeholder="请输入备注"
               :rows="3"
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
       <div class="mb-12px flex items-center justify-between">
         <span class="text-14px font-bold">盘库明细</span>
-        <el-tooltip content="请先选择仓库" :disabled="!!formData.warehouseId" placement="top">
+        <ElTooltip content="请先选择仓库" :disabled="!!formData.warehouseId" placement="top">
           <span>
-            <el-button
+            <ElButton
               :disabled="!formData.warehouseId"
               plain
               type="primary"
@@ -572,8 +586,8 @@ defineExpose({ open })
             >
               <Icon class="mr-5px" icon="ep:download" />
               导入仓库库存
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               :disabled="!formData.warehouseId"
               plain
               type="primary"
@@ -581,39 +595,39 @@ defineExpose({ open })
             >
               <Icon class="mr-5px" icon="ep:plus" />
               添加盘点商品
-            </el-button>
+            </ElButton>
           </span>
-        </el-tooltip>
+        </ElTooltip>
       </div>
-      <el-table
+      <ElTable
         :data="formData.details"
         :summary-method="getDetailSummaries"
         border
         empty-text="暂无商品明细"
         show-summary
       >
-        <el-table-column label="商品信息" min-width="210">
+        <ElTableColumn label="商品信息" min-width="210">
           <template #default="{ row }">
             <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格信息" min-width="210">
+        </ElTableColumn>
+        <ElTableColumn label="规格信息" min-width="210">
           <template #default="{ row }">
             <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="账面库存" prop="quantity" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="账面库存" prop="quantity" width="120">
           <template #default="{ row }">{{ formatQuantity(row.quantity) }}</template>
-        </el-table-column>
-        <el-table-column label="单价(元)" prop="price" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="单价(元)" prop="price" width="160">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.price"
               :controls="false"
               :min="0"
@@ -623,10 +637,10 @@ defineExpose({ open })
               @change="handleDetailPriceChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="实际库存" prop="checkQuantity" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="实际库存" prop="checkQuantity" width="160">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.checkQuantity"
               :controls="false"
               :min="0"
@@ -636,10 +650,10 @@ defineExpose({ open })
               @change="handleDetailCheckQuantityChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="实际金额(元)" prop="actualPrice" width="160">
+        </ElTableColumn>
+        <ElTableColumn label="实际金额(元)" prop="actualPrice" width="160">
           <template #default="{ row }">
-            <el-input-number
+            <ElInputNumber
               v-model="row.actualPrice"
               :controls="false"
               :min="0"
@@ -649,33 +663,33 @@ defineExpose({ open })
               @change="handleDetailActualPriceChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="盈亏数" prop="differenceQuantity" width="120">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="盈亏数" prop="differenceQuantity" width="120">
           <template #default="{ row }">
             <span :class="getLossClass(getDifferenceQuantity(row))">
               {{ formatQuantity(getDifferenceQuantity(row)) }}
             </span>
           </template>
-        </el-table-column>
-        <el-table-column align="right" label="实际盈亏金额(元)" prop="differencePrice" width="160">
+        </ElTableColumn>
+        <ElTableColumn align="right" label="实际盈亏金额(元)" prop="differencePrice" width="160">
           <template #default="{ row }">
             <span :class="getLossClass(getDifferencePrice(row))">
               {{ formatYuan(getDifferencePrice(row)) }}
             </span>
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="操作" width="80">
+        </ElTableColumn>
+        <ElTableColumn align="center" label="操作" width="80">
           <template #default="{ $index }">
-            <el-button link type="danger" @click="handleRemoveDetail($index)">删除</el-button>
+            <ElButton link type="danger" @click="handleRemoveDetail($index)">删除</ElButton>
           </template>
-        </el-table-column>
-      </el-table>
-      <ItemSkuSelect ref="skuSelectRef" @change="handleSelectSku" />
-    </el-form>
+        </ElTableColumn>
+      </ElTable>
+      <WmsItemSkuSelect ref="skuSelectRef" @change="handleSelectSku" />
+    </ElForm>
     <template #footer>
       <div class="flex items-center justify-between">
         <div>
-          <el-button
+          <ElButton
             v-if="isSavedPrepareOrder"
             v-hasPermi="['wms:check-order:complete']"
             :disabled="formLoading"
@@ -683,8 +697,8 @@ defineExpose({ open })
             @click="handleComplete"
           >
             完成盘库
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="isSavedPrepareOrder"
             v-hasPermi="['wms:check-order:cancel']"
             :disabled="formLoading"
@@ -692,18 +706,18 @@ defineExpose({ open })
             @click="handleCancel"
           >
             作废
-          </el-button>
+          </ElButton>
         </div>
         <div>
-          <el-button
+          <ElButton
             v-if="isPrepareOrder"
             :disabled="formLoading"
             type="primary"
             @click="submitForm"
           >
             保存
-          </el-button>
-          <el-button @click="dialogVisible = false">取 消</el-button>
+          </ElButton>
+          <ElButton @click="dialogVisible = false">取 消</ElButton>
         </div>
       </div>
     </template>

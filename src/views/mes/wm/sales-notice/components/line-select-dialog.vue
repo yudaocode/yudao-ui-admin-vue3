@@ -167,7 +167,7 @@ defineExpose({ open })
   <Dialog title="发货通知单行选择" v-model="dialogVisible" width="70%">
     <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -180,7 +180,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -188,29 +188,29 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="物料编码" align="center" prop="itemCode" width="150" />
-        <el-table-column label="物料名称" align="left" prop="itemName" min-width="200" />
-        <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-        <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-        <el-table-column label="批次号" align="center" prop="batchCode" width="130" />
-        <el-table-column label="发货数量" align="center" prop="quantity" width="100" />
-        <el-table-column label="是否检验" align="center" prop="oqcCheckFlag" width="90">
+        </ElTableColumn>
+        <ElTableColumn label="物料编码" align="center" prop="itemCode" width="150" />
+        <ElTableColumn label="物料名称" align="left" prop="itemName" min-width="200" />
+        <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+        <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+        <ElTableColumn label="批次号" align="center" prop="batchCode" width="130" />
+        <ElTableColumn label="发货数量" align="center" prop="quantity" width="100" />
+        <ElTableColumn label="是否检验" align="center" prop="oqcCheckFlag" width="90">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.oqcCheckFlag" />
           </template>
-        </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -219,8 +219,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

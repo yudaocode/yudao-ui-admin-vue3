@@ -2,7 +2,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import type {
-  HrmSalarySlipTemplateRespVO,
+  HrmSalarySlipTemplateSaveReqVO,
   SalarySlipTemplateOptionVO
 } from '@/api/hrm/salary/slip/template'
 import {
@@ -25,12 +25,11 @@ const emit = defineEmits<{
   success: [id: number]
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}工资条模板`)
 const formLoading = ref(false)
-const formData = ref<HrmSalarySlipTemplateRespVO>({
+const formData = ref<HrmSalarySlipTemplateSaveReqVO>({
   id: undefined,
   name: '',
   hideEmpty: false,
@@ -52,7 +51,6 @@ async function open(id?: number) {
   resetForm()
   formData.value.id = id
   await nextTick()
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   formLoading.value = true
   try {
     // 1. 初始化薪资项
@@ -107,11 +105,10 @@ async function submitForm() {
     formData.value.options = optionEditorRef.value?.getNormalizedOptions() || []
     if (formData.value.id) {
       await updateSalarySlipTemplate(formData.value)
-      message.success(t('common.updateSuccess'))
     } else {
       formData.value.id = await createSalarySlipTemplate(formData.value)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', formData.value.id!)
@@ -203,8 +200,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="1000">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -212,18 +209,18 @@ defineExpose({ open })
       label-width="104px"
     >
       <!-- 模板信息 -->
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="隐藏空项">
-            <el-switch v-model="formData.hideEmpty" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="24">
+          <ElFormItem label="隐藏空项">
+            <ElSwitch v-model="formData.hideEmpty" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 工资项选择 -->
-      <el-form-item label="工资项">
+      <ElFormItem label="工资项">
         <SalaryOptionSelect
           ref="optionSelectRef"
           v-model="selectedCodes"
@@ -231,20 +228,20 @@ defineExpose({ open })
           placeholder="请选择工资条项目"
           @change="handleSelectedCodesChange"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 模板明细 -->
-      <el-form-item label="模板明细">
+      <ElFormItem label="模板明细">
         <SalarySlipTemplateOptionEditor
           ref="optionEditorRef"
           v-model="formData.options"
           @remove="handleOptionRemove"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

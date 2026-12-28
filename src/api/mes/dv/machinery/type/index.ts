@@ -38,9 +38,10 @@ export const getMachineryTypeList = async (params?: MesDvMachineryTypeListReqVO)
 }
 
 /** 查询设备类型精简列表 */
-export const getSimpleMachineryTypeList = async () => {
+export const getSimpleMachineryTypeList = async (status?: number) => {
   return await request.get<MesDvMachineryTypeRespVO[]>({
-    url: `/mes/dv/machinery-type/simple-list`
+    url: `/mes/dv/machinery-type/simple-list`,
+    params: { status }
   })
 }
 

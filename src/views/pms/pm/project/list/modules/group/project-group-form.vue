@@ -9,7 +9,6 @@ import { createProjectGroup, updateProjectGroup } from '@/api/pms/pm/project/gro
 defineOptions({ name: 'PmsProjectGroupForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -19,7 +18,7 @@ const defaultData: PmsProjectGroupSaveReqVO = { name: '' }
 const formData = ref<PmsProjectGroupSaveReqVO>({ ...defaultData })
 const formRules = reactive<FormRules<PmsProjectGroupSaveReqVO>>({
   name: [
-    { required: true, message: '分组名称不能为空', trigger: 'blur' },
+    { required: true, whitespace: true, message: '分组名称不能为空', trigger: 'blur' },
     { max: 20, message: '分组名称不能超过 20 个字符', trigger: 'blur' }
   ]
 })
@@ -46,11 +45,10 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createProjectGroup(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateProjectGroup(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -71,25 +69,25 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="520px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="92px"
     >
-      <el-form-item label="分组名称" prop="name">
-        <el-input
-          v-model.trim="formData.name"
+      <ElFormItem label="分组名称" prop="name">
+        <ElInput
+          v-model="formData.name"
           maxlength="20"
           placeholder="请输入分组名称"
           show-word-limit
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

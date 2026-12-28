@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MemberUserUpdateReqVO } from '@/api/member/user'
 
 import { getUser, updateUser } from '@/api/member/user'
+import { EMAIL_REGEX } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { MemberGroupSelect } from '@/views/member/group/components'
@@ -13,7 +14,6 @@ import { AreaCascader } from '@/views/system/area/components'
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -38,7 +38,7 @@ const formData = ref<Partial<MemberUserUpdateReqVO>>({ ...defaultData, tagIds: [
 const formRules = reactive<FormRules<MemberUserUpdateReqVO>>({
   mobile: [{ required: true, message: '手机号不能为空', trigger: 'blur' }],
   nickname: [{ required: true, message: '用户昵称不能为空', trigger: 'blur' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
+  email: [{ pattern: EMAIL_REGEX, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
@@ -51,10 +51,15 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
+      const user = await getUser(id)
+      if (!user) {
+        message.error('会员用户不存在')
+        dialogVisible.value = false
+        return
+      }
       formData.value = {
-        ...(await getUser(id)),
-        tagIds: [],
-        groupId: undefined
+        ...user,
+        tagIds: user.tagIds || []
       }
     } catch (error) {
       dialogVisible.value = false
@@ -79,11 +84,10 @@ async function submitForm() {
     if (!formData.value.id) {
       // 说明：目前暂时没有新增操作。如果自己业务需要，可以进行扩展
       // await createUser(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateUser(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -104,74 +108,74 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="手机号" prop="mobile">
-        <el-input v-model="formData.mobile" placeholder="请输入手机号" />
-      </el-form-item>
-      <el-form-item label="邮箱" prop="email">
-        <el-input v-model="formData.email" maxlength="50" placeholder="请输入邮箱" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="手机号" prop="mobile">
+        <ElInput v-model="formData.mobile" placeholder="请输入手机号" />
+      </ElFormItem>
+      <ElFormItem label="邮箱" prop="email">
+        <ElInput v-model="formData.email" maxlength="50" placeholder="请输入邮箱" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="用户昵称" prop="nickname">
-        <el-input v-model="formData.nickname" placeholder="请输入用户昵称" />
-      </el-form-item>
-      <el-form-item label="头像" prop="avatar">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="用户昵称" prop="nickname">
+        <ElInput v-model="formData.nickname" placeholder="请输入用户昵称" />
+      </ElFormItem>
+      <ElFormItem label="头像" prop="avatar">
         <ImageUpload v-model="formData.avatar" />
-      </el-form-item>
-      <el-form-item label="真实名字" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入真实名字" />
-      </el-form-item>
-      <el-form-item label="用户性别" prop="sex">
-        <el-radio-group v-model="formData.sex">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="真实名字" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入真实名字" />
+      </ElFormItem>
+      <ElFormItem label="用户性别" prop="sex">
+        <ElRadioGroup v-model="formData.sex">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="出生日期" prop="birthday">
-        <el-date-picker
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="出生日期" prop="birthday">
+        <ElDatePicker
           v-model="formData.birthday"
           type="date"
           value-format="x"
           placeholder="选择出生日期"
         />
-      </el-form-item>
-      <el-form-item label="所在地" prop="areaId">
+      </ElFormItem>
+      <ElFormItem label="所在地" prop="areaId">
         <AreaCascader v-model="formData.areaId" class="!w-1/1" placeholder="请选择所在地" />
-      </el-form-item>
-      <el-form-item label="用户标签" prop="tagIds">
+      </ElFormItem>
+      <ElFormItem label="用户标签" prop="tagIds">
         <MemberTagSelect v-model="formData.tagIds" show-add />
-      </el-form-item>
-      <el-form-item label="用户分组" prop="groupId">
+      </ElFormItem>
+      <ElFormItem label="用户分组" prop="groupId">
         <MemberGroupSelect v-model="formData.groupId" />
-      </el-form-item>
-      <el-form-item label="会员备注" prop="mark">
-        <el-input v-model="formData.mark" type="textarea" placeholder="请输入会员备注" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="会员备注" prop="mark">
+        <ElInput v-model="formData.mark" type="textarea" placeholder="请输入会员备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

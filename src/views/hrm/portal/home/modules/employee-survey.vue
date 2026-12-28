@@ -28,9 +28,9 @@ function goSalarySlip() {
   <ContentWrap class="min-h-130px">
     <template v-if="employee">
       <div class="flex items-start gap-34px px-20px py-18px">
-        <el-avatar :size="64" :src="employee.avatar">
+        <ElAvatar :size="64" :src="employee.avatar">
           {{ employee.name?.slice(0, 1) }}
-        </el-avatar>
+        </ElAvatar>
         <div class="min-w-0 pt-4px">
           <div class="text-20px text-[var(--el-text-color-primary)] font-700">
             Hi，{{ employee.name }}
@@ -78,7 +78,7 @@ function goSalarySlip() {
               转正
             </span>
           </div>
-          <el-button
+          <ElButton
             v-if="salarySlipSummary?.reminder"
             class="mt-10px h-auto whitespace-normal !p-0"
             link
@@ -86,10 +86,10 @@ function goSalarySlip() {
             @click="goSalarySlip"
           >
             {{ salarySlipSummary.reminder }} &gt;&gt;
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </template>
-    <el-empty v-else :image-size="100" description="当前账号未绑定员工档案" />
+    <ElEmpty v-else :image-size="100" description="当前账号未绑定员工档案" />
   </ContentWrap>
 </template>

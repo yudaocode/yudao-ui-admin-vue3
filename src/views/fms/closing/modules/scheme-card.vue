@@ -28,15 +28,15 @@ const emit = defineEmits<{
   >
     <!-- 方案选择 -->
     <div class="h-44px flex items-center justify-between">
-      <el-checkbox
+      <ElCheckbox
         v-if="fmsStore.isAccountSetWritable"
         :model-value="checked"
         @change="emit('update:checked', $event)"
       >
         {{ name }}
-      </el-checkbox>
+      </ElCheckbox>
       <span v-else>{{ name }}</span>
-      <el-button
+      <ElButton
         type="primary"
         link
         @click="emit('settings')"
@@ -44,7 +44,7 @@ const emit = defineEmits<{
         v-if="fmsStore.isAccountSetWritable"
       >
         <Icon icon="ep:setting" />
-      </el-button>
+      </ElButton>
     </div>
     <!-- 待结转金额 -->
     <div
@@ -59,20 +59,20 @@ const emit = defineEmits<{
           v-if="voucherIds.length"
           class="flex max-w-150px gap-6px overflow-auto whitespace-nowrap"
         >
-          <el-link
+          <ElLink
             v-for="voucherId in voucherIds"
             :key="voucherId"
             type="primary"
             @click="emit('open-voucher', voucherId)"
           >
             凭证 #{{ voucherId }}
-          </el-link>
+          </ElLink>
         </span>
       </div>
     </div>
     <!-- 生成凭证 -->
     <div class="h-36px flex items-center justify-end">
-      <el-button
+      <ElButton
         type="primary"
         link
         :disabled="generateDisabled"
@@ -81,7 +81,7 @@ const emit = defineEmits<{
         v-if="fmsStore.isAccountSetWritable"
       >
         {{ voucherIds.length ? '重新生成' : '生成凭证' }}
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

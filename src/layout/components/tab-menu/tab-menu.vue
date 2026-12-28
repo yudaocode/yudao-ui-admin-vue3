@@ -192,7 +192,10 @@ export default defineComponent({
       const fullTabPath = getFullTabPath(route)
       const children = getVisibleChildren(route)
       if (shouldShowExtraMenu(route) || !children.length) {
-        return { ...route, path: fullTabPath }
+        return {
+          ...route,
+          path: fullTabPath
+        }
       }
       return {
         ...children[0],

@@ -16,7 +16,6 @@ const props = defineProps<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const total = ref(0)
@@ -56,12 +55,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteDemo03Grade(id)
-    message.success(t('common.delSuccess'))
-    // 刷新子表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDemo03Grade(id)
+  message.success('删除成功')
+  // 刷新子表
+  await handleRefresh()
 }
 
 /** 记录勾选的学生班级编号 */
@@ -73,13 +74,15 @@ function handleRowCheckboxChange(rows: Demo03Grade[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteDemo03GradeList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新子表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteDemo03GradeList(checkedIds.value)
+  checkedIds.value = []
+  message.success('删除成功')
+  // 刷新子表
+  await handleRefresh()
 }
 
 watch(
@@ -99,15 +102,15 @@ watch(
 <template>
   <!-- 列表 -->
   <ContentWrap>
-    <el-button
+    <ElButton
       type="primary"
       plain
       @click="handleForm()"
       v-hasPermi="['infra:demo03-student:create']"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 新增
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       type="danger"
       plain
       :disabled="isEmpty(checkedIds)"
@@ -115,8 +118,8 @@ watch(
       v-hasPermi="['infra:demo03-student:delete']"
     >
       <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-    </el-button>
-    <el-table
+    </ElButton>
+    <ElTable
       row-key="id"
       v-loading="loading"
       :data="list"
@@ -124,38 +127,38 @@ watch(
       :show-overflow-tooltip="true"
       @selection-change="handleRowCheckboxChange"
     >
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="名字" align="center" prop="name" />
-      <el-table-column label="班主任" align="center" prop="teacher" />
-      <el-table-column
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="名字" align="center" prop="name" />
+      <ElTableColumn label="班主任" align="center" prop="teacher" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['infra:demo03-student:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['infra:demo03-student:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

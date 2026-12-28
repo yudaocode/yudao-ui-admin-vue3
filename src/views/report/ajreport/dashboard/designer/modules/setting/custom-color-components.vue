@@ -80,50 +80,50 @@ function handleRemove(index) {
 
 <template>
   <div>
-    <el-button type="primary" size="small" plain @click="handleAddClick">
+    <ElButton type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
-    </el-button>
-    <el-table :data="formData" class="w-full">
-      <el-table-column prop="color" label="颜色" align="center">
+    </ElButton>
+    <ElTable :data="formData" class="w-full">
+      <ElTableColumn prop="color" label="颜色" align="center">
         <template #default="scope">
           <span
             class="inline-block h-20px w-20px rounded-5px"
             :style="{ background: scope.row.color }"
           ></span>
         </template>
-      </el-table-column>
-      <el-table-column label="位置" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="位置" align="center">
         <template #default="scope">
           <span class="editor" @click="handleEditorClick(scope.$index, scope.row)">
             <Icon icon="ep:edit" /> 编辑
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
           <span class="editor" @click="handleRemove(scope.$index)">
             <Icon icon="ep:delete" /> 删除
           </span>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
-    <el-dialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
-      <el-form @submit.prevent>
-        <el-form-item label="颜色">
-          <el-input v-model="colorValue" class="!w-200px" placeholder="请输入颜色" size="small">
+    <ElDialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
+      <ElForm @submit.prevent>
+        <ElFormItem label="颜色">
+          <ElInput v-model="colorValue" class="!w-200px" placeholder="请输入颜色" size="small">
             <template #append>
-              <el-color-picker v-model="colorValue" :predefine="predefineColors" size="small" />
+              <ElColorPicker v-model="colorValue" :predefine="predefineColors" size="small" />
             </template>
-          </el-input>
-        </el-form-item>
-      </el-form>
+          </ElInput>
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="dialogVisible = false">取 消</el-button>
-          <el-button size="small" type="primary" @click="handleSaveClick">确 定</el-button>
+          <ElButton size="small" @click="dialogVisible = false">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="handleSaveClick">确 定</ElButton>
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

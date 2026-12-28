@@ -1,5 +1,4 @@
-<!-- AI Agent 编排台：新增、修改【我的】Agent。左栏是基础信息、模型与对话设定，右栏是能力配置与能力预览；运行控制等在「高级设置」里。
-     智能体类型为「远端 A2A」时，右栏换成 A2A 连接配置，本地的模型、系统指令、能力配置与高级设置不生效 -->
+<!-- AI Agent 编排台：新增、修改【我的】Agent -->
 <script setup lang="ts">
 import type {
   AiAgentA2aConfig,
@@ -38,7 +37,6 @@ import AgentResourceCard from './modules/resource-card.vue'
 
 defineOptions({ name: 'AiAgentDesign' })
 
-const { t } = useI18n()
 const message = useMessage()
 const route = useRoute()
 const router = useRouter()
@@ -46,8 +44,7 @@ const { delView } = useTagsViewStore()
 const userStore = useUserStore()
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-/** 是否新增：新增、修改是两个路由，修改的路由带编号 */
-const creating = computed(() => route.params.id === undefined)
+const creating = computed(() => route.params.id === undefined) // 是否新增：新增、修改是两个路由，修改的路由带编号
 /** 新增时的智能体类型：由列表页经路由 query 的 agentMode 指定，刷新后保留；缺省为本地 ReAct。修改时以后端为准 */
 const createAgentMode =
   creating.value && Number(route.query.agentMode) === AiAgentModeEnum.A2A
@@ -129,8 +126,7 @@ const formRules = reactive({
   ]
 })
 const formRef = ref<FormInstance>()
-/** 是否为远端 A2A：新增时由路由 query 决定，修改时以后端返回为准，页面内不可切换 */
-const a2a = computed(() => formData.value.agentMode === AiAgentModeEnum.A2A)
+const a2a = computed(() => formData.value.agentMode === AiAgentModeEnum.A2A) // 是否为远端 A2A：新增时由路由 query 决定，修改时以后端返回为准，页面内不可切换
 const chatable = computed(
   () => formData.value.status === undefined || formData.value.status === CommonStatusEnum.ENABLE
 ) // 是否可以去对话：停用的 Agent 不能发起对话
@@ -196,11 +192,10 @@ async function submitForm(chat: boolean) {
     const create = creating.value
     if (create) {
       formData.value.id = await createAgentMy(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAgentMy(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     promptBackup.value = undefined
     // 去对话；或者新增后换到这个 Agent 的编排地址，继续编辑时走修改
     if (chat) {
@@ -224,7 +219,10 @@ function buildA2aConfig(config: AiAgentA2aConfig): AiAgentA2aConfig {
       nacosProperties: config.nacosProperties
     }
   }
-  return { ...config, nacosProperties: undefined }
+  return {
+    ...config,
+    nacosProperties: undefined
+  }
 }
 
 /** 返回 Agent 配置 */
@@ -255,7 +253,6 @@ watch(activeTab, async (tab) => {
   }
 })
 
-/** 系统指令的 AI 生成、AI 优化：复用草稿接口，只取其中的系统指令；替换前留一份备份用于撤销 */
 const promptLoading = ref(false) // 生成中
 const promptBackup = ref<string>() // 替换前的系统指令；undefined 表示没有可撤销的内容
 let promptController: AbortController | undefined // 进行中请求的取消控制器
@@ -286,7 +283,7 @@ async function generatePrompt(optimize: boolean) {
       return
     }
   }
-  // 提交请求
+  // 提交请求：复用草稿接口，只取其中的系统指令
   const controller = new AbortController()
   promptController = controller
   promptLoading.value = true
@@ -336,76 +333,76 @@ onBeforeUnmount(() => {
     <div
       class="mb-16px flex items-center gap-12px border-b border-b-[var(--el-border-color-lighter)] border-b-solid pb-12px"
     >
-      <el-button link aria-label="返回 Agent 配置" @click="handleBack">
+      <ElButton link aria-label="返回 Agent 配置" @click="handleBack">
         <Icon icon="ep:arrow-left" :size="18" />
-      </el-button>
-      <el-avatar :size="32" :src="formData.avatar || undefined" class="flex-shrink-0">
+      </ElButton>
+      <ElAvatar :size="32" :src="formData.avatar || undefined" class="flex-shrink-0">
         <Icon icon="ep:cpu" />
-      </el-avatar>
+      </ElAvatar>
       <span class="truncate text-16px font-bold">{{ formData.name || '新建 Agent' }}</span>
-      <el-tag size="small" round>v{{ formData.version || '1.0.0' }}</el-tag>
+      <ElTag size="small" round>v{{ formData.version || '1.0.0' }}</ElTag>
       <div class="flex-1"></div>
       <span class="flex-shrink-0 text-14px text-[var(--el-text-color-regular)]">智能体类型</span>
       <DictTag :type="DICT_TYPE.AI_AGENT_MODE" :value="formData.agentMode!" class="flex-shrink-0" />
-      <el-button :disabled="a2a" @click="openAdvanced">
+      <ElButton :disabled="a2a" @click="openAdvanced">
         <Icon icon="ep:setting" class="mr-5px" /> 高级设置
-      </el-button>
-      <el-button type="primary" plain :disabled="formLoading" @click="submitForm(false)">
+      </ElButton>
+      <ElButton type="primary" plain :disabled="formLoading" @click="submitForm(false)">
         保 存
-      </el-button>
-      <el-button type="primary" :disabled="formLoading || !chatable" @click="submitForm(true)">
+      </ElButton>
+      <ElButton type="primary" :disabled="formLoading || !chatable" @click="submitForm(true)">
         保存并去对话
-      </el-button>
+      </ElButton>
     </div>
 
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px" class="px-12px">
-      <el-row>
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="90px" class="px-12px">
+      <ElRow>
         <!-- 左栏：基础信息、模型、对话设定 -->
-        <el-col :lg="12" :span="24" class="min-[1200px]:pr-24px">
+        <ElCol :lg="12" :span="24" class="min-[1200px]:pr-24px">
           <div class="mb-12px text-16px font-bold">基础信息</div>
-          <el-row>
-            <el-col :span="16">
-              <el-form-item label="名称" prop="name">
-                <el-input v-model="formData.name" placeholder="请输入 Agent 名称" maxlength="64" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="版本号" prop="version">
-                <el-input v-model="formData.version" placeholder="1.0.0" maxlength="32" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="分类" prop="category">
-                <el-select v-model="formData.category" placeholder="请选择分类" class="!w-1/1">
-                  <el-option
+          <ElRow>
+            <ElCol :span="16">
+              <ElFormItem label="名称" prop="name">
+                <ElInput v-model="formData.name" placeholder="请输入 Agent 名称" maxlength="64" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="8">
+              <ElFormItem label="版本号" prop="version">
+                <ElInput v-model="formData.version" placeholder="1.0.0" maxlength="32" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem label="分类" prop="category">
+                <ElSelect v-model="formData.category" placeholder="请选择分类" class="!w-1/1">
+                  <ElOption
                     v-for="dict in getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="排序" prop="sort">
-                <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" />
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-form-item label="头像" prop="avatar">
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem label="排序" prop="sort">
+                <ElInputNumber v-model="formData.sort" :min="0" class="!w-1/1" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElFormItem label="头像" prop="avatar">
             <ImageUpload v-model="formData.avatar" height="60px" width="60px" />
-          </el-form-item>
-          <el-form-item label="描述" prop="description">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="描述" prop="description">
+            <ElInput
               v-model="formData.description"
               type="textarea"
               :rows="2"
               placeholder="请输入 Agent 描述"
               maxlength="500"
             />
-          </el-form-item>
+          </ElFormItem>
 
-          <el-alert
+          <ElAlert
             v-if="a2a"
             type="warning"
             :closable="false"
@@ -421,18 +418,18 @@ onBeforeUnmount(() => {
           >
             模型
           </div>
-          <el-row v-if="!a2a">
-            <el-col :span="12">
-              <el-form-item label="供应商" prop="providerId">
+          <ElRow v-if="!a2a">
+            <ElCol :span="12">
+              <ElFormItem label="供应商" prop="providerId">
                 <ModelProviderSelect
                   v-model="formData.providerId"
                   class="!w-1/1"
                   @change="formData.modelId = undefined"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="对话模型" prop="modelId">
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem label="对话模型" prop="modelId">
                 <ModelSelect
                   v-model="formData.modelId"
                   :type="AiModelTypeEnum.CHAT"
@@ -440,11 +437,11 @@ onBeforeUnmount(() => {
                   placeholder="请选择对话模型"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="温度参数" prop="temperature">
-                <el-input-number
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem label="温度参数" prop="temperature">
+                <ElInputNumber
                   v-model="formData.temperature"
                   :min="0"
                   :max="2"
@@ -453,55 +450,55 @@ onBeforeUnmount(() => {
                   placeholder="默认"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="最大 Token" prop="maxTokens">
-                <el-input-number
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem label="最大 Token" prop="maxTokens">
+                <ElInputNumber
                   v-model="formData.maxTokens"
                   :min="1"
                   :step="256"
                   placeholder="默认"
                   class="!w-1/1"
                 />
-              </el-form-item>
-            </el-col>
-          </el-row>
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
 
           <div
             class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
           >
             对话设定
           </div>
-          <el-form-item v-if="!a2a" label="系统指令" prop="systemPrompt">
+          <ElFormItem v-if="!a2a" label="系统指令" prop="systemPrompt">
             <div class="w-1/1">
               <div class="mb-6px flex items-center justify-end gap-4px">
-                <el-button
+                <ElButton
                   link
                   type="primary"
                   :loading="promptLoading"
                   @click="generatePrompt(false)"
                 >
                   <Icon icon="ep:magic-stick" class="mr-3px" /> AI 生成
-                </el-button>
-                <el-button
+                </ElButton>
+                <ElButton
                   link
                   type="primary"
                   :disabled="promptLoading"
                   @click="generatePrompt(true)"
                 >
                   <Icon icon="ep:edit-pen" class="mr-3px" /> AI 优化
-                </el-button>
-                <el-button
+                </ElButton>
+                <ElButton
                   v-if="promptBackup !== undefined"
                   link
                   :disabled="promptLoading"
                   @click="undoPrompt"
                 >
                   <Icon icon="ep:refresh-left" class="mr-3px" /> 撤销
-                </el-button>
+                </ElButton>
               </div>
-              <el-input
+              <ElInput
                 v-model="formData.systemPrompt"
                 type="textarea"
                 :rows="12"
@@ -511,9 +508,9 @@ onBeforeUnmount(() => {
                 placeholder="请输入 Agent 系统指令；也可以先填写名称、描述，再点击「AI 生成」"
               />
             </div>
-          </el-form-item>
-          <el-form-item label="欢迎语" prop="welcomeMessage">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="欢迎语" prop="welcomeMessage">
+            <ElInput
               v-model="formData.welcomeMessage"
               type="textarea"
               :rows="2"
@@ -521,45 +518,45 @@ onBeforeUnmount(() => {
               maxlength="500"
               show-word-limit
             />
-          </el-form-item>
-          <el-form-item label="预设问题" prop="presetQuestions">
+          </ElFormItem>
+          <ElFormItem label="预设问题" prop="presetQuestions">
             <div class="w-1/1">
               <div
                 v-for="(_, index) in formData.presetQuestions!"
                 :key="index"
                 class="mb-8px flex items-center gap-8px"
               >
-                <el-input
+                <ElInput
                   v-model="formData.presetQuestions![index]"
                   maxlength="100"
                   show-word-limit
                   placeholder="请输入预设问题"
                 />
-                <el-button link type="danger" @click="formData.presetQuestions!.splice(index, 1)">
+                <ElButton link type="danger" @click="formData.presetQuestions!.splice(index, 1)">
                   <Icon icon="ep:delete" />
-                </el-button>
+                </ElButton>
               </div>
-              <el-button
+              <ElButton
                 plain
                 size="small"
                 :disabled="formData.presetQuestions!.length >= 5"
                 @click="formData.presetQuestions!.push('')"
               >
                 <Icon icon="ep:plus" class="mr-5px" /> 添加问题（最多 5 条）
-              </el-button>
+              </ElButton>
             </div>
-          </el-form-item>
-        </el-col>
+          </ElFormItem>
+        </ElCol>
 
         <!-- 右栏：能力配置、能力预览；远端 A2A 时是连接配置 -->
-        <el-col
+        <ElCol
           :lg="12"
           :span="24"
           class="max-[1199.98px]:border-t max-[1199.98px]:border-t-[var(--el-border-color-lighter)] max-[1199.98px]:border-t-solid max-[1199.98px]:pt-18px min-[1200px]:border-l min-[1200px]:border-l-[var(--el-border-color-lighter)] min-[1200px]:border-l-solid min-[1200px]:pl-24px"
         >
           <AgentA2aConfig v-if="a2a && formData.a2aConfig" v-model="formData.a2aConfig" />
-          <el-tabs v-else v-model="activeTab">
-            <el-tab-pane label="能力配置" name="capability">
+          <ElTabs v-else v-model="activeTab">
+            <ElTabPane label="能力配置" name="capability">
               <div class="grid grid-cols-1 gap-12px xl:grid-cols-2">
                 <AgentResourceCard
                   v-model:enabled="formData.toolEnabled"
@@ -692,14 +689,14 @@ onBeforeUnmount(() => {
                   />
                 </AgentResourceCard>
               </div>
-            </el-tab-pane>
-            <el-tab-pane label="能力预览" name="architecture" lazy>
+            </ElTabPane>
+            <ElTabPane label="能力预览" name="architecture" lazy>
               <AgentArchitecture ref="architectureRef" :agent="formData" />
-            </el-tab-pane>
-          </el-tabs>
-        </el-col>
-      </el-row>
-    </el-form>
+            </ElTabPane>
+          </ElTabs>
+        </ElCol>
+      </ElRow>
+    </ElForm>
   </ContentWrap>
 
   <!-- 高级设置抽屉：确定后写回表单，保存时一并提交 -->

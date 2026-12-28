@@ -1,34 +1,34 @@
 import type {
   HrmPerformanceAssessmentRespVO,
   HrmPerformanceProcessRecordRespVO,
-  PerformanceReviewRejectReqVO,
-  PerformanceScorePreviewVO
+  HrmPortalPerformanceReviewRejectReqVO,
+  HrmPortalPerformanceScorePreviewRespVO
 } from '@/api/hrm/performance/assessment'
 import request from '@/config/axios'
 
-// 员工端绩效考核摘要 VO
+/** 员工端绩效考核摘要 VO */
 export interface HrmPortalPerformanceAssessmentRespVO {
-  id: number // 员工绩效考核编号
+  id: number // 编号
   planId: number // 绩效计划编号
   name?: string // 绩效计划名称
   status?: number // 考核状态
-  stageType?: number // 当前阶段
-  score?: number // 考核得分
+  stageType?: number // 阶段状态
+  score?: number // 得分
   resultLevel?: string // 结果等级
   coefficient?: number // 绩效系数
   resultAuditStatus?: number // 结果审核状态
   resultAuditTime?: Date // 结果审核时间
-  resultAuditReason?: string // 结果审核原因
+  resultAuditReason?: string // 结果审核意见
   appealReason?: string // 申诉原因
   appealStatus?: number // 申诉状态
-  appealTime?: Date // 申诉时间
-  appealComment?: string // 申诉说明
-  startTime?: Date // 考核开始时间
-  endTime?: Date // 考核结束时间
+  appealTime?: Date // 申诉处理时间
+  appealComment?: string // 申诉处理意见
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   archiveTime?: Date // 归档时间
 }
 
-// 员工端绩效任务数量 VO
+/** 员工端绩效任务数量 VO */
 export interface HrmPortalPerformanceTaskCountRespVO {
   fillPendingCount: number // 待填写指标数量
   fillCompletedCount: number // 已填写指标数量
@@ -50,29 +50,29 @@ export type {
   HrmPerformanceProcessRecordRespVO
 } from '@/api/hrm/performance/assessment'
 
-// 员工端绩效确认 Request VO
-export interface PerformanceConfirmReqVO {
+/** 员工端绩效确认 Request VO */
+export interface HrmPortalPerformanceConfirmReqVO {
   assessmentId: number // 员工绩效考核编号
   pass: number // 是否通过
-  comment?: string // 确认意见
+  comment?: string // 说明
 }
 
-// 员工端绩效申诉 Request VO
-export interface PerformanceAppealReqVO {
+/** 员工端绩效申诉 Request VO */
+export interface HrmPortalPerformanceAppealReqVO {
   assessmentId: number // 员工绩效考核编号
   appealReason: string // 申诉原因
   appealFileUrls?: string[] // 申诉附件地址列表
   reviewStageIds: number[] // 退回评分节点编号列表
 }
 
-// 员工端绩效流程响应 VO
-export interface PerformanceProcessRespVO {
-  id: number // 业务编号
+/** 员工端绩效流程响应 VO */
+export interface HrmPortalPerformanceProcessRespVO {
+  id: number // 编号
   nextStageId?: number // 下一运行阶段编号
 }
 
-// 员工端绩效运行阶段处理 Request VO
-export interface PerformanceHandleStageReqVO {
+/** 员工端绩效运行阶段处理 Request VO */
+export interface HrmPortalPerformanceHandleStageReqVO {
   assessmentId: number // 员工绩效考核编号
   stageId: number // 运行阶段编号
   pass: number // 是否通过
@@ -80,7 +80,7 @@ export interface PerformanceHandleStageReqVO {
   reviewStageIds?: number[] // 退回评分阶段编号列表
 }
 
-// 员工端绩效指标保存 Request VO
+/** 员工端绩效指标保存 Request VO */
 export interface PerformanceAssessmentQuotaSaveVO {
   id?: number // 指标编号
   dimensionId?: number // 绩效维度编号
@@ -98,18 +98,18 @@ export interface PerformanceAssessmentQuotaSaveVO {
   sort?: number // 排序
 }
 
-// 员工端绩效评分 Request VO
-export interface PerformanceReviewScoreReqVO {
+/** 员工端绩效评分 Request VO */
+export interface HrmPortalPerformanceScoreReqVO {
   assessmentId: number // 员工绩效考核编号
   reviewStageId: number // 评分阶段编号
-  comment?: string // 评分说明
+  comment?: string // 说明
   selfComment?: string // 自评说明
   reviewerComment?: string // 评分人说明
   quotas: PerformanceAssessmentQuotaSaveVO[] // 指标列表
 }
 
-// 员工端绩效指标填写 Request VO
-export interface PerformanceQuotaReqVO {
+/** 员工端绩效指标填写 Request VO */
+export interface HrmPortalPerformanceFillQuotaReqVO {
   assessmentId: number // 员工绩效考核编号
   quotas: PerformanceAssessmentQuotaSaveVO[] // 指标列表
 }
@@ -126,7 +126,7 @@ export interface HrmPortalPerformanceAssessmentPageReqVO extends PageParam {
   archived?: boolean // 是否已归档
 }
 
-/** 获得我的绩效分页 */
+/** 查询我的绩效分页 */
 export const getPerformanceAssessmentPage = async (
   params: HrmPortalPerformanceAssessmentPageReqVO
 ) => {
@@ -144,7 +144,7 @@ export const getPerformanceAssessmentTaskCount = async (search?: string) => {
   })
 }
 
-/** 获得我的绩效参评详情 */
+/** 查询我的绩效参评详情 */
 export const getPerformanceAssessment = async (id: number, stageId?: number) => {
   return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/portal/performance/assessment/get',
@@ -221,7 +221,7 @@ export const getPerformanceAssessmentAppealTaskPage = async (
 }
 
 /** 填写绩效指标 */
-export const fillPerformanceAssessmentQuota = async (data: PerformanceQuotaReqVO) => {
+export const fillPerformanceAssessmentQuota = async (data: HrmPortalPerformanceFillQuotaReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/fill-quota',
     data
@@ -229,7 +229,9 @@ export const fillPerformanceAssessmentQuota = async (data: PerformanceQuotaReqVO
 }
 
 /** 确认绩效目标 */
-export const confirmPerformanceAssessmentTarget = async (data: PerformanceConfirmReqVO) => {
+export const confirmPerformanceAssessmentTarget = async (
+  data: HrmPortalPerformanceConfirmReqVO
+) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/confirm-target',
     data
@@ -237,16 +239,16 @@ export const confirmPerformanceAssessmentTarget = async (data: PerformanceConfir
 }
 
 /** 预览绩效评分结果 */
-export const previewPerformanceAssessmentScore = async (data: PerformanceReviewScoreReqVO) => {
-  return await request.post<PerformanceScorePreviewVO>({
+export const previewPerformanceAssessmentScore = async (data: HrmPortalPerformanceScoreReqVO) => {
+  return await request.post<HrmPortalPerformanceScorePreviewRespVO>({
     url: '/hrm/portal/performance/assessment/score-preview',
     data
   })
 }
 
 /** 提交绩效评分 */
-export const scorePerformanceAssessment = async (data: PerformanceReviewScoreReqVO) => {
-  return await request.put<PerformanceProcessRespVO>({
+export const scorePerformanceAssessment = async (data: HrmPortalPerformanceScoreReqVO) => {
+  return await request.put<HrmPortalPerformanceProcessRespVO>({
     url: '/hrm/portal/performance/assessment/score',
     data
   })
@@ -254,7 +256,7 @@ export const scorePerformanceAssessment = async (data: PerformanceReviewScoreReq
 
 /** 驳回绩效评分阶段 */
 export const rejectPerformanceAssessmentReviewStage = async (
-  data: PerformanceReviewRejectReqVO
+  data: HrmPortalPerformanceReviewRejectReqVO
 ) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/reject-review-stage',
@@ -263,7 +265,9 @@ export const rejectPerformanceAssessmentReviewStage = async (
 }
 
 /** 处理绩效结果审核 */
-export const handlePerformanceAssessmentResultAudit = async (data: PerformanceHandleStageReqVO) => {
+export const handlePerformanceAssessmentResultAudit = async (
+  data: HrmPortalPerformanceHandleStageReqVO
+) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/handle-result-audit',
     data
@@ -271,7 +275,9 @@ export const handlePerformanceAssessmentResultAudit = async (data: PerformanceHa
 }
 
 /** 确认绩效结果 */
-export const confirmPerformanceAssessmentResult = async (data: PerformanceConfirmReqVO) => {
+export const confirmPerformanceAssessmentResult = async (
+  data: HrmPortalPerformanceConfirmReqVO
+) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/confirm-result',
     data
@@ -279,15 +285,17 @@ export const confirmPerformanceAssessmentResult = async (data: PerformanceConfir
 }
 
 /** 提交绩效申诉 */
-export const submitPerformanceAssessmentAppeal = async (data: PerformanceAppealReqVO) => {
-  return await request.put<PerformanceProcessRespVO>({
+export const submitPerformanceAssessmentAppeal = async (data: HrmPortalPerformanceAppealReqVO) => {
+  return await request.put<HrmPortalPerformanceProcessRespVO>({
     url: '/hrm/portal/performance/assessment/submit-appeal',
     data
   })
 }
 
 /** 处理绩效申诉 */
-export const handlePerformanceAssessmentAppeal = async (data: PerformanceHandleStageReqVO) => {
+export const handlePerformanceAssessmentAppeal = async (
+  data: HrmPortalPerformanceHandleStageReqVO
+) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/handle-appeal',
     data

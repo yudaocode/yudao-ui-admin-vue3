@@ -75,7 +75,10 @@ function calculateSpace(index: number) {
   // 第一行没有上边距
   const marginTop = index < columns ? '0' : props.property.space + 'px'
 
-  return { marginLeft, marginTop }
+  return {
+    marginLeft,
+    marginTop
+  }
 }
 
 const containerRef = ref()
@@ -86,7 +89,9 @@ function calculateWidth() {
   if (props.property.layoutType === 'twoCol') {
     width = `${(containerRef.value.offsetWidth - props.property.space) / 2}px`
   }
-  return { width }
+  return {
+    width
+  }
 }
 </script>
 
@@ -107,7 +112,7 @@ function calculateWidth() {
     >
       <!-- 角标 -->
       <div v-if="property.badge.show" class="absolute left-0 top-0 z-1 items-center justify-center">
-        <el-image :src="property.badge.imgUrl" class="h-26px w-38px" fit="cover" />
+        <ElImage :src="property.badge.imgUrl" class="h-26px w-38px" fit="cover" />
       </div>
       <!-- 商品封面图 -->
       <div
@@ -119,7 +124,7 @@ function calculateWidth() {
           }
         ]"
       >
-        <el-image :src="spu.picUrl" class="h-full w-full" fit="cover" />
+        <ElImage :src="spu.picUrl" class="h-full w-full" fit="cover" />
       </div>
       <div
         :class="[
@@ -200,7 +205,7 @@ function calculateWidth() {
           {{ property.btnBuy.text }}
         </span>
         <!-- 图片按钮 -->
-        <el-image
+        <ElImage
           v-else
           :src="property.btnBuy.imgUrl"
           class="h-28px w-28px rounded-full"

@@ -18,7 +18,7 @@ const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
 const recordId = parseId(route.params.id) as number // 月度工资表编号
 const loading = ref(true) // 详情加载中
-const record = ref<HrmSalaryMonthRecordRespVO>({}) // 月度工资表
+const record = ref<Partial<HrmSalaryMonthRecordRespVO>>({}) // 月度工资表
 
 /** 关闭详情 */
 function close() {
@@ -56,7 +56,7 @@ onMounted(async () => {
 <template>
   <!-- 页面头部 -->
   <ContentWrap>
-    <el-page-header :content="record.title || '历史工资表详情'" @back="close" />
+    <ElPageHeader :content="record.title || '历史工资表详情'" @back="close" />
   </ContentWrap>
 
   <!-- 工资表概览 -->

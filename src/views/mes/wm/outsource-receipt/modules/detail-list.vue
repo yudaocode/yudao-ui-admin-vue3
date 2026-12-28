@@ -18,7 +18,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'edit-detail': [detailId?: number] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const isUpdate = computed(() => ['create', 'update'].includes(props.formType))
@@ -41,12 +40,14 @@ async function handleRefresh() {
 async function handleDelete(detailId: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteOutsourceReceiptDetail(detailId)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteOutsourceReceiptDetail(detailId)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化：延迟加载，展开时才触发 */
@@ -57,7 +58,7 @@ defineExpose({ handleRefresh })
 
 <template>
   <div class="pl-60px pr-20px py-10px">
-    <el-button
+    <ElButton
       v-if="isUpdate || isStock"
       type="primary"
       plain
@@ -66,13 +67,13 @@ defineExpose({ handleRefresh })
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加明细
-    </el-button>
-    <el-table v-loading="loading" :data="list" border size="small">
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" min-width="100" />
-      <el-table-column label="库区名称" align="center" prop="locationName" min-width="100" />
-      <el-table-column label="库位名称" align="center" prop="areaName" min-width="100" />
-      <el-table-column label="数量" align="center" prop="quantity" width="100" />
-      <el-table-column
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" border size="small">
+      <ElTableColumn label="仓库名称" align="center" prop="warehouseName" min-width="100" />
+      <ElTableColumn label="库区名称" align="center" prop="locationName" min-width="100" />
+      <ElTableColumn label="库位名称" align="center" prop="areaName" min-width="100" />
+      <ElTableColumn label="数量" align="center" prop="quantity" width="100" />
+      <ElTableColumn
         v-if="isUpdate || isStock"
         label="操作"
         align="center"
@@ -80,12 +81,10 @@ defineExpose({ handleRefresh })
         fixed="right"
       >
         <template #default="scope">
-          <el-button link type="primary" @click="emit('edit-detail', scope.row.id)">
-            编辑
-          </el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="primary" @click="emit('edit-detail', scope.row.id)"> 编辑 </ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </div>
 </template>

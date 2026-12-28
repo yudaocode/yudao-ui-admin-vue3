@@ -485,5 +485,10 @@ export const useMessagePuller = () => {
     }
   )
 
-  return { pullOnce, cancelPull, fetchEarlierMessages, saveEarlierMessages }
+  return {
+    pullOnce,
+    cancelPull,
+    fetchEarlierMessages,
+    saveEarlierMessages
+  }
 }

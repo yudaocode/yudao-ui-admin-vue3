@@ -17,10 +17,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考核指标模板`)
 const formLoading = ref(false)
 const formData = ref<HrmPerformanceAssessmentTemplateSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -39,7 +38,6 @@ const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEdito
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
     formData.value.id = id
@@ -80,11 +78,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createPerformanceAssessmentTemplate(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePerformanceAssessmentTemplate(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -117,28 +114,28 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="1120">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="考核模板名称" prop="name">
-            <el-input
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="考核模板名称" prop="name">
+            <ElInput
               v-model="formData.name"
               maxlength="50"
               placeholder="请输入考核模板名称"
               show-word-limit
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="考核指标说明" prop="illustrate">
-        <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="考核指标说明" prop="illustrate">
+        <ElInput
           v-model="formData.illustrate"
           :rows="3"
           maxlength="200"
@@ -146,12 +143,12 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
+      </ElFormItem>
       <PerformanceAssessmentConfigEditor ref="configEditorRef" v-model="formData" />
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

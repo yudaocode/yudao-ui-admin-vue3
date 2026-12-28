@@ -105,9 +105,9 @@ watch(
 <template>
   <div class="flex flex-wrap items-center gap-8px">
     <div v-for="(spu, index) in productSpus" :key="spu.id" class="select-box spu-pic">
-      <el-tooltip :content="spu.name">
+      <ElTooltip :content="spu.name">
         <div class="relative h-full w-full">
-          <el-image :src="spu.picUrl" class="h-full w-full" />
+          <ElImage :src="spu.picUrl" class="h-full w-full" />
           <Icon
             v-show="!disabled"
             class="del-icon"
@@ -115,13 +115,13 @@ watch(
             @click="handleRemoveSpu(index)"
           />
         </div>
-      </el-tooltip>
+      </ElTooltip>
     </div>
-    <el-tooltip content="选择商品" v-if="canAdd">
+    <ElTooltip content="选择商品" v-if="canAdd">
       <div class="select-box" @click="openSpuTableSelect">
         <Icon icon="ep:plus" />
       </div>
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 商品选择对话框（表格形式） -->
   <SpuTableSelect ref="spuTableSelectRef" :multiple="limit != 1" @change="handleSpuSelected" />

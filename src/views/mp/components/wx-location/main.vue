@@ -39,20 +39,20 @@ defineExpose({
 
 <template>
   <div>
-    <el-link type="primary" target="_blank" rel="noopener noreferrer" :href="mapUrl">
-      <el-col>
-        <el-row v-if="point">
+    <ElLink type="primary" target="_blank" rel="noopener noreferrer" :href="mapUrl">
+      <ElCol>
+        <ElRow v-if="point">
           <MapView
             :longitude="point.longitude"
             :latitude="point.latitude"
             class="pointer-events-none h-180px w-250px"
           />
-        </el-row>
-        <el-row>
+        </ElRow>
+        <ElRow>
           <Icon icon="ep:location" />
           {{ label }}
-        </el-row>
-      </el-col>
-    </el-link>
+        </ElRow>
+      </ElCol>
+    </ElLink>
   </div>
 </template>

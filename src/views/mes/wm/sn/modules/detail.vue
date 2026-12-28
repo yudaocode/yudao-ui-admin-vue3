@@ -49,38 +49,38 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="SN 码明细" width="1000px">
-    <el-descriptions :column="3" border class="mb-20px">
-      <el-descriptions-item label="物料编码">{{ detailGroup?.itemCode }}</el-descriptions-item>
-      <el-descriptions-item label="物料名称">{{ detailGroup?.itemName }}</el-descriptions-item>
-      <el-descriptions-item label="批次号">{{ detailGroup?.batchCode }}</el-descriptions-item>
-    </el-descriptions>
-    <el-table v-loading="detailLoading" :data="detailList" stripe max-height="520">
-      <el-table-column label="SN 码" align="center" prop="code" min-width="180" />
-      <el-table-column label="物料编码" align="center" prop="itemCode" min-width="120" />
-      <el-table-column label="物料名称" align="center" prop="itemName" min-width="150" />
-      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-      <el-table-column label="单位" align="center" prop="unitName" min-width="80" />
-      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
-      <el-table-column
+    <ElDescriptions :column="3" border class="mb-20px">
+      <ElDescriptionsItem label="物料编码">{{ detailGroup?.itemCode }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="物料名称">{{ detailGroup?.itemName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="批次号">{{ detailGroup?.batchCode }}</ElDescriptionsItem>
+    </ElDescriptions>
+    <ElTable v-loading="detailLoading" :data="detailList" stripe max-height="520">
+      <ElTableColumn label="SN 码" align="center" prop="code" min-width="180" />
+      <ElTableColumn label="物料编码" align="center" prop="itemCode" min-width="120" />
+      <ElTableColumn label="物料名称" align="center" prop="itemName" min-width="150" />
+      <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitName" min-width="80" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" min-width="120" />
+      <ElTableColumn
         label="生成时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="100" fixed="right">
+      <ElTableColumn label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleBarcode(scope.row)"
             v-hasPermi="['mes:wm-sn:query']"
           >
             条码
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 
   <!-- 条码详情弹窗 -->

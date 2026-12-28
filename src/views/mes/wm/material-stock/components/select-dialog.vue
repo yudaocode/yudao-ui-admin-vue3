@@ -270,18 +270,18 @@ defineExpose({ open })
 
 <template>
   <Dialog title="库存物资选择" v-model="dialogVisible" width="80%">
-    <el-row :gutter="20">
+    <ElRow :gutter="20">
       <!-- 左侧：分类树 -->
-      <el-col :span="4" :xs="24">
+      <ElCol :span="4" :xs="24">
         <ContentWrap class="h-1/1">
           <MdItemTypeTree ref="typeTreeRef" @node-click="handleNodeClick" />
         </ContentWrap>
-      </el-col>
+      </ElCol>
       <!-- 右侧：搜索 + 表格 -->
-      <el-col :span="20" :xs="24">
+      <ElCol :span="20" :xs="24">
         <!-- 预过滤提示 -->
         <ContentWrap>
-          <el-alert
+          <ElAlert
             v-if="showAlert"
             :title="alertTitle"
             type="info"
@@ -289,57 +289,57 @@ defineExpose({ open })
             show-icon
             class="!mb-10px"
           />
-          <el-form :inline="true" :model="queryParams" label-width="68px">
-            <el-form-item label="物料">
+          <ElForm :inline="true" :model="queryParams" label-width="68px">
+            <ElFormItem label="物料">
               <MdItemSelect v-model="queryParams.itemId" class="!w-220px" />
-            </el-form-item>
-            <el-form-item label="供应商">
+            </ElFormItem>
+            <ElFormItem label="供应商">
               <MdVendorSelect v-model="queryParams.vendorId" class="!w-220px" />
-            </el-form-item>
-            <el-form-item label="批次号">
-              <el-input
+            </ElFormItem>
+            <ElFormItem label="批次号">
+              <ElInput
                 v-model="queryParams.batchCode"
                 placeholder="请输入批次号"
                 clearable
                 @keyup.enter="handleQuery"
                 class="!w-220px"
               />
-            </el-form-item>
-            <el-form-item label="仓库">
+            </ElFormItem>
+            <ElFormItem label="仓库">
               <WmWarehouseSelect
                 v-model="queryParams.warehouseId"
                 @change="handleWarehouseChange"
                 class="!w-220px"
               />
-            </el-form-item>
-            <el-form-item label="库区">
+            </ElFormItem>
+            <ElFormItem label="库区">
               <WmWarehouseLocationSelect
                 v-model="queryParams.locationId"
                 :warehouse-id="queryParams.warehouseId"
                 @change="handleLocationChange"
                 class="!w-220px"
               />
-            </el-form-item>
-            <el-form-item label="库位">
+            </ElFormItem>
+            <ElFormItem label="库位">
               <WmWarehouseAreaSelect
                 v-model="queryParams.areaId"
                 :location-id="queryParams.locationId"
                 class="!w-220px"
               />
-            </el-form-item>
-            <el-form-item>
-              <el-button @click="handleQuery">
+            </ElFormItem>
+            <ElFormItem>
+              <ElButton @click="handleQuery">
                 <Icon icon="ep:search" class="mr-5px" /> 搜索
-              </el-button>
-              <el-button @click="handleReset">
+              </ElButton>
+              <ElButton @click="handleReset">
                 <Icon icon="ep:refresh" class="mr-5px" /> 重置
-              </el-button>
-            </el-form-item>
-          </el-form>
+              </ElButton>
+            </ElFormItem>
+          </ElForm>
         </ContentWrap>
         <!-- 列表 -->
         <ContentWrap>
-          <el-table
+          <ElTable
             ref="tableRef"
             v-loading="loading"
             :data="list"
@@ -352,7 +352,7 @@ defineExpose({ open })
             @row-dblclick="handleRowDblClick"
           >
             <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-            <el-table-column
+            <ElTableColumn
               v-if="multiple"
               type="selection"
               :reserve-selection="true"
@@ -360,33 +360,33 @@ defineExpose({ open })
               align="center"
             />
             <!-- 单选：radio -->
-            <el-table-column v-else width="50" align="center">
+            <ElTableColumn v-else width="50" align="center">
               <template #default="{ row }">
-                <el-radio
+                <ElRadio
                   v-model="selectedRadioId"
                   :value="row.id"
                   class="radio-no-label"
                   @change="handleRadioChange(row)"
                 />
               </template>
-            </el-table-column>
-            <el-table-column label="产品物料编码" align="center" prop="itemCode" min-width="120" />
-            <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="140" />
-            <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-            <el-table-column label="单位" align="center" prop="unitMeasureName" min-width="80" />
-            <el-table-column label="入库批次号" align="center" prop="batchCode" min-width="120" />
-            <el-table-column label="仓库" align="center" prop="warehouseName" min-width="100" />
-            <el-table-column label="库区" align="center" prop="locationName" min-width="100" />
-            <el-table-column label="库位" align="center" prop="areaName" min-width="100" />
-            <el-table-column label="在库数量" align="center" prop="quantity" min-width="100" />
-            <el-table-column
+            </ElTableColumn>
+            <ElTableColumn label="产品物料编码" align="center" prop="itemCode" min-width="120" />
+            <ElTableColumn label="产品物料名称" align="center" prop="itemName" min-width="140" />
+            <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+            <ElTableColumn label="单位" align="center" prop="unitMeasureName" min-width="80" />
+            <ElTableColumn label="入库批次号" align="center" prop="batchCode" min-width="120" />
+            <ElTableColumn label="仓库" align="center" prop="warehouseName" min-width="100" />
+            <ElTableColumn label="库区" align="center" prop="locationName" min-width="100" />
+            <ElTableColumn label="库位" align="center" prop="areaName" min-width="100" />
+            <ElTableColumn label="在库数量" align="center" prop="quantity" min-width="100" />
+            <ElTableColumn
               label="入库日期"
               align="center"
               prop="receiptTime"
               :formatter="dateColumnFormatter"
               width="180px"
             />
-          </el-table>
+          </ElTable>
           <!-- 分页 -->
           <Pagination
             :total="total"
@@ -395,11 +395,11 @@ defineExpose({ open })
             @pagination="handleRefresh"
           />
         </ContentWrap>
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

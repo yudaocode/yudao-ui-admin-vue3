@@ -122,50 +122,50 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="drawerVisible" title="高级设置" size="560px" append-to-body>
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="130px">
+  <ElDrawer v-model="drawerVisible" title="高级设置" size="560px" append-to-body>
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="130px">
       <div class="mb-12px text-16px font-bold">运行控制</div>
-      <el-form-item prop="maxIterations">
+      <ElFormItem prop="maxIterations">
         <template #label>
           <Tooltip
             title="最大迭代轮数"
             message="一条回复里工具循环的轮数上限：一轮是模型的一次工具调用请求及其执行；超出后工具不再执行，由模型基于已有结果收尾"
           />
         </template>
-        <el-input-number v-model="formData.maxIterations" :min="1" :max="100" class="!w-160px" />
-      </el-form-item>
-      <el-form-item prop="showToolProcess">
+        <ElInputNumber v-model="formData.maxIterations" :min="1" :max="100" class="!w-160px" />
+      </ElFormItem>
+      <ElFormItem prop="showToolProcess">
         <template #label>
           <Tooltip
             title="展示工具调用"
             message="关闭后，对话里只展示工具的名称与状态，不展示入参与结果"
           />
         </template>
-        <el-switch v-model="formData.showToolProcess" />
-      </el-form-item>
-      <el-form-item prop="toolChoiceStrategy">
+        <ElSwitch v-model="formData.showToolProcess" />
+      </ElFormItem>
+      <ElFormItem prop="toolChoiceStrategy">
         <template #label>
           <Tooltip
             title="工具选择策略"
             message="作用于一条回复里的每次模型请求。「必须使用」「指定工具」在达到最大迭代轮数后改为不使用，由模型收尾；个别模型不支持时由模型供应商返回错误"
           />
         </template>
-        <el-radio-group v-model="formData.toolChoiceStrategy">
-          <el-radio-button
+        <ElRadioGroup v-model="formData.toolChoiceStrategy">
+          <ElRadioButton
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_TOOL_CHOICE_STRATEGY)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.toolChoiceStrategy === AiToolChoiceStrategyEnum.SPECIFIC"
         label="指定工具"
         prop="toolChoiceName"
       >
-        <el-select
+        <ElSelect
           v-model="formData.toolChoiceName"
           filterable
           clearable
@@ -173,7 +173,7 @@ defineExpose({ open })
           no-data-text="请先在「能力配置」里开启并选择工具"
           class="!w-1/1"
         >
-          <el-option
+          <ElOption
             v-for="item in toolOptions"
             :key="item.code"
             :label="item.name"
@@ -183,47 +183,47 @@ defineExpose({ open })
             <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">
               {{ item.code }}
             </span>
-          </el-option>
-        </el-select>
-      </el-form-item>
+          </ElOption>
+        </ElSelect>
+      </ElFormItem>
 
       <div
         class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
       >
         内置能力
       </div>
-      <el-form-item prop="taskEnabled">
+      <ElFormItem prop="taskEnabled">
         <template #label>
           <Tooltip
             title="任务"
             message="复杂任务先拆成任务清单（todo_write），再逐项推进并同步进度"
           />
         </template>
-        <el-switch v-model="formData.taskEnabled" />
-      </el-form-item>
-      <el-form-item prop="askQuestionEnabled">
+        <ElSwitch v-model="formData.taskEnabled" />
+      </ElFormItem>
+      <ElFormItem prop="askQuestionEnabled">
         <template #label>
           <Tooltip
             title="向用户提问"
             message="信息不足时暂停并向用户提问（ask_question），用户回答后接着生成"
           />
         </template>
-        <el-switch v-model="formData.askQuestionEnabled" />
-      </el-form-item>
-      <el-form-item prop="compactionEnabled">
+        <ElSwitch v-model="formData.askQuestionEnabled" />
+      </ElFormItem>
+      <ElFormItem prop="compactionEnabled">
         <template #label>
           <Tooltip
             title="上下文压缩"
             message="对话过长时把较早的消息整理成摘要，保留最近的原文；关闭后不再生成新的摘要"
           />
         </template>
-        <el-switch v-model="formData.compactionEnabled" />
-      </el-form-item>
+        <ElSwitch v-model="formData.compactionEnabled" />
+      </ElFormItem>
       <template v-if="formData.compactionEnabled">
-        <el-row>
-          <el-col v-for="item in COMPACTION_FIELDS" :key="item.key" :span="12">
-            <el-form-item :label="item.label">
-              <el-input-number
+        <ElRow>
+          <ElCol v-for="item in COMPACTION_FIELDS" :key="item.key" :span="12">
+            <ElFormItem :label="item.label">
+              <ElInputNumber
                 v-model="compactionConfig[item.key]"
                 :min="0"
                 :max="item.max"
@@ -232,9 +232,9 @@ defineExpose({ open })
                 placeholder="沿用全局配置"
                 class="!w-1/1"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            </ElFormItem>
+          </ElCol>
+        </ElRow>
         <div class="mb-18px pl-130px text-12px text-[var(--el-text-color-secondary)]">
           留空沿用全局配置；0 表示自动：Token 数按模型的上下文窗口计算，消息数不限制。
         </div>
@@ -245,7 +245,7 @@ defineExpose({ open })
       >
         Hook
       </div>
-      <el-form-item prop="hookIds">
+      <ElFormItem prop="hookIds">
         <template #label>
           <Tooltip
             title="Hook"
@@ -258,16 +258,16 @@ defineExpose({ open })
           aria-label="Hook"
           placeholder="无（不使用 Hook）"
         />
-      </el-form-item>
+      </ElFormItem>
 
       <div
         class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
       >
         敏感词
       </div>
-      <el-form-item label="敏感词过滤" prop="sensitiveWordConfigId">
+      <ElFormItem label="敏感词过滤" prop="sensitiveWordConfigId">
         <div class="w-1/1 flex items-center gap-12px">
-          <el-switch
+          <ElSwitch
             v-model="formData.sensitiveFilterEnabled"
             aria-label="开启敏感词过滤"
             class="flex-shrink-0"
@@ -281,11 +281,11 @@ defineExpose({ open })
             class="min-w-0 flex-1"
           />
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="drawerVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="drawerVisible = false">取 消</ElButton>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** IM 频道消息拉取 Response VO */
 export interface ImChannelMessagePullRespVO {
   id: number // 编号
-  clientMessageId?: string // 客户端消息编号（后端无此字段，前端消息联合类型按需使用）
+  clientMessageId?: string // 客户端消息编号；接口不返回，由前端生成
   channelId: number // 频道编号
   materialId: number // 素材编号
   type: number // 消息类型，参见 ImContentTypeEnum 枚举

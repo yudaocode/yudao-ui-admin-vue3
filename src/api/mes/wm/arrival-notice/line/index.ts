@@ -43,7 +43,7 @@ export const getArrivalNoticeLinePage = async (params: MesWmArrivalNoticeLinePag
 
 /** 查询到货通知单行 */
 export const getArrivalNoticeLine = async (id: number) => {
-  return await request.get<MesWmArrivalNoticeLineRespVO>({
+  return await request.get<MesWmArrivalNoticeLineRespVO | null>({
     url: '/mes/wm/arrival-notice-line/get?id=' + id
   })
 }

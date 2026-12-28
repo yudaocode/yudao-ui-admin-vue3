@@ -12,7 +12,7 @@ const emit = defineEmits<{
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单提交中，禁用提交按钮
-const item = ref<OaSupplyIssueRespVO>({}) // 申请明细
+const item = ref<Partial<OaSupplyIssueRespVO>>({}) // 申请明细
 const formData = ref<Partial<OaSupplyReturnReqVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   quantity: [{ required: true, message: '归还数量不能为空', trigger: 'blur' }]
@@ -70,24 +70,24 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="'归还确认 - ' + (item.itemName || '')" width="550px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="物品名称">
-        <el-input :model-value="item.itemName" disabled />
-      </el-form-item>
-      <el-form-item label="实发数量">
-        <el-input-number :model-value="item.issuedQuantity" disabled class="!w-full" />
-      </el-form-item>
-      <el-form-item label="已归还数量">
-        <el-input-number :model-value="item.returnedQuantity" disabled class="!w-full" />
-      </el-form-item>
-      <el-form-item label="本次归还" prop="quantity">
-        <el-input-number
+      <ElFormItem label="物品名称">
+        <ElInput :model-value="item.itemName" disabled />
+      </ElFormItem>
+      <ElFormItem label="实发数量">
+        <ElInputNumber :model-value="item.issuedQuantity" disabled class="!w-full" />
+      </ElFormItem>
+      <ElFormItem label="已归还数量">
+        <ElInputNumber :model-value="item.returnedQuantity" disabled class="!w-full" />
+      </ElFormItem>
+      <ElFormItem label="本次归还" prop="quantity">
+        <ElInputNumber
           v-model="formData.quantity"
           placeholder="请输入归还数量"
           class="!w-full"
@@ -95,20 +95,20 @@ defineExpose({ open })
           :precision="0"
           :max="(item.issuedQuantity || 0) - (item.returnedQuantity || 0)"
         />
-      </el-form-item>
-      <el-form-item label="归还备注" prop="returnRemark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="归还备注" prop="returnRemark">
+        <ElInput
           v-model="formData.returnRemark"
           placeholder="请输入归还备注"
           type="textarea"
           :rows="3"
           maxlength="500"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

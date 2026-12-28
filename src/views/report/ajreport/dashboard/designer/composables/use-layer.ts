@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { useSelection } from './use-selection'
 
-import { markRaw, nextTick, ref } from 'vue'
+import { markRaw, nextTick } from 'vue'
 
 import { cloneDeep } from '@/utils'
 import { Revoke } from '@/views/report/ajreport/dashboard/designer/utils'

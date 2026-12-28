@@ -38,9 +38,9 @@ function handleNavigate(name: string) {
 </script>
 
 <template>
-  <el-row :gutter="16" class="mb-16px">
-    <el-col :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
-      <el-card
+  <ElRow :gutter="16" class="mb-16px">
+    <ElCol :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
+      <ElCard
         shadow="hover"
         class="kpi-card kpi-card--production"
         @click="handleNavigate('MesProWorkOrder')"
@@ -64,15 +64,15 @@ function handleNavigate(name: string) {
             </div>
             <div class="text-12px color-[var(--el-text-color-placeholder)] mt-4px">
               <span>待排产 {{ summary.workOrderPrepareCount }}</span>
-              <el-divider direction="vertical" />
+              <ElDivider direction="vertical" />
               <span>已完成 {{ summary.workOrderFinishedCount }}</span>
             </div>
           </div>
         </div>
-      </el-card>
-    </el-col>
-    <el-col :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
-      <el-card
+      </ElCard>
+    </ElCol>
+    <ElCol :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
+      <ElCard
         shadow="hover"
         class="kpi-card kpi-card--output"
         @click="handleNavigate('MesProFeedback')"
@@ -99,10 +99,10 @@ function handleNavigate(name: string) {
             </div>
           </div>
         </div>
-      </el-card>
-    </el-col>
-    <el-col :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
-      <el-card
+      </ElCard>
+    </ElCol>
+    <ElCol :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
+      <ElCard
         shadow="hover"
         class="kpi-card kpi-card--quality"
         @click="handleNavigate('MesProFeedback')"
@@ -128,17 +128,17 @@ function handleNavigate(name: string) {
             <div class="text-12px color-[var(--el-text-color-placeholder)] mt-4px">
               <template v-if="hasQualityData">
                 <span>合格 {{ summary.todayQualifiedQuantity }}</span>
-                <el-divider direction="vertical" />
+                <ElDivider direction="vertical" />
                 <span>不良 {{ summary.todayUnqualifiedQuantity }}</span>
               </template>
               <span v-else>暂无数据</span>
             </div>
           </div>
         </div>
-      </el-card>
-    </el-col>
-    <el-col :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
-      <el-card
+      </ElCard>
+    </ElCol>
+    <ElCol :xl="6" :lg="6" :md="12" :sm="12" :xs="24" class="mb-16px">
+      <ElCard
         shadow="hover"
         class="kpi-card kpi-card--equipment"
         @click="handleNavigate('MesDvMachinery')"
@@ -164,14 +164,14 @@ function handleNavigate(name: string) {
             </div>
             <div class="text-12px color-[var(--el-text-color-placeholder)] mt-4px">
               <span class="text-red-400">停机 {{ summary.machineryStop }}</span>
-              <el-divider direction="vertical" />
+              <ElDivider direction="vertical" />
               <span class="text-orange-400">维护 {{ summary.machineryMaintenance }}</span>
             </div>
           </div>
         </div>
-      </el-card>
-    </el-col>
-  </el-row>
+      </ElCard>
+    </ElCol>
+  </ElRow>
 </template>
 
 <style lang="scss" scoped>

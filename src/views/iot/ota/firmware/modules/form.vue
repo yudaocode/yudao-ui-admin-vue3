@@ -7,22 +7,19 @@ import type {
   IotOtaFirmwareRespVO,
   IotOtaFirmwareUpdateReqVO
 } from '@/api/iot/ota/firmware'
-import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { createOtaFirmware, getOtaFirmware, updateOtaFirmware } from '@/api/iot/ota/firmware'
-import { getSimpleProductList } from '@/api/iot/product/product'
 import { FileUpload } from '@/components/upload'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 defineOptions({ name: 'IoTOtaFirmwareForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'} OTA 固件`)
 const formLoading = ref(false)
-const productList = ref<IotProductRespVO[]>([])
 const defaultData: Partial<IotOtaFirmwareRespVO> = {
   id: undefined,
   name: undefined,
@@ -48,7 +45,13 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getOtaFirmware(id)
+      const data = await getOtaFirmware(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -56,8 +59,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载产品列表
-  productList.value = await getSimpleProductList()
 }
 
 /** 提交表单 */
@@ -72,12 +73,15 @@ async function submitForm() {
     // 提交请求
     if (!formData.value.id) {
       await createOtaFirmware(formData.value as IotOtaFirmwareCreateReqVO)
-      message.success(t('common.createSuccess'))
     } else {
       const { id, name, description } = formData.value as IotOtaFirmwareUpdateReqVO
-      await updateOtaFirmware({ id, name, description })
-      message.success(t('common.updateSuccess'))
+      await updateOtaFirmware({
+        id,
+        name,
+        description
+      })
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -98,53 +102,40 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="固件名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入固件名称" />
-      </el-form-item>
-      <el-form-item label="固件描述" prop="description">
-        <el-input
+      <ElFormItem label="固件名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入固件名称" />
+      </ElFormItem>
+      <ElFormItem label="固件描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           :rows="3"
           placeholder="请输入固件描述"
         />
-      </el-form-item>
-      <el-form-item label="所属产品" prop="productId">
-        <el-select
-          v-model="formData.productId"
-          placeholder="请选择产品"
-          clearable
-          class="!w-100%"
-          :disabled="!!formData.id"
-        >
-          <el-option
-            v-for="product in productList"
-            :key="product.id"
-            :label="product.name"
-            :value="product.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="版本号" prop="version" v-if="!formData.id">
-        <el-input v-model="formData.version" placeholder="请输入版本号" />
-      </el-form-item>
-      <el-form-item label="固件文件" prop="fileUrl" v-if="!formData.id">
+      </ElFormItem>
+      <ElFormItem label="所属产品" prop="productId">
+        <ProductSelect v-model="formData.productId" class="!w-100%" :disabled="!!formData.id" />
+      </ElFormItem>
+      <ElFormItem label="版本号" prop="version" v-if="!formData.id">
+        <ElInput v-model="formData.version" placeholder="请输入版本号" />
+      </ElFormItem>
+      <ElFormItem label="固件文件" prop="fileUrl" v-if="!formData.id">
         <FileUpload v-model="formData.fileUrl" :accept="['bin', 'zip', 'pdf']" :max-size="50" />
-      </el-form-item>
+      </ElFormItem>
       <!-- 更新时显示只读信息 -->
       <template v-if="!!formData.id">
-        <el-form-item label="版本号">
-          <el-input v-model="formData.version" readonly />
-        </el-form-item>
-        <el-form-item label="固件文件">
-          <el-link
+        <ElFormItem label="版本号">
+          <ElInput v-model="formData.version" readonly />
+        </ElFormItem>
+        <ElFormItem label="固件文件">
+          <ElLink
             type="primary"
             :href="formData.fileUrl"
             target="_blank"
@@ -153,14 +144,14 @@ defineExpose({ open })
           >
             <Icon icon="ep:download" class="mr-5px" />
             下载固件文件
-          </el-link>
+          </ElLink>
           <span v-else>无文件</span>
-        </el-form-item>
+        </ElFormItem>
       </template>
-    </el-form>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

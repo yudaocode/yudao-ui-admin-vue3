@@ -99,7 +99,7 @@ function handleClick(e: MouseEvent) {
     v-bind="$attrs"
     @click="handleClick"
   >
-    <el-image
+    <ElImage
       v-if="url && previewable"
       class="block overflow-hidden"
       :src="url"

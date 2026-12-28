@@ -21,20 +21,20 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <el-table v-loading="props.loading" :data="props.list">
-    <el-table-column
+  <ElTable v-loading="props.loading" :data="props.list">
+    <ElTableColumn
       label="请求消息类型"
       align="center"
       prop="requestMessageType"
       v-if="msgType === AutoReplyMsgType.Message"
     />
-    <el-table-column
+    <ElTableColumn
       label="关键词"
       align="center"
       prop="requestKeyword"
       v-if="msgType === AutoReplyMsgType.Keyword"
     />
-    <el-table-column
+    <ElTableColumn
       label="匹配类型"
       align="center"
       prop="requestMatch"
@@ -43,13 +43,13 @@ const emit = defineEmits<{
       <template #default="scope">
         <DictTag :type="DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH" :value="scope.row.requestMatch" />
       </template>
-    </el-table-column>
-    <el-table-column label="回复消息类型" align="center">
+    </ElTableColumn>
+    <ElTableColumn label="回复消息类型" align="center">
       <template #default="scope">
         <DictTag :type="DICT_TYPE.MP_MESSAGE_TYPE" :value="scope.row.responseMessageType" />
       </template>
-    </el-table-column>
-    <el-table-column label="回复内容" align="center">
+    </ElTableColumn>
+    <ElTableColumn label="回复内容" align="center">
       <template #default="scope">
         <div v-if="scope.row.responseMessageType === 'text'">{{ scope.row.responseContent }}</div>
         <div v-else-if="scope.row.responseMessageType === 'voice'">
@@ -85,33 +85,33 @@ const emit = defineEmits<{
           />
         </div>
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       label="创建时间"
       align="center"
       prop="createTime"
       :formatter="dateTimeColumnFormatter"
       width="180"
     />
-    <el-table-column label="操作" align="center">
+    <ElTableColumn label="操作" align="center">
       <template #default="scope">
-        <el-button
+        <ElButton
           type="primary"
           link
           @click="emit('on-update', scope.row.id)"
           v-hasPermi="['mp:auto-reply:update']"
         >
           修改
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           link
           @click="emit('on-delete', scope.row.id)"
           v-hasPermi="['mp:auto-reply:delete']"
         >
           删除
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

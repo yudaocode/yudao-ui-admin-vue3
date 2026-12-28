@@ -237,7 +237,7 @@ function openSchemeFromTemplate(template?: FmsClosingTemplateRespVO) {
 
 /** 打开凭证 */
 function openVoucher(voucherId: number) {
-  router.push({ path: '/fms/voucher/create', query: { id: voucherId } })
+  router.push({ name: 'FmsVoucherCreate', query: { id: voucherId } })
 }
 
 watch(() => props.accountSetId, init, { immediate: true })
@@ -254,15 +254,15 @@ watch(() => props.month, getSchemeList)
         </div>
       </div>
       <div class="flex items-center gap-12px">
-        <el-checkbox
+        <ElCheckbox
           v-if="fmsStore.isAccountSetWritable"
           :model-value="allSchemesChecked"
           :indeterminate="someSchemesChecked"
           @change="changeAllSchemes"
         >
           全选
-        </el-checkbox>
-        <el-button
+        </ElCheckbox>
+        <ElButton
           type="primary"
           :loading="generating"
           :disabled="closed || !currentPeriod"
@@ -271,7 +271,7 @@ watch(() => props.month, getSchemeList)
           v-if="fmsStore.isAccountSetWritable"
         >
           生成凭证
-        </el-button>
+        </ElButton>
       </div>
     </div>
 

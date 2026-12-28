@@ -1,10 +1,9 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostSaveReqVO } from '@/api/hrm/recruit/post'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import {
   AGE_UNLIMITED_VALUE,
-  CommonStatusEnum,
   DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
@@ -15,12 +14,11 @@ import {
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE
 } from '@/utils/constants'
-import { defaultProps, handleTree } from '@/utils/tree'
 import { createRecruitPost, getRecruitPost, updateRecruitPost } from '@/api/hrm/recruit/post'
-import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { RecruitPostTypeSelect } from './components'
 
 defineOptions({ name: 'HrmRecruitPostForm' })
 
@@ -28,13 +26,12 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑招聘职位' : '新建招聘职位'))
 const formLoading = ref(false)
-const formData = ref<HrmRecruitPostRespVO>({
+const formData = ref<HrmRecruitPostSaveReqVO>({
   id: undefined,
   postName: '',
   deptId: undefined,
@@ -58,35 +55,6 @@ const formData = ref<HrmRecruitPostRespVO>({
 })
 const salaryNegotiable = ref(false)
 const ageUnlimited = ref(false)
-
-/** 校验薪资范围 */
-function validateSalaryRange(_rule: unknown, _value: unknown, callback: (error?: Error) => void) {
-  if (
-    !salaryNegotiable.value &&
-    formData.value.minSalary != null &&
-    formData.value.maxSalary != null &&
-    formData.value.minSalary > formData.value.maxSalary
-  ) {
-    callback(new Error('最低薪资不能大于最高薪资'))
-    return
-  }
-  callback()
-}
-
-/** 校验年龄范围 */
-function validateAgeRange(_rule: unknown, _value: unknown, callback: (error?: Error) => void) {
-  if (
-    !ageUnlimited.value &&
-    formData.value.minAge != null &&
-    formData.value.maxAge != null &&
-    formData.value.minAge > formData.value.maxAge
-  ) {
-    callback(new Error('最小年龄不能大于最大年龄'))
-    return
-  }
-  callback()
-}
-
 const formRules = reactive<FormRules>({
   postName: [
     { required: true, message: '职位名称不能为空', trigger: 'blur' },
@@ -95,23 +63,49 @@ const formRules = reactive<FormRules>({
   jobNature: [{ required: true, message: '工作性质不能为空', trigger: 'change' }],
   recruitNum: [{ type: 'number', min: 0, message: '招聘人数不能小于 0', trigger: 'blur' }],
   reason: [{ max: 255, message: '招聘原因不能超过 255 个字符', trigger: 'blur' }],
-  minSalary: [{ validator: validateSalaryRange, trigger: ['blur', 'change'] }],
-  minAge: [{ validator: validateAgeRange, trigger: ['blur', 'change'] }]
+  minSalary: [
+    {
+      validator: (_rule, _value, callback) => {
+        if (
+          !salaryNegotiable.value &&
+          formData.value.minSalary != null &&
+          formData.value.maxSalary != null &&
+          formData.value.minSalary > formData.value.maxSalary
+        ) {
+          callback(new Error('最低薪资不能大于最高薪资'))
+          return
+        }
+        callback()
+      },
+      trigger: ['blur', 'change']
+    }
+  ],
+  minAge: [
+    {
+      validator: (_rule, _value, callback) => {
+        if (
+          !ageUnlimited.value &&
+          formData.value.minAge != null &&
+          formData.value.maxAge != null &&
+          formData.value.minAge > formData.value.maxAge
+        ) {
+          callback(new Error('最小年龄不能大于最大年龄'))
+          return
+        }
+        callback()
+      },
+      trigger: ['blur', 'change']
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
-const postTypeTree = ref<Tree[]>([])
 
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '编辑招聘职位' : '新建招聘职位'
   resetForm()
   formLoading.value = true
   try {
-    // 加载招聘职位类型树
-    postTypeTree.value = handleTree(
-      await getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE })
-    )
     // 修改时，设置表单数据
     if (id) {
       formData.value.id = id
@@ -168,7 +162,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data: HrmRecruitPostRespVO = {
+    const data: HrmRecruitPostSaveReqVO = {
       ...formData.value,
       minSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.minSalary,
       maxSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.maxSalary,
@@ -178,11 +172,10 @@ async function submitForm() {
     }
     if (!formData.value.id) {
       await createRecruitPost(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateRecruitPost(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -225,110 +218,110 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1040">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="1040">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="112px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="职位名称" prop="postName">
-            <el-input v-model="formData.postName" maxlength="255" placeholder="请输入职位名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="用人部门" prop="deptId">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="职位名称" prop="postName">
+            <ElInput v-model="formData.postName" maxlength="255" placeholder="请输入职位名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="用人部门" prop="deptId">
             <DeptSelect v-model="formData.deptId" class="!w-1/1" placeholder="请选择用人部门" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="工作性质" prop="jobNature">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="工作性质" prop="jobNature">
+            <ElSelect
               v-model="formData.jobNature"
               class="!w-1/1"
               clearable
               placeholder="请选择工作性质"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="工作城市" prop="areaId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="工作城市" prop="areaId">
             <AreaCascader v-model="formData.areaId" class="!w-1/1" placeholder="请选择工作城市" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="招聘人数" prop="recruitNum">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="招聘人数" prop="recruitNum">
+            <ElInputNumber
               v-model="formData.recruitNum"
               :controls="false"
               :min="0"
               class="!w-1/1"
               placeholder="请输入招聘人数"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="招聘原因" prop="reason">
-            <el-input v-model="formData.reason" maxlength="255" placeholder="请输入招聘原因" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="工作经验" prop="workTime">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="招聘原因" prop="reason">
+            <ElInput v-model="formData.reason" maxlength="255" placeholder="请输入招聘原因" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="工作经验" prop="workTime">
+            <ElSelect
               v-model="formData.workTime"
               class="!w-1/1"
               clearable
               placeholder="请选择工作经验"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_WORK_TIME)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="学历要求" prop="educationRequire">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="学历要求" prop="educationRequire">
+            <ElSelect
               v-model="formData.educationRequire"
               class="!w-1/1"
               clearable
               placeholder="请选择学历要求"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_EDUCATION)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="薪资范围" prop="minSalary">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="薪资范围" prop="minSalary">
             <div class="w-full">
               <div class="flex w-full items-center gap-4px">
-                <el-input-number
+                <ElInputNumber
                   v-model="formData.minSalary"
                   :controls="false"
                   :disabled="salaryNegotiable"
@@ -339,7 +332,7 @@ defineExpose({ open })
                   placeholder="最低薪资"
                 />
                 <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
-                <el-input-number
+                <ElInputNumber
                   v-model="formData.maxSalary"
                   :controls="false"
                   :disabled="salaryNegotiable"
@@ -349,51 +342,51 @@ defineExpose({ open })
                   class="!w-0 flex-1"
                   placeholder="最高薪资"
                 />
-                <el-select
+                <ElSelect
                   v-model="formData.salaryUnit"
                   :disabled="salaryNegotiable"
                   class="!w-80px shrink-0"
                   placeholder="单位"
                 >
-                  <el-option
+                  <ElOption
                     v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
-                </el-select>
-                <el-checkbox
+                </ElSelect>
+                <ElCheckbox
                   v-model="salaryNegotiable"
                   class="shrink-0"
                   @change="handleSalaryNegotiableChange"
                 >
                   面议
-                </el-checkbox>
+                </ElCheckbox>
               </div>
               <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
                 最低薪资不能大于最高薪资；勾选“面议”后无需填写范围。
               </div>
             </div>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="最迟到岗时间" prop="latestEntryTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="最迟到岗时间" prop="latestEntryTime">
+            <ElDatePicker
               v-model="formData.latestEntryTime"
               class="!w-1/1"
               placeholder="请选择时间"
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="年龄要求" prop="minAge">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="年龄要求" prop="minAge">
             <div class="w-full">
               <div class="flex w-full items-center gap-8px">
-                <el-input-number
+                <ElInputNumber
                   v-model="formData.minAge"
                   :controls="false"
                   :disabled="ageUnlimited"
@@ -403,7 +396,7 @@ defineExpose({ open })
                   placeholder="最小年龄"
                 />
                 <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
-                <el-input-number
+                <ElInputNumber
                   v-model="formData.maxAge"
                   :controls="false"
                   :disabled="ageUnlimited"
@@ -412,37 +405,37 @@ defineExpose({ open })
                   class="!w-0 flex-1"
                   placeholder="最大年龄"
                 />
-                <el-checkbox
+                <ElCheckbox
                   v-model="ageUnlimited"
                   class="shrink-0"
                   @change="handleAgeUnlimitedChange"
                 >
                   不限
-                </el-checkbox>
+                </ElCheckbox>
               </div>
               <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
                 最小年龄不能大于最大年龄；勾选“不限”后无需填写范围。
               </div>
             </div>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="紧急程度" prop="emergencyLevel">
-            <el-radio-group v-model="formData.emergencyLevel">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="紧急程度" prop="emergencyLevel">
+            <ElRadioGroup v-model="formData.emergencyLevel">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL)"
                 :key="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="招聘负责人" prop="ownerEmployeeId">
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="招聘负责人" prop="ownerEmployeeId">
             <HrmEmployeeSelect
               v-model="formData.ownerEmployeeId"
               class="!w-1/1"
@@ -450,26 +443,23 @@ defineExpose({ open })
               placeholder="请选择招聘负责人"
               title="选择招聘负责人"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="职位类型" prop="postTypeId">
-            <el-tree-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="职位类型" prop="postTypeId">
+            <RecruitPostTypeSelect
               v-model="formData.postTypeId"
-              :data="postTypeTree"
-              :props="defaultProps"
               check-strictly
               class="!w-1/1"
               clearable
-              node-key="id"
               placeholder="请选择职位类型"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="面试官" prop="interviewEmployeeIds">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="面试官" prop="interviewEmployeeIds">
             <HrmEmployeeSelect
               v-model="formData.interviewEmployeeIds"
               class="!w-1/1"
@@ -478,11 +468,11 @@ defineExpose({ open })
               placeholder="请选择面试官"
               title="选择面试官"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="职位描述" prop="description">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="职位描述" prop="description">
+            <ElInput
               v-model="formData.description"
               :rows="4"
               maxlength="4000"
@@ -490,13 +480,13 @@ defineExpose({ open })
               show-word-limit
               type="textarea"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

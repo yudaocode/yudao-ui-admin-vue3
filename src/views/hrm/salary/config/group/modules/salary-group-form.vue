@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
+import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
 import { createSalaryGroup, getSalaryGroup, updateSalaryGroup } from '@/api/hrm/salary/config/group'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -13,13 +13,12 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}薪资组`)
 const formLoading = ref(false)
-const formData = ref<HrmSalaryGroupRespVO>({
+const formData = ref<HrmSalaryGroupSaveReqVO>({
   id: undefined,
   name: '',
   taxRuleId: undefined,
@@ -29,27 +28,24 @@ const formData = ref<HrmSalaryGroupRespVO>({
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '薪资组名称不能为空', trigger: 'blur' }],
   taxRuleId: [{ required: true, message: '计税规则不能为空', trigger: 'change' }],
-  employeeIds: [{ validator: validateSalaryGroupScope, trigger: 'change' }]
+  employeeIds: [
+    {
+      validator: (_rule, _value, callback) => {
+        if (formData.value.deptIds?.length || formData.value.employeeIds?.length) {
+          callback()
+          return
+        }
+        callback(new Error('适用部门和适用员工不能同时为空'))
+      },
+      trigger: 'change'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
-
-/** 校验薪资组适用范围 */
-function validateSalaryGroupScope(
-  _rule: unknown,
-  _value: number[],
-  callback: (error?: Error) => void
-) {
-  if (formData.value.deptIds?.length || formData.value.employeeIds?.length) {
-    callback()
-    return
-  }
-  callback(new Error('适用部门和适用员工不能同时为空'))
-}
 
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
     formData.value.id = id
@@ -78,11 +74,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createSalaryGroup(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSalaryGroup(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -108,8 +103,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="860">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="860">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -117,44 +112,44 @@ defineExpose({ open })
       label-width="104px"
     >
       <!-- 基本信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="薪资组" prop="name">
-            <el-input v-model="formData.name" maxlength="64" placeholder="请输入薪资组名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计税规则" prop="taxRuleId">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="薪资组" prop="name">
+            <ElInput v-model="formData.name" maxlength="64" placeholder="请输入薪资组名称" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="计税规则" prop="taxRuleId">
             <SalaryTaxRuleSelect v-model="formData.taxRuleId" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 适用范围 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="计薪标准">
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="计薪标准">
             <span>21.75 天 / 月</span>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="调薪规则">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="调薪规则">
             <span>按转正、调薪生效日前后的工资混合计算</span>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="部门范围" prop="deptIds">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="部门范围" prop="deptIds">
             <DeptSelect
               v-model="formData.deptIds"
               multiple
               placeholder="请选择部门"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="员工范围" prop="employeeIds">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="员工范围" prop="employeeIds">
             <HrmEmployeeSelect
               v-model="formData.employeeIds"
               class="!w-1/1"
@@ -162,14 +157,14 @@ defineExpose({ open })
               placeholder="请选择员工"
               title="选择薪资组员工"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -158,7 +158,7 @@ defineExpose({
 
 <template>
   <ElDialog v-if="isModal" v-model="showSearch" :show-close="false" :title="t('layout.menuSearch')">
-    <el-select
+    <ElSelect
       filterable
       :reserve-keyword="false"
       remote
@@ -167,13 +167,8 @@ defineExpose({
       class="!w-full"
       @change="handleChange"
     >
-      <el-option
-        v-for="item in options"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      />
-    </el-select>
+      <ElOption v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+    </ElSelect>
   </ElDialog>
   <div v-else class="header-action" @click.stop="setTopSearch(!showTopSearch)">
     <!-- 原生 button 便于键盘聚焦与读屏；不单独绑定点击，激活后冒泡到外层统一切换，只切换一次 -->
@@ -185,7 +180,7 @@ defineExpose({
     >
       <Icon icon="ep:search" :color="color" />
     </button>
-    <el-select
+    <ElSelect
       ref="topSelectRef"
       @click.stop
       filterable
@@ -197,13 +192,8 @@ defineExpose({
       :class="showTopSearch ? '!w-220px ml2' : '!w-0'"
       @change="handleChange"
     >
-      <el-option
-        v-for="item in options"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      />
-    </el-select>
+      <ElOption v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+    </ElSelect>
   </div>
 </template>
 

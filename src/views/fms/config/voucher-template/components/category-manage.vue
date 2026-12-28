@@ -85,13 +85,13 @@ async function saveCategory() {
         accountSetId: props.accountSetId,
         name: categoryFormData.name
       })
-      message.success('修改成功')
+      message.success('操作成功')
     } else {
       const categoryId = await createVoucherTemplateCategory({
         accountSetId: props.accountSetId,
         name: categoryFormData.name
       })
-      message.success('新增成功')
+      message.success('操作成功')
       await handleRefresh()
       emit('select', categoryId)
       resetCategoryForm()
@@ -111,10 +111,12 @@ async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
   }
   try {
     await message.delConfirm('确认删除该模板分类吗？')
-    await deleteVoucherTemplateCategory(props.accountSetId, row.id)
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteVoucherTemplateCategory(props.accountSetId, row.id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 选择模板分类 */
@@ -132,17 +134,17 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="凭证模板分类" width="560px">
-    <el-form
+    <ElForm
       ref="categoryFormRef"
       :model="categoryFormData"
       :rules="categoryFormRules"
       class="mb-16px flex w-full gap-8px [&_.el-form-item]:!mb-0 [&_.el-form-item]:flex-1"
     >
-      <el-form-item prop="name">
-        <el-input v-model="categoryFormData.name" maxlength="255" placeholder="请输入分类名称" />
-      </el-form-item>
+      <ElFormItem prop="name">
+        <ElInput v-model="categoryFormData.name" maxlength="255" placeholder="请输入分类名称" />
+      </ElFormItem>
       <div class="flex">
-        <el-button
+        <ElButton
           v-if="categoryFormData.id && fmsStore.isAccountSetWritable"
           v-hasPermi="['fms:config:voucher-template-category:update']"
           type="primary"
@@ -150,8 +152,8 @@ defineExpose({ open })
           @click="saveCategory"
         >
           保存
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-else-if="fmsStore.isAccountSetWritable"
           v-hasPermi="['fms:config:voucher-template-category:create']"
           type="primary"
@@ -159,15 +161,15 @@ defineExpose({ open })
           @click="saveCategory"
         >
           新增
-        </el-button>
-        <el-button v-if="categoryFormData.id" @click="resetCategoryForm">取消</el-button>
+        </ElButton>
+        <ElButton v-if="categoryFormData.id" @click="resetCategoryForm">取消</ElButton>
       </div>
-    </el-form>
-    <el-table :data="categories" border stripe @row-dblclick="selectCategory">
-      <el-table-column label="分类名称" prop="name" min-width="260" />
-      <el-table-column label="操作" align="center" width="150">
+    </ElForm>
+    <ElTable :data="categories" border stripe @row-dblclick="selectCategory">
+      <ElTableColumn label="分类名称" prop="name" min-width="260" />
+      <ElTableColumn label="操作" align="center" width="150">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-if="fmsStore.isAccountSetWritable"
             v-hasPermi="['fms:config:voucher-template-category:update']"
             link
@@ -175,8 +177,8 @@ defineExpose({ open })
             @click="editCategory(scope.row)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="fmsStore.isAccountSetWritable"
             v-hasPermi="['fms:config:voucher-template-category:delete']"
             link
@@ -184,10 +186,10 @@ defineExpose({ open })
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div class="mt-10px text-12px text-[var(--el-text-color-secondary)]">双击分类可直接选中</div>
   </Dialog>
 </template>

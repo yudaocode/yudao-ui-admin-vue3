@@ -289,7 +289,7 @@ defineExpose({
 <template>
   <div v-loading="loading" class="relative wh-full">
     <div ref="containerRef" class="aj-univer-sheet-workbench wh-full"></div>
-    <el-alert
+    <ElAlert
       v-if="errorMessage"
       class="absolute left-16px right-16px top-16px z-10 !w-auto"
       type="error"
@@ -298,6 +298,6 @@ defineExpose({
       :title="errorMessage"
     >
       <slot name="error"></slot>
-    </el-alert>
+    </ElAlert>
   </div>
 </template>

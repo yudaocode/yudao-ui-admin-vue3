@@ -53,7 +53,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-input
+  <ElInput
     clearable
     v-model="colorValue"
     placeholder="请输入颜色"
@@ -61,7 +61,7 @@ onMounted(() => {
     @change="changeColor"
   >
     <template #append>
-      <el-color-picker
+      <ElColorPicker
         v-model="colorValue"
         :predefine="predefineColors"
         show-alpha
@@ -69,5 +69,5 @@ onMounted(() => {
         @change="changeColor"
       />
     </template>
-  </el-input>
+  </ElInput>
 </template>

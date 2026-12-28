@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 考勤地点配置
+/** HRM 考勤地点配置 */
 export interface HrmAttendancePoint {
   name: string // 地点名称
   address?: string // 定位地址
@@ -9,13 +9,13 @@ export interface HrmAttendancePoint {
   radius?: number // 有效打卡半径（米）
 }
 
-// HRM 考勤 WiFi 配置
+/** HRM 考勤 WiFi 配置 */
 export interface HrmAttendanceWifi {
   ssid: string // WiFi 名称
   mac?: string // MAC 地址
 }
 
-// HRM 考勤班次配置
+/** HRM 考勤班次配置 */
 export interface HrmAttendanceShift {
   weeks: number[] // 工作日数组
   startTime: string // 上班时间
@@ -29,13 +29,13 @@ export interface HrmAttendanceShift {
   excludeRestTime: boolean // 休息时间是否不计入工作时长
 }
 
-// HRM 考勤特殊日期配置
+/** HRM 考勤特殊日期配置 */
 export interface HrmAttendanceSpecialDate {
   type?: number // 日期类型
   date?: Date // 特殊日期
 }
 
-// HRM 考勤扣款规则
+/** HRM 考勤扣款规则 */
 export interface HrmAttendanceDeductRule {
   lateMethod: number // 迟到扣款方式
   lateDeductMoney: number // 迟到扣款金额
@@ -47,9 +47,9 @@ export interface HrmAttendanceDeductRule {
   misscardDeductMoney: number // 缺卡扣款金额
 }
 
-// HRM 考勤组 VO
+/** HRM 考勤组 VO */
 export interface HrmAttendanceGroupRespVO {
-  id?: number // 考勤组编号
+  id: number // 考勤组编号
   name: string // 考勤组名称
   openWifiCard?: boolean // 是否启用 WiFi 打卡
   openPointCard?: boolean // 是否启用定位打卡
@@ -67,7 +67,7 @@ export interface HrmAttendanceGroupRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 考勤组保存 Request VO
+/** HRM 考勤组保存 Request VO */
 export interface HrmAttendanceGroupSaveReqVO {
   id?: number // 考勤组编号
   name: string // 考勤组名称
@@ -89,7 +89,7 @@ export interface HrmAttendanceGroupPageReqVO extends PageParam {
   defaultStatus?: boolean // 是否默认考勤组
 }
 
-/** 获得考勤组分页 */
+/** 查询考勤组分页 */
 export const getAttendanceGroupPage = async (params: HrmAttendanceGroupPageReqVO) => {
   return await request.get<PageResult<HrmAttendanceGroupRespVO>>({
     url: '/hrm/attendance/group/page',
@@ -97,7 +97,7 @@ export const getAttendanceGroupPage = async (params: HrmAttendanceGroupPageReqVO
   })
 }
 
-/** 获得考勤组详情 */
+/** 查询考勤组 */
 export const getAttendanceGroup = async (id: number) => {
   return await request.get<HrmAttendanceGroupRespVO>({
     url: '/hrm/attendance/group/get?id=' + id
@@ -111,12 +111,12 @@ export const getMyAttendanceGroup = async (employeeId: number) => {
   })
 }
 
-/** 创建考勤组 */
+/** 新增考勤组 */
 export const createAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/attendance/group/create', data })
 }
 
-/** 修改考勤组 */
+/** 更新考勤组 */
 export const updateAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/attendance/group/update', data })
 }

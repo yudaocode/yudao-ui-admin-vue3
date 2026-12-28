@@ -1,7 +1,8 @@
 import request from '@/config/axios'
 
+/** OA 工作计划 Response VO */
 export interface OaPlanRespVO {
-  id?: number // 计划编号
+  id: number // 计划编号
   userId?: number // 用户编号
   userName?: string // 用户昵称
   deptId?: number // 部门编号
@@ -19,7 +20,7 @@ export interface OaPlanRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 工作计划新增/修改 Request VO
+/** OA 工作计划新增/修改 Request VO */
 export interface OaPlanSaveReqVO {
   id?: number // 计划编号
   type: number // 计划类型
@@ -33,6 +34,7 @@ export interface OaPlanSaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** OA 工作计划报表 Response VO */
 export interface OaPlanReportRespVO {
   userId: number // 用户编号
   userName: string // 用户昵称
@@ -85,7 +87,7 @@ export const createPlan = (data: OaPlanSaveReqVO) => {
   return request.post<number>({ url: '/oa/plan/create', data })
 }
 
-/** 修改工作计划 */
+/** 更新工作计划 */
 export const updatePlan = (data: OaPlanSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/plan/update', data })
 }

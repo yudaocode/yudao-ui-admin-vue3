@@ -40,7 +40,7 @@ export const getProductIssueLinePage = async (params: MesWmProductIssueLinePageR
 
 /** 查询领料出库单行 */
 export const getProductIssueLine = async (id: number) => {
-  return await request.get<MesWmProductIssueLineRespVO>({
+  return await request.get<MesWmProductIssueLineRespVO | null>({
     url: '/mes/wm/product-issue-line/get?id=' + id
   })
 }

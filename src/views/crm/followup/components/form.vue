@@ -21,7 +21,6 @@ type FollowUpContact = CrmContactRespVO // 从联系人列表选择的联系人
 defineOptions({ name: 'FollowUpRecordForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -71,7 +70,7 @@ async function submitForm() {
       businessIds: formData.value.businesses.map((item) => item.id)
     } as CrmFollowUpRecordSaveReqVO
     await createFollowUpRecord(data)
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -110,7 +109,6 @@ function handleAddBusiness(_businessIds: number[], newBusinesses: CrmBusinessRes
 
 /** 重置表单 */
 function resetForm() {
-  formRef.value?.resetFields()
   formData.value = {
     bizId: undefined,
     bizType: undefined,
@@ -122,6 +120,7 @@ function resetForm() {
     businesses: [],
     contacts: []
   }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */
@@ -130,74 +129,74 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="添加跟进记录" width="50%">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="120px"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="跟进类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择跟进类型">
-              <el-option
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="跟进类型" prop="type">
+            <ElSelect v-model="formData.type" placeholder="请选择跟进类型">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.CRM_FOLLOW_UP_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="下次联系时间" prop="nextTime">
-            <el-date-picker
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="下次联系时间" prop="nextTime">
+            <ElDatePicker
               v-model="formData.nextTime"
               placeholder="选择下次联系时间"
               type="date"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="跟进内容" prop="content">
-            <el-input v-model="formData.content" :rows="3" type="textarea" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="图片" prop="picUrls">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="跟进内容" prop="content">
+            <ElInput v-model="formData.content" :rows="3" type="textarea" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="图片" prop="picUrls">
             <ImageUpload multiple v-model="formData.picUrls" class="min-w-80px" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="附件" prop="fileUrls">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="附件" prop="fileUrls">
             <FileUpload v-model="formData.fileUrls" :max-number="5" class="min-w-80px" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24" v-if="formData.bizType == BizTypeEnum.CRM_CUSTOMER">
-          <el-form-item label="关联联系人" prop="contactIds">
-            <el-button @click="handleOpenContact">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24" v-if="formData.bizType == BizTypeEnum.CRM_CUSTOMER">
+          <ElFormItem label="关联联系人" prop="contactIds">
+            <ElButton @click="handleOpenContact">
               <Icon class="mr-5px" icon="ep:plus" />
               添加联系人
-            </el-button>
+            </ElButton>
             <FollowUpRecordContactForm :contacts="formData.contacts" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24" v-if="formData.bizType == BizTypeEnum.CRM_CUSTOMER">
-          <el-form-item label="关联商机" prop="businessIds">
-            <el-button @click="handleOpenBusiness">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24" v-if="formData.bizType == BizTypeEnum.CRM_CUSTOMER">
+          <ElFormItem label="关联商机" prop="businessIds">
+            <ElButton @click="handleOpenBusiness">
               <Icon class="mr-5px" icon="ep:plus" />
               添加商机
-            </el-button>
+            </ElButton>
             <FollowUpRecordBusinessForm :businesses="formData.businesses" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

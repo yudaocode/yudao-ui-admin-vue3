@@ -35,7 +35,7 @@ export const getDefectPage = async (params: MesQcDefectPageReqVO) => {
 }
 
 /** 查询缺陷类型精简列表 */
-export const getDefectSimpleList = async () => {
+export const getSimpleDefectList = async () => {
   return await request.get<MesQcDefectRespVO[]>({ url: `/mes/qc/defect/simple-list` })
 }
 

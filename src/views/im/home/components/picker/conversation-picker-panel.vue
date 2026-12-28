@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 import type { Conversation } from '../../types'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ImConversationType } from '@/utils/constants'
 
 import UserAvatar from '../user/user-avatar.vue'
@@ -41,14 +40,13 @@ const message = useMessage()
 const keyword = ref('')
 const recentRemoveMode = ref(false) // 「最近转发」段是否处于移除模式：true 时头像右上角变 × 不再切勾选
 
-/** 全量会话的 key→Conversation 映射，已选 / 最近转发反查共用，避免每次 O(N) 扫 */
 const byKey = computed(() => {
   const map = new Map<string, Conversation>()
   for (const conversation of props.conversations) {
     map.set(getConversationKey(conversation), conversation)
   }
   return map
-})
+}) // 全量会话的 key→Conversation 映射，已选 / 最近转发反查共用，避免每次 O(N) 扫
 
 const hideSet = computed(() => new Set(props.hideKeys)) // 隐藏集合：每次过滤复用
 
@@ -62,19 +60,16 @@ const shownConversations = computed(() =>
   filterConversationsByKeyword(candidateConversations.value, keyword.value)
 ) // 左栏展示列表：在候选基础上按 keyword 过滤
 
-/** 最近转发的会话对象列表：从 recentForwardConversationKeys 反查；剔除 hide / 不存在的 key */
 const recentForwardConversations = computed(() =>
   props.recentForwardConversationKeys
     .map((key) => byKey.value.get(key))
     .filter((c): c is Conversation => c != null && !hideSet.value.has(getConversationKey(c)))
 )
 
-/** 是否展示「最近转发」段：keyword 为空 + 有数据时才展示，搜索时让位 */
 const showRecentSection = computed(
   () => !keyword.value.trim() && recentForwardConversations.value.length > 0
-)
+) // 是否展示「最近转发」段：keyword 为空 + 有数据时才展示，搜索时让位
 
-/** 已选会话列表：按 selectedKeys 数组顺序（即点击顺序）反查；过滤 hideSet 避免父组件动态隐藏的会话仍在右侧渲染 / 提交 */
 const selectedConversations = computed(() =>
   props.selectedKeys
     .map((key) => byKey.value.get(key))
@@ -82,7 +77,7 @@ const selectedConversations = computed(() =>
       (conversation): conversation is Conversation =>
         conversation != null && !hideSet.value.has(getConversationKey(conversation))
     )
-)
+) // 已选会话：按点击顺序排列，过滤父组件动态隐藏的会话，避免仍被渲染或提交
 
 const sendTitle = computed(() => (props.selectedKeys.length > 1 ? '分别发送给' : '发送给')) // 右栏标题文案：单选「发送给」、多选「分别发送给」
 
@@ -136,14 +131,14 @@ function handleToggle(conversation: Conversation) {
     >
       <!-- 搜索框 -->
       <div class="flex-shrink-0 px-3 py-2">
-        <el-input v-model="keyword" placeholder="搜索" clearable>
+        <ElInput v-model="keyword" placeholder="搜索" clearable>
           <template #prefix>
             <Icon icon="ant-design:search-outlined" />
           </template>
-        </el-input>
+        </ElInput>
       </div>
 
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <!-- 最近转发横向头像区：keyword 为空 + 有最近转发数据时展示 -->
         <template v-if="showRecentSection">
           <div class="flex justify-between items-center pl-3 pr-2 pb-1.5">
@@ -283,7 +278,7 @@ function handleToggle(conversation: Conversation) {
         >
           {{ keyword ? '没有满足条件的会话' : '暂无会话' }}
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
 
     <!-- 右栏 -->
@@ -296,7 +291,7 @@ function handleToggle(conversation: Conversation) {
       </div>
 
       <!-- 已选预览：按 selectedKeys 数组顺序（点击顺序）展示 -->
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <div
           v-for="conversation in selectedConversations"
           :key="getConversationKey(conversation)"
@@ -334,7 +329,7 @@ function handleToggle(conversation: Conversation) {
         >
           从左侧选择好友或群聊
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
 
       <!-- 业务壳塞预览卡 / 留言 / 提交按钮的位置 -->
       <div

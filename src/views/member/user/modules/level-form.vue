@@ -8,7 +8,6 @@ import { MemberLevelSelect } from '@/views/member/level/components'
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -35,6 +34,11 @@ async function open(id?: number) {
   formLoading.value = true
   try {
     const user = await getUser(id)
+    if (!user) {
+      message.error('会员用户不存在')
+      dialogVisible.value = false
+      return
+    }
     formData.value = {
       id: user.id,
       nickname: user.nickname,
@@ -62,7 +66,7 @@ async function submitForm() {
       reason: formData.value.reason!
     }
     await updateUserLevel(data)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -83,34 +87,34 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="修改用户等级" width="600">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="用户编号" prop="id">
-        <el-input v-model="formData.id" placeholder="请输入用户昵称" class="!w-240px" disabled />
-      </el-form-item>
-      <el-form-item label="用户昵称" prop="nickname">
-        <el-input
+      <ElFormItem label="用户编号" prop="id">
+        <ElInput v-model="formData.id" placeholder="请输入用户昵称" class="!w-240px" disabled />
+      </ElFormItem>
+      <ElFormItem label="用户昵称" prop="nickname">
+        <ElInput
           v-model="formData.nickname"
           placeholder="请输入用户昵称"
           class="!w-240px"
           disabled
         />
-      </el-form-item>
-      <el-form-item label="用户等级" prop="levelId">
+      </ElFormItem>
+      <ElFormItem label="用户等级" prop="levelId">
         <MemberLevelSelect v-model="formData.levelId" />
-      </el-form-item>
-      <el-form-item label="修改原因" prop="reason">
-        <el-input v-model="formData.reason" type="textarea" placeholder="请输入修改原因" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="修改原因" prop="reason">
+        <ElInput v-model="formData.reason" type="textarea" placeholder="请输入修改原因" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

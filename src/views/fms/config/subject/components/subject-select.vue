@@ -70,12 +70,22 @@ async function loadSubjectList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  const subject = subjectOptions.value.find((item) => item.id === id)
+  return subject ? formatSubjectOption(subject) : ''
+}
+
 /** 未传入选项时，监听账套切换并自动加载 */
 watch(accountSetId, loadSubjectList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -84,11 +94,11 @@ watch(accountSetId, loadSubjectList, { immediate: true })
     :placeholder="placeholder"
     @update:model-value="handleChange"
   >
-    <el-option
+    <ElOption
       v-for="subject in subjectOptions"
       :key="subject.id"
       :label="formatSubjectOption(subject)"
       :value="subject.id"
     />
-  </el-select>
+  </ElSelect>
 </template>

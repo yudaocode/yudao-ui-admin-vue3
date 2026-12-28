@@ -51,11 +51,11 @@ defineExpose({ open, close })
 
 <template>
   <Dialog v-model="dialogVisible" title="账套开通引导" width="560px" :close-on-click-modal="false">
-    <el-result icon="warning" :title="title" :sub-title="description">
+    <ElResult icon="warning" :title="title" :sub-title="description">
       <template #extra>
-        <el-button v-if="canHandle" type="primary" @click="goAccountSet"> 前往账套管理 </el-button>
-        <el-button @click="close">{{ canHandle ? '稍后处理' : '我知道了' }}</el-button>
+        <ElButton v-if="canHandle" type="primary" @click="goAccountSet"> 前往账套管理 </ElButton>
+        <ElButton @click="close">{{ canHandle ? '稍后处理' : '我知道了' }}</ElButton>
       </template>
-    </el-result>
+    </ElResult>
   </Dialog>
 </template>

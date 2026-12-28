@@ -11,17 +11,17 @@ defineProps<{
 </script>
 
 <template>
-  <el-card shadow="hover" class="h-full" :body-style="{ padding: '16px' }">
+  <ElCard shadow="hover" class="h-full" :body-style="{ padding: '16px' }">
     <!-- 图标 + 名称 + 次要信息 -->
     <div class="flex items-center gap-12px">
-      <el-avatar
+      <ElAvatar
         :size="40"
         shape="square"
         :src="avatar || undefined"
         class="flex-shrink-0 !bg-[var(--el-color-primary-light-9)] !text-[var(--el-color-primary)]"
       >
         <Icon :icon="icon" :size="20" />
-      </el-avatar>
+      </ElAvatar>
       <div class="min-w-0 flex-1">
         <div class="truncate text-15px font-600 leading-22px" :title="title">{{ title }}</div>
         <div
@@ -49,5 +49,5 @@ defineProps<{
     >
       <slot name="actions"></slot>
     </div>
-  </el-card>
+  </ElCard>
 </template>

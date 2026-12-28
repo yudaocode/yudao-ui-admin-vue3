@@ -69,20 +69,20 @@ function selectMaterial(item: any) {
 
 <template>
   <div>
-    <el-row>
-      <el-input v-model="reply.title" class="input-margin-bottom" placeholder="请输入标题" />
-      <el-input class="input-margin-bottom" v-model="reply.description" placeholder="请输入描述" />
-      <el-row class="ope-row" justify="center">
+    <ElRow>
+      <ElInput v-model="reply.title" class="input-margin-bottom" placeholder="请输入标题" />
+      <ElInput class="input-margin-bottom" v-model="reply.description" placeholder="请输入描述" />
+      <ElRow class="ope-row" justify="center">
         <WxVideoPlayer v-if="reply.url" :url="reply.url" />
-      </el-row>
-      <el-col>
-        <el-row style="text-align: center" align="middle">
+      </ElRow>
+      <ElCol>
+        <ElRow style="text-align: center" align="middle">
           <!-- 选择素材 -->
-          <el-col :span="12">
-            <el-button type="success" @click="showDialog = true">
+          <ElCol :span="12">
+            <ElButton type="success" @click="showDialog = true">
               素材库选择 <Icon icon="ep:circle-check" />
-            </el-button>
-            <el-dialog
+            </ElButton>
+            <ElDialog
               title="选择视频"
               v-model="showDialog"
               width="90%"
@@ -94,11 +94,11 @@ function selectMaterial(item: any) {
                 :account-id="reply.accountId"
                 @select-material="selectMaterial"
               />
-            </el-dialog>
-          </el-col>
+            </ElDialog>
+          </ElCol>
           <!-- 文件上传 -->
-          <el-col :span="12">
-            <el-upload
+          <ElCol :span="12">
+            <ElUpload
               :http-request="uploadRequest"
               multiple
               :limit="1"
@@ -106,12 +106,12 @@ function selectMaterial(item: any) {
               :before-upload="beforeVideoUpload"
               :on-success="onUploadSuccess"
             >
-              <el-button type="primary">新建视频 <Icon icon="ep:upload" /></el-button>
-            </el-upload>
-          </el-col>
-        </el-row>
-      </el-col>
-    </el-row>
+              <ElButton type="primary">新建视频 <Icon icon="ep:upload" /></ElButton>
+            </ElUpload>
+          </ElCol>
+        </ElRow>
+      </ElCol>
+    </ElRow>
   </div>
 </template>
 

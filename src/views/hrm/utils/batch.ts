@@ -1,5 +1,3 @@
-import { useMessage } from '@/hooks/web/useMessage'
-
 /** 执行前端批量操作，并提示成功和失败数量 */
 export const useBatchOperation = () => {
   const message = useMessage()
@@ -19,5 +17,7 @@ export const useBatchOperation = () => {
     return successCount > 0
   }
 
-  return { executeBatch }
+  return {
+    executeBatch
+  }
 }

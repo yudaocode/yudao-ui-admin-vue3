@@ -126,40 +126,40 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-row>
-      <el-col :span="24">
-        <el-button-group class="mb-10px">
-          <el-button :type="active ? 'primary' : 'default'" @click="handleActive(true)">
+  <ElCard shadow="never">
+    <ElRow>
+      <ElCol :span="24">
+        <ElButtonGroup class="mb-10px">
+          <ElButton :type="active ? 'primary' : 'default'" @click="handleActive(true)">
             阶段视角
-          </el-button>
-          <el-button :type="!active ? 'primary' : 'default'" @click="handleActive(false)">
+          </ElButton>
+          <ElButton :type="!active ? 'primary' : 'default'" @click="handleActive(false)">
             金额视角
-          </el-button>
-        </el-button-group>
-        <el-skeleton :loading="loading" animated>
+          </ElButton>
+        </ElButtonGroup>
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="500" :options="echartsOption" />
-        </el-skeleton>
-      </el-col>
-    </el-row>
-  </el-card>
+        </ElSkeleton>
+      </ElCol>
+    </ElRow>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card class="mt-16px" shadow="never">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="序号" type="index" width="80" />
-      <el-table-column align="center" label="阶段" prop="statusName" min-width="160" />
-      <el-table-column align="center" label="赢单率" prop="statusPercent" min-width="120">
+  <ElCard class="mt-16px" shadow="never">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" label="序号" type="index" width="80" />
+      <ElTableColumn align="center" label="阶段" prop="statusName" min-width="160" />
+      <ElTableColumn align="center" label="赢单率" prop="statusPercent" min-width="120">
         <template #default="{ row }">{{ row.statusPercent || 0 }}%</template>
-      </el-table-column>
-      <el-table-column align="center" label="商机数" min-width="200" prop="businessCount" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="商机数" min-width="200" prop="businessCount" />
+      <ElTableColumn
         align="right"
         label="商机总金额(元)"
         min-width="200"
         prop="totalPrice"
         :formatter="yuanFormatter"
       />
-    </el-table>
-  </el-card>
+    </ElTable>
+  </ElCard>
 </template>

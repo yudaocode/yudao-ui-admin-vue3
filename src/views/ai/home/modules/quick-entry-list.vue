@@ -150,7 +150,7 @@ defineExpose({ getResourceCounts })
             </div>
           </div>
         </div>
-        <el-empty v-else :image-size="48" description="暂无可访问的入口" class="!p-0" />
+        <ElEmpty v-else :image-size="48" description="暂无可访问的入口" class="!p-0" />
       </div>
       <!-- 市场：单独的 2×2 组 -->
       <div class="ai-home-quick__market">
@@ -161,7 +161,7 @@ defineExpose({ getResourceCounts })
           </span>
         </div>
         <div class="ai-home-quick__markets grid gap-8px">
-          <el-button
+          <ElButton
             v-for="market in MARKET_ENTRIES"
             :key="market.path"
             round
@@ -170,7 +170,7 @@ defineExpose({ getResourceCounts })
             @click="push(market.path)"
           >
             {{ market.title }}
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../../../../components/group'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+
+import { computed, useTemplateRef, watch } from 'vue'
 
 import { ElScrollbar } from 'element-plus'
 
@@ -59,7 +60,6 @@ const allItem = computed<GroupMemberLite | null>(() => {
   }
 })
 
-/** 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + el-scrollbar 撑滚动 */
 const memberItems = computed<GroupMemberLite[]>(() =>
   props.members.filter(
     (member) =>
@@ -68,12 +68,11 @@ const memberItems = computed<GroupMemberLite[]>(() =>
       !!member.showName &&
       member.showName.startsWith(props.searchText)
   )
-)
+) // 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + el-scrollbar 撑滚动
 
-/** 键盘导航与 pickActive 走的扁平列表，allItem 在前、memberItems 在后 */
 const showMembers = computed<GroupMemberLite[]>(() =>
   allItem.value ? [allItem.value, ...memberItems.value] : memberItems.value
-)
+) // 键盘导航与 pickActive 走的扁平列表，allItem 在前、memberItems 在后
 
 /** 候选列表变化（用户输入关键词在过滤）→ 重置高亮到首项 + 滚回顶 */
 watch(showMembers, (list) => {
@@ -164,7 +163,7 @@ defineExpose({
       bottom: position.bottom != null ? position.bottom + 'px' : 'auto'
     }"
   >
-    <el-scrollbar ref="scrollRef" max-height="300px">
+    <ElScrollbar ref="scrollRef" max-height="300px">
       <!-- 所有人：虚拟项，仅群主可选；蓝色方块 + 群体图标，跟下面的成员头像区分 -->
       <div
         v-if="allItem"
@@ -200,7 +199,7 @@ defineExpose({
         :clickable="false"
         @click.stop="handleSelect(member)"
       />
-    </el-scrollbar>
+    </ElScrollbar>
 
     <!-- 三角指针：picker 在 @ 下方（position.top 锚定）→ 箭头朝上贴顶；picker 在 @ 上方（position.bottom 锚定）→ 箭头朝下贴底 -->
     <div

@@ -44,30 +44,30 @@ defineExpose({ open })
           controls
           class="max-h-480px w-full rounded-6px bg-black"
         ></video>
-        <el-descriptions :column="2" border label-width="90px" class="mt-12px">
-          <el-descriptions-item label="作者">{{ detail.userNickname }}</el-descriptions-item>
-          <el-descriptions-item label="时长">
+        <ElDescriptions :column="2" border label-width="90px" class="mt-12px">
+          <ElDescriptionsItem label="作者">{{ detail.userNickname }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="时长">
             {{ formatSeconds(detail.composeDuration) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="画风">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="画风">
             <DictTag v-if="detail.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detail.style" />
-          </el-descriptions-item>
-          <el-descriptions-item label="画幅 / 镜头">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="画幅 / 镜头">
             <template v-if="detail.aspectRatio">{{ detail.aspectRatio }}</template>
             <template v-if="detail.aspectRatio && detail.storyboardCount != null"> / </template>
             <template v-if="detail.storyboardCount != null">
               {{ detail.storyboardCount }} 个
             </template>
-          </el-descriptions-item>
-          <el-descriptions-item label="剧情大纲" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="剧情大纲" :span="2">
             <span class="whitespace-pre-wrap break-all">{{ detail.outline }}</span>
-          </el-descriptions-item>
-        </el-descriptions>
+          </ElDescriptionsItem>
+        </ElDescriptions>
         <div v-if="detail.characters?.length" class="mt-12px">
           <div class="mb-8px font-500">角色</div>
           <div class="flex flex-wrap gap-12px">
             <div v-for="(item, index) in detail.characters" :key="index" class="w-80px text-center">
-              <el-image
+              <ElImage
                 v-if="item.imageUrl"
                 :src="item.imageUrl"
                 :preview-src-list="[item.imageUrl]"
@@ -88,8 +88,8 @@ defineExpose({ open })
       </template>
     </div>
     <template #footer>
-      <el-button v-if="detail" @click="handleDownload">下载</el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      <ElButton v-if="detail" @click="handleDownload">下载</ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

@@ -12,7 +12,6 @@ import { UserSelect } from '@/views/system/user/components'
 defineOptions({ name: 'UserGroupForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -66,11 +65,10 @@ async function submitForm() {
     const data = formData.value as BpmUserGroupSaveReqVO
     if (!formData.value.id) {
       await createUserGroup(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateUserGroup(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -91,37 +89,37 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="组名" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入组名" />
-      </el-form-item>
-      <el-form-item label="描述">
-        <el-input v-model="formData.description" placeholder="请输入描述" type="textarea" />
-      </el-form-item>
-      <el-form-item label="成员" prop="userIds">
+      <ElFormItem label="组名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入组名" />
+      </ElFormItem>
+      <ElFormItem label="描述">
+        <ElInput v-model="formData.description" placeholder="请输入描述" type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="成员" prop="userIds">
         <UserSelect v-model="formData.userIds" multiple placeholder="请选择成员" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

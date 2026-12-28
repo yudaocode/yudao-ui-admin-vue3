@@ -26,13 +26,13 @@ function handleActive(index: number) {
     }"
     @click="handleActive(index)"
   >
-    <el-image :src="item.imgUrl" fit="contain" class="h-full w-full">
+    <ElImage :src="item.imgUrl" fit="contain" class="h-full w-full">
       <template #error>
         <div class="h-full w-full flex items-center justify-center">
           <Icon icon="ep:picture" />
         </div>
       </template>
-    </el-image>
+    </ElImage>
     <div class="absolute right-1 top-1 text-12px">{{ index + 1 }}</div>
   </div>
 </template>

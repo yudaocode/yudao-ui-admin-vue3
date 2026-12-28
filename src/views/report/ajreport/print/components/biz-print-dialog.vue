@@ -179,32 +179,32 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :title="`模板打印 - ${title}`" width="960px" @closed="reset">
     <div class="biz-print__bar">
       <span class="biz-print__code">
-        打印模板：<el-tag type="info">{{ templateCode }}</el-tag>
+        打印模板：<ElTag type="info">{{ templateCode }}</ElTag>
       </span>
-      <el-button
+      <ElButton
         :disabled="!templateCode || pdfLoading"
         :loading="layoutLoading"
         @click="handlePreview"
       >
         <Icon icon="ep:refresh" class="mr-5px" /> 重新预览
-      </el-button>
-      <el-button :disabled="!rendered || busy" @click="handlePrint">
+      </ElButton>
+      <ElButton :disabled="!rendered || busy" @click="handlePrint">
         <Icon icon="ep:printer" class="mr-5px" /> 浏览器打印
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         :disabled="!rendered || layoutLoading"
         :loading="pdfLoading"
         @click="handleDownloadPdf"
       >
         <Icon icon="ep:download" class="mr-5px" /> 下载 PDF
-      </el-button>
+      </ElButton>
       <span class="biz-print__summary">
         共
         {{ rows.length }}
         条<template v-if="pageCount !== undefined">，{{ pageCount }} 页</template>
       </span>
     </div>
-    <el-alert
+    <ElAlert
       v-if="loadError"
       type="error"
       :title="loadError"
@@ -222,7 +222,7 @@ defineExpose({ open })
         @rendered="handleRendered"
         @error="handleError"
       />
-      <el-empty v-else :description="emptyText" />
+      <ElEmpty v-else :description="emptyText" />
     </div>
     <div class="biz-print__tip">
       按业务配置绑定的模板编码自动预览，更换模板请修改业务配置；预览、打印、下载 PDF

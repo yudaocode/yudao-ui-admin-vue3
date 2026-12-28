@@ -5,16 +5,15 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { IotDataRuleSaveReqVO } from '@/api/iot/rule/data/rule'
 
 import { createDataRule, getDataRule, updateDataRule } from '@/api/iot/rule/data/rule'
-import { getSimpleDataSinkList } from '@/api/iot/rule/data/sink'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { DataSinkSelect } from '@/views/iot/rule/data/sink/components'
 
 import SourceConfigForm from './source-config-form.vue'
 
 defineOptions({ name: 'DataRuleForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -32,10 +31,9 @@ const formRules = reactive<FormRules<IotDataRuleSaveReqVO>>({
   name: [{ required: true, message: '规则名称不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '规则状态不能为空', trigger: 'blur' }],
   sourceConfigs: [{ required: true, message: '数据源配置数组不能为空', trigger: 'blur' }],
-  sinkIds: [{ required: true, message: '数据目的编号数组不能为空', trigger: 'blur' }]
+  sinkIds: [{ required: true, message: '数据目的编号数组不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const dataSinkList = ref<any[]>([])
 const sourceConfigRef = ref<InstanceType<typeof SourceConfigForm>>()
 
 /** 打开表单 */
@@ -59,8 +57,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载数据目的列表
-  dataSinkList.value = await getSimpleDataSinkList()
 }
 
 /** 提交表单 */
@@ -81,11 +77,10 @@ async function submitForm() {
     const data = { ...formData.value } as IotDataRuleSaveReqVO
     if (!formData.value.id) {
       await createDataRule(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateDataRule(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -116,53 +111,40 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="870">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-form-item label="规则名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入规则名称" />
-      </el-form-item>
-      <el-form-item label="规则描述" prop="description">
-        <el-input v-model="formData.description" height="150px" type="textarea" />
-      </el-form-item>
-      <el-form-item label="规则状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      <ElFormItem label="规则名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入规则名称" />
+      </ElFormItem>
+      <ElFormItem label="规则描述" prop="description">
+        <ElInput v-model="formData.description" height="150px" type="textarea" />
+      </ElFormItem>
+      <ElFormItem label="规则状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="数据目的" prop="sinkIds">
-        <el-select
-          v-model="formData.sinkIds"
-          placeholder="请选择数据目的"
-          multiple
-          clearable
-          class="w-1/1"
-        >
-          <el-option
-            v-for="sink in dataSinkList"
-            :key="sink.id"
-            :label="sink.name"
-            :value="sink.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="数据源" prop="sourceConfigs">
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="数据目的" prop="sinkIds">
+        <DataSinkSelect v-model="formData.sinkIds" multiple clearable />
+      </ElFormItem>
+      <ElFormItem label="数据源" prop="sourceConfigs">
         <SourceConfigForm ref="sourceConfigRef" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

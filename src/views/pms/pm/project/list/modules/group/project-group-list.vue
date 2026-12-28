@@ -19,7 +19,6 @@ import ProjectGroupForm from './project-group-form.vue'
 defineOptions({ name: 'PmsProjectGroupList' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -102,13 +101,15 @@ async function handleSaveSort() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteProjectGroup(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteProjectGroup(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
+  emit('success')
 }
 
 /** 弹窗关闭后销毁拖拽实例 */
@@ -131,58 +132,58 @@ defineExpose({ open })
       <div class="text-13px text-[var(--el-text-color-secondary)]">
         项目分组是个人视图，不会影响其他项目成员
       </div>
-      <el-button
+      <ElButton
         v-hasPermi="['pms:pm:project-group:create']"
         plain
         type="primary"
         @click="handleForm()"
       >
         新增分组
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 分组列表 -->
-    <el-table ref="tableRef" v-loading="loading" :data="groupList" max-height="440" row-key="id">
-      <el-table-column align="center" width="60">
+    <ElTable ref="tableRef" v-loading="loading" :data="groupList" max-height="440" row-key="id">
+      <ElTableColumn align="center" width="60">
         <template #default>
-          <el-tooltip content="拖动排序" placement="top">
+          <ElTooltip content="拖动排序" placement="top">
             <Icon
               class="drag-handle cursor-move text-[var(--el-text-color-secondary)]"
               icon="ep:rank"
             />
-          </el-tooltip>
+          </ElTooltip>
         </template>
-      </el-table-column>
-      <el-table-column label="分组名称" min-width="220" prop="name" />
-      <el-table-column align="center" label="分组类型" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="分组名称" min-width="220" prop="name" />
+      <ElTableColumn align="center" label="分组类型" width="130">
         <template #default="scope">{{ getProjectGroupTypeName(scope.row.type) }}</template>
-      </el-table-column>
-      <el-table-column align="center" label="项目数量" prop="projectCount" width="130" />
-      <el-table-column align="center" label="操作" width="140">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="项目数量" prop="projectCount" width="130" />
+      <ElTableColumn align="center" label="操作" width="140">
         <template #default="scope">
           <template v-if="scope.row.type === PmsProjectGroupType.CUSTOM">
-            <el-button
+            <ElButton
               v-hasPermi="['pms:pm:project-group:update']"
               link
               type="primary"
               @click="handleForm(scope.row)"
             >
               编辑
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['pms:pm:project-group:delete']"
               link
               type="danger"
               @click="handleDelete(scope.row.id)"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <template #footer>
-      <el-button
+      <ElButton
         v-hasPermi="['pms:pm:project-group:update']"
         :disabled="!sortChanged"
         :loading="sortLoading"
@@ -190,8 +191,8 @@ defineExpose({ open })
         @click="handleSaveSort"
       >
         保存排序
-      </el-button>
-      <el-button @click="dialogVisible = false">关闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关闭</ElButton>
     </template>
   </Dialog>
 

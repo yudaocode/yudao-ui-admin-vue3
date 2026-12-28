@@ -2,10 +2,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { PmsIterationSaveReqVO } from '@/api/pms/pm/iteration'
-import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 
 import { createIteration, getIteration, updateIteration } from '@/api/pms/pm/iteration'
-import { getProjectMemberList } from '@/api/pms/pm/project/member'
+import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
 
 defineOptions({ name: 'PmsIterationForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -16,7 +15,6 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新建'}迭代`)
 const formLoading = ref(false)
 const projectId = ref(0)
-const memberList = ref<PmsProjectMemberRespVO[]>([])
 const formData = ref<PmsIterationSaveReqVO>(getDefaultFormData())
 const formRules = reactive<FormRules<PmsIterationSaveReqVO>>({
   name: [{ required: true, message: '迭代名称不能为空', trigger: 'blur' }]
@@ -40,7 +38,6 @@ async function open(currentProjectId: number, id?: number) {
       formLoading.value = false
     }
   }
-  memberList.value = await getProjectMemberList(currentProjectId)
 }
 
 /** 提交表单 */
@@ -96,20 +93,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="720px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="92px"
     >
-      <el-form-item label="迭代名称" prop="name">
-        <el-input v-model="formData.name" maxlength="100" placeholder="请输入迭代名称" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
+      <ElFormItem label="迭代名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="100" placeholder="请输入迭代名称" />
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="开始时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               class="!w-100%"
               clearable
@@ -117,11 +114,11 @@ defineExpose({ open })
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="结束时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               class="!w-100%"
               clearable
@@ -129,30 +126,22 @@ defineExpose({ open })
               type="datetime"
               value-format="x"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="迭代目标" prop="target">
-        <el-input v-model="formData.target" maxlength="255" placeholder="请输入迭代目标" />
-      </el-form-item>
-      <el-form-item label="负责人" prop="ownerUserId">
-        <el-select
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="迭代目标" prop="target">
+        <ElInput v-model="formData.target" maxlength="255" placeholder="请输入迭代目标" />
+      </ElFormItem>
+      <ElFormItem label="负责人" prop="ownerUserId">
+        <ProjectMemberSelect
           v-model="formData.ownerUserId"
           class="!w-100%"
-          clearable
-          filterable
-          placeholder="请选择项目成员"
-        >
-          <el-option
-            v-for="member in memberList"
-            :key="member.userId"
-            :label="member.nickname"
-            :value="member.userId"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="迭代描述" prop="description">
-        <el-input
+          disable-inactive
+          :project-id="projectId"
+        />
+      </ElFormItem>
+      <ElFormItem label="迭代描述" prop="description">
+        <ElInput
           v-model="formData.description"
           :rows="4"
           maxlength="2000"
@@ -160,11 +149,11 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

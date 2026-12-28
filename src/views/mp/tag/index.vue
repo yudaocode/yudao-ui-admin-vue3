@@ -4,14 +4,13 @@ import type { MpTagPageReqVO, MpTagRespVO } from '@/api/mp/tag'
 
 import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import TagForm from './modules/form.vue'
 
 defineOptions({ name: 'MpTag' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -51,22 +50,26 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteTag(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteTag(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 同步公众号标签 */
 async function handleSync() {
   try {
     await message.confirm('是否确认同步标签？')
-    await syncTag(queryParams.accountId)
-    message.success('同步标签成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await syncTag(queryParams.accountId)
+  message.success('同步标签成功')
+  await handleRefresh()
 }
 </script>
 
@@ -75,18 +78,18 @@ async function handleSync() {
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
+      <ElFormItem label="公众号" prop="accountId">
+        <MpAccountSelect auto-select @change="onAccountChanged" />
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
@@ -94,8 +97,8 @@ async function handleSync() {
           :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleSync"
@@ -103,45 +106,45 @@ async function handleSync() {
           :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:refresh" class="mr-5px" /> 同步
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="标签名称" align="center" prop="name" />
-      <el-table-column label="粉丝数" align="center" prop="count" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="编号" align="center" prop="id" />
+      <ElTableColumn label="标签名称" align="center" prop="name" />
+      <ElTableColumn label="粉丝数" align="center" prop="count" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['mp:tag:update']"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['mp:tag:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

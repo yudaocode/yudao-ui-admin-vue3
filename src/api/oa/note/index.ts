@@ -1,7 +1,8 @@
 import request from '@/config/axios'
 
+/** OA 笔记 Response VO */
 export interface OaNoteRespVO {
-  id?: number // 笔记编号
+  id: number // 笔记编号
   creatorUserId?: number // 创建人用户编号
   creatorUserName?: string // 创建人用户昵称
   categoryId?: number // 目录编号
@@ -17,7 +18,7 @@ export interface OaNoteRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 笔记新增/修改 Request VO
+/** OA 笔记新增/修改 Request VO */
 export interface OaNoteSaveReqVO {
   id?: number // 笔记编号
   categoryId?: number // 目录编号
@@ -58,7 +59,7 @@ export const createNote = (data: OaNoteSaveReqVO) => {
   return request.post<number>({ url: '/oa/note/create', data })
 }
 
-/** 修改笔记 */
+/** 更新笔记 */
 export const updateNote = (data: OaNoteSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/note/update', data })
 }

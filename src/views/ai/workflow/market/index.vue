@@ -85,34 +85,34 @@ onMounted(handleRefresh)
   <DocAlert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入工作流名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 卡片列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-row :gutter="16">
-        <el-col
+      <ElRow :gutter="16">
+        <ElCol
           v-for="item in list"
           :key="item.id"
           :xs="24"
@@ -123,18 +123,18 @@ onMounted(handleRefresh)
         >
           <MarketCard :title="item.name" :description="item.remark" icon="ep:share">
             <template #meta>
-              <el-tag v-if="item.version" type="success" size="small" class="flex-shrink-0">
+              <ElTag v-if="item.version" type="success" size="small" class="flex-shrink-0">
                 已发布 v{{ item.version }}
-              </el-tag>
-              <el-tag v-else type="info" size="small" class="flex-shrink-0">未发布</el-tag>
-              <el-tag
+              </ElTag>
+              <ElTag v-else type="info" size="small" class="flex-shrink-0">未发布</ElTag>
+              <ElTag
                 v-if="item.status !== CommonStatusEnum.ENABLE"
                 type="danger"
                 size="small"
                 class="flex-shrink-0"
               >
                 已停用
-              </el-tag>
+              </ElTag>
               <span class="flex-shrink-0">
                 节点 {{ item.nodeCount ?? 0 }} · 连线 {{ item.edgeCount ?? 0 }}
               </span>
@@ -153,7 +153,7 @@ onMounted(handleRefresh)
                   {{ formatDate(item.updateTime!, 'YYYY-MM-DD HH:mm') }}
                 </div>
               </div>
-              <el-button
+              <ElButton
                 type="primary"
                 link
                 :disabled="!isRunnable(item)"
@@ -161,23 +161,23 @@ onMounted(handleRefresh)
                 v-hasPermi="['ai:workflow:test']"
               >
                 运行
-              </el-button>
-              <el-button type="primary" link @click="recordListRef?.open(item.id, item.name)">
+              </ElButton>
+              <ElButton type="primary" link @click="recordListRef?.open(item.id, item.name)">
                 运行记录
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 type="primary"
                 link
                 @click="handleCopy(item)"
                 v-hasPermi="['ai:workflow:create']"
               >
                 复制
-              </el-button>
+              </ElButton>
             </template>
           </MarketCard>
-        </el-col>
-      </el-row>
-      <el-empty v-if="!loading && list.length === 0" description="广场里还没有公开的工作流" />
+        </ElCol>
+      </ElRow>
+      <ElEmpty v-if="!loading && list.length === 0" description="广场里还没有公开的工作流" />
     </div>
     <!-- 分页 -->
     <Pagination

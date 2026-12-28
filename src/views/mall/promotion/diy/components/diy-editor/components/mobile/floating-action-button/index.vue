@@ -36,22 +36,22 @@ function handleActive() {
         class="flex flex-col items-center"
         @click="handleActive"
       >
-        <el-image :src="item.imgUrl" fit="contain" class="h-27px w-27px">
+        <ElImage :src="item.imgUrl" fit="contain" class="h-27px w-27px">
           <template #error>
             <div class="h-full w-full flex items-center justify-center">
               <Icon icon="ep:picture" :color="item.textColor" />
             </div>
           </template>
-        </el-image>
+        </ElImage>
         <span v-if="property.showText" class="mt-4px text-12px" :style="{ color: item.textColor }">
           {{ item.text }}
         </span>
       </div>
     </template>
     <!-- todo: @owen 使用APP主题色 -->
-    <el-button type="primary" size="large" circle @click="handleToggleFab">
+    <ElButton type="primary" size="large" circle @click="handleToggleFab">
       <Icon icon="ep:plus" :class="['fab-icon', { active: expanded }]" />
-    </el-button>
+    </ElButton>
   </div>
   <!-- 模态背景：展开时显示，点击后折叠 -->
   <div v-if="expanded" class="modal-bg" @click="handleToggleFab"></div>

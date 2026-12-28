@@ -12,11 +12,11 @@ import {
 } from '@/api/mes/md/unit-measure'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'UnitMeasureForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -40,7 +40,7 @@ const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const primaryUnitList = ref<MesMdUnitMeasureRespVO[]>([]) // 主单位选项
+const primaryUnitList = ref<(MesMdUnitMeasureRespVO & { disabled: boolean })[]>([]) // 主单位选项
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -67,7 +67,7 @@ async function open(id?: number) {
 async function getPrimaryUnitList() {
   const list = await getSimpleUnitMeasureList()
   // 过滤出主单位
-  primaryUnitList.value = list.filter((item) => item.primaryFlag === true)
+  primaryUnitList.value = buildStatusOptions(list.filter((item) => item.primaryFlag === true))
 }
 
 /** 提交表单 */
@@ -88,11 +88,10 @@ async function submitForm() {
     const data = formData.value as MesMdUnitMeasureSaveReqVO
     if (formData.value.id) {
       await updateUnitMeasure(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createUnitMeasure(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -113,71 +112,68 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="130px"
       v-loading="formLoading"
     >
-      <el-form-item label="单位编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入单位编码" />
-      </el-form-item>
-      <el-form-item label="单位名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入单位名称" />
-      </el-form-item>
-      <el-form-item label="是否主单位" prop="primaryFlag">
-        <el-radio-group v-model="formData.primaryFlag">
-          <el-radio
+      <ElFormItem label="单位编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入单位编码" />
+      </ElFormItem>
+      <ElFormItem label="单位名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入单位名称" />
+      </ElFormItem>
+      <ElFormItem label="是否主单位" prop="primaryFlag">
+        <ElRadioGroup v-model="formData.primaryFlag">
+          <ElRadio
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="String(dict.value)"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="主单位" prop="primaryId" v-if="formData.primaryFlag === false">
-        <el-select v-model="formData.primaryId" placeholder="请选择主单位" class="w-1/1">
-          <el-option
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="主单位" prop="primaryId" v-if="formData.primaryFlag === false">
+        <ElSelect v-model="formData.primaryId" placeholder="请选择主单位" class="w-1/1">
+          <ElOption
             v-for="item in primaryUnitList"
             :key="item.id"
             :label="item.name"
             :value="item.id!"
+            :disabled="item.disabled"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="与主单位换算比例"
-        prop="changeRate"
-        v-if="formData.primaryFlag === false"
-      >
-        <el-input-number
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="与主单位换算比例" prop="changeRate" v-if="formData.primaryFlag === false">
+        <ElInputNumber
           v-model="formData.changeRate"
           :step="1"
           :precision="4"
           :min="0"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

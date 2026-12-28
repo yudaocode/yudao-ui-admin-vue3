@@ -64,29 +64,29 @@ defineExpose({ open })
       <span class="text-13px text-[var(--el-text-color-secondary)]">
         文档标签可用于归类和快速筛选知识文档
       </span>
-      <el-button v-hasPermi="['pms:kb:library:update']" type="primary" @click="handleForm()">
+      <ElButton v-hasPermi="['pms:kb:library:update']" type="primary" @click="handleForm()">
         新增标签
-      </el-button>
+      </ElButton>
     </div>
     <!-- 标签列表 -->
-    <el-table v-loading="loading" :data="labelList" :show-overflow-tooltip="true">
-      <el-table-column label="标签" min-width="220">
+    <ElTable v-loading="loading" :data="labelList" :show-overflow-tooltip="true">
+      <ElTableColumn label="标签" min-width="220">
         <template #default="scope">
-          <el-tag :color="scope.row.color" effect="dark">{{ scope.row.name }}</el-tag>
+          <ElTag :color="scope.row.color" effect="dark">{{ scope.row.name }}</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="颜色" prop="color" width="140" />
-      <el-table-column align="center" label="操作" width="160">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="颜色" prop="color" width="140" />
+      <ElTableColumn align="center" label="操作" width="160">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['pms:kb:library:update']"
             link
             type="primary"
             @click="handleForm(scope.row)"
           >
             编辑
-          </el-button>
-          <el-popconfirm
+          </ElButton>
+          <ElPopconfirm
             v-hasPermi="['pms:kb:library:delete']"
             cancel-button-text="取消"
             confirm-button-text="确定"
@@ -95,12 +95,12 @@ defineExpose({ open })
             @confirm="handleDelete(scope.row)"
           >
             <template #reference>
-              <el-button link type="danger">删除</el-button>
+              <ElButton link type="danger">删除</ElButton>
             </template>
-          </el-popconfirm>
+          </ElPopconfirm>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 
   <!-- 新增或修改文档标签 -->

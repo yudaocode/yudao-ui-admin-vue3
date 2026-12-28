@@ -187,53 +187,49 @@ defineExpose({ open })
 <template>
   <Dialog title="盘点方案选择" v-model="dialogVisible" width="70%">
     <ContentWrap>
-      <el-form :inline="true" :model="queryParams" label-width="85px">
-        <el-form-item label="方案编码">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="85px">
+        <ElFormItem label="方案编码">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入方案编码"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="方案名称">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="方案名称">
+          <ElInput
             v-model="queryParams.name"
             placeholder="请输入方案名称"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="盘点类型">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="盘点类型">
+          <ElSelect
             v-model="queryParams.type"
             placeholder="请选择盘点类型"
             clearable
             class="!w-220px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 数据表格：单选 radio / 多选 checkbox 统一在一个 table 内 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -246,7 +242,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox（reserve-selection 保证跨页勾选不丢失） -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -254,48 +250,48 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="方案编码" align="center" prop="code" width="200" />
-        <el-table-column label="方案名称" align="left" prop="name" min-width="150" />
-        <el-table-column label="盘点类型" align="center" prop="type" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="方案编码" align="center" prop="code" width="200" />
+        <ElTableColumn label="方案名称" align="left" prop="name" min-width="150" />
+        <ElTableColumn label="盘点类型" align="center" prop="type" width="120">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TYPE" :value="scope.row.type" />
           </template>
-        </el-table-column>
-        <el-table-column label="开始时间" align="center" prop="startTime" width="180">
+        </ElTableColumn>
+        <ElTableColumn label="开始时间" align="center" prop="startTime" width="180">
           <template #default="scope">
             <span>{{ formatDate(scope.row.startTime, 'YYYY-MM-DD HH:mm:ss') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="结束时间" align="center" prop="endTime" width="180">
+        </ElTableColumn>
+        <ElTableColumn label="结束时间" align="center" prop="endTime" width="180">
           <template #default="scope">
             <span>{{ formatDate(scope.row.endTime, 'YYYY-MM-DD HH:mm:ss') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="是否盲盘" align="center" prop="blindFlag" width="100">
+        </ElTableColumn>
+        <ElTableColumn label="是否盲盘" align="center" prop="blindFlag" width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.blindFlag ? 'success' : 'info'" size="small">
+            <ElTag :type="scope.row.blindFlag ? 'success' : 'info'" size="small">
               {{ scope.row.blindFlag ? '是' : '否' }}
-            </el-tag>
+            </ElTag>
           </template>
-        </el-table-column>
-        <el-table-column label="是否库存冻结" align="center" prop="frozen" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="是否库存冻结" align="center" prop="frozen" width="120">
           <template #default="scope">
-            <el-tag :type="scope.row.frozen ? 'success' : 'info'" size="small">
+            <ElTag :type="scope.row.frozen ? 'success' : 'info'" size="small">
               {{ scope.row.frozen ? '是' : '否' }}
-            </el-tag>
+            </ElTag>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         :total="total"
@@ -305,8 +301,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

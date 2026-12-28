@@ -67,11 +67,11 @@ function changeInput(val) {
 
 <template>
   <div>
-    <el-input clearable v-model.trim="uploadImgUrl" size="small" @change="changeInput">
+    <ElInput clearable v-model.trim="uploadImgUrl" size="small" @change="changeInput">
       <template #append>
         <i class="iconfont iconfolder-o"></i>
         <input type="file" class="file" ref="fileInputRef" @change="getImages" />
       </template>
-    </el-input>
+    </ElInput>
   </div>
 </template>

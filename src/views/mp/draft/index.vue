@@ -6,7 +6,7 @@ import type { NewsItem } from './modules/types'
 
 import { createDraft, deleteDraft, getDraftPage, updateDraft } from '@/api/mp/draft'
 import { submitFreePublish } from '@/api/mp/free-publish'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import DraftTable from './modules/draft-table.vue'
 import NewsForm from './modules/news-form.vue'
@@ -47,8 +47,10 @@ function onAccountChanged(id: number) {
 async function onBeforeDialogClose(onDone: () => void) {
   try {
     await message.confirm('修改内容可能还未保存，确定关闭吗?')
-    onDone()
-  } catch {}
+  } catch {
+    return
+  }
+  onDone()
 }
 
 /** 刷新列表 */
@@ -112,10 +114,12 @@ async function handlePublish(item: MpDraftItem) {
     '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。'
   try {
     await message.confirm(content)
-    await submitFreePublish(accountId.value, mediaId)
-    message.notifySuccess('发布成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await submitFreePublish(accountId.value, mediaId)
+  message.notifySuccess('发布成功')
+  await handleRefresh()
 }
 
 /** 删除草稿 */
@@ -123,10 +127,12 @@ async function handleDelete(item: MpDraftItem) {
   const mediaId = item.mediaId
   try {
     await message.confirm('此操作将永久删除该草稿, 是否继续?')
-    await deleteDraft(accountId.value, mediaId)
-    message.notifySuccess('删除成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDraft(accountId.value, mediaId)
+  message.notifySuccess('删除成功')
+  await handleRefresh()
 }
 </script>
 
@@ -135,18 +141,18 @@ async function handleDelete(item: MpDraftItem) {
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
+      <ElFormItem label="公众号" prop="accountId">
+        <MpAccountSelect auto-select @change="onAccountChanged" />
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleCreate"
@@ -154,9 +160,9 @@ async function handleDelete(item: MpDraftItem) {
           :disabled="accountId === -1"
         >
           <Icon icon="ep:plus" />新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
@@ -178,7 +184,7 @@ async function handleDelete(item: MpDraftItem) {
   </ContentWrap>
 
   <!-- 添加或修改草稿对话框 -->
-  <el-dialog
+  <ElDialog
     :title="isCreating ? '新增图文' : '编辑图文'"
     width="80%"
     v-model="showDialog"
@@ -187,10 +193,10 @@ async function handleDelete(item: MpDraftItem) {
   >
     <NewsForm v-model="newsList" v-loading="isSubmitting" :is-creating="isCreating" />
     <template #footer>
-      <el-button @click="showDialog = false">取 消</el-button>
-      <el-button type="primary" @click="submitForm">提 交</el-button>
+      <ElButton @click="showDialog = false">取 消</ElButton>
+      <ElButton type="primary" @click="submitForm">提 交</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style lang="scss" scoped>

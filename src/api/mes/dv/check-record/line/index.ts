@@ -41,7 +41,7 @@ export const getCheckRecordLinePage = async (params: MesDvCheckRecordLinePageReq
 
 /** 查询设备点检记录明细 */
 export const getCheckRecordLine = async (id: number) => {
-  return await request.get<MesDvCheckRecordLineRespVO>({
+  return await request.get<MesDvCheckRecordLineRespVO | null>({
     url: `/mes/dv/check-record-line/get?id=` + id
   })
 }

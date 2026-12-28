@@ -18,5 +18,5 @@ const content = computed<string | null | undefined>({
 </script>
 
 <template>
-  <el-input type="textarea" :rows="5" placeholder="请输入内容" v-model="content" />
+  <ElInput type="textarea" :rows="5" placeholder="请输入内容" v-model="content" />
 </template>

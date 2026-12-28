@@ -126,5 +126,8 @@ export const useEmoji = () => {
     return false
   }
 
-  return { replaceEmoji, getEmojiList }
+  return {
+    replaceEmoji,
+    getEmojiList
+  }
 }

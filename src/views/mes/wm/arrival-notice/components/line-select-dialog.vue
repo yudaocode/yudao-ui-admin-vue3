@@ -120,7 +120,7 @@ defineExpose({ open })
 <template>
   <Dialog title="到货通知单行选择" v-model="dialogVisible" width="70%">
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -132,32 +132,32 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 单选：radio -->
-        <el-table-column width="50" align="center">
+        <ElTableColumn width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="物料编码" align="center" prop="itemCode" width="120" />
-        <el-table-column label="物料名称" align="center" prop="itemName" min-width="150" />
-        <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
-        <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-        <el-table-column label="到货数量" align="center" prop="arrivalQuantity" width="100" />
-        <el-table-column label="是否检验" align="center" prop="iqcCheckFlag" width="90">
+        </ElTableColumn>
+        <ElTableColumn label="物料编码" align="center" prop="itemCode" width="120" />
+        <ElTableColumn label="物料名称" align="center" prop="itemName" min-width="150" />
+        <ElTableColumn label="规格型号" align="center" prop="specification" min-width="120" />
+        <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+        <ElTableColumn label="到货数量" align="center" prop="arrivalQuantity" width="100" />
+        <ElTableColumn label="是否检验" align="center" prop="iqcCheckFlag" width="90">
           <template #default="scope">
-            <el-tag :type="scope.row.iqcCheckFlag ? 'success' : 'info'" size="small">
+            <ElTag :type="scope.row.iqcCheckFlag ? 'success' : 'info'" size="small">
               {{ scope.row.iqcCheckFlag ? '是' : '否' }}
-            </el-tag>
+            </ElTag>
           </template>
-        </el-table-column>
-        <el-table-column label="合格数量" align="center" prop="qualifiedQuantity" width="100" />
-        <el-table-column label="检验单号" align="center" prop="iqcCode" width="140" />
-        <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      </el-table>
+        </ElTableColumn>
+        <ElTableColumn label="合格数量" align="center" prop="qualifiedQuantity" width="100" />
+        <ElTableColumn label="检验单号" align="center" prop="iqcCode" width="140" />
+        <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      </ElTable>
       <Pagination
         :total="total"
         v-model:page="queryParams.pageNo"
@@ -166,8 +166,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

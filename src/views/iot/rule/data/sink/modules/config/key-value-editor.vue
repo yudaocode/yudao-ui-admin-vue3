@@ -56,19 +56,19 @@ watch(
 
 <template>
   <div v-for="(item, index) in items" :key="index" class="flex mb-2 w-full">
-    <el-input v-model="item.key" class="mr-2" placeholder="键" />
-    <el-input v-model="item.value" placeholder="值" />
-    <el-button class="ml-2" text type="danger" @click="handleRemove(index)">
-      <el-icon>
+    <ElInput v-model="item.key" class="mr-2" placeholder="键" />
+    <ElInput v-model="item.value" placeholder="值" />
+    <ElButton class="ml-2" text type="danger" @click="handleRemove(index)">
+      <ElIcon>
         <Delete />
-      </el-icon>
+      </ElIcon>
       删除
-    </el-button>
+    </ElButton>
   </div>
-  <el-button text type="primary" @click="handleAdd">
-    <el-icon>
+  <ElButton text type="primary" @click="handleAdd">
+    <ElIcon>
       <Plus />
-    </el-icon>
+    </ElIcon>
     {{ addButtonText }}
-  </el-button>
+  </ElButton>
 </template>

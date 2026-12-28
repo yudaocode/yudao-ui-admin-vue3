@@ -184,14 +184,14 @@ defineExpose({ setValues })
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <!-- 参数区单独滚动；生成按钮在下方单独占一行（与 AI 对话左侧底栏的布局方式一致） -->
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-position="top"
       class="min-h-0 flex-1 overflow-y-auto"
     >
-      <el-alert
+      <ElAlert
         v-if="capability.status?.legacy"
         :title="capability.status.legacy"
         type="warning"
@@ -200,8 +200,8 @@ defineExpose({ setValues })
         class="mb-12px"
       />
       <!-- 提示词 -->
-      <el-form-item label="画面描述" prop="prompt">
-        <el-input
+      <ElFormItem label="画面描述" prop="prompt">
+        <ElInput
           v-model="formData.prompt"
           type="textarea"
           :rows="5"
@@ -210,7 +210,7 @@ defineExpose({ setValues })
           placeholder="例如：童话里的小屋应该是什么样子？"
         />
         <div class="mt-8px w-full flex flex-wrap items-center gap-6px">
-          <el-button
+          <ElButton
             size="small"
             type="primary"
             plain
@@ -218,9 +218,9 @@ defineExpose({ setValues })
             @click="handleOptimizePrompt"
           >
             生成专业绘画指令
-          </el-button>
-          <el-button size="small" @click="handleRandomHotWord">随机热词</el-button>
-          <el-tag
+          </ElButton>
+          <ElButton size="small" @click="handleRandomHotWord">随机热词</ElButton>
+          <ElTag
             v-for="hotWord in ImageHotWords"
             :key="hotWord"
             class="cursor-pointer"
@@ -228,12 +228,12 @@ defineExpose({ setValues })
             @click="formData.prompt = hotWord"
           >
             {{ hotWord }}
-          </el-tag>
+          </ElTag>
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 不希望出现的内容 -->
-      <el-form-item v-if="capability.negativePrompt" label="不希望出现的内容" prop="negativePrompt">
-        <el-input
+      <ElFormItem v-if="capability.negativePrompt" label="不希望出现的内容" prop="negativePrompt">
+        <ElInput
           v-model="formData.negativePrompt"
           type="textarea"
           :rows="2"
@@ -241,9 +241,9 @@ defineExpose({ setValues })
           show-word-limit
           placeholder="例如：文字、水印、模糊"
         />
-      </el-form-item>
+      </ElFormItem>
       <!-- 参考图 -->
-      <el-form-item
+      <ElFormItem
         v-if="capability.reference.max > 0"
         :label="`参考图（最多 ${capability.reference.max} 张）`"
       >
@@ -259,9 +259,9 @@ defineExpose({ setValues })
         <div class="text-12px text-[var(--el-text-color-secondary)] leading-18px">
           单张 ≤ {{ capability.reference.maxMb }} MB，{{ acceptText }}
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 尺寸：固定尺寸 / 像素宽高 -->
-      <el-form-item v-if="capability.sizeMode !== 'tier'" label="尺寸">
+      <ElFormItem v-if="capability.sizeMode !== 'tier'" label="尺寸">
         <div class="grid grid-cols-3 w-full gap-8px">
           <div
             v-for="size in capability.sizes"
@@ -284,7 +284,7 @@ defineExpose({ setValues })
           </div>
         </div>
         <div v-if="customSize && capability.custom" class="mt-8px w-full flex items-center gap-8px">
-          <el-input-number
+          <ElInputNumber
             v-model="formData.width"
             :min="capability.custom.min"
             :max="capability.custom.max"
@@ -294,7 +294,7 @@ defineExpose({ setValues })
             class="!w-140px"
           />
           <span>×</span>
-          <el-input-number
+          <ElInputNumber
             v-model="formData.height"
             :min="capability.custom.min"
             :max="capability.custom.max"
@@ -307,48 +307,44 @@ defineExpose({ setValues })
             {{ capability.custom.step }} 的倍数
           </span>
         </div>
-      </el-form-item>
+      </ElFormItem>
       <!-- 尺寸：档位（Seedream） -->
-      <el-form-item v-else label="尺寸档位">
+      <ElFormItem v-else label="尺寸档位">
         <template #label>
           <Tooltip message="按档位提交，画面比例请在描述中说明" title="尺寸档位" />
         </template>
-        <el-radio-group v-model="formData.sizeLevel">
-          <el-radio-button v-for="tier in capability.tiers" :key="tier" :value="tier">
+        <ElRadioGroup v-model="formData.sizeLevel">
+          <ElRadioButton v-for="tier in capability.tiers" :key="tier" :value="tier">
             {{ tier }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
       <!-- 画质 -->
-      <el-form-item v-if="capability.qualities?.length" label="画质">
-        <el-radio-group v-model="formData.quality">
-          <el-radio-button v-for="quality in capability.qualities" :key="quality" :value="quality">
+      <ElFormItem v-if="capability.qualities?.length" label="画质">
+        <ElRadioGroup v-model="formData.quality">
+          <ElRadioButton v-for="quality in capability.qualities" :key="quality" :value="quality">
             {{ quality }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
       <!-- 高级参数 -->
-      <el-collapse v-if="capability.advanced?.length || capability.fixed?.length" class="mb-16px">
-        <el-collapse-item v-if="capability.advanced?.length" title="高级参数" name="advanced">
+      <ElCollapse v-if="capability.advanced?.length || capability.fixed?.length" class="mb-16px">
+        <ElCollapseItem v-if="capability.advanced?.length" title="高级参数" name="advanced">
           <div class="grid grid-cols-2 gap-x-12px">
-            <el-form-item
-              v-for="field in capability.advanced"
-              :key="field.key"
-              :label="field.label"
-            >
-              <el-select
+            <ElFormItem v-for="field in capability.advanced" :key="field.key" :label="field.label">
+              <ElSelect
                 v-if="field.type === 'select'"
                 v-model="formData[field.key]"
                 class="!w-full"
               >
-                <el-option
+                <ElOption
                   v-for="option in field.options"
                   :key="option.value"
                   :label="option.label"
                   :value="option.value"
                 />
-              </el-select>
-              <el-input-number
+              </ElSelect>
+              <ElInputNumber
                 v-else
                 v-model="formData[field.key]"
                 :min="field.min"
@@ -358,12 +354,12 @@ defineExpose({ setValues })
                 controls-position="right"
                 class="!w-full"
               />
-            </el-form-item>
+            </ElFormItem>
           </div>
-        </el-collapse-item>
-        <el-collapse-item v-if="capability.fixed?.length" title="固定参数与写法建议" name="fixed">
-          <el-descriptions :column="1" size="small" border>
-            <el-descriptions-item
+        </ElCollapseItem>
+        <ElCollapseItem v-if="capability.fixed?.length" title="固定参数与写法建议" name="fixed">
+          <ElDescriptions :column="1" size="small" border>
+            <ElDescriptionsItem
               v-for="item in capability.fixed"
               :key="item.name"
               :label="item.name"
@@ -372,19 +368,19 @@ defineExpose({ setValues })
               <span class="text-12px text-[var(--el-text-color-secondary)]"
                 >（{{ item.note }}）</span
               >
-            </el-descriptions-item>
-          </el-descriptions>
+            </ElDescriptionsItem>
+          </ElDescriptions>
           <ul
             class="mb-0 mt-8px pl-18px text-12px text-[var(--el-text-color-secondary)] leading-20px"
           >
             <li v-for="item in capability.guide" :key="item">{{ item }}</li>
           </ul>
-        </el-collapse-item>
-      </el-collapse>
-    </el-form>
+        </ElCollapseItem>
+      </ElCollapse>
+    </ElForm>
     <!-- 生成按钮：在参数区下方单独占一行，不随参数滚动 -->
     <div class="flex-shrink-0 pt-12px">
-      <el-button
+      <ElButton
         type="primary"
         size="large"
         class="w-full"
@@ -392,7 +388,7 @@ defineExpose({ setValues })
         @click="handleSubmit"
       >
         生成图片
-      </el-button>
+      </ElButton>
     </div>
   </div>
 </template>

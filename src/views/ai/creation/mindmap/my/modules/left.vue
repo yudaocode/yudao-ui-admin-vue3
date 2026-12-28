@@ -66,17 +66,17 @@ defineExpose({
         选择模型让 AI 生成导图，或粘贴已有 Markdown 直接渲染
       </div>
     </div>
-    <el-tabs v-model="activeTab">
+    <ElTabs v-model="activeTab">
       <!-- AI 生成 -->
-      <el-tab-pane label="AI 生成" name="ai">
-        <el-form
+      <ElTabPane label="AI 生成" name="ai">
+        <ElForm
           ref="formRef"
           :model="formData"
           :rules="formRules"
           label-position="top"
           @submit.prevent
         >
-          <el-form-item label="模型" required>
+          <ElFormItem label="模型" required>
             <ModelSelect
               v-model="formData.modelId"
               :type="AiModelTypeEnum.CHAT"
@@ -84,10 +84,10 @@ defineExpose({
               class="!w-full"
               @loaded="handleModelLoaded"
             />
-          </el-form-item>
-          <el-form-item label="您的需求" prop="prompt">
+          </ElFormItem>
+          <ElFormItem label="您的需求" prop="prompt">
             <!-- 只在提交时校验，输入时清除错误 -->
-            <el-input
+            <ElInput
               v-model="formData.prompt"
               :rows="8"
               type="textarea"
@@ -98,8 +98,8 @@ defineExpose({
             <div class="w-full text-right text-12px text-[var(--el-text-color-secondary)]">
               {{ formData.prompt.length }} 字
             </div>
-          </el-form-item>
-          <el-button
+          </ElFormItem>
+          <ElButton
             class="!w-full"
             type="primary"
             :loading="isGenerating"
@@ -107,14 +107,14 @@ defineExpose({
             @click="handleSubmit"
           >
             智能生成思维导图
-          </el-button>
-        </el-form>
-      </el-tab-pane>
+          </ElButton>
+        </ElForm>
+      </ElTabPane>
       <!-- 已有 Markdown -->
-      <el-tab-pane label="已有 Markdown" name="markdown">
-        <el-form label-position="top" @submit.prevent>
-          <el-form-item label="Markdown 内容">
-            <el-input
+      <ElTabPane label="已有 Markdown" name="markdown">
+        <ElForm label-position="top" @submit.prevent>
+          <ElFormItem label="Markdown 内容">
+            <ElInput
               v-model="markdown"
               :rows="14"
               type="textarea"
@@ -123,20 +123,20 @@ defineExpose({
             <div class="w-full text-right text-12px text-[var(--el-text-color-secondary)]">
               {{ markdown.length }} 字
             </div>
-          </el-form-item>
-          <el-button
+          </ElFormItem>
+          <ElButton
             class="!w-full"
             type="primary"
             :disabled="isGenerating"
             @click="handleDirectGenerate"
           >
             直接生成
-          </el-button>
+          </ElButton>
           <div class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
             只在本页面渲染，不调用模型、不保存记录
           </div>
-        </el-form>
-      </el-tab-pane>
-    </el-tabs>
+        </ElForm>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

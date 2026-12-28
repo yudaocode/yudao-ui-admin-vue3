@@ -75,60 +75,60 @@ function handleTabChange(tab: string | number) {
         {{ library?.description || '暂无简介' }}
       </div>
     </div>
-    <el-button class="!ml-auto shrink-0" type="primary" @click="emit('search')">
+    <ElButton class="!ml-auto shrink-0" type="primary" @click="emit('search')">
       <Icon icon="ep:search" />搜索文档
-    </el-button>
+    </ElButton>
     <!-- 知识库操作只在主页展示 -->
-    <el-dropdown @command="handleMoreCommand">
-      <el-button>更多</el-button>
+    <ElDropdown @command="handleMoreCommand">
+      <ElButton>更多</ElButton>
       <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item command="collect">
+        <ElDropdownMenu>
+          <ElDropdownItem command="collect">
             {{ library?.favoriteStatus ? '取消关注' : '关注' }}
-          </el-dropdown-item>
-          <el-dropdown-item
+          </ElDropdownItem>
+          <ElDropdownItem
             v-if="writeStatus && library?.adminStatus"
             v-hasPermi="['pms:kb:library:update']"
             command="member"
           >
             成员管理
-          </el-dropdown-item>
-          <el-dropdown-item v-if="library?.exitStatus" command="exit" divided>
+          </ElDropdownItem>
+          <ElDropdownItem v-if="library?.exitStatus" command="exit" divided>
             退出知识库
-          </el-dropdown-item>
-        </el-dropdown-menu>
+          </ElDropdownItem>
+        </ElDropdownMenu>
       </template>
-    </el-dropdown>
+    </ElDropdown>
   </div>
-  <el-tabs v-model="activeTab" class="mb-12px" @tab-change="handleTabChange">
-    <el-tab-pane label="全部文档" name="all" />
-    <el-tab-pane label="我关注的" name="favorite" />
-  </el-tabs>
+  <ElTabs v-model="activeTab" class="mb-12px" @tab-change="handleTabChange">
+    <ElTabPane label="全部文档" name="all" />
+    <ElTabPane label="我关注的" name="favorite" />
+  </ElTabs>
   <div v-loading="favoriteLoading">
-    <el-table
+    <ElTable
       v-if="displayNodes.length"
       :data="displayNodes"
       :show-header="false"
       class="knowledge-content-table"
       @row-click="emit('node-click', $event)"
     >
-      <el-table-column min-width="240">
+      <ElTableColumn min-width="240">
         <template #default="scope">
           <div class="flex cursor-pointer items-center gap-8px">
             <Icon :icon="getKnowledgeTreeNodeIcon(scope.row)" />
             <span>{{ scope.row.label }}</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column align="right" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="right" width="100">
         <template #default="scope">
           <span class="text-12px text-[var(--el-text-color-secondary)]">
             {{ getKnowledgeTreeNodeTypeName(scope.row) }}
           </span>
         </template>
-      </el-table-column>
-    </el-table>
-    <el-empty v-else :description="activeTab === 'favorite' ? '暂无关注内容' : '暂无目录或文档'" />
+      </ElTableColumn>
+    </ElTable>
+    <ElEmpty v-else :description="activeTab === 'favorite' ? '暂无关注内容' : '暂无目录或文档'" />
   </div>
 </template>
 

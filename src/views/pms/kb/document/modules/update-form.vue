@@ -117,15 +117,15 @@ defineExpose({ open })
       <div class="w-full flex items-center justify-between pr-64px">
         <span>编辑文档</span>
         <div class="flex items-center gap-12px">
-          <el-button :loading="formLoading" type="primary" @click="submitForm">保存</el-button>
-          <el-button class="!ml-0" @click="previewing = !previewing">
+          <ElButton :loading="formLoading" type="primary" @click="submitForm">保存</ElButton>
+          <ElButton class="!ml-0" @click="previewing = !previewing">
             {{ previewing ? '返回编辑' : '预览' }}
-          </el-button>
-          <el-button class="!ml-0" @click="dialogVisible = false">取消</el-button>
+          </ElButton>
+          <ElButton class="!ml-0" @click="dialogVisible = false">取消</ElButton>
         </div>
       </div>
     </template>
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -133,13 +133,13 @@ defineExpose({ open })
       label-width="0"
       class="w-full"
     >
-      <el-form-item class="!mb-16px" prop="title">
-        <el-input v-model="formData.title" maxlength="255" placeholder="请输入文档标题" />
-      </el-form-item>
-      <el-form-item class="!mb-16px" label="标签">
+      <ElFormItem class="!mb-16px" prop="title">
+        <ElInput v-model="formData.title" maxlength="255" placeholder="请输入文档标题" />
+      </ElFormItem>
+      <ElFormItem class="!mb-16px" label="标签">
         <KnowledgeDocumentLabelSelect v-model="formData.labelIds" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.type === PmsKnowledgeDocumentType.RICH_TEXT"
         class="!mb-0"
         prop="content"
@@ -152,15 +152,15 @@ defineExpose({ open })
         <div v-else class="w-full min-w-0">
           <Editor class="w-full" v-model="formData.content" height="calc(100vh - 120px)" />
         </div>
-      </el-form-item>
-      <el-form-item v-else class="!mb-0" prop="content">
+      </ElFormItem>
+      <ElFormItem v-else class="!mb-0" prop="content">
         <FileUpload
           v-model="formData.content"
           :max-size="PmsKnowledgeUploadFileSize"
           @update:model-value="handleFileChange"
           @update:file-size="handleFileSizeChange"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </Dialog>
 </template>

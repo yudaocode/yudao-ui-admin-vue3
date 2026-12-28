@@ -25,27 +25,27 @@ watch(
 </script>
 
 <template>
-  <el-form-item
+  <ElFormItem
     :rules="[{ required: true, message: '请选择事件类型', trigger: 'change' }]"
     label="事件类型"
     prop="event.type"
   >
-    <el-radio-group v-model="thingModelEvent.type">
-      <el-radio
+    <ElRadioGroup v-model="thingModelEvent.type">
+      <ElRadio
         v-for="eventType in Object.values(IoTThingModelEventTypeEnum)"
         :key="eventType.value"
         :value="eventType.value"
       >
         {{ eventType.label }}
-      </el-radio>
-    </el-radio-group>
-  </el-form-item>
-  <el-form-item label="输出参数">
+      </ElRadio>
+    </ElRadioGroup>
+  </ElFormItem>
+  <ElFormItem label="输出参数">
     <ThingModelInputOutputParam
       v-model="thingModelEvent.outputParams"
       :direction="IoTThingModelParamDirectionEnum.OUTPUT"
     />
-  </el-form-item>
+  </ElFormItem>
 </template>
 
 <style lang="scss" scoped>

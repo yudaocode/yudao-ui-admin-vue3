@@ -20,7 +20,7 @@ const formData = useVModel(props, 'modelValue', emit)
 </script>
 
 <template>
-  <el-card class="border border-[var(--el-border-color-light)] rounded-8px mb-10px" shadow="never">
+  <ElCard class="border border-[var(--el-border-color-light)] rounded-8px mb-10px" shadow="never">
     <template #header>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-8px">
@@ -34,34 +34,34 @@ const formData = useVModel(props, 'modelValue', emit)
     </template>
 
     <div class="p-0">
-      <el-row :gutter="24" class="mb-24px">
-        <el-col :span="12">
-          <el-form-item label="场景名称" prop="name" required>
-            <el-input
+      <ElRow :gutter="24" class="mb-24px">
+        <ElCol :span="12">
+          <ElFormItem label="场景名称" prop="name" required>
+            <ElInput
               v-model="formData.name"
               placeholder="请输入场景名称"
               maxlength="50"
               show-word-limit
               clearable
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="场景状态" prop="status" required>
-            <el-radio-group v-model="formData.status">
-              <el-radio
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="场景状态" prop="status" required>
+            <ElRadioGroup v-model="formData.status">
+              <ElRadio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
                 :label="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="场景描述" prop="description">
-        <el-input
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="场景描述" prop="description">
+        <ElInput
           v-model="formData.description"
           type="textarea"
           placeholder="请输入场景描述（可选）"
@@ -70,9 +70,9 @@ const formData = useVModel(props, 'modelValue', emit)
           show-word-limit
           resize="none"
         />
-      </el-form-item>
+      </ElFormItem>
     </div>
-  </el-card>
+  </ElCard>
 </template>
 
 <style scoped>

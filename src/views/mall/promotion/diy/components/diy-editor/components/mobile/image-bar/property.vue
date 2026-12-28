@@ -16,8 +16,8 @@ const formData = useVModel(props, 'modelValue', emit)
 
 <template>
   <ComponentContainerProperty v-model="formData.style">
-    <el-form label-width="80px" :model="formData">
-      <el-form-item label="上传图片" prop="imgUrl">
+    <ElForm label-width="80px" :model="formData">
+      <ElFormItem label="上传图片" prop="imgUrl">
         <ImageUpload
           v-model="formData.imgUrl"
           draggable="false"
@@ -27,10 +27,10 @@ const formData = useVModel(props, 'modelValue', emit)
         >
           <template #tip> 建议宽度750 </template>
         </ImageUpload>
-      </el-form-item>
-      <el-form-item label="链接" prop="url">
+      </ElFormItem>
+      <ElFormItem label="链接" prop="url">
         <AppLinkInput v-model="formData.url" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </ComponentContainerProperty>
 </template>

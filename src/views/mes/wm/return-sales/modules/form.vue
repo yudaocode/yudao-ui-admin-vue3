@@ -25,14 +25,13 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / stock / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isStock = computed(() => formType.value === 'stock') // 是否为上架模式
 const isFinish = computed(() => formType.value === 'finish') // 是否为执行退货模式
 const isDetail = computed(() => ['detail', 'finish'].includes(formType.value))
 const isHeaderReadonly = computed(() => ['stock', 'detail', 'finish'].includes(formType.value))
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles = {
     create: '新增销售退货单',
     update: '编辑销售退货单',
@@ -42,6 +41,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmReturnSalesRespVO> = {
   id: undefined,
   code: undefined,
@@ -78,7 +78,13 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getReturnSales(id)
+      const data = await getReturnSales(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -103,14 +109,14 @@ async function submitForm() {
     const data = formData.value as MesWmReturnSalesSaveReqVO
     if (formType.value === 'create') {
       const res = await createReturnSales(data)
-      message.success('新增成功')
+      message.success('操作成功')
       // 创建成功后，更新表单数据和状态为编辑模式
       formData.value.id = res
       formData.value.status = MesWmReturnSalesStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateReturnSales(data)
-      message.success('修改成功')
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)
@@ -130,7 +136,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该销售退货单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmReturnSalesSaveReqVO
@@ -141,7 +151,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -149,18 +158,21 @@ async function handleSubmit() {
 
 /** 执行上架 */
 async function handleStock() {
+  // 校验退货数量与上架明细数量是否一致
+  const quantityMatch = await checkReturnSalesQuantity(formData.value.id!)
   try {
-    // 校验退货数量与上架明细数量是否一致
-    const quantityMatch = await checkReturnSalesQuantity(formData.value.id!)
     await message.confirm(
       quantityMatch ? '确认执行上架？' : '退货数量与上架数量不一致，确认执行上架？'
     )
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await stockReturnSales(formData.value.id!)
     message.success('上架成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -170,12 +182,15 @@ async function handleStock() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行退货？执行后将进入待上架状态。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishReturnSales(formData.value.id!)
     message.success('执行退货成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -192,8 +207,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
-    <el-form
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -201,48 +216,48 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="退货单编号" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="退货单编号" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入退货单编号"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode" :disabled="isHeaderReadonly"> 生成 </el-button>
+                <ElButton @click="generateCode" :disabled="isHeaderReadonly"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="退货单名称" prop="name">
-            <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="退货单名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入退货单名称"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="销售订单号" prop="salesOrderCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="销售订单号" prop="salesOrderCode">
+            <ElInput
               v-model="formData.salesOrderCode"
               placeholder="请输入销售订单号"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="客户" prop="clientId">
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="客户" prop="clientId">
             <MdClientSelect v-model="formData.clientId" :disabled="isHeaderReadonly" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="退货日期" prop="returnDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="退货日期" prop="returnDate">
+            <ElDatePicker
               v-model="formData.returnDate"
               type="date"
               value-format="x"
@@ -250,37 +265,37 @@ defineExpose({ open })
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="退货原因" prop="returnReason">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="退货原因" prop="returnReason">
+            <ElInput
               v-model="formData.returnReason"
               type="textarea"
               placeholder="请输入退货原因"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 非新建模式展示行项目信息（退货物料） -->
     <template v-if="formData.id">
-      <el-divider content-position="center">物料信息</el-divider>
+      <ElDivider content-position="center">物料信息</ElDivider>
       <ReturnSalesLineList
         :return-id="formData.id"
         :form-type="formType"
@@ -289,10 +304,10 @@ defineExpose({ open })
       />
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesWmReturnSalesStatusEnum.PREPARE"
         v-hasPermi="['mes:wm-return-sales:submit']"
         @click="handleSubmit"
@@ -300,14 +315,14 @@ defineExpose({ open })
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button v-if="isStock" @click="handleStock" type="primary" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isStock" @click="handleStock" type="primary" :disabled="formLoading">
         执行上架
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
         执行退货
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

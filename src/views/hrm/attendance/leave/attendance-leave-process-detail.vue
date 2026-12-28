@@ -1,0 +1,71 @@
+<script lang="ts" setup>
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import { parseId } from '@/utils'
+
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
+
+defineOptions({ name: 'HrmAttendanceLeaveProcessDetail' })
+
+const props = defineProps<{ id: string }>() // 组件属性
+const loading = ref(false) // 加载中
+const leave = ref<HrmAttendanceLeaveRespVO>() // 请假详情
+
+/** 获取请假详情 */
+async function getLeave() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  loading.value = true
+  try {
+    leave.value = await getAttendanceLeave(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(() => props.id, getLeave, { immediate: true })
+</script>
+
+<template>
+  <div v-loading="loading" class="leave-process-detail">
+    <div class="form-title">员工请假申请</div>
+    <ElDescriptions v-if="leave" :column="2" border>
+      <ElDescriptionsItem label="员工姓名">{{ leave.employeeName }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="请假类型">
+        <DictTag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="leave.type" />
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="开始时间">
+        {{ formatDateTime(leave.startTime) }}
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="结束时间">
+        {{ formatDateTime(leave.endTime) }}
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请假天数">{{ leave.day }} 天</ElDescriptionsItem>
+      <ElDescriptionsItem label="审批状态">
+        <DictTag
+          v-if="leave.approvalStatus !== undefined"
+          :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
+          :value="leave.approvalStatus"
+        />
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="请假事由" :span="2">{{ leave.reason }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="备注" :span="2">{{ leave.remark }}</ElDescriptionsItem>
+    </ElDescriptions>
+  </div>
+</template>
+
+<style scoped>
+.leave-process-detail {
+  min-height: 220px;
+  padding: 4px 0 20px;
+}
+
+.form-title {
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+</style>

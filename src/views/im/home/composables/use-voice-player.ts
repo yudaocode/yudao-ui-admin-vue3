@@ -1,5 +1,3 @@
-import { ref } from 'vue'
-
 /**
  * 语音播放全局互斥
  *
@@ -79,5 +77,9 @@ export function useVoicePlayer() {
   function isPlaying(key: VoiceKey): boolean {
     return currentTask.value?.key === key
   }
-  return { isPlaying, play, stop }
+  return {
+    isPlaying,
+    play,
+    stop
+  }
 }

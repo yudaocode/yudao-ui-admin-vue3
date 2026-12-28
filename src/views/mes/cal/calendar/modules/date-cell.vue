@@ -44,7 +44,12 @@ const lunarInfo = computed(() => {
       lunarText: lunarMonthName + lunarDayName // 兜底：显示农历月日，如 正月初一
     }
   } catch {
-    return { solarFestival: null, lunarFestival: null, termName: null, lunarText: '' }
+    return {
+      solarFestival: null,
+      lunarFestival: null,
+      termName: null,
+      lunarText: ''
+    }
   }
 }) // 解析当天的农历、节气、节日信息
 
@@ -66,8 +71,8 @@ const hasFestivalDay = computed(() => {
       <span class="text-16px font-500" :class="{ 'text-#f56c6c': isWeekend }">
         {{ dayNumber }}
       </span>
-      <el-tag v-if="isHoliday" size="small" effect="dark" type="success">休</el-tag>
-      <el-tag v-else size="small" effect="dark"> 班 </el-tag>
+      <ElTag v-if="isHoliday" size="small" effect="dark" type="success">休</ElTag>
+      <ElTag v-else size="small" effect="dark"> 班 </ElTag>
     </div>
     <!-- 农历 / 节气 / 节日显示 -->
     <div

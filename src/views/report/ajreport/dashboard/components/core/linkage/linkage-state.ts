@@ -2,7 +2,6 @@
  * 大屏组件联动的运行时状态：只是内存里的 Vue reactive，不持久化。
  * 联动配置随各组件的 setup.componentLinkage 保存在大屏数据里；查看器加载大屏时逐个组件登记到这里，设计器、查看器卸载时清空。
  */
-import { reactive } from 'vue'
 
 /** 联动参数映射：源组件的 originKey -> 目标组件取数参数的 targetKey（组件 setup.componentLinkage 里保存的结构） */
 export interface LinkageParam {

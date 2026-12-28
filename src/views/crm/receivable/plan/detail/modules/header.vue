@@ -12,11 +12,11 @@ const { receivablePlan } = defineProps<{ receivablePlan: CrmReceivablePlanRespVO
   <div>
     <div class="flex items-start justify-between">
       <div>
-        <el-col>
-          <el-row>
+        <ElCol>
+          <ElRow>
             <span class="text-xl font-bold">第 {{ receivablePlan.period }} 期</span>
-          </el-row>
-        </el-col>
+          </ElRow>
+        </ElCol>
       </div>
       <div>
         <!-- 右上：按钮 -->
@@ -25,23 +25,23 @@ const { receivablePlan } = defineProps<{ receivablePlan: CrmReceivablePlanRespVO
     </div>
   </div>
   <ContentWrap class="mt-10px">
-    <el-descriptions :column="5" direction="vertical">
-      <el-descriptions-item label="客户名称">
+    <ElDescriptions :column="5" direction="vertical">
+      <ElDescriptionsItem label="客户名称">
         {{ receivablePlan.customerName }}
-      </el-descriptions-item>
-      <el-descriptions-item label="合同编号">{{ receivablePlan.contractNo }}</el-descriptions-item>
-      <el-descriptions-item label="计划回款金额">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="合同编号">{{ receivablePlan.contractNo }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="计划回款金额">
         {{ formatYuan(receivablePlan.price) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="计划回款日期">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="计划回款日期">
         {{ formatDateTime(receivablePlan.returnTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="实际回款金额">
-        <el-text v-if="receivablePlan.receivable">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="实际回款金额">
+        <ElText v-if="receivablePlan.receivable">
           {{ formatYuan(receivablePlan.receivable.price) }}
-        </el-text>
-        <el-text v-else>{{ formatYuan(0) }}</el-text>
-      </el-descriptions-item>
-    </el-descriptions>
+        </ElText>
+        <ElText v-else>{{ formatYuan(0) }}</ElText>
+      </ElDescriptionsItem>
+    </ElDescriptions>
   </ContentWrap>
 </template>

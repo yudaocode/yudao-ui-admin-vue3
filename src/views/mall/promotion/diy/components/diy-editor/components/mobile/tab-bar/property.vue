@@ -28,10 +28,10 @@ function handleThemeChange() {
 <template>
   <div class="tab-bar">
     <!-- 表单 -->
-    <el-form :model="formData" label-width="80px">
-      <el-form-item label="主题" prop="theme">
-        <el-select v-model="formData!.theme" @change="handleThemeChange">
-          <el-option
+    <ElForm :model="formData" label-width="80px">
+      <ElFormItem label="主题" prop="theme">
+        <ElSelect v-model="formData!.theme" @change="handleThemeChange">
+          <ElOption
             v-for="(theme, index) in THEME_LIST"
             :key="index"
             :label="theme.name"
@@ -43,32 +43,32 @@ function handleThemeChange() {
                 <span>{{ theme.name }}</span>
               </div>
             </template>
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="默认颜色">
+          </ElOption>
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="默认颜色">
         <ColorInput v-model="formData!.style.color" />
-      </el-form-item>
-      <el-form-item label="选中颜色">
+      </ElFormItem>
+      <ElFormItem label="选中颜色">
         <ColorInput v-model="formData!.style.activeColor" />
-      </el-form-item>
-      <el-form-item label="导航背景">
-        <el-radio-group v-model="formData!.style.bgType">
-          <el-radio-button value="color">纯色</el-radio-button>
-          <el-radio-button value="img">图片</el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="选择颜色" v-if="formData!.style.bgType === 'color'">
+      </ElFormItem>
+      <ElFormItem label="导航背景">
+        <ElRadioGroup v-model="formData!.style.bgType">
+          <ElRadioButton value="color">纯色</ElRadioButton>
+          <ElRadioButton value="img">图片</ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="选择颜色" v-if="formData!.style.bgType === 'color'">
         <ColorInput v-model="formData!.style.bgColor" />
-      </el-form-item>
-      <el-form-item label="选择图片" v-if="formData!.style.bgType === 'img'">
+      </ElFormItem>
+      <ElFormItem label="选择图片" v-if="formData!.style.bgType === 'img'">
         <ImageUpload v-model="formData!.style.bgImg" width="100%" height="50px" class="min-w-200px">
           <template #tip> 建议尺寸 375 * 50 </template>
         </ImageUpload>
-      </el-form-item>
+      </ElFormItem>
 
-      <el-text tag="p">图标设置</el-text>
-      <el-text type="info" size="small"> 拖动左上角的小圆点可对其排序, 图标建议尺寸 44*44 </el-text>
+      <ElText tag="p">图标设置</ElText>
+      <ElText type="info" size="small"> 拖动左上角的小圆点可对其排序, 图标建议尺寸 44*44 </ElText>
       <Draggable v-model="formData.items" :limit="5">
         <template #default="{ element }">
           <div class="m-b-8px flex items-center justify-around">
@@ -80,7 +80,7 @@ function handleThemeChange() {
                 :show-delete="false"
                 :show-btn-text="false"
               />
-              <el-text size="small">未选中</el-text>
+              <ElText size="small">未选中</ElText>
             </div>
             <div>
               <ImageUpload
@@ -90,17 +90,17 @@ function handleThemeChange() {
                 :show-delete="false"
                 :show-btn-text="false"
               />
-              <el-text>已选中</el-text>
+              <ElText>已选中</ElText>
             </div>
           </div>
-          <el-form-item prop="text" label="文字" label-width="48px" class="m-b-8px!">
-            <el-input v-model="element.text" placeholder="请输入文字" />
-          </el-form-item>
-          <el-form-item prop="url" label="链接" label-width="48px" class="m-b-0!">
+          <ElFormItem prop="text" label="文字" label-width="48px" class="m-b-8px!">
+            <ElInput v-model="element.text" placeholder="请输入文字" />
+          </ElFormItem>
+          <ElFormItem prop="url" label="链接" label-width="48px" class="m-b-0!">
             <AppLinkInput v-model="element.url" />
-          </el-form-item>
+          </ElFormItem>
         </template>
       </Draggable>
-    </el-form>
+    </ElForm>
   </div>
 </template>

@@ -41,7 +41,7 @@ onMounted(getProductList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     @update:model-value="handleChange"
     placeholder="请选择产品"
@@ -50,7 +50,7 @@ onMounted(getProductList)
     class="w-full"
     :loading="productLoading"
   >
-    <el-option
+    <ElOption
       v-for="product in productList"
       :key="product.id"
       :label="product.name"
@@ -67,6 +67,6 @@ onMounted(getProductList)
         </div>
         <DictTag :type="DICT_TYPE.IOT_PRODUCT_STATUS" :value="product.status" />
       </div>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

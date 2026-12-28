@@ -6,7 +6,7 @@ import {
   fillPerformanceAssessmentQuota,
   getPerformanceAssessment
 } from '@/api/hrm/portal/performance/assessment'
-import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils'
+import { averageWeights, isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })
 
@@ -27,7 +27,7 @@ const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const dimensionGroups = computed<DimensionGroup[]>(() => {
   const groups = new Map<string, DimensionGroup>()
   for (const dimension of detail.value.dimensions || []) {
@@ -102,6 +102,24 @@ function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1)
   }
+}
+
+/** 平均分配新增指标权重：预置指标权重固定，新增指标均分剩余权重 */
+function averageQuotaWeight(group: DimensionGroup) {
+  const customQuotas = group.quotas.filter((quota) => !quota.preset)
+  const presetWeight = group.quotas
+    .filter((quota) => quota.preset)
+    .reduce((total, quota) => total + Number(quota.weight || 0), 0)
+  const remainingWeight = Number((100 - presetWeight).toFixed(2))
+  // 每项至少 0.01%
+  if (Math.round(remainingWeight * 100) < customQuotas.length) {
+    message.warning(`${group.name}扣除预置指标后的剩余权重不足，无法平均分配`)
+    return
+  }
+  const weights = averageWeights(customQuotas.length, remainingWeight)
+  customQuotas.forEach((quota, index) => {
+    quota.weight = weights[index]
+  })
 }
 
 /** 校验绩效指标 */
@@ -197,7 +215,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="drawerVisible" title="制定绩效指标" size="960px" destroy-on-close>
+  <ElDrawer v-model="drawerVisible" title="制定绩效指标" size="960px" destroy-on-close>
     <div v-loading="loading">
       <div class="mb-18px flex items-center justify-between gap-16px">
         <div>
@@ -206,10 +224,10 @@ defineExpose({ open })
             {{ detail.name }}
           </div>
         </div>
-        <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="detail.stageType ?? 0" />
+        <DictTag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="detail.stageType ?? 0" />
       </div>
 
-      <el-alert
+      <ElAlert
         v-if="detail.targetConfirmationResult === 0"
         class="mb-16px"
         :closable="false"
@@ -218,7 +236,7 @@ defineExpose({ open })
         :title="`目标已退回：${detail.targetConfirmationComment || '请调整后重新提交'}`"
       />
 
-      <el-alert
+      <ElAlert
         class="mb-16px"
         :closable="false"
         type="info"
@@ -245,7 +263,17 @@ defineExpose({ open })
             >
               指标权重 {{ weightTotal(group) }}%
             </span>
-            <el-button
+            <ElButton
+              v-if="group.allowEdit"
+              :disabled="
+                detail.stageType !== HrmPerformanceStageType.FILL_QUOTA ||
+                group.quotas.every((quota) => quota.preset)
+              "
+              @click="averageQuotaWeight(group)"
+            >
+              平均分配
+            </ElButton>
+            <ElButton
               v-if="group.allowEdit"
               :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
               plain
@@ -253,51 +281,51 @@ defineExpose({ open })
               @click="addQuota(group)"
             >
               <Icon icon="ep:plus" class="mr-5px" />新增指标
-            </el-button>
+            </ElButton>
           </div>
         </div>
 
-        <el-table :data="group.quotas" border>
-          <el-table-column label="指标名称" min-width="170">
+        <ElTable :data="group.quotas" border>
+          <ElTableColumn label="指标名称" min-width="170">
             <template #default="scope">
               <div v-if="scope.row.preset" class="flex items-center justify-between gap-8px">
                 <span>{{ scope.row.name }}</span>
-                <el-tag size="small" type="info" effect="plain">预置</el-tag>
+                <ElTag size="small" type="info" effect="plain">预置</ElTag>
               </div>
-              <el-input
+              <ElInput
                 v-else
                 v-model="scope.row.name"
                 maxlength="255"
                 placeholder="请输入指标名称"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="指标说明" min-width="180">
+          </ElTableColumn>
+          <ElTableColumn label="指标说明" min-width="180">
             <template #default="scope">
               <span v-if="scope.row.preset">{{ scope.row.description }}</span>
-              <el-input
+              <ElInput
                 v-else
                 v-model="scope.row.description"
                 maxlength="1000"
                 placeholder="请输入指标说明"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="考核标准" min-width="210">
+          </ElTableColumn>
+          <ElTableColumn label="考核标准" min-width="210">
             <template #default="scope">
               <span v-if="scope.row.preset">{{ scope.row.standard }}</span>
-              <el-input
+              <ElInput
                 v-else
                 v-model="scope.row.standard"
                 maxlength="1000"
                 placeholder="请输入考核标准"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="指标权重" width="125">
+          </ElTableColumn>
+          <ElTableColumn label="指标权重" width="125">
             <template #default="scope">
               <span v-if="scope.row.preset">{{ scope.row.weight || 0 }}%</span>
-              <el-input-number
+              <ElInputNumber
                 v-else
                 v-model="scope.row.weight"
                 :min="0.01"
@@ -308,32 +336,32 @@ defineExpose({ open })
                 class="!w-1/1"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="评分方式" width="120">
+          </ElTableColumn>
+          <ElTableColumn label="评分方式" width="120">
             <template #default="scope">
               <span v-if="scope.row.preset">
                 {{ isCompletionRateQuota(scope.row.scoreType) ? '完成率' : '直接输入' }}
               </span>
-              <el-select v-else v-model="scope.row.scoreType" class="!w-1/1">
-                <el-option label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
-                <el-option label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
-              </el-select>
+              <ElSelect v-else v-model="scope.row.scoreType" class="!w-1/1">
+                <ElOption label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
+                <ElOption label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
+              </ElSelect>
             </template>
-          </el-table-column>
-          <el-table-column label="目标值" min-width="130">
+          </ElTableColumn>
+          <ElTableColumn label="目标值" min-width="130">
             <template #default="scope">
               <span v-if="!group.allowEdit">{{ scope.row.targetValue }}</span>
-              <el-input
+              <ElInput
                 v-else
                 v-model="scope.row.targetValue"
                 maxlength="1000"
                 :placeholder="isCompletionRateQuota(scope.row.scoreType) ? '大于 0 的数字' : '选填'"
               />
             </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center" width="72">
+          </ElTableColumn>
+          <ElTableColumn label="操作" align="center" width="72">
             <template #default="scope">
-              <el-button
+              <ElButton
                 v-if="!scope.row.preset"
                 link
                 type="danger"
@@ -341,25 +369,25 @@ defineExpose({ open })
                 @click="removeQuota(scope.row)"
               >
                 <Icon icon="ep:delete" />
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
       </section>
 
-      <el-empty v-if="!dimensionGroups.length" description="暂无可填写指标" />
+      <ElEmpty v-if="!dimensionGroups.length" description="暂无可填写指标" />
     </div>
 
     <template #footer>
-      <el-button @click="drawerVisible = false">取 消</el-button>
-      <el-button
+      <ElButton @click="drawerVisible = false">取 消</ElButton>
+      <ElButton
         :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
         :loading="submitting"
         type="primary"
         @click="submitQuota"
       >
         提交指标
-      </el-button>
+      </ElButton>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

@@ -26,35 +26,35 @@ defineExpose({
 </script>
 
 <template>
-  <el-form ref="formRef" :model="modelData" :rules="formRules" label-width="120px">
-    <el-row>
-      <el-col :span="24">
-        <el-form-item label="流程标识" prop="code">
-          <el-input v-model="modelData.code" placeholder="请输入流程标识" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24">
-        <el-form-item label="流程名称" prop="name">
-          <el-input v-model="modelData.name" placeholder="请输入流程名称" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="24">
-        <el-form-item label="状态" prop="status">
-          <el-select v-model="modelData.status" placeholder="请选择状态">
-            <el-option
+  <ElForm ref="formRef" :model="modelData" :rules="formRules" label-width="120px">
+    <ElRow>
+      <ElCol :span="24">
+        <ElFormItem label="流程标识" prop="code">
+          <ElInput v-model="modelData.code" placeholder="请输入流程标识" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24">
+        <ElFormItem label="流程名称" prop="name">
+          <ElInput v-model="modelData.name" placeholder="请输入流程名称" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24">
+        <ElFormItem label="状态" prop="status">
+          <ElSelect v-model="modelData.status" placeholder="请选择状态">
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="24">
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="modelData.remark" :rows="2" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-col>
-    </el-row>
-  </el-form>
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="24">
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="modelData.remark" :rows="2" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+  </ElForm>
 </template>

@@ -37,7 +37,7 @@ export const getProductUnitPage = async (params: ErpProductUnitPageReqVO) => {
 }
 
 /** 查询产品单位精简列表 */
-export const getProductUnitSimpleList = async () => {
+export const getSimpleProductUnitList = async () => {
   return await request.get<ErpProductUnitRespVO[]>({ url: `/erp/product-unit/simple-list` })
 }
 

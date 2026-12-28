@@ -17,7 +17,6 @@ import { KnowledgeForm } from '../components'
 defineOptions({ name: 'AiKnowledgeConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 
 const loading = ref(true)
@@ -99,21 +98,25 @@ async function handleRebuildIndex(row: AiKnowledgeRespVO) {
     await message.confirm(
       `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`
     )
-    await rebuildKnowledgeIndex(row.id!)
-    message.success('已开始后台重建，可在列表查看状态')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await rebuildKnowledgeIndex(row.id!)
+  message.success('已开始后台重建，可在列表查看状态')
+  await handleRefresh()
 }
 
 /** 删除按钮操作 */
 async function handleDelete(row: AiKnowledgeRespVO) {
+  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
   try {
-    const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : ''
     await message.delConfirm(`${agentTip}是否确认删除该知识库？`)
-    await deleteKnowledgeMy(row.id!)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeMy(row.id!)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 打开知识库市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
@@ -134,70 +137,68 @@ onBeforeUnmount(() => {
   <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="95px"
     >
-      <el-form-item label="知识库名称" prop="name">
-        <el-input
+      <ElFormItem label="知识库名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入知识库名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择是否启用"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm('create')">
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button @click="openMarket">
-          <Icon icon="ep:shop" class="mr-5px" /> 知识库市场
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+        <ElButton @click="openMarket"> <Icon icon="ep:shop" class="mr-5px" /> 知识库市场 </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="编号" align="center" prop="id" width="80" />
-      <el-table-column label="知识库" min-width="200">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="编号" align="center" prop="id" width="80" />
+      <ElTableColumn label="知识库" min-width="200">
         <template #default="scope">
           <div class="flex items-center">
-            <el-avatar :size="32" :src="scope.row.avatar" class="mr-8px flex-shrink-0">
+            <ElAvatar :size="32" :src="scope.row.avatar" class="mr-8px flex-shrink-0">
               {{ scope.row.name?.slice(0, 1) }}
-            </el-avatar>
+            </ElAvatar>
             <span class="truncate">{{ scope.row.name }}</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="检索方式" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="检索方式" align="center" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE" :value="scope.row.retrievalMode" />
         </template>
-      </el-table-column>
-      <el-table-column label="全文索引" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="全文索引" align="center" width="100">
         <template #default="scope">
           <DictTag
             v-if="scope.row.retrievalMode !== KnowledgeRetrievalModeEnum.VECTOR"
@@ -206,39 +207,37 @@ onBeforeUnmount(() => {
           />
           <span v-else>未使用</span>
         </template>
-      </el-table-column>
-      <el-table-column label="文档数" align="center" prop="documentCount" width="80" />
-      <el-table-column label="引用 Agent" align="center" prop="agentCount" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="文档数" align="center" prop="documentCount" width="80" />
+      <ElTableColumn label="引用 Agent" align="center" prop="agentCount" width="100">
         <template #default="scope">{{ scope.row.agentCount ?? 0 }}</template>
-      </el-table-column>
-      <el-table-column label="向量模型" align="center" prop="embeddingModelName" min-width="220" />
-      <el-table-column label="状态" align="center" prop="status" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="向量模型" align="center" prop="embeddingModelName" min-width="220" />
+      <ElTableColumn label="状态" align="center" prop="status" width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="right" width="260px" fixed="right">
+      <ElTableColumn label="操作" align="right" width="260px" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('update', scope.row.id)"
-            >编辑</el-button
-          >
-          <el-button link type="primary" @click="handleDocument(scope.row)">文档</el-button>
-          <el-button link type="primary" @click="handleRetrieval(scope.row.id)">召回测试</el-button>
-          <el-dropdown
+          <ElButton link type="primary" @click="handleForm('update', scope.row.id)">编辑</ElButton>
+          <ElButton link type="primary" @click="handleDocument(scope.row)">文档</ElButton>
+          <ElButton link type="primary" @click="handleRetrieval(scope.row.id)">召回测试</ElButton>
+          <ElDropdown
             class="ml-12px align-middle"
             @command="(command: string) => handleCommand(command, scope.row)"
           >
-            <el-button link type="primary">更多</el-button>
+            <ElButton link type="primary">更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
+              <ElDropdownMenu>
+                <ElDropdownItem
                   command="rebuild"
                   :disabled="
                     scope.row.retrievalMode === KnowledgeRetrievalModeEnum.VECTOR ||
@@ -250,16 +249,16 @@ onBeforeUnmount(() => {
                       ? '重试全文索引'
                       : '重建全文索引'
                   }}
-                </el-dropdown-item>
-                <el-dropdown-item command="delete" class="!text-[var(--el-color-danger)]">
+                </ElDropdownItem>
+                <ElDropdownItem command="delete" class="!text-[var(--el-color-danger)]">
                   删除
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

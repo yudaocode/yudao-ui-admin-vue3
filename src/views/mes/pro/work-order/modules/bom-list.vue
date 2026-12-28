@@ -30,7 +30,6 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const isEditable = computed(
   () =>
@@ -70,29 +69,28 @@ function handleGenerateWorkOrder(row: any) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteWorkOrderBom(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getBomList()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteWorkOrderBom(id)
+  message.success('删除成功')
+  // 刷新列表
+  await getBomList()
 }
 
 const dialogVisible = ref(false)
+const title = computed(() => (formData.value.id ? '编辑 BOM 物料' : '添加 BOM 物料'))
 const formLoading = ref(false)
-const bomFormType = ref('create')
-const dialogTitle = computed(() =>
-  bomFormType.value === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料'
-)
 const formRef = ref<FormInstance>()
-const formData = ref({
-  id: undefined as number | undefined,
-  workOrderId: undefined as number | undefined,
-  itemId: undefined as number | undefined,
-  itemName: undefined as string | undefined,
-  unitMeasureName: undefined as string | undefined,
-  quantity: undefined as number | undefined,
-  remark: undefined as string | undefined
+const formData = ref<Partial<MesProWorkOrderBomRespVO>>({
+  id: undefined,
+  workOrderId: undefined,
+  itemId: undefined,
+  itemName: undefined,
+  unitMeasureName: undefined,
+  quantity: undefined,
+  remark: undefined
 })
 const formRules = reactive<FormRules>({
   itemId: [{ required: true, message: '物料不能为空', trigger: 'change' }],
@@ -121,14 +119,13 @@ function handleBomItemChange(bom: MesMdProductBomRespVO | undefined) {
 }
 
 /** 打开 BOM 弹窗 */
-function handleForm(type: string, row?: any) {
+function handleForm(row?: MesProWorkOrderBomRespVO) {
   resetForm()
-  bomFormType.value = type
   dialogVisible.value = true
-  if (type === 'create') {
-    formData.value.workOrderId = props.workOrderId
-  } else {
+  if (row) {
     formData.value = { ...row }
+  } else {
+    formData.value.workOrderId = props.workOrderId
   }
 }
 
@@ -143,13 +140,12 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesProWorkOrderBomSaveReqVO
-    if (bomFormType.value === 'create') {
-      await createWorkOrderBom(data)
-      message.success(t('common.createSuccess'))
-    } else {
+    if (formData.value.id) {
       await updateWorkOrderBom(data)
-      message.success(t('common.updateSuccess'))
+    } else {
+      await createWorkOrderBom(data)
     }
+    message.success('操作成功')
     dialogVisible.value = false
     await getBomList()
   } finally {
@@ -165,24 +161,24 @@ onMounted(getBomList)
   <div class="overflow-hidden">
     <!-- 操作按钮 -->
     <div v-if="isEditable" class="mb-10px">
-      <el-button type="primary" plain @click="handleForm('create')">
+      <ElButton type="primary" plain @click="handleForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 添加物料
-      </el-button>
+      </ElButton>
     </div>
     <!-- BOM 列表 -->
-    <el-table v-loading="loading" :data="bomList" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="BOM 物料编码" align="center" prop="itemCode" width="120" />
-      <el-table-column label="BOM 物料名称" align="center" prop="itemName" min-width="150" />
-      <el-table-column label="规格型号" align="center" prop="itemSpecification" width="120" />
-      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
-      <el-table-column label="物料/产品" align="center" prop="itemOrProduct" width="100">
+    <ElTable v-loading="loading" :data="bomList" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="BOM 物料编码" align="center" prop="itemCode" width="120" />
+      <ElTableColumn label="BOM 物料名称" align="center" prop="itemName" min-width="150" />
+      <ElTableColumn label="规格型号" align="center" prop="itemSpecification" width="120" />
+      <ElTableColumn label="单位" align="center" prop="unitMeasureName" width="80" />
+      <ElTableColumn label="物料/产品" align="center" prop="itemOrProduct" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="scope.row.itemOrProduct" />
         </template>
-      </el-table-column>
-      <el-table-column label="预计使用量" align="center" prop="quantity" width="120" />
-      <el-table-column label="备注" align="center" prop="remark" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="预计使用量" align="center" prop="quantity" width="120" />
+      <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
+      <ElTableColumn
         label="操作"
         align="center"
         width="160"
@@ -192,13 +188,11 @@ onMounted(getBomList)
         <template #default="scope">
           <!-- 草稿状态：编辑、删除 -->
           <template v-if="isEditable">
-            <el-button link type="primary" @click="handleForm('update', scope.row)">
-              编辑
-            </el-button>
-            <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+            <ElButton link type="primary" @click="handleForm(scope.row)"> 编辑 </ElButton>
+            <ElButton link type="danger" @click="handleDelete(scope.row.id)"> 删除 </ElButton>
           </template>
           <!-- 已确认 + 自行生产 + 产品类型 BOM 行：生成子工单 -->
-          <el-button
+          <ElButton
             v-if="
               isConfirmed &&
               workOrder.type === MesProWorkOrderTypeEnum.SELF &&
@@ -209,10 +203,10 @@ onMounted(getBomList)
             @click="handleGenerateWorkOrder(scope.row)"
           >
             生成工单
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="bomTotal"
@@ -222,37 +216,37 @@ onMounted(getBomList)
     />
 
     <!-- BOM 新增/编辑弹窗 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="600px">
-      <el-form
+    <Dialog :title="title" v-model="dialogVisible" width="600px">
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="100px"
         v-loading="formLoading"
       >
-        <el-form-item v-if="bomFormType === 'create'" label="物料" prop="itemId">
+        <ElFormItem v-if="!formData.id" label="物料" prop="itemId">
           <MdProductBomSelect
             v-model="formData.itemId"
             :itemId="props.workOrder.productId"
             @change="handleBomItemChange"
           />
-        </el-form-item>
-        <el-form-item v-else label="物料">
-          <el-input :model-value="formData.itemName" disabled />
-        </el-form-item>
-        <el-form-item v-if="bomFormType === 'update'" label="单位">
-          <el-input :model-value="formData.unitMeasureName" disabled />
-        </el-form-item>
-        <el-form-item label="预计使用量" prop="quantity">
-          <el-input-number v-model="formData.quantity" :min="0" :precision="2" class="!w-1/1" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem v-else label="物料">
+          <ElInput :model-value="formData.itemName" disabled />
+        </ElFormItem>
+        <ElFormItem v-if="formData.id" label="单位">
+          <ElInput :model-value="formData.unitMeasureName" disabled />
+        </ElFormItem>
+        <ElFormItem label="预计使用量" prop="quantity">
+          <ElInputNumber v-model="formData.quantity" :min="0" :precision="2" class="!w-1/1" />
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

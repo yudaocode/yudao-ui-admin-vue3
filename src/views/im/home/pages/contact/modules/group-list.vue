@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { GroupLite } from '../../../types'
-import { computed, ref } from 'vue'
+
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
 

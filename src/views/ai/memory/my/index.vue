@@ -42,26 +42,26 @@ onMounted(async () => {
   <ContentWrap>
     <div class="mb-16px flex flex-wrap items-center justify-between gap-12px">
       <h2 class="m-0 text-18px font-600">我的记忆</h2>
-      <el-input v-model="keyword" class="!w-240px" clearable placeholder="搜索 Agent">
+      <ElInput v-model="keyword" class="!w-240px" clearable placeholder="搜索 Agent">
         <template #prefix><Icon icon="ep:search" /></template>
-      </el-input>
+      </ElInput>
     </div>
-    <el-table v-loading="loading" :data="filteredAgents" empty-text="暂无可编辑记忆的 Agent">
-      <el-table-column label="Agent" min-width="180">
+    <ElTable v-loading="loading" :data="filteredAgents" empty-text="暂无可编辑记忆的 Agent">
+      <ElTableColumn label="Agent" min-width="180">
         <template #default="{ row }">
           <div class="flex items-center gap-8px">
-            <el-avatar :size="28" :src="row.avatar">{{ row.name?.slice(0, 1) }}</el-avatar>
+            <ElAvatar :size="28" :src="row.avatar">{{ row.name?.slice(0, 1) }}</ElAvatar>
             <span>{{ row.name }}</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="简介" prop="description" min-width="240" show-overflow-tooltip />
-      <el-table-column label="操作" align="right" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="简介" prop="description" min-width="240" show-overflow-tooltip />
+      <ElTableColumn label="操作" align="right" width="110">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openMemory(row)">编辑记忆</el-button>
+          <ElButton link type="primary" @click="openMemory(row)">编辑记忆</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
   <SessionMemoryDrawer ref="memoryRef" :agent-id="selectedAgentId" />
 </template>

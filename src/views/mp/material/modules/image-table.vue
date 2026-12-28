@@ -18,16 +18,16 @@ const emit = defineEmits<{
         <img class="material-img" :src="item.url" />
         <div class="item-name">{{ item.name }}</div>
       </a>
-      <el-row justify="center">
-        <el-button
+      <ElRow justify="center">
+        <ElButton
           type="danger"
           circle
           @click="emit('delete', item.id)"
           v-hasPermi="['mp:material:delete']"
         >
           <Icon icon="ep:delete" />
-        </el-button>
-      </el-row>
+        </ElButton>
+      </ElRow>
     </div>
   </div>
 </template>

@@ -10,7 +10,6 @@ import { generateWmsCode } from '@/views/wms/utils'
 defineOptions({ name: 'WmsWarehouseForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -63,11 +62,10 @@ async function submitForm() {
     const data = formData.value as WmsWarehouseSaveReqVO
     if (formData.value.id) {
       await updateWarehouse(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createWarehouse(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -88,43 +86,38 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="仓库名称" prop="name">
-        <el-input v-model="formData.name" maxlength="50" placeholder="请输入仓库名称" />
-      </el-form-item>
-      <el-form-item label="仓库编号" prop="code">
-        <el-input v-model="formData.code" maxlength="20" placeholder="请输入仓库编号">
+      <ElFormItem label="仓库名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="50" placeholder="请输入仓库名称" />
+      </ElFormItem>
+      <ElFormItem label="仓库编号" prop="code">
+        <ElInput v-model="formData.code" maxlength="20" placeholder="请输入仓库编号">
           <template #append>
-            <el-button @click="formData.code = generateWmsCode('W')">生成</el-button>
+            <ElButton @click="formData.code = generateWmsCode('W')">生成</ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="排序" prop="sort">
-        <el-input-number
-          v-model="formData.sort"
-          :min="0"
-          class="!w-1/1"
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" class="!w-1/1" controls-position="right" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           maxlength="255"
           placeholder="请输入备注"
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

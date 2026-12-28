@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UserInfoRelation } from './user-info.vue'
 
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { getCurrentUserId } from '@/utils/auth'

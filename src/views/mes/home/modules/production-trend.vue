@@ -62,16 +62,16 @@ onMounted(loadData)
 </script>
 
 <template>
-  <el-card shadow="hover">
+  <ElCard shadow="hover">
     <template #header>
       <div class="flex justify-between items-center">
         <span class="text-16px font-600">生产趋势</span>
-        <el-radio-group v-model="trendDays" size="small" @change="loadData">
-          <el-radio-button :value="7">近 7 天</el-radio-button>
-          <el-radio-button :value="30">近 30 天</el-radio-button>
-        </el-radio-group>
+        <ElRadioGroup v-model="trendDays" size="small" @change="loadData">
+          <ElRadioButton :value="7">近 7 天</ElRadioButton>
+          <ElRadioButton :value="30">近 30 天</ElRadioButton>
+        </ElRadioGroup>
       </div>
     </template>
     <Echart :options="trendChartOptions" :height="320" />
-  </el-card>
+  </ElCard>
 </template>

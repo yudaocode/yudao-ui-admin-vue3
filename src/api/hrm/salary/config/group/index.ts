@@ -1,8 +1,8 @@
 import request from '@/config/axios'
 
-// 薪资组 VO
+/** 薪资组 VO */
 export interface HrmSalaryGroupRespVO {
-  id?: number // 薪资组编号
+  id: number // 薪资组编号
   name: string // 薪资组名称
   salaryStandard?: number // 月计薪标准
   changeRule?: string // 转正、调薪月规则
@@ -15,7 +15,7 @@ export interface HrmSalaryGroupRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 薪资组保存 Request VO
+/** HRM 薪资组保存 Request VO */
 export interface HrmSalaryGroupSaveReqVO {
   id?: number // 薪资组编号
   name: string // 薪资组名称
@@ -35,7 +35,7 @@ export const createSalaryGroup = async (data: HrmSalaryGroupSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/group/create', data })
 }
 
-/** 修改薪资组 */
+/** 更新薪资组 */
 export const updateSalaryGroup = async (data: HrmSalaryGroupSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/group/update', data })
 }
@@ -45,12 +45,12 @@ export const deleteSalaryGroup = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/group/delete?id=' + id })
 }
 
-/** 获得薪资组详情 */
+/** 查询薪资组 */
 export const getSalaryGroup = async (id: number) => {
   return await request.get<HrmSalaryGroupRespVO>({ url: '/hrm/salary/group/get?id=' + id })
 }
 
-/** 获得薪资组分页 */
+/** 查询薪资组分页 */
 export const getSalaryGroupPage = async (params: HrmSalaryGroupPageReqVO) => {
   return await request.get<PageResult<HrmSalaryGroupRespVO>>({
     url: '/hrm/salary/group/page',
@@ -58,7 +58,7 @@ export const getSalaryGroupPage = async (params: HrmSalaryGroupPageReqVO) => {
   })
 }
 
-/** 获得薪资组精简列表 */
-export const getSalaryGroupSimpleList = async () => {
+/** 查询薪资组精简列表 */
+export const getSimpleSalaryGroupList = async () => {
   return await request.get<HrmSalaryGroupRespVO[]>({ url: '/hrm/salary/group/simple-list' })
 }

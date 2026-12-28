@@ -90,7 +90,7 @@ onMounted(() => {
 
 <template>
   <div class="button">
-    <el-button
+    <ElButton
       :style="{
         position: styleColor.position,
         width: styleColor.width,
@@ -111,6 +111,6 @@ onMounted(() => {
       @click="click"
     >
       {{ styleColor.text }}
-    </el-button>
+    </ElButton>
   </div>
 </template>

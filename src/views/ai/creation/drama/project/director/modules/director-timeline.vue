@@ -91,18 +91,18 @@ function handleTrackClick(event: MouseEvent) {
   <div class="director-timeline">
     <div class="flex items-center justify-between py-6px">
       <div class="flex items-center gap-6px">
-        <el-button size="small" @click="emit('seek', 0)"><Icon icon="ep:d-arrow-left" /></el-button>
-        <el-button size="small" type="primary" plain @click="emit('play')">
+        <ElButton size="small" @click="emit('seek', 0)"><Icon icon="ep:d-arrow-left" /></ElButton>
+        <ElButton size="small" type="primary" plain @click="emit('play')">
           <Icon :icon="playing ? 'ep:video-pause' : 'ep:video-play'" class="mr-4px" />
           {{ playing ? '暂停' : '播放' }}
-        </el-button>
-        <el-button size="small" @click="emit('seek', end)"
+        </ElButton>
+        <ElButton size="small" @click="emit('seek', end)"
           ><Icon icon="ep:d-arrow-right"
-        /></el-button>
+        /></ElButton>
         <span class="ml-8px text-13px tabular-nums"
           >{{ (frame / 24).toFixed(2) }} / {{ document.duration.toFixed(2) }} 秒</span
         >
-        <el-input-number
+        <ElInputNumber
           v-model="frameInput"
           :min="0"
           :max="end"
@@ -114,10 +114,10 @@ function handleTrackClick(event: MouseEvent) {
         />
         <span class="text-12px text-[var(--el-text-color-secondary)]">帧</span>
       </div>
-      <el-button size="small" :disabled="!selected" @click="emit('add-key')">添加关键帧</el-button>
+      <ElButton size="small" :disabled="!selected" @click="emit('add-key')">添加关键帧</ElButton>
     </div>
     <div v-if="document.markers?.length" class="flex gap-4px overflow-auto pb-6px">
-      <el-tag
+      <ElTag
         v-for="marker in document.markers"
         :key="`${marker.frame}-${marker.label}`"
         size="small"
@@ -125,13 +125,13 @@ function handleTrackClick(event: MouseEvent) {
         @click="emit('seek', marker.frame)"
       >
         {{ (marker.frame / 24).toFixed(2) }}s · {{ marker.label }}
-      </el-tag>
+      </ElTag>
     </div>
     <div class="flex items-center">
       <span class="w-140px shrink-0 text-12px text-[var(--el-text-color-secondary)]"
         >时间 / 24 fps</span
       >
-      <el-slider
+      <ElSlider
         :model-value="frame"
         :min="0"
         :max="end"
@@ -140,7 +140,7 @@ function handleTrackClick(event: MouseEvent) {
         @input="(value) => emit('seek', Number(value))"
       />
     </div>
-    <el-scrollbar class="flex-1">
+    <ElScrollbar class="flex-1">
       <div
         v-for="track in tracks"
         :key="track.id"
@@ -191,7 +191,7 @@ function handleTrackClick(event: MouseEvent) {
           </div>
         </div>
       </div>
-    </el-scrollbar>
+    </ElScrollbar>
     <div v-if="drag" class="pb-4px text-12px text-[var(--el-color-primary)]">
       {{ drag.to }} 帧 · 松开{{
         drag.from === 0 ? '（第 0 帧请按住 Alt 复制）' : '移动，按住 Alt 复制'

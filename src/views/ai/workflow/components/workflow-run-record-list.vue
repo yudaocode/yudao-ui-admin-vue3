@@ -108,25 +108,25 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="visible" :title="title" width="1080px">
-    <el-form inline :model="queryParams" class="-mb-15px">
-      <el-form-item label="状态">
-        <el-select v-model="queryParams.status" class="!w-140px" placeholder="全部" clearable>
-          <el-option
+    <ElForm inline :model="queryParams" class="-mb-15px">
+      <ElFormItem label="状态">
+        <ElSelect v-model="queryParams.status" class="!w-140px" placeholder="全部" clearable>
+          <ElOption
             v-for="item in getIntDictOptions(DICT_TYPE.AI_WORKFLOW_RUN_STATUS)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="运行类型">
-        <el-select v-model="queryParams.debug" class="!w-140px" placeholder="全部" clearable>
-          <el-option label="正式运行" :value="false" />
-          <el-option label="草稿调试" :value="true" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始时间">
-        <el-date-picker
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="运行类型">
+        <ElSelect v-model="queryParams.debug" class="!w-140px" placeholder="全部" clearable>
+          <ElOption label="正式运行" :value="false" />
+          <ElOption label="草稿调试" :value="true" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="开始时间">
+        <ElDatePicker
           v-model="queryParams.startTime"
           type="datetimerange"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -135,42 +135,42 @@ defineExpose({ open })
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-340px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
 
-    <el-table v-loading="loading" :data="list" class="mt-15px" empty-text="暂无运行记录">
-      <el-table-column label="运行编号" prop="id" width="100" />
-      <el-table-column v-if="!queryParams.workflowId" label="工作流" min-width="140">
+    <ElTable v-loading="loading" :data="list" class="mt-15px" empty-text="暂无运行记录">
+      <ElTableColumn label="运行编号" prop="id" width="100" />
+      <ElTableColumn v-if="!queryParams.workflowId" label="工作流" min-width="140">
         <template #default="{ row }">{{ row.workflowName || `#${row.workflowId}` }}</template>
-      </el-table-column>
-      <el-table-column label="运行类型" width="120" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="运行类型" width="120" align="center">
         <template #default="{ row }">
-          <el-tag v-if="row.version" type="success" size="small">
+          <ElTag v-if="row.version" type="success" size="small">
             正式运行 v{{ row.version }}
-          </el-tag>
-          <el-tag v-else type="info" size="small">草稿调试</el-tag>
+          </ElTag>
+          <ElTag v-else type="info" size="small">草稿调试</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" width="90" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="状态" width="90" align="center">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.AI_WORKFLOW_RUN_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="开始时间" width="170">
+      </ElTableColumn>
+      <ElTableColumn label="开始时间" width="170">
         <template #default="{ row }">{{ formatDateTime(row.startTime) }}</template>
-      </el-table-column>
-      <el-table-column label="耗时" width="90" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="耗时" width="90" align="right">
         <template #default="{ row }">{{ formatMsDuration(row.duration) }}</template>
-      </el-table-column>
-      <el-table-column label="错误信息" prop="errorMessage" min-width="200" show-overflow-tooltip />
-      <el-table-column label="操作" width="110" align="center" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="错误信息" prop="errorMessage" min-width="200" show-overflow-tooltip />
+      <ElTableColumn label="操作" width="110" align="center" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)">详情</el-button>
-          <el-button
+          <ElButton link type="primary" @click="handleDetail(row.id)">详情</ElButton>
+          <ElButton
             v-if="isAiWorkflowRunning(row.status) || isAiWorkflowWaiting(row.status)"
             v-hasPermi="['ai:workflow:test']"
             link
@@ -178,10 +178,10 @@ defineExpose({ open })
             @click="handleStop(row.id)"
           >
             停止
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"

@@ -50,13 +50,13 @@ onMounted(handleRefresh)
 
 <template>
   <ContentWrap title="历史月度工资">
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column label="计薪月份" width="110">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn label="计薪月份" width="110">
         <template #default="scope">
           {{ formatHrmYearMonth(scope.row.year, scope.row.month) }}
         </template>
-      </el-table-column>
-      <el-table-column label="计薪周期" min-width="150">
+      </ElTableColumn>
+      <ElTableColumn label="计薪周期" min-width="150">
         <template #default="scope">
           <template v-if="scope.row.actualWorkDay != null && scope.row.needWorkDay != null">
             {{ scope.row.actualWorkDay }} / {{ scope.row.needWorkDay }} 天
@@ -68,22 +68,22 @@ onMounted(handleRefresh)
             应出勤 {{ scope.row.needWorkDay }} 天
           </template>
         </template>
-      </el-table-column>
-      <el-table-column label="应发工资" align="right" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="应发工资" align="right" width="130">
         <template #default="scope">{{ formatHrmMoney(scope.row.expectedPaySalary) }}</template>
-      </el-table-column>
-      <el-table-column label="个人所得税" align="right" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="个人所得税" align="right" width="130">
         <template #default="scope">{{ formatHrmMoney(scope.row.personalTax) }}</template>
-      </el-table-column>
-      <el-table-column label="实发工资" align="right" width="130">
+      </ElTableColumn>
+      <ElTableColumn label="实发工资" align="right" width="130">
         <template #default="scope">{{ formatHrmMoney(scope.row.realPaySalary) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="80">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row)">详情</el-button>
+          <ElButton link type="primary" @click="handleDetail(scope.row)">详情</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
@@ -94,34 +94,36 @@ onMounted(handleRefresh)
 
   <!-- 工资明细弹窗 -->
   <Dialog v-model="detailVisible" title="工资明细" width="620px">
-    <el-descriptions :column="2" border>
-      <el-descriptions-item label="计薪月份">
+    <ElDescriptions :column="2" border>
+      <ElDescriptionsItem label="计薪月份">
         {{ formatHrmYearMonth(detail?.year, detail?.month) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="出勤天数">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="出勤天数">
         <template v-if="detail?.actualWorkDay != null && detail?.needWorkDay != null">
           {{ detail?.actualWorkDay }} / {{ detail?.needWorkDay }} 天
         </template>
-        <template v-else-if="detail?.actualWorkDay != null">{{ detail?.actualWorkDay }} 天</template>
+        <template v-else-if="detail?.actualWorkDay != null"
+          >{{ detail?.actualWorkDay }} 天</template
+        >
         <template v-else-if="detail?.needWorkDay != null">
           应出勤 {{ detail?.needWorkDay }} 天
         </template>
-      </el-descriptions-item>
-      <el-descriptions-item label="应发工资">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="应发工资">
         {{ formatHrmMoney(detail?.expectedPaySalary) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="个人所得税">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="个人所得税">
         {{ formatHrmMoney(detail?.personalTax) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="实发工资" :span="2">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="实发工资" :span="2">
         {{ formatHrmMoney(detail?.realPaySalary) }}
-      </el-descriptions-item>
-    </el-descriptions>
-    <el-table v-if="detail?.optionValues?.length" :data="detail.optionValues" class="mt-16px">
-      <el-table-column label="工资项" prop="name" min-width="180" />
-      <el-table-column label="金额" align="right" width="140">
+      </ElDescriptionsItem>
+    </ElDescriptions>
+    <ElTable v-if="detail?.optionValues?.length" :data="detail.optionValues" class="mt-16px">
+      <ElTableColumn label="工资项" prop="name" min-width="180" />
+      <ElTableColumn label="金额" align="right" width="140">
         <template #default="scope">{{ formatHrmMoney(scope.row.value) }}</template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 </template>

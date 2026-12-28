@@ -7,7 +7,7 @@ export interface ErpStockInPageReqVO extends PageParam {
   inTime?: string[] // 入库时间
   status?: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
 }
@@ -95,7 +95,7 @@ export const getStockInPage = async (params: ErpStockInPageReqVO) => {
 
 /** 查询其它入库单 */
 export const getStockIn = async (id: number) => {
-  return await request.get<ErpStockInRespVO>({ url: `/erp/stock-in/get?id=` + id })
+  return await request.get<ErpStockInRespVO | null>({ url: `/erp/stock-in/get?id=` + id })
 }
 
 /** 新增其它入库单 */
@@ -119,7 +119,7 @@ export const updateStockInStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除其它入库单 */
+/** 批量删除其它入库单 */
 export const deleteStockIn = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/stock-in/delete`,

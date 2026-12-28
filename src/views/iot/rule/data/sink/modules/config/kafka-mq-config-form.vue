@@ -31,19 +31,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-form-item label="服务地址" prop="config.bootstrapServers">
-    <el-input v-model="config.bootstrapServers" placeholder="请输入服务地址，如：localhost:9092" />
-  </el-form-item>
-  <el-form-item label="用户名" prop="config.username">
-    <el-input v-model="config.username" placeholder="请输入用户名" />
-  </el-form-item>
-  <el-form-item label="密码" prop="config.password">
-    <el-input v-model="config.password" placeholder="请输入密码" show-password type="password" />
-  </el-form-item>
-  <el-form-item label="启用 SSL" prop="config.ssl">
-    <el-switch v-model="config.ssl" />
-  </el-form-item>
-  <el-form-item label="主题" prop="config.topic">
-    <el-input v-model="config.topic" placeholder="请输入主题" />
-  </el-form-item>
+  <ElFormItem label="服务地址" prop="config.bootstrapServers">
+    <ElInput v-model="config.bootstrapServers" placeholder="请输入服务地址，如：localhost:9092" />
+  </ElFormItem>
+  <ElFormItem label="用户名" prop="config.username">
+    <ElInput v-model="config.username" placeholder="请输入用户名" />
+  </ElFormItem>
+  <ElFormItem label="密码" prop="config.password">
+    <ElInput v-model="config.password" placeholder="请输入密码" show-password type="password" />
+  </ElFormItem>
+  <ElFormItem label="启用 SSL" prop="config.ssl">
+    <ElSwitch v-model="config.ssl" />
+  </ElFormItem>
+  <ElFormItem label="主题" prop="config.topic">
+    <ElInput v-model="config.topic" placeholder="请输入主题" />
+  </ElFormItem>
 </template>

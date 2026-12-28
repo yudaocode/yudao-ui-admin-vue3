@@ -19,7 +19,7 @@ export interface AfterSalePageReqVO extends PageParam {
 }
 
 /** 交易售后分页的每一条记录 Response VO */
-export interface AfterSaleRespPageItemVO {
+export interface AfterSalePageItemRespVO {
   no: string // 售后流水号
   status: number // 售后状态
   type: number // 售后类型
@@ -49,8 +49,8 @@ export interface AfterSaleRespPageItemVO {
   receiveReason?: string // 收货备注
   id: number // 售后编号
   createTime: Date // 创建时间
-  properties?: ProductPropertyValueDetailRespVO[]
-  user?: MemberUserRespVO
+  properties?: ProductPropertyValueDetailRespVO[] // 商品属性数组
+  user?: MemberUserRespVO // 用户信息
 }
 
 /** 售后订单的详情 Response VO */
@@ -83,10 +83,10 @@ export interface AfterSaleDetailRespVO {
   receiveTime?: Date // 收货时间
   receiveReason?: string // 收货备注
   id: number // 售后编号
-  order?: TradeOrderRespVO
-  orderItem?: TradeOrderItemRespVO
-  user?: MemberUserRespVO
-  logs?: AfterSaleLogRespVO[]
+  order?: TradeOrderRespVO // 订单基本信息
+  orderItem?: TradeOrderItemRespVO // 订单项
+  user?: MemberUserRespVO // 用户信息
+  logs?: AfterSaleLogRespVO[] // 售后日志
 }
 
 /** 交易售后日志 Response VO */
@@ -115,7 +115,7 @@ export interface AfterSaleRefuseReqVO {
 
 /** 查询售后订单分页 */
 export const getAfterSalePage = async (params: AfterSalePageReqVO) => {
-  return await request.get<PageResult<AfterSaleRespPageItemVO>>({
+  return await request.get<PageResult<AfterSalePageItemRespVO>>({
     url: '/trade/after-sale/page',
     params
   })
@@ -123,7 +123,9 @@ export const getAfterSalePage = async (params: AfterSalePageReqVO) => {
 
 /** 查询售后订单详情 */
 export const getAfterSaleDetail = async (id: number) => {
-  return await request.get<AfterSaleDetailRespVO>({ url: '/trade/after-sale/get-detail?id=' + id })
+  return await request.get<AfterSaleDetailRespVO | null>({
+    url: '/trade/after-sale/get-detail?id=' + id
+  })
 }
 
 /** 同意售后 */
@@ -142,8 +144,8 @@ export const receiveAfterSale = async (id: number) => {
 }
 
 /** 拒绝收货 */
-export const refuseAfterSale = async (id: any) => {
-  return await request.put<boolean>({ url: `/trade/after-sale/refuse?id=${id}` })
+export const refuseAfterSale = async (params: AfterSaleRefuseReqVO) => {
+  return await request.put<boolean>({ url: '/trade/after-sale/refuse', params })
 }
 
 /** 确认退款 */

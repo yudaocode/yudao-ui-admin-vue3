@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadProps, UploadRawFile, UploadUserFile } from 'element-plus'
 import type { FileUploadProps } from './types'
+import { FilePreviewDialog } from '@/components/file-preview'
 import { isString } from '@/utils'
 import {
   checkFileSize,
@@ -131,6 +132,13 @@ function handleRemove(file: UploadFile) {
   }
 }
 
+const previewRef = ref<InstanceType<typeof FilePreviewDialog>>()
+
+/** 预览文件 */
+function handlePreview(file: UploadUserFile) {
+  previewRef.value?.open({ url: file.url!, fileName: file.name, downloadable: true })
+}
+
 watch(
   () => props.modelValue,
   (val: string | string[] | undefined) => {
@@ -176,7 +184,7 @@ defineExpose({ uploading })
 
 <template>
   <!-- 读取文件内容：只选文件，不上传、不展示文件列表 -->
-  <el-upload
+  <ElUpload
     v-if="returnText"
     :accept="acceptString"
     :before-upload="beforeUpload"
@@ -184,14 +192,14 @@ defineExpose({ uploading })
     :show-file-list="false"
     action=""
   >
-    <el-button :disabled="disabled" type="primary">
+    <ElButton :disabled="disabled" type="primary">
       <Icon class="mr-5px" icon="ep:upload" />
       点击上传
-    </el-button>
-  </el-upload>
+    </ElButton>
+  </ElUpload>
 
   <div v-else-if="!disabled" class="upload-file">
-    <el-upload
+    <ElUpload
       ref="uploadRef"
       v-model:file-list="fileList"
       :accept="acceptString"
@@ -210,10 +218,10 @@ defineExpose({ uploading })
       class="mb-5px"
       name="file"
     >
-      <el-button type="primary">
+      <ElButton type="primary">
         <Icon icon="ep:upload-filled" />
         选取文件
-      </el-button>
+      </ElButton>
       <template v-if="showDescription" #tip>
         <div v-if="maxSize > 0" class="text-8px">
           大小不超过 <b class="text-[#f56c6c]">{{ maxSize }}MB</b>
@@ -226,22 +234,16 @@ defineExpose({ uploading })
         <div class="flex items-center">
           <span>{{ row.file.name }}</span>
           <div class="ml-10px">
-            <el-link
-              :href="row.file.url"
-              :underline="false"
-              download
-              target="_blank"
-              type="primary"
-            >
+            <ElLink :href="row.file.url" underline="never" download target="_blank" type="primary">
               下载
-            </el-link>
+            </ElLink>
           </div>
           <div class="ml-10px">
-            <el-button link type="danger" @click="handleRemove(row.file)"> 删除</el-button>
+            <ElButton link type="danger" @click="handleRemove(row.file)"> 删除</ElButton>
           </div>
         </div>
       </template>
-    </el-upload>
+    </ElUpload>
   </div>
 
   <!-- 上传操作禁用时 -->
@@ -251,13 +253,15 @@ defineExpose({ uploading })
       :key="index"
       class="flex items-center border border-[var(--el-border-color-darker)] rounded-8px border-dashed"
     >
-      <span>{{ file.name }}</span>
+      <ElLink underline="never" @click="handlePreview(file)">{{ file.name }}</ElLink>
       <div class="ml-10px">
-        <el-link :href="file.url" :underline="false" download target="_blank" type="primary">
+        <ElLink :href="file.url" underline="never" download target="_blank" type="primary">
           下载
-        </el-link>
+        </ElLink>
       </div>
     </div>
+    <!-- 文件预览弹窗 -->
+    <FilePreviewDialog ref="previewRef" append-to-body />
   </div>
 </template>
 

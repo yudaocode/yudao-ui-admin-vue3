@@ -26,9 +26,9 @@ function handleHotAreaSelected(_: any, index: number) {
 <template>
   <ComponentContainerProperty v-model="formData.style">
     <!-- 表单 -->
-    <el-form label-width="80px" :model="formData" class="m-t-8px">
-      <el-text tag="p"> 魔方设置 </el-text>
-      <el-text type="info" size="small"> 每格尺寸187 * 187 </el-text>
+    <ElForm label-width="80px" :model="formData" class="m-t-8px">
+      <ElText tag="p"> 魔方设置 </ElText>
+      <ElText type="info" size="small"> 每格尺寸187 * 187 </ElText>
       <MagicCubeEditor
         class="m-y-16px"
         v-model="formData.list"
@@ -38,16 +38,16 @@ function handleHotAreaSelected(_: any, index: number) {
       />
       <template v-for="(hotArea, index) in formData.list" :key="index">
         <template v-if="selectedHotAreaIndex === index">
-          <el-form-item label="上传图片" :prop="`list[${index}].imgUrl`">
+          <ElFormItem label="上传图片" :prop="`list[${index}].imgUrl`">
             <ImageUpload v-model="hotArea.imgUrl" height="80px" width="80px" />
-          </el-form-item>
-          <el-form-item label="链接" :prop="`list[${index}].url`">
+          </ElFormItem>
+          <ElFormItem label="链接" :prop="`list[${index}].url`">
             <AppLinkInput v-model="hotArea.url" />
-          </el-form-item>
+          </ElFormItem>
         </template>
       </template>
-      <el-form-item label="上圆角" prop="borderRadiusTop">
-        <el-slider
+      <ElFormItem label="上圆角" prop="borderRadiusTop">
+        <ElSlider
           v-model="formData.borderRadiusTop"
           :max="100"
           :min="0"
@@ -55,9 +55,9 @@ function handleHotAreaSelected(_: any, index: number) {
           input-size="small"
           :show-input-controls="false"
         />
-      </el-form-item>
-      <el-form-item label="下圆角" prop="borderRadiusBottom">
-        <el-slider
+      </ElFormItem>
+      <ElFormItem label="下圆角" prop="borderRadiusBottom">
+        <ElSlider
           v-model="formData.borderRadiusBottom"
           :max="100"
           :min="0"
@@ -65,9 +65,9 @@ function handleHotAreaSelected(_: any, index: number) {
           input-size="small"
           :show-input-controls="false"
         />
-      </el-form-item>
-      <el-form-item label="间隔" prop="space">
-        <el-slider
+      </ElFormItem>
+      <ElFormItem label="间隔" prop="space">
+        <ElSlider
           v-model="formData.space"
           :max="100"
           :min="0"
@@ -75,7 +75,7 @@ function handleHotAreaSelected(_: any, index: number) {
           input-size="small"
           :show-input-controls="false"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </ComponentContainerProperty>
 </template>

@@ -53,29 +53,29 @@ defineExpose({ open })
 <template>
   <Dialog title="请选择监听器" v-model="dialogVisible" width="1024px">
     <ContentWrap>
-      <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-        <el-table-column label="名字" align="center" prop="name" />
-        <el-table-column label="类型" align="center" prop="type">
+      <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+        <ElTableColumn label="名字" align="center" prop="name" />
+        <ElTableColumn label="类型" align="center" prop="type">
           <template #default="scope">
             <dict-tag :type="DICT_TYPE.BPM_PROCESS_LISTENER_TYPE" :value="scope.row.type" />
           </template>
-        </el-table-column>
-        <el-table-column label="事件" align="center" prop="event" />
-        <el-table-column label="值类型" align="center" prop="valueType">
+        </ElTableColumn>
+        <ElTableColumn label="事件" align="center" prop="event" />
+        <ElTableColumn label="值类型" align="center" prop="valueType">
           <template #default="scope">
             <dict-tag
               :type="DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE"
               :value="scope.row.valueType"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="值" align="center" prop="value" />
-        <el-table-column label="操作" align="center">
+        </ElTableColumn>
+        <ElTableColumn label="值" align="center" prop="value" />
+        <ElTableColumn label="操作" align="center">
           <template #default="scope">
-            <el-button link type="primary" @click="select(scope.row)"> 选择 </el-button>
+            <ElButton link type="primary" @click="select(scope.row)"> 选择 </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         :total="total"

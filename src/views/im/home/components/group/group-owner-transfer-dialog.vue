@@ -1,8 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from './group-member.vue'
-import { computed, ref } from 'vue'
 
-import { useMessage } from '@/hooks/web/useMessage'
+import { computed } from 'vue'
 
 import { transferGroupOwner } from '@/api/im/group'
 
@@ -55,8 +54,6 @@ async function handleOk() {
     message.success('群主转让成功')
     emit('reload')
     visible.value = false
-  } catch (error) {
-    console.warn('[IM GroupOwnerTransferDialog] 转让群主失败', error)
   } finally {
     submitting.value = false
   }
@@ -87,7 +84,7 @@ defineExpose({
     - maxSize=1 限定单选
     - 对外接口：ref + open({ groupId, members, hideIds }) + emit reload()
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     title="选择新群主"
     width="700px"
@@ -104,17 +101,17 @@ defineExpose({
     </div>
 
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton
         type="primary"
         :loading="submitting"
         :disabled="selectedIds.length === 0"
         @click="handleOk"
       >
         确定
-      </el-button>
+      </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

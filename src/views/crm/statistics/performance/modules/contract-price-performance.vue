@@ -217,16 +217,16 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="tableData">
-      <el-table-column
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="tableData">
+      <ElTableColumn
         v-for="item in columnsData"
         :key="item.prop"
         :label="item.label"
@@ -236,7 +236,7 @@ defineExpose({ loadData })
         <template #default="scope">
           {{ scope.row[item.prop] }}
         </template>
-      </el-table-column>
-    </el-table>
-  </el-card>
+      </ElTableColumn>
+    </ElTable>
+  </ElCard>
 </template>

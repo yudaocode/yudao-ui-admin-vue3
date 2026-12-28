@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateSaveReqVO } from '@/api/hrm/salary/config/change-template'
 import {
   createSalaryChangeTemplate,
   getSalaryChangeTemplate,
@@ -16,11 +16,10 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { t } = useI18n()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}调薪模板`)
 const formLoading = ref(false)
-const formData = ref<HrmSalaryChangeTemplateRespVO>(createDefaultFormData())
+const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }],
   options: [{ required: true, message: '调薪项配置不能为空', trigger: 'change' }]
@@ -31,7 +30,6 @@ const optionSelectRef = ref<InstanceType<typeof SalaryChangeOptionSelect>>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -63,11 +61,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createSalaryChangeTemplate(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateSalaryChangeTemplate(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -77,7 +74,7 @@ async function submitForm() {
 }
 
 /** 创建表单默认值 */
-function createDefaultFormData(): HrmSalaryChangeTemplateRespVO {
+function createDefaultFormData(): HrmSalaryChangeTemplateSaveReqVO {
   return {
     name: '',
     defaultStatus: false,
@@ -96,8 +93,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="720px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -105,20 +102,20 @@ defineExpose({ open })
       label-width="96px"
     >
       <!-- 基本信息 -->
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-form-item label="默认模板" prop="defaultStatus">
-        <el-switch v-model="formData.defaultStatus" />
-      </el-form-item>
-      <el-form-item label="调薪项" prop="options">
+      <ElFormItem label="模板名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
+      </ElFormItem>
+      <ElFormItem label="默认模板" prop="defaultStatus">
+        <ElSwitch v-model="formData.defaultStatus" />
+      </ElFormItem>
+      <ElFormItem label="调薪项" prop="options">
         <SalaryChangeOptionSelect ref="optionSelectRef" v-model="formData.options" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

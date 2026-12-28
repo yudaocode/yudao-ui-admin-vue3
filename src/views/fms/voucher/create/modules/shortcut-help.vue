@@ -12,9 +12,9 @@ const shortcuts = [
 </script>
 
 <template>
-  <el-popover placement="bottom-end" trigger="hover" :width="360">
+  <ElPopover placement="bottom-end" trigger="hover" :width="360">
     <template #reference>
-      <el-button link type="primary">快捷键</el-button>
+      <ElButton link type="primary">快捷键</ElButton>
     </template>
     <div class="mb-8px font-600">凭证录入快捷键</div>
     <div
@@ -29,5 +29,5 @@ const shortcuts = [
         {{ item.key }}
       </kbd>
     </div>
-  </el-popover>
+  </ElPopover>
 </template>

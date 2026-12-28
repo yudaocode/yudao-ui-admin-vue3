@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { SalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
-import type { HrmSalaryOptionRespVO, SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryOptionRespVO, HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type {
   HrmSalaryChangeOptionVO,
   HrmSalaryChangeTemplateRespVO
@@ -21,7 +21,7 @@ import {
   getSalaryEmployeeInfo,
   updateSalaryEmployeeInfo
 } from '@/api/hrm/salary/employee-info'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 import { SalaryChangeTemplateSelect } from '../config/change-template/components'
@@ -32,20 +32,19 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('定薪/调薪')
+const title = ref('定薪/调薪')
 const formLoading = ref(false)
 const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([])
 const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([])
 const selectedTemplateId = ref<number>()
 const minEffectDate = ref<string>()
-let salaryDraftMap = new Map<number, SalaryOptionValueVO>() // 正式工资草稿
-let probationDraftMap = new Map<number, SalaryOptionValueVO>() // 试用期工资草稿
+let salaryDraftMap = new Map<number, HrmSalaryOptionValueVO>() // 正式工资草稿
+let probationDraftMap = new Map<number, HrmSalaryOptionValueVO>() // 试用期工资草稿
 const beforeTotal = ref(0) // 调整前正式工资
 const probationBeforeTotal = ref(0) // 调整前试用期工资
-const formData = ref<SalaryEmployeeInfoUpdateReqVO>({
+const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>({
   employeeId: undefined,
   recordType: HrmSalaryRecordType.FIXED,
   changeReason: HrmSalaryChangeReason.ENTRY_SALARY,
@@ -99,12 +98,12 @@ function disabledEffectDate(date: Date) {
 /** 打开弹窗 */
 async function open(employeeId?: number, recordId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = '定薪/调薪'
+  title.value = '定薪/调薪'
   resetForm()
   await nextTick() // 等待弹窗内的调薪模板选择器挂载
   await loadSimpleData()
   if (recordId) {
-    dialogTitle.value = '编辑定薪调薪记录'
+    title.value = '编辑定薪调薪记录'
     selectedTemplateId.value = undefined
     // 获取表单数据
     const record = await getSalaryChangeRecord(recordId)
@@ -142,7 +141,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     await updateSalaryEmployeeInfo(formData.value)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -154,7 +153,7 @@ async function submitForm() {
 /** 加载薪资项和调薪模板 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
-    getSalaryOptionSimpleList(true),
+    getSimpleSalaryOptionList(true),
     templateSelectRef.value?.init(),
     getSalaryAdjustmentMinEffectDate()
   ])
@@ -167,7 +166,7 @@ async function loadSimpleData() {
 }
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoUpdateReqVO {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
     recordType: HrmSalaryRecordType.FIXED,
@@ -227,8 +226,8 @@ function selectDefaultTemplate() {
 
 /** 重置薪资项草稿 */
 function resetDraftMaps(
-  salaryOptions: SalaryOptionValueVO[] = [],
-  probationSalaryOptions: SalaryOptionValueVO[] = []
+  salaryOptions: HrmSalaryOptionValueVO[] = [],
+  probationSalaryOptions: HrmSalaryOptionValueVO[] = []
 ) {
   salaryDraftMap = new Map(
     salaryOptions
@@ -269,7 +268,7 @@ function getSelectedOptionDefinitions(): HrmSalaryChangeOptionVO[] {
 }
 
 /** 构建已选模板的薪资项 */
-function buildSelectedOptions(draftMap: Map<number, SalaryOptionValueVO>) {
+function buildSelectedOptions(draftMap: Map<number, HrmSalaryOptionValueVO>) {
   return getSelectedOptionDefinitions()
     .filter((item) => item.code !== undefined)
     .map((item) => {
@@ -307,8 +306,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="980px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="980px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
@@ -316,9 +315,9 @@ defineExpose({ open })
       label-width="104px"
     >
       <!-- 调薪信息 -->
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <el-form-item label="员工" prop="employeeId">
+      <ElRow :gutter="20">
+        <ElCol :span="6">
+          <ElFormItem label="员工" prop="employeeId">
             <HrmEmployeeSelect
               v-model="formData.employeeId"
               :disabled="!!formData.id"
@@ -326,75 +325,75 @@ defineExpose({ open })
               placeholder="请选择员工"
               @change="loadSalaryEmployee"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="记录类型" prop="recordType">
-            <el-radio-group v-model="formData.recordType" disabled>
-              <el-radio :value="HrmSalaryRecordType.FIXED">定薪</el-radio>
-              <el-radio :value="HrmSalaryRecordType.CHANGE">调薪</el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="调薪模板">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="6">
+          <ElFormItem label="记录类型" prop="recordType">
+            <ElRadioGroup v-model="formData.recordType" disabled>
+              <ElRadio :value="HrmSalaryRecordType.FIXED">定薪</ElRadio>
+              <ElRadio :value="HrmSalaryRecordType.CHANGE">调薪</ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="6">
+          <ElFormItem label="调薪模板">
             <SalaryChangeTemplateSelect
               ref="templateSelectRef"
               v-model="selectedTemplateId"
               @change="applySelectedTemplate()"
             />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :span="6">
-          <el-form-item label="生效日期" prop="effectTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :span="6">
+          <ElFormItem label="生效日期" prop="effectTime">
+            <ElDatePicker
               v-model="formData.effectTime"
               :disabled-date="disabledEffectDate"
               value-format="x"
               type="date"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="调整原因" prop="changeReason">
-            <el-select v-model="formData.changeReason" class="!w-1/1">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="调整原因" prop="changeReason">
+            <ElSelect v-model="formData.changeReason" class="!w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="调整前正式">
-            <el-input-number
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="调整前正式">
+            <ElInputNumber
               :model-value="beforeTotal"
               :min="0"
               :precision="2"
               class="!w-1/1"
               disabled
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="调整前试用">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="调整前试用">
+            <ElInputNumber
               :model-value="probationBeforeTotal"
               :min="0"
               :precision="2"
               class="!w-1/1"
               disabled
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
 
-      <el-alert
+      <ElAlert
         v-if="isPendingChange()"
         type="warning"
         :closable="false"
@@ -404,46 +403,46 @@ defineExpose({ open })
       />
 
       <!-- 薪资明细 -->
-      <el-divider content-position="left">薪资明细</el-divider>
-      <el-table :data="salaryOptionRows" border>
-        <el-table-column label="薪资项" prop="name" min-width="180" />
-        <el-table-column label="编码" prop="code" width="120" align="center" />
-        <el-table-column label="试用期工资" width="220" align="center">
+      <ElDivider content-position="left">薪资明细</ElDivider>
+      <ElTable :data="salaryOptionRows" border>
+        <ElTableColumn label="薪资项" prop="name" min-width="180" />
+        <ElTableColumn label="编码" prop="code" width="120" align="center" />
+        <ElTableColumn label="试用期工资" width="220" align="center">
           <template #default="scope">
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.probationOption.value"
               :precision="2"
               :min="0"
               class="!w-1/1"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="转正后工资" width="220" align="center">
+        </ElTableColumn>
+        <ElTableColumn label="转正后工资" width="220" align="center">
           <template #default="scope">
-            <el-input-number
+            <ElInputNumber
               v-model="scope.row.regularOption.value"
               :precision="2"
               :min="0"
               class="!w-1/1"
             />
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
 
-      <el-form-item label="备注" prop="remark" class="mt-16px">
-        <el-input
+      <ElFormItem label="备注" prop="remark" class="mt-16px">
+        <ElInput
           v-model="formData.remark"
           :rows="3"
           maxlength="500"
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单按钮 -->
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

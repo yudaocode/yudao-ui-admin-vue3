@@ -66,28 +66,28 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="批量修改应聘职位" width="520">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="96px"
     >
-      <el-form-item label="候选人数">
-        <el-input :model-value="`${candidateIds.length} 人`" disabled />
-      </el-form-item>
-      <el-form-item label="应聘职位" prop="postId">
+      <ElFormItem label="候选人数">
+        <ElInput :model-value="`${candidateIds.length} 人`" disabled />
+      </ElFormItem>
+      <ElFormItem label="应聘职位" prop="postId">
         <RecruitPostSelect
           v-model="formData.postId"
           :clearable="false"
           class="!w-1/1"
           placeholder="请选择应聘职位"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保存</ElButton>
+      <ElButton @click="dialogVisible = false">取消</ElButton>
     </template>
   </Dialog>
 </template>

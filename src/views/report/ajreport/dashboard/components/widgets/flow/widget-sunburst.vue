@@ -25,7 +25,11 @@ const props = defineProps<{
 }>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
-const SUNBURST_SORT = { desc: 'desc', asc: 'asc', none: null } // 「排序」配置对应 ECharts sunburst 的 sort
+const SUNBURST_SORT = {
+  desc: 'desc',
+  asc: 'asc',
+  none: null
+} // 「排序」配置对应 ECharts sunburst 的 sort
 
 let data: ReturnType<typeof buildTreemapData> = []
 const options = ref<any>({ series: [] })

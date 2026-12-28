@@ -5,13 +5,15 @@ import type { FormInstance } from 'element-plus'
 import type { MpTagSimpleRespVO } from '@/api/mp/tag'
 import type { MpUserUpdateReqVO } from '@/api/mp/user'
 
-import { getSimpleTagList } from '@/api/mp/tag'
 import { getUser, updateUser } from '@/api/mp/user'
+import { MpTagSelect } from '@/views/mp/tag/components'
 
 defineOptions({ name: 'MpUserForm' })
+defineProps<{
+  tagOptions?: MpTagSimpleRespVO[] // 父页面已加载的同公众号标签
+}>()
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -24,7 +26,7 @@ const formData = ref<Partial<MpUserUpdateReqVO>>({
 })
 const formRules = reactive({})
 const formRef = ref<FormInstance>()
-const tagList = ref<MpTagSimpleRespVO[]>([])
+const accountId = ref<number>() // 粉丝所属公众号的编号
 
 /** 打开表单 */
 async function open(id: number) {
@@ -33,7 +35,9 @@ async function open(id: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getUser(id)
+      const data = await getUser(id)
+      formData.value = data
+      accountId.value = data.accountId
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -41,8 +45,6 @@ async function open(id: number) {
       formLoading.value = false
     }
   }
-  // 加载公众号标签
-  tagList.value = await getSimpleTagList()
 }
 
 /** 提交表单 */
@@ -56,7 +58,7 @@ async function submitForm() {
   try {
     // 提交请求
     await updateUser(formData.value as MpUserUpdateReqVO)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -73,6 +75,7 @@ function resetForm() {
     remark: undefined,
     tagIds: [] as number[]
   }
+  accountId.value = undefined
   formRef.value?.resetFields()
 }
 
@@ -82,33 +85,26 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="编辑公众号粉丝">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="昵称" prop="nickname">
-        <el-input v-model="formData.nickname" placeholder="请输入昵称" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-      <el-form-item label="标签" prop="tagIds">
-        <el-select v-model="formData.tagIds" clearable multiple placeholder="请选择标签">
-          <el-option
-            v-for="item in tagList"
-            :key="item.tagId"
-            :label="item.name"
-            :value="item.tagId"
-          />
-        </el-select>
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="昵称" prop="nickname">
+        <ElInput v-model="formData.nickname" placeholder="请输入昵称" />
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+      <ElFormItem label="标签" prop="tagIds">
+        <MpTagSelect v-model="formData.tagIds" :account-id="accountId" :options="tagOptions" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

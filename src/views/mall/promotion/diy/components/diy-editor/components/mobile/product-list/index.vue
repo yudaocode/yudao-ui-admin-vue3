@@ -63,7 +63,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-scrollbar class="z-1 min-h-30px" wrap-class="w-full" ref="containerRef">
+  <ElScrollbar class="z-1 min-h-30px" wrap-class="w-full" ref="containerRef">
     <!-- 商品网格 -->
     <div
       class="grid overflow-x-auto"
@@ -90,10 +90,10 @@ onMounted(() => {
           v-if="property.badge.show"
           class="absolute left-0 top-0 z-1 items-center justify-center"
         >
-          <el-image fit="cover" :src="property.badge.imgUrl" class="h-26px w-38px" />
+          <ElImage fit="cover" :src="property.badge.imgUrl" class="h-26px w-38px" />
         </div>
         <!-- 商品封面图 -->
-        <el-image fit="cover" :src="spu.picUrl" :style="{ width: imageSize, height: imageSize }" />
+        <ElImage fit="cover" :src="spu.picUrl" :style="{ width: imageSize, height: imageSize }" />
         <div
           :class="[
             'flex flex-col gap-8px p-8px box-border',
@@ -124,5 +124,5 @@ onMounted(() => {
         </div>
       </div>
     </div>
-  </el-scrollbar>
+  </ElScrollbar>
 </template>

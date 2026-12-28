@@ -286,7 +286,7 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
 
 <template>
   <!-- 情况一：添加/修改 -->
-  <el-table
+  <ElTable
     v-if="!isDetail && !isActivityComponent"
     :data="isBatch ? skuList : formData!.skus!"
     border
@@ -294,14 +294,14 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
     max-height="500"
     size="small"
   >
-    <el-table-column align="center" label="图片" min-width="65">
+    <ElTableColumn align="center" label="图片" min-width="65">
       <template #default="{ row }">
         <ImageUpload v-model="row.picUrl" height="50px" width="50px" />
       </template>
-    </el-table-column>
+    </ElTableColumn>
     <template v-if="formData!.specType && !isBatch">
       <!--  根据商品属性动态添加 -->
-      <el-table-column
+      <ElTableColumn
         v-for="(item, index) in tableHeaders"
         :key="index"
         :label="item.label"
@@ -313,16 +313,16 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
             {{ row.properties?.[index]?.valueName }}
           </span>
         </template>
-      </el-table-column>
+      </ElTableColumn>
     </template>
-    <el-table-column align="center" label="商品条码" min-width="168">
+    <ElTableColumn align="center" label="商品条码" min-width="168">
       <template #default="{ row }">
-        <el-input v-model="row.barCode" class="w-100%" />
+        <ElInput v-model="row.barCode" class="w-100%" />
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="销售价" min-width="168">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="销售价" min-width="168">
       <template #default="{ row }">
-        <el-input-number
+        <ElInputNumber
           v-model="row.price"
           :min="0"
           :precision="2"
@@ -331,10 +331,10 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
           controls-position="right"
         />
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="市场价" min-width="168">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="市场价" min-width="168">
       <template #default="{ row }">
-        <el-input-number
+        <ElInputNumber
           v-model="row.marketPrice"
           :min="0"
           :precision="2"
@@ -343,10 +343,10 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
           controls-position="right"
         />
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="成本价" min-width="168">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="成本价" min-width="168">
       <template #default="{ row }">
-        <el-input-number
+        <ElInputNumber
           v-model="row.costPrice"
           :min="0"
           :precision="2"
@@ -355,15 +355,15 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
           controls-position="right"
         />
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="库存" min-width="168">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="库存" min-width="168">
       <template #default="{ row }">
-        <el-input-number v-model="row.stock" :min="0" class="w-100%" controls-position="right" />
+        <ElInputNumber v-model="row.stock" :min="0" class="w-100%" controls-position="right" />
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="重量(kg)" min-width="168">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="重量(kg)" min-width="168">
       <template #default="{ row }">
-        <el-input-number
+        <ElInputNumber
           v-model="row.weight"
           :min="0"
           :precision="2"
@@ -372,10 +372,10 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
           controls-position="right"
         />
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="体积(m^3)" min-width="168">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="体积(m^3)" min-width="168">
       <template #default="{ row }">
-        <el-input-number
+        <ElInputNumber
           v-model="row.volume"
           :min="0"
           :precision="2"
@@ -384,11 +384,11 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
           controls-position="right"
         />
       </template>
-    </el-table-column>
+    </ElTableColumn>
     <template v-if="formData!.subCommissionType">
-      <el-table-column align="center" label="一级返佣(元)" min-width="168">
+      <ElTableColumn align="center" label="一级返佣(元)" min-width="168">
         <template #default="{ row }">
-          <el-input-number
+          <ElInputNumber
             v-model="row.firstBrokeragePrice"
             :min="0"
             :precision="2"
@@ -397,10 +397,10 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
             controls-position="right"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="二级返佣(元)" min-width="168">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="二级返佣(元)" min-width="168">
         <template #default="{ row }">
-          <el-input-number
+          <ElInputNumber
             v-model="row.secondBrokeragePrice"
             :min="0"
             :precision="2"
@@ -409,20 +409,20 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
             controls-position="right"
           />
         </template>
-      </el-table-column>
+      </ElTableColumn>
     </template>
-    <el-table-column v-if="formData?.specType" align="center" fixed="right" label="操作" width="80">
+    <ElTableColumn v-if="formData?.specType" align="center" fixed="right" label="操作" width="80">
       <template #default="{ row }">
-        <el-button v-if="isBatch" link size="small" type="primary" @click="batchAdd">
+        <ElButton v-if="isBatch" link size="small" type="primary" @click="batchAdd">
           批量添加
-        </el-button>
-        <el-button v-else link size="small" type="primary" @click="deleteSku(row)">删除</el-button>
+        </ElButton>
+        <ElButton v-else link size="small" type="primary" @click="deleteSku(row)">删除</ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 
   <!-- 情况二：详情 -->
-  <el-table
+  <ElTable
     v-if="isDetail"
     ref="activitySkuListRef"
     :data="formData!.skus!"
@@ -432,20 +432,20 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
     style="width: 99%"
     @selection-change="handleSelectionChange"
   >
-    <el-table-column v-if="isComponent" type="selection" width="45" />
-    <el-table-column align="center" label="图片" min-width="80">
+    <ElTableColumn v-if="isComponent" type="selection" width="45" />
+    <ElTableColumn align="center" label="图片" min-width="80">
       <template #default="{ row }">
-        <el-image
+        <ElImage
           v-if="row.picUrl"
           :src="row.picUrl"
           class="h-50px w-50px"
           @click="imagePreview(row.picUrl)"
         />
       </template>
-    </el-table-column>
+    </ElTableColumn>
     <template v-if="formData!.specType && !isBatch">
       <!--  根据商品属性动态添加 -->
-      <el-table-column
+      <ElTableColumn
         v-for="(item, index) in tableHeaders"
         :key="index"
         :label="item.label"
@@ -457,59 +457,59 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
             {{ row.properties?.[index]?.valueName }}
           </span>
         </template>
-      </el-table-column>
+      </ElTableColumn>
     </template>
-    <el-table-column align="center" label="商品条码" min-width="100">
+    <ElTableColumn align="center" label="商品条码" min-width="100">
       <template #default="{ row }">
         {{ row.barCode }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="销售价(元)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="销售价(元)" min-width="80">
       <template #default="{ row }">
         {{ row.price }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="市场价(元)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="市场价(元)" min-width="80">
       <template #default="{ row }">
         {{ row.marketPrice }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="成本价(元)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="成本价(元)" min-width="80">
       <template #default="{ row }">
         {{ row.costPrice }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="库存" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="库存" min-width="80">
       <template #default="{ row }">
         {{ row.stock }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="重量(kg)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="重量(kg)" min-width="80">
       <template #default="{ row }">
         {{ row.weight }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="体积(m^3)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="体积(m^3)" min-width="80">
       <template #default="{ row }">
         {{ row.volume }}
       </template>
-    </el-table-column>
+    </ElTableColumn>
     <template v-if="formData!.subCommissionType">
-      <el-table-column align="center" label="一级返佣(元)" min-width="80">
+      <ElTableColumn align="center" label="一级返佣(元)" min-width="80">
         <template #default="{ row }">
           {{ row.firstBrokeragePrice }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="二级返佣(元)" min-width="80">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="二级返佣(元)" min-width="80">
         <template #default="{ row }">
           {{ row.secondBrokeragePrice }}
         </template>
-      </el-table-column>
+      </ElTableColumn>
     </template>
-  </el-table>
+  </ElTable>
 
   <!-- 情况三：作为活动组件 -->
-  <el-table
+  <ElTable
     v-if="isActivityComponent"
     :data="formData!.skus!"
     border
@@ -517,15 +517,15 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
     size="small"
     style="width: 99%"
   >
-    <el-table-column v-if="isComponent" type="selection" width="45" />
-    <el-table-column align="center" label="图片" min-width="80">
+    <ElTableColumn v-if="isComponent" type="selection" width="45" />
+    <ElTableColumn align="center" label="图片" min-width="80">
       <template #default="{ row }">
-        <el-image :src="row.picUrl" class="h-60px w-60px" @click="imagePreview(row.picUrl)" />
+        <ElImage :src="row.picUrl" class="h-60px w-60px" @click="imagePreview(row.picUrl)" />
       </template>
-    </el-table-column>
+    </ElTableColumn>
     <template v-if="formData!.specType">
       <!--  根据商品属性动态添加 -->
-      <el-table-column
+      <ElTableColumn
         v-for="(item, index) in tableHeaders"
         :key="index"
         :label="item.label"
@@ -537,36 +537,36 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
             {{ row.properties?.[index]?.valueName }}
           </span>
         </template>
-      </el-table-column>
+      </ElTableColumn>
     </template>
-    <el-table-column align="center" label="商品条码" min-width="100">
+    <ElTableColumn align="center" label="商品条码" min-width="100">
       <template #default="{ row }">
         {{ row.barCode }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="销售价(元)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="销售价(元)" min-width="80">
       <template #default="{ row }">
         {{ formatFenToYuan(row.price) }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="市场价(元)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="市场价(元)" min-width="80">
       <template #default="{ row }">
         {{ formatFenToYuan(row.marketPrice) }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="成本价(元)" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="成本价(元)" min-width="80">
       <template #default="{ row }">
         {{ formatFenToYuan(row.costPrice) }}
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="库存" min-width="80">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="库存" min-width="80">
       <template #default="{ row }">
         {{ row.stock }}
       </template>
-    </el-table-column>
+    </ElTableColumn>
     <!--  方便扩展每个活动配置的属性不一样  -->
     <slot name="extension"></slot>
-  </el-table>
+  </ElTable>
 </template>
 
 <style>

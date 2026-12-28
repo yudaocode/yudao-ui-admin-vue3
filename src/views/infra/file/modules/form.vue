@@ -7,7 +7,6 @@ import { useUpload } from '@/components/upload/use-upload'
 defineOptions({ name: 'InfraFileForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -49,7 +48,7 @@ function submitFormSuccess() {
   dialogVisible.value = false
   formLoading.value = false
   uploadRef.value?.clearFiles()
-  message.success(t('common.createSuccess'))
+  message.success('操作成功')
   // 发送操作成功的事件
   emit('success')
 }
@@ -77,7 +76,7 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="上传文件">
-    <el-upload
+    <ElUpload
       ref="uploadRef"
       v-model:file-list="fileList"
       :action="uploadUrl"
@@ -101,10 +100,10 @@ defineExpose({ open })
           提示：仅允许导入 jpg、png、gif 格式文件！
         </div>
       </template>
-    </el-upload>
+    </ElUpload>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitFileForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitFileForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

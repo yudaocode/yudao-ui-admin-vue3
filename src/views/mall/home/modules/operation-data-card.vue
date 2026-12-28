@@ -92,7 +92,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card shadow="never">
+  <ElCard shadow="never">
     <template #header>
       <CardTitle title="运营数据" />
     </template>
@@ -112,5 +112,5 @@ onMounted(() => {
         <span class="text-center">{{ item.name }}</span>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 </template>

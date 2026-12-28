@@ -2,10 +2,9 @@
 import type { CardTarget } from '../../../utils'
 import type { Conversation, FriendLite } from '../../types'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
 import CardBubble from '@/views/im/home/components/card/card-bubble.vue'
@@ -44,7 +43,6 @@ const leaveMessage = ref('')
 const sending = ref(false)
 const emojiVisible = ref(false) // 表情面板显隐：右侧 smile icon 切换
 
-/** 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
     return '选择好友'
@@ -52,7 +50,6 @@ const headerTitle = computed(() => {
   return isGroupConversation(target.value?.targetType) ? '把这个群推荐给朋友' : '把他推荐给朋友'
 })
 
-/** 候选会话：从 store 拿排序后的列表（hide 由 Panel 接 hideKeys 过滤）；历史退群群不可被推荐选中（选了后端也会拒） */
 const candidateConversations = computed<Conversation[]>(() =>
   conversationStore.getSortedConversationList.filter(
     (conversation) =>
@@ -61,16 +58,15 @@ const candidateConversations = computed<Conversation[]>(() =>
         isGroupQuit(groupStore.getGroup(conversation.targetId))
       )
   )
-)
+) // 候选会话：从 store 拿排序后的列表（hide 由 Panel 接 hideKeys 过滤）；历史退群群不可被推荐选中（选了后端也会拒）
 
-/** 隐藏 key：不能把名片推回名片本身的会话（用户名片避免自推、群名片避免推回该群） */
 const hideKeys = computed<string[]>(() => {
   const t = target.value
   if (!t) {
     return []
   }
   return [getConversationKey({ type: t.targetType, targetId: t.targetId })]
-})
+}) // 隐藏 key：不能把名片推回名片本身的会话（用户名片避免自推、群名片避免推回该群）
 
 const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList) // 好友视图候选列表：直接复用 friendStore Lite 视图
 
@@ -111,10 +107,16 @@ async function handleSend() {
     const tasks = targets.map(async (conversation) => {
       const cardOk = await sendRaw(ImContentType.CARD, cardContent, { conversation })
       if (!cardOk) {
-        return { conversation, ok: false }
+        return {
+          conversation,
+          ok: false
+        }
       }
       const ok = leaveText ? await send(leaveText, { conversation }) : true
-      return { conversation, ok }
+      return {
+        conversation,
+        ok
+      }
     })
     const results = await Promise.all(tasks)
     const failedNames = results.filter((r) => !r.ok).map((r) => r.conversation.name || '未命名会话')
@@ -224,7 +226,7 @@ defineExpose({
     - 失败的消息以 FAILED 状态留在对应会话气泡里，供右键重试
     - 对外接口：ref + open({ target })，不再走 v-model
   -->
-  <el-dialog
+  <ElDialog
     v-model="visible"
     width="720px"
     :close-on-click-modal="false"
@@ -264,7 +266,7 @@ defineExpose({
 
             <!-- 留言（单行）：右侧表情按钮触发 FacePicker；选中 emoji 拼到末尾 -->
             <div class="relative">
-              <el-input v-model="leaveMessage" :maxlength="100" placeholder="给朋友留言">
+              <ElInput v-model="leaveMessage" :maxlength="100" placeholder="给朋友留言">
                 <template #suffix>
                   <Icon
                     icon="ant-design:smile-outlined"
@@ -273,7 +275,7 @@ defineExpose({
                     @click.stop="emojiVisible = !emojiVisible"
                   />
                 </template>
-              </el-input>
+              </ElInput>
               <FacePicker
                 v-model:visible="emojiVisible"
                 mode="emoji"
@@ -284,15 +286,15 @@ defineExpose({
 
             <!-- 操作按钮：选 0/1 显示「发送」、多个显示「分别发送(n)」 -->
             <div class="flex gap-2 justify-end">
-              <el-button @click="visible = false">取消</el-button>
-              <el-button
+              <ElButton @click="visible = false">取消</ElButton>
+              <ElButton
                 type="primary"
                 :loading="sending"
                 :disabled="selectedKeys.length === 0"
                 @click="handleSend"
               >
                 {{ selectedKeys.length > 1 ? `分别发送（${selectedKeys.length}）` : '发送' }}
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </template>
@@ -304,17 +306,17 @@ defineExpose({
 
     <!-- 好友视图的 dialog footer：建群并发送 -->
     <template v-if="view === 'contact'" #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button
+      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton
         type="primary"
         :loading="sending"
         :disabled="selectedFriendIds.length === 0"
         @click="handleCreateGroupAndSend"
       >
         创建群聊并发送
-      </el-button>
+      </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>
 
 <style scoped lang="scss">

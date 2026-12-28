@@ -35,7 +35,7 @@ function handleShortcutDaysChange() {
   emitDateRangePicker()
 }
 
-/** 触发时间范围选中事件；清空日期时不触发，保留上一次查询 */
+/** 触发时间范围选中事件 */
 function emitDateRangePicker() {
   if (times.value && times.value.length === 2) {
     emits('change', times.value)
@@ -51,12 +51,12 @@ defineExpose({ times })
 
 <template>
   <div class="flex flex-row items-center gap-2">
-    <el-radio-group v-model="shortcutDays" @change="handleShortcutDaysChange">
-      <el-radio-button :value="1">昨天</el-radio-button>
-      <el-radio-button :value="7">最近7天</el-radio-button>
-      <el-radio-button :value="30">最近30天</el-radio-button>
-    </el-radio-group>
-    <el-date-picker
+    <ElRadioGroup v-model="shortcutDays" @change="handleShortcutDaysChange">
+      <ElRadioButton :value="1">昨天</ElRadioButton>
+      <ElRadioButton :value="7">最近7天</ElRadioButton>
+      <ElRadioButton :value="30">最近30天</ElRadioButton>
+    </ElRadioGroup>
+    <ElDatePicker
       v-model="times"
       value-format="YYYY-MM-DD HH:mm:ss"
       type="daterange"
@@ -64,6 +64,7 @@ defineExpose({ times })
       end-placeholder="结束日期"
       :default-time="DEFAULT_TIME_RANGE"
       :shortcuts="shortcuts"
+      :clearable="false"
       class="!w-240px"
       @change="emitDateRangePicker"
     />

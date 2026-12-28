@@ -15,46 +15,45 @@ const emit = defineEmits<{ change: [] }>() // 用户切换服务商、模型时�
 
 const platformList = computed(() => [...new Set(props.models.map((item) => item.platform))]) // 可用的服务商
 
-/** 当前服务商：取选中模型的服务商；切换时选中该服务商的第一个模型 */
 const platform = computed({
   get: () => props.models.find((item) => item.id === modelId.value)?.platform,
   set: (value) => {
     modelId.value = props.models.find((item) => item.platform === value)?.id
     emit('change')
   }
-})
+}) // 当前服务商：取选中模型的服务商；切换时选中该服务商的第一个模型
 
 const modelList = computed(() => props.models.filter((item) => item.platform === platform.value)) // 当前服务商的模型
 </script>
 
 <template>
-  <el-form-item label="服务商">
-    <el-select v-model="platform" placeholder="请选择服务商" class="!w-full">
-      <el-option
+  <ElFormItem label="服务商">
+    <ElSelect v-model="platform" placeholder="请选择服务商" class="!w-full">
+      <ElOption
         v-for="item in platformList"
         :key="item"
         :label="getDictLabel(DICT_TYPE.AI_PLATFORM, item) || item"
         :value="item"
       />
-    </el-select>
-  </el-form-item>
-  <el-form-item label="模型" prop="modelId">
-    <el-select
+    </ElSelect>
+  </ElFormItem>
+  <ElFormItem label="模型" prop="modelId">
+    <ElSelect
       v-model="modelId"
       placeholder="请选择视频模型"
       class="!w-full"
       @change="emit('change')"
     >
-      <el-option v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id">
+      <ElOption v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id">
         <span>{{ item.name }}</span>
         <span class="ml-8px text-12px text-[var(--el-text-color-secondary)]">{{ item.model }}</span>
-      </el-option>
-    </el-select>
+      </ElOption>
+    </ElSelect>
     <div
       v-if="!models.length"
       class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]"
     >
       暂无可用模型，请先在「模型配置」中添加类型为「视频」的模型
     </div>
-  </el-form-item>
+  </ElFormItem>
 </template>

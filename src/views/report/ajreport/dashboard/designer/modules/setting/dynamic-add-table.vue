@@ -90,83 +90,83 @@ function handleRemove(index) {
 
 <template>
   <div>
-    <el-button type="primary" size="small" plain @click="handleAddClick">
+    <ElButton type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
-    </el-button>
-    <el-table :data="formData" class="w-full">
-      <el-table-column prop="name" label="名称" width="60" />
-      <el-table-column prop="key" label="key值" width="70" />
-      <el-table-column prop="width" label="宽度" width="50" />
-      <el-table-column label="操作" width="90">
+    </ElButton>
+    <ElTable :data="formData" class="w-full">
+      <ElTableColumn prop="name" label="名称" width="60" />
+      <ElTableColumn prop="key" label="key值" width="70" />
+      <ElTableColumn prop="width" label="宽度" width="50" />
+      <ElTableColumn label="操作" width="90">
         <template #default="scope">
           <div class="button-group">
-            <el-button
+            <ElButton
               @click="handleEditorClick(scope.$index, scope.row)"
               link
               type="primary"
               size="small"
             >
               编辑
-            </el-button>
-            <el-button link type="primary" size="small" @click="handleRemove(scope.$index)">
+            </ElButton>
+            <ElButton link type="primary" size="small" @click="handleRemove(scope.$index)">
               删除
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
-    <el-dialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
-      <el-form :model="rowFormData" label-width="80px" @submit.prevent>
-        <el-form-item label="名称:">
-          <el-input v-model.trim="rowFormData['name']" placeholder="请输入名称" size="small" />
-        </el-form-item>
-        <el-form-item label="key值:">
-          <el-input v-model.trim="rowFormData['key']" placeholder="请输入key值" size="small" />
-        </el-form-item>
-        <el-form-item label="宽度:">
-          <el-input v-model.trim="rowFormData['width']" placeholder="请输入宽度" size="small" />
-        </el-form-item>
+    <ElDialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
+      <ElForm :model="rowFormData" label-width="80px" @submit.prevent>
+        <ElFormItem label="名称:">
+          <ElInput v-model.trim="rowFormData['name']" placeholder="请输入名称" size="small" />
+        </ElFormItem>
+        <ElFormItem label="key值:">
+          <ElInput v-model.trim="rowFormData['key']" placeholder="请输入key值" size="small" />
+        </ElFormItem>
+        <ElFormItem label="宽度:">
+          <ElInput v-model.trim="rowFormData['width']" placeholder="请输入宽度" size="small" />
+        </ElFormItem>
         <!-- 该列表头和内容的对齐；不选时跟随「表头设置」「表体设置」里的文字位置 -->
-        <el-form-item label="对齐方式:">
-          <el-select v-model="rowFormData['align']" size="small" placeholder="跟随全局" clearable>
-            <el-option
+        <ElFormItem label="对齐方式:">
+          <ElSelect v-model="rowFormData['align']" size="small" placeholder="跟随全局" clearable>
+            <ElOption
               v-for="option in COLUMN_ALIGN_OPTIONS"
               :key="option.value"
               :label="option.label"
               :value="option.value"
             />
-          </el-select>
-        </el-form-item>
+          </ElSelect>
+        </ElFormItem>
         <!-- HTML 只保留加粗、斜体、换行，其余标签、属性在渲染和导出时去掉（见 tableHtml.ts）；
              图片只显示 http、https 或本站路径的地址（见 imageUrl.ts），导出为原值 -->
-        <el-form-item label="显示方式:">
-          <el-select v-model="rowFormData['displayType']" size="small">
-            <el-option
+        <ElFormItem label="显示方式:">
+          <ElSelect v-model="rowFormData['displayType']" size="small">
+            <ElOption
               v-for="option in AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS"
               :key="option.value"
               :label="option.label"
               :value="option.value"
             />
-          </el-select>
-        </el-form-item>
+          </ElSelect>
+        </ElFormItem>
         <!-- 条件样式：按顺序匹配，第一条满足且配了颜色的规则生效；空值只匹配「为空」（见 tableCondition.ts） -->
-        <el-form-item label="条件样式:">
+        <ElFormItem label="条件样式:">
           <div class="w-full">
             <div
               v-for="(rule, ruleIndex) in rowFormData.conditions"
               :key="ruleIndex"
               class="mb-6px flex flex-wrap items-center gap-6px"
             >
-              <el-select v-model="rule.operator" size="small" class="!w-100px">
-                <el-option
+              <ElSelect v-model="rule.operator" size="small" class="!w-100px">
+                <ElOption
                   v-for="option in AJ_TABLE_CONDITION_OPERATOR_OPTIONS"
                   :key="option.value"
                   :label="option.label"
                   :value="option.value"
                 />
-              </el-select>
-              <el-input
+              </ElSelect>
+              <ElInput
                 v-if="rule.operator !== 'empty'"
                 v-model="rule.value"
                 placeholder="比较值"
@@ -174,25 +174,25 @@ function handleRemove(index) {
                 class="!w-100px"
               />
               <span class="text-12px">文字</span>
-              <el-color-picker v-model="rule.color" size="small" show-alpha />
+              <ElColorPicker v-model="rule.color" size="small" show-alpha />
               <span class="text-12px">背景</span>
-              <el-color-picker v-model="rule.backgroundColor" size="small" show-alpha />
-              <el-button link type="danger" size="small" @click="handleRuleRemove(ruleIndex)">
+              <ElColorPicker v-model="rule.backgroundColor" size="small" show-alpha />
+              <ElButton link type="danger" size="small" @click="handleRuleRemove(ruleIndex)">
                 删除
-              </el-button>
+              </ElButton>
             </div>
-            <el-button size="small" plain @click="handleAddRule">
+            <ElButton size="small" plain @click="handleAddRule">
               <Icon icon="ep:plus" />新增规则
-            </el-button>
+            </ElButton>
           </div>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="dialogVisible = false">取 消</el-button>
-          <el-button size="small" type="primary" @click="handleSaveClick">确 定</el-button>
+          <ElButton size="small" @click="dialogVisible = false">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="handleSaveClick">确 定</ElButton>
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

@@ -10,7 +10,6 @@ import SignInConfigForm from './modules/form.vue'
 defineOptions({ name: 'SignInConfig' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MemberSignInConfigRespVO[]>([])
@@ -35,12 +34,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSignInConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSignInConfig(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -52,7 +53,7 @@ onMounted(handleRefresh)
 
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-button
+    <ElButton
       v-hasPermi="['point:sign-in-config:create']"
       type="primary"
       plain
@@ -60,46 +61,46 @@ onMounted(handleRefresh)
     >
       <Icon icon="ep:plus" class="mr-5px" />
       新增
-    </el-button>
+    </ElButton>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn
         label="签到天数"
         align="center"
         prop="day"
         :formatter="(_, __, cellValue) => ['第', cellValue, '天'].join(' ')"
       />
-      <el-table-column label="奖励积分" align="center" prop="point" />
-      <el-table-column label="奖励经验" align="center" prop="experience" />
-      <el-table-column label="状态" align="center" prop="status">
+      <ElTableColumn label="奖励积分" align="center" prop="point" />
+      <ElTableColumn label="奖励经验" align="center" prop="experience" />
+      <ElTableColumn label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['point:sign-in-config:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['point:sign-in-config:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗 -->

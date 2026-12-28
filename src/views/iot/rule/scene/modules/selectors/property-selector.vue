@@ -273,7 +273,7 @@ watch(
 
 <template>
   <div class="flex items-center gap-8px">
-    <el-select
+    <ElSelect
       v-model="localValue"
       placeholder="请选择监控项"
       filterable
@@ -282,8 +282,8 @@ watch(
       class="!w-150px"
       :loading="loading"
     >
-      <el-option-group v-for="group in propertyGroups" :key="group.label" :label="group.label">
-        <el-option
+      <ElOptionGroup v-for="group in propertyGroups" :key="group.label" :label="group.label">
+        <ElOption
           v-for="property in group.options"
           :key="property.identifier"
           :label="property.name"
@@ -293,20 +293,20 @@ watch(
             <span class="text-14px font-500 text-[var(--el-text-color-primary)] flex-1 truncate">
               {{ property.name }}
             </span>
-            <el-tag
+            <ElTag
               :type="getDataTypeTagType(property.dataType)"
               size="small"
               class="ml-8px flex-shrink-0"
             >
               {{ property.identifier }}
-            </el-tag>
+            </ElTag>
           </div>
-        </el-option>
-      </el-option-group>
-    </el-select>
+        </ElOption>
+      </ElOptionGroup>
+    </ElSelect>
 
     <!-- 属性详情弹出层 -->
-    <el-popover
+    <ElPopover
       v-if="selectedProperty"
       placement="right-start"
       :width="350"
@@ -316,7 +316,7 @@ watch(
       popper-class="property-detail-popover"
     >
       <template #reference>
-        <el-button
+        <ElButton
           type="info"
           :icon="InfoFilled"
           circle
@@ -333,9 +333,9 @@ watch(
           <span class="text-14px font-500 text-[var(--el-text-color-primary)]">
             {{ selectedProperty.name }}
           </span>
-          <el-tag :type="getDataTypeTagType(selectedProperty.dataType)" size="small">
+          <ElTag :type="getDataTypeTagType(selectedProperty.dataType)" size="small">
             {{ getDataTypeName(selectedProperty.dataType) }}
-          </el-tag>
+          </ElTag>
         </div>
 
         <div class="space-y-8px ml-24px">
@@ -420,7 +420,7 @@ watch(
           </div>
         </div>
       </div>
-    </el-popover>
+    </ElPopover>
   </div>
 </template>
 

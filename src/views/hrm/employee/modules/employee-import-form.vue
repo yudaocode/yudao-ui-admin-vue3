@@ -50,11 +50,11 @@ defineExpose({ open })
   >
     <div class="flex items-center justify-center mb-8px">
       <span>重复员工：</span>
-      <el-radio-group v-model="duplicateStrategy">
-        <el-radio :value="1">跳过</el-radio>
-        <el-radio :value="2">覆盖</el-radio>
-        <el-radio :value="3">判失败</el-radio>
-      </el-radio-group>
+      <ElRadioGroup v-model="duplicateStrategy">
+        <ElRadio :value="1">跳过</ElRadio>
+        <ElRadio :value="2">覆盖</ElRadio>
+        <ElRadio :value="3">判失败</ElRadio>
+      </ElRadioGroup>
     </div>
   </ExcelImportForm>
 </template>

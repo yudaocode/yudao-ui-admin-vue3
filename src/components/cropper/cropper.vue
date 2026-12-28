@@ -150,7 +150,12 @@ function getSourceImageCoordinates(selection: HTMLElement) {
   const naturalWidth = cropperImage.$image.naturalWidth
   const naturalHeight = cropperImage.$image.naturalHeight
   if (!imageRect.width || !imageRect.height || !naturalWidth || !naturalHeight) {
-    return { x: 0, y: 0, width: 0, height: 0 }
+    return {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0
+    }
   }
   const scaleX = naturalWidth / imageRect.width
   const scaleY = naturalHeight / imageRect.height
@@ -163,7 +168,12 @@ function getSourceImageCoordinates(selection: HTMLElement) {
     imageRect.top + imageRect.height
   )
   if (right <= left || bottom <= top) {
-    return { x: 0, y: 0, width: 0, height: 0 }
+    return {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0
+    }
   }
   const x = Math.min(naturalWidth - 1, Math.round((left - imageRect.left) * scaleX))
   const y = Math.min(naturalHeight - 1, Math.round((top - imageRect.top) * scaleY))

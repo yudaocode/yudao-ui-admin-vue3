@@ -27,9 +27,7 @@ const emits = defineEmits<{
 
 const props = withDefaults(
   defineProps<{
-    // 默认不需要（不需要的情况下只返回 spu，需要的情况下返回 选中的 spu 和 sku 列表）
-    // 其它活动需要选择商品和商品属性导入此组件即可，需添加组件属性 :isSelectSku='true'
-    isSelectSku?: boolean // 是否需要选择 sku 属性
+    isSelectSku?: boolean // 是否同时选择 SKU：默认只返回 SPU，开启后返回选中的 SPU 和 SKU 列表
     radio?: boolean // 是否单选 sku
   }>(),
   {
@@ -43,7 +41,7 @@ const total = ref(0)
 const list = ref<any[]>([])
 const loading = ref(false)
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const queryParams = ref<ProductSpuPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -138,7 +136,12 @@ async function expandChange(row: ProductSpuRespVO, expandedRows?: ProductSpuResp
     return
   }
   // 获取 SPU 详情
-  const res = (await getSpuDetail(row.id as number)) as ProductSpuRespVO
+  const res = await getSpuDetail(row.id as number)
+  if (!res) {
+    message.warning('商品不存在')
+    expandRowKeys.value = []
+    return
+  }
   res.skus?.forEach((item: any) => {
     item.price = formatFenToYuan(item.price)
     item.marketPrice = formatFenToYuan(item.marketPrice)
@@ -174,7 +177,7 @@ function confirm() {
 
 /** 打开弹窗 */
 function open() {
-  dialogTitle.value = '商品选择'
+  title.value = '商品选择'
   dialogVisible.value = true
 }
 
@@ -232,20 +235,20 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :appendToBody="true" :title="dialogTitle" width="70%">
+  <Dialog v-model="dialogVisible" :appendToBody="true" :title="title" width="70%">
     <ContentWrap>
-      <el-row :gutter="20" class="mb-10px">
-        <el-col :span="6">
-          <el-input
+      <ElRow :gutter="20" class="mb-10px">
+        <ElCol :span="6">
+          <ElInput
             v-model="queryParams.name"
             class="!w-240px"
             clearable
             placeholder="请输入商品名称"
             @keyup.enter="handleQuery"
           />
-        </el-col>
-        <el-col :span="6">
-          <el-tree-select
+        </ElCol>
+        <ElCol :span="6">
+          <ElTreeSelect
             v-model="queryParams.categoryId"
             :data="categoryList"
             :props="defaultProps"
@@ -254,9 +257,9 @@ defineExpose({ open })
             node-key="id"
             placeholder="请选择商品分类"
           />
-        </el-col>
-        <el-col :span="6">
-          <el-date-picker
+        </ElCol>
+        <ElCol :span="6">
+          <ElDatePicker
             v-model="queryParams.createTime"
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-240px"
@@ -265,19 +268,19 @@ defineExpose({ open })
             type="daterange"
             value-format="YYYY-MM-DD HH:mm:ss"
           />
-        </el-col>
-        <el-col :span="6">
-          <el-button @click="handleQuery">
+        </ElCol>
+        <ElCol :span="6">
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-        </el-col>
-      </el-row>
-      <el-table
+          </ElButton>
+        </ElCol>
+      </ElRow>
+      <ElTable
         ref="spuListRef"
         v-loading="loading"
         :data="list"
@@ -286,7 +289,7 @@ defineExpose({ open })
         @expand-change="expandChange"
         @selection-change="selectSpu"
       >
-        <el-table-column v-if="isSelectSku" type="expand" width="30">
+        <ElTableColumn v-if="isSelectSku" type="expand" width="30">
           <template #default>
             <SkuList
               v-if="isExpand"
@@ -298,36 +301,31 @@ defineExpose({ open })
               @selection-change="selectSku"
             />
           </template>
-        </el-table-column>
-        <el-table-column type="selection" width="55" />
-        <el-table-column key="id" align="center" label="商品编号" prop="id" />
-        <el-table-column label="商品图" min-width="80">
+        </ElTableColumn>
+        <ElTableColumn type="selection" width="55" />
+        <ElTableColumn key="id" align="center" label="商品编号" prop="id" />
+        <ElTableColumn label="商品图" min-width="80">
           <template #default="{ row }">
-            <el-image :src="row.picUrl" class="h-30px w-30px" @click="imagePreview(row.picUrl)" />
+            <ElImage :src="row.picUrl" class="h-30px w-30px" @click="imagePreview(row.picUrl)" />
           </template>
-        </el-table-column>
-        <el-table-column
-          :show-overflow-tooltip="true"
-          label="商品名称"
-          min-width="300"
-          prop="name"
-        />
-        <el-table-column align="center" label="商品售价" min-width="90" prop="price">
+        </ElTableColumn>
+        <ElTableColumn :show-overflow-tooltip="true" label="商品名称" min-width="300" prop="name" />
+        <ElTableColumn align="center" label="商品售价" min-width="90" prop="price">
           <template #default="{ row }">
             {{ formatFenToYuan(row.price) }}
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />
-        <el-table-column align="center" label="库存" min-width="90" prop="stock" />
-        <el-table-column align="center" label="排序" min-width="70" prop="sort" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn align="center" label="销量" min-width="90" prop="salesCount" />
+        <ElTableColumn align="center" label="库存" min-width="90" prop="stock" />
+        <ElTableColumn align="center" label="排序" min-width="70" prop="sort" />
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           align="center"
           label="创建时间"
           prop="createTime"
           width="180"
         />
-      </el-table>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
@@ -337,8 +335,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

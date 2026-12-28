@@ -85,24 +85,24 @@ const nacosRules: FormItemRule[] = [
 
 <template>
   <div class="mb-12px text-16px font-bold">A2A 连接配置</div>
-  <el-alert
+  <ElAlert
     type="info"
     :closable="false"
     show-icon
     class="!mb-16px"
     title="只作为 A2A 客户端调用对方的智能体：提问转发给远端，上下文由远端按会话维护"
   />
-  <el-form-item label-width="110px" label="连接方式" prop="a2aConfig.type" :rules="typeRules">
-    <el-radio-group v-model="config.type">
-      <el-radio
+  <ElFormItem label-width="110px" label="连接方式" prop="a2aConfig.type" :rules="typeRules">
+    <ElRadioGroup v-model="config.type">
+      <ElRadio
         v-for="dict in getIntDictOptions(DICT_TYPE.AI_A2A_TYPE)"
         :key="dict.value"
         :value="dict.value"
         border
       >
         {{ dict.label }}
-      </el-radio>
-    </el-radio-group>
+      </ElRadio>
+    </ElRadioGroup>
     <div class="w-1/1 text-12px text-[var(--el-text-color-secondary)]">
       {{
         nacos
@@ -110,37 +110,32 @@ const nacosRules: FormItemRule[] = [
           : '按「服务地址 + Agent Card 路径」读取 Agent Card'
       }}
     </div>
-  </el-form-item>
-  <el-form-item
+  </ElFormItem>
+  <ElFormItem
     label-width="110px"
     label="Agent 名称"
     prop="a2aConfig.agentName"
     :rules="agentNameRules"
   >
-    <el-input
+    <ElInput
       v-model="config.agentName"
       maxlength="64"
       :placeholder="nacos ? '在 Nacos 里注册的 Agent 名称' : '远端 Agent 的名称，用于展示'"
     />
-  </el-form-item>
+  </ElFormItem>
 
   <!-- Well-Known 地址 -->
   <template v-if="!nacos">
-    <el-form-item
-      label-width="110px"
-      label="服务地址"
-      prop="a2aConfig.baseUrl"
-      :rules="baseUrlRules"
-    >
-      <el-input v-model="config.baseUrl" maxlength="500" placeholder="https://agent.example.com" />
-    </el-form-item>
-    <el-form-item
+    <ElFormItem label-width="110px" label="服务地址" prop="a2aConfig.baseUrl" :rules="baseUrlRules">
+      <ElInput v-model="config.baseUrl" maxlength="500" placeholder="https://agent.example.com" />
+    </ElFormItem>
+    <ElFormItem
       label-width="110px"
       label="Card 路径"
       prop="a2aConfig.relativeCardPath"
       :rules="cardPathRules"
     >
-      <el-input
+      <ElInput
         v-model="config.relativeCardPath"
         maxlength="200"
         :placeholder="RELATIVE_CARD_PATH_DEFAULT"
@@ -148,8 +143,8 @@ const nacosRules: FormItemRule[] = [
       <div class="w-1/1 text-12px text-[var(--el-text-color-secondary)]">
         默认 {{ RELATIVE_CARD_PATH_DEFAULT }}，最终地址 = 服务地址 + 路径
       </div>
-    </el-form-item>
-    <el-form-item
+    </ElFormItem>
+    <ElFormItem
       label-width="110px"
       label="鉴权请求头"
       prop="a2aConfig.authHeaders"
@@ -166,11 +161,11 @@ const nacosRules: FormItemRule[] = [
       <div class="w-1/1 text-12px text-[var(--el-text-color-secondary)]">
         读取 Agent Card、发送消息时都会带上
       </div>
-    </el-form-item>
+    </ElFormItem>
   </template>
 
   <!-- Nacos 注册中心 -->
-  <el-form-item
+  <ElFormItem
     label-width="110px"
     v-else
     label="连接参数"
@@ -188,5 +183,5 @@ const nacosRules: FormItemRule[] = [
     <div class="w-1/1 text-12px text-[var(--el-text-color-secondary)]">
       serverAddr 必填，例如 127.0.0.1:8848
     </div>
-  </el-form-item>
+  </ElFormItem>
 </template>

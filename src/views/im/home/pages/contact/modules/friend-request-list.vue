@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FriendRequest } from '../../../types'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
 import { getCurrentUserId } from '@/utils/auth'
@@ -24,8 +24,7 @@ const emit = defineEmits<{
 
 const friendStore = useFriendStore()
 const expanded = ref(true)
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId())
+const currentUserId = computed(() => getCurrentUserId()) // 用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id
 
 /** 列表项展示对端：fromUserId == 我 → 对端 = toUser；否则对端 = fromUser */
 function getPeer(request: FriendRequest) {
@@ -39,10 +38,9 @@ function getPeer(request: FriendRequest) {
   }
 }
 
-/** 列表项预先附 peer 字段，模板里直接 {{ peer.xxx }} 一次成型，省 3 次 helper 调用 */
 const enrichedRequests = computed(() =>
   props.requests.map((request) => ({ request, peer: getPeer(request) }))
-)
+) // 列表项预先附 peer 字段，模板里直接 {{ peer.xxx }} 一次成型，省 3 次 helper 调用
 
 const loadingMore = ref(false)
 
@@ -76,7 +74,7 @@ async function handleLoadMore() {
       <Icon :icon="expanded ? 'ep:caret-bottom' : 'ep:caret-right'" :size="14" />
       <span class="flex-1">新的朋友</span>
       <!-- 红点：未处理且别人加我的（统一走 store getter，避免本地 computed 跟 store 双口径） -->
-      <el-badge
+      <ElBadge
         v-if="friendStore.getUnhandledRequestCount > 0"
         :value="friendStore.getUnhandledRequestCount"
         :max="99"

@@ -13,9 +13,10 @@ import {
   getSmsTemplatePage
 } from '@/api/system/sms/template'
 import { DICT_TYPE } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { SmsChannelSelect } from '@/views/system/sms/channel/components'
 
 import SmsTemplateForm from './modules/form.vue'
 import SmsTemplateSendForm from './modules/send-form.vue'
@@ -23,7 +24,6 @@ import SmsTemplateSendForm from './modules/send-form.vue'
 defineOptions({ name: 'SystemSmsTemplate' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(false)
 const total = ref(0)
@@ -79,12 +79,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteSmsTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSmsTemplate(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 记录勾选的短信模板编号 */
@@ -96,24 +98,29 @@ function handleRowCheckboxChange(rows: SmsTemplateRespVO[]) {
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    // 发起批量删除
-    await deleteSmsTemplateList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起批量删除
+  await deleteSmsTemplateList(checkedIds.value)
+  checkedIds.value = []
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出短信模板 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  exportLoading.value = true
+  try {
     // 发起导出
     const data = await exportSmsTemplate(queryParams)
     download.excel(data, '短信模板.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -137,81 +144,72 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="150px"
     >
-      <el-form-item label="短信类型" prop="type">
-        <el-select
+      <ElFormItem label="短信类型" prop="type">
+        <ElSelect
           v-model="queryParams.type"
           placeholder="请选择短信类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开启状态" prop="status">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="开启状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择开启状态"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="模板编码" prop="code">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="模板编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入模板编码"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="短信 API 的模板编号" prop="apiTemplateId">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="短信 API 的模板编号" prop="apiTemplateId">
+        <ElInput
           v-model="queryParams.apiTemplateId"
           placeholder="请输入短信 API 的模板编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="短信渠道" prop="channelId">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="短信渠道" prop="channelId">
+        <SmsChannelSelect
           v-model="queryParams.channelId"
+          :options="channelList"
           placeholder="请选择短信渠道"
           clearable
           class="!w-240px"
-        >
-          <el-option
-            v-for="channel in channelList"
-            :key="channel.id"
-            :value="channel.id"
-            :label="
-              channel.signature +
-              `【 ${getDictLabel(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE, channel.code)}】`
-            "
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+        />
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           style="width: 240px"
           type="daterange"
@@ -221,19 +219,19 @@ onMounted(async () => {
           end-placeholder="结束日期"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['system:sms-template:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="danger"
           plain
           :disabled="checkedIds.length === 0"
@@ -241,8 +239,8 @@ onMounted(async () => {
           v-hasPermi="['system:sms-template:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" />批量删除
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -250,98 +248,98 @@ onMounted(async () => {
           v-hasPermi="['system:sms-template:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
-      <el-table-column type="selection" width="55" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" @selection-change="handleRowCheckboxChange">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn
         label="模板编码"
         align="center"
         prop="code"
         width="120"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="模板名称"
         align="center"
         prop="name"
         width="120"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <ElTableColumn
         label="模板内容"
         align="center"
         prop="content"
         width="200"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="短信类型" align="center" prop="type">
+      <ElTableColumn label="短信类型" align="center" prop="type">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="状态" align="center" prop="status" width="80">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="备注" align="center" prop="remark" />
+      <ElTableColumn
         label="短信 API 的模板编号"
         align="center"
         prop="apiTemplateId"
         width="200"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="短信渠道" align="center" width="120">
+      <ElTableColumn label="短信渠道" align="center" width="120">
         <template #default="scope">
           <div>
             {{ channelList.find((channel) => channel.id === scope.row.channelId)?.signature }}
           </div>
           <DictTag :type="DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE" :value="scope.row.channelCode" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" align="center" width="210" fixed="right">
+      <ElTableColumn label="操作" align="center" width="210" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['system:sms-template:update']"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleSend(scope.row.id)"
             v-hasPermi="['system:sms-template:send-sms']"
           >
             测试
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['system:sms-template:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

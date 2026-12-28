@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工离职信息 VO
+/** HRM 员工离职信息 VO */
 export interface HrmEmployeeQuitInfoRespVO {
   id?: number // 离职信息编号
   employeeId?: number // 员工编号

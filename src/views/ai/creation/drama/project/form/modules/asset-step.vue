@@ -23,6 +23,7 @@ import {
   isAiDramaRunning
 } from '@/utils/constants'
 import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai/utils'
+import { ModelSelect } from '@/views/ai/model/components'
 
 import AssetImage from './asset/asset-image.vue'
 import CharacterDrawer from './asset/character-drawer.vue'
@@ -34,7 +35,6 @@ defineOptions({ name: 'AiDramaAssetStep' })
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: []; next: [step: number] }>()
 const message = useMessage()
-const { t } = useI18n()
 
 const activeTab = ref('character')
 const characterDrawerRef = ref<InstanceType<typeof CharacterDrawer>>()
@@ -122,10 +122,12 @@ function getSelectedAudio(character: AiDramaCharacterRespVO) {
 async function handleDeleteCharacter(id: number) {
   try {
     await message.delConfirm('删除角色会一并删除其形象与样音，是否继续？')
-    await deleteDramaCharacter(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaCharacter(id)
+  message.success('删除成功')
+  emit('refresh')
 }
 
 // ========== 场景 ==========
@@ -134,10 +136,12 @@ async function handleDeleteCharacter(id: number) {
 async function handleDeleteLocation(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaLocation(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaLocation(id)
+  message.success('删除成功')
+  emit('refresh')
 }
 
 // ========== 道具 ==========
@@ -146,10 +150,12 @@ async function handleDeleteLocation(id: number) {
 async function handleDeleteProp(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaVisualAsset(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaVisualAsset(id)
+  message.success('删除成功')
+  emit('refresh')
 }
 
 /** 初始化 */
@@ -166,10 +172,13 @@ onMounted(async () => {
   <ContentWrap>
     <div class="flex flex-wrap items-center gap-12px">
       <span class="text-14px">绘画模型</span>
-      <el-select v-model="imageModelId" placeholder="请选择绘画模型" filterable class="!w-240px">
-        <el-option v-for="item in imageModels" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-      <el-button
+      <ModelSelect
+        v-model="imageModelId"
+        :options="imageModels"
+        placeholder="请选择绘画模型"
+        class="!w-240px"
+      />
+      <ElButton
         type="primary"
         plain
         :disabled="!imageModelId"
@@ -177,40 +186,40 @@ onMounted(async () => {
         @click="handleGenerateMissing"
       >
         一键补齐图片
-      </el-button>
+      </ElButton>
       <span class="text-12px text-[var(--el-text-color-secondary)]">
         已出图：角色形象 {{ readiness.appearance }}，场景 {{ readiness.location }}，道具
         {{ readiness.prop }}
       </span>
       <div class="flex-1"></div>
-      <el-button type="primary" @click="emit('next', AiDramaStepEnum.STORYBOARD)">
+      <ElButton type="primary" @click="emit('next', AiDramaStepEnum.STORYBOARD)">
         下一步：分镜与成片 →
-      </el-button>
+      </ElButton>
     </div>
   </ContentWrap>
 
   <ContentWrap>
-    <el-tabs v-model="activeTab">
+    <ElTabs v-model="activeTab">
       <!-- 角色 -->
-      <el-tab-pane :label="`角色（${detail.characters.length}）`" name="character">
-        <el-button class="mb-12px" @click="characterDrawerRef?.open()">
+      <ElTabPane :label="`角色（${detail.characters.length}）`" name="character">
+        <ElButton class="mb-12px" @click="characterDrawerRef?.open()">
           <Icon icon="ep:plus" class="mr-4px" /> 新增角色
-        </el-button>
-        <el-empty
+        </ElButton>
+        <ElEmpty
           v-if="!detail.characters.length"
           description="暂无角色，可在剧本步骤「分析资产」自动提取"
         />
         <div class="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-12px">
-          <el-card v-for="character in detail.characters" :key="character.id" shadow="never">
+          <ElCard v-for="character in detail.characters" :key="character.id" shadow="never">
             <div class="mb-8px flex items-center justify-between">
               <span class="font-500">{{ character.name }}</span>
               <div>
-                <el-button link type="primary" @click="characterDrawerRef?.open(character.id)">
+                <ElButton link type="primary" @click="characterDrawerRef?.open(character.id)">
                   详情
-                </el-button>
-                <el-button link type="danger" @click="handleDeleteCharacter(character.id)">
+                </ElButton>
+                <ElButton link type="danger" @click="handleDeleteCharacter(character.id)">
                   删除
-                </el-button>
+                </ElButton>
               </div>
             </div>
             <div class="mb-8px line-clamp-2 text-12px text-[var(--el-text-color-secondary)]">
@@ -230,7 +239,7 @@ onMounted(async () => {
                 />
                 <div class="mt-2px text-12px">
                   形象 {{ appearance.appearanceIndex }}
-                  <el-button
+                  <ElButton
                     link
                     type="primary"
                     size="small"
@@ -238,7 +247,7 @@ onMounted(async () => {
                     @click="handleGenerate('appearance', appearance.id)"
                   >
                     出图
-                  </el-button>
+                  </ElButton>
                 </div>
               </div>
             </div>
@@ -252,18 +261,18 @@ onMounted(async () => {
               ></audio>
               <span v-else class="text-[var(--el-text-color-secondary)]">未选用</span>
             </div>
-          </el-card>
+          </ElCard>
         </div>
-      </el-tab-pane>
+      </ElTabPane>
 
       <!-- 场景 -->
-      <el-tab-pane :label="`场景（${detail.locations.length}）`" name="location">
-        <el-button class="mb-12px" @click="locationFormRef?.open()">
+      <ElTabPane :label="`场景（${detail.locations.length}）`" name="location">
+        <ElButton class="mb-12px" @click="locationFormRef?.open()">
           <Icon icon="ep:plus" class="mr-4px" /> 新增场景
-        </el-button>
-        <el-empty v-if="!detail.locations.length" description="暂无场景" />
+        </ElButton>
+        <ElEmpty v-if="!detail.locations.length" description="暂无场景" />
         <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-12px">
-          <el-card
+          <ElCard
             v-for="location in detail.locations"
             :key="location.id"
             shadow="never"
@@ -278,15 +287,15 @@ onMounted(async () => {
             />
             <div class="mt-6px truncate font-500">{{ location.name }}</div>
             <div class="mt-4px flex justify-end">
-              <el-button
+              <ElButton
                 link
                 type="primary"
                 :disabled="!imageModelId || isAiDramaRunning(location.status)"
                 @click="handleGenerate('location', location.id)"
               >
                 出图
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-if="location.previousImageUrls"
                 link
                 type="primary"
@@ -294,26 +303,26 @@ onMounted(async () => {
                 @click="handleUndo('location', location.id)"
               >
                 撤销
-              </el-button>
-              <el-button link type="primary" @click="locationFormRef?.open(location)">
+              </ElButton>
+              <ElButton link type="primary" @click="locationFormRef?.open(location)">
                 编辑
-              </el-button>
-              <el-button link type="danger" @click="handleDeleteLocation(location.id)">
+              </ElButton>
+              <ElButton link type="danger" @click="handleDeleteLocation(location.id)">
                 删除
-              </el-button>
+              </ElButton>
             </div>
-          </el-card>
+          </ElCard>
         </div>
-      </el-tab-pane>
+      </ElTabPane>
 
       <!-- 道具 -->
-      <el-tab-pane :label="`道具（${propList.length}）`" name="prop">
-        <el-button class="mb-12px" @click="propFormRef?.open()">
+      <ElTabPane :label="`道具（${propList.length}）`" name="prop">
+        <ElButton class="mb-12px" @click="propFormRef?.open()">
           <Icon icon="ep:plus" class="mr-4px" /> 新增道具
-        </el-button>
-        <el-empty v-if="!propList.length" description="暂无道具" />
+        </ElButton>
+        <ElEmpty v-if="!propList.length" description="暂无道具" />
         <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-12px">
-          <el-card
+          <ElCard
             v-for="asset in propList"
             :key="asset.id"
             shadow="never"
@@ -331,7 +340,7 @@ onMounted(async () => {
               镜头：{{ asset.referenceImages?.shotNumbers?.join('、') || '未关联' }}
             </div>
             <div class="mt-4px flex justify-end">
-              <el-button
+              <ElButton
                 v-if="hasDramaArchive(detail.visualAssets, asset.id)"
                 link
                 type="primary"
@@ -339,22 +348,22 @@ onMounted(async () => {
                 @click="handleUndo('visual_asset', asset.id)"
               >
                 撤销
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 link
                 type="primary"
                 :disabled="!imageModelId || isAiDramaRunning(asset.status)"
                 @click="handleGenerate('visual_asset', asset.id)"
               >
                 出图
-              </el-button>
-              <el-button link type="primary" @click="propFormRef?.open(asset)">编辑</el-button>
-              <el-button link type="danger" @click="handleDeleteProp(asset.id)">删除</el-button>
+              </ElButton>
+              <ElButton link type="primary" @click="propFormRef?.open(asset)">编辑</ElButton>
+              <ElButton link type="danger" @click="handleDeleteProp(asset.id)">删除</ElButton>
             </div>
-          </el-card>
+          </ElCard>
         </div>
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 
   <CharacterDrawer

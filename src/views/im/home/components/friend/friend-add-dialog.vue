@@ -1,11 +1,10 @@
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { getSimpleUserListByNickname } from '@/api/system/user'
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
 
@@ -26,11 +25,9 @@ const friendStore = useFriendStore()
 const userStore = useUserStore()
 const message = useMessage()
 
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId())
+const currentUserId = computed(() => getCurrentUserId()) // 用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id
 
-/** 搜索结果过滤掉自己；用 v-if 而非 v-show，避免 DOM 占位 + 头像无效请求 */
-const visibleUsers = computed(() => users.value.filter((user) => user.id !== currentUserId.value))
+const visibleUsers = computed(() => users.value.filter((user) => user.id !== currentUserId.value)) // 搜索结果过滤掉自己；用 v-if 而非 v-show，避免 DOM 占位 + 头像无效请求
 const keyword = ref('')
 const users = ref<UserSimpleRespVO[]>([])
 const searched = ref(false)
@@ -42,10 +39,9 @@ const applyContent = ref('') // 申请理由（默认填「我是 ${当前昵称
 const displayName = ref('') // 对接收方的备注（仅自己可见）
 const submitting = ref(false)
 
-const dialogTitle = computed(() => (step.value === 'apply' ? '申请添加朋友' : '添加好友'))
+const title = computed(() => (step.value === 'apply' ? '申请添加朋友' : '添加好友'))
 
-/** 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮） */
-const presetMode = computed(() => !!presetUser.value)
+const presetMode = computed(() => !!presetUser.value) // 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮）
 
 /** 重置搜索与提交状态 */
 function resetAll() {
@@ -170,10 +166,10 @@ defineExpose({
     - 第一层 search：按昵称搜索用户列表
     - 第二层 apply：选中用户后展开「申请添加朋友」表单（申请理由 + 备注）
   -->
-  <el-dialog v-model="visible" :title="dialogTitle" width="480px" :close-on-click-modal="false">
+  <ElDialog v-model="visible" :title="title" width="480px" :close-on-click-modal="false">
     <!-- 第一层：搜索 + 用户列表 -->
     <template v-if="step === 'search'">
-      <el-input
+      <ElInput
         v-model="keyword"
         placeholder="输入昵称回车搜索（最多展示 20 条）"
         clearable
@@ -182,9 +178,9 @@ defineExpose({
         <template #suffix>
           <Icon icon="ant-design:search-outlined" class="cursor-pointer" @click="handleSearch" />
         </template>
-      </el-input>
+      </ElInput>
 
-      <el-scrollbar v-loading="loading" class="h-[400px] mt-2.5">
+      <ElScrollbar v-loading="loading" class="h-[400px] mt-2.5">
         <div
           v-if="visibleUsers.length === 0"
           class="py-10 text-13px text-center text-[var(--el-text-color-disabled)]"
@@ -226,17 +222,17 @@ defineExpose({
             </div>
           </div>
           <!-- 已是好友显示「已添加」；否则显示「添加」（点击进入 apply 步骤） -->
-          <el-button
+          <ElButton
             v-if="!friendStore.isActiveFriend(user.id)"
             type="primary"
             size="small"
             @click="enterApply(user)"
           >
             添加
-          </el-button>
-          <el-button v-else size="small" disabled>已添加</el-button>
+          </ElButton>
+          <ElButton v-else size="small" disabled>已添加</ElButton>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </template>
 
     <!-- 第二层：申请表单（对齐微信「申请添加朋友」） -->
@@ -266,7 +262,7 @@ defineExpose({
       </div>
 
       <div class="text-13px text-[var(--el-text-color-secondary)] mb-1.5">发送添加朋友申请</div>
-      <el-input
+      <ElInput
         v-model="applyContent"
         type="textarea"
         :rows="3"
@@ -276,7 +272,7 @@ defineExpose({
       />
 
       <div class="text-13px text-[var(--el-text-color-secondary)] mt-3 mb-1.5">备注</div>
-      <el-input
+      <ElInput
         v-model="displayName"
         :maxlength="16"
         placeholder="给对方起个备注（仅自己可见，可不填）"
@@ -286,8 +282,8 @@ defineExpose({
     <!-- 仅在 apply 步骤显示 footer 操作按钮（slot 必须是 el-dialog 直接子节点） -->
     <template v-if="step === 'apply'" #footer>
       <!-- 预填模式无搜索步骤，「取消」直接关闭弹窗 -->
-      <el-button @click="presetMode ? (visible = false) : backToSearch()">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleSubmitApply"> 确定 </el-button>
+      <ElButton @click="presetMode ? (visible = false) : backToSearch()">取消</ElButton>
+      <ElButton type="primary" :loading="submitting" @click="handleSubmitApply"> 确定 </ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

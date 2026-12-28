@@ -17,7 +17,7 @@ const items = getShortcutHelp(mac)
 </script>
 
 <template>
-  <el-dialog
+  <ElDialog
     :model-value="modelValue"
     title="快捷键"
     width="560px"
@@ -28,14 +28,14 @@ const items = getShortcutHelp(mac)
       当前平台：{{ mac ? 'macOS（⌘ 为 Command 键）' : 'Windows / Linux' }}。
       在输入框、下拉框里输入时，除保存外的快捷键不生效。
     </div>
-    <el-table :data="items" size="small" border>
-      <el-table-column prop="label" label="操作" width="150" />
-      <el-table-column label="按键" width="190">
+    <ElTable :data="items" size="small" border>
+      <ElTableColumn prop="label" label="操作" width="150" />
+      <ElTableColumn label="按键" width="190">
         <template #default="{ row }">
           <span class="font-mono">{{ row.keys }}</span>
         </template>
-      </el-table-column>
-      <el-table-column prop="note" label="说明" />
-    </el-table>
-  </el-dialog>
+      </ElTableColumn>
+      <ElTableColumn prop="note" label="说明" />
+    </ElTable>
+  </ElDialog>
 </template>

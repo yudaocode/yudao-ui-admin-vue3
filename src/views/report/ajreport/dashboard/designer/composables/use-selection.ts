@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, shallowRef } from 'vue'
 
 /**
  * 设计器画布上的选中：点选、Ctrl 多选、框选多选、多选后整体拖动，以及 widgets 整体替换后清掉选中。
@@ -62,7 +62,6 @@ export const useSelection = (ctx: {
     grade.value = true
   }
 
-  /** 每个编组的成员数（按组件数据），渲染时判断是否编组成员用 */
   const groupSizes = computed(() => {
     const sizes = new Map<string, number>()
     widgets.value.forEach((w) => {
@@ -72,16 +71,15 @@ export const useSelection = (ctx: {
       }
     })
     return sizes
-  })
+  }) // 每个编组的成员数，渲染时判断是否编组成员用
 
   /** 是否编组成员（同组至少两个） */
   const isGroupedValue = (value): boolean =>
     !!value && !!value.groupId && (groupSizes.value.get(value.groupId) || 0) >= 2
 
-  /** 当前选中里是否有编组成员：有时选中的组件都由整组拖动移动 */
   const selectionHasGroup = computed(() =>
     selectedWidgets.value.some((sw) => isGroupedValue(sw.value))
-  )
+  ) // 当前选中里是否有编组成员：有时选中的组件都由整组拖动移动
 
   /**
    * 该组件的拖动是否由整组拖动接管（index.vue 传给 WidgetShell 的 externalMove）：编组成员，以及选中里有编组时的全部选中组件。

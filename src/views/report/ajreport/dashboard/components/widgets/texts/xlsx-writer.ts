@@ -135,7 +135,12 @@ const DOS_DATE = 0x0021 // (年-1980)<<9 | 月<<5 | 日 = 0<<9 | 1<<5 | 1
 function zipStore(files: { name: string; data: Uint8Array }[]) {
   const entries = files.map((file) => {
     const nameBytes = encoder.encode(file.name)
-    return { nameBytes, data: file.data, crc: crc32(file.data), offset: 0 }
+    return {
+      nameBytes,
+      data: file.data,
+      crc: crc32(file.data),
+      offset: 0
+    }
   })
 
   let localSize = 0

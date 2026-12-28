@@ -12,7 +12,7 @@ const emit = defineEmits<{
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
-const item = ref<OaSupplyItemRespVO>({}) // 入库物品
+const item = ref<Partial<OaSupplyItemRespVO>>({}) // 入库物品
 const formData = ref({ quantity: undefined as number | undefined }) // 表单数据
 const formRules = reactive({
   quantity: [{ required: true, message: '入库数量不能为空', trigger: 'blur' }]
@@ -52,30 +52,30 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="'入库 - ' + (item.name || '')" width="550px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="物品名称"><el-input :model-value="item.name" disabled /></el-form-item>
-      <el-form-item label="当前库存">
-        <el-input-number :model-value="item.stockQuantity" disabled class="!w-full" />
-      </el-form-item>
-      <el-form-item label="入库数量" prop="quantity">
-        <el-input-number
+      <ElFormItem label="物品名称"><ElInput :model-value="item.name" disabled /></ElFormItem>
+      <ElFormItem label="当前库存">
+        <ElInputNumber :model-value="item.stockQuantity" disabled class="!w-full" />
+      </ElFormItem>
+      <ElFormItem label="入库数量" prop="quantity">
+        <ElInputNumber
           v-model="formData.quantity"
           placeholder="请输入入库数量"
           :min="1"
           :precision="0"
           class="!w-full"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

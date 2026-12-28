@@ -66,34 +66,34 @@ onMounted(handleRefresh)
   <DocAlert title="MCP 工具" url="https://doc.iocoder.cn/ai/mcp-client/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="82px"
     >
-      <el-form-item label="MCP 名称" prop="name">
-        <el-input
+      <ElFormItem label="MCP 名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入MCP 名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 卡片列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-200px">
-      <el-row :gutter="16">
-        <el-col
+      <ElRow :gutter="16">
+        <ElCol
           v-for="item in list"
           :key="item.id"
           :xs="24"
@@ -105,19 +105,19 @@ onMounted(handleRefresh)
           <!-- Tool 只展示数量，完整列表经「查看 Tool」弹窗 -->
           <MarketCard :title="item.name" :description="item.description" icon="ep:connection">
             <template #meta>
-              <el-tag size="small" type="info">{{ transportLabel(item.transport) }}</el-tag>
+              <ElTag size="small" type="info">{{ transportLabel(item.transport) }}</ElTag>
               <span class="flex items-center gap-2px">
                 <Icon icon="ep:tools" :size="12" /> {{ item.toolSchemas?.length ?? 0 }} 个 Tool
               </span>
             </template>
             <template #actions>
-              <el-button type="primary" link @click="handleDetail(item)">
+              <ElButton type="primary" link @click="handleDetail(item)">
                 <Icon icon="ep:view" class="mr-4px" /> 查看 Tool
-              </el-button>
+              </ElButton>
             </template>
           </MarketCard>
-        </el-col>
-      </el-row>
+        </ElCol>
+      </ElRow>
     </div>
     <!-- 分页 -->
     <Pagination
@@ -133,7 +133,7 @@ onMounted(handleRefresh)
   <Dialog :title="detail?.name || 'MCP Tool'" v-model="detailVisible" width="720px">
     <McpToolTable :tools="detail?.toolSchemas" :max-height="420" />
     <template #footer>
-      <el-button @click="detailVisible = false">关 闭</el-button>
+      <ElButton @click="detailVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

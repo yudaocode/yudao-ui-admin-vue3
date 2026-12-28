@@ -16,8 +16,7 @@ defineOptions({ name: 'LayoutSwitcher', inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     color?: string
-    // 所在工具栏是否有空间显示本入口；由 ToolHeader 的宽度检测传入，空间不足时入口被隐藏
-    available?: boolean
+    available?: boolean // 所在工具栏是否有空间显示本入口；由 ToolHeader 的宽度检测传入，空间不足时入口被隐藏
   }>(),
   { color: '', available: true }
 )

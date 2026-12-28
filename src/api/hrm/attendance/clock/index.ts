@@ -1,8 +1,8 @@
 import request from '@/config/axios'
 
-// HRM 考勤打卡 VO
+/** HRM 考勤打卡 VO */
 export interface HrmAttendanceClockRespVO {
-  id?: number // 打卡记录编号
+  id: number // 打卡记录编号
   employeeId?: number // 打卡员工编号
   clockTime?: Date | number // 打卡时间
   type: number // 打卡类型
@@ -24,7 +24,7 @@ export interface HrmAttendanceClockRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 打卡记录保存 Request VO
+/** HRM 打卡记录保存 Request VO */
 export interface HrmAttendanceClockSaveReqVO {
   id?: number // 打卡记录编号
   employeeId?: number // 打卡员工编号
@@ -39,7 +39,7 @@ export interface HrmAttendanceClockSaveReqVO {
   remark?: string // 备注
 }
 
-// HRM 员工实际班次 VO
+/** HRM 员工实际班次 VO */
 export interface HrmAttendanceClockShiftRespVO {
   startTime: Date // 上班时间
   endTime: Date // 下班时间
@@ -49,7 +49,7 @@ export interface HrmAttendanceClockShiftRespVO {
   clockOutEndTime: Date // 下班打卡结束时间
 }
 
-// HRM 打卡记录分页 Request VO
+/** HRM 打卡记录分页 Request VO */
 export interface HrmAttendanceClockPageReqVO extends PageParam {
   search?: string // 员工姓名或工号，模糊匹配
   employeeId?: number // 员工编号
@@ -62,7 +62,7 @@ export interface HrmAttendanceClockPageReqVO extends PageParam {
   clockTime?: Date[] // 实际打卡时间范围
 }
 
-/** 获得考勤打卡分页 */
+/** 查询考勤打卡分页 */
 export const getAttendanceClockPage = async (params: HrmAttendanceClockPageReqVO) => {
   return await request.get<PageResult<HrmAttendanceClockRespVO>>({
     url: '/hrm/attendance/clock/page',
@@ -70,7 +70,7 @@ export const getAttendanceClockPage = async (params: HrmAttendanceClockPageReqVO
   })
 }
 
-/** 获得考勤打卡详情 */
+/** 查询打卡记录 */
 export const getAttendanceClock = async (id: number) => {
   return await request.get<HrmAttendanceClockRespVO>({
     url: '/hrm/attendance/clock/get?id=' + id
@@ -88,7 +88,7 @@ export const getAttendanceClockShift = async (params: {
   })
 }
 
-/** 导出考勤打卡 */
+/** 导出打卡记录 Excel */
 export const exportAttendanceClock = async (params: HrmAttendanceClockPageReqVO) => {
   return await request.download({ url: '/hrm/attendance/clock/export-excel', params })
 }
@@ -98,7 +98,7 @@ export const createAttendanceClock = async (data: HrmAttendanceClockSaveReqVO) =
   return await request.post<number>({ url: '/hrm/attendance/clock/create', data })
 }
 
-/** 修改考勤打卡 */
+/** 更新考勤打卡 */
 export const updateAttendanceClock = async (data: HrmAttendanceClockSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/attendance/clock/update', data })
 }

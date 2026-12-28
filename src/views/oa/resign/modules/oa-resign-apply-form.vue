@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { OaResignApplyRespVO } from '@/api/oa/resign'
+import type { OaResignApplySaveReqVO } from '@/api/oa/resign'
 import type { FormInstance, FormRules } from 'element-plus'
 import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -12,13 +12,12 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}离职申请`)
 const formLoading = ref(false)
-const formData = ref<OaResignApplyRespVO>({ hasPendingReimbursement: false })
+const formData = ref<OaResignApplySaveReqVO>({ hasPendingReimbursement: false })
 const formRules = reactive<FormRules>({
   unfinishedWork: [{ required: true, message: '未完成事宜不能为空', trigger: 'blur' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -34,7 +33,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -63,11 +61,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createResignApply(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateResignApply(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -87,54 +84,54 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="800px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="180px"
     >
-      <el-form-item label="标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入标题" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="紧急程度" prop="urgency">
-        <el-select v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
-          <el-option
+      <ElFormItem label="标题" prop="title">
+        <ElInput v-model="formData.title" placeholder="请输入标题" maxlength="255" />
+      </ElFormItem>
+      <ElFormItem label="紧急程度" prop="urgency">
+        <ElSelect v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="工作交接人" prop="handoverUserId">
-        <UserSelectV2 v-model="formData.handoverUserId" placeholder="请选择工作交接人" />
-      </el-form-item>
-      <el-form-item label="未完成事宜" prop="unfinishedWork">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="工作交接人" prop="handoverUserId">
+        <UserDialogSelect v-model="formData.handoverUserId" placeholder="请选择工作交接人" />
+      </ElFormItem>
+      <ElFormItem label="未完成事宜" prop="unfinishedWork">
+        <ElInput
           v-model="formData.unfinishedWork"
           placeholder="请输入未完成事宜"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="申请原因" prop="reason">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="申请原因" prop="reason">
+        <ElInput
           v-model="formData.reason"
           maxlength="5000"
           placeholder="请输入申请原因"
           type="textarea"
           :rows="3"
         />
-      </el-form-item>
-      <el-form-item label="是否有费用报销未完成" prop="hasPendingReimbursement">
-        <el-checkbox v-model="formData.hasPendingReimbursement">有费用报销未完成</el-checkbox>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="是否有费用报销未完成" prop="hasPendingReimbursement">
+        <ElCheckbox v-model="formData.hasPendingReimbursement">有费用报销未完成</ElCheckbox>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">保 存</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

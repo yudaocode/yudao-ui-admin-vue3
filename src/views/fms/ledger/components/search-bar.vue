@@ -123,11 +123,11 @@ async function handleReset() {
 
 <template>
   <!-- 搜索 -->
-  <el-form class="-mb-15px" :inline="true" label-width="68px">
-    <el-form-item label="会计期间">
+  <ElForm class="-mb-15px" :inline="true" label-width="68px">
+    <ElFormItem label="会计期间">
       <FmsLedgerMonthRangePicker v-model="monthRange" @change="handleAutoQuery" />
-    </el-form-item>
-    <el-form-item v-if="showSubject" label="科目">
+    </ElFormItem>
+    <ElFormItem v-if="showSubject" label="科目">
       <FmsSubjectSelect
         v-model="query.subjectId"
         :options="subjects"
@@ -135,32 +135,32 @@ async function handleReset() {
         class="!w-240px"
         @change="handleAutoQuery"
       />
-    </el-form-item>
-    <el-form-item>
-      <el-popover v-if="!showSubject" :width="360" placement="bottom-start" trigger="click">
+    </ElFormItem>
+    <ElFormItem>
+      <ElPopover v-if="!showSubject" :width="360" placement="bottom-start" trigger="click">
         <template #reference>
-          <el-button><Icon icon="ep:filter" /> 更多条件</el-button>
+          <ElButton><Icon icon="ep:filter" /> 更多条件</ElButton>
         </template>
-        <el-form label-position="top">
-          <el-form-item label="起始科目">
+        <ElForm label-position="top">
+          <ElFormItem label="起始科目">
             <FmsSubjectSelect
               v-model="query.startSubjectId"
               :options="subjects"
               clearable
               class="!w-full"
             />
-          </el-form-item>
-          <el-form-item label="结束科目">
+          </ElFormItem>
+          <ElFormItem label="结束科目">
             <FmsSubjectSelect
               v-model="query.endSubjectId"
               :options="subjects"
               clearable
               class="!w-full"
             />
-          </el-form-item>
-          <el-form-item label="科目级次">
+          </ElFormItem>
+          <ElFormItem label="科目级次">
             <div class="flex items-center gap-8px">
-              <el-input-number
+              <ElInputNumber
                 v-model="query.minLevel"
                 :controls="false"
                 :min="1"
@@ -168,7 +168,7 @@ async function handleReset() {
                 class="!w-135px"
               />
               <span>至</span>
-              <el-input-number
+              <ElInputNumber
                 v-model="query.maxLevel"
                 :controls="false"
                 :min="1"
@@ -176,15 +176,15 @@ async function handleReset() {
                 class="!w-135px"
               />
             </div>
-          </el-form-item>
+          </ElFormItem>
           <div class="flex items-center justify-end gap-8px">
-            <el-button @click="resetAdvanced">重置</el-button>
-            <el-button type="primary" @click="handleQuery">查询</el-button>
+            <ElButton @click="resetAdvanced">重置</ElButton>
+            <ElButton type="primary" @click="handleQuery">查询</ElButton>
           </div>
-        </el-form>
-      </el-popover>
-      <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-      <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        </ElForm>
+      </ElPopover>
+      <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+      <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
       <FmsLedgerPrintButton
         v-if="showPrint && printTarget"
         :before-print="beforePrint"
@@ -195,7 +195,7 @@ async function handleReset() {
         :target="printTarget"
         :title="printTitle"
       />
-      <el-button
+      <ElButton
         v-if="showExport"
         v-hasPermi="[`${permissionPrefix}:export`]"
         :loading="exportLoading"
@@ -205,8 +205,8 @@ async function handleReset() {
         @click="emit('export')"
       >
         <Icon icon="ep:download" /> 导出
-      </el-button>
+      </ElButton>
       <slot name="actions"></slot>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>

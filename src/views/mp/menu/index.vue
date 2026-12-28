@@ -4,7 +4,7 @@ import type { Menu, RawMenu } from './modules/types'
 
 import { deleteMenu, getMenuList, saveMenu } from '@/api/mp/menu'
 import { handleTree } from '@/utils/tree'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import MenuEditor from './modules/editor.vue'
 import MenuPreviewer from './modules/previewer.vue'
@@ -26,11 +26,11 @@ const showRightPanel = ref(false) // 右边配置显示默认详情还是配置�
 const isParent = ref<boolean>(true) // 是否一级菜单，控制MenuEditor中name字段长度
 const activeMenu = ref<Menu>({}) // 选中菜单，MenuEditor的modelValue
 
-/** 一些临时值放在这里进行判断，如果放在 activeMenu，由于引用关系，menu 也会多了多余的参数 */
+/** 菜单级别枚举 */
 enum Level {
-  Undefined = '0',
-  Parent = '1',
-  Child = '2'
+  Undefined = '0', // 未选中菜单
+  Parent = '1', // 一级菜单
+  Child = '2' // 二级菜单
 }
 const tempSelfObj = ref<{
   grand: Level
@@ -40,7 +40,7 @@ const tempSelfObj = ref<{
   grand: Level.Undefined,
   x: 0,
   y: 0
-})
+}) // 判断用的临时值，放进 activeMenu 会因引用关系给 menu 带上多余参数
 const dialogNewsVisible = ref(false) // 跳转图文时的素材选择弹窗
 
 /** 切换公众号 */
@@ -143,28 +143,33 @@ function subMenuClicked(child: Menu, x: number, y: number) {
 async function onDeleteMenu() {
   try {
     await message.confirm('确定要删除吗?')
-    if (tempSelfObj.value.grand === Level.Parent) {
-      // 一级菜单的删除方法
-      menuList.value.splice(tempSelfObj.value.x, 1)
-    } else if (tempSelfObj.value.grand === Level.Child) {
-      // 二级菜单的删除方法
-      menuList.value[tempSelfObj.value.x].children?.splice(tempSelfObj.value.y, 1)
-    }
-    // 提示
-    message.notifySuccess('删除成功')
-
-    // 处理菜单的选中
-    activeMenu.value = {}
-    showRightPanel.value = false
-    activeIndex.value = MENU_NOT_SELECTED
-  } catch {}
+  } catch {
+    return
+  }
+  if (tempSelfObj.value.grand === Level.Parent) {
+    // 一级菜单的删除方法
+    menuList.value.splice(tempSelfObj.value.x, 1)
+  } else if (tempSelfObj.value.grand === Level.Child) {
+    // 二级菜单的删除方法
+    menuList.value[tempSelfObj.value.x].children?.splice(tempSelfObj.value.y, 1)
+  }
+  // 提示
+  message.notifySuccess('删除成功')
+  // 处理菜单的选中
+  activeMenu.value = {}
+  showRightPanel.value = false
+  activeIndex.value = MENU_NOT_SELECTED
 }
 
 /** 保存并发布公众号菜单 */
 async function onSave() {
   try {
     await message.confirm('确定要保存吗?')
-    loading.value = true
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     await saveMenu(accountId.value, menuListToBackend())
     handleRefresh()
     message.notifySuccess('发布成功')
@@ -177,7 +182,11 @@ async function onSave() {
 async function onClear() {
   try {
     await message.confirm('确定要删除吗?')
-    loading.value = true
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
     await deleteMenu(accountId.value)
     handleQuery()
     message.notifySuccess('清空成功')
@@ -235,11 +244,11 @@ function menuToBackend(menu: any) {
   <DocAlert title="公众号菜单" url="https://doc.iocoder.cn/mp/menu/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" ref="queryFormRef" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-    </el-form>
+    <ElForm class="-mb-15px" ref="queryFormRef" :inline="true" label-width="68px">
+      <ElFormItem label="公众号" prop="accountId">
+        <MpAccountSelect auto-select @change="onAccountChanged" />
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <ContentWrap>
@@ -260,17 +269,12 @@ function menuToBackend(menu: any) {
           />
         </div>
         <div class="save_div">
-          <el-button class="save_btn" type="success" @click="onSave" v-hasPermi="['mp:menu:save']">
+          <ElButton class="save_btn" type="success" @click="onSave" v-hasPermi="['mp:menu:save']">
             保存并发布菜单
-          </el-button>
-          <el-button
-            class="save_btn"
-            type="danger"
-            @click="onClear"
-            v-hasPermi="['mp:menu:delete']"
-          >
+          </ElButton>
+          <ElButton class="save_btn" type="danger" @click="onClear" v-hasPermi="['mp:menu:delete']">
             清空菜单
-          </el-button>
+          </ElButton>
         </div>
       </div>
       <!--右边配置-->

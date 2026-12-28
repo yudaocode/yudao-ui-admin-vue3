@@ -49,26 +49,26 @@ function handleHandlerTypeChange(stage: PerformanceHandlerStageVO) {
 
 <template>
   <div class="w-full">
-    <el-table :data="modelValue" border>
-      <el-table-column label="处理人" min-width="150">
+    <ElTable :data="modelValue" border>
+      <ElTableColumn label="处理人" min-width="150">
         <template #default="scope">
-          <el-select
+          <ElSelect
             v-model="scope.row.type"
             class="!w-1/1"
             placeholder="请选择处理人"
             :disabled="disabled"
             @change="handleHandlerTypeChange(scope.row)"
           >
-            <el-option
+            <ElOption
               v-for="item in HrmPerformanceHandlerTypeOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
+          </ElSelect>
         </template>
-      </el-table-column>
-      <el-table-column label="处理人范围" min-width="220">
+      </ElTableColumn>
+      <ElTableColumn label="处理人范围" min-width="220">
         <template #default="scope">
           <HrmPerformanceRaterLevelSelect
             v-if="
@@ -87,10 +87,10 @@ function handleHandlerTypeChange(stage: PerformanceHandlerStageVO) {
             :disabled="disabled"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="72">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="72">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="danger"
             title="删除处理节点"
@@ -98,17 +98,17 @@ function handleHandlerTypeChange(stage: PerformanceHandlerStageVO) {
             @click="removeStage(scope.$index)"
           >
             <Icon icon="ep:delete" />
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
-    <el-button
+      </ElTableColumn>
+    </ElTable>
+    <ElButton
       class="mt-12px"
       plain
       :disabled="disabled || modelValue.length >= 3"
       @click="addStage"
     >
       <Icon icon="ep:plus" class="mr-5px" />新增处理节点
-    </el-button>
+    </ElButton>
   </div>
 </template>

@@ -153,28 +153,6 @@ const statusTabs = computed(() => {
   ]
 })
 
-/** 查看绩效考核详情 */
-function handleDetail(row: HrmPerformanceAssessmentRespVO) {
-  detailRef.value?.open(row, activeTab.value)
-}
-
-/** 确认绩效结果 */
-async function confirmResult(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    await message.confirm('确认当前绩效结果？确认后将进入后续流程。')
-    await confirmPerformanceAssessmentResult({
-      assessmentId: id,
-      pass: 1,
-      comment: '结果确认'
-    })
-    message.success('绩效结果已确认')
-    await loadData()
-  } catch {}
-}
-
 /** 获取任务分页 */
 async function getTaskPage(params: PageParam & { search?: string; stageStatus?: number }) {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
@@ -241,6 +219,30 @@ function handleStatusTabChange() {
   handleRefresh()
 }
 
+/** 查看绩效考核详情 */
+function handleDetail(row: HrmPerformanceAssessmentRespVO) {
+  detailRef.value?.open(row, activeTab.value)
+}
+
+/** 确认绩效结果 */
+async function confirmResult(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.confirm('确认当前绩效结果？确认后将进入后续流程。')
+  } catch {
+    return
+  }
+  await confirmPerformanceAssessmentResult({
+    assessmentId: id,
+    pass: 1,
+    comment: '结果确认'
+  })
+  message.success('绩效结果已确认')
+  await loadData()
+}
+
 /** 页面激活时刷新绩效任务 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
@@ -252,7 +254,7 @@ onActivated(async () => {
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【绩效】绩效考核、绩效档案"
     url="https://doc.iocoder.cn/hrm/performance/assessment/"
   />

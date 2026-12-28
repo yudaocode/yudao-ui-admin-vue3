@@ -2,21 +2,17 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import type { ErpPurchaseOrderRespVO, PurchaseOrderItemVO } from '@/api/erp/purchase/order'
 import type { ErpPurchaseReturnRespVO, ErpPurchaseReturnSaveReqVO } from '@/api/erp/purchase/return'
-import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
 import {
   createPurchaseReturn,
   getPurchaseReturn,
   updatePurchaseReturn
 } from '@/api/erp/purchase/return'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
-import { getSimpleUserList } from '@/api/system/user'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
+import { ErpAccountSelect } from '@/views/erp/finance/account/components'
+import { ErpSupplierSelect } from '@/views/erp/purchase/supplier/components'
 
 import PurchaseReturnItemForm from './item-form.vue'
 import PurchaseOrderReturnEnableList from './purchase-order-select.vue'
@@ -57,15 +53,12 @@ const formData = ref<PurchaseReturnFormData>({
   no: undefined as string | undefined // 退货单号，后端返回
 })
 const formRules = reactive<FormRules<PurchaseReturnFormData>>({
-  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
+  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'change' }],
   returnTime: [{ required: true, message: '退货时间不能为空', trigger: 'blur' }],
   accountId: [{ required: true, message: '结算账户不能为空', trigger: 'change' }]
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
-const supplierList = ref<ErpSupplierRespVO[]>([])
-const accountList = ref<ErpAccountRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof PurchaseReturnItemForm>>()
 const purchaseOrderReturnEnableListRef = ref<InstanceType<typeof PurchaseOrderReturnEnableList>>()
@@ -96,20 +89,19 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getPurchaseReturn(id)
+      const data = await getPurchaseReturn(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
     } finally {
       formLoading.value = false
     }
-  }
-  supplierList.value = await getSupplierSimpleList()
-  userList.value = await getSimpleUserList()
-  accountList.value = await getAccountSimpleList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (!id && defaultAccount) {
-    formData.value.accountId = defaultAccount.id
   }
 }
 
@@ -154,11 +146,10 @@ async function submitForm() {
     const data = formData.value as ErpPurchaseReturnSaveReqVO
     if (formType.value === 'create') {
       await createPurchaseReturn(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePurchaseReturn(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -194,7 +185,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="1440">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -202,85 +193,66 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="disabled"
     >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="退货单号" prop="no">
-            <el-input disabled v-model="formData.no" placeholder="保存时自动生成" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="退货时间" prop="returnTime">
-            <el-date-picker
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="退货单号" prop="no">
+            <ElInput disabled v-model="formData.no" placeholder="保存时自动生成" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="退货时间" prop="returnTime">
+            <ElDatePicker
               v-model="formData.returnTime"
               type="date"
               value-format="x"
               placeholder="选择退货时间"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="关联订单" prop="orderNo">
-            <el-input v-model="formData.orderNo" readonly>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="关联订单" prop="orderNo">
+            <ElInput v-model="formData.orderNo" readonly>
               <template #append>
-                <el-button @click="openPurchaseOrderReturnEnableList">
+                <ElButton @click="openPurchaseOrderReturnEnableList">
                   <Icon icon="ep:search" /> 选择
-                </el-button>
+                </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="供应商" prop="supplierId">
-            <el-select
-              v-model="formData.supplierId"
-              clearable
-              filterable
-              disabled
-              placeholder="请选择供应商"
-              class="!w-1/1"
-            >
-              <el-option
-                v-for="item in supplierList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="16">
-          <el-form-item label="备注" prop="remark">
-            <el-input
-              type="textarea"
-              v-model="formData.remark"
-              :rows="1"
-              placeholder="请输入备注"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="附件" prop="fileUrl">
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="供应商" prop="supplierId">
+            <ErpSupplierSelect v-model="formData.supplierId" disabled class="!w-1/1" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="16">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" :rows="1" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="附件" prop="fileUrl">
             <FileUpload :show-description="false" v-model="formData.fileUrl" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 子表的表单 -->
       <ContentWrap>
-        <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
-          <el-tab-pane label="退货产品清单" name="item">
+        <ElTabs v-model="subTabsName" class="-mt-15px -mb-10px">
+          <ElTabPane label="退货产品清单" name="item">
             <PurchaseReturnItemForm
               ref="itemFormRef"
               :items="formData.items"
               :disabled="disabled"
             />
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
       </ContentWrap>
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="优惠率（%）" prop="discountPercent">
-            <el-input-number
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="优惠率（%）" prop="discountPercent">
+            <ElInputNumber
               v-model="formData.discountPercent"
               controls-position="right"
               :min="0"
@@ -288,25 +260,25 @@ defineExpose({ open })
               placeholder="请输入优惠率"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="退款优惠" prop="discountPrice">
-            <el-input disabled v-model="formData.discountPrice" :formatter="formatYuan" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="优惠后金额">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="退款优惠" prop="discountPrice">
+            <ElInput disabled v-model="formData.discountPrice" :formatter="formatYuan" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="优惠后金额">
+            <ElInput
               disabled
               :model-value="formData.totalPrice - formData.otherPrice"
               :formatter="formatYuan"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="其它费用" prop="otherPrice">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="其它费用" prop="otherPrice">
+            <ElInputNumber
               v-model="formData.otherPrice"
               controls-position="right"
               :min="0"
@@ -314,38 +286,29 @@ defineExpose({ open })
               placeholder="请输入其它费用"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="结算账户" prop="accountId">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="结算账户" prop="accountId">
+            <ErpAccountSelect
               v-model="formData.accountId"
-              clearable
-              filterable
-              placeholder="请选择结算账户"
+              :auto-select="formType === 'create'"
               class="!w-1/1"
-            >
-              <el-option
-                v-for="item in accountList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="应退金额" prop="totalPrice">
-            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="应退金额" prop="totalPrice">
+            <ElInput disabled v-model="formData.totalPrice" :formatter="formatYuan" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 

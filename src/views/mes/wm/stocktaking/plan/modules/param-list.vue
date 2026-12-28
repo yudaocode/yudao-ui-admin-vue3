@@ -35,7 +35,6 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
@@ -64,12 +63,14 @@ async function handleRefresh() {
 async function handleDelete(row: MesWmStockTakingPlanParamRespVO) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteStockTakingPlanParam(row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteStockTakingPlanParam(row.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 const dialogVisible = ref(false)
@@ -153,11 +154,10 @@ async function submitForm() {
     } as MesWmStockTakingPlanParamSaveReqVO
     if (formData.value.id) {
       await updateStockTakingPlanParam(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createStockTakingPlanParam(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()
@@ -282,24 +282,24 @@ watch(
 
 <template>
   <div class="overflow-hidden">
-    <el-button type="primary" plain @click="handleForm()" :disabled="disabled" class="mb-10px">
+    <ElButton type="primary" plain @click="handleForm()" :disabled="disabled" class="mb-10px">
       <Icon icon="ep:plus" class="mr-5px" /> 添加条件
-    </el-button>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="条件类型" align="center" min-width="120">
+    </ElButton>
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="条件类型" align="center" min-width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE" :value="scope.row.type" />
         </template>
-      </el-table-column>
-      <el-table-column label="条件值编码" align="center" prop="valueCode" min-width="140" />
-      <el-table-column label="条件值名称" align="center" prop="valueName" min-width="160" />
-      <el-table-column v-if="!disabled" label="操作" align="center" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="条件值编码" align="center" prop="valueCode" min-width="140" />
+      <ElTableColumn label="条件值名称" align="center" prop="valueName" min-width="160" />
+      <ElTableColumn v-if="!disabled" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
+          <ElButton link type="primary" @click="handleForm(scope.row.id)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDelete(scope.row)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"
@@ -311,33 +311,33 @@ watch(
 
   <!-- 添加/编辑条件弹窗 -->
   <Dialog :title="title" v-model="dialogVisible" width="900px">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="100px"
       v-loading="formLoading"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="条件类型" prop="type">
-            <el-select
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="条件类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择条件类型"
               class="!w-full"
               @change="handleTypeChange"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24" v-if="formData.type">
-          <el-form-item label="条件值" prop="valueId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24" v-if="formData.type">
+          <ElFormItem label="条件值" prop="valueId">
             <template v-if="formData.type === MesWmStockTakingParamTypeEnum.WAREHOUSE">
               <WmWarehouseSelect v-model="formData.valueId" @change="handleSelectorChange" />
             </template>
@@ -392,27 +392,27 @@ watch(
               <WmBatchSelect v-model="formData.valueId" @change="handleBatchChange" />
             </template>
             <template v-else-if="formData.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS">
-              <el-select v-model="qualityStatusValue" placeholder="请选择质量状态" class="!w-full">
-                <el-option
+              <ElSelect v-model="qualityStatusValue" placeholder="请选择质量状态" class="!w-full">
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_QUALITY_STATUS)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
                 />
-              </el-select>
+              </ElSelect>
             </template>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

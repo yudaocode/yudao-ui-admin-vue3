@@ -67,9 +67,9 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="开始迭代" width="520px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="92px">
-      <el-form-item label="迭代周期" prop="timeRange">
-        <el-date-picker
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="92px">
+      <ElFormItem label="迭代周期" prop="timeRange">
+        <ElDatePicker
           v-model="formData.timeRange"
           class="!w-100%"
           end-placeholder="结束时间"
@@ -78,11 +78,11 @@ defineExpose({ open })
           type="datetimerange"
           value-format="x"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

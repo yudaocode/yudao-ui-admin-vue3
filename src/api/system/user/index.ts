@@ -81,7 +81,10 @@ export const getSimpleUserList = async () => {
 
 /** 查询用户精简信息 */
 export const getSimpleUser = async (id: number | string) => {
-  return await request.get<UserSimpleRespVO>({ url: '/system/user/get-simple', params: { id } })
+  return await request.get<UserSimpleRespVO | null>({
+    url: '/system/user/get-simple',
+    params: { id }
+  })
 }
 
 /** 按昵称查询用户精简列表 */
@@ -107,7 +110,7 @@ export const getUserList = async (ids: number[]) => {
 
 /** 查询用户 */
 export const getUser = async (id: number) => {
-  return await request.get<UserRespVO>({ url: '/system/user/get?id=' + id })
+  return await request.get<UserRespVO | null>({ url: '/system/user/get?id=' + id })
 }
 
 /** 新增用户 */

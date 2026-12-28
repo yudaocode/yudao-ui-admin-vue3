@@ -89,16 +89,16 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="导入流程模型" width="640">
-    <el-alert
+    <ElAlert
       class="mb-15px"
       description="导入会完整保留流程配置，并将新模型归属到当前租户。请确认人员、部门、表单、子流程等关联在当前租户有效后再发布。"
       show-icon
       title="导入说明"
       type="info"
     />
-    <el-form ref="formRef" :model="formData" label-width="100px">
-      <el-form-item label="流程模型文件">
-        <el-upload
+    <ElForm ref="formRef" :model="formData" label-width="100px">
+      <ElFormItem label="流程模型文件">
+        <ElUpload
           v-model:file-list="fileList"
           :auto-upload="false"
           :limit="1"
@@ -109,18 +109,18 @@ defineExpose({ open })
         >
           <Icon class="mb-10px" icon="ep:upload-filled" :size="32" />
           <div>点击或拖拽 JSON 流程模型文件到此处</div>
-        </el-upload>
-      </el-form-item>
-      <el-form-item label="流程标识" prop="key" :rules="formRules.key">
-        <el-input v-model="formData.key" placeholder="请输入流程标识" />
-      </el-form-item>
-      <el-form-item label="流程名称" prop="name" :rules="formRules.name">
-        <el-input v-model="formData.name" placeholder="请输入流程名称" />
-      </el-form-item>
-    </el-form>
+        </ElUpload>
+      </ElFormItem>
+      <ElFormItem label="流程标识" prop="key" :rules="formRules.key">
+        <ElInput v-model="formData.key" placeholder="请输入流程标识" />
+      </ElFormItem>
+      <ElFormItem label="流程名称" prop="name" :rules="formRules.name">
+        <ElInput v-model="formData.name" placeholder="请输入流程名称" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

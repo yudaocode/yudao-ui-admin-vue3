@@ -9,44 +9,44 @@ const item = ref(props.item)
 <template>
   <div>
     <div v-if="item.event === 'subscribe'">
-      <el-tag type="success">关注</el-tag>
+      <ElTag type="success">关注</ElTag>
     </div>
     <div v-else-if="item.event === 'unsubscribe'">
-      <el-tag type="danger">取消关注</el-tag>
+      <ElTag type="danger">取消关注</ElTag>
     </div>
     <div v-else-if="item.event === 'CLICK'">
-      <el-tag>点击菜单</el-tag>
+      <ElTag>点击菜单</ElTag>
       【{{ item.eventKey }}】
     </div>
     <div v-else-if="item.event === 'VIEW'">
-      <el-tag>点击菜单链接</el-tag>
+      <ElTag>点击菜单链接</ElTag>
       【{{ item.eventKey }}】
     </div>
     <div v-else-if="item.event === 'scancode_waitmsg'">
-      <el-tag>扫码结果</el-tag>
+      <ElTag>扫码结果</ElTag>
       【{{ item.eventKey }}】
     </div>
     <div v-else-if="item.event === 'scancode_push'">
-      <el-tag>扫码结果</el-tag>
+      <ElTag>扫码结果</ElTag>
       【{{ item.eventKey }}】
     </div>
     <div v-else-if="item.event === 'pic_sysphoto'">
-      <el-tag>系统拍照发图</el-tag>
+      <ElTag>系统拍照发图</ElTag>
     </div>
     <div v-else-if="item.event === 'pic_photo_or_album'">
-      <el-tag>拍照或者相册</el-tag>
+      <ElTag>拍照或者相册</ElTag>
     </div>
     <div v-else-if="item.event === 'pic_weixin'">
-      <el-tag>微信相册</el-tag>
+      <ElTag>微信相册</ElTag>
     </div>
     <div v-else-if="item.event === 'location_select'">
-      <el-tag>选择地理位置</el-tag>
+      <ElTag>选择地理位置</ElTag>
     </div>
     <div v-else-if="item.event === 'SCAN'">
-      <el-tag>扫码</el-tag>
+      <ElTag>扫码</ElTag>
     </div>
     <div v-else>
-      <el-tag type="danger">未知事件类型</el-tag>
+      <ElTag type="danger">未知事件类型</ElTag>
     </div>
   </div>
 </template>

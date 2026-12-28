@@ -6,7 +6,7 @@ export interface ErpStockMovePageReqVO extends PageParam {
   moveTime?: string[] // 调拨时间
   status?: number // 状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   fromWarehouseId?: number // 调出仓库编号
 }
@@ -96,7 +96,7 @@ export const getStockMovePage = async (params: ErpStockMovePageReqVO) => {
 
 /** 查询库存调拨单 */
 export const getStockMove = async (id: number) => {
-  return await request.get<ErpStockMoveRespVO>({ url: `/erp/stock-move/get?id=` + id })
+  return await request.get<ErpStockMoveRespVO | null>({ url: `/erp/stock-move/get?id=` + id })
 }
 
 /** 新增库存调拨单 */
@@ -120,7 +120,7 @@ export const updateStockMoveStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除库存调拨单 */
+/** 批量删除库存调拨单 */
 export const deleteStockMove = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/stock-move/delete`,

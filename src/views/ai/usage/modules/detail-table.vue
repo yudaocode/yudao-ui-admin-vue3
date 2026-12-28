@@ -65,25 +65,25 @@ defineExpose({ loadData })
 <template>
   <!-- 明细：时间范围与筛选同上，不提供导出 -->
   <ContentWrap>
-    <el-tabs v-model="dimension" @tab-change="handleDimensionChange">
-      <el-tab-pane label="按用户" :name="AiUsageDimensionEnum.USER" />
-      <el-tab-pane label="按 Agent" :name="AiUsageDimensionEnum.AGENT" />
-      <el-tab-pane label="按模型" :name="AiUsageDimensionEnum.MODEL" />
-      <el-tab-pane label="按日期" :name="AiUsageDimensionEnum.DATE" />
-    </el-tabs>
-    <el-table v-loading="loading" :data="list" :stripe="true">
+    <ElTabs v-model="dimension" @tab-change="handleDimensionChange">
+      <ElTabPane label="按用户" :name="AiUsageDimensionEnum.USER" />
+      <ElTabPane label="按 Agent" :name="AiUsageDimensionEnum.AGENT" />
+      <ElTabPane label="按模型" :name="AiUsageDimensionEnum.MODEL" />
+      <ElTabPane label="按日期" :name="AiUsageDimensionEnum.DATE" />
+    </ElTabs>
+    <ElTable v-loading="loading" :data="list" :stripe="true">
       <template #empty>
-        <el-empty
+        <ElEmpty
           :description="error ? '明细暂不可用，请稍后重试' : '范围内暂无记录，请调整筛选条件'"
           :image-size="80"
         />
       </template>
-      <el-table-column v-if="dimension === AiUsageDimensionEnum.USER" label="用户" min-width="160">
+      <ElTableColumn v-if="dimension === AiUsageDimensionEnum.USER" label="用户" min-width="160">
         <template #default="scope">
           {{ scope.row.userNickname || `用户#${scope.row.userId}` }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-else-if="dimension === AiUsageDimensionEnum.AGENT"
         label="Agent"
         min-width="160"
@@ -91,8 +91,8 @@ defineExpose({ loadData })
         <template #default="scope">
           {{ scope.row.agentName || `Agent#${scope.row.agentId}` }}
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-else-if="dimension === AiUsageDimensionEnum.MODEL"
         label="模型"
         min-width="160"
@@ -100,52 +100,52 @@ defineExpose({ loadData })
         <template #default="scope">
           {{ scope.row.modelName || `模型#${scope.row.modelId}` }}
         </template>
-      </el-table-column>
-      <el-table-column v-else label="日期" prop="date" min-width="140" />
-      <el-table-column label="会话" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn v-else label="日期" prop="date" min-width="140" />
+      <ElTableColumn label="会话" align="center" width="80">
         <template #default="scope">{{ formatUsageCount(scope.row.sessionCount) }}</template>
-      </el-table-column>
-      <el-table-column label="消息" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="消息" align="center" width="80">
         <template #default="scope">{{ formatUsageCount(scope.row.messageCount) }}</template>
-      </el-table-column>
-      <el-table-column label="请求" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="请求" align="center" width="80">
         <template #default="scope">{{ formatUsageCount(scope.row.requestCount) }}</template>
-      </el-table-column>
-      <el-table-column label="失败" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="失败" align="center" width="80">
         <template #default="scope">{{ formatUsageCount(scope.row.failCount) }}</template>
-      </el-table-column>
-      <el-table-column label="输入 Token" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="输入 Token" align="center" width="100">
         <template #default="scope">{{ formatUsageTokens(scope.row.inputTokens) }}</template>
-      </el-table-column>
-      <el-table-column label="输出 Token" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="输出 Token" align="center" width="100">
         <template #default="scope">{{ formatUsageTokens(scope.row.outputTokens) }}</template>
-      </el-table-column>
-      <el-table-column label="总 Token" align="center" width="100">
+      </ElTableColumn>
+      <ElTableColumn label="总 Token" align="center" width="100">
         <template #default="scope">{{ formatUsageTokens(scope.row.totalTokens) }}</template>
-      </el-table-column>
+      </ElTableColumn>
       <!-- 缓存命中率：口径同指标卡，覆盖样本为空时显示「—」而不是 0% -->
-      <el-table-column label="缓存命中率" align="center" width="120">
+      <ElTableColumn label="缓存命中率" align="center" width="120">
         <template #default="scope">
-          <el-tooltip
+          <ElTooltip
             :content="formatUsageCacheCoverage(scope.row)"
             placement="top"
             :disabled="!formatUsageCacheCoverage(scope.row)"
           >
             <span>{{ formatUsageRate(scope.row.cacheHitRate) }}</span>
-          </el-tooltip>
+          </ElTooltip>
         </template>
-      </el-table-column>
-      <el-table-column label="成功平均响应" align="center" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="成功平均响应" align="center" width="120">
         <template #default="scope">{{ formatMsDuration(scope.row.avgDuration) }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="最近使用"
         align="center"
         prop="lastUsedTime"
         :formatter="dateTimeColumnFormatter"
         width="180"
       />
-    </el-table>
+    </ElTable>
     <Pagination
       v-model:limit="pageParams.pageSize"
       v-model:page="pageParams.pageNo"

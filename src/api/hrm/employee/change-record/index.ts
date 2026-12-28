@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工异动记录 VO
+/** HRM 员工异动记录 VO */
 export interface HrmEmployeeChangeRecordRespVO {
   id?: number // 异动记录编号
   employeeId?: number // 员工编号
@@ -10,8 +10,8 @@ export interface HrmEmployeeChangeRecordRespVO {
   oldDeptName?: string // 原部门名称
   newDeptId?: number // 新部门编号
   newDeptName?: string // 新部门名称
-  oldPostName?: string // 原职位
-  newPostName?: string // 新职位
+  oldPostName?: string // 原岗位名称
+  newPostName?: string // 新岗位名称
   oldPostLevel?: string // 原岗位职级
   newPostLevel?: string // 新岗位职级
   oldWorkAddress?: string // 原工作地点

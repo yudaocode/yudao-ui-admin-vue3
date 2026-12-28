@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
+import type { OaContactCategorySaveReqVO } from '@/api/oa/contact/category'
 import {
   createContactCategory,
   getContactCategory,
@@ -15,9 +15,9 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<OaContactCategoryRespVO>({
+const formData = ref<OaContactCategorySaveReqVO>({
   id: undefined,
   name: '',
   sort: 0
@@ -32,7 +32,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
+  title.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置分类数据
   if (id !== undefined) {
@@ -63,11 +63,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createContactCategory(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateContactCategory(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -91,24 +90,24 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="480px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="480px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="分类名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入分类名称" maxlength="50" />
-      </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
-        <el-input-number v-model="formData.sort" :min="0" class="!w-full" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="分类名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入分类名称" maxlength="50" />
+      </ElFormItem>
+      <ElFormItem label="显示排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" class="!w-full" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -7,7 +7,7 @@ export interface ErpSaleOutPageReqVO extends PageParam {
   outTime?: string[] // 出库时间
   remark?: string // 备注
   status?: number // 出库状态，参见 ErpAuditStatus 枚举
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
   accountId?: number // 结算账号编号
@@ -97,7 +97,7 @@ export const getSaleOutPage = async (params: ErpSaleOutPageReqVO) => {
 
 /** 查询销售出库 */
 export const getSaleOut = async (id: number) => {
-  return await request.get<ErpSaleOutRespVO>({ url: `/erp/sale-out/get?id=` + id })
+  return await request.get<ErpSaleOutRespVO | null>({ url: `/erp/sale-out/get?id=` + id })
 }
 
 /** 新增销售出库 */
@@ -121,7 +121,7 @@ export const updateSaleOutStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除销售出库 */
+/** 批量删除销售出库 */
 export const deleteSaleOut = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/sale-out/delete`,

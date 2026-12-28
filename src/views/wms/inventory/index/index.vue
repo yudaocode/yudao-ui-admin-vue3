@@ -5,14 +5,15 @@ import type { FormInstance } from 'element-plus'
 import type { WmsInventoryPageReqVO, WmsInventoryRespVO } from '@/api/wms/inventory'
 
 import { getInventoryPage } from '@/api/wms/inventory'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatQuantity } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsInventory' })
 
+/** 库存统计维度 */
 const INVENTORY_DIMENSION = {
-  WAREHOUSE: 'warehouse',
-  ITEM: 'item'
+  WAREHOUSE: 'warehouse', // 按仓库
+  ITEM: 'item' // 按商品
 } as const
 
 interface InventoryRow extends WmsInventoryRespVO {
@@ -99,14 +100,20 @@ function handleFilterZeroChange() {
 function spanMethod({ column, rowIndex }: SpanMethodProps) {
   const property = column.property
   if (!property || !getRowSpanProperties().includes(property)) {
-    return { rowspan: 1, colspan: 1 }
+    return {
+      rowspan: 1,
+      colspan: 1
+    }
   }
   const row = list.value[rowIndex]
   if (
     rowIndex > 0 &&
     getRowPropertyValue(list.value[rowIndex - 1], property) === getRowPropertyValue(row, property)
   ) {
-    return { rowspan: 0, colspan: 0 }
+    return {
+      rowspan: 0,
+      colspan: 0
+    }
   }
   let rowspan = 1
   for (let index = rowIndex + 1; index < list.value.length; index++) {
@@ -115,7 +122,10 @@ function spanMethod({ column, rowIndex }: SpanMethodProps) {
     }
     rowspan++
   }
-  return { rowspan, colspan: 1 }
+  return {
+    rowspan,
+    colspan: 1
+  }
 }
 
 /** 读取行上用于合并的字段值 */
@@ -140,81 +150,81 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="统计维度" prop="type">
-        <el-radio-group v-model="queryParams.type" class="!w-240px" @change="handleTypeChange">
-          <el-radio-button v-for="item in dimensionOptions" :key="item.value" :label="item.value">
+      <ElFormItem label="统计维度" prop="type">
+        <ElRadioGroup v-model="queryParams.type" class="!w-240px" @change="handleTypeChange">
+          <ElRadioButton v-for="item in dimensionOptions" :key="item.value" :label="item.value">
             {{ item.label }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="仓库" prop="warehouseId">
-        <WarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="商品名称" prop="itemName">
-        <el-input
+          </ElRadioButton>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem label="仓库" prop="warehouseId">
+        <WmsWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
+      </ElFormItem>
+      <ElFormItem label="商品名称" prop="itemName">
+        <ElInput
           v-model="queryParams.itemName"
           class="!w-240px"
           clearable
           placeholder="请输入商品名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="商品编号" prop="itemCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="商品编号" prop="itemCode">
+        <ElInput
           v-model="queryParams.itemCode"
           class="!w-240px"
           clearable
           placeholder="请输入商品编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="规格名称" prop="skuName">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="规格名称" prop="skuName">
+        <ElInput
           v-model="queryParams.skuName"
           class="!w-240px"
           clearable
           placeholder="请输入规格名称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="规格编号" prop="skuCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="规格编号" prop="skuCode">
+        <ElInput
           v-model="queryParams.skuCode"
           class="!w-240px"
           clearable
           placeholder="请输入规格编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
     <div class="mb-12px flex items-center justify-between">
       <span class="text-16px font-500">库存统计</span>
-      <el-checkbox v-model="filterZero" @change="handleFilterZeroChange">
+      <ElCheckbox v-model="filterZero" @change="handleFilterZeroChange">
         过滤掉库存为0的商品
-      </el-checkbox>
+      </ElCheckbox>
     </div>
-    <el-table
+    <ElTable
       v-loading="loading"
       cell-class-name="!align-top"
       :data="list"
@@ -223,53 +233,53 @@ onMounted(handleRefresh)
       border
     >
       <template v-if="warehouseDimensionList.includes(queryParams.type)">
-        <el-table-column label="仓库" min-width="160" prop="warehouseId">
+        <ElTableColumn label="仓库" min-width="160" prop="warehouseId">
           <template #default="scope">{{ scope.row.warehouseName }}</template>
-        </el-table-column>
-        <el-table-column label="商品信息" min-width="240" prop="warehouseItemId">
+        </ElTableColumn>
+        <ElTableColumn label="商品信息" min-width="240" prop="warehouseItemId">
           <template #default="scope">
             <div>{{ scope.row.itemName }}</div>
             <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ scope.row.itemCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格信息" min-width="220" prop="skuId">
+        </ElTableColumn>
+        <ElTableColumn label="规格信息" min-width="220" prop="skuId">
           <template #default="scope">
             <div>{{ scope.row.skuName }}</div>
             <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ scope.row.skuCode }}
             </div>
           </template>
-        </el-table-column>
+        </ElTableColumn>
       </template>
       <template v-else>
-        <el-table-column label="商品信息" min-width="240" prop="itemId">
+        <ElTableColumn label="商品信息" min-width="240" prop="itemId">
           <template #default="scope">
             <div>{{ scope.row.itemName }}</div>
             <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ scope.row.itemCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="规格信息" min-width="220" prop="skuId">
+        </ElTableColumn>
+        <ElTableColumn label="规格信息" min-width="220" prop="skuId">
           <template #default="scope">
             <div>{{ scope.row.skuName }}</div>
             <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ scope.row.skuCode }}
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="仓库" min-width="160" prop="skuWarehouseId">
+        </ElTableColumn>
+        <ElTableColumn label="仓库" min-width="160" prop="skuWarehouseId">
           <template #default="scope">{{ scope.row.warehouseName }}</template>
-        </el-table-column>
+        </ElTableColumn>
       </template>
-      <el-table-column align="right" label="库存" min-width="130" prop="quantity">
+      <ElTableColumn align="right" label="库存" min-width="130" prop="quantity">
         <template #default="scope">
           {{ formatQuantity(scope.row.quantity) }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

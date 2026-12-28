@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// HRM 员工材料附件 VO
+/** HRM 员工材料附件 VO */
 export interface HrmEmployeeFileRespVO {
   id?: number // 附件编号
   employeeId: number // 员工编号

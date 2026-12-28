@@ -3,8 +3,6 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmContactRespVO, CrmContactSaveReqVO } from '@/api/crm/contact'
-import type { CrmCustomerRespVO } from '@/api/crm/customer'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import {
   createContact,
@@ -12,19 +10,19 @@ import {
   getContactListByCustomer,
   updateContact
 } from '@/api/crm/contact'
-import { getSimpleCustomerList } from '@/api/crm/customer'
-import { getSimpleUserList } from '@/api/system/user'
+import { EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { CustomerSelect } from '@/views/crm/customer/components'
 import { AreaCascader } from '@/views/system/area/components'
+import { UserSelect } from '@/views/system/user/components'
 
 /** 表单数据：customerDefault 表示客户由入口带入、不允许修改 */
 type ContactFormData = Partial<CrmContactSaveReqVO> & { customerDefault?: boolean }
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -54,14 +52,12 @@ const defaultData: ContactFormData = {
 const formData = ref<ContactFormData>({ ...defaultData })
 const formRules = reactive<FormRules<CrmContactSaveReqVO>>({
   name: [{ required: true, message: '姓名不能为空', trigger: 'blur' }],
-  customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }],
-  mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
-  email: [{ type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
+  customerId: [{ required: true, message: '客户不能为空', trigger: 'change' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }],
+  mobile: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }],
+  email: [{ pattern: EMAIL_REGEX, message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
-const customerList = ref<CrmCustomerRespVO[]>([])
 const contactList = ref<CrmContactRespVO[]>([]) // 当前客户的联系人，用于选择直属上级
 
 /** 打开表单 */
@@ -91,10 +87,6 @@ async function open(id?: number, customerId?: number, businessId?: number) {
   }
   // 加载当前客户的联系人
   await getContactList()
-  // 加载客户选项
-  customerList.value = await getSimpleCustomerList()
-  // 加载负责人选项
-  userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为自己
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
@@ -129,11 +121,10 @@ async function submitForm() {
     const data = formData.value as CrmContactSaveReqVO
     if (!formData.value.id) {
       await createContact(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateContact(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -154,167 +145,158 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="联系人姓名" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入姓名" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="ownerUserId">
-            <el-select v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <el-option
-                v-for="item in userOptions"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="客户名称" prop="customerId">
-            <el-select
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="联系人姓名" prop="name">
+            <ElInput v-model="formData.name" placeholder="请输入姓名" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="负责人" prop="ownerUserId">
+            <UserSelect
+              v-model="formData.ownerUserId"
+              :disabled="!!formData.id"
+              :clearable="false"
+              placeholder="请选择负责人"
+            />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="客户名称" prop="customerId">
+            <CustomerSelect
               :disabled="formData.customerDefault"
               v-model="formData.customerId"
               placeholder="请选择客户"
               class="w-1/1"
               @change="handleCustomerChange"
-            >
-              <el-option
-                v-for="item in customerList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="手机" prop="mobile">
-            <el-input v-model="formData.mobile" placeholder="请输入手机" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="电话" prop="telephone">
-            <el-input v-model="formData.telephone" placeholder="请输入电话" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model="formData.email" placeholder="请输入邮箱" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="微信" prop="wechat">
-            <el-input v-model="formData.wechat" placeholder="请输入微信" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="QQ" prop="qq">
-            <el-input v-model="formData.qq" placeholder="请输入 QQ" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="职位" prop="post">
-            <el-input v-model="formData.post" placeholder="请输入职位" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="关键决策人" prop="master" style="width: 400px">
-            <el-radio-group v-model="formData.master">
-              <el-radio
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="手机" prop="mobile">
+            <ElInput v-model="formData.mobile" placeholder="请输入手机" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="电话" prop="telephone">
+            <ElInput v-model="formData.telephone" placeholder="请输入电话" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="邮箱" prop="email">
+            <ElInput v-model="formData.email" placeholder="请输入邮箱" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="微信" prop="wechat">
+            <ElInput v-model="formData.wechat" placeholder="请输入微信" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="QQ" prop="qq">
+            <ElInput v-model="formData.qq" placeholder="请输入 QQ" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="职位" prop="post">
+            <ElInput v-model="formData.post" placeholder="请输入职位" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="关键决策人" prop="master" style="width: 400px">
+            <ElRadioGroup v-model="formData.master">
+              <ElRadio
                 v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
                 :key="String(dict.value)"
                 :value="dict.value"
               >
                 {{ dict.label }}
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="性别" prop="sex">
-            <el-select v-model="formData.sex" placeholder="请选择" class="w-1/1">
-              <el-option
+              </ElRadio>
+            </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="性别" prop="sex">
+            <ElSelect v-model="formData.sex" placeholder="请选择" class="w-1/1">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="直属上级" prop="parentId">
-            <el-select
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="直属上级" prop="parentId">
+            <ElSelect
               v-model="formData.parentId"
               :disabled="!formData.customerId"
               placeholder="请选择直属上级"
               class="w-1/1"
             >
-              <el-option
+              <ElOption
                 v-for="item in contactList"
                 :key="item.id"
                 :disabled="item.id == formData.id"
                 :label="item.name"
                 :value="item.id"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="地址" prop="areaId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="地址" prop="areaId">
             <AreaCascader v-model="formData.areaId" class="w-1/1" placeholder="请选择城市" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="详细地址" prop="detailAddress">
-            <el-input v-model="formData.detailAddress" placeholder="请输入详细地址" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="下次联系时间" prop="contactNextTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="详细地址" prop="detailAddress">
+            <ElInput v-model="formData.detailAddress" placeholder="请输入详细地址" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="下次联系时间" prop="contactNextTime">
+            <ElDatePicker
               v-model="formData.contactNextTime"
               placeholder="选择下次联系时间"
               type="datetime"
               value-format="x"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

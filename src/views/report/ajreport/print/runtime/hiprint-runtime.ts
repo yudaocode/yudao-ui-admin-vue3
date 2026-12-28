@@ -758,7 +758,10 @@ export class HiprintHost {
         failed.push(src)
       }
     }
-    return { images, failed }
+    return {
+      images,
+      failed
+    }
   }
 
   /**

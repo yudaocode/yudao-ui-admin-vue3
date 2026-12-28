@@ -361,27 +361,27 @@ onBeforeUnmount(clearQueryInterval)
 
 <template>
   <!-- 支付信息 -->
-  <el-card v-loading="loading">
-    <el-descriptions title="支付信息" :column="3" border>
-      <el-descriptions-item label="支付单号">{{ payOrder.id }}</el-descriptions-item>
-      <el-descriptions-item label="商品标题">{{ payOrder.subject }}</el-descriptions-item>
-      <el-descriptions-item label="商品内容">{{ payOrder.body }}</el-descriptions-item>
-      <el-descriptions-item label="支付金额">
+  <ElCard v-loading="loading">
+    <ElDescriptions title="支付信息" :column="3" border>
+      <ElDescriptionsItem label="支付单号">{{ payOrder.id }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="商品标题">{{ payOrder.subject }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="商品内容">{{ payOrder.body }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="支付金额">
         ￥{{ formatFenToYuan(payOrder.price) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="创建时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="创建时间">
         {{ formatDateTime(payOrder.createTime) }}
-      </el-descriptions-item>
-      <el-descriptions-item label="过期时间">
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="过期时间">
         {{ formatDateTime(payOrder.expireTime) }}
-      </el-descriptions-item>
-    </el-descriptions>
-  </el-card>
+      </ElDescriptionsItem>
+    </ElDescriptions>
+  </ElCard>
 
   <!-- 支付选择框 -->
-  <el-card style="margin-top: 10px" v-loading="submitLoading" element-loading-text="提交支付中...">
+  <ElCard style="margin-top: 10px" v-loading="submitLoading" element-loading-text="提交支付中...">
     <!-- 支付宝 -->
-    <el-descriptions title="选择支付宝支付" />
+    <ElDescriptions title="选择支付宝支付" />
     <div class="pay-channel-container">
       <div
         class="box"
@@ -394,7 +394,7 @@ onBeforeUnmount(clearQueryInterval)
       </div>
     </div>
     <!-- 微信支付 -->
-    <el-descriptions title="选择微信支付" style="margin-top: 20px" />
+    <ElDescriptions title="选择微信支付" style="margin-top: 20px" />
     <div class="pay-channel-container">
       <div
         class="box"
@@ -407,7 +407,7 @@ onBeforeUnmount(clearQueryInterval)
       </div>
     </div>
     <!-- 其它支付 -->
-    <el-descriptions title="选择其它支付" style="margin-top: 20px" />
+    <ElDescriptions title="选择其它支付" style="margin-top: 20px" />
     <div class="pay-channel-container">
       <div
         class="box"
@@ -419,7 +419,7 @@ onBeforeUnmount(clearQueryInterval)
         <div class="title">{{ channel.name }}</div>
       </div>
     </div>
-  </el-card>
+  </ElCard>
 
   <!-- 展示形式：二维码 URL -->
   <Dialog
@@ -440,37 +440,37 @@ onBeforeUnmount(clearQueryInterval)
     append-to-body
     :close-on-press-escape="false"
   >
-    <el-form ref="form" label-width="80px">
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="条形码" prop="name">
-            <el-input v-model="barCode.value" placeholder="请输入条形码" required />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
+    <ElForm ref="form" label-width="80px">
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="条形码" prop="name">
+            <ElInput v-model="barCode.value" placeholder="请输入条形码" required />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
           <div style="text-align: right">
             或使用
-            <el-link
+            <ElLink
               type="danger"
               target="_blank"
               href="https://baike.baidu.com/item/条码支付/10711903"
             >
               (扫码枪/扫码盒)
-            </el-link>
+            </ElLink>
             扫码
           </div>
-        </el-col>
-      </el-row>
-    </el-form>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button
+      <ElButton
         type="primary"
         @click="submit0(barCode.channelCode)"
         :disabled="barCode.value.length === 0"
       >
         确认支付
-      </el-button>
-      <el-button @click="barCode.visible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="barCode.visible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, UploadUserFile } from 'element-plus'
-import type { MailMessageVO } from '@/api/oa/mail/message'
+import type { OaMailMessageComposeRespVO } from '@/api/oa/mail/message'
 import {
   deleteMailMessage,
   getMailMessageCompose,
@@ -12,16 +12,17 @@ import { MailAddressSelect } from '../../account/components'
 
 defineOptions({ name: 'OaMailMessageForm' })
 
-const props = defineProps<{ data: MailMessageVO }>()
+const props = defineProps<{ data: OaMailMessageComposeRespVO }>()
 const emit = defineEmits<{
   success: []
   close: []
 }>()
 const message = useMessage()
+const { t } = useI18n()
 const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
 const formRef = ref<FormInstance>()
-const formData = ref<MailMessageVO>({ ...props.data })
+const formData = ref<OaMailMessageComposeRespVO>({ ...props.data })
 const wordCount = computed(() => {
   const text = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
     .textContent
@@ -58,7 +59,11 @@ async function submitForm() {
     return
   }
   // 发送的二次确认
-  await message.confirm('确认发送这封邮件？')
+  try {
+    await message.confirm('确认发送这封邮件？')
+  } catch {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -81,7 +86,7 @@ async function handleSaveDraft() {
     fileList.value = []
     formData.value.attachmentParts = undefined
     formData.value = await getMailMessageCompose(draftId, 'draft')
-    message.success('保存成功')
+    message.success(t('common.saveSuccess'))
   } finally {
     formLoading.value = false
   }
@@ -92,7 +97,11 @@ async function handleDelete() {
   if (!formData.value.draftId) {
     return
   }
-  await message.confirm('确认将这封草稿移至已删除？')
+  try {
+    await message.confirm('确认将这封草稿移至已删除？')
+  } catch {
+    return
+  }
   formLoading.value = true
   try {
     await deleteMailMessage(formData.value.draftId)
@@ -105,7 +114,11 @@ async function handleDelete() {
 
 /** 关闭前确认，避免丢失未保存内容 */
 async function handleClose() {
-  await message.confirm('确认关闭写信？未保存的内容将丢失。')
+  try {
+    await message.confirm('确认关闭写信？未保存的内容将丢失。')
+  } catch {
+    return
+  }
   emit('close')
 }
 </script>
@@ -118,9 +131,9 @@ async function handleClose() {
     >
       <span class="text-18px font-bold">{{ formData.draftId ? '编辑草稿' : '写信' }}</span>
       <div>
-        <el-button type="primary" :loading="formLoading" @click="submitForm">发送</el-button>
-        <el-button :disabled="formLoading" @click="handleSaveDraft">存草稿</el-button>
-        <el-button
+        <ElButton type="primary" :loading="formLoading" @click="submitForm">发送</ElButton>
+        <ElButton :disabled="formLoading" @click="handleSaveDraft">存草稿</ElButton>
+        <ElButton
           v-if="formData.draftId"
           type="danger"
           plain
@@ -128,28 +141,28 @@ async function handleClose() {
           @click="handleDelete"
         >
           删除
-        </el-button>
-        <el-button :disabled="formLoading" @click="handleClose">关闭</el-button>
+        </ElButton>
+        <ElButton :disabled="formLoading" @click="handleClose">关闭</ElButton>
       </div>
     </div>
     <!-- 写信表单 -->
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       label-width="80px"
       class="overflow-auto p-16px"
     >
-      <el-form-item label="收件人" prop="recipients">
+      <ElFormItem label="收件人" prop="recipients">
         <MailAddressSelect v-model="formData.recipients" />
-      </el-form-item>
-      <el-form-item label="抄送人" prop="ccs">
+      </ElFormItem>
+      <ElFormItem label="抄送人" prop="ccs">
         <MailAddressSelect v-model="formData.ccs" />
-      </el-form-item>
-      <el-form-item label="主题" prop="subject">
-        <el-input v-model="formData.subject" placeholder="请输入主题" maxlength="65535" />
-      </el-form-item>
-      <el-form-item label="附件">
+      </ElFormItem>
+      <ElFormItem label="主题" prop="subject">
+        <ElInput v-model="formData.subject" placeholder="请输入主题" maxlength="65535" />
+      </ElFormItem>
+      <ElFormItem label="附件">
         <div class="w-full">
           <div
             v-for="attachment in formData.attachments"
@@ -157,36 +170,36 @@ async function handleClose() {
             class="mb-8px flex items-center gap-8px"
           >
             <span>{{ attachment.name }}</span>
-            <el-button
+            <ElButton
               link
               type="danger"
               :disabled="formLoading"
               @click="removeAttachment(attachment.part)"
             >
               移除
-            </el-button>
+            </ElButton>
           </div>
-          <el-upload
+          <ElUpload
             v-model:file-list="fileList"
             :auto-upload="false"
             multiple
             :disabled="formLoading"
           >
-            <el-button :disabled="formLoading">添加附件</el-button>
+            <ElButton :disabled="formLoading">添加附件</ElButton>
             <template #tip>
               <div class="el-upload__tip">单个文件不超过 16 MB，总请求不超过 32 MB</div>
             </template>
-          </el-upload>
+          </ElUpload>
         </div>
-      </el-form-item>
-      <el-form-item label="正文" prop="content">
+      </ElFormItem>
+      <ElFormItem label="正文" prop="content">
         <div class="w-full">
           <div class="mb-8px text-right text-12px text-[var(--el-text-color-secondary)]">
             {{ wordCount }} 字
           </div>
           <Editor v-model="formData.content" height="360px" />
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </div>
 </template>

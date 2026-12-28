@@ -2,6 +2,7 @@
  * 箱线图 json：数据为「分类 + 样本值」或「分类 + 最小、Q1、中位、Q3、最大」的行（见 statChartData.ts 的 buildBoxplotData）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

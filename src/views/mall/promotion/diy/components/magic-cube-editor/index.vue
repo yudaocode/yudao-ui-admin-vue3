@@ -21,14 +21,10 @@ type Cube = Point & { active: boolean }
 // 定义属性
 const props = withDefaults(
   defineProps<{
-    // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
-    modelValue?: Rect[]
-    // 行数，默认 4 行
-    rows?: number
-    // 列数，默认 4 列
-    cols?: number
-    // 方块大小，单位px，默认75px
-    cubeSize?: number
+    modelValue?: Rect[] // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
+    rows?: number // 行数，默认 4 行
+    cols?: number // 列数，默认 4 列
+    cubeSize?: number // 方块大小，单位px，默认75px
   }>(),
   {
     modelValue: () => [],

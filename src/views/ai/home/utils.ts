@@ -6,5 +6,8 @@ export function getAvatarStyle(id?: number, avatar?: string) {
     return undefined
   }
   const color = CHART_COLORS[(id || 0) % (CHART_COLORS.length - 1)]
-  return { backgroundColor: `${color}24`, color }
+  return {
+    backgroundColor: `${color}24`,
+    color
+  }
 }

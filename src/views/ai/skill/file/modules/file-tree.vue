@@ -32,7 +32,6 @@ const emit = defineEmits<{
 type TreeNode = Parameters<AllowDropFunction>[1]
 
 const message = useMessage()
-const { t } = useI18n()
 
 const treeRef = ref<TreeInstance>()
 const loading = ref(false) // 树的加载中
@@ -128,24 +127,28 @@ async function handleNodeDrop(draggingNode: TreeNode, dropNode: TreeNode, dropTy
 async function handleCreate(directory: boolean) {
   const node = selectedNode.value
   const parentId = node ? (isDirectory(node) ? node.id : node.parentId) : 0
+  // 输入名称
+  let name: string
   try {
-    // 输入名称
     const { value } = await ElMessageBox.prompt(
       directory ? '请输入目录名称' : '请输入文件名（含扩展名，如 guide.md）',
       directory ? '新建目录' : '新建文件',
       { inputPattern: /\S/, inputErrorMessage: '名称不能为空' }
     )
-    // 发起新建
-    await createSkillFile({
-      skillId: props.skillId,
-      parentId,
-      name: value.trim(),
-      type: directory ? AiSkillFileTypeEnum.DIRECTORY : AiSkillFileTypeEnum.FILE
-    })
-    message.success(t('common.createSuccess'))
-    // 刷新文件树
-    await loadTree()
-  } catch {}
+    name = value.trim()
+  } catch {
+    return
+  }
+  // 发起新建
+  await createSkillFile({
+    skillId: props.skillId,
+    parentId,
+    name,
+    type: directory ? AiSkillFileTypeEnum.DIRECTORY : AiSkillFileTypeEnum.FILE
+  })
+  message.success('操作成功')
+  // 刷新文件树
+  await loadTree()
 }
 
 /** 重命名 */
@@ -154,19 +157,23 @@ async function handleRename() {
   if (!node || node.locked) {
     return
   }
+  // 输入新名称
+  let name: string
   try {
-    // 输入新名称
     const { value } = await ElMessageBox.prompt('请输入新的名称', '重命名', {
       inputValue: node.name,
       inputPattern: /\S/,
       inputErrorMessage: '名称不能为空'
     })
-    // 发起重命名
-    await renameSkillFile({ id: node.id, name: value.trim() })
-    message.success(t('common.updateSuccess'))
-    // 刷新文件树
-    await loadTree()
-  } catch {}
+    name = value.trim()
+  } catch {
+    return
+  }
+  // 发起重命名
+  await renameSkillFile({ id: node.id, name })
+  message.success('操作成功')
+  // 刷新文件树
+  await loadTree()
 }
 
 /** 删除 */
@@ -178,12 +185,14 @@ async function handleDelete() {
   const label = isDirectory(node) ? '目录' : '文件'
   try {
     await message.delConfirm(`是否确认删除${label}"${node.name}"？（目录将递归删除其全部内容）`)
-    // 发起删除
-    await deleteSkillFile(node.id)
-    message.success(t('common.delSuccess'))
-    // 刷新文件树
-    await loadTree()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSkillFile(node.id)
+  message.success('删除成功')
+  // 刷新文件树
+  await loadTree()
 }
 
 /** 初始化 */
@@ -199,45 +208,45 @@ onMounted(loadTree)
       class="flex items-center justify-between px-10px py-8px border-b border-b-[var(--el-border-color-lighter)] border-b-solid"
     >
       <span class="font-600">文件</span>
-      <el-button-group>
-        <el-tooltip content="新建文件" placement="top">
-          <el-button v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(false)">
+      <ElButtonGroup>
+        <ElTooltip content="新建文件" placement="top">
+          <ElButton v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(false)">
             <Icon icon="ep:document-add" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="新建目录" placement="top">
-          <el-button v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(true)">
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip content="新建目录" placement="top">
+          <ElButton v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(true)">
             <Icon icon="ep:folder-add" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="重命名" placement="top">
-          <el-button
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip content="重命名" placement="top">
+          <ElButton
             :disabled="!selectedNode || selectedNode.locked"
             v-if="!readonly"
             v-hasPermi="['ai:skill:update']"
             @click="handleRename"
           >
             <Icon icon="ep:edit" />
-          </el-button>
-        </el-tooltip>
-        <el-tooltip content="删除" placement="top">
-          <el-button
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip content="删除" placement="top">
+          <ElButton
             :disabled="!selectedNode || selectedNode.locked"
             v-if="!readonly"
             v-hasPermi="['ai:skill:update']"
             @click="handleDelete"
           >
             <Icon icon="ep:delete" />
-          </el-button>
-        </el-tooltip>
-      </el-button-group>
+          </ElButton>
+        </ElTooltip>
+      </ElButtonGroup>
     </div>
     <!-- 文件树 -->
     <div
       v-loading="loading"
       class="max-h-[calc(100vh-260px)] min-h-420px flex-1 overflow-auto px-6px py-8px"
     >
-      <el-tree
+      <ElTree
         ref="treeRef"
         :data="treeData"
         node-key="id"
@@ -255,17 +264,17 @@ onMounted(loadTree)
           <span class="w-full flex items-center gap-4px overflow-hidden">
             <Icon :icon="isDirectory(data) ? 'ep:folder' : 'ep:document'" />
             <span class="truncate">{{ data.name }}</span>
-            <el-tooltip v-if="dirtyIds?.includes(data.id)" content="有未保存的修改">
+            <ElTooltip v-if="dirtyIds?.includes(data.id)" content="有未保存的修改">
               <span
                 class="h-8px w-8px flex-shrink-0 rounded-full bg-[var(--el-color-warning)]"
               ></span>
-            </el-tooltip>
-            <el-tooltip v-if="data.locked" content="固定文件/目录不可删除、改名或移动">
+            </ElTooltip>
+            <ElTooltip v-if="data.locked" content="固定文件/目录不可删除、改名或移动">
               <Icon icon="ep:lock" class="ml-auto mr-8px text-[var(--el-color-warning)]" />
-            </el-tooltip>
+            </ElTooltip>
           </span>
         </template>
-      </el-tree>
+      </ElTree>
     </div>
   </div>
 </template>

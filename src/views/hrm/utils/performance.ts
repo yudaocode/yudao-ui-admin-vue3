@@ -75,7 +75,7 @@ export function validateAssessmentConfig(config?: AssessmentConfigVO) {
       quotaTotalWeight += quota.weight as number
     }
     if (dimension.allowEdit) {
-      if (quotaTotalWeight > 100) {
+      if (quotaTotalWeight > 100 && !isHundred(quotaTotalWeight)) {
         return `可编辑维度（${dimensionName}）指标权重总和不能大于 100%`
       }
     } else if (!isHundred(quotaTotalWeight)) {
@@ -103,7 +103,22 @@ export function cloneAssessmentConfig(config: AssessmentConfigVO): AssessmentCon
 
 /** 获得指标权重合计 */
 export function getQuotaWeightTotal(dimension: HrmPerformanceAssessmentTemplateDimension) {
-  return (dimension.quotas || []).reduce((total, quota) => total + Number(quota.weight || 0), 0)
+  return Number(
+    (dimension.quotas || [])
+      .reduce((total, quota) => total + Number(quota.weight || 0), 0)
+      .toFixed(2)
+  )
+}
+
+/** 平均分配权重：保留两位小数，除不尽的 0.01 从末项往前逐项补齐，合计等于总权重 */
+export function averageWeights(count: number, totalWeight = 100) {
+  const totalCents = Math.round(totalWeight * 100)
+  const baseCents = Math.floor(totalCents / count)
+  const remainder = totalCents - baseCents * count
+  return Array.from(
+    { length: count },
+    (_, index) => (baseCents + (index >= count - remainder ? 1 : 0)) / 100
+  )
 }
 
 /** 判断权重是否为 100% */

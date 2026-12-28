@@ -15,7 +15,6 @@ import {
 defineOptions({ name: 'FmsVoucherTemplateCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -47,11 +46,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createVoucherTemplateCategory(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateVoucherTemplateCategory(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -72,20 +70,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="520px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="90px"
     >
-      <el-form-item label="分类名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入分类名称" />
-      </el-form-item>
-    </el-form>
+      <ElFormItem label="分类名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="255" placeholder="请输入分类名称" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

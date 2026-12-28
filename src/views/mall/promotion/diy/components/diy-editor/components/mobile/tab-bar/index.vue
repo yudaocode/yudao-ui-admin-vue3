@@ -21,13 +21,13 @@ defineProps<{ property: TabBarProperty }>()
       }"
     >
       <div v-for="(item, index) in property.items" :key="index" class="tab-bar-item">
-        <el-image :src="index === 0 ? item.activeIconUrl : item.iconUrl">
+        <ElImage :src="index === 0 ? item.activeIconUrl : item.iconUrl">
           <template #error>
             <div class="h-full w-full flex items-center justify-center">
               <Icon icon="ep:picture" />
             </div>
           </template>
-        </el-image>
+        </ElImage>
         <span :style="{ color: index === 0 ? property.style.activeColor : property.style.color }">
           {{ item.text }}
         </span>

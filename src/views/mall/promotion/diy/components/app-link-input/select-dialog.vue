@@ -147,8 +147,8 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="选择链接" width="65%">
     <div class="h-500px flex gap-8px">
       <!-- 左侧分组列表 -->
-      <el-scrollbar wrap-class="h-full" ref="groupScrollbar" view-class="flex flex-col">
-        <el-button
+      <ElScrollbar wrap-class="h-full" ref="groupScrollbar" view-class="flex flex-col">
+        <ElButton
           v-for="(group, groupIndex) in APP_LINK_GROUP_LIST"
           :key="groupIndex"
           :class="[
@@ -161,41 +161,41 @@ defineExpose({ open })
           @click="handleGroupSelected(group.name)"
         >
           {{ group.name }}
-        </el-button>
-      </el-scrollbar>
+        </ElButton>
+      </ElScrollbar>
       <!-- 右侧链接列表 -->
-      <el-scrollbar class="h-full flex-1" @scroll="handleScroll" ref="linkScrollbar">
+      <ElScrollbar class="h-full flex-1" @scroll="handleScroll" ref="linkScrollbar">
         <div v-for="(group, groupIndex) in APP_LINK_GROUP_LIST" :key="groupIndex">
           <!-- 分组标题 -->
           <div class="font-bold" ref="groupTitleRefs">{{ group.name }}</div>
           <!-- 链接列表 -->
-          <el-tooltip
+          <ElTooltip
             v-for="(appLink, appLinkIndex) in group.links"
             :key="appLinkIndex"
             :content="appLink.path"
             placement="bottom"
             :show-after="300"
           >
-            <el-button
+            <ElButton
               class="m-b-8px m-r-8px m-l-0px!"
               :type="isSameLink(appLink.path, activeAppLink.path) ? 'primary' : 'default'"
               @click="handleAppLinkSelected(appLink)"
             >
               {{ appLink.name }}
-            </el-button>
-          </el-tooltip>
+            </ElButton>
+          </ElTooltip>
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
     <!-- 底部对话框操作按钮 -->
     <template #footer>
-      <el-button type="primary" @click="handleSubmit">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="handleSubmit">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <Dialog v-model="detailSelectDialog.visible" title="" width="50%">
-    <el-form class="min-h-200px">
-      <el-form-item
+    <ElForm class="min-h-200px">
+      <ElFormItem
         label="选择分类"
         v-if="detailSelectDialog.type === APP_LINK_TYPE_ENUM.PRODUCT_CATEGORY_LIST"
       >
@@ -204,7 +204,7 @@ defineExpose({ open })
           :parent-id="0"
           @update:model-value="handleProductCategorySelected"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
   </Dialog>
 </template>

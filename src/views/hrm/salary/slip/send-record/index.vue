@@ -12,7 +12,6 @@ import { formatHrmYearMonth } from '@/views/hrm/utils'
 defineOptions({ name: 'HrmSalarySlipSendRecord' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由
 const loading = ref(false) // 列表加载中
 const total = ref(0) // 列表总数
@@ -71,10 +70,12 @@ async function handleDeleteRecord(id?: number) {
   }
   try {
     await message.delConfirm('删除后，本次发放的工资条将同时删除，是否继续？')
-    await deleteSalarySlipSendRecord(id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteSalarySlipSendRecord(id)
+  message.success('删除成功')
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -82,19 +83,19 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
+  <DocAlert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="84px"
     >
-      <el-form-item label="工资月份" prop="month">
-        <el-date-picker
+      <ElFormItem label="工资月份" prop="month">
+        <ElDatePicker
           v-model="queryParams.month"
           class="!w-180px"
           clearable
@@ -102,49 +103,49 @@ onMounted(handleRefresh)
           type="month"
           value-format="YYYY-MM"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 工资条发放记录 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="工资月份" width="120">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn align="center" label="工资月份" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row.id)">
+          <ElButton link type="primary" @click="handleDetail(scope.row.id)">
             {{ formatHrmYearMonth(scope.row.year, scope.row.month) }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="创建人" min-width="120" prop="creatorName" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="创建人" min-width="120" prop="creatorName" show-overflow-tooltip />
+      <ElTableColumn
         align="center"
         label="发放时间"
         prop="createTime"
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column align="center" label="工资表总人数" prop="employeeCount" width="130" />
-      <el-table-column align="center" label="发放人数" prop="sendEmployeeCount" width="110" />
-      <el-table-column align="center" label="已查看人数" prop="readCount" width="110" />
-      <el-table-column align="center" fixed="right" label="操作" width="140">
+      <ElTableColumn align="center" label="工资表总人数" prop="employeeCount" width="130" />
+      <ElTableColumn align="center" label="发放人数" prop="sendEmployeeCount" width="110" />
+      <ElTableColumn align="center" label="已查看人数" prop="readCount" width="110" />
+      <ElTableColumn align="center" fixed="right" label="操作" width="140">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row.id)">详情</el-button>
-          <el-button
+          <ElButton link type="primary" @click="handleDetail(scope.row.id)">详情</ElButton>
+          <ElButton
             v-hasPermi="['hrm:salary:slip:delete']"
             link
             type="danger"
             @click="handleDeleteRecord(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"

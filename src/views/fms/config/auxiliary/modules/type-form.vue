@@ -13,7 +13,6 @@ import { useFmsStore } from '@/views/fms/store/fms'
 defineOptions({ name: 'FmsAuxiliaryTypeForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const fmsStore = useFmsStore()
 
@@ -57,11 +56,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createAuxiliaryType(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAuxiliaryType(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -86,14 +84,14 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="420px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入分类名称" />
-      </el-form-item>
-    </el-form>
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+      <ElFormItem label="名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="255" placeholder="请输入分类名称" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

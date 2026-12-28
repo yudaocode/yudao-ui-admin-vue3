@@ -29,7 +29,7 @@ const { currentRoute } = useRouter()
 
 const contractId = ref(0)
 const loading = ref(true)
-const detailData = ref<CrmContractRespVO>({} as CrmContractRespVO)
+const detailData = ref<CrmContractRespVO>()
 const logList = ref<CrmOperateLogRespVO[]>([])
 const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表，提供权限判断
 const formRef = ref<InstanceType<typeof ContractForm>>()
@@ -61,7 +61,7 @@ async function getOperateLog(contractId: number) {
 
 /** 编辑合同 */
 function handleEdit() {
-  formRef.value?.open(detailData.value.id)
+  formRef.value?.open(contractId.value)
 }
 
 /** 从回款计划创建回款 */
@@ -71,7 +71,7 @@ function handleCreateReceivable(planData: any) {
 
 /** 转移合同 */
 function handleTransfer() {
-  transferFormRef.value?.open(detailData.value.id)
+  transferFormRef.value?.open(contractId.value)
 }
 
 /** 关闭当前标签页 */
@@ -93,60 +93,60 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ContractDetailsHeader v-loading="loading" :contract="detailData">
-    <el-button
+  <ContractDetailsHeader v-if="detailData" v-loading="loading" :contract="detailData">
+    <ElButton
       v-if="permissionListRef?.validateWrite"
       v-hasPermi="['crm:contract:update']"
       @click="handleEdit"
     >
       编辑
-    </el-button>
-    <el-button
+    </ElButton>
+    <ElButton
       v-if="permissionListRef?.validateOwnerUser"
       v-hasPermi="['crm:contract:update']"
       type="primary"
       @click="handleTransfer"
     >
       转移
-    </el-button>
+    </ElButton>
   </ContractDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="跟进记录">
-        <FollowUpList :biz-id="detailData.id" :biz-type="BizTypeEnum.CRM_CONTRACT" />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息">
-        <ContractDetailsInfo :contract="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="产品">
-        <ContractProductList :contract="detailData" />
-      </el-tab-pane>
-      <el-tab-pane label="回款">
+  <ElCol>
+    <ElTabs>
+      <ElTabPane label="跟进记录">
+        <FollowUpList :biz-id="contractId" :biz-type="BizTypeEnum.CRM_CONTRACT" />
+      </ElTabPane>
+      <ElTabPane label="基本信息">
+        <ContractDetailsInfo v-if="detailData" :contract="detailData" />
+      </ElTabPane>
+      <ElTabPane label="产品">
+        <ContractProductList v-if="detailData" :contract="detailData" />
+      </ElTabPane>
+      <ElTabPane label="回款">
         <ReceivablePlanList
-          :contract-id="detailData.id!"
-          :customer-id="detailData.customerId"
+          :contract-id="detailData?.id"
+          :customer-id="detailData?.customerId"
           @create-receivable="handleCreateReceivable"
         />
         <ReceivableList
           ref="receivableListRef"
-          :contract-id="detailData.id!"
-          :customer-id="detailData.customerId"
+          :contract-id="detailData?.id"
+          :customer-id="detailData?.customerId"
         />
-      </el-tab-pane>
-      <el-tab-pane label="团队成员">
+      </ElTabPane>
+      <ElTabPane label="团队成员">
         <PermissionList
           ref="permissionListRef"
-          :biz-id="detailData.id!"
+          :biz-id="detailData?.id"
           :biz-type="BizTypeEnum.CRM_CONTRACT"
           :show-action="true"
           @quit-team="handleClose"
         />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
+      </ElTabPane>
+      <ElTabPane label="操作日志">
         <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
+      </ElTabPane>
+    </ElTabs>
+  </ElCol>
 
   <!-- 表单弹窗 -->
   <ContractForm ref="formRef" @success="getDetail" />

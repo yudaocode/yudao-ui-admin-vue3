@@ -66,7 +66,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-input
+  <ElInput
     class="widget-input"
     :style="styleObj"
     v-model="inputValue"

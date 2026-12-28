@@ -12,7 +12,6 @@ import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 defineOptions({ name: 'ToolTypeForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -38,8 +37,14 @@ const defaultData: Partial<MesTmToolTypeRespVO> = {
 }
 const formData = ref<Partial<MesTmToolTypeRespVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
-  code: [{ required: true, message: '类型编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '类型名称不能为空', trigger: 'blur' }],
+  code: [
+    { required: true, message: '类型编码不能为空', trigger: 'blur' },
+    { max: 64, message: '类型编码长度不能超过 64 个字符', trigger: 'blur' }
+  ],
+  name: [
+    { required: true, message: '类型名称不能为空', trigger: 'blur' },
+    { max: 255, message: '类型名称长度不能超过 255 个字符', trigger: 'blur' }
+  ],
   codeFlag: [{ required: true, message: '是否编码管理不能为空', trigger: 'blur' }],
   maintenType: [{ required: true, message: '保养维护类型不能为空', trigger: 'change' }],
   maintenPeriod: [{ required: true, message: '保养周期不能为空', trigger: 'change' }]
@@ -93,11 +98,10 @@ async function submitForm() {
     const data = formData.value as MesTmToolTypeSaveReqVO
     if (formType.value === 'create') {
       await createToolType(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateToolType(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -118,7 +122,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -126,75 +130,75 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-form-item label="类型编码" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入类型编码">
+      <ElFormItem label="类型编码" prop="code">
+        <ElInput v-model="formData.code" placeholder="请输入类型编码">
           <template #append>
-            <el-button @click="generateCode"> 生成 </el-button>
+            <ElButton @click="generateCode"> 生成 </ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="类型名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入类型名称" />
-      </el-form-item>
-      <el-form-item label="是否编码管理" prop="codeFlag">
-        <el-radio-group v-model="formData.codeFlag">
-          <el-radio
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="类型名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入类型名称" />
+      </ElFormItem>
+      <ElFormItem label="是否编码管理" prop="codeFlag">
+        <ElRadioGroup v-model="formData.codeFlag">
+          <ElRadio
             v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="dict.value + ''"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formData.codeFlag" label="保养维护类型" prop="maintenType">
-        <el-select
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem v-if="formData.codeFlag" label="保养维护类型" prop="maintenType">
+        <ElSelect
           v-model="formData.maintenType"
           placeholder="请选择保养维护类型"
           clearable
           class="!w-1/1"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         label="保养周期（天）"
         prop="maintenPeriod"
         v-if="formData.codeFlag && formData.maintenType === MesMaintenTypeEnum.REGULAR"
       >
-        <el-input-number
+        <ElInputNumber
           v-model="formData.maintenPeriod"
           :min="1"
           placeholder="请输入保养周期"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         label="保养周期（次）"
         prop="maintenPeriod"
         v-if="formData.codeFlag && formData.maintenType === MesMaintenTypeEnum.USAGE"
       >
-        <el-input-number
+        <ElInputNumber
           v-model="formData.maintenPeriod"
           :min="1"
           placeholder="请输入保养周期"
           class="!w-1/1"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="!isDetail" @click="submitForm" type="primary" :disabled="formLoading">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

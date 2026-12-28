@@ -1,12 +1,7 @@
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import request from '@/config/axios'
 
-// 绩效归档计划精简 VO
-export interface HrmPerformancePlanRespVO {
-  id: number // 绩效计划编号
-  name: string // 绩效计划名称
-}
-
-// 员工绩效考核指标评分 VO
+/** 员工绩效考核指标评分 VO */
 export interface HrmPerformanceAssessmentQuotaScoreRespVO {
   id?: number // 评分编号
   assessmentStageId?: number // 考核阶段编号
@@ -15,7 +10,7 @@ export interface HrmPerformanceAssessmentQuotaScoreRespVO {
   comment?: string // 评分说明
 }
 
-// 员工绩效考核阶段 VO
+/** 员工绩效考核阶段 VO */
 export interface HrmPerformanceAssessmentStageRespVO {
   id?: number // 考核阶段编号
   assessmentId?: number // 员工绩效考核编号
@@ -43,7 +38,7 @@ export interface HrmPerformanceAssessmentStageRespVO {
   quotaScoreList?: HrmPerformanceAssessmentQuotaScoreRespVO[] // 指标评分列表
 }
 
-// 员工绩效考核指标 VO
+/** 员工绩效考核指标 VO */
 export interface HrmPerformanceAssessmentQuotaRespVO {
   id?: number // 考核指标编号
   assessmentId?: number // 员工绩效考核编号
@@ -66,7 +61,7 @@ export interface HrmPerformanceAssessmentQuotaRespVO {
   sort?: number // 排序
 }
 
-// 员工绩效考核维度 VO
+/** 员工绩效考核维度 VO */
 export interface HrmPerformanceAssessmentDimensionRespVO {
   id?: number // 考核维度编号
   assessmentId?: number // 员工绩效考核编号
@@ -78,15 +73,15 @@ export interface HrmPerformanceAssessmentDimensionRespVO {
   sort?: number // 排序
 }
 
-// 员工绩效考核 VO
+/** 员工绩效考核 VO */
 export interface HrmPerformanceAssessmentRespVO {
-  id?: number // 员工绩效考核编号
+  id?: number // 编号
   planId?: number // 绩效计划编号
   name?: string // 绩效计划名称
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
-  startTime?: Date // 考核开始时间
-  endTime?: Date // 考核结束时间
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   upperLimitScore?: number // 单项评分上限
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -99,10 +94,10 @@ export interface HrmPerformanceAssessmentRespVO {
   employeeStatus?: number // 员工状态
   currentHandlerName?: string // 当前处理人
   status?: number // 考核状态
-  processStatus?: number // 流程状态
-  stageType?: number // 当前阶段
-  stageSort?: number // 当前阶段排序
-  score?: number // 绩效得分
+  processStatus?: number // 激活状态
+  stageType?: number // 阶段状态
+  stageSort?: number // 阶段排序
+  score?: number // 得分
   resultLevel?: string // 结果等级
   coefficient?: number // 绩效系数
   targetConfirmationEmployeeName?: string // 目标确认员工姓名
@@ -111,7 +106,7 @@ export interface HrmPerformanceAssessmentRespVO {
   targetConfirmationTime?: Date // 目标确认时间
   canConfirmTarget?: boolean // 是否可确认目标
   selfComment?: string // 自评说明
-  reviewerComment?: string // 评分说明
+  reviewerComment?: string // 评分人说明
   resultComment?: string // 结果说明
   resultConfirmationTime?: Date // 结果确认时间
   resultAuditStatus?: number // 结果审核状态
@@ -122,8 +117,8 @@ export interface HrmPerformanceAssessmentRespVO {
   appealReviewStageIds?: number[] // 申诉退回评分阶段编号列表
   appealSubmitTime?: Date // 申诉提交时间
   appealStatus?: number // 申诉状态
-  appealTime?: Date // 申诉完成时间
-  appealComment?: string // 申诉审批意见
+  appealTime?: Date // 申诉处理时间
+  appealComment?: string // 申诉处理意见
   archiveTime?: Date // 归档时间
   dimensions?: HrmPerformanceAssessmentDimensionRespVO[] // 指标维度列表
   quotas?: HrmPerformanceAssessmentQuotaRespVO[] // 指标列表
@@ -134,7 +129,7 @@ export interface HrmPerformanceAssessmentRespVO {
   createTime?: Date // 创建时间
 }
 
-// 员工绩效档案 VO
+/** 员工绩效档案 VO */
 export interface HrmPerformanceArchiveEmployeeRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
@@ -152,20 +147,8 @@ export interface HrmPerformanceArchiveEmployeeRespVO {
   assessmentCount: number // 考核次数
 }
 
-// 绩效阶段统计 VO
-export interface PerformanceStageCountVO {
-  stageType?: number // 阶段状态
-  count?: number // 员工数量
-}
-
-// 绩效等级统计 VO
-export interface PerformanceLevelCountVO {
-  levelName?: string // 结果等级
-  count?: number // 员工数量
-}
-
-// 绩效评分预览 VO
-export interface PerformanceScorePreviewVO {
+/** 绩效评分预览 VO */
+export interface HrmPortalPerformanceScorePreviewRespVO {
   stageScore?: number // 当前阶段得分
   stageResultLevel?: string // 当前阶段结果等级
   cumulativeScore?: number // 当前累计得分
@@ -173,18 +156,18 @@ export interface PerformanceScorePreviewVO {
   quotaScores?: HrmPerformanceAssessmentQuotaScoreRespVO[] // 本阶段指标得分，完成率指标由后端计算
 }
 
-// 绩效评分驳回 Request VO
-export interface PerformanceReviewRejectReqVO {
+/** 绩效评分驳回 Request VO */
+export interface HrmPortalPerformanceReviewRejectReqVO {
   assessmentId: number // 员工绩效考核编号
   reviewStageId: number // 评分阶段编号
   reason: string // 驳回原因
 }
 
-// 绩效流程记录 VO
+/** 绩效流程记录 VO */
 export interface HrmPerformanceProcessRecordRespVO {
-  title?: string // 记录标题
-  content?: string // 记录内容
-  source?: 'ACTION' | 'BUSINESS' | 'STAGE' // 记录来源
+  title?: string // 标题
+  content?: string // 内容
+  source?: 'ACTION' | 'BUSINESS' | 'STAGE' // 来源
   status?: number // 流程状态
   operatorName?: string // 操作人姓名
   operateTime?: Date // 操作时间
@@ -230,7 +213,7 @@ export const removePerformancePlanEmployees = async (data: {
   return await request.delete<boolean>({ url: '/hrm/performance/assessment/delete-list', data })
 }
 
-/** 获得员工绩效考核分页 */
+/** 查询员工绩效考核分页 */
 export const getPerformanceAssessmentPage = async (params: HrmPerformanceAssessmentPageReqVO) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/performance/assessment/page',
@@ -246,7 +229,7 @@ export const getPerformancePlanUnassignedEmployeeIdList = async (planId: number)
   })
 }
 
-/** 获得员工绩效考核详情 */
+/** 查询员工绩效考核详情 */
 export const getPerformanceAssessment = async (id: number) => {
   return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/performance/assessment/get?id=' + id

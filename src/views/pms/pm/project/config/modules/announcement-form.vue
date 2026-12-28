@@ -13,7 +13,6 @@ import {
 defineOptions({ name: 'PmsProjectAnnouncementForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -58,11 +57,10 @@ async function submitForm() {
     const data = formData.value as PmsProjectAnnouncementSaveReqVO
     if (!formData.value.id) {
       await createProjectAnnouncement(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateProjectAnnouncement(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -93,15 +91,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="680px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="公告内容" prop="content">
-        <el-input
+      <ElFormItem label="公告内容" prop="content">
+        <ElInput
           v-model="formData.content"
           :rows="6"
           maxlength="5000"
@@ -109,14 +107,14 @@ defineExpose({ open })
           show-word-limit
           type="textarea"
         />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

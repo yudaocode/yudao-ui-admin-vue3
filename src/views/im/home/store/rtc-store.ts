@@ -2,7 +2,7 @@ import type { ImRtcCallRespVO, ImRtcGroupCallRespVO } from '@/api/im/rtc'
 import type { ImRtcCallEndReasonValue, ImRtcParticipantStatusValue } from '@/utils/constants'
 import type { ImRtcCallStageValue } from '../../utils/constants'
 
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 
 import { defineStore } from 'pinia'
 import { union } from 'lodash-es'
@@ -19,7 +19,7 @@ type GroupActiveCallCache = ImRtcGroupCallRespVO & {
   participantsLoaded?: boolean // 是否已拉取完整参与者列表
 }
 
-// RTC_CALL 通话信令载荷；按 status 区分子类型语义
+/** RTC_CALL 通话信令载荷；按 status 区分子类型语义 */
 export interface ImRtcCallNotification {
   status: ImRtcParticipantStatusValue
   room: string
@@ -32,26 +32,24 @@ export interface ImRtcCallNotification {
   inviterUserId?: number
   inviterNickname?: string
   inviterAvatar?: string
-  // INVITE 专属：本次被邀请人列表；包含收件人自身，前端来电小条按需过滤展示「邀请的其他人」
-  inviteeIds?: number[]
+  inviteeIds?: number[] // INVITE 专属：本次被邀请人列表；包含收件人自身，前端来电小条按需过滤展示「邀请的其他人」
   // REJECT 专属：操作者展示信息（其它子类型走 RTC_CALL_END）
   operatorUserId?: number
   operatorNickname?: string
   operatorAvatar?: string
 }
 
-// RTC_PARTICIPANT_CONNECTED 通话参与者加入载荷（LiveKit webhook 转推）
+/** RTC_PARTICIPANT_CONNECTED 通话参与者加入载荷（LiveKit webhook 转推） */
 export interface ImRtcParticipantConnectedNotification {
   room: string
   userId: number
   conversationType: number
   groupId?: number
-  // 群聊场景非邀请成员首次填充胶囊条用
-  mediaType?: number
+  mediaType?: number // 群聊场景非邀请成员首次填充胶囊条用
   inviterUserId?: number
 }
 
-// RTC_PARTICIPANT_DISCONNECTED 通话参与者离开载荷（LiveKit webhook 转推）
+/** RTC_PARTICIPANT_DISCONNECTED 通话参与者离开载荷（LiveKit webhook 转推） */
 export interface ImRtcParticipantDisconnectedNotification {
   room: string
   userId: number
@@ -59,7 +57,7 @@ export interface ImRtcParticipantDisconnectedNotification {
   groupId?: number
 }
 
-// RTC_CALL_END 通话结束载荷（入消息流；私聊渲染消息气泡，群聊渲染系统提示行）
+/** RTC_CALL_END 通话结束载荷（入消息流；私聊渲染消息气泡，群聊渲染系统提示行） */
 export interface ImRtcCallEndNotification {
   room: string
   conversationType: number
@@ -99,7 +97,6 @@ export const useRtcStore = defineStore('imRtc', () => {
     return (peerUserId && useFriendStore().getFriend(peerUserId)?.nickname) || ''
   })
 
-  /** 对端头像；策略同 peerNickname */
   const peerAvatar = computed<string>(() => {
     if (stage.value === ImRtcCallStage.INCOMING) {
       return incomingPayload.value?.inviterAvatar || ''
@@ -113,7 +110,7 @@ export const useRtcStore = defineStore('imRtc', () => {
     }
     const peerUserId = resolvePrivatePeerUserId(c)
     return (peerUserId && useFriendStore().getFriend(peerUserId)?.avatar) || ''
-  })
+  }) // 对端头像，策略同 peerNickname
 
   /** 私聊场景对端 userId：自己是主叫则取首个 invitee，否则取 inviter */
   function resolvePrivatePeerUserId(c: ImRtcCallRespVO): number | undefined {
@@ -121,8 +118,7 @@ export const useRtcStore = defineStore('imRtc', () => {
     return c.inviterId === myId ? c.inviteeIds?.[0] : c.inviterId
   }
 
-  /** 群活跃通话索引；groupId -> 群通话摘要；用于群聊顶部胶囊条 */
-  const groupActiveCalls = ref<Map<number, GroupActiveCallCache>>(new Map())
+  const groupActiveCalls = ref<Map<number, GroupActiveCallCache>>(new Map()) // 群活跃通话索引；groupId -> 群通话摘要；用于群聊顶部胶囊条
 
   /**
    * 已退出 / 已拒绝的用户编号集合；群通话场景内 pending 占位渲染时排除；

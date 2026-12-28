@@ -78,7 +78,7 @@ defineExpose({ openDrawer, showStartUserNodeConfig })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     :append-to-body="true"
     v-model="settingVisible"
     :show-close="false"
@@ -102,22 +102,22 @@ defineExpose({ openDrawer, showStartUserNodeConfig })
         <div class="divide-line"></div>
       </div>
     </template>
-    <el-tabs type="border-card" v-model="activeTabName">
-      <el-tab-pane label="权限" name="user">
-        <el-text
+    <ElTabs type="border-card" v-model="activeTabName">
+      <ElTabPane label="权限" name="user">
+        <ElText
           v-if="
             (!startUserIds || startUserIds.length === 0) &&
             (!startDeptIds || startDeptIds.length === 0)
           "
         >
           全部成员可以发起流程
-        </el-text>
+        </ElText>
         <div v-else-if="startUserIds && startUserIds.length > 0">
-          <el-text v-if="startUserIds.length == 1">
+          <ElText v-if="startUserIds.length == 1">
             {{ getUserNicknames(startUserIds) }} 可发起流程
-          </el-text>
-          <el-text v-else>
-            <el-tooltip
+          </ElText>
+          <ElText v-else>
+            <ElTooltip
               class="box-item"
               effect="dark"
               placement="top"
@@ -125,15 +125,15 @@ defineExpose({ openDrawer, showStartUserNodeConfig })
             >
               {{ getUserNicknames(startUserIds.slice(0, 2)) }} 等
               {{ startUserIds.length }} 人可发起流程
-            </el-tooltip>
-          </el-text>
+            </ElTooltip>
+          </ElText>
         </div>
         <div v-else-if="startDeptIds && startDeptIds.length > 0">
-          <el-text v-if="startDeptIds.length == 1">
+          <ElText v-if="startDeptIds.length == 1">
             {{ getDeptNames(startDeptIds) }} 可发起流程
-          </el-text>
-          <el-text v-else>
-            <el-tooltip
+          </ElText>
+          <ElText v-else>
+            <ElTooltip
               class="box-item"
               effect="dark"
               placement="top"
@@ -141,20 +141,20 @@ defineExpose({ openDrawer, showStartUserNodeConfig })
             >
               {{ getDeptNames(startDeptIds.slice(0, 2)) }} 等
               {{ startDeptIds.length }} 个部门可发起流程
-            </el-tooltip>
-          </el-text>
+            </ElTooltip>
+          </ElText>
         </div>
-      </el-tab-pane>
-      <el-tab-pane label="表单字段权限" name="fields" v-if="formType === 10">
+      </ElTabPane>
+      <ElTabPane label="表单字段权限" name="fields" v-if="formType === 10">
         <FieldsPermissionSetting v-model="fieldsPermissionConfig" title="字段权限" />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <template #footer>
-      <el-divider />
+      <ElDivider />
       <div>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
-        <el-button @click="closeDrawer">取 消</el-button>
+        <ElButton type="primary" @click="saveConfig">确 定</ElButton>
+        <ElButton @click="closeDrawer">取 消</ElButton>
       </div>
     </template>
-  </el-drawer>
+  </ElDrawer>
 </template>

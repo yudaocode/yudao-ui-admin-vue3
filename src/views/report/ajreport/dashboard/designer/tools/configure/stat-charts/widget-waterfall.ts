@@ -2,6 +2,7 @@
  * 瀑布图 json：数据为「名称、数值、类型（可选）」的行，首行为期初、其余为增减，类型为合计、期末等的行画累计（见 statChartData.ts）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowDataItems,
   flowLabelGroup,

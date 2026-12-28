@@ -37,7 +37,6 @@ defineOptions({ name: 'AiDramaStoryboardStep' })
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: [] }>()
 const message = useMessage()
-const { t } = useI18n()
 
 const formRef = ref<InstanceType<typeof StoryboardForm>>()
 const audioFormRef = ref<InstanceType<typeof AudioForm>>()
@@ -66,8 +65,7 @@ const placementAudios = computed(() =>
 
 // ========== 切镜 ==========
 
-/** 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头 */
-const selectedId = ref<number>()
+const selectedId = ref<number>() // 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头
 const selectedIndex = computed(() =>
   props.detail.storyboards.findIndex((item) => item.id === selectedId.value)
 )
@@ -103,11 +101,10 @@ function handleCreated(id: number) {
 
 // ========== 模型 ==========
 
-/** 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传 */
 const resolutions = computed(() => {
   const model = videoModels.value.find((item) => item.id === videoModelId.value)
   return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
-})
+}) // 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传
 watch(resolutions, (list) => {
   if (!list.includes(resolution.value!)) {
     resolution.value = list[0]
@@ -179,7 +176,7 @@ async function handleGenerateDetail(command: string) {
 
 /** 更多：生成镜头设计 */
 function handleMoreCommand(command: string) {
-  handleGenerateDetail(command)
+  return handleGenerateDetail(command)
 }
 
 /** 批量：批量关键帧、批量生成视频（未生成、已失败的镜头） */
@@ -208,20 +205,24 @@ async function handleBatchCommand(command: string) {
 async function handleDeleteMotion(id: number) {
   try {
     await message.delConfirm('删除后，已选用它的镜头仍保留视频地址，是否继续？')
-    await deleteDramaMotionReference(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaMotionReference(id)
+  message.success('删除成功')
+  emit('refresh')
 }
 
 /** 删除音频 */
 async function handleDeleteAudio(id: number) {
   try {
     await message.delConfirm()
-    await deleteDramaAudio(id)
-    message.success(t('common.delSuccess'))
-    emit('refresh')
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteDramaAudio(id)
+  message.success('删除成功')
+  emit('refresh')
 }
 
 /** 初始化 */
@@ -243,7 +244,7 @@ onMounted(async () => {
   <ComposeBar :detail="detail" @refresh="emit('refresh')" />
 
   <ContentWrap>
-    <el-alert
+    <ElAlert
       v-if="scriptChanged"
       type="warning"
       :closable="false"
@@ -253,9 +254,9 @@ onMounted(async () => {
     />
     <!-- 工具栏：高频的「从剧本生成分镜」在前，对话模型在旁；其它入口收进「更多」「默认模型」「批量」 -->
     <div class="flex flex-wrap items-center gap-8px">
-      <el-button type="primary" @click="handleGenerateStoryboards">
+      <ElButton type="primary" @click="handleGenerateStoryboards">
         <Icon icon="ep:magic-stick" class="mr-4px" /> 从剧本生成分镜
-      </el-button>
+      </ElButton>
       <ModelSelect
         v-model="chatModelId"
         :type="AiModelTypeEnum.CHAT"
@@ -263,87 +264,81 @@ onMounted(async () => {
         clearable
         class="!w-240px"
       />
-      <el-dropdown :disabled="!!generatingDetail" @command="handleMoreCommand">
-        <el-button :loading="!!generatingDetail">
+      <ElDropdown :disabled="!!generatingDetail" @command="handleMoreCommand">
+        <ElButton :loading="!!generatingDetail">
           {{ generatingDetail || '更多' }} <Icon icon="ep:arrow-down" class="ml-4px" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="photography" :disabled="!detail.storyboards.length">
+          <ElDropdownMenu>
+            <ElDropdownItem command="photography" :disabled="!detail.storyboards.length">
               生成摄影规则
-            </el-dropdown-item>
-            <el-dropdown-item command="acting" :disabled="!detail.storyboards.length">
+            </ElDropdownItem>
+            <ElDropdownItem command="acting" :disabled="!detail.storyboards.length">
               生成表演指导
-            </el-dropdown-item>
-            <el-dropdown-item command="frame" :disabled="!detail.storyboards.length">
+            </ElDropdownItem>
+            <ElDropdownItem command="frame" :disabled="!detail.storyboards.length">
               生成关键帧规划
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
       <div class="flex-1"></div>
-      <el-popover placement="bottom-end" :width="320" trigger="click">
+      <ElPopover placement="bottom-end" :width="320" trigger="click">
         <template #reference>
-          <el-button>
+          <ElButton>
             默认模型：{{ defaultModelText }} <Icon icon="ep:arrow-down" class="ml-4px" />
-          </el-button>
+          </ElButton>
         </template>
-        <el-form label-width="90px">
-          <el-form-item label="绘画模型">
-            <el-select v-model="imageModelId" placeholder="请选择绘画模型" filterable>
-              <el-option
-                v-for="item in imageModels"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="视频模型">
-            <el-select v-model="videoModelId" placeholder="请选择视频模型" filterable>
-              <el-option
-                v-for="item in videoModels"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item v-if="resolutions.length" label="分辨率">
-            <el-select v-model="resolution" placeholder="分辨率">
-              <el-option v-for="item in resolutions" :key="item" :label="item" :value="item" />
-            </el-select>
-          </el-form-item>
+        <ElForm label-width="90px">
+          <ElFormItem label="绘画模型">
+            <ModelSelect
+              v-model="imageModelId"
+              :options="imageModels"
+              placeholder="请选择绘画模型"
+            />
+          </ElFormItem>
+          <ElFormItem label="视频模型">
+            <ModelSelect
+              v-model="videoModelId"
+              :options="videoModels"
+              placeholder="请选择视频模型"
+            />
+          </ElFormItem>
+          <ElFormItem v-if="resolutions.length" label="分辨率">
+            <ElSelect v-model="resolution" placeholder="分辨率">
+              <ElOption v-for="item in resolutions" :key="item" :label="item" :value="item" />
+            </ElSelect>
+          </ElFormItem>
           <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
             未设置视频模型的镜头使用此模型；镜头可在生成设置中单独指定
           </div>
-        </el-form>
-      </el-popover>
-      <el-dropdown @command="handleBatchCommand">
-        <el-button :loading="generatingBatch">
+        </ElForm>
+      </ElPopover>
+      <ElDropdown @command="handleBatchCommand">
+        <ElButton :loading="generatingBatch">
           批量 <Icon icon="ep:arrow-down" class="ml-4px" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="frame" :disabled="!imageModelId || scriptChanged">
+          <ElDropdownMenu>
+            <ElDropdownItem command="frame" :disabled="!imageModelId || scriptChanged">
               批量关键帧
-            </el-dropdown-item>
-            <el-dropdown-item command="video" :disabled="!videoModelId || scriptChanged">
+            </ElDropdownItem>
+            <ElDropdownItem command="video" :disabled="!videoModelId || scriptChanged">
               批量生成视频
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
   </ContentWrap>
 
   <!-- 工作台：左侧按场次切镜，右侧单镜编辑与原位播放；overflow 用 clip 保持裁剪，不截断内部的 sticky -->
   <ContentWrap class="!overflow-clip" :body-style="{ padding: '10px', overflow: 'clip' }">
-    <el-empty v-if="!detail.storyboards.length" description="暂无镜头，可从剧本生成分镜或手动新增">
-      <el-button @click="openCreate"><Icon icon="ep:plus" class="mr-4px" /> 新增镜头</el-button>
-    </el-empty>
-    <el-row v-else :gutter="16">
-      <el-col :span="6">
+    <ElEmpty v-if="!detail.storyboards.length" description="暂无镜头，可从剧本生成分镜或手动新增">
+      <ElButton @click="openCreate"><Icon icon="ep:plus" class="mr-4px" /> 新增镜头</ElButton>
+    </ElEmpty>
+    <ElRow v-else :gutter="16">
+      <ElCol :span="6">
         <div class="shot-nav">
           <ShotNavigator
             v-model="selectedId"
@@ -351,8 +346,8 @@ onMounted(async () => {
             :locations="detail.locations"
           />
         </div>
-      </el-col>
-      <el-col :span="18">
+      </ElCol>
+      <ElCol :span="18">
         <ShotEditor
           v-if="selected"
           :detail="detail"
@@ -368,8 +363,8 @@ onMounted(async () => {
           @create="openCreate"
           @refresh="emit('refresh')"
         />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </ContentWrap>
 
   <!-- 配乐、参考音频：指定使用的镜头；参考音频随镜头视频提交，配乐用于成片 -->
@@ -377,40 +372,40 @@ onMounted(async () => {
     <div class="mb-12px flex items-center">
       <span class="text-16px font-500">配乐与参考音频</span>
       <div class="flex-1"></div>
-      <el-button @click="musicRef?.open()">
+      <ElButton @click="musicRef?.open()">
         <Icon icon="ep:headset" class="mr-4px" /> AI 配乐
-      </el-button>
-      <el-button @click="audioFormRef?.open()">
+      </ElButton>
+      <ElButton @click="audioFormRef?.open()">
         <Icon icon="ep:plus" class="mr-4px" /> 新增音频
-      </el-button>
+      </ElButton>
     </div>
-    <el-empty v-if="!placementAudios.length" description="暂无配乐或参考音频" :image-size="60" />
-    <el-table v-else :data="placementAudios" row-key="id">
-      <el-table-column label="类型" width="90" align="center">
+    <ElEmpty v-if="!placementAudios.length" description="暂无配乐或参考音频" :image-size="60" />
+    <ElTable v-else :data="placementAudios" row-key="id">
+      <ElTableColumn label="类型" width="90" align="center">
         <template #default="{ row }">
           {{ row.type === AiDramaAudioTypeEnum.BGM ? '配乐' : '参考音频' }}
         </template>
-      </el-table-column>
-      <el-table-column label="名称" prop="name" min-width="140" />
-      <el-table-column label="音频" min-width="240">
+      </ElTableColumn>
+      <ElTableColumn label="名称" prop="name" min-width="140" />
+      <ElTableColumn label="音频" min-width="240">
         <template #default="{ row }">
           <audio :src="row.fileUrl" controls preload="none" class="h-32px w-full"></audio>
         </template>
-      </el-table-column>
-      <el-table-column label="使用的镜头" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="使用的镜头" min-width="140">
         <template #default="{ row }">
           {{ row.storyboardIds?.length ? getSceneNos(row.storyboardIds) : '候选，未使用' }}
         </template>
-      </el-table-column>
-      <el-table-column label="音量" prop="volume" width="70" align="center" />
-      <el-table-column label="起始偏移（秒）" prop="startOffset" width="120" align="center" />
-      <el-table-column label="操作" width="120" align="right">
+      </ElTableColumn>
+      <ElTableColumn label="音量" prop="volume" width="70" align="center" />
+      <ElTableColumn label="起始偏移（秒）" prop="startOffset" width="120" align="center" />
+      <ElTableColumn label="操作" width="120" align="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="audioFormRef?.open(row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDeleteAudio(row.id)">删除</el-button>
+          <ElButton link type="primary" @click="audioFormRef?.open(row)">编辑</ElButton>
+          <ElButton link type="danger" @click="handleDeleteAudio(row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 动作参考：镜头的动作参考视频可从这里选用；3D 导演导出的白模预演也可加入 -->
@@ -418,11 +413,11 @@ onMounted(async () => {
     <div class="mb-12px flex items-center">
       <span class="text-16px font-500">动作参考</span>
       <div class="flex-1"></div>
-      <el-button @click="motionFormRef?.open()">
+      <ElButton @click="motionFormRef?.open()">
         <Icon icon="ep:plus" class="mr-4px" /> 添加动作参考
-      </el-button>
+      </ElButton>
     </div>
-    <el-empty
+    <ElEmpty
       v-if="!detail.motionReferences?.length"
       description="暂无动作参考视频"
       :image-size="60"
@@ -440,7 +435,7 @@ onMounted(async () => {
           <span v-if="item.duration" class="mr-8px text-[var(--el-text-color-secondary)]"
             >{{ item.duration.toFixed(1) }} 秒</span
           >
-          <el-button link type="danger" @click="handleDeleteMotion(item.id)">删除</el-button>
+          <ElButton link type="danger" @click="handleDeleteMotion(item.id)">删除</ElButton>
         </div>
       </div>
     </div>

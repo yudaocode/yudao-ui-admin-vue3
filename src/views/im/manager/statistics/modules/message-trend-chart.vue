@@ -92,17 +92,17 @@ onUnmounted(() => chart?.dispose())
 </script>
 
 <template>
-  <el-card shadow="never" class="!rounded-8px mb-16px">
+  <ElCard shadow="never" class="!rounded-8px mb-16px">
     <template #header>
       <div class="flex justify-between items-center">
         <span>消息趋势（私聊 + 群聊）</span>
-        <el-select v-model="days" @change="loadData" style="width: 100px" size="small">
-          <el-option label="近 7 天" :value="7" />
-          <el-option label="近 15 天" :value="15" />
-          <el-option label="近 30 天" :value="30" />
-        </el-select>
+        <ElSelect v-model="days" @change="loadData" style="width: 100px" size="small">
+          <ElOption label="近 7 天" :value="7" />
+          <ElOption label="近 15 天" :value="15" />
+          <ElOption label="近 30 天" :value="30" />
+        </ElSelect>
       </div>
     </template>
     <div ref="chartRef" v-loading="loading" style="width: 100%; height: 320px"></div>
-  </el-card>
+  </ElCard>
 </template>

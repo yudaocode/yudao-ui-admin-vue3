@@ -66,50 +66,50 @@ function handleRemove(index) {
 
 <template>
   <div>
-    <el-button type="primary" size="small" plain @click="handleAddClick">
+    <ElButton type="primary" size="small" plain @click="handleAddClick">
       <Icon icon="ep:plus" />新增
-    </el-button>
-    <el-table :data="formData" class="w-full">
-      <el-table-column prop="name" label="名称" width="90" />
-      <el-table-column prop="key" label="key值" width="90" />
-      <el-table-column prop="max" label="最大值" width="70" />
-      <el-table-column label="操作" width="90">
+    </ElButton>
+    <ElTable :data="formData" class="w-full">
+      <ElTableColumn prop="name" label="名称" width="90" />
+      <ElTableColumn prop="key" label="key值" width="90" />
+      <ElTableColumn prop="max" label="最大值" width="70" />
+      <ElTableColumn label="操作" width="90">
         <template #default="scope">
           <div class="button-group">
-            <el-button
+            <ElButton
               @click="handleEditorClick(scope.$index, scope.row)"
               link
               type="primary"
               size="small"
             >
               编辑
-            </el-button>
-            <el-button link type="primary" size="small" @click="handleRemove(scope.$index)">
+            </ElButton>
+            <ElButton link type="primary" size="small" @click="handleRemove(scope.$index)">
               删除
-            </el-button>
+            </ElButton>
           </div>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
-    <el-dialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
-      <el-form :model="rowFormData" label-width="60px" @submit.prevent>
-        <el-form-item label="名称:">
-          <el-input v-model.trim="rowFormData['name']" placeholder="请输入名称" size="small" />
-        </el-form-item>
-        <el-form-item label="key值:">
-          <el-input v-model.trim="rowFormData['key']" placeholder="请输入key值" size="small" />
-        </el-form-item>
-        <el-form-item label="最大值:">
-          <el-input v-model.trim="rowFormData['max']" placeholder="请输入最大值" size="small" />
-        </el-form-item>
-      </el-form>
+    <ElDialog title="新增" v-model="dialogVisible" width="30%" :before-close="handleClose">
+      <ElForm :model="rowFormData" label-width="60px" @submit.prevent>
+        <ElFormItem label="名称:">
+          <ElInput v-model.trim="rowFormData['name']" placeholder="请输入名称" size="small" />
+        </ElFormItem>
+        <ElFormItem label="key值:">
+          <ElInput v-model.trim="rowFormData['key']" placeholder="请输入key值" size="small" />
+        </ElFormItem>
+        <ElFormItem label="最大值:">
+          <ElInput v-model.trim="rowFormData['max']" placeholder="请输入最大值" size="small" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="dialogVisible = false">取 消</el-button>
-          <el-button size="small" type="primary" @click="handleSaveClick">确 定</el-button>
+          <ElButton size="small" @click="dialogVisible = false">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="handleSaveClick">确 定</ElButton>
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

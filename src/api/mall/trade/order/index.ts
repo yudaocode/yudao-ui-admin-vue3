@@ -147,10 +147,10 @@ export interface TradeOrderDetailRespVO {
   pointPrice: number // 积分抵扣的金额
   vipPrice: number // VIP 减免金额
   brokerageUserId?: number // 推广人编号
-  items?: TradeOrderItemRespVO[]
-  user?: MemberUserRespVO
-  brokerageUser?: MemberUserRespVO
-  logs?: TradeOrderDetailOrderLogRespVO[]
+  items?: TradeOrderItemRespVO[] // 订单项列表
+  user?: MemberUserRespVO // 下单用户信息
+  brokerageUser?: MemberUserRespVO // 推广用户信息
+  logs?: TradeOrderDetailOrderLogRespVO[] // 操作日志列表
   receiverAreaName: string // 收件人地区名字
 }
 
@@ -245,12 +245,14 @@ export const getOrderPage = async (params: TradeOrderPageReqVO) => {
 
 /** 查询交易订单统计 */
 export const getOrderSummary = async (params: TradeOrderPageReqVO) => {
-  return await request.get<TradeOrderSummaryRespVO>({ url: '/trade/order/summary', params })
+  return await request.get<TradeOrderSummaryRespVO>({ url: '/trade/order/get-summary', params })
 }
 
 /** 查询交易订单详情 */
 export const getOrderDetail = async (id: number) => {
-  return await request.get<TradeOrderDetailRespVO>({ url: '/trade/order/get-detail?id=' + id })
+  return await request.get<TradeOrderDetailRespVO | null>({
+    url: '/trade/order/get-detail?id=' + id
+  })
 }
 
 /** 查询交易订单的物流轨迹列表 */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import type { OaVehicleApplyRespVO, OaVehicleApplySaveReqVO } from '@/api/oa/vehicle/apply'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { createVehicleApply, getVehicleApply, updateVehicleApply } from '@/api/oa/vehicle/apply'
 import { OaVehicleSelect } from '@/views/oa/vehicle/components'
@@ -11,12 +11,11 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}用车申请`)
 const formLoading = ref(false)
-const formData = ref<OaVehicleApplyRespVO>({ fileUrls: [] })
+const formData = ref<OaVehicleApplySaveReqVO & Partial<OaVehicleApplyRespVO>>({ fileUrls: [] })
 const formRules = reactive<FormRules>({
   vehicleId: [{ required: true, message: '车辆不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '预计出车时间不能为空', trigger: 'change' }],
@@ -30,7 +29,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
@@ -69,11 +67,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createVehicleApply(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateVehicleApply(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
@@ -105,69 +102,73 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="900px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="150px"
     >
-      <el-form-item label="申请单号">
-        <el-input v-model="formData.no" placeholder="保存后自动生成" disabled />
-      </el-form-item>
-      <el-form-item label="车辆" prop="vehicleId">
+      <ElFormItem label="申请单号">
+        <ElInput v-model="formData.no" placeholder="保存后自动生成" disabled />
+      </ElFormItem>
+      <ElFormItem label="车辆" prop="vehicleId">
         <OaVehicleSelect
           v-model="formData.vehicleId"
-          :selected-vehicle="{ id: formData.vehicleId, no: formData.vehicleNo }"
+          :selected-vehicle="
+            formData.vehicleId != null
+              ? { id: formData.vehicleId, no: formData.vehicleNo }
+              : undefined
+          "
           @change="handleVehicleSelected"
         />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="预计出车时间" prop="startTime">
-            <el-date-picker
+      </ElFormItem>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="预计出车时间" prop="startTime">
+            <ElDatePicker
               v-model="formData.startTime"
               type="datetime"
               value-format="x"
               placeholder="请选择出车时间"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="预计回车时间" prop="endTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="预计回车时间" prop="endTime">
+            <ElDatePicker
               v-model="formData.endTime"
               type="datetime"
               value-format="x"
               placeholder="请选择回车时间"
               class="!w-full"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="出车地点" prop="startLocation">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="出车地点" prop="startLocation">
+            <ElInput
               v-model="formData.startLocation"
               placeholder="请输入出车地点"
               maxlength="255"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="预计回车地点" prop="endLocation">
-            <el-input v-model="formData.endLocation" placeholder="请输入回车地点" maxlength="255" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="随行人" prop="passenger">
-        <el-input v-model="formData.passenger" placeholder="请输入随行人" maxlength="500" />
-      </el-form-item>
-      <el-form-item label="用车事由" prop="reason">
-        <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="预计回车地点" prop="endLocation">
+            <ElInput v-model="formData.endLocation" placeholder="请输入回车地点" maxlength="255" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElFormItem label="随行人" prop="passenger">
+        <ElInput v-model="formData.passenger" placeholder="请输入随行人" maxlength="500" />
+      </ElFormItem>
+      <ElFormItem label="用车事由" prop="reason">
+        <ElInput
           v-model="formData.reason"
           type="textarea"
           :rows="3"
@@ -175,9 +176,9 @@ defineExpose({ open })
           maxlength="500"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="备注" prop="remark">
+        <ElInput
           v-model="formData.remark"
           type="textarea"
           :rows="2"
@@ -185,14 +186,14 @@ defineExpose({ open })
           maxlength="500"
           show-word-limit
         />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
+      </ElFormItem>
+      <ElFormItem label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

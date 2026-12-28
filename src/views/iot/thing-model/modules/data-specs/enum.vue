@@ -100,7 +100,7 @@ const validateEnumList: any = (_: any, __: any) => {
 </script>
 
 <template>
-  <el-form-item
+  <ElFormItem
     :rules="[{ required: true, validator: validateEnumList, trigger: 'change' }]"
     label="枚举项"
   >
@@ -114,7 +114,7 @@ const validateEnumList: any = (_: any, __: any) => {
         :key="index"
         class="flex items-center justify-between mb-5px"
       >
-        <el-form-item
+        <ElFormItem
           :prop="`property.dataSpecsList[${index}].value`"
           :rules="[
             { required: true, message: '枚举值不能为空' },
@@ -122,10 +122,10 @@ const validateEnumList: any = (_: any, __: any) => {
           ]"
           class="flex-1 mb-0"
         >
-          <el-input v-model="item.value" placeholder="请输入枚举值,如'0'" />
-        </el-form-item>
+          <ElInput v-model="item.value" placeholder="请输入枚举值,如'0'" />
+        </ElFormItem>
         <span class="mx-2">~</span>
-        <el-form-item
+        <ElFormItem
           :prop="`property.dataSpecsList[${index}].name`"
           :rules="[
             { required: true, message: '枚举描述不能为空' },
@@ -133,13 +133,13 @@ const validateEnumList: any = (_: any, __: any) => {
           ]"
           class="flex-1 mb-0"
         >
-          <el-input v-model="item.name" placeholder="对该枚举项的描述" />
-        </el-form-item>
-        <el-button class="ml-10px" link type="primary" @click="handleRemove(index)">删除</el-button>
+          <ElInput v-model="item.name" placeholder="对该枚举项的描述" />
+        </ElFormItem>
+        <ElButton class="ml-10px" link type="primary" @click="handleRemove(index)">删除</ElButton>
       </div>
-      <el-button link type="primary" @click="handleAdd">+添加枚举项</el-button>
+      <ElButton link type="primary" @click="handleAdd">+添加枚举项</ElButton>
     </div>
-  </el-form-item>
+  </ElFormItem>
 </template>
 
 <style lang="scss" scoped>

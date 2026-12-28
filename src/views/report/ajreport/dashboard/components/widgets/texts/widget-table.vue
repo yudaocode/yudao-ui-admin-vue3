@@ -96,10 +96,9 @@ const shownPageSize = ref<number>()
 const isDynamicPage = computed(
   () => pageEnabled.value && optionsData.value.dataType !== 'staticData'
 ) // 动态数据分页：前端只有当前页
-/** 分页条的每页行数：动态数据分页为已显示的（还没有成功取数时同配置），其余为配置的 */
 const pagerPageSize = computed(() =>
   isDynamicPage.value ? (shownPageSize.value ?? pageSize.value) : pageSize.value
-)
+) // 分页条的每页行数：动态数据分页为已显示的（还没有成功取数时同配置），其余为配置的
 const PAGER_HEIGHT = 32 // 分页条的高度：上下内边距 4px + 小号分页 24px
 /**
  * 滚动列表的可视行数：分页且不自动滚动时为已显示页的每页行数，显示当前页全部行（超出组件高度时在表格区内上下滚动），
@@ -124,29 +123,25 @@ const rollVis = computed(() => {
   }
   return Math.max(1, Math.floor(height / rowHeight))
 })
-/** 滚到底时的动作（setup.rollEndAction）：refresh 定时刷新的新数据等滚完一轮再换上；nextPage 滚完当前页翻到下一页 */
-const rollEndAction = computed(() => optionsSetUp.value.rollEndAction || 'none')
-/** 传给滚动列表的参数：自动翻页时，当前页行数少、不滚动也按滚动间隔翻页 */
+const rollEndAction = computed(() => optionsSetUp.value.rollEndAction || 'none') // 滚到底时的动作（setup.rollEndAction）：refresh 定时刷新的新数据等滚完一轮再换上；nextPage 滚完当前页翻到下一页
 const rollOptions = computed(() => ({
   ...options,
   vis: rollVis.value,
   idleEnd: rollEndAction.value === 'nextPage' && pageEnabled.value
-}))
+})) // 传给滚动列表的参数：自动翻页时，当前页行数少、不滚动也按滚动间隔翻页
 
 // ========== 树形行（setup.treeIdKey、setup.treeParentKey，见 tableTree.ts） ==========
 
 const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value)) // 树形配置：两个字段都填了才开启
-/** 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint） */
-const treeActive = computed(() => !!treeConfig.value && !isDynamicPage.value)
+const treeActive = computed(() => !!treeConfig.value && !isDynamicPage.value) // 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint）
 const treeIndent = computed(() => {
   const indent = Number(optionsSetUp.value.treeIndent)
   return indent >= 0 ? indent : 16
 }) // 每层缩进的像素
-/** 默认展开的层级：0 只显示根，不是非负整数（-1、旧大屏没有该项）时全部展开 */
 const treeExpandDepth = computed(() => {
   const depth = Number(optionsSetUp.value.treeExpandDepth)
   return Number.isInteger(depth) && depth >= 0 ? depth : Infinity
-})
+}) // 默认展开的层级：0 只显示根，不是非负整数（-1、旧大屏没有该项）时全部展开
 // 点过展开、折叠的节点键（相对默认展开层级取反）；定时刷新保留，换数据、联动筛选、改配置时清空（见 initData）
 const treeToggledKeys = shallowRef<Set<string>>(new Set())
 /** 节点是否折叠：默认展开层级以下的节点折叠，点过的取反 */
@@ -158,7 +153,6 @@ function isTreeCollapsed(node: TableTreeRow) {
 
 // 静态数据按根分页时当前页的树形行与全部数据的异常（showStaticPage 计算）：整棵树按全部行建，不按页重建
 const staticTreePage = shallowRef<{ rows: TableTreeRow[]; issues: TableTreeIssue[] }>()
-/** 当前的树形行（未按折叠过滤）及异常；不按树形显示时为 undefined */
 const treeResult = computed(() => {
   if (!treeActive.value) {
     return undefined
@@ -167,8 +161,7 @@ const treeResult = computed(() => {
     return staticTreePage.value
   }
   return buildTreeRows(list.value || [], treeConfig.value!)
-})
-/** 表体显示的行：树形时按折叠过滤并带层级信息；index 用于奇偶行背景 */
+}) // 当前的树形行（未按折叠过滤）及异常；不按树形显示时为 undefined
 const displayRows = computed<{ item: any; index: number; tree?: TableTreeRow }[]>(() => {
   const tree = treeResult.value
   if (!tree) {
@@ -180,7 +173,7 @@ const displayRows = computed<{ item: any; index: number; tree?: TableTreeRow }[]
     index,
     tree: node
   }))
-})
+}) // 表体显示的行：树形时按折叠过滤并带层级信息；index 用于奇偶行背景
 /** 展开、折叠一个节点；自动滚动时滚动列表按新的行数重新开始 */
 function toggleTreeNode(key: string) {
   const keys = new Set(treeToggledKeys.value)
@@ -208,13 +201,12 @@ watch(treeHint, (hint) => {
     console.warn('[大屏表格]', hint)
   }
 })
-/** 导出的行：动态数据分页时为当前页（导出框写明范围，不为导出逐页拉取全部），其余为全部行 */
 const exportRows = computed<any[]>(() => {
   if (pageEnabled.value && !isDynamicPage.value) {
     return staticRows.value
   }
   return list.value || []
-})
+}) // 导出的行：动态数据分页时为当前页（导出框写明范围，不为导出逐页拉取全部），其余为全部行
 const pagerStyle = computed(() => {
   const color = optionsSetUp.value.bodyColor
   return {
@@ -657,7 +649,10 @@ function headerAlign(column) {
 /** 表体的列对齐：列的对齐方式优先，没设置时跟随「表体设置」的文字位置；老配置没有文字位置时同原来居中 */
 function bodyAlign(column) {
   const align = column.align || optionsSetUp.value.textAlignBody
-  return { 'text-align': align, 'justify-content': JUSTIFY_CONTENT[align] || 'center' }
+  return {
+    'text-align': align,
+    'justify-content': JUSTIFY_CONTENT[align] || 'center'
+  }
 }
 
 /** 计算 奇偶背景色 */
@@ -983,7 +978,7 @@ onBeforeUnmount(() => {
         >重试</span
       >
       <!-- 颜色变量定义在 .el-pagination 自身上，覆盖值要写在同一元素上 -->
-      <el-pagination
+      <ElPagination
         :style="pagerStyle"
         size="small"
         layout="total, prev, pager, next"
@@ -1011,7 +1006,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 导出对话框 -->
-    <el-dialog
+    <ElDialog
       title="导出表格数据"
       v-model="exportDialogVisible"
       :width="dialogWidth"
@@ -1022,17 +1017,17 @@ onBeforeUnmount(() => {
       :z-index="9999"
       class="aj-dashboard-table-export-dialog"
     >
-      <el-form :model="exportForm" label-width="100px" size="small">
-        <el-form-item label="文件名称">
-          <el-input v-model="exportForm.fileName" placeholder="请输入文件名称" clearable />
-        </el-form-item>
-        <el-form-item label="导出格式">
-          <el-radio-group v-model="exportForm.format">
-            <el-radio value="excel">Excel格式(.xlsx)</el-radio>
-            <el-radio value="csv">CSV格式(.csv)</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item>
+      <ElForm :model="exportForm" label-width="100px" size="small">
+        <ElFormItem label="文件名称">
+          <ElInput v-model="exportForm.fileName" placeholder="请输入文件名称" clearable />
+        </ElFormItem>
+        <ElFormItem label="导出格式">
+          <ElRadioGroup v-model="exportForm.format">
+            <ElRadio value="excel">Excel格式(.xlsx)</ElRadio>
+            <ElRadio value="csv">CSV格式(.csv)</ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem>
           <div class="mt-5px rounded-4px bg-[#f5f7fa] px-15px py-10px">
             <p class="mx-0 my-5px flex items-center text-13px text-[#606266]">
               <Icon icon="ep:info-filled" class="mr-5px text-[#409eff]" /> 表格名称：数据表
@@ -1048,17 +1043,17 @@ onBeforeUnmount(() => {
               }}行 {{ header.length }}列
             </p>
           </div>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <template #footer>
         <span class="dialog-footer">
-          <el-button size="small" @click="exportDialogVisible = false">取 消</el-button>
-          <el-button size="small" type="primary" @click="confirmExport" :loading="exporting"
-            >确定导出</el-button
+          <ElButton size="small" @click="exportDialogVisible = false">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="confirmExport" :loading="exporting"
+            >确定导出</ElButton
           >
         </span>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>
 

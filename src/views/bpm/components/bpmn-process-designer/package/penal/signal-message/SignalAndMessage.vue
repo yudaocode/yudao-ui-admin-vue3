@@ -133,27 +133,28 @@ function addNewObject() {
 }
 
 /** 移除消息或信号 */
-function removeObject(type, row) {
-  ElMessageBox.confirm(`确认移除该${type === 'message' ? '消息' : '信号'}吗？`, '提示', {
-    confirmButtonText: '确 认',
-    cancelButtonText: '取 消'
-  })
-    .then(() => {
-      // 从 rootElements 中移除
-      const targetType = type === 'message' ? 'bpmn:Message' : 'bpmn:Signal'
-      const elementIndex = rootElements.value.findIndex(
-        (el) => el.$type === targetType && el.id === row.id
-      )
-      if (elementIndex !== -1) {
-        rootElements.value.splice(elementIndex, 1)
-      }
-      // 触发建模器更新以保存更改
-      saveChanges()
-      // 刷新列表
-      initDataList()
-      message.success('移除成功')
+async function removeObject(type, row) {
+  try {
+    await ElMessageBox.confirm(`确认移除该${type === 'message' ? '消息' : '信号'}吗？`, '提示', {
+      confirmButtonText: '确 认',
+      cancelButtonText: '取 消'
     })
-    .catch(() => console.info('操作取消'))
+  } catch {
+    return
+  }
+  // 从 rootElements 中移除
+  const targetType = type === 'message' ? 'bpmn:Message' : 'bpmn:Signal'
+  const elementIndex = rootElements.value.findIndex(
+    (el) => el.$type === targetType && el.id === row.id
+  )
+  if (elementIndex !== -1) {
+    rootElements.value.splice(elementIndex, 1)
+  }
+  // 触发建模器更新以保存更改
+  saveChanges()
+  // 刷新列表
+  initDataList()
+  message.success('移除成功')
 }
 
 /** 触发建模器更新以保存更改 */
@@ -199,64 +200,64 @@ onMounted(initDataList)
   <div class="panel-tab__content">
     <div class="panel-tab__content--title">
       <span><Icon icon="ep:menu" style="margin-right: 8px; color: #555" />消息列表</span>
-      <el-button type="primary" @click="openModel('message')">
+      <ElButton type="primary" @click="openModel('message')">
         <Icon icon="ep:plus" class="mr-1px" /> 创建新消息
-      </el-button>
+      </ElButton>
     </div>
-    <el-table :data="messageList" border>
-      <el-table-column type="index" label="序号" width="60px" />
-      <el-table-column label="消息ID" prop="id" min-width="120px" show-overflow-tooltip />
-      <el-table-column label="消息名称" prop="name" min-width="120px" show-overflow-tooltip />
-      <el-table-column label="操作" width="110px">
+    <ElTable :data="messageList" border>
+      <ElTableColumn type="index" label="序号" width="60px" />
+      <ElTableColumn label="消息ID" prop="id" min-width="120px" show-overflow-tooltip />
+      <ElTableColumn label="消息名称" prop="name" min-width="120px" show-overflow-tooltip />
+      <ElTableColumn label="操作" width="110px">
         <!-- 补充“编辑”、“移除”功能。相关 issue：https://github.com/YunaiV/yudao-cloud/issues/270 -->
         <template #default="scope">
-          <el-button link @click="openEditModel('message', scope.row, scope.$index)" size="small">
+          <ElButton link @click="openEditModel('message', scope.row, scope.$index)" size="small">
             编辑
-          </el-button>
-          <el-divider direction="vertical" />
-          <el-button
+          </ElButton>
+          <ElDivider direction="vertical" />
+          <ElButton
             link
             size="small"
             style="color: #ff4d4f"
             @click="removeObject('message', scope.row)"
           >
             移除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <div
       class="panel-tab__content--title"
       style="padding-top: 8px; margin-top: 8px; border-top: 1px solid #eee"
     >
       <span><Icon icon="ep:menu" style="margin-right: 8px; color: #555" />信号列表</span>
-      <el-button type="primary" @click="openModel('signal')">
+      <ElButton type="primary" @click="openModel('signal')">
         <Icon icon="ep:plus" class="mr-1px" /> 创建新信号
-      </el-button>
+      </ElButton>
     </div>
-    <el-table :data="signalList" border>
-      <el-table-column type="index" label="序号" width="60px" />
-      <el-table-column label="信号ID" prop="id" min-width="120px" show-overflow-tooltip />
-      <el-table-column label="信号名称" prop="name" min-width="120px" show-overflow-tooltip />
-      <el-table-column label="操作" width="110px">
+    <ElTable :data="signalList" border>
+      <ElTableColumn type="index" label="序号" width="60px" />
+      <ElTableColumn label="信号ID" prop="id" min-width="120px" show-overflow-tooltip />
+      <ElTableColumn label="信号名称" prop="name" min-width="120px" show-overflow-tooltip />
+      <ElTableColumn label="操作" width="110px">
         <template #default="scope">
-          <el-button link @click="openEditModel('signal', scope.row, scope.$index)" size="small">
+          <ElButton link @click="openEditModel('signal', scope.row, scope.$index)" size="small">
             编辑
-          </el-button>
-          <el-divider direction="vertical" />
-          <el-button
+          </ElButton>
+          <ElDivider direction="vertical" />
+          <ElButton
             link
             size="small"
             style="color: #ff4d4f"
             @click="removeObject('signal', scope.row)"
           >
             移除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
-    <el-dialog
+    <ElDialog
       v-model="dialogVisible"
       :title="modelConfig.title"
       :close-on-click-modal="false"
@@ -264,18 +265,18 @@ onMounted(initDataList)
       append-to-body
       destroy-on-close
     >
-      <el-form :model="modelObjectForm" label-width="90px">
-        <el-form-item :label="modelConfig.idLabel">
-          <el-input v-model="modelObjectForm.id" clearable />
-        </el-form-item>
-        <el-form-item :label="modelConfig.nameLabel">
-          <el-input v-model="modelObjectForm.name" clearable />
-        </el-form-item>
-      </el-form>
+      <ElForm :model="modelObjectForm" label-width="90px">
+        <ElFormItem :label="modelConfig.idLabel">
+          <ElInput v-model="modelObjectForm.id" clearable />
+        </ElFormItem>
+        <ElFormItem :label="modelConfig.nameLabel">
+          <ElInput v-model="modelObjectForm.name" clearable />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="addNewObject">保 存</el-button>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
+        <ElButton type="primary" @click="addNewObject">保 存</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
   </div>
 </template>

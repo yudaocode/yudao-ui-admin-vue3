@@ -93,28 +93,28 @@ async function verifyRule(row: ParamRow, validationScript: string | undefined) {
 </script>
 
 <template>
-  <el-button type="primary" plain class="mb-10px" @click="addParam">
+  <ElButton type="primary" plain class="mb-10px" @click="addParam">
     <Icon icon="ep:plus" class="mr-5px" /> 添加参数
-  </el-button>
-  <el-table :data="params" border>
-    <el-table-column label="序号" type="index" align="center" width="60" />
-    <el-table-column label="参数名" align="center" min-width="130">
+  </ElButton>
+  <ElTable :data="params" border>
+    <ElTableColumn label="序号" type="index" align="center" width="60" />
+    <ElTableColumn label="参数名" align="center" min-width="130">
       <template #default="{ row }">
-        <el-input
+        <ElInput
           v-model="row.name"
           :disabled="row.nameLocked || isRuleLocked(row)"
           maxlength="50"
         />
       </template>
-    </el-table-column>
-    <el-table-column label="描述" align="center" min-width="130">
+    </ElTableColumn>
+    <ElTableColumn label="描述" align="center" min-width="130">
       <template #default="{ row }">
-        <el-input v-model="row.description" maxlength="100" />
+        <ElInput v-model="row.description" maxlength="100" />
       </template>
-    </el-table-column>
-    <el-table-column label="数据类型" align="center" min-width="110">
+    </ElTableColumn>
+    <ElTableColumn label="数据类型" align="center" min-width="110">
       <template #default="{ row }">
-        <el-select
+        <ElSelect
           v-model="row.type"
           :disabled="isRuleLocked(row)"
           filterable
@@ -122,36 +122,36 @@ async function verifyRule(row: ParamRow, validationScript: string | undefined) {
           default-first-option
           clearable
         >
-          <el-option
+          <ElOption
             v-for="item in AJ_PARAM_TYPE_OPTIONS"
             :key="item.value"
             :label="item.label"
             :value="item.value"
           />
-        </el-select>
+        </ElSelect>
       </template>
-    </el-table-column>
-    <el-table-column label="示例值" align="center" min-width="130">
+    </ElTableColumn>
+    <ElTableColumn label="示例值" align="center" min-width="130">
       <template #default="{ row }">
-        <el-input v-model="row.sampleValue" maxlength="1080" />
+        <ElInput v-model="row.sampleValue" maxlength="1080" />
       </template>
-    </el-table-column>
-    <el-table-column label="是否必填" align="center" width="90">
+    </ElTableColumn>
+    <ElTableColumn label="是否必填" align="center" width="90">
       <template #default="{ row }">
-        <el-checkbox v-model="row.required" />
+        <ElCheckbox v-model="row.required" />
       </template>
-    </el-table-column>
-    <el-table-column label="校验" align="center" width="190">
+    </ElTableColumn>
+    <ElTableColumn label="校验" align="center" width="190">
       <template #default="{ row }">
-        <el-button
+        <ElButton
           v-if="hasScript || row.validationScript"
           link
           type="primary"
           @click="openRuleEditor(row)"
         >
           {{ hasScript ? '校验规则' : '查看规则' }}
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-if="hasScript"
           link
           type="warning"
@@ -159,25 +159,25 @@ async function verifyRule(row: ParamRow, validationScript: string | undefined) {
           @click="verifyRule(row, row.validationScript)"
         >
           校验
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-    <el-table-column label="操作" align="center" width="90">
+    </ElTableColumn>
+    <ElTableColumn label="操作" align="center" width="90">
       <template #default="{ row, $index }">
-        <el-button
+        <ElButton
           link
           type="danger"
           :disabled="isRuleLocked(row)"
           @click="params.splice($index, 1)"
         >
           删除
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 
   <!-- 参数的 JS 校验规则 -->
-  <el-dialog
+  <ElDialog
     v-model="ruleDialogVisible"
     :title="hasScript ? '自定义高级规则' : '自定义高级规则（只读）'"
     width="60%"
@@ -192,11 +192,11 @@ async function verifyRule(row: ParamRow, validationScript: string | undefined) {
       :readonly="!hasScript"
     />
     <template #footer>
-      <el-button v-if="hasScript" type="warning" @click="verifyRule(ruleRow!, ruleScript)">
+      <ElButton v-if="hasScript" type="warning" @click="verifyRule(ruleRow!, ruleScript)">
         测试
-      </el-button>
-      <el-button v-if="hasScript" type="primary" @click="confirmRule">保 存</el-button>
-      <el-button @click="ruleDialogVisible = false">{{ hasScript ? '取 消' : '关 闭' }}</el-button>
+      </ElButton>
+      <ElButton v-if="hasScript" type="primary" @click="confirmRule">保 存</ElButton>
+      <ElButton @click="ruleDialogVisible = false">{{ hasScript ? '取 消' : '关 闭' }}</ElButton>
     </template>
-  </el-dialog>
+  </ElDialog>
 </template>

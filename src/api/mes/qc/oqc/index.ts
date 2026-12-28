@@ -78,7 +78,7 @@ export const getOqcPage = async (params: MesQcOqcPageReqVO) => {
 
 /** 查询出货检验单 */
 export const getOqc = async (id: number) => {
-  return await request.get<MesQcOqcRespVO>({ url: `/mes/qc/oqc/get?id=` + id })
+  return await request.get<MesQcOqcRespVO | null>({ url: `/mes/qc/oqc/get?id=` + id })
 }
 
 /** 新增出货检验单 */

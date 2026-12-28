@@ -53,7 +53,7 @@ onMounted(getReasonList)
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-model="selectValue"
     :allow-create="allowCreate"
     :clearable="clearable"
@@ -65,6 +65,6 @@ onMounted(getReasonList)
     default-first-option
     @change="handleChange"
   >
-    <el-option v-for="reason in reasonList" :key="reason" :label="reason" :value="reason" />
-  </el-select>
+    <ElOption v-for="reason in reasonList" :key="reason" :label="reason" :value="reason" />
+  </ElSelect>
 </template>

@@ -28,9 +28,9 @@ withDefaults(
   <div class="flex flex-col gap-2 bg-[var(--el-bg-color-overlay)] p-6">
     <div class="flex items-center justify-between text-gray-500">
       <span>{{ title }}</span>
-      <el-tooltip :content="tooltip" placement="top-start" v-if="tooltip">
+      <ElTooltip :content="tooltip" placement="top-start" v-if="tooltip">
         <Icon icon="ep:warning" />
-      </el-tooltip>
+      </ElTooltip>
     </div>
     <div class="mb-4 text-3xl">
       <CountTo :prefix="prefix" :end-val="value" :decimals="decimals" />

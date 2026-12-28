@@ -56,8 +56,8 @@ const mainTabs = computed(() => [
 
 <template>
   <div class="flex items-start justify-between gap-20px">
-    <el-tabs v-model="activeTab" class="performance-tabs flex-1" @tab-change="emit('main-change')">
-      <el-tab-pane v-for="item in mainTabs" :key="item.name" :name="item.name" :label="item.label">
+    <ElTabs v-model="activeTab" class="performance-tabs flex-1" @tab-change="emit('main-change')">
+      <ElTabPane v-for="item in mainTabs" :key="item.name" :name="item.name" :label="item.label">
         <template #label>
           <span>
             {{ item.label }}
@@ -69,9 +69,9 @@ const mainTabs = computed(() => [
             </i>
           </span>
         </template>
-      </el-tab-pane>
-    </el-tabs>
-    <el-input
+      </ElTabPane>
+    </ElTabs>
+    <ElInput
       v-model="keyword"
       class="!w-280px"
       clearable
@@ -82,8 +82,8 @@ const mainTabs = computed(() => [
     />
   </div>
 
-  <el-tabs v-model="activeStatus" class="sub-tabs" @tab-change="emit('status-change')">
-    <el-tab-pane v-for="item in statusTabs" :key="item.name" :name="item.name">
+  <ElTabs v-model="activeStatus" class="sub-tabs" @tab-change="emit('status-change')">
+    <ElTabPane v-for="item in statusTabs" :key="item.name" :name="item.name">
       <template #label>
         <span>
           {{ item.label }}
@@ -92,8 +92,8 @@ const mainTabs = computed(() => [
           </span>
         </span>
       </template>
-    </el-tab-pane>
-  </el-tabs>
+    </ElTabPane>
+  </ElTabs>
 </template>
 
 <style scoped>

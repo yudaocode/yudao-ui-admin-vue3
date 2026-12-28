@@ -72,7 +72,7 @@ export const getDeliveryPickUpStorePage = async (params: DeliveryPickUpStorePage
 
 /** 查询自提门店 */
 export const getDeliveryPickUpStore = async (id: number) => {
-  return await request.get<DeliveryPickUpStoreRespVO>({
+  return await request.get<DeliveryPickUpStoreRespVO | null>({
     url: '/trade/delivery/pick-up-store/get?id=' + id
   })
 }

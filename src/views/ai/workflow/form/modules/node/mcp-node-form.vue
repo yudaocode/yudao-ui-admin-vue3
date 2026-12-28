@@ -5,6 +5,7 @@ import type { WorkflowNameValue } from '@/views/ai/workflow/utils'
 
 import { getSimpleMcpList } from '@/api/ai/mcp'
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { McpSelect } from '@/views/ai/mcp/components'
 import { WORKFLOW_TOOL_TIMEOUTS, getWorkflowSchemaArguments } from '@/views/ai/workflow/utils'
 
 import NameValueList from './name-value-list.vue'
@@ -15,6 +16,10 @@ defineOptions({ name: 'AiWorkflowMcpNodeForm' })
 
 defineProps<{
   references: string[] // 可引用变量
+}>()
+
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择 MCP 服务后回传名称，用于节点卡片摘要
 }>()
 
 const config = defineModel<Record<string, any>>('config', { required: true })
@@ -40,8 +45,12 @@ function resetArguments() {
   focusedIndex.value = undefined
 }
 
-/** 切换 MCP 服务：清空工具与入参 */
-function handleMcpChange() {
+/** 切换 MCP 服务：回传名称，清空工具与入参 */
+function handleMcpChange(id?: number) {
+  const name = mcps.value.find((mcp) => mcp.id === id)?.name
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
   config.value.toolName = undefined
   config.value.arguments = []
   focusedIndex.value = undefined
@@ -75,25 +84,22 @@ onMounted(getMcpList)
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="MCP 服务" required>
-      <el-select
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="MCP 服务" required>
+      <McpSelect
         v-model="config.mcpId"
-        class="w-full"
         placeholder="请选择 MCP 服务"
-        filterable
         :loading="loading"
         data-testid="workflow-mcp-select"
         @change="handleMcpChange"
-      >
-        <el-option v-for="mcp in mcps" :key="mcp.id" :label="mcp.name" :value="mcp.id!" />
-      </el-select>
+        :options="mcps"
+      />
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         列出你可用的 MCP 服务（启用，且已公开或由你创建）；运行时按发起用户再次校验
       </div>
-    </el-form-item>
-    <el-form-item label="工具" required>
-      <el-select
+    </ElFormItem>
+    <ElFormItem label="工具" required>
+      <ElSelect
         v-model="config.toolName"
         class="w-full"
         placeholder="请选择工具"
@@ -102,13 +108,13 @@ onMounted(getMcpList)
         data-testid="workflow-mcp-tool-select"
         @change="handleToolChange"
       >
-        <el-option
+        <ElOption
           v-for="tool in tools"
           :key="tool.name"
           :label="tool.title ? `${tool.title}（${tool.name}）` : tool.name"
           :value="tool.name"
         />
-      </el-select>
+      </ElSelect>
       <div
         v-if="selectedTool?.description"
         class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]"
@@ -121,8 +127,8 @@ onMounted(getMcpList)
       >
         该 MCP 服务没有允许使用的工具，请先在 MCP 管理里测试连接并勾选工具
       </div>
-    </el-form-item>
-    <el-form-item label="入参">
+    </ElFormItem>
+    <ElFormItem label="入参">
       <NameValueList
         v-model="config.arguments"
         field="arguments"
@@ -130,9 +136,9 @@ onMounted(getMcpList)
         @focus="(_field, index) => (focusedIndex = index)"
       />
       <SchemaArgumentHint :schema-arguments="schemaArguments" />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -142,7 +148,7 @@ onMounted(getMcpList)
         controls-position="right"
         :placeholder="`默认 ${timeout.default}`"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       入参的值整串只是一个引用时保留原始类型，其它文本按工具的入参结构转成数字、布尔、对象、数组；不重试
     </div>
@@ -152,5 +158,5 @@ onMounted(getMcpList)
       >（结果是 JSON 时的解析结果）
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

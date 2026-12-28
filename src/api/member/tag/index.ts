@@ -41,7 +41,7 @@ export const getMemberTag = async (id: number) => {
 
 /** 查询会员标签精简列表 */
 export const getSimpleTagList = async () => {
-  return await request.get<MemberTagRespVO[]>({ url: '/member/tag/list-all-simple' })
+  return await request.get<MemberTagRespVO[]>({ url: '/member/tag/simple-list' })
 }
 
 /** 查询会员标签分页 */

@@ -83,7 +83,7 @@ function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
 </script>
 
 <template>
-  <el-calendar
+  <ElCalendar
     v-loading="loading"
     :model-value="calendarDate"
     class="attendance-calendar border border-[var(--el-border-color-lighter)] border-solid"
@@ -114,14 +114,14 @@ function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
       >
         <div class="mb-8px flex items-center justify-between font-600">
           <span>{{ Number(data.day.slice(-2)) }}</span>
-          <el-tag
+          <ElTag
             v-if="data.type === 'current-month' && getDailyDetail(data.day)?.attendanceResult"
             :type="getDayTagType(getDailyDetail(data.day))"
             size="small"
             effect="plain"
           >
             {{ getDailyDetail(data.day)?.attendanceResult }}
-          </el-tag>
+          </ElTag>
         </div>
         <template v-if="data.type === 'current-month'">
           <div
@@ -144,14 +144,14 @@ function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
             v-if="getDailyBadges(getDailyDetail(data.day)).length"
             class="mt-5px flex flex-wrap gap-3px"
           >
-            <el-tag
+            <ElTag
               v-for="badge in getDailyBadges(getDailyDetail(data.day))"
               :key="badge"
               size="small"
               effect="plain"
             >
               {{ badge }}
-            </el-tag>
+            </ElTag>
           </div>
           <div
             v-if="getDailyDetail(data.day) && !(getDailyDetail(data.day)?.clockList || []).length"
@@ -162,7 +162,7 @@ function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
         </template>
       </div>
     </template>
-  </el-calendar>
+  </ElCalendar>
 </template>
 
 <style scoped>

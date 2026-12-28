@@ -30,13 +30,13 @@ const defaultData: StatusFormData = {
 }
 const formData = ref<StatusFormData>({ ...defaultData })
 const formRules = reactive<FormRules>({
-  status: [{ required: true, message: '商机阶段不能为空', trigger: 'blur' }]
+  status: [{ required: true, message: '商机阶段不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const statusList = ref<CrmBusinessStatusStatusRespVO[]>([])
 
 /** 打开表单，回显商机当前阶段并加载该状态组的阶段 */
-async function open(business: CrmBusinessRespVO) {
+async function open(business: Partial<CrmBusinessRespVO>) {
   dialogVisible.value = true
   resetForm()
   formData.value = {
@@ -44,6 +44,9 @@ async function open(business: CrmBusinessRespVO) {
     statusId: business.statusId,
     endStatus: business.endStatus,
     status: business.endStatus != null ? -business.endStatus : business.statusId
+  }
+  if (business.statusTypeId === undefined) {
+    return
   }
   formLoading.value = true
   try {
@@ -89,33 +92,33 @@ defineExpose({ open })
 
 <template>
   <Dialog title="变更商机状态" v-model="dialogVisible" width="400">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="80px"
       v-loading="formLoading"
     >
-      <el-form-item label="商机阶段" prop="status">
-        <el-select v-model="formData.status" placeholder="请选择商机阶段" class="w-1/1">
-          <el-option
+      <ElFormItem label="商机阶段" prop="status">
+        <ElSelect v-model="formData.status" placeholder="请选择商机阶段" class="w-1/1">
+          <ElOption
             v-for="item in statusList"
             :key="item.id!"
             :label="item.name + '(赢单率：' + item.percent + '%)'"
             :value="item.id!"
           />
-          <el-option
+          <ElOption
             v-for="item in DEFAULT_STATUSES"
             :key="item.endStatus"
             :label="item.name + '(赢单率：' + item.percent + '%)'"
             :value="-item.endStatus"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

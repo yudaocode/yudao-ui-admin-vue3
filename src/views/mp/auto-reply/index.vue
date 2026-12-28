@@ -19,7 +19,7 @@ import {
 } from '@/api/mp/auto-reply'
 import { ContentWrap } from '@/components/content-wrap'
 import { AutoReplyMsgType, ReplyType } from '@/utils/constants'
-import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+import { MpAccountSelect } from '@/views/mp/account/components'
 
 import ReplyForm from './modules/reply-form.vue'
 import ReplyTable from './modules/reply-table.vue'
@@ -133,7 +133,11 @@ async function handleUpdate(id: number) {
 
 /** 删除自动回复 */
 async function handleDelete(id: number) {
-  await message.confirm('是否确认删除此数据?')
+  try {
+    await message.confirm('是否确认删除此数据?')
+  } catch {
+    return
+  }
   await deleteAutoReply(id)
   await handleRefresh()
   message.success('删除成功')
@@ -162,11 +166,10 @@ async function submitForm() {
 
   if (replyForm.value.id !== undefined) {
     await updateAutoReply(data)
-    message.success('修改成功')
   } else {
     await createAutoReply(data)
-    message.success('新增成功')
   }
+  message.success('操作成功')
 
   showDialog.value = false
   await handleRefresh()
@@ -197,20 +200,20 @@ function handleCancel() {
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form class="-mb-15px" :model="queryParams" :inline="true" label-width="68px">
-      <el-form-item label="公众号" prop="accountId">
-        <WxAccountSelect @change="onAccountChanged" />
-      </el-form-item>
-    </el-form>
+    <ElForm class="-mb-15px" :model="queryParams" :inline="true" label-width="68px">
+      <ElFormItem label="公众号" prop="accountId">
+        <MpAccountSelect auto-select @change="onAccountChanged" />
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- tab 切换 -->
   <ContentWrap>
-    <el-tabs v-model="msgType" @tab-change="onTabChange">
+    <ElTabs v-model="msgType" @tab-change="onTabChange">
       <!-- 操作工具栏 -->
-      <el-row :gutter="10" class="mb8">
-        <el-col :span="1.5">
-          <el-button
+      <ElRow :gutter="10" class="mb8">
+        <ElCol :span="1.5">
+          <ElButton
             type="primary"
             plain
             @click="handleCreate"
@@ -219,26 +222,26 @@ function handleCancel() {
             v-if="msgType !== AutoReplyMsgType.Follow || list.length <= 0"
           >
             <Icon icon="ep:plus" />新增
-          </el-button>
-        </el-col>
-      </el-row>
+          </ElButton>
+        </ElCol>
+      </ElRow>
       <!-- tab 项 -->
-      <el-tab-pane :name="AutoReplyMsgType.Follow">
+      <ElTabPane :name="AutoReplyMsgType.Follow">
         <template #label>
-          <el-row align="middle"><Icon icon="ep:star" class="mr-2px" /> 关注时回复</el-row>
+          <ElRow align="middle"><Icon icon="ep:star" class="mr-2px" /> 关注时回复</ElRow>
         </template>
-      </el-tab-pane>
-      <el-tab-pane :name="AutoReplyMsgType.Message">
+      </ElTabPane>
+      <ElTabPane :name="AutoReplyMsgType.Message">
         <template #label>
-          <el-row align="middle"><Icon icon="ep:chat-line-round" class="mr-2px" /> 消息回复</el-row>
+          <ElRow align="middle"><Icon icon="ep:chat-line-round" class="mr-2px" /> 消息回复</ElRow>
         </template>
-      </el-tab-pane>
-      <el-tab-pane :name="AutoReplyMsgType.Keyword">
+      </ElTabPane>
+      <ElTabPane :name="AutoReplyMsgType.Keyword">
         <template #label>
-          <el-row align="middle"><Icon icon="fa:newspaper-o" class="mr-2px" /> 关键词回复</el-row>
+          <ElRow align="middle"><Icon icon="fa:newspaper-o" class="mr-2px" /> 关键词回复</ElRow>
         </template>
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
     <!-- 列表 -->
     <ReplyTable
       :loading="loading"
@@ -255,7 +258,7 @@ function handleCancel() {
       @pagination="handleRefresh"
     />
 
-    <el-dialog
+    <ElDialog
       :title="isCreating ? '新增自动回复' : '编辑自动回复'"
       v-model="showDialog"
       width="800px"
@@ -263,9 +266,9 @@ function handleCancel() {
     >
       <ReplyForm v-model="replyForm" v-model:reply="reply" :msg-type="msgType" ref="formRef" />
       <template #footer>
-        <el-button @click="handleCancel">取 消</el-button>
-        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <ElButton @click="handleCancel">取 消</ElButton>
+        <ElButton type="primary" @click="submitForm">确 定</ElButton>
       </template>
-    </el-dialog>
+    </ElDialog>
   </ContentWrap>
 </template>

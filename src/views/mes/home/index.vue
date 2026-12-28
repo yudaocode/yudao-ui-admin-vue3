@@ -50,27 +50,27 @@ onMounted(async () => {
     <HomeKpiCards :summary="summary" @navigate="handleNavigate" />
 
     <!-- Row 2: 生产趋势 + 待办异常 -->
-    <el-row :gutter="16" class="mb-16px">
+    <ElRow :gutter="16" class="mb-16px">
       <!-- 生产趋势图 -->
-      <el-col :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-16px">
+      <ElCol :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-16px">
         <HomeProductionTrend />
-      </el-col>
+      </ElCol>
       <!-- 待办事项 / 异常提醒 -->
-      <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-16px">
+      <ElCol :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-16px">
         <HomeAlertPanel :summary="summary" @navigate="handleNavigate" />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
 
     <!-- Row 3: 工单分布 + 快捷入口 -->
-    <el-row :gutter="16">
+    <ElRow :gutter="16">
       <!-- 工单状态分布 -->
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
+      <ElCol :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
         <HomeWorkOrderChart />
-      </el-col>
+      </ElCol>
       <!-- 快捷入口 -->
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
+      <ElCol :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
         <HomeShortcuts @navigate="handleNavigate" />
-      </el-col>
-    </el-row>
+      </ElCol>
+    </ElRow>
   </div>
 </template>

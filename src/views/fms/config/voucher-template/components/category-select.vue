@@ -5,7 +5,7 @@ import FmsVoucherTemplateCategoryManage from './category-manage.vue'
 
 defineOptions({ name: 'FmsVoucherTemplateCategorySelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     accountSetId?: number
     categories: FmsVoucherTemplateCategoryRespVO[]
@@ -27,19 +27,28 @@ const emit = defineEmits<{
 }>()
 
 const categoryManageRef = ref<InstanceType<typeof FmsVoucherTemplateCategoryManage>>()
+
+/** 格式化模板分类 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return props.categories.find((item) => item.id === id)?.name ?? ''
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <div class="flex w-full gap-8px [&_.el-select]:flex-1">
-    <el-select
+    <ElSelect
       :model-value="modelValue"
       :disabled="disabled"
       :placeholder="placeholder"
       @update:model-value="emit('update:modelValue', $event)"
     >
-      <el-option v-for="item in categories" :key="item.id" :label="item.name" :value="item.id!" />
-    </el-select>
-    <el-button :disabled="disabled" @click="categoryManageRef?.open()">管理分类</el-button>
+      <ElOption v-for="item in categories" :key="item.id" :label="item.name" :value="item.id!" />
+    </ElSelect>
+    <ElButton :disabled="disabled" @click="categoryManageRef?.open()">管理分类</ElButton>
   </div>
   <FmsVoucherTemplateCategoryManage
     ref="categoryManageRef"

@@ -64,10 +64,10 @@ onMounted(loadMemberTerminalStatisticsList)
 </script>
 
 <template>
-  <el-card shadow="never" v-loading="loading">
+  <ElCard shadow="never" v-loading="loading">
     <template #header>
       <CardTitle title="会员终端" />
     </template>
     <Echart :height="300" :options="terminalChartOptions" />
-  </el-card>
+  </ElCard>
 </template>

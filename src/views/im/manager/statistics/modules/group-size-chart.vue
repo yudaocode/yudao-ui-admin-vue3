@@ -54,8 +54,8 @@ onUnmounted(() => chart?.dispose())
 </script>
 
 <template>
-  <el-card shadow="never" class="!rounded-8px mb-16px">
+  <ElCard shadow="never" class="!rounded-8px mb-16px">
     <template #header>群规模分布</template>
     <div ref="chartRef" v-loading="loading" style="width: 100%; height: 320px"></div>
-  </el-card>
+  </ElCard>
 </template>

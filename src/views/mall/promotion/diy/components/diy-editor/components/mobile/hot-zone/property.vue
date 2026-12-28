@@ -24,19 +24,19 @@ function handleOpenEditDialog() {
 <template>
   <ComponentContainerProperty v-model="formData.style">
     <!-- 表单 -->
-    <el-form label-width="80px" :model="formData" class="m-t-8px">
-      <el-form-item label="上传图片" prop="imgUrl">
+    <ElForm label-width="80px" :model="formData" class="m-t-8px">
+      <ElFormItem label="上传图片" prop="imgUrl">
         <ImageUpload v-model="formData.imgUrl" height="50px" width="auto" class="min-w-80px">
           <template #tip>
-            <el-text type="info" size="small"> 推荐宽度 750</el-text>
+            <ElText type="info" size="small"> 推荐宽度 750</ElText>
           </template>
         </ImageUpload>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
 
-    <el-button type="primary" plain class="w-full" @click="handleOpenEditDialog">
+    <ElButton type="primary" plain class="w-full" @click="handleOpenEditDialog">
       设置热区
-    </el-button>
+    </ElButton>
   </ComponentContainerProperty>
   <!-- 热区编辑对话框 -->
   <HotZoneEditDialog ref="editDialogRef" v-model="formData.list" :img-url="formData.imgUrl" />

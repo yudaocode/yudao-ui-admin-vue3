@@ -40,7 +40,7 @@ export const getCustomerLimitConfigPage = async (params: CrmCustomerLimitConfigP
 
 /** 查询客户限制配置 */
 export const getCustomerLimitConfig = async (id: number) => {
-  return await request.get<CrmCustomerLimitConfigRespVO>({
+  return await request.get<CrmCustomerLimitConfigRespVO | null>({
     url: `/crm/customer-limit-config/get?id=` + id
   })
 }

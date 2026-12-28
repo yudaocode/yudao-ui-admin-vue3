@@ -1,23 +1,20 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { RoleRespVO } from '@/api/system/role'
 import type { UserRespVO } from '@/api/system/user'
 
 import { assignUserRole, getUserRoleList } from '@/api/system/permission'
-import { getSimpleRoleList } from '@/api/system/role'
+import { RoleSelect } from '@/views/system/role/components'
 
 defineOptions({ name: 'SystemUserAssignRoleForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const formData = ref(buildDefaultData())
 const formRef = ref<FormInstance>()
-const roleList = ref<RoleRespVO[]>([])
 
 /** 构建表单默认值，含数组字段，每次返回新对象 */
 function buildDefaultData() {
@@ -46,8 +43,6 @@ async function open(row: UserRespVO) {
   } finally {
     formLoading.value = false
   }
-  // 加载角色选项
-  roleList.value = await getSimpleRoleList()
 }
 
 /** 提交表单 */
@@ -64,7 +59,7 @@ async function submitForm() {
       userId: formData.value.id,
       roleIds: formData.value.roleIds
     })
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -85,22 +80,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="分配角色">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="用户名称">
-        <el-input v-model="formData.username" :disabled="true" />
-      </el-form-item>
-      <el-form-item label="用户昵称">
-        <el-input v-model="formData.nickname" :disabled="true" />
-      </el-form-item>
-      <el-form-item label="角色">
-        <el-select v-model="formData.roleIds" multiple placeholder="请选择角色">
-          <el-option v-for="item in roleList" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-      </el-form-item>
-    </el-form>
+    <ElForm ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
+      <ElFormItem label="用户名称">
+        <ElInput v-model="formData.username" :disabled="true" />
+      </ElFormItem>
+      <ElFormItem label="用户昵称">
+        <ElInput v-model="formData.nickname" :disabled="true" />
+      </ElFormItem>
+      <ElFormItem label="角色">
+        <RoleSelect v-model="formData.roleIds" multiple />
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

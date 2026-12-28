@@ -1,8 +1,8 @@
 import request from '@/config/axios'
 
-// HRM 员工工作经历 VO
+/** HRM 员工工作经历 VO */
 export interface HrmEmployeeWorkExperienceRespVO {
-  id?: number // 工作经历编号
+  id: number // 工作经历编号
   employeeId?: number // 员工编号
   workUnit?: string // 工作单位
   postName?: string // 职务
@@ -16,7 +16,7 @@ export interface HrmEmployeeWorkExperienceRespVO {
   createTime?: Date // 创建时间
 }
 
-// HRM 员工工作经历保存 Request VO
+/** HRM 员工工作经历保存 Request VO */
 export interface HrmEmployeeWorkExperienceSaveReqVO {
   id?: number // 工作经历编号
   employeeId?: number // 员工编号
@@ -44,7 +44,7 @@ export const createEmployeeWorkExperience = async (data: HrmEmployeeWorkExperien
   return await request.post<number>({ url: '/hrm/employee/work-experience/create', data })
 }
 
-/** 修改员工工作经历 */
+/** 更新员工工作经历 */
 export const updateEmployeeWorkExperience = async (data: HrmEmployeeWorkExperienceSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/work-experience/update', data })
 }

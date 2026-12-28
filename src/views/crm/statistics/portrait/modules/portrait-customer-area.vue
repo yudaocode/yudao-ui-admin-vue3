@@ -107,7 +107,11 @@ function buildLeftMap() {
   echartsOption.series![0].data = areaStatisticsList.value.map((item) => {
     min = Math.min(min, item.customerCount || 0)
     max = Math.max(max, item.customerCount || 0)
-    return { ...item, name: item.areaName, value: item.customerCount || 0 }
+    return {
+      ...item,
+      name: item.areaName,
+      value: item.customerCount || 0
+    }
   })
   echartsOption.visualMap!['min'] = min
   echartsOption.visualMap!['max'] = max
@@ -120,7 +124,11 @@ function buildRightMap() {
   echartsOption2.series![0].data = areaStatisticsList.value.map((item) => {
     min = Math.min(min, item.dealCount || 0)
     max = Math.max(max, item.dealCount || 0)
-    return { ...item, name: item.areaName, value: item.dealCount || 0 }
+    return {
+      ...item,
+      name: item.areaName,
+      value: item.dealCount || 0
+    }
   })
   echartsOption2.visualMap!['min'] = min
   echartsOption2.visualMap!['max'] = max
@@ -134,18 +142,18 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElRow :gutter="20">
+      <ElCol :span="12">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="500" :options="echartsOption" />
-        </el-skeleton>
-      </el-col>
-      <el-col :span="12">
-        <el-skeleton :loading="loading" animated>
+        </ElSkeleton>
+      </ElCol>
+      <ElCol :span="12">
+        <ElSkeleton :loading="loading" animated>
           <Echart :height="500" :options="echartsOption2" />
-        </el-skeleton>
-      </el-col>
-    </el-row>
-  </el-card>
+        </ElSkeleton>
+      </ElCol>
+    </ElRow>
+  </ElCard>
 </template>

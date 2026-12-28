@@ -16,7 +16,7 @@ const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
 const recordId = parseId(route.params.id) as number // 发放记录编号
 const loading = ref(false) // 详情加载中
-const record = ref<HrmSalarySlipSendRecordRespVO>({}) // 发放记录
+const record = ref<Partial<HrmSalarySlipSendRecordRespVO>>({}) // 发放记录
 
 /** 关闭详情 */
 function close() {
@@ -28,7 +28,7 @@ function close() {
 async function getRecord() {
   loading.value = true
   try {
-    record.value = await getSalarySlipSendRecord(recordId)
+    record.value = (await getSalarySlipSendRecord(recordId)) ?? {}
   } finally {
     loading.value = false
   }
@@ -46,7 +46,7 @@ onMounted(() => {
 <template>
   <!-- 页面头部 -->
   <ContentWrap>
-    <el-page-header
+    <ElPageHeader
       :content="`${formatHrmYearMonth(record.year, record.month)} 工资条发放详情`"
       @back="close"
     />

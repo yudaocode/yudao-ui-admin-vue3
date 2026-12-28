@@ -10,14 +10,13 @@ import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { UserSelectV2 } from '@/views/system/user/components'
+import { UserDialogSelect } from '@/views/system/user/components'
 
 import { RqcForm } from './components'
 
 defineOptions({ name: 'MesQcRqc' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesQcRqcRespVO[]>([])
@@ -70,23 +69,28 @@ function handleForm(type: string, id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteRqc(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteRqc(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出退货检验单 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportRqc(queryParams)
     download.excel(data, '退货检验单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -101,30 +105,30 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="检验单编号" prop="code">
-        <el-input
+      <ElFormItem label="检验单编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入检验单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="来源单据类型" prop="sourceDocType">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="来源单据类型" prop="sourceDocType">
+        <ElSelect
           v-model="queryParams.sourceDocType"
           placeholder="请选择来源单据类型"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE).filter((dict) =>
               [MesQcSourceDocTypeEnum.RETURN_ISSUE, MesQcSourceDocTypeEnum.RETURN_SALES].includes(
                 dict.value
@@ -134,69 +138,69 @@ onMounted(handleRefresh)
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="来源单据编号" prop="sourceDocCode">
-        <el-input
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="来源单据编号" prop="sourceDocCode">
+        <ElInput
           v-model="queryParams.sourceDocCode"
           placeholder="请输入来源单据编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="产品物料" prop="itemId">
+      </ElFormItem>
+      <ElFormItem label="产品物料" prop="itemId">
         <MdItemSelect
           v-model="queryParams.itemId"
           placeholder="请选择产品物料"
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="批次号" prop="batchCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="批次号" prop="batchCode">
+        <ElInput
           v-model="queryParams.batchCode"
           placeholder="请输入批次号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="检测结果" prop="checkResult">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="检测结果" prop="checkResult">
+        <ElSelect
           v-model="queryParams.checkResult"
           placeholder="请选择检测结果"
           clearable
           class="!w-240px"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="检测人员" prop="inspectorUserId">
-        <UserSelectV2
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="检测人员" prop="inspectorUserId">
+        <UserDialogSelect
           v-model="queryParams.inspectorUserId"
           placeholder="请选择检测人员"
           clearable
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:qc-rqc:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -204,58 +208,58 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:qc-rqc:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="检验单编号" align="center" prop="code" width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="检验单编号" align="center" prop="code" width="160">
         <template #default="scope">
-          <el-link
+          <ElLink
             v-hasPermi="['mes:qc-rqc:query']"
             type="primary"
             @click="handleForm('detail', scope.row.id)"
           >
             {{ scope.row.code }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="检验单名称" align="center" prop="name" min-width="180" />
-      <el-table-column label="来源单据类型" align="center" prop="sourceDocType" width="120">
+      </ElTableColumn>
+      <ElTableColumn label="检验单名称" align="center" prop="name" min-width="180" />
+      <ElTableColumn label="来源单据类型" align="center" prop="sourceDocType" width="120">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="scope.row.sourceDocType" />
         </template>
-      </el-table-column>
-      <el-table-column label="来源单据编码" align="center" prop="sourceDocCode" width="160" />
-      <el-table-column label="产品物料编码" align="center" prop="itemCode" width="130" />
-      <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="150" />
-      <el-table-column label="规格型号" align="center" prop="itemSpecification" width="130" />
-      <el-table-column label="单位" align="center" prop="unitName" width="80" />
-      <el-table-column label="批次号" align="center" prop="batchCode" width="130" />
-      <el-table-column label="检测结果" align="center" prop="checkResult" width="110">
+      </ElTableColumn>
+      <ElTableColumn label="来源单据编码" align="center" prop="sourceDocCode" width="160" />
+      <ElTableColumn label="产品物料编码" align="center" prop="itemCode" width="130" />
+      <ElTableColumn label="产品物料名称" align="center" prop="itemName" min-width="150" />
+      <ElTableColumn label="规格型号" align="center" prop="itemSpecification" width="130" />
+      <ElTableColumn label="单位" align="center" prop="unitName" width="80" />
+      <ElTableColumn label="批次号" align="center" prop="batchCode" width="130" />
+      <ElTableColumn label="检测结果" align="center" prop="checkResult" width="110">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_QC_CHECK_RESULT" :value="scope.row.checkResult" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="检测日期"
         align="center"
         prop="inspectDate"
         :formatter="dateColumnFormatter"
         width="180px"
       />
-      <el-table-column label="检测人员" align="center" prop="inspectorNickname" width="100" />
-      <el-table-column label="单据状态" align="center" prop="status" width="100">
+      <ElTableColumn label="检测人员" align="center" prop="inspectorNickname" width="100" />
+      <ElTableColumn label="单据状态" align="center" prop="status" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_ORDER_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="180" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="180" fixed="right">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -263,8 +267,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesQcStatusEnum.DRAFT"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -272,10 +276,10 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesQcStatusEnum.DRAFT"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

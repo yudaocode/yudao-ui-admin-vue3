@@ -20,7 +20,6 @@ import { ItemReceiptForm } from './components'
 defineOptions({ name: 'MesWmItemReceipt' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<MesWmItemReceiptRespVO[]>([])
@@ -70,33 +69,40 @@ function handleForm(type: string, id?: number) {
 async function handleCancel(id: number) {
   try {
     await message.confirm('确认取消该采购入库单？取消后不可恢复。')
-    await cancelItemReceipt(id)
-    message.success('取消成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await cancelItemReceipt(id)
+  message.success('取消成功')
+  await handleRefresh()
 }
 
 /** 删除采购入库单 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteItemReceipt(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteItemReceipt(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出采购入库单 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportItemReceipt(queryParams)
     download.excel(data, '采购入库单.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -114,36 +120,36 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="入库单编号" prop="code">
-        <el-input
+      <ElFormItem label="入库单编号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入入库单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="入库单名称" prop="name">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="入库单名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入入库单名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="供应商" prop="vendorId">
+      </ElFormItem>
+      <ElFormItem label="供应商" prop="vendorId">
         <MdVendorSelect v-model="queryParams.vendorId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="入库日期" prop="receiptDate">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="入库日期" prop="receiptDate">
+        <ElDatePicker
           v-model="queryParams.receiptDate"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
@@ -152,19 +158,19 @@ onMounted(handleRefresh)
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm('create')"
           v-hasPermi="['mes:wm-item-receipt:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -172,40 +178,40 @@ onMounted(handleRefresh)
           v-hasPermi="['mes:wm-item-receipt:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="入库单编号" align="center" prop="code" min-width="160">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="入库单编号" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
+          <ElButton link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="入库单名称" align="center" prop="name" min-width="150" />
-      <el-table-column label="采购订单号" align="center" prop="purchaseOrderCode" min-width="140" />
-      <el-table-column label="供应商名称" align="center" prop="vendorName" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="入库单名称" align="center" prop="name" min-width="150" />
+      <ElTableColumn label="采购订单号" align="center" prop="purchaseOrderCode" min-width="140" />
+      <ElTableColumn label="供应商名称" align="center" prop="vendorName" min-width="120" />
+      <ElTableColumn
         label="入库日期"
         align="center"
         prop="receiptDate"
         :formatter="dateColumnFormatter"
         width="180px"
       />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="100">
+      <ElTableColumn label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_WM_ITEM_RECEIPT_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="240" fixed="right">
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center" width="240" fixed="right">
         <template #default="scope">
           <!-- 草稿：编辑、提交、删除 -->
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm('update', scope.row.id)"
@@ -213,8 +219,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmItemReceiptStatusEnum.PREPARE"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
@@ -222,9 +228,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmItemReceiptStatusEnum.PREPARE"
           >
             删除
-          </el-button>
+          </ElButton>
           <!-- 待上架：执行上架、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('stock', scope.row.id)"
@@ -232,9 +238,9 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmItemReceiptStatusEnum.APPROVING"
           >
             执行上架
-          </el-button>
+          </ElButton>
           <!-- 待执行入库：执行入库、取消 -->
-          <el-button
+          <ElButton
             link
             type="success"
             @click="handleForm('finish', scope.row.id)"
@@ -242,8 +248,8 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmItemReceiptStatusEnum.APPROVED"
           >
             执行入库
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleCancel(scope.row.id)"
@@ -255,10 +261,10 @@ onMounted(handleRefresh)
             "
           >
             取消
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

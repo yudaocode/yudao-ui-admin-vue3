@@ -3,6 +3,7 @@
 import type { MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
 
 import { getSimpleMachineryTypeList } from '@/api/mes/dv/machinery/type'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'DvMachineryTypeSelect', inheritAttrs: false })
@@ -44,10 +45,20 @@ function handleChange(val: number | undefined) {
 function markParentsDisabled(nodes: any[]): any[] {
   return nodes.map((node) => {
     if (node.children?.length) {
-      return { ...node, disabled: true, children: markParentsDisabled(node.children) }
+      return {
+        ...node,
+        disabled: true,
+        children: markParentsDisabled(node.children)
+      }
     }
     return node
   })
+}
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return allList.value.find((item) => item.id === id)?.name ?? ''
 }
 
 watch(
@@ -66,16 +77,19 @@ watch(
 /** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleMachineryTypeList()
-  treeData.value = markParentsDisabled(handleTree(allList.value))
+  treeData.value = markParentsDisabled(handleTree(buildStatusOptions(allList.value)))
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
   }
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+  <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
         <div>编码：{{ selectedItem.code }}</div>
@@ -83,7 +97,7 @@ onMounted(async () => {
         <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
-    <el-tree-select
+    <ElTreeSelect
       v-bind="$attrs"
       v-model="selectValue"
       :data="treeData"
@@ -96,5 +110,5 @@ onMounted(async () => {
       class="!w-1/1"
       @change="handleChange"
     />
-  </el-tooltip>
+  </ElTooltip>
 </template>

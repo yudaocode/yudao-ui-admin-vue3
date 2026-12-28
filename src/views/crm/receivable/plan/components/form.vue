@@ -3,27 +3,25 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmContractRespVO } from '@/api/crm/contract'
-import type { CrmCustomerRespVO } from '@/api/crm/customer'
 import type { CrmReceivablePlanRespVO, CrmReceivablePlanSaveReqVO } from '@/api/crm/receivable/plan'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { cloneDeep } from '@/utils'
 
 import { getSimpleContractList } from '@/api/crm/contract'
-import { getSimpleCustomerList } from '@/api/crm/customer'
 import {
   createReceivablePlan,
   getReceivablePlan,
   updateReceivablePlan
 } from '@/api/crm/receivable/plan'
-import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { ContractSelect } from '@/views/crm/contract/components'
+import { CustomerSelect } from '@/views/crm/customer/components'
+import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -33,13 +31,11 @@ const formData = ref<Partial<CrmReceivablePlanRespVO>>({})
 const formRules = reactive<FormRules>({
   price: [{ required: true, message: '计划回款金额不能为空', trigger: 'blur' }],
   returnTime: [{ required: true, message: '计划回款日期不能为空', trigger: 'blur' }],
-  customerId: [{ required: true, message: '客户编号不能为空', trigger: 'blur' }],
-  contractId: [{ required: true, message: '合同编号不能为空', trigger: 'blur' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }]
+  customerId: [{ required: true, message: '客户编号不能为空', trigger: 'change' }],
+  contractId: [{ required: true, message: '合同编号不能为空', trigger: 'change' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const userOptions = ref<UserSimpleRespVO[]>([])
-const customerList = ref<CrmCustomerRespVO[]>([])
 const contractList = ref<CrmContractRespVO[]>([])
 
 /**
@@ -68,8 +64,6 @@ async function open(id?: number, customerId?: number, contractId?: number) {
       formLoading.value = false
     }
   }
-  userOptions.value = await getSimpleUserList()
-  customerList.value = await getSimpleCustomerList()
   // 新增时默认负责人为当前用户
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
@@ -97,11 +91,10 @@ async function submitForm() {
     const data = formData.value as CrmReceivablePlanSaveReqVO
     if (!formData.value.id) {
       await createReceivablePlan(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateReceivablePlan(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -135,75 +128,59 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="110px"
     >
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="还款期数" prop="period">
-            <el-input v-model="formData.period" disabled placeholder="保存时自动生成" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="ownerUserId">
-            <el-select v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
-              <el-option
-                v-for="item in userOptions"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="客户名称" prop="customerId">
-            <el-select
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="还款期数" prop="period">
+            <ElInput v-model="formData.period" disabled placeholder="保存时自动生成" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="负责人" prop="ownerUserId">
+            <UserSelect
+              v-model="formData.ownerUserId"
+              :disabled="!!formData.id"
+              :clearable="false"
+              placeholder="请选择负责人"
+            />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="客户名称" prop="customerId">
+            <CustomerSelect
               v-model="formData.customerId"
               :disabled="!!formData.id"
               class="w-1/1"
               filterable
               placeholder="请选择客户"
               @change="handleCustomerChange"
-            >
-              <el-option
-                v-for="item in customerList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="合同名称" prop="contractId">
-            <el-select
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="合同名称" prop="contractId">
+            <ContractSelect
               v-model="formData.contractId"
               :disabled="!!formData.id || !formData.customerId"
+              :options="contractList"
               class="w-1/1"
               filterable
-              placeholder="请选择合同"
-            >
-              <el-option
-                v-for="data in contractList"
-                :key="data.id"
-                :label="data.name"
-                :value="data.id!"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="计划回款金额" prop="price">
-            <el-input-number
+            />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="计划回款金额" prop="price">
+            <ElInputNumber
               v-model="formData.price"
               :min="0.01"
               :precision="2"
@@ -211,53 +188,53 @@ defineExpose({ open })
               controls-position="right"
               placeholder="请输入计划回款金额"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计划回款日期" prop="returnTime">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="计划回款日期" prop="returnTime">
+            <ElDatePicker
               v-model="formData.returnTime"
               placeholder="选择计划回款日期"
               type="date"
               value-format="x"
               class="!w-100%"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="提前几天提醒" prop="remindDays">
-            <el-input-number
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="12">
+          <ElFormItem label="提前几天提醒" prop="remindDays">
+            <ElInputNumber
               v-model="formData.remindDays"
               class="!w-100%"
               controls-position="right"
               placeholder="请输入提前几天提醒"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="回款方式" prop="returnType">
-            <el-select v-model="formData.returnType" class="w-1/1" placeholder="请选择回款方式">
-              <el-option
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="回款方式" prop="returnType">
+            <ElSelect v-model="formData.returnType" class="w-1/1" placeholder="请选择回款方式">
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput v-model="formData.remark" placeholder="请输入备注" type="textarea" />
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

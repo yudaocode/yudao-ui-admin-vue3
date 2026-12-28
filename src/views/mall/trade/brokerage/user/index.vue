@@ -37,6 +37,14 @@ const listDialogRef = ref<InstanceType<typeof BrokerageUserListDialog>>()
 const orderDialogRef = ref<InstanceType<typeof BrokerageOrderListDialog>>()
 const updateFormRef = ref<InstanceType<typeof BrokerageUserUpdateForm>>()
 const createFormRef = ref<InstanceType<typeof BrokerageUserCreateForm>>()
+const canOpenUserList = computed(
+  () =>
+    checkPermi(['trade:brokerage-user:user-query']) && checkPermi(['trade:brokerage-user:query'])
+)
+const canOpenOrderList = computed(
+  () =>
+    checkPermi(['trade:brokerage-user:order-query']) && checkPermi(['trade:brokerage-record:query'])
+)
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -75,8 +83,7 @@ function handleCommand(command: string, row: BrokerageUserRespVO) {
       openUpdateBindUserForm(row)
       break
     case 'handleClearBindUser':
-      handleClearBindUser(row)
-      break
+      return handleClearBindUser(row)
   }
 }
 
@@ -104,28 +111,31 @@ function openCreateUserForm() {
 async function handleClearBindUser(row: BrokerageUserRespVO) {
   try {
     await message.confirm(`确认要清除"${row.nickname}"的上级推广人吗？`)
-    // 发起修改
-    await clearBindUser({ id: row.id })
-    message.success('清除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起修改
+  await clearBindUser({ id: row.id })
+  message.success('清除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 推广资格：开通/关闭 */
 async function handleBrokerageEnabledChange(row: BrokerageUserRespVO) {
+  const text = row.brokerageEnabled ? '开通' : '关闭'
   try {
-    const text = row.brokerageEnabled ? '开通' : '关闭'
     await message.confirm(`确认要${text}"${row.nickname}"的推广资格吗？`)
     // 发起修改
     await updateBrokerageEnabled({ id: row.id, enabled: row.brokerageEnabled })
-    message.success(text + '成功')
-    // 刷新列表
-    await handleRefresh()
   } catch {
     // 异常时，需要重置回之前的值
     row.brokerageEnabled = !row.brokerageEnabled
+    return
   }
+  message.success(text + '成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -137,35 +147,35 @@ onMounted(handleRefresh)
 
   <ContentWrap>
     <!-- 搜索 -->
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="85px"
     >
-      <el-form-item label="推广员编号" prop="bindUserId">
-        <el-input
+      <ElFormItem label="推广员编号" prop="bindUserId">
+        <ElInput
           v-model="queryParams.bindUserId"
           class="!w-240px"
           clearable
           placeholder="请输入推广员编号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="推广资格" prop="brokerageEnabled">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="推广资格" prop="brokerageEnabled">
+        <ElSelect
           v-model="queryParams.brokerageEnabled"
           class="!w-240px"
           clearable
           placeholder="请选择推广资格"
         >
-          <el-option :value="true" label="有" />
-          <el-option :value="false" label="无" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker
+          <ElOption :value="true" label="有" />
+          <ElOption :value="false" label="无" />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="创建时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -174,17 +184,17 @@ onMounted(handleRefresh)
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           v-hasPermi="['trade:brokerage-user:create']"
           plain
           type="primary"
@@ -192,60 +202,60 @@ onMounted(handleRefresh)
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column align="center" label="用户编号" min-width="80px" prop="id" />
-      <el-table-column align="center" label="头像" prop="avatar" width="70px">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" label="用户编号" min-width="80px" prop="id" />
+      <ElTableColumn align="center" label="头像" prop="avatar" width="70px">
         <template #default="scope">
-          <el-avatar :src="scope.row.avatar" />
+          <ElAvatar :src="scope.row.avatar" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="昵称" min-width="80px" prop="nickname" />
-      <el-table-column align="center" label="推广人数" prop="brokerageUserCount" width="80px" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn align="center" label="昵称" min-width="80px" prop="nickname" />
+      <ElTableColumn align="center" label="推广人数" prop="brokerageUserCount" width="80px" />
+      <ElTableColumn
         align="center"
         label="推广订单数量"
         min-width="110px"
         prop="brokerageOrderCount"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="fenToYuanFormatter"
         align="center"
         label="推广订单金额"
         min-width="110px"
         prop="brokerageOrderPrice"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="fenToYuanFormatter"
         align="center"
         label="已提现金额"
         min-width="100px"
         prop="withdrawPrice"
       />
-      <el-table-column align="center" label="已提现次数" min-width="100px" prop="withdrawCount" />
-      <el-table-column
+      <ElTableColumn align="center" label="已提现次数" min-width="100px" prop="withdrawCount" />
+      <ElTableColumn
         :formatter="fenToYuanFormatter"
         align="center"
         label="未提现金额"
         min-width="100px"
         prop="price"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="fenToYuanFormatter"
         align="center"
         label="冻结中佣金"
         min-width="100px"
         prop="frozenPrice"
       />
-      <el-table-column align="center" label="推广资格" min-width="80px" prop="brokerageEnabled">
+      <ElTableColumn align="center" label="推广资格" min-width="80px" prop="brokerageEnabled">
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-model="scope.row.brokerageEnabled"
             :disabled="!checkPermi(['trade:brokerage-user:update-brokerage-enable'])"
             active-text="有"
@@ -254,71 +264,65 @@ onMounted(handleRefresh)
             @change="handleBrokerageEnabledChange(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="成为推广员时间"
         prop="brokerageTime"
         width="180px"
       />
-      <el-table-column align="center" label="上级推广员编号" prop="bindUserId" width="150px" />
-      <el-table-column
+      <ElTableColumn align="center" label="上级推广员编号" prop="bindUserId" width="150px" />
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="推广员绑定时间"
         prop="bindUserTime"
         width="180px"
       />
-      <el-table-column align="center" fixed="right" label="操作" width="150px">
+      <ElTableColumn align="center" fixed="right" label="操作" width="150px">
         <template #default="scope">
-          <el-dropdown
-            v-hasPermi="[
-              'trade:brokerage-user:user-query',
-              'trade:brokerage-user:order-query',
-              'trade:brokerage-user:update-bind-user',
-              'trade:brokerage-user:clear-bind-user'
-            ]"
+          <ElDropdown
+            v-if="
+              canOpenUserList ||
+              canOpenOrderList ||
+              checkPermi(['trade:brokerage-user:update-bind-user']) ||
+              (scope.row.bindUserId && checkPermi(['trade:brokerage-user:clear-bind-user']))
+            "
             @command="(command) => handleCommand(command, scope.row)"
           >
-            <el-button link type="primary">
+            <ElButton link type="primary">
               <Icon icon="ep:d-arrow-right" />
               更多
-            </el-button>
+            </ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
-                  v-if="checkPermi(['trade:brokerage-user:user-query'])"
-                  command="openBrokerageUserTable"
-                >
+              <ElDropdownMenu>
+                <ElDropdownItem v-if="canOpenUserList" command="openBrokerageUserTable">
                   推广人
-                </el-dropdown-item>
-                <el-dropdown-item
-                  v-if="checkPermi(['trade:brokerage-user:order-query'])"
-                  command="openBrokerageOrderTable"
-                >
+                </ElDropdownItem>
+                <ElDropdownItem v-if="canOpenOrderList" command="openBrokerageOrderTable">
                   推广订单
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   v-if="checkPermi(['trade:brokerage-user:update-bind-user'])"
                   command="openUpdateBindUserForm"
                 >
                   修改上级推广人
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   v-if="
                     scope.row.bindUserId && checkPermi(['trade:brokerage-user:clear-bind-user'])
                   "
                   command="handleClearBindUser"
                 >
                   清除上级推广人
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

@@ -74,7 +74,11 @@ function bind(row) {
 
 /** 解绑社交账号 */
 async function unbind(row) {
-  await message.confirm(`确定解绑[${row.title}]平台的[${row.openid}]账号吗？`)
+  try {
+    await message.confirm(`确定解绑[${row.title}]平台的[${row.openid}]账号吗？`)
+  } catch {
+    return
+  }
   const res = await unbindSocialUser({ type: row.type, openid: row.openid })
   if (res) {
     row.openid = undefined
@@ -97,25 +101,25 @@ onMounted(initSocial)
 </script>
 
 <template>
-  <el-table :data="socialUsers" :show-header="false">
-    <el-table-column fixed="left" title="序号" type="seq" width="60" />
-    <el-table-column align="left" label="社交平台" width="120">
+  <ElTable :data="socialUsers" :show-header="false">
+    <ElTableColumn fixed="left" title="序号" type="seq" width="60" />
+    <ElTableColumn align="left" label="社交平台" width="120">
       <template #default="{ row }">
         <img :src="row.img" alt="" class="h-5 align-middle" />
         <p class="mr-5">{{ row.title }}</p>
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="操作">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="操作">
       <template #default="{ row }">
         <template v-if="row.openid">
           已绑定
-          <el-button link class="mr-5" type="primary" @click="unbind(row)">(解绑)</el-button>
+          <ElButton link class="mr-5" type="primary" @click="unbind(row)">(解绑)</ElButton>
         </template>
         <template v-else>
           未绑定
-          <el-button link class="mr-5" type="primary" @click="bind(row)">(绑定)</el-button>
+          <ElButton link class="mr-5" type="primary" @click="bind(row)">(绑定)</ElButton>
         </template>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
 </template>

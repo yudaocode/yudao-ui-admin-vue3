@@ -52,7 +52,7 @@ export const getItemReceiptLinePage = async (params: MesWmItemReceiptLinePageReq
 
 /** 查询采购入库单行 */
 export const getItemReceiptLine = async (id: number) => {
-  return await request.get<MesWmItemReceiptLineRespVO>({
+  return await request.get<MesWmItemReceiptLineRespVO | null>({
     url: '/mes/wm/item-receipt-line/get?id=' + id
   })
 }

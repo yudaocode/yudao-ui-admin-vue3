@@ -3,17 +3,17 @@
 import type { FormInstance } from 'element-plus'
 import type { PropType } from 'vue'
 
-import type { ProductBrandSimpleRespVO } from '@/api/mall/product/brand'
 import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
 import { RefreshRight } from '@element-plus/icons-vue'
 
-import { getSimpleBrandList } from '@/api/mall/product/brand'
 import { getCategoryList } from '@/api/mall/product/category'
 import { useValidator } from '@/hooks/web/useValidator'
 import { assignExistingKeys } from '@/utils'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { handleTree } from '@/utils/tree'
+import { ProductCategorySelect } from '@/views/mall/product/category/components'
+import { BrandSelect } from '@/views/mall/product/brand/components'
 
 defineOptions({ name: 'ProductSpuInfoForm' })
 
@@ -54,7 +54,7 @@ const rules = reactive({
   sliderPicUrls: [required()],
   brandId: [required()]
 })
-const brandList = ref<ProductBrandSimpleRespVO[]>([])
+const brandSelectRef = ref<InstanceType<typeof BrandSelect>>()
 const categoryList = ref<ProductCategoryRespVO[]>([]) // 商品分类树
 
 /** 表单校验 */
@@ -76,11 +76,6 @@ async function refreshCategoryList() {
   categoryList.value = handleTree(data, 'id')
 }
 
-/** 加载商品品牌列表 */
-async function refreshBrandList() {
-  brandList.value = await getSimpleBrandList()
-}
-
 watch(
   () => props.propFormData,
   (data) => {
@@ -95,18 +90,15 @@ watch(
 )
 
 /** 初始化 */
-onMounted(async () => {
-  await refreshCategoryList()
-  await refreshBrandList()
-})
+onMounted(refreshCategoryList)
 
 defineExpose({ validate })
 </script>
 
 <template>
-  <el-form ref="formRef" :disabled="isDetail" :model="formData" :rules="rules" label-width="120px">
-    <el-form-item label="商品名称" prop="name">
-      <el-input
+  <ElForm ref="formRef" :disabled="isDetail" :model="formData" :rules="rules" label-width="120px">
+    <ElFormItem label="商品名称" prop="name">
+      <ElInput
         v-model="formData.name"
         :autosize="{ minRows: 2, maxRows: 2 }"
         :clearable="true"
@@ -116,35 +108,26 @@ defineExpose({ validate })
         placeholder="请输入商品名称"
         type="textarea"
       />
-    </el-form-item>
-    <el-form-item label="商品分类" prop="categoryId">
-      <el-cascader
+    </ElFormItem>
+    <ElFormItem label="商品分类" prop="categoryId">
+      <ProductCategorySelect
         v-model="formData.categoryId"
         :options="categoryList"
-        :props="defaultProps"
         class="w-80!"
         clearable
         filterable
-        placeholder="请选择商品分类"
       />
-      <el-button :icon="RefreshRight" @click="refreshCategoryList" class="ml-1" size="small" />
-    </el-form-item>
-    <el-form-item label="商品品牌" prop="brandId">
-      <el-select v-model="formData.brandId" class="w-80!" placeholder="请选择商品品牌">
-        <el-option
-          v-for="item in brandList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id as number"
-        />
-      </el-select>
-      <el-button :icon="RefreshRight" @click="refreshBrandList" class="ml-1" size="small" />
-    </el-form-item>
-    <el-form-item label="商品关键字" prop="keyword">
-      <el-input v-model="formData.keyword" class="w-80!" placeholder="请输入商品关键字" />
-    </el-form-item>
-    <el-form-item label="商品简介" prop="introduction">
-      <el-input
+      <ElButton :icon="RefreshRight" @click="refreshCategoryList" class="ml-1" size="small" />
+    </ElFormItem>
+    <ElFormItem label="商品品牌" prop="brandId">
+      <BrandSelect ref="brandSelectRef" v-model="formData.brandId" class="w-80!" />
+      <ElButton :icon="RefreshRight" @click="brandSelectRef?.refresh()" class="ml-1" size="small" />
+    </ElFormItem>
+    <ElFormItem label="商品关键字" prop="keyword">
+      <ElInput v-model="formData.keyword" class="w-80!" placeholder="请输入商品关键字" />
+    </ElFormItem>
+    <ElFormItem label="商品简介" prop="introduction">
+      <ElInput
         v-model="formData.introduction"
         :autosize="{ minRows: 2, maxRows: 2 }"
         :clearable="true"
@@ -154,12 +137,12 @@ defineExpose({ validate })
         placeholder="请输入商品简介"
         type="textarea"
       />
-    </el-form-item>
-    <el-form-item label="商品封面图" prop="picUrl">
+    </ElFormItem>
+    <ElFormItem label="商品封面图" prop="picUrl">
       <ImageUpload v-model="formData.picUrl" :disabled="isDetail" height="80px" />
-    </el-form-item>
-    <el-form-item label="商品轮播图" prop="sliderPicUrls">
+    </ElFormItem>
+    <ElFormItem label="商品轮播图" prop="sliderPicUrls">
       <ImageUpload multiple v-model="sliderPicUrls" :disabled="isDetail" />
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>

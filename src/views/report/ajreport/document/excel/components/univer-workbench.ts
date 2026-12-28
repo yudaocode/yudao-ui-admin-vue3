@@ -334,7 +334,10 @@ export const loadUniverWorkbench = async (): Promise<{
     (module) => typeof module.mountWorkbench === 'function',
     { withStyle: false }
   )
-  return { runtime, manifest: await loadUniverManifest() }
+  return {
+    runtime,
+    manifest: await loadUniverManifest()
+  }
 }
 
 /**

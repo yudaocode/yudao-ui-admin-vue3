@@ -35,11 +35,11 @@ const { push, replace, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 
 const loading = ref(true)
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO)
+const project = ref<PmsProjectRespVO>()
 const activeTab = ref<ProjectDetailTab>('task')
-const agileProject = computed(() => project.value.type === PmsProjectType.AGILE)
-const editable = computed(
-  () => project.value.writeStatus && project.value.status === PmsProjectStatus.ACTIVE
+const agileProject = computed(() => project.value?.type === PmsProjectType.AGILE)
+const editable = computed(() =>
+  Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE)
 ) // 当前用户是否可以编辑项目业务数据
 const agileTabs: ProjectDetailTab[] = [
   'overview',
@@ -88,49 +88,55 @@ function handleTabChange(tab: string | number) {
 }
 
 /** 切换项目关注状态 */
-async function handleCollect() {
-  if (project.value.favoriteStatus) {
-    await deleteProjectFavorite(project.value.id)
+async function handleCollect(currentProject: PmsProjectRespVO) {
+  if (currentProject.favoriteStatus) {
+    await deleteProjectFavorite(currentProject.id)
   } else {
-    await createProjectFavorite(project.value.id)
+    await createProjectFavorite(currentProject.id)
   }
   // 更新当前页面的关注状态
-  project.value.favoriteStatus = !project.value.favoriteStatus
-  message.success(project.value.favoriteStatus ? '收藏成功' : '已取消收藏')
+  currentProject.favoriteStatus = !currentProject.favoriteStatus
+  message.success(currentProject.favoriteStatus ? '收藏成功' : '已取消收藏')
 }
 
 /** 处理项目更多操作 */
 function handleProjectCommand(command: string) {
+  const currentProject = project.value
+  if (!currentProject) {
+    return
+  }
   if (command === 'favorite') {
-    handleCollect()
+    handleCollect(currentProject)
   } else if (command === 'config') {
-    handleConfig()
+    handleConfig(currentProject)
   } else if (command === 'exit') {
-    handleExit()
+    return handleExit(currentProject)
   }
 }
 
 /** 打开项目设置 */
-function handleConfig() {
+function handleConfig(currentProject: PmsProjectRespVO) {
   push({
     name: 'PmsProjectConfig',
     params: {
-      id: project.value.id
+      id: currentProject.id
     }
   })
 }
 
 /** 主动退出项目 */
-async function handleExit() {
+async function handleExit(currentProject: PmsProjectRespVO) {
   try {
     await message.confirm(
-      `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`
+      `确认退出项目“${currentProject.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`
     )
-    // 发起退出
-    await exitProject(project.value.id)
-    message.success('已退出项目')
-    close()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起退出
+  await exitProject(currentProject.id)
+  message.success('已退出项目')
+  close()
 }
 
 /** 关闭项目详情 */
@@ -143,7 +149,7 @@ function close() {
 watch(
   () => route.query.tabs,
   () => {
-    if (project.value.id) {
+    if (project.value?.id) {
       initActiveTab()
     }
   }
@@ -165,65 +171,63 @@ onMounted(() => {
     <!-- 项目工作区标题 -->
     <div class="flex items-center justify-between gap-16px pb-16px">
       <div class="flex min-w-0 items-center gap-12px">
-        <el-button circle @click="close">
+        <ElButton circle @click="close">
           <Icon icon="ep:arrow-left" />
-        </el-button>
+        </ElButton>
         <div class="min-w-0">
-          <h2 class="m-0 truncate text-20px font-600">{{ project.name }}</h2>
+          <h2 class="m-0 truncate text-20px font-600">{{ project?.name }}</h2>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-            {{ project.description || '暂无项目描述' }}
+            {{ project?.description || '暂无项目描述' }}
           </div>
         </div>
       </div>
-      <el-dropdown v-if="project.id" trigger="click" @command="handleProjectCommand">
-        <el-button>
+      <ElDropdown v-if="project?.id" trigger="click" @command="handleProjectCommand">
+        <ElButton>
           更多
           <Icon class="ml-4px" icon="ep:arrow-down" />
-        </el-button>
+        </ElButton>
         <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item v-if="project.memberStatus" command="favorite">
+          <ElDropdownMenu>
+            <ElDropdownItem v-if="project.memberStatus" command="favorite">
               {{ project.favoriteStatus ? '取消星标' : '星标项目' }}
-            </el-dropdown-item>
-            <el-dropdown-item v-if="project.adminStatus" command="config">
-              项目设置
-            </el-dropdown-item>
-            <el-dropdown-item v-if="project.exitStatus" command="exit" divided>
+            </ElDropdownItem>
+            <ElDropdownItem v-if="project.adminStatus" command="config"> 项目设置 </ElDropdownItem>
+            <ElDropdownItem v-if="project.exitStatus" command="exit" divided>
               退出项目
-            </el-dropdown-item>
-          </el-dropdown-menu>
+            </ElDropdownItem>
+          </ElDropdownMenu>
         </template>
-      </el-dropdown>
+      </ElDropdown>
     </div>
 
-    <el-tabs
-      v-if="project.id"
+    <ElTabs
+      v-if="project?.id"
       v-model="activeTab"
       class="[&_.el-tabs__header]:!mb-20px"
       @tab-change="handleTabChange"
     >
-      <el-tab-pane label="项目概况" lazy name="overview">
+      <ElTabPane label="项目概况" lazy name="overview">
         <ProjectOverview v-if="activeTab === 'overview'" :editable="editable" :project="project" />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="待规划" lazy name="planning">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="待规划" lazy name="planning">
         <PlanningBoard :editable="editable" :project-id="project.id" :project-type="project.type" />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="迭代" lazy name="iteration">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="迭代" lazy name="iteration">
         <IterationList
           :active="activeTab === 'iteration'"
           :editable="editable"
           :project-id="project.id"
         />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="全部事项" lazy name="all">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="全部事项" lazy name="all">
         <WorkItemAllList
           :active="activeTab === 'all'"
           :editable="editable"
           :project-id="project.id"
           :project-type="project.type"
         />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="需求" lazy name="requirement">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="需求" lazy name="requirement">
         <WorkItemList
           :active="activeTab === 'requirement'"
           :editable="editable"
@@ -231,8 +235,8 @@ onMounted(() => {
           :project-type="project.type"
           :type="PmsWorkItemType.REQUIREMENT"
         />
-      </el-tab-pane>
-      <el-tab-pane label="任务" lazy name="task">
+      </ElTabPane>
+      <ElTabPane label="任务" lazy name="task">
         <WorkItemList
           :active="activeTab === 'task'"
           default-view-mode="board"
@@ -241,8 +245,8 @@ onMounted(() => {
           :project-type="project.type"
           :type="PmsWorkItemType.TASK"
         />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="缺陷" lazy name="defect">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="缺陷" lazy name="defect">
         <WorkItemList
           :active="activeTab === 'defect'"
           :editable="editable"
@@ -250,17 +254,17 @@ onMounted(() => {
           :project-type="project.type"
           :type="PmsWorkItemType.DEFECT"
         />
-      </el-tab-pane>
-      <el-tab-pane label="甘特图" lazy name="gantt">
+      </ElTabPane>
+      <ElTabPane label="甘特图" lazy name="gantt">
         <ProjectGantt :editable="editable" :project-id="project.id" :project-type="project.type" />
-      </el-tab-pane>
-      <el-tab-pane v-if="agileProject" label="工时" lazy name="worklog">
+      </ElTabPane>
+      <ElTabPane v-if="agileProject" label="工时" lazy name="worklog">
         <ProjectWorkLog
           :editable="editable"
           :project-id="project.id"
           :project-type="project.type"
         />
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 </template>

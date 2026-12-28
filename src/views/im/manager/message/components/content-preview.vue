@@ -105,7 +105,9 @@ const fallbackText = computed(() => {
     if (parsed && typeof parsed === 'object' && parsed.content) {
       return String(parsed.content)
     }
-  } catch {}
+  } catch {
+    return raw
+  }
   return raw
 }) // 系统事件 / 未知类型 fallback：取 JSON 首层 content，否则原文
 
@@ -115,18 +117,16 @@ const friendChatTipText = computed(() => resolveFriendNotificationText({ type: p
 
 const isGroupNotificationType = computed(() => isGroupNotification(props.type ?? -1))
 
-/** 群广播事件文案：admin 端 operator 用 senderNickname 直接覆盖，其它 id 退化为 用户(id) */
 const groupNotificationText = computed(() =>
   resolveGroupNotificationText(
     { type: props.type, content: props.content },
     (id) => `用户(${id})`,
     props.senderNickname
   )
-)
+) // 群广播事件文案：admin 端 operator 用 senderNickname 直接覆盖，其它 id 退化为 用户(id)
 
 const isRtcCallTipType = computed(() => isRtcCallTip(props.type ?? -1)) // 是否通话事件气泡（RTC_CALL_START / RTC_CALL_END）
 
-/** 通话事件文案：START 显示「{发起人} 发起了{媒体}通话」；END 显示「{媒体}通话已结束 [原因] [时长]」 */
 const rtcCallTipText = computed(() => {
   const payload = parseRtcCallPayload(props.content)
   if (!payload) {
@@ -151,7 +151,7 @@ const rtcCallTipText = computed(() => {
     segments.push(`时长 ${formatCallDuration(duration)}`)
   }
   return segments.join('，')
-})
+}) // 通话事件文案：START 显示「{发起人} 发起了{媒体}通话」；END 显示「{媒体}通话已结束 [原因] [时长]」
 </script>
 
 <template>
@@ -159,7 +159,7 @@ const rtcCallTipText = computed(() => {
   <span v-if="isText" class="whitespace-pre-wrap break-all">{{ textContent }}</span>
 
   <!-- 图片：缩略图 + 点击放大 -->
-  <el-image
+  <ElImage
     v-else-if="isImage && imagePayload"
     class="w-60px h-60px rounded align-middle"
     :src="getImageUrl(imagePayload)"

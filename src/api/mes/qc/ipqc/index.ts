@@ -89,7 +89,7 @@ export const getIpqcPage = async (params: MesQcIpqcPageReqVO) => {
 
 /** 查询过程检验单 */
 export const getIpqc = async (id: number) => {
-  return await request.get<MesQcIpqcRespVO>({ url: `/mes/qc/ipqc/get?id=` + id })
+  return await request.get<MesQcIpqcRespVO | null>({ url: `/mes/qc/ipqc/get?id=` + id })
 }
 
 /** 新增过程检验单 */

@@ -1,8 +1,9 @@
 import request from '@/config/axios'
 
 // HRM 员工工资卡 VO
+/** HRM 员工工资卡 Response VO */
 export interface HrmEmployeeSalaryCardRespVO {
-  id?: number // 工资卡编号
+  id: number // 工资卡编号
   employeeId?: number // 员工编号
   bankCardNumber?: string // 银行卡号
   bankAreaId?: number // 开户地区编号
@@ -13,6 +14,7 @@ export interface HrmEmployeeSalaryCardRespVO {
 }
 
 // HRM 员工工资卡保存 Request VO
+/** HRM 员工工资卡保存 Request VO */
 export interface HrmEmployeeSalaryCardSaveReqVO {
   id?: number // 工资卡编号
   employeeId?: number // 员工编号
@@ -24,7 +26,7 @@ export interface HrmEmployeeSalaryCardSaveReqVO {
 
 /** 查询员工工资卡 */
 export const getEmployeeSalaryCard = async (employeeId: number) => {
-  return await request.get<HrmEmployeeSalaryCardRespVO>({
+  return await request.get<HrmEmployeeSalaryCardRespVO | null>({
     url: '/hrm/employee/salary-card/get',
     params: { employeeId }
   })

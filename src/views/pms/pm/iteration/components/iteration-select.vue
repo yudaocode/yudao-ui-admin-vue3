@@ -35,11 +35,23 @@ async function loadIterationList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => iterationList.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、')
+}
+
 watch(() => props.projectId, loadIterationList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     clearable
     :collapse-tags="multiple"
@@ -50,11 +62,11 @@ watch(() => props.projectId, loadIterationList, { immediate: true })
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option
+    <ElOption
       v-for="iteration in iterationList"
       :key="iteration.id"
       :label="iteration.name"
       :value="iteration.id!"
     />
-  </el-select>
+  </ElSelect>
 </template>

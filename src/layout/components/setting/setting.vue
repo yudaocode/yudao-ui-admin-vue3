@@ -234,14 +234,14 @@ function clear() {
 
     <ElDivider />
     <div>
-      <el-button class="w-full" type="primary" @click="copyConfig">
+      <ElButton class="w-full" type="primary" @click="copyConfig">
         {{ t('setting.copy') }}
-      </el-button>
+      </ElButton>
     </div>
     <div class="mt-5px">
-      <el-button class="w-full" type="danger" @click="clear">
+      <ElButton class="w-full" type="danger" @click="clear">
         {{ t('setting.clearAndReset') }}
-      </el-button>
+      </ElButton>
     </div>
   </ElDrawer>
 </template>

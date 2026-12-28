@@ -12,9 +12,22 @@ defineProps<{
   references: string[] // 可引用变量
 }>()
 
+const emit = defineEmits<{
+  'resource-name': [id: number, name: string] // 选择模型后回传名称，用于节点卡片摘要
+}>()
+
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.MINDMAP]
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>()
+
+/** 选择模型：回传名称 */
+function handleModelChange(id?: number) {
+  const name = modelSelectRef.value?.format(id)
+  if (id && name) {
+    emit('resource-name', id, name)
+  }
+}
 
 /** 点击变量：追加到主题 */
 function handleInsert(reference: string) {
@@ -23,25 +36,27 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="对话模型" required>
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="对话模型" required>
       <ModelSelect
+        ref="modelSelectRef"
         v-model="config.modelId"
         class="w-full"
         :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
+        @change="handleModelChange"
       />
-    </el-form-item>
-    <el-form-item label="主题" required>
-      <el-input
+    </ElFormItem>
+    <ElFormItem label="主题" required>
+      <ElInput
         v-model="config.prompt"
         type="textarea"
         :rows="6"
         placeholder="例如：把 {{llm_1.text}} 整理成思维导图"
       />
-    </el-form-item>
-    <el-form-item label="超时（秒）">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
         v-model="config.timeoutSeconds"
         class="!w-full"
         :min="1"
@@ -51,7 +66,7 @@ function handleInsert(reference: string) {
         controls-position="right"
         :placeholder="`默认 ${timeout.default}`"
       />
-    </el-form-item>
+    </ElFormItem>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       复用思维导图：记录在「我的思维导图」，用量记入请求日志；失败不重试，停止、超时会取消生成
     </div>
@@ -61,5 +76,5 @@ function handleInsert(reference: string) {
       >、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

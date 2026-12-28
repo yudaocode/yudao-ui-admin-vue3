@@ -12,13 +12,13 @@ import {
 } from '@/api/wms/md/item/category'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { generateWmsCode } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsItemCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -33,11 +33,14 @@ const formData = ref<Partial<WmsItemCategorySaveReqVO>>({
   status: CommonStatusEnum.ENABLE
 })
 const formRules = reactive<FormRules<WmsItemCategorySaveReqVO>>({
-  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'blur' }],
+  parentId: [{ required: true, message: '上级分类不能为空', trigger: 'change' }],
   code: [{ required: true, message: '分类编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
+  name: [
+    { required: true, message: '分类名称不能为空', trigger: 'blur' },
+    { max: 30, message: '分类名称长度不能超过 30 个字符', trigger: 'blur' }
+  ],
   sort: [{ required: true, message: '显示排序不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const categoryTree = ref<Tree[]>([]) // 上级分类树
@@ -65,7 +68,7 @@ async function open(id?: number, parentId?: number) {
 /** 加载上级分类树 */
 async function getTree() {
   categoryTree.value = []
-  const data = await getSimpleItemCategoryList()
+  const data = buildStatusOptions(await getSimpleItemCategoryList())
   const category: Tree = { id: 0, name: '顶级分类', children: [] }
   category.children = handleTree(data, 'id', 'parentId')
   categoryTree.value.push(category)
@@ -84,11 +87,10 @@ async function submitForm() {
     const data = formData.value as WmsItemCategorySaveReqVO
     if (formData.value.id) {
       await updateItemCategory(data)
-      message.success(t('common.updateSuccess'))
     } else {
       await createItemCategory(data)
-      message.success(t('common.createSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -116,15 +118,15 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="80px"
     >
-      <el-form-item label="上级分类" prop="parentId">
-        <el-tree-select
+      <ElFormItem label="上级分类" prop="parentId">
+        <ElTreeSelect
           v-model="formData.parentId"
           :data="categoryTree"
           :props="defaultProps"
@@ -132,39 +134,34 @@ defineExpose({ open })
           default-expand-all
           placeholder="请选择上级分类"
         />
-      </el-form-item>
-      <el-form-item label="分类编号" prop="code">
-        <el-input v-model="formData.code" maxlength="20" placeholder="请输入分类编号">
+      </ElFormItem>
+      <ElFormItem label="分类编号" prop="code">
+        <ElInput v-model="formData.code" maxlength="20" placeholder="请输入分类编号">
           <template #append>
-            <el-button @click="formData.code = generateWmsCode('C')">生成</el-button>
+            <ElButton @click="formData.code = generateWmsCode('C')">生成</ElButton>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="分类名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入分类名称" />
-      </el-form-item>
-      <el-form-item label="显示排序" prop="sort">
-        <el-input-number
-          v-model="formData.sort"
-          :min="0"
-          class="!w-1/1"
-          controls-position="right"
-        />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="formData.status" clearable placeholder="请选择状态">
-          <el-option
+        </ElInput>
+      </ElFormItem>
+      <ElFormItem label="分类名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入分类名称" />
+      </ElFormItem>
+      <ElFormItem label="显示排序" prop="sort">
+        <ElInputNumber v-model="formData.sort" :min="0" class="!w-1/1" controls-position="right" />
+      </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSelect v-model="formData.status" clearable placeholder="请选择状态">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        </ElSelect>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -3,11 +3,11 @@
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import type { FormInstance } from 'element-plus'
 import {
-  cancelReceive,
-  claimReceive,
-  deleteReceive,
-  getReceivePage,
-  submitReceive
+  cancelOfficialDocReceive,
+  claimOfficialDocReceive,
+  deleteOfficialDocReceive,
+  getOfficialDocReceivePage,
+  submitOfficialDocReceive
 } from '@/api/oa/officialdoc/receive'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -21,7 +21,6 @@ defineOptions({ name: 'OaOfficialDocReceive' })
 
 const message = useMessage() // 消息弹窗
 const router = useRouter() // 路由
-const { t } = useI18n() // 国际化
 const userStore = useUserStore() // 当前用户
 
 const loading = ref(true) // 列表加载中
@@ -40,7 +39,7 @@ const queryFormRef = ref<FormInstance>() // 搜索表单
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getReceivePage(queryParams)
+    const data = await getOfficialDocReceivePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -76,22 +75,26 @@ function handleDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteReceive(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteOfficialDocReceive(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 提交审批 */
 async function handleSubmit(id: number) {
   try {
     await message.confirm('确认提交当前公文？')
-    await submitReceive(id)
-    message.success('提交成功')
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  await submitOfficialDocReceive(id)
+  message.success('提交成功')
+  await handleRefresh()
 }
 
 /** 查看审批进度 */
@@ -107,17 +110,19 @@ async function handleCancel(id: number) {
   try {
     // 撤销的二次确认
     await message.confirm('确认撤销审批吗？')
-    // 发起撤销
-    await cancelReceive(id)
-    message.success('撤销成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起撤销
+  await cancelOfficialDocReceive(id)
+  message.success('撤销成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 签收公文 */
 async function handleClaim(id: number) {
-  await claimReceive(id)
+  await claimOfficialDocReceive(id)
   message.success('签收成功')
   await handleRefresh()
 }
@@ -127,114 +132,114 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【流程】公文管理" url="https://doc.iocoder.cn/oa/official-doc/" />
+  <DocAlert title="【流程】公文管理" url="https://doc.iocoder.cn/oa/official-doc/" />
   <!-- 搜索工作栏 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
       label-width="80px"
       class="-mb-15px"
     >
-      <el-form-item label="公文标题" prop="title">
-        <el-input
+      <ElFormItem label="公文标题" prop="title">
+        <ElInput
           v-model="queryParams.title"
           placeholder="请输入公文标题"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="来文字号" prop="documentNo">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="来文字号" prop="documentNo">
+        <ElInput
           v-model="queryParams.documentNo"
           placeholder="请输入来文字号"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="流程状态" prop="status">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="流程状态" prop="status">
+        <ElSelect
           v-model="queryParams.status"
           placeholder="请选择流程状态"
           clearable
           class="!w-240px"
         >
-          <el-option label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
-          <el-option
+          <ElOption label="未提交" :value="BpmProcessInstanceStatus.NOT_START" />
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" /> 重置</ElButton>
+        <ElButton
           v-hasPermi="['oa:officialdoc-receive:create']"
           type="primary"
           plain
           @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 公文收文列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="单据编号" min-width="190">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="单据编号" min-width="190">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
+          <ElButton link type="primary" @click="handleDetail(row.id)">{{ row.no }}</ElButton>
         </template>
-      </el-table-column>
-      <el-table-column label="公文标题" prop="title" min-width="190" show-overflow-tooltip />
-      <el-table-column label="来文字号" prop="documentNo" min-width="190" />
-      <el-table-column label="密级" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="公文标题" prop="title" min-width="190" show-overflow-tooltip />
+      <ElTableColumn label="来文字号" prop="documentNo" min-width="190" />
+      <ElTableColumn label="密级" min-width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL" :value="row.secrecyLevel" />
         </template>
-      </el-table-column>
-      <el-table-column label="紧急程度" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="紧急程度" min-width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL" :value="row.urgencyLevel" />
         </template>
-      </el-table-column>
-      <el-table-column label="收文类型" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="收文类型" min-width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_OFFICIAL_DOC_RECEIVE_TYPE" :value="row.receiveType" />
         </template>
-      </el-table-column>
-      <el-table-column label="收文部门" prop="receiveDeptName" min-width="120" />
-      <el-table-column label="主办人" prop="handlerName" min-width="120" />
-      <el-table-column label="办理状态" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="收文部门" prop="receiveDeptName" min-width="120" />
+      <ElTableColumn label="主办人" prop="handlerName" min-width="120" />
+      <ElTableColumn label="办理状态" min-width="120">
         <template #default="{ row }">
           <DictTag :type="DICT_TYPE.OA_OFFICIAL_DOC_HANDLE_STATUS" :value="row.handleStatus" />
         </template>
-      </el-table-column>
-      <el-table-column label="流程状态" min-width="120">
+      </ElTableColumn>
+      <ElTableColumn label="流程状态" min-width="120">
         <template #default="{ row }">
-          <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
+          <ElTag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
             未提交
-          </el-tag>
+          </ElTag>
           <DictTag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         prop="createTime"
         min-width="190"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="操作" fixed="right" width="180">
+      <ElTableColumn label="操作" fixed="right" width="180">
         <template #default="{ row }">
-          <el-button
+          <ElButton
             v-if="row.processInstanceId"
             v-hasPermi="['oa:officialdoc-receive:query']"
             link
@@ -242,8 +247,8 @@ onMounted(handleRefresh)
             @click="handleProcessDetail(row)"
           >
             审批进度
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.status === BpmProcessInstanceStatus.NOT_START &&
               row.receiveType === 0 &&
@@ -255,8 +260,8 @@ onMounted(handleRefresh)
             @click="handleSubmit(row.id)"
           >
             提交
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.sendId &&
               !row.creator &&
@@ -268,8 +273,8 @@ onMounted(handleRefresh)
             @click="handleClaim(row.id)"
           >
             签收
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.sendId && row.creator && row.handleStatus !== OaOfficialDocHandleStatus.WAIT_CLAIM
             "
@@ -277,8 +282,8 @@ onMounted(handleRefresh)
             disabled
           >
             已签收
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.status === BpmProcessInstanceStatus.NOT_START &&
               row.receiveType === 0 &&
@@ -290,8 +295,8 @@ onMounted(handleRefresh)
             @click="handleForm(row.id)"
           >
             修改
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               row.status === BpmProcessInstanceStatus.RUNNING &&
               row.creator === String(userStore.getUser.id)
@@ -302,8 +307,8 @@ onMounted(handleRefresh)
             @click="handleCancel(row.id)"
           >
             撤销
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="
               [
                 BpmProcessInstanceStatus.NOT_START,
@@ -317,10 +322,10 @@ onMounted(handleRefresh)
             @click="handleDelete(row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:page="queryParams.pageNo"

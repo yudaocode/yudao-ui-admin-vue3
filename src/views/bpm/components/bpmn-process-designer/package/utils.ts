@@ -54,6 +54,15 @@ export function createScriptObject(options, prefix) {
   return bpmnInstances().moddle.create(`${prefix}:Script`, scriptConfig)
 }
 
+/** 获取元素当前的扩展元素，排除指定类型。保存前实时读取，避免用旧数据覆盖其它面板的修改 */
+export function getOtherExtensions(element, excludeTypes: string[]): any[] {
+  return (
+    element.businessObject?.extensionElements?.values?.filter(
+      (ex) => !excludeTypes.includes(ex.$type)
+    ) ?? []
+  )
+}
+
 /** 更新元素扩展属性 */
 export function updateElementExtensions(element, extensionList) {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {

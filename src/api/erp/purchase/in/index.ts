@@ -7,7 +7,7 @@ export interface ErpPurchaseInPageReqVO extends PageParam {
   inTime?: string[] // 入库时间
   remark?: string // 备注
   status?: number // 入库状态，参见 ErpAuditStatus 枚举
-  creator?: string // 创建者
+  creator?: number // 创建者
   productId?: number // 产品编号
   warehouseId?: number // 仓库编号
   accountId?: number // 结算账号编号
@@ -98,7 +98,7 @@ export const getPurchaseInPage = async (params: ErpPurchaseInPageReqVO) => {
 
 /** 查询采购入库 */
 export const getPurchaseIn = async (id: number) => {
-  return await request.get<ErpPurchaseInRespVO>({ url: `/erp/purchase-in/get?id=` + id })
+  return await request.get<ErpPurchaseInRespVO | null>({ url: `/erp/purchase-in/get?id=` + id })
 }
 
 /** 新增采购入库 */
@@ -122,7 +122,7 @@ export const updatePurchaseInStatus = async (id: number, status: number) => {
   })
 }
 
-/** 删除采购入库 */
+/** 批量删除采购入库 */
 export const deletePurchaseIn = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/purchase-in/delete`,

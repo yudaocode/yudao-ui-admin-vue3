@@ -5,7 +5,7 @@ import { parseId } from '@/utils'
 
 defineOptions({ name: 'FmsVoucherWordSelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: number
     options: FmsVoucherWordRespVO[]
@@ -30,10 +30,19 @@ const emit = defineEmits<{
 function handleChange(value: unknown) {
   emit('update:modelValue', parseId(value))
 }
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return props.options.find((item) => item.id === id)?.name ?? ''
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :clearable="clearable"
     :disabled="disabled"
     :filterable="filterable"
@@ -41,6 +50,6 @@ function handleChange(value: unknown) {
     :placeholder="placeholder"
     @update:model-value="handleChange"
   >
-    <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
-  </el-select>
+    <ElOption v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
+  </ElSelect>
 </template>

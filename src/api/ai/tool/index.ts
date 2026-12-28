@@ -77,7 +77,7 @@ export const getTool = async (id: number) => {
 
 /** 查询【我的】工具 */
 export const getToolMy = async (id: number) => {
-  return await request.get<AiToolRespVO>({ url: '/ai/tool/get-my?id=' + id })
+  return await request.get<AiToolRespVO | null>({ url: '/ai/tool/get-my?id=' + id })
 }
 
 /** 查询工具精简列表 */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
+import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file/permission'
 import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { saveFilePermission } from '@/api/oa/file/permission'
@@ -16,9 +16,9 @@ const emit = defineEmits<{
 const message = useMessage()
 const { t } = useI18n()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
-const formData = ref<OaFilePermissionRespVO>({
+const formData = ref<OaFilePermissionSaveReqVO & { id?: number }>({
   id: undefined,
   nodeId: 0,
   subjectType: OA_FILE_SUBJECT_TYPE.USER,
@@ -37,7 +37,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(nodeId: number, row?: OaFilePermissionRespVO) {
   dialogVisible.value = true
-  dialogTitle.value = t(row ? 'action.update' : 'action.create') + '共享'
+  title.value = t(row ? 'action.update' : 'action.create') + '共享'
   resetForm(nodeId)
   // 修改时回显已有授权，仅调整权限、继承和到期时间
   if (row) {
@@ -62,7 +62,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     await saveFilePermission(formData.value)
-    message.success(t(formData.value.id ? 'common.updateSuccess' : 'common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     emit('success')
   } finally {
@@ -72,7 +72,6 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm(nodeId: number) {
-  formRef.value?.resetFields()
   formData.value = {
     id: undefined,
     nodeId,
@@ -82,6 +81,7 @@ function resetForm(nodeId: number) {
     inherit: true,
     expireTime: undefined
   }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */
@@ -89,34 +89,34 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="700px">
-    <el-form
+  <Dialog v-model="dialogVisible" :title="title" width="700px">
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="共享类型" prop="subjectType">
-            <el-select
+      <ElRow :gutter="20">
+        <ElCol :span="12">
+          <ElFormItem label="共享类型" prop="subjectType">
+            <ElSelect
               v-model="formData.subjectType"
               placeholder="请选择共享类型"
               @change="handleSubjectTypeChange"
               :disabled="!!formData.id"
             >
-              <el-option
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_SUBJECT_TYPE)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="共享对象" prop="subjectId">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="共享对象" prop="subjectId">
             <UserSelect
               v-if="formData.subjectType === OA_FILE_SUBJECT_TYPE.USER"
               v-model="formData.subjectId"
@@ -128,37 +128,37 @@ defineExpose({ open })
               :disabled="!!formData.id"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="权限" prop="level">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="权限" prop="level">
             <template #label>
               <Tooltip
                 title="权限"
                 message="查看权限仅可查看文件信息，预览和下载需选择更高权限；管理权限可改名、编辑和管理共享，删除、移动仍由文件所有者操作。"
               />
             </template>
-            <el-select v-model="formData.level" placeholder="请选择权限">
-              <el-option
+            <ElSelect v-model="formData.level" placeholder="请选择权限">
+              <ElOption
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_PERMISSION_LEVEL)"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="继承权限" prop="inherit">
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="继承权限" prop="inherit">
             <template #label>
               <Tooltip title="继承权限" message="开启后对子项生效，关闭后子项需单独授权。" />
             </template>
-            <el-switch v-model="formData.inherit" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="到期时间" prop="expireTime">
-            <el-date-picker
+            <ElSwitch v-model="formData.inherit" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="到期时间" prop="expireTime">
+            <ElDatePicker
               v-model="formData.expireTime"
               type="datetime"
               value-format="YYYY-MM-DD HH:mm:ss"
@@ -166,14 +166,14 @@ defineExpose({ open })
               clearable
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
 
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

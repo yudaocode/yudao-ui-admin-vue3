@@ -2,10 +2,9 @@
 import type { GroupLite } from '../../../../types'
 import type { GroupMemberLite } from '../../../../components/group'
 
-import { ref, watch, nextTick, computed, provide } from 'vue'
+import { watch, nextTick, computed, provide } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import {
   getMemberDisplayName,
   isGroupQuit,
@@ -104,23 +103,21 @@ const isChannel = computed(
   () => conversationStore.activeConversation?.type === ImConversationType.CHANNEL
 )
 
-/** 当前激活会话是否历史退群群：禁群通话、隐藏群申请横幅等操作入口；聊天历史、群名头像照常展示 */
 const isQuitGroup = computed(() => {
   const conversation = conversationStore.activeConversation
   return (
     conversation?.type === ImConversationType.GROUP &&
     isGroupQuit(groupStore.getGroup(conversation.targetId))
   )
-})
+}) // 当前激活会话是否历史退群群：禁群通话、隐藏群申请横幅等操作入口；聊天历史、群名头像照常展示
 
-/** 私聊会话且对端不是有效好友（本端 friend 记录缺失或 DISABLE）；单边删除语义下「被对方删除」不触发本端横幅 */
 const showNotFriendBanner = computed(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.PRIVATE) {
     return false
   }
   return !friendStore.isActiveFriend(conversation.targetId)
-})
+}) // 私聊会话且对端不是有效好友（本端 friend 记录缺失或 DISABLE）；单边删除语义下「被对方删除」不触发本端横幅
 
 /** 点击「对方还不是你的朋友」胶囊：打开 UserInfoCard，引导用户重新添加 */
 function handleNotFriendClick(event: MouseEvent) {
@@ -594,16 +591,16 @@ watch(
           </span>
           <div class="flex gap-3 items-center">
             <!-- 聊天历史 -->
-            <el-tooltip content="聊天历史" placement="bottom">
+            <ElTooltip content="聊天历史" placement="bottom">
               <Icon
                 icon="ep:chat-dot-round"
                 :size="20"
                 class="message-panel__header-icon cursor-pointer"
                 @click="historyDialogRef?.open()"
               />
-            </el-tooltip>
+            </ElTooltip>
             <!-- 通话入口：私聊弹「语音 / 视频」popover；群聊直接进选人弹窗 -->
-            <el-popover
+            <ElPopover
               v-if="isPrivate"
               v-model:visible="callPopoverVisible"
               placement="bottom-end"
@@ -634,17 +631,17 @@ watch(
                   <span>视频通话</span>
                 </div>
               </div>
-            </el-popover>
-            <el-tooltip v-else-if="!isQuitGroup" content="通话" placement="bottom">
+            </ElPopover>
+            <ElTooltip v-else-if="!isQuitGroup" content="通话" placement="bottom">
               <Icon
                 icon="ant-design:phone-outlined"
                 :size="20"
                 class="message-panel__header-icon cursor-pointer"
                 @click="handleGroupCall"
               />
-            </el-tooltip>
+            </ElTooltip>
             <!-- 信息抽屉入口：群聊有，私聊仅在对方是好友时显示（非好友会话抽屉内容为空，没意义） -->
-            <el-tooltip
+            <ElTooltip
               v-if="isGroup || (isPrivate && !showNotFriendBanner)"
               :content="isGroup ? '群聊信息' : '聊天信息'"
               placement="bottom"
@@ -655,7 +652,7 @@ watch(
                 class="message-panel__header-icon cursor-pointer"
                 @click="toggleSide"
               />
-            </el-tooltip>
+            </ElTooltip>
           </div>
         </div>
 

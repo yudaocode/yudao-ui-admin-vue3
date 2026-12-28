@@ -73,36 +73,30 @@ function selectMaterial(item: any) {
     <div class="select-item" v-if="reply.url">
       <img class="material-img" :src="reply.url" />
       <p class="item-name" v-if="reply.name">{{ reply.name }}</p>
-      <el-row class="ope-row" justify="center">
-        <el-button type="danger" circle @click="onDelete">
+      <ElRow class="ope-row" justify="center">
+        <ElButton type="danger" circle @click="onDelete">
           <Icon icon="ep:delete" />
-        </el-button>
-      </el-row>
+        </ElButton>
+      </ElRow>
     </div>
     <!-- 情况二：未做完上述操作 -->
-    <el-row v-else style="text-align: center" align="middle">
+    <ElRow v-else style="text-align: center" align="middle">
       <!-- 选择素材 -->
-      <el-col :span="12" class="col-select">
-        <el-button type="success" @click="showDialog = true">
+      <ElCol :span="12" class="col-select">
+        <ElButton type="success" @click="showDialog = true">
           素材库选择 <Icon icon="ep:circle-check" />
-        </el-button>
-        <el-dialog
-          title="选择图片"
-          v-model="showDialog"
-          width="90%"
-          append-to-body
-          destroy-on-close
-        >
+        </ElButton>
+        <ElDialog title="选择图片" v-model="showDialog" width="90%" append-to-body destroy-on-close>
           <WxMaterialSelect
             type="image"
             :account-id="reply.accountId"
             @select-material="selectMaterial"
           />
-        </el-dialog>
-      </el-col>
+        </ElDialog>
+      </ElCol>
       <!-- 文件上传 -->
-      <el-col :span="12" class="col-add">
-        <el-upload
+      <ElCol :span="12" class="col-add">
+        <ElUpload
           :http-request="uploadRequest"
           multiple
           :limit="1"
@@ -110,15 +104,15 @@ function selectMaterial(item: any) {
           :before-upload="beforeImageUpload"
           :on-success="onUploadSuccess"
         >
-          <el-button type="primary">上传图片</el-button>
+          <ElButton type="primary">上传图片</ElButton>
           <template #tip>
             <span>
               <div class="el-upload__tip">支持 bmp/png/jpeg/jpg/gif 格式，大小不超过 2M</div>
             </span>
           </template>
-        </el-upload>
-      </el-col>
-    </el-row>
+        </ElUpload>
+      </ElCol>
+    </ElRow>
   </div>
 </template>
 

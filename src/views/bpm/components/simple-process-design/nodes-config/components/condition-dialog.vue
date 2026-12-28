@@ -54,13 +54,13 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="条件配置" width="600px" :fullscreen="false">
     <div class="h-410px">
-      <el-scrollbar wrap-class="h-full">
+      <ElScrollbar wrap-class="h-full">
         <Condition ref="conditionRef" v-model="condition" />
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
     <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -30,111 +30,111 @@ onMounted(async () => {
 
 <template>
   <ComponentContainerProperty v-model="formData.style">
-    <el-form label-width="80px" :model="formData">
-      <el-card header="秒杀活动" class="property-group" shadow="never">
+    <ElForm label-width="80px" :model="formData">
+      <ElCard header="秒杀活动" class="property-group" shadow="never">
         <SeckillShowcase v-model="formData.activityIds" />
-      </el-card>
-      <el-card header="商品样式" class="property-group" shadow="never">
-        <el-form-item label="布局" prop="layoutType">
-          <el-radio-group v-model="formData.layoutType">
-            <el-tooltip class="item" content="单列大图" placement="bottom">
-              <el-radio-button value="oneColBigImg">
+      </ElCard>
+      <ElCard header="商品样式" class="property-group" shadow="never">
+        <ElFormItem label="布局" prop="layoutType">
+          <ElRadioGroup v-model="formData.layoutType">
+            <ElTooltip class="item" content="单列大图" placement="bottom">
+              <ElRadioButton value="oneColBigImg">
                 <Icon icon="fluent:text-column-one-24-filled" />
-              </el-radio-button>
-            </el-tooltip>
-            <el-tooltip class="item" content="单列小图" placement="bottom">
-              <el-radio-button value="oneColSmallImg">
+              </ElRadioButton>
+            </ElTooltip>
+            <ElTooltip class="item" content="单列小图" placement="bottom">
+              <ElRadioButton value="oneColSmallImg">
                 <Icon icon="fluent:text-column-two-left-24-filled" />
-              </el-radio-button>
-            </el-tooltip>
-            <el-tooltip class="item" content="双列" placement="bottom">
-              <el-radio-button value="twoCol">
+              </ElRadioButton>
+            </ElTooltip>
+            <ElTooltip class="item" content="双列" placement="bottom">
+              <ElRadioButton value="twoCol">
                 <Icon icon="fluent:text-column-two-24-filled" />
-              </el-radio-button>
-            </el-tooltip>
+              </ElRadioButton>
+            </ElTooltip>
             <!--<el-tooltip class="item" content="三列" placement="bottom">
               <el-radio-button value="threeCol">
                 <Icon icon="fluent:text-column-three-24-filled" />
               </el-radio-button>
             </el-tooltip>-->
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="商品名称" prop="fields.name.show">
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="商品名称" prop="fields.name.show">
           <div class="flex gap-8px">
             <ColorInput v-model="formData.fields.name.color" />
-            <el-checkbox v-model="formData.fields.name.show" />
+            <ElCheckbox v-model="formData.fields.name.show" />
           </div>
-        </el-form-item>
-        <el-form-item label="商品简介" prop="fields.introduction.show">
+        </ElFormItem>
+        <ElFormItem label="商品简介" prop="fields.introduction.show">
           <div class="flex gap-8px">
             <ColorInput v-model="formData.fields.introduction.color" />
-            <el-checkbox v-model="formData.fields.introduction.show" />
+            <ElCheckbox v-model="formData.fields.introduction.show" />
           </div>
-        </el-form-item>
-        <el-form-item label="商品价格" prop="fields.price.show">
+        </ElFormItem>
+        <ElFormItem label="商品价格" prop="fields.price.show">
           <div class="flex gap-8px">
             <ColorInput v-model="formData.fields.price.color" />
-            <el-checkbox v-model="formData.fields.price.show" />
+            <ElCheckbox v-model="formData.fields.price.show" />
           </div>
-        </el-form-item>
-        <el-form-item label="市场价" prop="fields.marketPrice.show">
+        </ElFormItem>
+        <ElFormItem label="市场价" prop="fields.marketPrice.show">
           <div class="flex gap-8px">
             <ColorInput v-model="formData.fields.marketPrice.color" />
-            <el-checkbox v-model="formData.fields.marketPrice.show" />
+            <ElCheckbox v-model="formData.fields.marketPrice.show" />
           </div>
-        </el-form-item>
-        <el-form-item label="商品销量" prop="fields.salesCount.show">
+        </ElFormItem>
+        <ElFormItem label="商品销量" prop="fields.salesCount.show">
           <div class="flex gap-8px">
             <ColorInput v-model="formData.fields.salesCount.color" />
-            <el-checkbox v-model="formData.fields.salesCount.show" />
+            <ElCheckbox v-model="formData.fields.salesCount.show" />
           </div>
-        </el-form-item>
-        <el-form-item label="商品库存" prop="fields.stock.show">
+        </ElFormItem>
+        <ElFormItem label="商品库存" prop="fields.stock.show">
           <div class="flex gap-8px">
             <ColorInput v-model="formData.fields.stock.color" />
-            <el-checkbox v-model="formData.fields.stock.show" />
+            <ElCheckbox v-model="formData.fields.stock.show" />
           </div>
-        </el-form-item>
-      </el-card>
-      <el-card header="角标" class="property-group" shadow="never">
-        <el-form-item label="角标" prop="badge.show">
-          <el-switch v-model="formData.badge.show" />
-        </el-form-item>
-        <el-form-item label="角标" prop="badge.imgUrl" v-if="formData.badge.show">
+        </ElFormItem>
+      </ElCard>
+      <ElCard header="角标" class="property-group" shadow="never">
+        <ElFormItem label="角标" prop="badge.show">
+          <ElSwitch v-model="formData.badge.show" />
+        </ElFormItem>
+        <ElFormItem label="角标" prop="badge.imgUrl" v-if="formData.badge.show">
           <ImageUpload v-model="formData.badge.imgUrl" height="44px" width="72px">
             <template #tip> 建议尺寸：36 * 22</template>
           </ImageUpload>
-        </el-form-item>
-      </el-card>
-      <el-card header="按钮" class="property-group" shadow="never">
-        <el-form-item label="按钮类型" prop="btnBuy.type">
-          <el-radio-group v-model="formData.btnBuy.type">
-            <el-radio-button value="text">文字</el-radio-button>
-            <el-radio-button value="img">图片</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
+        </ElFormItem>
+      </ElCard>
+      <ElCard header="按钮" class="property-group" shadow="never">
+        <ElFormItem label="按钮类型" prop="btnBuy.type">
+          <ElRadioGroup v-model="formData.btnBuy.type">
+            <ElRadioButton value="text">文字</ElRadioButton>
+            <ElRadioButton value="img">图片</ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
         <template v-if="formData.btnBuy.type === 'text'">
-          <el-form-item label="按钮文字" prop="btnBuy.text">
-            <el-input v-model="formData.btnBuy.text" />
-          </el-form-item>
-          <el-form-item label="左侧背景" prop="btnBuy.bgBeginColor">
+          <ElFormItem label="按钮文字" prop="btnBuy.text">
+            <ElInput v-model="formData.btnBuy.text" />
+          </ElFormItem>
+          <ElFormItem label="左侧背景" prop="btnBuy.bgBeginColor">
             <ColorInput v-model="formData.btnBuy.bgBeginColor" />
-          </el-form-item>
-          <el-form-item label="右侧背景" prop="btnBuy.bgEndColor">
+          </ElFormItem>
+          <ElFormItem label="右侧背景" prop="btnBuy.bgEndColor">
             <ColorInput v-model="formData.btnBuy.bgEndColor" />
-          </el-form-item>
+          </ElFormItem>
         </template>
         <template v-else>
-          <el-form-item label="图片" prop="btnBuy.imgUrl">
+          <ElFormItem label="图片" prop="btnBuy.imgUrl">
             <ImageUpload v-model="formData.btnBuy.imgUrl" height="56px" width="56px">
               <template #tip> 建议尺寸：56 * 56</template>
             </ImageUpload>
-          </el-form-item>
+          </ElFormItem>
         </template>
-      </el-card>
-      <el-card header="商品样式" class="property-group" shadow="never">
-        <el-form-item label="上圆角" prop="borderRadiusTop">
-          <el-slider
+      </ElCard>
+      <ElCard header="商品样式" class="property-group" shadow="never">
+        <ElFormItem label="上圆角" prop="borderRadiusTop">
+          <ElSlider
             v-model="formData.borderRadiusTop"
             :max="100"
             :min="0"
@@ -142,9 +142,9 @@ onMounted(async () => {
             input-size="small"
             :show-input-controls="false"
           />
-        </el-form-item>
-        <el-form-item label="下圆角" prop="borderRadiusBottom">
-          <el-slider
+        </ElFormItem>
+        <ElFormItem label="下圆角" prop="borderRadiusBottom">
+          <ElSlider
             v-model="formData.borderRadiusBottom"
             :max="100"
             :min="0"
@@ -152,9 +152,9 @@ onMounted(async () => {
             input-size="small"
             :show-input-controls="false"
           />
-        </el-form-item>
-        <el-form-item label="间隔" prop="space">
-          <el-slider
+        </ElFormItem>
+        <ElFormItem label="间隔" prop="space">
+          <ElSlider
             v-model="formData.space"
             :max="100"
             :min="0"
@@ -162,8 +162,8 @@ onMounted(async () => {
             input-size="small"
             :show-input-controls="false"
           />
-        </el-form-item>
-      </el-card>
-    </el-form>
+        </ElFormItem>
+      </ElCard>
+    </ElForm>
   </ComponentContainerProperty>
 </template>

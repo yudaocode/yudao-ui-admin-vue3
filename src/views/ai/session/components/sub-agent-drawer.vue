@@ -97,7 +97,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer
+  <ElDrawer
     v-model="visible"
     :title="title"
     size="min(720px, 92vw)"
@@ -133,7 +133,7 @@ defineExpose({ open })
           />
         </div>
       </template>
-      <el-empty v-if="!loading && list.length === 0" description="暂无内容" />
+      <ElEmpty v-if="!loading && list.length === 0" description="暂无内容" />
     </div>
-  </el-drawer>
+  </ElDrawer>
 </template>

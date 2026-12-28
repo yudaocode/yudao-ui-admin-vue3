@@ -57,7 +57,7 @@ async function handleRefresh() {
 
 /** 新增团队成员 */
 function handleForm() {
-  formRef.value?.open('create', props.bizType, props.bizId!)
+  formRef.value?.open(props.bizType, props.bizId!)
 }
 
 /** 编辑团队成员 */
@@ -71,7 +71,6 @@ function handleUpdate() {
     return
   }
   formRef.value?.openUpdateLevel(
-    'update',
     props.bizType,
     props.bizId!,
     multipleSelection.value[0].id!,
@@ -85,7 +84,11 @@ async function handleDelete() {
     message.warning('请先选择团队成员后操作！')
     return
   }
-  await message.delConfirm()
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
   // 发起删除
   const ids = multipleSelection.value.map((item) => item.id)
   await deletePermissionList(ids)
@@ -117,7 +120,11 @@ async function handleQuit() {
   if (!userPermission) {
     return
   }
-  await message.confirm('确定要退出团队吗？')
+  try {
+    await message.confirm('确定要退出团队吗？')
+  } catch {
+    return
+  }
   await deleteSelfPermission(userPermission.id!)
   message.success('退出团队成员成功！')
   emit('quitTeam')
@@ -168,25 +175,25 @@ defineExpose({ handleForm, validateOwnerUser, validateWrite, isPool })
 
 <template>
   <!-- 操作栏 -->
-  <el-row v-if="showAction" justify="end">
-    <el-button v-if="validateOwnerUser" type="primary" @click="handleForm">
+  <ElRow v-if="showAction" justify="end">
+    <ElButton v-if="validateOwnerUser" type="primary" @click="handleForm">
       <Icon class="mr-5px" icon="ep:plus" />
       新增
-    </el-button>
-    <el-button v-if="validateOwnerUser" @click="handleUpdate">
+    </ElButton>
+    <ElButton v-if="validateOwnerUser" @click="handleUpdate">
       <Icon class="mr-5px" icon="ep:edit" />
       编辑
-    </el-button>
-    <el-button v-if="validateOwnerUser" @click="handleDelete">
+    </ElButton>
+    <ElButton v-if="validateOwnerUser" @click="handleDelete">
       <Icon class="mr-5px" icon="ep:delete" />
       移除
-    </el-button>
-    <el-button v-if="!validateOwnerUser && list.length > 0" type="danger" @click="handleQuit">
+    </ElButton>
+    <ElButton v-if="!validateOwnerUser && list.length > 0" type="danger" @click="handleQuit">
       退出团队
-    </el-button>
-  </el-row>
+    </ElButton>
+  </ElRow>
   <!-- 团队成员展示 -->
-  <el-table
+  <ElTable
     ref="elTableRef"
     v-loading="loading"
     :data="list"
@@ -195,22 +202,22 @@ defineExpose({ handleForm, validateOwnerUser, validateWrite, isPool })
     class="mt-20px"
     @selection-change="handleSelectionChange"
   >
-    <el-table-column type="selection" width="55" />
-    <el-table-column align="center" label="姓名" prop="nickname" />
-    <el-table-column align="center" label="部门" prop="deptName" />
-    <el-table-column align="center" label="岗位" prop="postNames" />
-    <el-table-column align="center" label="权限级别" prop="level">
+    <ElTableColumn type="selection" width="55" />
+    <ElTableColumn align="center" label="姓名" prop="nickname" />
+    <ElTableColumn align="center" label="部门" prop="deptName" />
+    <ElTableColumn align="center" label="岗位" prop="postNames" />
+    <ElTableColumn align="center" label="权限级别" prop="level">
       <template #default="{ row }">
         <DictTag :type="DICT_TYPE.CRM_PERMISSION_LEVEL" :value="row.level" />
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       :formatter="dateTimeColumnFormatter"
       align="center"
       label="加入时间"
       prop="createTime"
     />
-  </el-table>
+  </ElTable>
 
   <!-- 表单弹窗 -->
   <CrmPermissionForm ref="formRef" @success="handleRefresh" />

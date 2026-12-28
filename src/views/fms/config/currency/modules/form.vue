@@ -14,7 +14,6 @@ interface FmsCurrencyFormData extends FmsCurrencySaveReqVO {
   standard: boolean
 }
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -81,11 +80,10 @@ async function submitForm() {
     formData.value.code = formData.value.code.toUpperCase()
     if (!formData.value.id) {
       await createCurrency(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateCurrency(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -113,27 +111,27 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" :title="title" width="480px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="币别编码" prop="code">
-        <el-input
+      <ElFormItem label="币别编码" prop="code">
+        <ElInput
           v-model="formData.code"
           :disabled="standardCurrency"
           maxlength="64"
           placeholder="请输入币别编码，如 USD"
           @blur="formData.code = formData.code.toUpperCase()"
         />
-      </el-form-item>
-      <el-form-item label="币别名称" prop="name">
-        <el-input v-model="formData.name" maxlength="255" placeholder="请输入币别名称" />
-      </el-form-item>
-      <el-form-item label="汇率" prop="exchangeRate">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem label="币别名称" prop="name">
+        <ElInput v-model="formData.name" maxlength="255" placeholder="请输入币别名称" />
+      </ElFormItem>
+      <ElFormItem label="汇率" prop="exchangeRate">
+        <ElInputNumber
           v-model="formData.exchangeRate"
           :disabled="standardCurrency"
           :min="0.000001"
@@ -146,11 +144,11 @@ defineExpose({ open })
         <div class="text-12px leading-24px text-[var(--el-text-color-secondary)]">
           {{ standardCurrency ? '本位币汇率固定为 1' : '按 1 单位外币折算本位币填写' }}
         </div>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

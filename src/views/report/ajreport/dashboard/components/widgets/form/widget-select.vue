@@ -60,7 +60,10 @@ function getDynamicData() {
       contextData[key] = linkageContextData[key]
     }
   })
-  return { ...dynamicData, contextData }
+  return {
+    ...dynamicData,
+    contextData
+  }
 }
 
 /** 联动目标：按源组件传来的参数重新取选项，并清空已选的值 */
@@ -127,7 +130,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-radio-group
+  <ElRadioGroup
     class="el-radio-button-custom"
     v-model="selectValue"
     size="default"
@@ -141,10 +144,10 @@ onMounted(() => {
     "
     v-if="model === '2'"
   >
-    <el-radio-button v-for="item in options" :key="item.value" :value="item.value">
+    <ElRadioButton v-for="item in options" :key="item.value" :value="item.value">
       {{ item.label }}
-    </el-radio-button>
-  </el-radio-group>
+    </ElRadioButton>
+  </ElRadioGroup>
   <anji-select
     v-else
     class="select"

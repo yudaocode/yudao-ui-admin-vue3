@@ -20,6 +20,7 @@ import type { TreeInstance } from 'element-plus'
 import { Search as iconSearch } from '@element-plus/icons-vue'
 
 import { getSimpleItemTypeList } from '@/api/mes/md/item/type'
+import { CommonStatusEnum } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'MdItemTypeTree' })
@@ -62,7 +63,7 @@ function handleNodeClick(data: MesMdItemTypeRespVO) {
 
 /** 加载分类树数据 */
 async function loadTree() {
-  const list = await getSimpleItemTypeList()
+  const list = await getSimpleItemTypeList(CommonStatusEnum.ENABLE)
   treeData.value = handleTree(list)
 }
 
@@ -85,14 +86,14 @@ defineExpose({ loadTree, clearCurrent, reset })
 </script>
 
 <template>
-  <el-input
+  <ElInput
     v-model="filterText"
     placeholder="搜索分类"
     clearable
     class="mb-12px"
     :prefix-icon="iconSearch"
   />
-  <el-tree
+  <ElTree
     ref="treeRef"
     :data="treeData"
     :props="treeProps"

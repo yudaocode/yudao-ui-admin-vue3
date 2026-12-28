@@ -1,5 +1,5 @@
 import type { TenantRespVO } from '@/api/system/tenant'
-import type { RegisterVO, TokenType, UserLoginVO } from './types'
+import type { AuthLoginReqVO, AuthLoginRespVO, AuthRegisterReqVO } from './types'
 import request from '@/config/axios'
 
 /** 登录用户的菜单信息 Response VO */
@@ -40,8 +40,8 @@ export interface AuthQrcodeCreateRespVO {
 }
 
 export interface AuthQrcodePollRespVO {
-  status: number // 状态，参见 AuthQrcodeStatusEnum 枚举
-  login?: TokenType
+  status: number // 扫码状态，参见 AuthQrcodeStatusEnum 枚举
+  login?: AuthLoginRespVO
 }
 
 export interface AuthSmsSendReqVO {
@@ -55,8 +55,8 @@ export interface AuthSmsLoginReqVO {
 }
 
 /** 登录 */
-export const login = (data: UserLoginVO) => {
-  return request.post<TokenType>({
+export const login = (data: AuthLoginReqVO) => {
+  return request.post<AuthLoginRespVO>({
     url: '/system/auth/login',
     data,
     headers: {
@@ -83,8 +83,8 @@ export const pollQrcode = (data: { qrcodeId: string; secret: string }) => {
 }
 
 /** 注册 */
-export const register = (data: RegisterVO) => {
-  return request.post<TokenType>({ url: '/system/auth/register', data })
+export const register = (data: AuthRegisterReqVO) => {
+  return request.post<AuthLoginRespVO>({ url: '/system/auth/register', data })
 }
 
 /** 使用租户名，获得租户编号 */
@@ -100,13 +100,13 @@ export const getTenantByWebsite = (website: string) => {
 }
 
 /** 登出 */
-export const loginOut = () => {
+export const logout = () => {
   return request.post<boolean>({ url: '/system/auth/logout' })
 }
 
 /** 获取用户权限信息 */
-export const getInfo = () => {
-  return request.get<AuthPermissionInfoRespVO>({
+export const getAuthPermissionInfo = () => {
+  return request.get<AuthPermissionInfoRespVO | null>({
     url: '/system/auth/get-permission-info',
     headers: {
       isVisitTenant: false
@@ -121,12 +121,12 @@ export const sendSmsCode = (data: AuthSmsSendReqVO) => {
 
 /** 短信验证码登录 */
 export const smsLogin = (data: AuthSmsLoginReqVO) => {
-  return request.post<TokenType>({ url: '/system/auth/sms-login', data })
+  return request.post<AuthLoginRespVO>({ url: '/system/auth/sms-login', data })
 }
 
 /** 社交快捷登录，使用 code 授权码 */
 export function socialLogin(type: string, code: string, state: string) {
-  return request.post<TokenType>({
+  return request.post<AuthLoginRespVO>({
     url: '/system/auth/social-login',
     data: {
       type,

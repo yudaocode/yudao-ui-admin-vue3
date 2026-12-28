@@ -16,7 +16,6 @@ import SalaryOptionForm from './modules/salary-option-form.vue'
 defineOptions({ name: 'HrmSalaryOption' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 const loading = ref(false) // 列表加载中
 const list = ref<HrmSalaryOptionRespVO[]>([]) // 工资项树
 const activeTab = ref('enterprise') // 当前工资项类型
@@ -73,7 +72,7 @@ async function handleRefresh() {
 }
 
 /** 打开新增表单 */
-function openForm(parentCode: number) {
+function handleForm(parentCode: number) {
   formRef.value?.open(parentCode)
 }
 
@@ -81,7 +80,7 @@ function openForm(parentCode: number) {
 async function handleAddOption(command: number | string, category: HrmSalaryOptionRespVO) {
   // 1. 添加自定义薪资项
   if (command === 'custom') {
-    openForm(category.code)
+    handleForm(category.code)
     return
   }
   // 2. 重新启用已移除的标准薪资项
@@ -90,7 +89,7 @@ async function handleAddOption(command: number | string, category: HrmSalaryOpti
     return
   }
   await updateSalaryOptionEnabled(option.id, true)
-  message.success(t('common.createSuccess'))
+  message.success('操作成功')
   await handleRefresh()
 }
 
@@ -99,7 +98,7 @@ async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
   try {
     // 更新启用状态
     await updateSalaryOptionEnabled(option.id, option.enabled)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await handleRefresh()
   } catch {
     // 更新失败时，恢复列表状态
@@ -112,7 +111,7 @@ async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
   try {
     // 更新显示状态
     await updateSalaryOptionVisible(option.id, option.visible)
-    message.success(t('common.updateSuccess'))
+    message.success('操作成功')
     await handleRefresh()
   } catch {
     // 更新失败时，恢复列表状态
@@ -133,17 +132,19 @@ async function handleSync() {
 async function handleDelete(option: HrmSalaryOptionRespVO) {
   try {
     await message.delConfirm()
-    // 标准薪资项仅停用，企业自定义薪资项直接删除
-    if (option.templateId) {
-      await updateSalaryOptionEnabled(option.id, false)
-    } else {
-      // 发起删除
-      await deleteSalaryOption(option.id)
-    }
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 标准薪资项仅停用，企业自定义薪资项直接删除
+  if (option.templateId) {
+    await updateSalaryOptionEnabled(option.id, false)
+  } else {
+    // 发起删除
+    await deleteSalaryOption(option.id)
+  }
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -151,7 +152,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
     url="https://doc.iocoder.cn/hrm/salary/config/"
   />
@@ -159,72 +160,72 @@ onMounted(handleRefresh)
   <!-- 列表 -->
   <ContentWrap>
     <div class="flex items-start justify-between">
-      <el-tabs v-model="activeTab" class="flex-1">
-        <el-tab-pane label="企业可选项" name="enterprise" />
-        <el-tab-pane label="系统默认项" name="system" />
-      </el-tabs>
-      <el-button
+      <ElTabs v-model="activeTab" class="flex-1">
+        <ElTabPane label="企业可选项" name="enterprise" />
+        <ElTabPane label="系统默认项" name="system" />
+      </ElTabs>
+      <ElButton
         v-hasPermi="['hrm:salary:option:update']"
         class="ml-16px"
         title="补齐并更新标准薪资项，保留已有项的启用和显示设置"
         @click="handleSync"
       >
         <Icon class="mr-5px" icon="ep:refresh" />同步标准薪资项
-      </el-button>
+      </ElButton>
     </div>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="activeList"
       :tree-props="{ children: 'children' }"
       default-expand-all
       row-key="id"
     >
-      <el-table-column label="薪资项" min-width="220" prop="name" show-overflow-tooltip />
-      <el-table-column align="center" label="类型" width="100">
+      <ElTableColumn label="薪资项" min-width="220" prop="name" show-overflow-tooltip />
+      <ElTableColumn align="center" label="类型" width="100">
         <template #default="scope">
-          <el-tag v-if="isCategory(scope.row)" type="info">分类</el-tag>
-          <el-tag v-else-if="scope.row.templateId" type="warning">标准项</el-tag>
-          <el-tag v-else>自定义项</el-tag>
+          <ElTag v-if="isCategory(scope.row)" type="info">分类</ElTag>
+          <ElTag v-else-if="scope.row.templateId" type="warning">标准项</ElTag>
+          <ElTag v-else>自定义项</ElTag>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="加减类型" prop="type" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="加减类型" prop="type" width="100">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="!isCategory(scope.row) && scope.row.type !== HrmSalaryOptionType.CALCULATED"
             :type="DICT_TYPE.HRM_SALARY_OPTION_TYPE"
             :value="scope.row.type"
           />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="计税" prop="taxEnabled" width="90">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="计税" prop="taxEnabled" width="90">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="!isCategory(scope.row)"
             :type="DICT_TYPE.HRM_SALARY_YES_NO"
             :value="scope.row.taxEnabled ? 1 : 0"
           />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         align="center"
         :label="activeTab === 'enterprise' ? '分类状态' : '显示状态'"
         width="100"
       >
         <template #default="scope">
-          <el-switch
+          <ElSwitch
             v-if="activeTab === 'enterprise' && isOptionalCategory(scope.row)"
             v-model="scope.row.enabled"
             @change="handleUpdateEnabled(scope.row)"
           />
-          <el-switch
+          <ElSwitch
             v-else-if="activeTab === 'system' && isSystemStandardOption(scope.row)"
             v-model="scope.row.visible"
             @change="handleUpdateVisible(scope.row)"
           />
         </template>
-      </el-table-column>
-      <el-table-column label="备注" min-width="180" prop="remark" show-overflow-tooltip />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="备注" min-width="180" prop="remark" show-overflow-tooltip />
+      <ElTableColumn
         v-if="activeTab === 'enterprise'"
         align="center"
         fixed="right"
@@ -233,36 +234,36 @@ onMounted(handleRefresh)
       >
         <template #default="scope">
           <template v-if="isOptionalCategory(scope.row)">
-            <el-dropdown
+            <ElDropdown
               v-if="scope.row.enabled"
               v-hasPermi="['hrm:salary:option:create']"
               trigger="click"
               @command="handleAddOption($event, scope.row)"
             >
-              <el-button link type="primary">
+              <ElButton link type="primary">
                 <Icon class="mr-5px" icon="ep:plus" />添加薪资项
                 <Icon class="ml-5px" icon="ep:arrow-down" />
-              </el-button>
+              </ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
+                <ElDropdownMenu>
+                  <ElDropdownItem
                     v-for="option in getInactiveStandardOptions(scope.row)"
                     :key="option.code"
                     :command="option.code"
                   >
                     {{ option.name }}
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     command="custom"
                     :divided="getInactiveStandardOptions(scope.row).length > 0"
                   >
                     自定义薪资项
-                  </el-dropdown-item>
-                </el-dropdown-menu>
+                  </ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
+            </ElDropdown>
           </template>
-          <el-button
+          <ElButton
             v-else-if="isEnterpriseOption(scope.row)"
             v-hasPermi="['hrm:salary:option:delete']"
             link
@@ -270,10 +271,10 @@ onMounted(handleRefresh)
             @click="handleDelete(scope.row)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <!-- 表单弹窗：新增 -->

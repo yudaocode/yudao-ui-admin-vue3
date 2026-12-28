@@ -50,7 +50,7 @@ export const getReturnVendorDetailListByLineId = async (lineId: number) => {
 
 /** 查询供应商退货明细 */
 export const getReturnVendorDetail = async (id: number) => {
-  return await request.get<MesWmReturnVendorDetailRespVO>({
+  return await request.get<MesWmReturnVendorDetailRespVO | null>({
     url: '/mes/wm/return-vendor-detail/get?id=' + id
   })
 }

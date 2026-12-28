@@ -151,9 +151,9 @@ function commit(event: string, ...args: any[]) {
 </script>
 
 <template>
-  <el-scrollbar class="director-inspector">
+  <ElScrollbar class="director-inspector">
     <!-- 摄影机 -->
-    <el-form
+    <ElForm
       v-if="selected === 'camera'"
       :model="formData"
       label-position="top"
@@ -161,9 +161,9 @@ function commit(event: string, ...args: any[]) {
       class="p-12px"
     >
       <div class="mb-8px text-14px font-600">摄影机 · 第 {{ frame }} 帧</div>
-      <el-form-item v-for="field in CAMERA_VECTORS" :key="field.key" :label="field.label">
+      <ElFormItem v-for="field in CAMERA_VECTORS" :key="field.key" :label="field.label">
         <div class="flex gap-4px">
-          <el-input-number
+          <ElInputNumber
             v-for="i in AXES"
             :key="i"
             v-model="formData.camera[field.key][i]"
@@ -175,86 +175,86 @@ function commit(event: string, ...args: any[]) {
             @change="commit('patch-camera', { [field.key]: [...formData.camera[field.key]] })"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="视角（度）">
-        <el-slider
+      </ElFormItem>
+      <ElFormItem label="视角（度）">
+        <ElSlider
           v-model="formData.camera.fov"
           :min="15"
           :max="100"
           @change="commit('patch-camera', { fov: formData.camera.fov })"
         />
-      </el-form-item>
-      <el-form-item label="横滚（度）">
-        <el-slider
+      </ElFormItem>
+      <ElFormItem label="横滚（度）">
+        <ElSlider
           v-model="formData.camera.roll"
           :min="-180"
           :max="180"
           @change="commit('patch-camera', { roll: formData.camera.roll })"
         />
-      </el-form-item>
-      <el-form-item label="到下一关键帧的插值">
-        <el-select
+      </ElFormItem>
+      <ElFormItem label="到下一关键帧的插值">
+        <ElSelect
           v-model="formData.camera.ease"
           @change="commit('patch-camera', { ease: formData.camera.ease })"
         >
-          <el-option
+          <ElOption
             v-for="(label, value) in directorEases"
             :key="value"
             :label="label"
             :value="value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="跟随对象">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="跟随对象">
+        <ElSelect
           v-model="formData.follow.objectId"
           @change="commit('follow', formData.follow.objectId)"
         >
-          <el-option label="不跟随" value="" />
-          <el-option
+          <ElOption label="不跟随" value="" />
+          <ElOption
             v-for="item in document.objects"
             :key="item.id"
             :label="item.name"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
+        </ElSelect>
+      </ElFormItem>
       <template v-if="document.camera.follow">
-        <el-form-item label="跟随方式">
-          <el-radio-group
+        <ElFormItem label="跟随方式">
+          <ElRadioGroup
             v-model="formData.follow.mode"
             @change="commit('patch-follow', { mode: formData.follow.mode })"
           >
-            <el-radio-button value="aim">只瞄准</el-radio-button>
-            <el-radio-button value="follow">跟拍</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="瞄准高度（米）">
-          <el-input-number
+            <ElRadioButton value="aim">只瞄准</ElRadioButton>
+            <ElRadioButton value="follow">跟拍</ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="瞄准高度（米）">
+          <ElInputNumber
             v-model="formData.follow.height"
             :min="0"
             :max="3"
             :step="0.1"
             @change="commit('patch-follow', { height: formData.follow.height })"
           />
-        </el-form-item>
+        </ElFormItem>
       </template>
-      <el-button :disabled="!frame" @click="emit('delete-key')">删除本帧关键帧</el-button>
-    </el-form>
+      <ElButton :disabled="!frame" @click="emit('delete-key')">删除本帧关键帧</ElButton>
+    </ElForm>
 
     <!-- 场景对象 -->
-    <el-form v-else-if="object" :model="formData" label-position="top" size="small" class="p-12px">
+    <ElForm v-else-if="object" :model="formData" label-position="top" size="small" class="p-12px">
       <div class="mb-8px flex items-center justify-between">
         <span class="text-14px font-600">{{ directorKinds[object.kind] }}</span>
         <div>
-          <el-button link @click="emit('duplicate')">复制</el-button>
-          <el-button link type="danger" :disabled="object.locked" @click="emit('remove')">
+          <ElButton link @click="emit('duplicate')">复制</ElButton>
+          <ElButton link type="danger" :disabled="object.locked" @click="emit('remove')">
             删除
-          </el-button>
+          </ElButton>
         </div>
       </div>
       <!-- 锁定：仍可查看全部属性，解锁后再调整 -->
-      <el-alert
+      <ElAlert
         v-if="object.locked"
         type="warning"
         :closable="false"
@@ -262,37 +262,37 @@ function commit(event: string, ...args: any[]) {
         title="已锁定：可查看属性，解锁后再调整"
         class="mb-8px"
       />
-      <el-form-item label="名称">
-        <el-input
+      <ElFormItem label="名称">
+        <ElInput
           v-model="formData.name"
           maxlength="100"
           :disabled="object.locked"
           @change="commit('patch-object', { name: formData.name.trim() || object.name })"
         />
-      </el-form-item>
-      <el-form-item label="颜色 / 显示 / 锁定">
+      </ElFormItem>
+      <ElFormItem label="颜色 / 显示 / 锁定">
         <div class="flex items-center gap-12px">
-          <el-color-picker
+          <ElColorPicker
             v-model="formData.color"
             :clearable="false"
             :disabled="object.locked"
             @change="commit('patch-object', { color: formData.color || object.color })"
           />
-          <el-switch
+          <ElSwitch
             v-model="formData.visible"
             active-text="显示"
             @change="commit('patch-object', { visible: formData.visible })"
           />
-          <el-switch
+          <ElSwitch
             v-model="formData.locked"
             active-text="锁定"
             @change="commit('patch-object', { locked: formData.locked })"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="缩放">
+      </ElFormItem>
+      <ElFormItem label="缩放">
         <div class="flex gap-4px">
-          <el-input-number
+          <ElInputNumber
             v-for="i in AXES"
             :key="i"
             v-model="formData.scale[i]"
@@ -305,11 +305,11 @@ function commit(event: string, ...args: any[]) {
             @change="commit('patch-object', { scale: [...formData.scale] })"
           />
         </div>
-      </el-form-item>
-      <el-divider content-position="left">第 {{ frame }} 帧</el-divider>
-      <el-form-item label="位置（米）">
+      </ElFormItem>
+      <ElDivider content-position="left">第 {{ frame }} 帧</ElDivider>
+      <ElFormItem label="位置（米）">
         <div class="flex gap-4px">
-          <el-input-number
+          <ElInputNumber
             v-for="i in AXES"
             :key="i"
             v-model="formData.position[i]"
@@ -322,92 +322,87 @@ function commit(event: string, ...args: any[]) {
             @change="commit('patch-key', { position: [...formData.position] })"
           />
         </div>
-      </el-form-item>
-      <el-form-item label="朝向（度）">
-        <el-slider
+      </ElFormItem>
+      <ElFormItem label="朝向（度）">
+        <ElSlider
           v-model="formData.yaw"
           :min="-180"
           :max="180"
           :disabled="object.locked"
           @change="commit('patch-key', { yaw: formData.yaw })"
         />
-      </el-form-item>
+      </ElFormItem>
       <div class="flex gap-8px">
-        <el-form-item v-if="object.kind === 'actor'" label="基础动作" class="flex-1">
-          <el-select
+        <ElFormItem v-if="object.kind === 'actor'" label="基础动作" class="flex-1">
+          <ElSelect
             v-model="formData.action"
             :disabled="object.locked"
             @change="commit('patch-key', { action: formData.action })"
           >
-            <el-option
+            <ElOption
               v-for="(label, value) in directorActions"
               :key="value"
               :label="label"
               :value="value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="插值" class="flex-1">
-          <el-select
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="插值" class="flex-1">
+          <ElSelect
             v-model="formData.ease"
             :disabled="object.locked"
             @change="commit('patch-key', { ease: formData.ease })"
           >
-            <el-option
+            <ElOption
               v-for="(label, value) in directorEases"
               :key="value"
               :label="label"
               :value="value"
             />
-          </el-select>
-        </el-form-item>
+          </ElSelect>
+        </ElFormItem>
       </div>
-      <el-button :disabled="!frame || object.locked" class="mb-12px" @click="emit('delete-key')">
+      <ElButton :disabled="!frame || object.locked" class="mb-12px" @click="emit('delete-key')">
         删除本帧关键帧
-      </el-button>
+      </ElButton>
 
       <!-- 人物：朝向、注视、姿态、动作片段 -->
       <template v-if="object.kind === 'actor'">
-        <el-form-item label="朝向与注视">
+        <ElFormItem label="朝向与注视">
           <div class="w-full">
-            <el-checkbox
+            <ElCheckbox
               v-model="formData.autoFace"
               :disabled="object.locked"
               @change="commit('patch-object', { autoFace: formData.autoFace })"
             >
               沿移动方向自动转身
-            </el-checkbox>
-            <el-select
+            </ElCheckbox>
+            <ElSelect
               v-model="formData.lookAtId"
               placeholder="注视对象"
               :disabled="object.locked"
               class="mt-4px !w-full"
               @change="commit('patch-object', { lookAtId: formData.lookAtId || undefined })"
             >
-              <el-option label="不注视" value="" />
-              <el-option
-                v-for="item in others"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
+              <ElOption label="不注视" value="" />
+              <ElOption v-for="item in others" :key="item.id" :label="item.name" :value="item.id" />
+            </ElSelect>
           </div>
-        </el-form-item>
-        <el-divider content-position="left">关节姿态</el-divider>
-        <el-form-item label="关节">
-          <el-select :model-value="joint" @change="(value) => emit('joint', value)">
-            <el-option
+        </ElFormItem>
+        <ElDivider content-position="left">关节姿态</ElDivider>
+        <ElFormItem label="关节">
+          <ElSelect :model-value="joint" @change="(value) => emit('joint', value)">
+            <ElOption
               v-for="(label, value) in directorJoints"
               :key="value"
               :label="label"
               :value="value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="角度 X / Y / Z（度）">
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="角度 X / Y / Z（度）">
           <div class="flex gap-4px">
-            <el-input-number
+            <ElInputNumber
               v-for="i in AXES"
               :key="i"
               v-model="formData.jointRotation[i]"
@@ -419,27 +414,27 @@ function commit(event: string, ...args: any[]) {
               @change="commit('joint-rotation', joint, [...formData.jointRotation])"
             />
           </div>
-        </el-form-item>
+        </ElFormItem>
         <div class="mb-12px flex flex-wrap gap-4px">
-          <el-button @click="emit('copy-pose')">复制姿态</el-button>
-          <el-button :disabled="!canPaste || object.locked" @click="emit('paste-pose')">
+          <ElButton @click="emit('copy-pose')">复制姿态</ElButton>
+          <ElButton :disabled="!canPaste || object.locked" @click="emit('paste-pose')">
             粘贴姿态
-          </el-button>
-          <el-button :disabled="object.locked" @click="emit('mirror-pose')">左右镜像</el-button>
+          </ElButton>
+          <ElButton :disabled="object.locked" @click="emit('mirror-pose')">左右镜像</ElButton>
         </div>
-        <el-divider content-position="left">动作片段</el-divider>
+        <ElDivider content-position="left">动作片段</ElDivider>
         <div class="mb-8px flex gap-4px">
-          <el-select v-model="clipAction" class="flex-1">
-            <el-option
+          <ElSelect v-model="clipAction" class="flex-1">
+            <ElOption
               v-for="(label, value) in directorActions"
               :key="value"
               :label="label"
               :value="value"
             />
-          </el-select>
-          <el-button :disabled="object.locked" @click="emit('add-clip', clipAction)">
+          </ElSelect>
+          <ElButton :disabled="object.locked" @click="emit('add-clip', clipAction)">
             从当前帧添加
-          </el-button>
+          </ElButton>
         </div>
         <div
           v-for="clip in formData.clips"
@@ -451,17 +446,17 @@ function commit(event: string, ...args: any[]) {
             <span class="text-13px"
               >{{ directorActions[clip.action] }} · {{ clip.start }}–{{ clip.end }} 帧</span
             >
-            <el-button
+            <ElButton
               link
               type="danger"
               :disabled="object.locked"
               @click="emit('remove-clip', clip.id)"
             >
               删除
-            </el-button>
+            </ElButton>
           </div>
           <div class="grid grid-cols-3 gap-4px">
-            <el-input-number
+            <ElInputNumber
               v-for="field in CLIP_FIELDS"
               :key="field.key"
               v-model="clip[field.key]"
@@ -482,9 +477,9 @@ function commit(event: string, ...args: any[]) {
           </div>
         </div>
       </template>
-    </el-form>
-    <el-empty v-else description="在视口或时间轴中选择对象、摄影机" :image-size="80" />
-  </el-scrollbar>
+    </ElForm>
+    <ElEmpty v-else description="在视口或时间轴中选择对象、摄影机" :image-size="80" />
+  </ElScrollbar>
 </template>
 
 <style lang="scss" scoped>

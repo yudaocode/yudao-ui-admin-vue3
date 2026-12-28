@@ -52,26 +52,26 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="新建首月社保表" width="500px">
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="104px"
     >
-      <el-form-item label="社保月份" prop="yearMonth">
-        <el-date-picker
+      <ElFormItem label="社保月份" prop="yearMonth">
+        <ElDatePicker
           v-model="formData.yearMonth"
           class="!w-1/1"
           placeholder="请选择社保月份"
           type="month"
           value-format="YYYY-MM"
         />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

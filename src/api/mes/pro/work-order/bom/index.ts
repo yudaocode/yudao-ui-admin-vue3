@@ -51,7 +51,7 @@ export const getWorkOrderBomPage = async (params: MesProWorkOrderBomPageReqVO) =
 
 /** 查询工单 BOM */
 export const getWorkOrderBom = async (id: number) => {
-  return await request.get<MesProWorkOrderBomRespVO>({
+  return await request.get<MesProWorkOrderBomRespVO | null>({
     url: `/mes/pro/work-order-bom/get?id=` + id
   })
 }

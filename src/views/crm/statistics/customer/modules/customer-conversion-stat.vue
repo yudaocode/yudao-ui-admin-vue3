@@ -105,58 +105,58 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" fixed="left" />
-      <el-table-column
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="序号" align="center" type="index" width="80" fixed="left" />
+      <ElTableColumn
         label="客户名称"
         align="center"
         prop="customerName"
         min-width="200"
         fixed="left"
       />
-      <el-table-column label="合同名称" align="center" prop="contractName" min-width="200" />
-      <el-table-column
+      <ElTableColumn label="合同名称" align="center" prop="contractName" min-width="200" />
+      <ElTableColumn
         label="合同总金额"
         align="center"
         prop="totalPrice"
         min-width="200"
         :formatter="yuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="回款金额"
         align="center"
         prop="receivablePrice"
         min-width="200"
         :formatter="yuanFormatter"
       />
-      <el-table-column align="center" label="客户来源" prop="source" width="100">
+      <ElTableColumn align="center" label="客户来源" prop="source" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_CUSTOMER_SOURCE" :value="scope.row.source" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="客户行业" prop="industryId" width="100">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="客户行业" prop="industryId" width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.CRM_CUSTOMER_INDUSTRY" :value="scope.row.industryId" />
         </template>
-      </el-table-column>
-      <el-table-column label="负责人" align="center" prop="ownerUserName" min-width="200" />
-      <el-table-column label="创建人" align="center" prop="creatorUserName" min-width="200" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="负责人" align="center" prop="ownerUserName" min-width="200" />
+      <ElTableColumn label="创建人" align="center" prop="creatorUserName" min-width="200" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         min-width="200"
       />
-      <el-table-column
+      <ElTableColumn
         label="下单日期"
         align="center"
         prop="orderDate"
@@ -164,6 +164,6 @@ defineExpose({ loadData })
         min-width="200"
         fixed="right"
       />
-    </el-table>
-  </el-card>
+    </ElTable>
+  </ElCard>
 </template>

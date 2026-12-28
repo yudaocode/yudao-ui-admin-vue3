@@ -119,10 +119,10 @@ defineExpose({ validate, clearValidate })
           <p class="text-14px font-500 mb-4px">暂无条件</p>
           <p class="text-12px">点击下方按钮添加第一个条件</p>
         </div>
-        <el-button type="primary" @click="handleAdd">
+        <ElButton type="primary" @click="handleAdd">
           <Icon icon="ep:plus" />
           添加条件
-        </el-button>
+        </ElButton>
       </div>
     </div>
 
@@ -150,7 +150,7 @@ defineExpose({ validate, clearValidate })
                 条件 {{ conditionIndex + 1 }}
               </span>
             </div>
-            <el-button
+            <ElButton
               type="danger"
               size="small"
               text
@@ -159,7 +159,7 @@ defineExpose({ validate, clearValidate })
               class="hover:bg-red-50"
             >
               <Icon icon="ep:delete" />
-            </el-button>
+            </ElButton>
           </div>
 
           <div class="p-12px">
@@ -178,10 +178,10 @@ defineExpose({ validate, clearValidate })
         v-if="subGroup && subGroup.length > 0 && subGroup.length < maxConditions"
         class="text-center py-16px"
       >
-        <el-button type="primary" plain @click="handleAdd">
+        <ElButton type="primary" plain @click="handleAdd">
           <Icon icon="ep:plus" />
           继续添加条件
-        </el-button>
+        </ElButton>
         <span class="block mt-8px text-12px text-[var(--el-text-color-secondary)]">
           最多可添加 {{ maxConditions }} 个条件
         </span>

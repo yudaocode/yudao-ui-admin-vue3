@@ -23,13 +23,12 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // create / update / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isFinish = computed(() => formType.value === 'finish')
 const isDetail = computed(() => ['detail', 'finish'].includes(formType.value))
 const isHeaderReadonly = computed(() => ['detail', 'finish'].includes(formType.value))
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增杂项入库单',
     update: '编辑杂项入库单',
@@ -38,6 +37,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmMiscReceiptRespVO> = {
   id: undefined,
   code: undefined,
@@ -98,13 +98,13 @@ async function submitForm() {
     const data = formData.value as MesWmMiscReceiptSaveReqVO
     if (formType.value === 'create') {
       const res = await createMiscReceipt(data)
-      message.success('新增成功')
+      message.success('操作成功')
       formData.value.id = res
       formData.value.status = MesWmMiscReceiptStatusEnum.PREPARE
       formType.value = 'update'
     } else {
       await updateMiscReceipt(data)
-      message.success('修改成功')
+      message.success('操作成功')
     }
     // 更新快照
     originalFormData.value = JSON.stringify(formData.value)
@@ -124,7 +124,11 @@ async function handleSubmit() {
   }
   try {
     await message.confirm('确认提交该杂项入库单？【提交后将不能修改】')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmMiscReceiptSaveReqVO
@@ -135,7 +139,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -145,12 +148,15 @@ async function handleSubmit() {
 async function handleFinish() {
   try {
     await message.confirm('确认执行入库？执行后将更新库存台账。')
-    formLoading.value = true
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
     await finishMiscReceipt(formData.value.id!)
     message.success('入库成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
@@ -167,8 +173,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
-    <el-form
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -176,69 +182,69 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="isDetail"
     >
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="入库单编号" prop="code">
-            <el-input
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="入库单编号" prop="code">
+            <ElInput
               v-model="formData.code"
               placeholder="请输入入库单编号"
               :disabled="isHeaderReadonly"
             >
               <template #append>
-                <el-button @click="generateCode" :disabled="isHeaderReadonly"> 生成 </el-button>
+                <ElButton @click="generateCode" :disabled="isHeaderReadonly"> 生成 </ElButton>
               </template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="入库单名称" prop="name">
-            <el-input
+            </ElInput>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="入库单名称" prop="name">
+            <ElInput
               v-model="formData.name"
               placeholder="请输入入库单名称"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="杂项类型" prop="type">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="杂项类型" prop="type">
+            <ElSelect
               v-model="formData.type"
               placeholder="请选择杂项类型"
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             >
-              <el-option
+              <ElOption
                 v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
               />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="8">
-          <el-form-item label="来源单据类型" prop="sourceDocType">
-            <el-input
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="8">
+          <ElFormItem label="来源单据类型" prop="sourceDocType">
+            <ElInput
               v-model="formData.sourceDocType"
               placeholder="请输入来源单据类型"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="来源单据编码" prop="sourceDocCode">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="来源单据编码" prop="sourceDocCode">
+            <ElInput
               v-model="formData.sourceDocCode"
               placeholder="请输入来源单据编码"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="入库日期" prop="receiptDate">
-            <el-date-picker
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="入库日期" prop="receiptDate">
+            <ElDatePicker
               v-model="formData.receiptDate"
               type="date"
               value-format="x"
@@ -246,32 +252,32 @@ defineExpose({ open })
               class="!w-1/1"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+      <ElRow>
+        <ElCol :span="24">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput
               v-model="formData.remark"
               type="textarea"
               placeholder="请输入备注"
               :disabled="isHeaderReadonly"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <!-- 非新建模式展示行项目信息（入库物料） -->
     <template v-if="formData.id">
-      <el-divider content-position="center">物料信息</el-divider>
+      <ElDivider content-position="center">物料信息</ElDivider>
       <MiscReceiptLineList :receipt-id="formData.id" :form-type="formType" />
     </template>
     <template #footer>
-      <el-button v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
+      <ElButton v-if="isEditable" @click="submitForm" type="primary" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button
+      </ElButton>
+      <ElButton
         v-if="isEditable && formData.status === MesWmMiscReceiptStatusEnum.PREPARE"
         v-hasPermi="['mes:wm:misc-receipt:submit']"
         @click="handleSubmit"
@@ -279,11 +285,11 @@ defineExpose({ open })
         :disabled="formLoading"
       >
         提 交
-      </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      </ElButton>
+      <ElButton v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
         执行入库
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>

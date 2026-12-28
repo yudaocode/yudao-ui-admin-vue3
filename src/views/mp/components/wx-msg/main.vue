@@ -169,7 +169,7 @@ onMounted(async () => {
 
     <div class="msg-send" v-loading="sendLoading">
       <WxReplySelect ref="replySelectRef" v-model="reply" />
-      <el-button type="success" class="send-but" @click="sendMsg">发送(S)</el-button>
+      <ElButton type="success" class="send-but" @click="sendMsg">发送(S)</ElButton>
     </div>
   </ContentWrap>
 </template>

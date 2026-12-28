@@ -91,12 +91,12 @@ defineExpose({ open })
     <div v-loading="validating" class="min-h-80px">
       <div class="mb-12px flex items-center gap-8px text-14px">
         <span class="truncate font-600" :title="workflowName">{{ workflowName }}</span>
-        <el-tag type="primary" effect="plain" class="flex-shrink-0">
+        <ElTag type="primary" effect="plain" class="flex-shrink-0">
           将发布为 v{{ nextVersion }}
-        </el-tag>
+        </ElTag>
       </div>
       <!-- 校验结果：发布的是已保存的草稿 -->
-      <el-alert
+      <ElAlert
         v-if="!validating && errors.length === 0 && unchanged"
         :title="`草稿与线上版本 v${nextVersion - 1} 一致，修改并保存后再发布`"
         type="warning"
@@ -104,7 +104,7 @@ defineExpose({ open })
         show-icon
         class="!mb-12px"
       />
-      <el-alert
+      <ElAlert
         v-if="!validating && errors.length === 0 && !unchanged"
         title="草稿校验通过，可以发布"
         type="success"
@@ -112,7 +112,7 @@ defineExpose({ open })
         show-icon
         class="!mb-12px"
       />
-      <el-alert
+      <ElAlert
         v-if="!validating && errors.length > 0"
         :title="`草稿有 ${errors.length} 处问题，修改并保存后才能发布`"
         type="error"
@@ -130,10 +130,10 @@ defineExpose({ open })
         <div v-if="errors.length > ERROR_DISPLAY_LIMIT" class="leading-20px">
           … 其余 {{ errors.length - ERROR_DISPLAY_LIMIT }} 处请在画布里点「校验」查看
         </div>
-      </el-alert>
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-        <el-form-item label="发布说明" prop="remark">
-          <el-input
+      </ElAlert>
+      <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+        <ElFormItem label="发布说明" prop="remark">
+          <ElInput
             v-model="formData.remark"
             type="textarea"
             :rows="4"
@@ -141,22 +141,22 @@ defineExpose({ open })
             show-word-limit
             placeholder="请输入这个版本的变更说明"
           />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+      </ElForm>
       <div class="text-12px leading-20px text-[var(--el-text-color-secondary)]">
         发布后 Agent、定时任务、API 调用将使用新版本，草稿调试不受影响；版本发布后不可修改。
       </div>
     </div>
     <template #footer>
-      <el-button @click="visible = false">取 消</el-button>
-      <el-button
+      <ElButton @click="visible = false">取 消</ElButton>
+      <ElButton
         type="primary"
         :disabled="validating || errors.length > 0 || unchanged"
         :loading="submitting"
         @click="handleSubmit"
       >
         发 布
-      </el-button>
+      </ElButton>
     </template>
   </Dialog>
 </template>

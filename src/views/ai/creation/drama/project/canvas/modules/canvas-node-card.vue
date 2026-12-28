@@ -68,7 +68,7 @@ const purposeLabel = computed(
     </div>
     <div class="truncate px-12px py-8px text-14px font-600">{{ node.data.title }}</div>
     <div v-if="node.kind === 'image'" class="canvas-media">
-      <el-image v-if="imageUrl" :src="imageUrl" fit="cover" class="h-full w-full" />
+      <ElImage v-if="imageUrl" :src="imageUrl" fit="cover" class="h-full w-full" />
       <span v-else>上传图片或填写描述</span>
     </div>
     <div v-else-if="node.kind === 'video'" class="canvas-media">

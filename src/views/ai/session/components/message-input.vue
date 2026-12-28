@@ -58,11 +58,11 @@ defineExpose({
 </script>
 
 <template>
-  <el-form
+  <ElForm
     class="session-input mx-auto max-w-760px flex flex-col border border-[var(--el-border-color)] rounded-16px border-solid bg-[var(--el-bg-color)] px-12px pb-8px pt-10px shadow-[0_2px_12px_rgb(0_0_0/5%)] transition-colors focus-within:border-[var(--el-color-primary-light-5)]"
     @submit.prevent="handleSubmit"
   >
-    <el-input
+    <ElInput
       ref="inputRef"
       v-model="prompt"
       type="textarea"
@@ -76,7 +76,7 @@ defineExpose({
     <div class="mt-6px flex items-center gap-8px">
       <div class="min-w-0 flex flex-1 flex-wrap items-center gap-6px">
         <!-- 远端 A2A 的 Agent：由对方运行，没有本地模型可选 -->
-        <el-tag v-if="remote" type="success" round>远端 A2A 智能体</el-tag>
+        <ElTag v-if="remote" type="success" round>远端 A2A 智能体</ElTag>
         <!-- 会话模型：为空时使用 Agent 的默认模型 -->
         <ModelSelect
           v-else
@@ -91,7 +91,7 @@ defineExpose({
           @update:model-value="(value?: number) => emit('update:modelId', value)"
         />
         <!-- 思考档位：模型配置了思考时可选 -->
-        <el-select
+        <ElSelect
           v-if="reasoningLevels.length > 0"
           v-model="reasoningLevel"
           size="small"
@@ -101,20 +101,20 @@ defineExpose({
           :class="{ 'is-active': reasoningLevel !== 'off' }"
           :disabled="streaming"
         >
-          <el-option
+          <ElOption
             v-for="level in reasoningLevels"
             :key="level"
             :label="`思考 · ${getReasoningLevelLabel(level)}`"
             :value="level"
           />
-        </el-select>
+        </ElSelect>
         <!-- 联网搜索：Agent 开启时才可用 -->
-        <el-tooltip
+        <ElTooltip
           v-if="webSearchEnabled"
           :content="webSearch ? '已开启智能搜索，点击关闭' : '开启后，本次提问会联网搜索'"
           placement="top"
         >
-          <el-button
+          <ElButton
             round
             size="small"
             class="!h-28px"
@@ -127,8 +127,8 @@ defineExpose({
             @click="webSearch = !webSearch"
           >
             <Icon icon="ep:compass" :size="13" class="mr-4px" /> 智能搜索
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
       </div>
       <!-- 右侧：附件、发送 / 停止 -->
       <div class="flex flex-shrink-0 items-center gap-4px self-end">
@@ -139,7 +139,7 @@ defineExpose({
           :limit="5"
           :disabled="disabled || streaming"
         />
-        <el-tooltip
+        <ElTooltip
           v-if="streaming"
           :content="
             stopRequested
@@ -150,7 +150,7 @@ defineExpose({
           "
           placement="top"
         >
-          <el-button
+          <ElButton
             type="primary"
             circle
             :loading="stopRequested"
@@ -158,10 +158,10 @@ defineExpose({
             @click="emit('stop')"
           >
             <span v-if="!stopRequested" class="block h-10px w-10px rounded-2px bg-current"></span>
-          </el-button>
-        </el-tooltip>
-        <el-tooltip v-else content="发送（Enter）" placement="top">
-          <el-button
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip v-else content="发送（Enter）" placement="top">
+          <ElButton
             type="primary"
             circle
             native-type="submit"
@@ -169,11 +169,11 @@ defineExpose({
             :disabled="!canSend"
           >
             <Icon icon="ep:top" :size="16" />
-          </el-button>
-        </el-tooltip>
+          </ElButton>
+        </ElTooltip>
       </div>
     </div>
-  </el-form>
+  </ElForm>
 </template>
 
 <style scoped>

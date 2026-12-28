@@ -161,19 +161,19 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
 </script>
 
 <template>
-  <el-divider v-if="showTitle" content-position="left">评论</el-divider>
+  <ElDivider v-if="showTitle" content-position="left">评论</ElDivider>
   <div v-loading="loading">
     <!-- 发表评论 -->
     <div v-if="editable" class="mb-20px flex items-start gap-12px">
-      <el-avatar
+      <ElAvatar
         class="shrink-0 !bg-[var(--el-color-primary)] !text-white"
         :size="34"
         :src="loginUser.avatar"
       >
         {{ loginUser.nickname?.slice(0, 1) }}
-      </el-avatar>
+      </ElAvatar>
       <div class="min-w-0 flex-1">
-        <el-input
+        <ElInput
           v-model="newContent"
           :rows="3"
           maxlength="2000"
@@ -182,22 +182,22 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
           type="textarea"
         />
         <div class="mt-8px flex justify-end">
-          <el-button :loading="submitting" type="primary" @click="submitRootComment">
+          <ElButton :loading="submitting" type="primary" @click="submitRootComment">
             发表评论
-          </el-button>
+          </ElButton>
         </div>
       </div>
     </div>
     <!-- 评论列表 -->
-    <el-empty v-if="commentList.length === 0" description="暂无评论" :image-size="72" />
+    <ElEmpty v-if="commentList.length === 0" description="暂无评论" :image-size="72" />
     <div
       v-for="comment in commentList"
       :key="comment.id"
       class="flex gap-12px border-b-1 border-b-solid border-b-[var(--el-border-color-lighter)] py-16px text-14px leading-[1.6]"
     >
-      <el-avatar class="shrink-0 !bg-[var(--el-color-primary)] !text-white" :size="32">
+      <ElAvatar class="shrink-0 !bg-[var(--el-color-primary)] !text-white" :size="32">
         {{ comment.userName?.slice(0, 1) }}
-      </el-avatar>
+      </ElAvatar>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-10px">
           <span class="font-500">{{ comment.userName }}</span>
@@ -205,7 +205,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
             {{ formatDateTime(comment.createTime) }}
           </span>
         </div>
-        <el-input
+        <ElInput
           v-if="editingId === comment.id"
           v-model="editingContent"
           class="my-8px"
@@ -216,7 +216,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
         <div v-else class="mt-6px whitespace-pre-wrap break-all">{{ comment.content }}</div>
         <div v-if="editable" class="mt-6px flex items-center gap-12px">
           <template v-if="comment.userId === loginUserId">
-            <el-button
+            <ElButton
               v-if="editingId !== comment.id"
               class="!ml-0"
               link
@@ -224,14 +224,14 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
               @click="startEdit(comment)"
             >
               编辑
-            </el-button>
-            <el-button v-else class="!ml-0" link type="primary" @click="submitEdit(comment)">
+            </ElButton>
+            <ElButton v-else class="!ml-0" link type="primary" @click="submitEdit(comment)">
               保存
-            </el-button>
-            <el-button v-if="editingId === comment.id" class="!ml-0" link @click="cancelEdit">
+            </ElButton>
+            <ElButton v-if="editingId === comment.id" class="!ml-0" link @click="cancelEdit">
               取消
-            </el-button>
-            <el-popconfirm
+            </ElButton>
+            <ElPopconfirm
               cancel-button-text="取消"
               confirm-button-text="确定"
               title="确认删除这条评论吗？"
@@ -239,13 +239,13 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
               @confirm="handleDelete(comment)"
             >
               <template #reference>
-                <el-button class="!ml-0" link type="danger">删除</el-button>
+                <ElButton class="!ml-0" link type="danger">删除</ElButton>
               </template>
-            </el-popconfirm>
+            </ElPopconfirm>
           </template>
-          <el-button class="!ml-0" link type="primary" @click="startReply(comment, comment)">
+          <ElButton class="!ml-0" link type="primary" @click="startReply(comment, comment)">
             回复
-          </el-button>
+          </ElButton>
         </div>
         <!-- 评论回复 -->
         <div
@@ -253,9 +253,9 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
           :key="reply.id"
           class="mt-12px flex gap-10px rounded-4px bg-[var(--el-fill-color-light)] px-16px py-12px"
         >
-          <el-avatar class="shrink-0 !bg-[var(--el-color-primary)] !text-white" :size="28">
+          <ElAvatar class="shrink-0 !bg-[var(--el-color-primary)] !text-white" :size="28">
             {{ reply.userName?.slice(0, 1) }}
-          </el-avatar>
+          </ElAvatar>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-10px">
               <span class="font-500">{{ reply.userName }}</span>
@@ -269,7 +269,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
             >
               回复 @{{ reply.replyUserName }}
             </div>
-            <el-input
+            <ElInput
               v-if="editingId === reply.id"
               v-model="editingContent"
               class="my-8px"
@@ -280,7 +280,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
             <div v-else class="mt-4px whitespace-pre-wrap break-all">{{ reply.content }}</div>
             <div v-if="editable" class="mt-6px flex items-center gap-12px">
               <template v-if="reply.userId === loginUserId">
-                <el-button
+                <ElButton
                   v-if="editingId !== reply.id"
                   class="!ml-0"
                   link
@@ -288,14 +288,14 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
                   @click="startEdit(reply)"
                 >
                   编辑
-                </el-button>
-                <el-button v-else class="!ml-0" link type="primary" @click="submitEdit(reply)">
+                </ElButton>
+                <ElButton v-else class="!ml-0" link type="primary" @click="submitEdit(reply)">
                   保存
-                </el-button>
-                <el-button v-if="editingId === reply.id" class="!ml-0" link @click="cancelEdit">
+                </ElButton>
+                <ElButton v-if="editingId === reply.id" class="!ml-0" link @click="cancelEdit">
                   取消
-                </el-button>
-                <el-popconfirm
+                </ElButton>
+                <ElPopconfirm
                   cancel-button-text="取消"
                   confirm-button-text="确定"
                   title="确认删除这条评论吗？"
@@ -303,26 +303,26 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
                   @confirm="handleDelete(reply)"
                 >
                   <template #reference>
-                    <el-button class="!ml-0" link type="danger">删除</el-button>
+                    <ElButton class="!ml-0" link type="danger">删除</ElButton>
                   </template>
-                </el-popconfirm>
+                </ElPopconfirm>
               </template>
-              <el-button class="!ml-0" link type="primary" @click="startReply(comment, reply)">
+              <ElButton class="!ml-0" link type="primary" @click="startReply(comment, reply)">
                 回复
-              </el-button>
+              </ElButton>
             </div>
           </div>
         </div>
         <!-- 回复评论 -->
         <div v-if="replyMainId === comment.id" class="mt-10px flex gap-8px">
-          <el-input
+          <ElInput
             v-model="replyContent"
             :placeholder="`回复 ${replyUserName}`"
             maxlength="2000"
             @keyup.enter="submitReply"
           />
-          <el-button :loading="submitting" type="primary" @click="submitReply">回复</el-button>
-          <el-button @click="cancelReply">取消</el-button>
+          <ElButton :loading="submitting" type="primary" @click="submitReply">回复</ElButton>
+          <ElButton @click="cancelReply">取消</ElButton>
         </div>
       </div>
     </div>

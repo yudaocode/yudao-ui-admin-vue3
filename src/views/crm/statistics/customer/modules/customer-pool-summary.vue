@@ -126,29 +126,24 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="序号" align="center" type="index" width="80" fixed="left" />
-      <el-table-column label="员工姓名" prop="ownerUserName" min-width="100" fixed="left" />
-      <el-table-column
-        label="进入公海客户数"
-        align="right"
-        prop="customerPutCount"
-        min-width="200"
-      />
-      <el-table-column
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="序号" align="center" type="index" width="80" fixed="left" />
+      <ElTableColumn label="员工姓名" prop="ownerUserName" min-width="100" fixed="left" />
+      <ElTableColumn label="进入公海客户数" align="right" prop="customerPutCount" min-width="200" />
+      <ElTableColumn
         label="公海领取客户数"
         align="right"
         prop="customerTakeCount"
         min-width="200"
       />
-    </el-table>
-  </el-card>
+    </ElTable>
+  </ElCard>
 </template>

@@ -24,12 +24,11 @@ const ERROR_LEVELS: QRCodeErrorCorrectionLevel[] = ['L', 'M', 'Q', 'H'] // 容�
 const dynamicValue = ref<unknown>(null) // 动态数据最近一次取到的值；只在数据类型为动态数据时显示
 const failed = ref(false) // 生成失败（内容超出二维码容量、颜色无效等）
 
-/** 二维码内容：按当前数据类型取静态文本或动态取数结果，切到静态后动态回调写入的值不显示 */
 const text = computed(() =>
   toQrcodeText(
     optionsData.value.dataType === 'dynamicData' ? dynamicValue.value : optionsData.value.staticData
   )
-)
+) // 二维码内容：按当前数据类型取静态文本或动态取数结果，切到静态后动态回调写入的值不显示
 
 const size = computed(() =>
   Math.max(

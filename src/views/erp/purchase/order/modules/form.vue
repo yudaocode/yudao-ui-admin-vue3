@@ -2,17 +2,13 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 import type {
   ErpImportRespVO,
   ErpPurchaseOrderRespVO,
   ErpPurchaseOrderSaveReqVO,
   PurchaseOrderItemVO
 } from '@/api/erp/purchase/order'
-import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
 import {
   createPurchaseOrder,
   getPurchaseOrder,
@@ -20,10 +16,10 @@ import {
   importPurchaseOrderItemTemplate,
   updatePurchaseOrder
 } from '@/api/erp/purchase/order'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
-import { getSimpleUserList } from '@/api/system/user'
 import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
+import { ErpAccountSelect } from '@/views/erp/finance/account/components'
+import { ErpSupplierSelect } from '@/views/erp/purchase/supplier/components'
 
 import PurchaseOrderItemForm from './item-form.vue'
 
@@ -61,14 +57,11 @@ const formData = ref<PurchaseOrderFormData>({
   no: undefined as string | undefined // 订单单号，后端返回
 })
 const formRules = reactive<FormRules<ErpPurchaseOrderSaveReqVO>>({
-  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
+  supplierId: [{ required: true, message: '供应商不能为空', trigger: 'change' }],
   orderTime: [{ required: true, message: '订单时间不能为空', trigger: 'blur' }]
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
-const supplierList = ref<ErpSupplierRespVO[]>([])
-const accountList = ref<ErpAccountRespVO[]>([])
-const userList = ref<UserSimpleRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof PurchaseOrderItemForm>>()
 const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
@@ -98,20 +91,19 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getPurchaseOrder(id)
+      const data = await getPurchaseOrder(id)
+      if (!data) {
+        message.warning('记录不存在或已删除')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error
     } finally {
       formLoading.value = false
     }
-  }
-  supplierList.value = await getSupplierSimpleList()
-  userList.value = await getSimpleUserList()
-  accountList.value = await getAccountSimpleList()
-  const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (!id && defaultAccount) {
-    formData.value.accountId = defaultAccount.id
   }
 }
 
@@ -154,11 +146,10 @@ async function submitForm() {
     const data = formData.value as ErpPurchaseOrderSaveReqVO
     if (formType.value === 'create') {
       await createPurchaseOrder(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updatePurchaseOrder(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -192,7 +183,7 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible" width="1080">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
@@ -200,74 +191,56 @@ defineExpose({ open })
       v-loading="formLoading"
       :disabled="disabled"
     >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="订单单号" prop="no">
-            <el-input disabled v-model="formData.no" placeholder="保存时自动生成" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="订单时间" prop="orderTime">
-            <el-date-picker
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="订单单号" prop="no">
+            <ElInput disabled v-model="formData.no" placeholder="保存时自动生成" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="订单时间" prop="orderTime">
+            <ElDatePicker
               v-model="formData.orderTime"
               type="date"
               value-format="x"
               placeholder="选择订单时间"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="供应商" prop="supplierId">
-            <el-select
-              v-model="formData.supplierId"
-              clearable
-              filterable
-              placeholder="请选择供应商"
-              class="!w-1/1"
-            >
-              <el-option
-                v-for="item in supplierList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="16">
-          <el-form-item label="备注" prop="remark">
-            <el-input
-              type="textarea"
-              v-model="formData.remark"
-              :rows="1"
-              placeholder="请输入备注"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="附件" prop="fileUrl">
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="供应商" prop="supplierId">
+            <ErpSupplierSelect v-model="formData.supplierId" class="!w-1/1" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="16">
+          <ElFormItem label="备注" prop="remark">
+            <ElInput type="textarea" v-model="formData.remark" :rows="1" placeholder="请输入备注" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="附件" prop="fileUrl">
             <FileUpload :show-description="false" v-model="formData.fileUrl" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
       <!-- 子表的表单 -->
       <ContentWrap>
-        <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
-          <el-tab-pane label="订单产品清单" name="item">
+        <ElTabs v-model="subTabsName" class="-mt-15px -mb-10px">
+          <ElTabPane label="订单产品清单" name="item">
             <PurchaseOrderItemForm
               ref="itemFormRef"
               :items="formData.items"
               :disabled="disabled"
               @import="handleImport"
             />
-          </el-tab-pane>
-        </el-tabs>
+          </ElTabPane>
+        </ElTabs>
       </ContentWrap>
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="优惠率（%）" prop="discountPercent">
-            <el-input-number
+      <ElRow :gutter="20">
+        <ElCol :span="8">
+          <ElFormItem label="优惠率（%）" prop="discountPercent">
+            <ElInputNumber
               v-model="formData.discountPercent"
               controls-position="right"
               :min="0"
@@ -275,39 +248,30 @@ defineExpose({ open })
               placeholder="请输入优惠率"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="付款优惠" prop="discountPrice">
-            <el-input disabled v-model="formData.discountPrice" :formatter="formatYuan" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="优惠后金额">
-            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="结算账户" prop="accountId">
-            <el-select
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="付款优惠" prop="discountPrice">
+            <ElInput disabled v-model="formData.discountPrice" :formatter="formatYuan" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="优惠后金额">
+            <ElInput disabled v-model="formData.totalPrice" :formatter="formatYuan" />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="结算账户" prop="accountId">
+            <ErpAccountSelect
               v-model="formData.accountId"
-              clearable
-              filterable
-              placeholder="请选择结算账户"
+              :auto-select="formType === 'create'"
               class="!w-1/1"
-            >
-              <el-option
-                v-for="item in accountList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="支付订金" prop="depositPrice">
-            <el-input-number
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8">
+          <ElFormItem label="支付订金" prop="depositPrice">
+            <ElInputNumber
               v-model="formData.depositPrice"
               controls-position="right"
               :min="0"
@@ -315,15 +279,15 @@ defineExpose({ open })
               placeholder="请输入支付订金"
               class="!w-1/1"
             />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
-      </el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      </ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
   <ExcelImportForm

@@ -17,7 +17,6 @@ import DashboardCopyForm from './modules/copy-form.vue'
 defineOptions({ name: 'ReportAjDashboard' })
 
 const message = useMessage()
-const { t } = useI18n()
 const router = useRouter()
 
 const loading = ref(true)
@@ -97,8 +96,7 @@ function handleCommand(command: string, row: AjReportRespVO) {
       handleShare(row)
       break
     case 'delete':
-      handleDelete(row)
-      break
+      return handleDelete(row)
   }
 }
 
@@ -119,15 +117,17 @@ async function handleDelete(row: AjReportRespVO) {
     await message.delConfirm(
       `是否确认删除大屏「${row.name}」？删除会同时撤销该大屏的全部分享，分享链接将无法访问。`
     )
-    // 发起删除
-    await deleteDashboard(row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表：删除当前页最后一张卡片时，回到上一页
-    if (list.value.length === 1 && queryParams.pageNo && queryParams.pageNo > 1) {
-      queryParams.pageNo--
-    }
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteDashboard(row.id!)
+  message.success('删除成功')
+  // 刷新列表：删除当前页最后一张卡片时，回到上一页
+  if (list.value.length === 1 && queryParams.pageNo && queryParams.pageNo > 1) {
+    queryParams.pageNo--
+  }
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -137,44 +137,44 @@ onMounted(handleRefresh)
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="名称"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="报表编码" prop="code">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="报表编码" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="报表编码"
           clearable
           class="!w-240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 查询</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 查询</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['report:aj:dashboard:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 卡片列表 -->
@@ -193,63 +193,57 @@ onMounted(handleRefresh)
       >
         {{ formatDateTime(item.updateTime) }}
         <template #actions>
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleOpenPage(item, 'viewer')"
             v-hasPermi="['report:aj:dashboard:query']"
           >
             <Icon icon="ep:view" class="mr-3px" /> 预览
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="primary"
             @click="handleOpenPage(item, 'designer')"
             v-hasPermi="['report:aj:dashboard:design']"
           >
             <Icon icon="ep:edit" class="mr-3px" /> 设计
-          </el-button>
-          <el-dropdown
+          </ElButton>
+          <ElDropdown
             v-if="hasMoreAction"
             trigger="click"
             @command="(command) => handleCommand(command, item)"
           >
-            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <ElButton type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</ElButton>
             <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
+              <ElDropdownMenu>
+                <ElDropdownItem
                   command="update"
                   v-if="checkPermi([AJ_PERMISSION.DASHBOARD.update])"
                 >
                   编辑
-                </el-dropdown-item>
-                <el-dropdown-item
-                  command="copy"
-                  v-if="checkPermi([AJ_PERMISSION.DASHBOARD.create])"
-                >
+                </ElDropdownItem>
+                <ElDropdownItem command="copy" v-if="checkPermi([AJ_PERMISSION.DASHBOARD.create])">
                   复制
-                </el-dropdown-item>
-                <el-dropdown-item
-                  command="share"
-                  v-if="checkPermi([AJ_PERMISSION.DASHBOARD.share])"
-                >
+                </ElDropdownItem>
+                <ElDropdownItem command="share" v-if="checkPermi([AJ_PERMISSION.DASHBOARD.share])">
                   分享
-                </el-dropdown-item>
-                <el-dropdown-item
+                </ElDropdownItem>
+                <ElDropdownItem
                   command="delete"
                   v-if="checkPermi([AJ_PERMISSION.DASHBOARD.delete])"
                 >
                   删除
-                </el-dropdown-item>
-              </el-dropdown-menu>
+                </ElDropdownItem>
+              </ElDropdownMenu>
             </template>
-          </el-dropdown>
+          </ElDropdown>
         </template>
       </ReportCard>
     </div>
-    <el-empty v-if="!loading && list.length === 0" description="暂无报表" />
+    <ElEmpty v-if="!loading && list.length === 0" description="暂无报表" />
     <!-- 分页 -->
-    <el-pagination
+    <ElPagination
       v-show="total > 0"
       v-model:current-page="queryParams.pageNo"
       v-model:page-size="queryParams.pageSize"

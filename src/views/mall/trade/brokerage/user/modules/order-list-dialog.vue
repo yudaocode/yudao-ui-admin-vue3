@@ -73,37 +73,37 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="推广订单列表" width="75%">
     <ContentWrap>
       <!-- 搜索 -->
-      <el-form
+      <ElForm
         ref="queryFormRef"
         :inline="true"
         :model="queryParams"
         class="-mb-15px"
         label-width="85px"
       >
-        <el-form-item label="用户类型" prop="sourceUserLevel">
-          <el-radio-group v-model="queryParams.sourceUserLevel" @change="handleQuery">
-            <el-radio-button :value="0">全部</el-radio-button>
-            <el-radio-button :value="1">一级推广人</el-radio-button>
-            <el-radio-button :value="2">二级推广人</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-select
+        <ElFormItem label="用户类型" prop="sourceUserLevel">
+          <ElRadioGroup v-model="queryParams.sourceUserLevel" @change="handleQuery">
+            <ElRadioButton :value="0">全部</ElRadioButton>
+            <ElRadioButton :value="1">一级推广人</ElRadioButton>
+            <ElRadioButton :value="2">二级推广人</ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem label="状态" prop="status">
+          <ElSelect
             v-model="queryParams.status"
             class="!w-240px"
             clearable
             placeholder="请选择状态"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.BROKERAGE_RECORD_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="绑定时间" prop="createTime">
-          <el-date-picker
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="绑定时间" prop="createTime">
+          <ElDatePicker
             v-model="queryParams.createTime"
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-240px"
@@ -112,51 +112,51 @@ defineExpose({ open })
             type="daterange"
             value-format="YYYY-MM-DD HH:mm:ss"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery">
             <Icon class="mr-5px" icon="ep:search" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
+          </ElButton>
+          <ElButton @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
 
     <!-- 列表 -->
     <ContentWrap>
-      <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-        <el-table-column align="center" label="订单编号" min-width="80px" prop="bizId" />
-        <el-table-column align="center" label="用户编号" min-width="80px" prop="sourceUserId" />
-        <el-table-column align="center" label="头像" prop="sourceUserAvatar" width="70px">
+      <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+        <ElTableColumn align="center" label="订单编号" min-width="80px" prop="bizId" />
+        <ElTableColumn align="center" label="用户编号" min-width="80px" prop="sourceUserId" />
+        <ElTableColumn align="center" label="头像" prop="sourceUserAvatar" width="70px">
           <template #default="scope">
-            <el-avatar :src="scope.row.sourceUserAvatar" />
+            <ElAvatar :src="scope.row.sourceUserAvatar" />
           </template>
-        </el-table-column>
-        <el-table-column align="center" label="昵称" min-width="80px" prop="sourceUserNickname" />
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn align="center" label="昵称" min-width="80px" prop="sourceUserNickname" />
+        <ElTableColumn
           :formatter="fenToYuanFormatter"
           align="center"
           label="佣金"
           min-width="100px"
           prop="price"
         />
-        <el-table-column align="center" label="状态" min-width="85" prop="status">
+        <ElTableColumn align="center" label="状态" min-width="85" prop="status">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.BROKERAGE_RECORD_STATUS" :value="scope.row.status" />
           </template>
-        </el-table-column>
-        <el-table-column
+        </ElTableColumn>
+        <ElTableColumn
           :formatter="dateTimeColumnFormatter"
           align="center"
           label="创建时间"
           prop="createTime"
           width="180px"
         />
-      </el-table>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"

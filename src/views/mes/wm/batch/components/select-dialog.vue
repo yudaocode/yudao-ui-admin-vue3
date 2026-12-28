@@ -266,7 +266,7 @@ defineExpose({ open })
 <template>
   <Dialog title="批次选择" v-model="dialogVisible" width="75%">
     <ContentWrap>
-      <el-alert
+      <ElAlert
         v-if="showAlert"
         :title="alertTitle"
         type="info"
@@ -274,114 +274,114 @@ defineExpose({ open })
         show-icon
         class="!mb-10px"
       />
-      <el-form :inline="true" :model="queryParams" label-width="100px">
-        <el-form-item label="批次编号">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" label-width="100px">
+        <ElFormItem label="批次编号">
+          <ElInput
             v-model="queryParams.code"
             placeholder="请输入批次编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="产品物料">
+        </ElFormItem>
+        <ElFormItem label="产品物料">
           <MdItemSelect
             v-model="queryParams.itemId"
             placeholder="请选择产品物料"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="供应商">
+        </ElFormItem>
+        <ElFormItem label="供应商">
           <MdVendorSelect
             v-model="queryParams.vendorId"
             placeholder="请选择供应商"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="客户">
+        </ElFormItem>
+        <ElFormItem label="客户">
           <MdClientSelect
             v-model="queryParams.clientId"
             placeholder="请选择客户"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="生产工单">
+        </ElFormItem>
+        <ElFormItem label="生产工单">
           <ProWorkOrderSelect
             v-model="queryParams.workOrderId"
             placeholder="请选择生产工单"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="生产任务">
+        </ElFormItem>
+        <ElFormItem label="生产任务">
           <ProTaskSelect
             v-model="queryParams.taskId"
             placeholder="请选择生产任务"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="工作站">
+        </ElFormItem>
+        <ElFormItem label="工作站">
           <MdWorkstationSelect
             v-model="queryParams.workstationId"
             placeholder="请选择工作站"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="工具">
+        </ElFormItem>
+        <ElFormItem label="工具">
           <TmToolSelect v-model="queryParams.toolId" placeholder="请选择工具" class="!w-220px" />
-        </el-form-item>
-        <el-form-item label="模具编号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="模具编号">
+          <ElInput
             v-model="queryParams.moldId"
             placeholder="请输入模具编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="销售订单编号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="销售订单编号">
+          <ElInput
             v-model="queryParams.salesOrderCode"
             placeholder="请输入销售订单编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="采购订单编号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="采购订单编号">
+          <ElInput
             v-model="queryParams.purchaseOrderCode"
             placeholder="请输入采购订单编号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="生产批号">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="生产批号">
+          <ElInput
             v-model="queryParams.lotNumber"
             placeholder="请输入生产批号"
             clearable
             @keyup.enter="handleQuery"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="质量状态">
-          <el-select
+        </ElFormItem>
+        <ElFormItem label="质量状态">
+          <ElSelect
             v-model="queryParams.qualityStatus"
             placeholder="请选择质量状态"
             clearable
             class="!w-220px"
           >
-            <el-option
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_QUALITY_STATUS)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="生产日期">
-          <el-date-picker
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="生产日期">
+          <ElDatePicker
             v-model="queryParams.produceDate"
             value-format="YYYY-MM-DD HH:mm:ss"
             type="daterange"
@@ -390,9 +390,9 @@ defineExpose({ open })
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="有效期">
-          <el-date-picker
+        </ElFormItem>
+        <ElFormItem label="有效期">
+          <ElDatePicker
             v-model="queryParams.expireDate"
             value-format="YYYY-MM-DD HH:mm:ss"
             type="daterange"
@@ -401,9 +401,9 @@ defineExpose({ open })
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item label="入库日期">
-          <el-date-picker
+        </ElFormItem>
+        <ElFormItem label="入库日期">
+          <ElDatePicker
             v-model="queryParams.receiptDate"
             value-format="YYYY-MM-DD HH:mm:ss"
             type="daterange"
@@ -412,20 +412,16 @@ defineExpose({ open })
             :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
             class="!w-220px"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon icon="ep:search" class="mr-5px" /> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <Icon icon="ep:refresh" class="mr-5px" /> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </ElButton>
+        </ElFormItem>
+      </ElForm>
     </ContentWrap>
     <!-- 数据表格 -->
     <ContentWrap>
-      <el-table
+      <ElTable
         ref="tableRef"
         v-loading="loading"
         :data="list"
@@ -438,7 +434,7 @@ defineExpose({ open })
         @row-dblclick="handleRowDblClick"
       >
         <!-- 多选：checkbox -->
-        <el-table-column
+        <ElTableColumn
           v-if="multiple"
           type="selection"
           :reserve-selection="true"
@@ -446,53 +442,53 @@ defineExpose({ open })
           align="center"
         />
         <!-- 单选：radio -->
-        <el-table-column v-else width="50" align="center">
+        <ElTableColumn v-else width="50" align="center">
           <template #default="{ row }">
-            <el-radio
+            <ElRadio
               v-model="selectedRadioId"
               :value="row.id"
               class="radio-no-label"
               @change="handleRadioChange(row)"
             />
           </template>
-        </el-table-column>
-        <el-table-column label="批次编号" align="center" prop="code" width="150" />
-        <el-table-column label="物料编码" align="center" prop="itemCode" width="150" />
-        <el-table-column label="物料名称" align="left" prop="itemName" min-width="140" />
-        <el-table-column label="规格型号" align="center" prop="itemSpecification" width="120" />
-        <el-table-column label="单位" align="center" prop="unitName" width="80" />
-        <el-table-column label="供应商编码" align="center" prop="vendorCode" width="120" />
-        <el-table-column label="供应商名称" align="center" prop="vendorName" width="120" />
-        <el-table-column label="客户编码" align="center" prop="clientCode" width="110" />
-        <el-table-column label="客户名称" align="center" prop="clientName" width="110" />
-        <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" width="140" />
-        <el-table-column label="采购订单编号" align="center" prop="purchaseOrderCode" width="140" />
-        <el-table-column label="工单编码" align="center" prop="workOrderCode" width="140" />
-        <el-table-column label="工作站编码" align="center" prop="workstationCode" width="120" />
-        <el-table-column label="生产任务编号" align="center" prop="taskCode" width="140" />
-        <el-table-column label="工具编号" align="center" prop="toolCode" width="120" />
-        <el-table-column label="生产批号" align="center" prop="lotNumber" width="120" />
-        <el-table-column label="质量状态" align="center" prop="qualityStatus" width="100">
+        </ElTableColumn>
+        <ElTableColumn label="批次编号" align="center" prop="code" width="150" />
+        <ElTableColumn label="物料编码" align="center" prop="itemCode" width="150" />
+        <ElTableColumn label="物料名称" align="left" prop="itemName" min-width="140" />
+        <ElTableColumn label="规格型号" align="center" prop="itemSpecification" width="120" />
+        <ElTableColumn label="单位" align="center" prop="unitName" width="80" />
+        <ElTableColumn label="供应商编码" align="center" prop="vendorCode" width="120" />
+        <ElTableColumn label="供应商名称" align="center" prop="vendorName" width="120" />
+        <ElTableColumn label="客户编码" align="center" prop="clientCode" width="110" />
+        <ElTableColumn label="客户名称" align="center" prop="clientName" width="110" />
+        <ElTableColumn label="销售订单编号" align="center" prop="salesOrderCode" width="140" />
+        <ElTableColumn label="采购订单编号" align="center" prop="purchaseOrderCode" width="140" />
+        <ElTableColumn label="工单编码" align="center" prop="workOrderCode" width="140" />
+        <ElTableColumn label="工作站编码" align="center" prop="workstationCode" width="120" />
+        <ElTableColumn label="生产任务编号" align="center" prop="taskCode" width="140" />
+        <ElTableColumn label="工具编号" align="center" prop="toolCode" width="120" />
+        <ElTableColumn label="生产批号" align="center" prop="lotNumber" width="120" />
+        <ElTableColumn label="质量状态" align="center" prop="qualityStatus" width="100">
           <template #default="scope">
             <DictTag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="scope.row.qualityStatus" />
           </template>
-        </el-table-column>
-        <el-table-column label="生产日期" align="center" prop="produceDate" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="生产日期" align="center" prop="produceDate" width="120">
           <template #default="scope">
             <span>{{ formatDate(scope.row.produceDate, 'YYYY-MM-DD') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="有效期" align="center" prop="expireDate" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="有效期" align="center" prop="expireDate" width="120">
           <template #default="scope">
             <span>{{ formatDate(scope.row.expireDate, 'YYYY-MM-DD') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="入库日期" align="center" prop="receiptDate" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="入库日期" align="center" prop="receiptDate" width="120">
           <template #default="scope">
             <span>{{ formatDate(scope.row.receiptDate, 'YYYY-MM-DD') }}</span>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
       <!-- 分页 -->
       <Pagination
         :total="total"
@@ -502,8 +498,8 @@ defineExpose({ open })
       />
     </ContentWrap>
     <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" @click="confirmSelect">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

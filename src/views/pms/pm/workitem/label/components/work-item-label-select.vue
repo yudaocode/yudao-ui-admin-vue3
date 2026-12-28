@@ -5,7 +5,7 @@ import { getWorkItemLabelList } from '@/api/pms/pm/workitem/label'
 
 defineOptions({ name: 'PmsWorkItemLabelSelect' })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: number[]
     placeholder?: string
@@ -29,15 +29,24 @@ async function loadLabelList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number[]) {
+  const ids = (arguments.length > 0 ? value : props.modelValue) ?? []
+  return ids
+    .map((id) => labelList.value.find((label) => label.id === id)?.name)
+    .filter(Boolean)
+    .join('、')
+}
+
 /** 初始化 */
 onMounted(loadLabelList)
 
-/** 暴露 getWorkItemLabelList，供标签管理后刷新选项 */
-defineExpose({ getWorkItemLabelList: loadLabelList })
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, getWorkItemLabelList: loadLabelList })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     :model-value="modelValue"
     clearable
     collapse-tags
@@ -47,6 +56,6 @@ defineExpose({ getWorkItemLabelList: loadLabelList })
     :placeholder="placeholder"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <el-option v-for="label in labelList" :key="label.id" :label="label.name" :value="label.id!" />
-  </el-select>
+    <ElOption v-for="label in labelList" :key="label.id" :label="label.name" :value="label.id!" />
+  </ElSelect>
 </template>

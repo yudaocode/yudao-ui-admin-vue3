@@ -57,61 +57,61 @@ watch(
 </script>
 
 <template>
-  <el-table :data="tasks" border header-cell-class-name="table-header-gray">
-    <el-table-column label="审批节点" prop="name" min-width="120" align="center" />
-    <el-table-column label="审批人" min-width="100" align="center">
+  <ElTable :data="tasks" border header-cell-class-name="table-header-gray">
+    <ElTableColumn label="审批节点" prop="name" min-width="120" align="center" />
+    <ElTableColumn label="审批人" min-width="100" align="center">
       <template #default="scope">
         {{ scope.row.assigneeUser?.nickname || scope.row.ownerUser?.nickname }}
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       :formatter="dateTimeColumnFormatter"
       align="center"
       label="开始时间"
       prop="createTime"
       min-width="140"
     />
-    <el-table-column
+    <ElTableColumn
       :formatter="dateTimeColumnFormatter"
       align="center"
       label="结束时间"
       prop="endTime"
       min-width="140"
     />
-    <el-table-column align="center" label="审批状态" prop="status" min-width="90">
+    <ElTableColumn align="center" label="审批状态" prop="status" min-width="90">
       <template #default="scope">
         <DictTag :type="DICT_TYPE.BPM_TASK_STATUS" :value="scope.row.status" />
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="审批建议" prop="reason" min-width="200">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="审批建议" prop="reason" min-width="200">
       <template #default="scope">
         {{ scope.row.reason }}
-        <el-button
+        <ElButton
           class="ml-10px"
           size="small"
           v-if="scope.row.formId > 0"
           @click="handleFormDetail(scope.row)"
         >
           <Icon icon="ep:document" /> 查看表单
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-    <el-table-column align="center" label="附件/签名" min-width="180">
+    </ElTableColumn>
+    <ElTableColumn align="center" label="附件/签名" min-width="180">
       <template #default="scope">
         <TaskEvidenceCell
           :attachments="scope.row.attachments"
           :sign-pic-url="scope.row.signPicUrl"
         />
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       align="center"
       label="耗时"
       prop="durationInMillis"
       min-width="100"
       :formatter="durationColumnFormatter"
     />
-  </el-table>
+  </ElTable>
 
   <!-- 表单详情弹窗 -->
   <Dialog title="表单详情" v-model="taskFormVisible" width="600">

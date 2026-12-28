@@ -58,7 +58,7 @@ function formatCheckAmount(amount?: number) {
 </script>
 
 <template>
-  <el-alert
+  <ElAlert
     v-if="result"
     class="!mb-12px [&_.el-alert__content]:w-full"
     :closable="false"
@@ -71,47 +71,47 @@ function formatCheckAmount(amount?: number) {
         资产负债表不平衡：年初差额
         {{ formatCheckAmount(result.openingDifferenceAmount) }}，期末差额
         {{ formatCheckAmount(result.closingDifferenceAmount) }}
-        <el-button
+        <ElButton
           v-if="reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT"
           link
           type="primary"
           @click="router.push('/fms/report/balance-sheet')"
         >
           查看资产负债表
-        </el-button>
+        </ElButton>
       </div>
       <div v-if="result.balanced === false && reportType === FMS_REPORT_TYPE.INCOME_STATEMENT">
         净利润与未分配利润变动不一致，勾稽差额
         {{ formatCheckAmount(result.differenceAmount) }}
-        <el-button link type="primary" @click="router.push('/fms/report/balance-sheet')">
+        <ElButton link type="primary" @click="router.push('/fms/report/balance-sheet')">
           查看资产负债表
-        </el-button>
+        </ElButton>
       </div>
       <div v-if="result.initialBalanceBalanced === false">
         初始余额试算不平衡
-        <el-button link type="primary" @click="router.push('/fms/config/initial-balance')">
+        <ElButton link type="primary" @click="router.push('/fms/config/initial-balance')">
           处理初始余额
-        </el-button>
+        </ElButton>
       </div>
       <div v-if="result.profitLossTransferred === false">
         查询期间存在尚未结转的损益余额
-        <el-button link type="primary" @click="router.push('/fms/closing/period')">
+        <ElButton link type="primary" @click="router.push('/fms/closing/period')">
           前往结转损益
-        </el-button>
+        </ElButton>
       </div>
       <div v-if="result.unmappedSubjects.length">
         {{ result.unmappedSubjects.length }} 个一级科目尚未纳入报表公式：
         {{ unmappedSubjectText }}
-        <el-button
+        <ElButton
           v-if="reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT"
           link
           type="primary"
           @click="router.push('/fms/report/balance-sheet')"
         >
           查看报表公式
-        </el-button>
+        </ElButton>
         <span v-else>，请编辑当前报表公式</span>
       </div>
     </div>
-  </el-alert>
+  </ElAlert>
 </template>

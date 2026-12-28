@@ -1,7 +1,8 @@
 import request from '@/config/axios'
 
+/** OA 外部联系人 Response VO */
 export interface OaContactRespVO {
-  id?: number // 联系人编号
+  id: number // 联系人编号
   ownerUserId?: number // 创建人用户编号
   ownerUserName?: string // 创建人用户昵称
   categoryId?: number // 分类编号
@@ -17,7 +18,7 @@ export interface OaContactRespVO {
   avatar?: string // 头像地址
   remark?: string // 备注
   shares?: OaContactShareVO[] // 共享记录列表
-  share?: OaContactShareVO // 我共享的列表中当前行的接收关系
+  share?: OaContactShareVO // 当前行的共享关系，仅我共享的列表返回
   sharerName?: string // 分享给当前用户的共享人昵称
   handleStatus?: boolean // 当前接收人的处理状态
   sharedCategoryId?: number // 当前接收人的分类编号
@@ -25,7 +26,7 @@ export interface OaContactRespVO {
   createTime?: Date // 创建时间
 }
 
-// OA 外部联系人新增/修改 Request VO
+/** OA 外部联系人新增/修改 Request VO */
 export interface OaContactSaveReqVO {
   id?: number // 联系人编号
   categoryId?: number // 分类编号
@@ -40,6 +41,7 @@ export interface OaContactSaveReqVO {
   remark?: string // 备注
 }
 
+/** OA 联系人共享 Response VO */
 export interface OaContactShareVO {
   creatorName?: string // 实际共享人昵称
   id: number // 共享记录编号
@@ -85,7 +87,7 @@ export const createContact = (data: OaContactSaveReqVO) => {
   return request.post<number>({ url: '/oa/contact/create', data })
 }
 
-/** 修改联系人 */
+/** 更新联系人 */
 export const updateContact = (data: OaContactSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/contact/update', data })
 }

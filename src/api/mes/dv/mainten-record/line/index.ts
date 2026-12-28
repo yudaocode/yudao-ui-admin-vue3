@@ -39,7 +39,7 @@ export const getMaintenRecordLinePage = async (params: MesDvMaintenRecordLinePag
 
 /** 查询设备保养记录明细 */
 export const getMaintenRecordLine = async (id: number) => {
-  return await request.get<MesDvMaintenRecordLineRespVO>({
+  return await request.get<MesDvMaintenRecordLineRespVO | null>({
     url: `/mes/dv/mainten-record-line/get?id=` + id
   })
 }

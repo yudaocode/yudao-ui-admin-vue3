@@ -166,7 +166,7 @@ defineExpose({ play, close })
   >
     <!-- 当前歌曲 -->
     <div class="w-240px flex flex-shrink-0 items-center gap-10px overflow-hidden">
-      <el-image
+      <ElImage
         :src="current?.coverUrl"
         fit="cover"
         class="h-44px w-44px flex-shrink-0 rounded-4px bg-[var(--el-fill-color)]"
@@ -176,7 +176,7 @@ defineExpose({ play, close })
             <Icon icon="ep:headset" />
           </div>
         </template>
-      </el-image>
+      </ElImage>
       <div class="min-w-0">
         <div class="truncate font-bold">{{ getMusicTitle(current?.title) }}</div>
         <div class="truncate text-12px text-[var(--el-text-color-secondary)]">
@@ -187,15 +187,15 @@ defineExpose({ play, close })
 
     <!-- 控制 -->
     <div class="flex flex-shrink-0 items-center gap-6px">
-      <el-button circle size="small" :disabled="!hasPrev" @click="playPrev">
+      <ElButton circle size="small" :disabled="!hasPrev" @click="playPrev">
         <Icon icon="ep:d-arrow-left" />
-      </el-button>
-      <el-button circle type="primary" @click="togglePlay">
+      </ElButton>
+      <ElButton circle type="primary" @click="togglePlay">
         <Icon :icon="playing ? 'ep:video-pause' : 'ep:video-play'" />
-      </el-button>
-      <el-button circle size="small" :disabled="!hasNext" @click="playNext">
+      </ElButton>
+      <ElButton circle size="small" :disabled="!hasNext" @click="playNext">
         <Icon icon="ep:d-arrow-right" />
-      </el-button>
+      </ElButton>
     </div>
 
     <!-- 进度 -->
@@ -203,7 +203,7 @@ defineExpose({ play, close })
       <span class="w-44px text-right text-12px text-[var(--el-text-color-secondary)]">
         {{ formatSeconds(currentTime) }}
       </span>
-      <el-slider
+      <ElSlider
         v-model="sliderValue"
         :max="duration || 0"
         :step="1"
@@ -217,9 +217,9 @@ defineExpose({ play, close })
       </span>
     </div>
 
-    <el-button link @click="close">
+    <ElButton link @click="close">
       <Icon icon="ep:close" />
-    </el-button>
+    </ElButton>
 
     <audio
       ref="audioRef"

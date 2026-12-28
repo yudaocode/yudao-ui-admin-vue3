@@ -2,6 +2,7 @@
  * 矩形树图 json：数据为「路径、数值」的行，路径用 / 分隔各级，同一路径相加、父级为子级之和（见 flowChartData.ts）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowColorGroup,
   flowDataItems,

@@ -110,9 +110,9 @@ watch(
       :key="seckillActivity.id"
       class="select-box spu-pic"
     >
-      <el-tooltip :content="seckillActivity.name">
+      <ElTooltip :content="seckillActivity.name">
         <div class="relative h-full w-full">
-          <el-image :src="seckillActivity.picUrl" class="h-full w-full" />
+          <ElImage :src="seckillActivity.picUrl" class="h-full w-full" />
           <Icon
             v-show="!disabled"
             class="del-icon"
@@ -120,13 +120,13 @@ watch(
             @click="handleRemoveActivity(index)"
           />
         </div>
-      </el-tooltip>
+      </ElTooltip>
     </div>
-    <el-tooltip content="选择活动" v-if="canAdd">
+    <ElTooltip content="选择活动" v-if="canAdd">
       <div class="select-box" @click="openSeckillActivityTableSelect">
         <Icon icon="ep:plus" />
       </div>
-    </el-tooltip>
+    </ElTooltip>
   </div>
   <!-- 秒杀活动选择对话框（表格形式） -->
   <SeckillTableSelect

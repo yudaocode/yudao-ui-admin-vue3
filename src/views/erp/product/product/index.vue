@@ -9,7 +9,7 @@ import type {
   ErpProductRespVO
 } from '@/api/erp/product/product'
 
-import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import {
   deleteProduct,
   exportProduct,
@@ -22,14 +22,15 @@ import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { buildStatusOptions } from '@/utils/format'
+import { handleTree } from '@/utils/tree'
+import { ErpProductCategorySelect } from '@/views/erp/product/category/components'
 
 import ProductForm from './modules/form.vue'
 
 defineOptions({ name: 'ErpProduct' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<ErpProductRespVO[]>([])
@@ -79,12 +80,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteProduct(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteProduct(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导入产品 */
@@ -101,11 +104,14 @@ function formatImportResult(result: ErpImportRespVO) {
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportProduct(queryParams)
     download.excel(data, '产品.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -115,8 +121,12 @@ async function handleExport() {
 onMounted(async () => {
   await handleQuery()
   // 加载产品分类
-  const categoryData = await getProductCategorySimpleList()
-  categoryList.value = handleTree(categoryData, 'id', 'parentId')
+  const categoryData = await getSimpleProductCategoryList()
+  categoryList.value = handleTree(
+    buildStatusOptions(categoryData).filter((item) => !item.disabled),
+    'id',
+    'parentId'
+  )
 })
 </script>
 
@@ -125,43 +135,42 @@ onMounted(async () => {
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
+      <ElFormItem label="名称" prop="name">
+        <ElInput
           v-model="queryParams.name"
           placeholder="请输入名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="分类" prop="categoryId">
-        <el-tree-select
+      </ElFormItem>
+      <ElFormItem label="分类" prop="categoryId">
+        <ErpProductCategorySelect
           v-model="queryParams.categoryId"
-          :data="categoryList"
-          :props="defaultProps"
           check-strictly
           default-expand-all
           placeholder="请输入分类"
           class="!w-240px"
+          :options="categoryList"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['erp:product:create']">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</ElButton>
+        <ElButton type="primary" plain @click="handleForm()" v-hasPermi="['erp:product:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button type="warning" plain @click="handleImport" v-hasPermi="['erp:product:create']">
+        </ElButton>
+        <ElButton type="warning" plain @click="handleImport" v-hasPermi="['erp:product:create']">
           <Icon icon="ep:upload" class="mr-5px" /> 导入
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           type="success"
           plain
           @click="handleExport"
@@ -169,65 +178,60 @@ onMounted(async () => {
           v-hasPermi="['erp:product:export']"
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="条码" align="center" prop="barCode" />
-      <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="规格" align="center" prop="standard" />
-      <el-table-column label="分类" align="center" prop="categoryName" />
-      <el-table-column label="单位" align="center" prop="unitName" />
-      <el-table-column
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="条码" align="center" prop="barCode" />
+      <ElTableColumn label="名称" align="center" prop="name" />
+      <ElTableColumn label="规格" align="center" prop="standard" />
+      <ElTableColumn label="分类" align="center" prop="categoryName" />
+      <ElTableColumn label="单位" align="center" prop="unitName" />
+      <ElTableColumn
         label="采购价格"
         align="center"
         prop="purchasePrice"
         :formatter="yuanFormatter"
       />
-      <el-table-column
-        label="销售价格"
-        align="center"
-        prop="salePrice"
-        :formatter="yuanFormatter"
-      />
-      <el-table-column label="最低价格" align="center" prop="minPrice" :formatter="yuanFormatter" />
-      <el-table-column label="状态" align="center" prop="status">
+      <ElTableColumn label="销售价格" align="center" prop="salePrice" :formatter="yuanFormatter" />
+      <ElTableColumn label="最低价格" align="center" prop="minPrice" :formatter="yuanFormatter" />
+      <ElTableColumn label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center" width="110">
+      <ElTableColumn label="操作" align="center" width="110">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:product:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['erp:product:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

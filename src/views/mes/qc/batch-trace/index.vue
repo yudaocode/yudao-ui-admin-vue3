@@ -70,83 +70,83 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="批次号" prop="code">
-        <el-input
+      <ElFormItem label="批次号" prop="code">
+        <ElInput
           v-model="queryParams.code"
           placeholder="请输入批次号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="产品物料" prop="itemId">
+      </ElFormItem>
+      <ElFormItem label="产品物料" prop="itemId">
         <MdItemSelect v-model="queryParams.itemId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="供应商" prop="vendorId">
+      </ElFormItem>
+      <ElFormItem label="供应商" prop="vendorId">
         <MdVendorSelect v-model="queryParams.vendorId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="客户" prop="clientId">
+      </ElFormItem>
+      <ElFormItem label="客户" prop="clientId">
         <MdClientSelect v-model="queryParams.clientId" class="!w-240px" />
-      </el-form-item>
-      <el-form-item label="销售订单编号" prop="salesOrderCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="销售订单编号" prop="salesOrderCode">
+        <ElInput
           v-model="queryParams.salesOrderCode"
           placeholder="请输入销售订单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item label="采购订单编号" prop="purchaseOrderCode">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="采购订单编号" prop="purchaseOrderCode">
+        <ElInput
           v-model="queryParams.purchaseOrderCode"
           placeholder="请输入采购订单编号"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-        <el-button @click="handleReset"><Icon icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" />搜索</ElButton>
+        <ElButton @click="handleReset"><Icon icon="ep:refresh" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="批次编号" align="center" prop="code" />
-      <el-table-column label="产品物料编码" align="center" prop="itemCode" />
-      <el-table-column label="产品物料名称" align="center" prop="itemName" />
-      <el-table-column label="规格型号" align="center" prop="itemSpecification" />
-      <el-table-column label="单位" align="center" prop="unitName" />
-      <el-table-column label="供应商编码" align="center" prop="vendorCode" />
-      <el-table-column label="供应商名称" align="center" prop="vendorName" />
-      <el-table-column label="客户编码" align="center" prop="clientCode" />
-      <el-table-column label="客户名称" align="center" prop="clientName" />
-      <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" />
-      <el-table-column label="采购订单编号" align="center" prop="purchaseOrderCode" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="批次编号" align="center" prop="code" />
+      <ElTableColumn label="产品物料编码" align="center" prop="itemCode" />
+      <ElTableColumn label="产品物料名称" align="center" prop="itemName" />
+      <ElTableColumn label="规格型号" align="center" prop="itemSpecification" />
+      <ElTableColumn label="单位" align="center" prop="unitName" />
+      <ElTableColumn label="供应商编码" align="center" prop="vendorCode" />
+      <ElTableColumn label="供应商名称" align="center" prop="vendorName" />
+      <ElTableColumn label="客户编码" align="center" prop="clientCode" />
+      <ElTableColumn label="客户名称" align="center" prop="clientName" />
+      <ElTableColumn label="销售订单编号" align="center" prop="salesOrderCode" />
+      <ElTableColumn label="采购订单编号" align="center" prop="purchaseOrderCode" />
+      <ElTableColumn label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleDetail(scope.row)"
             v-hasPermi="['mes:wm-batch:query']"
           >
             批次追溯
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <Pagination
       :total="total"

@@ -29,7 +29,7 @@ function handleReturnText(text: string) {
 
 <template>
   <div class="w-full">
-    <el-input
+    <ElInput
       v-if="inputType === 'input'"
       :model-value="props.modelValue"
       readonly
@@ -38,9 +38,9 @@ function handleReturnText(text: string) {
       <template #suffix>
         <FileUpload v-bind="uploadProps" return-text @return-text="handleReturnText" />
       </template>
-    </el-input>
+    </ElInput>
     <div v-else class="relative w-full">
-      <el-input
+      <ElInput
         :model-value="props.modelValue"
         :rows="4"
         readonly

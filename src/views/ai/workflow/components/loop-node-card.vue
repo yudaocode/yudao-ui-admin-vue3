@@ -68,9 +68,9 @@ const borderClass = computed(() => {
         {{ summary }}
       </div>
       <div v-if="runStatusDict" class="mt-4px">
-        <el-tag size="small" :type="runStatusDict.colorType || undefined">
+        <ElTag size="small" :type="runStatusDict.colorType || undefined">
           {{ runStatusDict.label }}
-        </el-tag>
+        </ElTag>
       </div>
     </div>
     <div

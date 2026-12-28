@@ -119,38 +119,38 @@ defineExpose({ loadData })
 
 <template>
   <!-- Echarts图 -->
-  <el-card shadow="never">
-    <el-skeleton :loading="loading" animated>
+  <ElCard shadow="never">
+    <ElSkeleton :loading="loading" animated>
       <Echart :height="500" :options="echartsOption" />
-    </el-skeleton>
-  </el-card>
+    </ElSkeleton>
+  </ElCard>
 
   <!-- 统计列表 -->
-  <el-card shadow="never" class="mt-16px">
-    <el-table v-loading="loading" :data="list" show-summary :summary-method="getSummaries">
-      <el-table-column label="月份" align="center" prop="time" min-width="120" />
-      <el-table-column label="合同数量" align="center" prop="contractCount" min-width="120" />
-      <el-table-column
+  <ElCard shadow="never" class="mt-16px">
+    <ElTable v-loading="loading" :data="list" show-summary :summary-method="getSummaries">
+      <ElTableColumn label="月份" align="center" prop="time" min-width="120" />
+      <ElTableColumn label="合同数量" align="center" prop="contractCount" min-width="120" />
+      <ElTableColumn
         label="合同金额（元）"
         align="right"
         prop="contractPrice"
         min-width="160"
         :formatter="yuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="回款金额（元）"
         align="right"
         prop="receivablePrice"
         min-width="160"
         :formatter="yuanFormatter"
       />
-      <el-table-column
+      <ElTableColumn
         label="未回款金额（元）"
         align="right"
         prop="unreceivedPrice"
         min-width="160"
         :formatter="yuanFormatter"
       />
-    </el-table>
-  </el-card>
+    </ElTable>
+  </ElCard>
 </template>

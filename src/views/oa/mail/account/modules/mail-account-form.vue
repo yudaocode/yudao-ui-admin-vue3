@@ -2,6 +2,7 @@
 import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
 import type { FormInstance, FormRules } from 'element-plus'
 
+import { EMAIL_REGEX } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -14,11 +15,10 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}邮箱账号`)
 const formLoading = ref(false)
 const formData = ref<OaMailAccountSaveReqVO>({
   providerId: undefined,
@@ -31,27 +31,33 @@ const formData = ref<OaMailAccountSaveReqVO>({
 const formRules = reactive<FormRules>({
   mail: [
     { required: true, message: '请输入邮箱地址', trigger: 'blur' },
-    { type: 'email', message: '请输入正确邮箱地址', trigger: 'blur' }
+    { pattern: EMAIL_REGEX, message: '请输入正确邮箱地址', trigger: 'blur' },
+    { max: 255, message: '邮箱地址长度不能超过 255 个字符', trigger: 'blur' }
   ],
   providerId: [{ required: true, message: '请选择邮箱服务', trigger: 'change' }],
-  username: [{ required: true, message: '请输入登录名', trigger: 'blur' }],
-  password: [{ validator: validatePassword, trigger: 'blur' }]
+  username: [
+    { required: true, message: '请输入登录名', trigger: 'blur' },
+    { max: 255, message: '登录名长度不能超过 255 个字符', trigger: 'blur' }
+  ],
+  password: [
+    {
+      validator: (_rule, value: string, callback) => {
+        // 新增时必填，修改时允许留空
+        if (!formData.value.id && !value?.trim()) {
+          callback(new Error('请输入授权码或密码'))
+          return
+        }
+        callback()
+      },
+      trigger: 'blur'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
-
-/** 校验新增账号的授权码或密码，修改时允许留空 */
-function validatePassword(_rule: unknown, value: string, callback: (error?: Error) => void) {
-  if (!formData.value.id && !value?.trim()) {
-    callback(new Error('请输入授权码或密码'))
-    return
-  }
-  callback()
-}
 
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
@@ -87,11 +93,10 @@ async function submitForm() {
   try {
     if (!formData.value.id) {
       await createMailAccount(formData.value)
-      message.success(t('common.createSuccess'))
     } else {
       await updateMailAccount(formData.value)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     formData.value.password = ''
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -125,61 +130,57 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
+  <Dialog v-model="dialogVisible" :title="title" width="600px">
     <!-- 账号配置 -->
-    <el-form
+    <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
       label-width="110px"
     >
-      <el-form-item label="邮箱地址" prop="mail">
-        <el-input
+      <ElFormItem label="邮箱地址" prop="mail">
+        <ElInput
           v-model="formData.mail"
           :disabled="!!formData.id"
           placeholder="请输入邮箱地址"
           @blur="handleMailBlur"
         />
-      </el-form-item>
-      <el-form-item label="邮箱服务" prop="providerId">
+      </ElFormItem>
+      <ElFormItem label="邮箱服务" prop="providerId">
         <MailProviderSelect v-model="formData.providerId" :disabled="!!formData.id" />
-      </el-form-item>
-      <el-form-item label="登录名" prop="username">
-        <el-input
-          v-model="formData.username"
-          :disabled="!!formData.id"
-          placeholder="请输入登录名"
-        />
-      </el-form-item>
-      <el-form-item label="授权码/密码" prop="password">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="登录名" prop="username">
+        <ElInput v-model="formData.username" :disabled="!!formData.id" placeholder="请输入登录名" />
+      </ElFormItem>
+      <ElFormItem label="授权码/密码" prop="password">
+        <ElInput
           v-model="formData.password"
           type="password"
           show-password
           autocomplete="new-password"
           :placeholder="formData.id ? '留空表示不修改' : '请输入授权码或密码'"
         />
-      </el-form-item>
-      <el-form-item label="设为默认">
-        <el-checkbox v-model="formData.defaultStatus">默认账号</el-checkbox>
-      </el-form-item>
-      <el-form-item label="状态">
-        <el-radio-group v-model="formData.status">
-          <el-radio
+      </ElFormItem>
+      <ElFormItem label="设为默认">
+        <ElCheckbox v-model="formData.defaultStatus">默认账号</ElCheckbox>
+      </ElFormItem>
+      <ElFormItem label="状态">
+        <ElRadioGroup v-model="formData.status">
+          <ElRadio
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :value="dict.value"
           >
             {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
+          </ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
+    </ElForm>
     <!-- 表单操作 -->
     <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton type="primary" :disabled="formLoading" @click="submitForm">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

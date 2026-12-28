@@ -1,6 +1,5 @@
 import type { ImFacePackUserRespVO } from '@/api/im/face/pack'
 import type { ImFaceUserItemRespVO, ImFaceUserItemSaveReqVO } from '@/api/im/face/user-item'
-import { ref } from 'vue'
 
 import { defineStore, acceptHMRUpdate } from 'pinia'
 

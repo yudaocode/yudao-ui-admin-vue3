@@ -10,7 +10,6 @@ import BusinessStatusForm from './modules/form.vue'
 defineOptions({ name: 'CrmBusinessStatus' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<CrmBusinessStatusRespVO[]>([])
@@ -42,12 +41,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteBusinessStatus(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteBusinessStatus(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -60,67 +61,67 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       class="-mb-15px"
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
     >
-      <el-form-item>
-        <el-button
+      <ElFormItem>
+        <ElButton
           type="primary"
           plain
           @click="handleForm()"
           v-hasPermi="['crm:business-status:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
-      <el-table-column label="状态组名" align="center" prop="name" />
-      <el-table-column label="应用部门" align="center" prop="deptNames">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <ElTableColumn label="状态组名" align="center" prop="name" />
+      <ElTableColumn label="应用部门" align="center" prop="deptNames">
         <template #default="scope">
           <span v-if="scope.row?.deptNames?.length > 0">
             {{ scope.row.deptNames.join(' ') }}
           </span>
           <span v-else>全公司</span>
         </template>
-      </el-table-column>
-      <el-table-column label="创建人" align="center" prop="creator" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="创建人" align="center" prop="creator" />
+      <ElTableColumn
         label="创建时间"
         align="center"
         prop="createTime"
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column label="操作" align="center">
+      <ElTableColumn label="操作" align="center">
         <template #default="scope">
-          <el-button
+          <ElButton
             link
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['crm:business-status:update']"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['crm:business-status:delete']"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       :total="total"

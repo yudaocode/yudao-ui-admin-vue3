@@ -7,10 +7,11 @@ import type {
 import { getProductSalesList } from '@/api/crm/statistics/product'
 import { formatYuan } from '@/utils'
 
+/** 产品销售统计行类型枚举 */
 enum ProductSalesRowTypeEnum {
-  DETAIL = 'detail',
-  PRODUCT_SUMMARY = 'productSummary',
-  CATEGORY_SUMMARY = 'categorySummary'
+  DETAIL = 'detail', // 明细行
+  PRODUCT_SUMMARY = 'productSummary', // 产品汇总行
+  CATEGORY_SUMMARY = 'categorySummary' // 产品分类汇总行
 }
 
 type ProductSalesRow = Partial<CrmStatisticsProductSalesRespVO> & {
@@ -171,15 +172,24 @@ function spanMethod({ row, columnIndex }: { row: ProductSalesRow; columnIndex: n
     row.rowType === ProductSalesRowTypeEnum.CATEGORY_SUMMARY
   ) {
     if (columnIndex === SUMMARY_LABEL_COLUMN_INDEX) {
-      return { rowspan: 1, colspan: SUMMARY_VALUE_COLUMN_INDEX }
+      return {
+        rowspan: 1,
+        colspan: SUMMARY_VALUE_COLUMN_INDEX
+      }
     }
     if (columnIndex > SUMMARY_LABEL_COLUMN_INDEX && columnIndex < SUMMARY_VALUE_COLUMN_INDEX) {
-      return { rowspan: 0, colspan: 0 }
+      return {
+        rowspan: 0,
+        colspan: 0
+      }
     }
   }
   if (columnIndex === CATEGORY_COLUMN_INDEX) {
     if (row.rowType !== ProductSalesRowTypeEnum.DETAIL) {
-      return { rowspan: 0, colspan: 0 }
+      return {
+        rowspan: 0,
+        colspan: 0
+      }
     }
     return row.categoryRowspan
       ? { rowspan: row.categoryRowspan, colspan: 1 }
@@ -221,8 +231,8 @@ defineExpose({ loadData })
 
 <template>
   <!-- 统计列表 -->
-  <el-card shadow="never">
-    <el-table
+  <ElCard shadow="never">
+    <ElTable
       v-loading="loading"
       :cell-class-name="getCellClassName"
       :data="list"
@@ -230,64 +240,64 @@ defineExpose({ loadData })
       :show-overflow-tooltip="true"
       :span-method="spanMethod"
     >
-      <el-table-column label="序号" align="center" width="80">
+      <ElTableColumn label="序号" align="center" width="80">
         <template #default="{ row }">
           <span v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">{{ row.index }}</span>
           <span v-else>{{ row.summaryLabel }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="产品分类" align="center" prop="categoryName" min-width="140" />
-      <el-table-column label="产品名称" align="center" prop="productName" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="产品分类" align="center" prop="categoryName" min-width="140" />
+      <ElTableColumn label="产品名称" align="center" prop="productName" min-width="180">
         <template #default="{ row }">
-          <el-link
+          <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleProductDetail(row.productId)"
           >
             {{ row.productName }}
-          </el-link>
+          </ElLink>
           <span v-else>{{ row.summaryLabel }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="合同编号" align="center" prop="contractNo" min-width="160">
+      </ElTableColumn>
+      <ElTableColumn label="合同编号" align="center" prop="contractNo" min-width="160">
         <template #default="{ row }">
-          <el-link
+          <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleContractDetail(row.contractId)"
           >
             {{ row.contractNo }}
-          </el-link>
+          </ElLink>
         </template>
-      </el-table-column>
-      <el-table-column label="合同名称" align="center" prop="contractName" min-width="180" />
-      <el-table-column label="负责人" align="center" prop="ownerUserName" min-width="120" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="180">
+      </ElTableColumn>
+      <ElTableColumn label="合同名称" align="center" prop="contractName" min-width="180" />
+      <ElTableColumn label="负责人" align="center" prop="ownerUserName" min-width="120" />
+      <ElTableColumn label="客户名称" align="center" prop="customerName" min-width="180">
         <template #default="{ row }">
-          <el-link
+          <ElLink
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL && row.customerId"
-            :underline="false"
+            underline="never"
             type="primary"
             @click="handleCustomerDetail(row.customerId)"
           >
             {{ row.customerName }}
-          </el-link>
+          </ElLink>
           <span v-else-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">
             {{ row.customerName }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="销售单价（元）" align="right" prop="productPrice" min-width="140">
+      </ElTableColumn>
+      <ElTableColumn label="销售单价（元）" align="right" prop="productPrice" min-width="140">
         <template #default="{ row }">
           <span v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">
             {{ formatYuan(row.productPrice) }}
           </span>
         </template>
-      </el-table-column>
-      <el-table-column label="数量" align="right" prop="productCount" min-width="120" />
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn label="数量" align="right" prop="productCount" min-width="120" />
+      <ElTableColumn
         label="订单产品小计（元）"
         align="right"
         prop="productTotalPrice"
@@ -296,9 +306,9 @@ defineExpose({ loadData })
         <template #default="{ row }">
           {{ formatYuan(row.productTotalPrice) }}
         </template>
-      </el-table-column>
-    </el-table>
-  </el-card>
+      </ElTableColumn>
+    </ElTable>
+  </ElCard>
 </template>
 
 <style scoped>

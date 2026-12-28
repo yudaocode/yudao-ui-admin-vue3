@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../group/group-member.vue'
-import { computed, ref } from 'vue'
+
+import { computed } from 'vue'
 
 import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
-
 import { CommonStatusEnum } from '@/utils/constants'
 
 import GroupMemberItem from '../group/group-member-item.vue'
@@ -55,7 +54,6 @@ const lockedSet = computed(() => new Set(props.lockedIds))
 const disabledSet = computed(() => new Set(props.disabledIds))
 const selectedSet = computed(() => new Set(props.selectedIds))
 
-/** 当前展示的成员：剔除 hideIds、剔除已退群（DISABLE）、按关键字大小写无关过滤 */
 const shownMembers = computed(() => {
   const keywordLower = keyword.value.trim().toLowerCase()
   return props.members.filter(
@@ -64,7 +62,7 @@ const shownMembers = computed(() => {
       member.status !== CommonStatusEnum.DISABLE &&
       (!keywordLower || member.showName.toLowerCase().includes(keywordLower))
   )
-})
+}) // 当前展示的成员：剔除隐藏和已退群（DISABLE）的，按关键字过滤
 
 /** 已选数 + 已选成员列表：三态优先级 + 顺序拼接由 useSelectedItems 统一承担 */
 const { selectedCount, selectedItems: selectedMembers } = useSelectedItems<GroupMemberLite>(
@@ -136,11 +134,11 @@ function handleToggle(member: GroupMemberLite) {
     >
       <!-- 搜索框 -->
       <div class="flex-shrink-0 px-3 py-2">
-        <el-input v-model="keyword" placeholder="搜索成员" clearable>
+        <ElInput v-model="keyword" placeholder="搜索成员" clearable>
           <template #prefix>
             <Icon icon="ant-design:search-outlined" />
           </template>
-        </el-input>
+        </ElInput>
       </div>
 
       <div class="flex-1 min-h-0">
@@ -177,7 +175,7 @@ function handleToggle(member: GroupMemberLite) {
         已选择 {{ selectedCount }} 位成员
       </div>
 
-      <el-scrollbar class="flex-1">
+      <ElScrollbar class="flex-1">
         <!-- list 形态：纵向行，每行带 × 移除（locked 不渲染 ×） -->
         <template v-if="selectedDisplay === 'list'">
           <div
@@ -226,7 +224,7 @@ function handleToggle(member: GroupMemberLite) {
         >
           请从左侧选择成员
         </div>
-      </el-scrollbar>
+      </ElScrollbar>
     </div>
   </div>
 </template>

@@ -3,21 +3,19 @@
 import type { FormInstance } from 'element-plus'
 
 import type { IotAlertConfigSaveReqVO } from '@/api/iot/alert/config'
-import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
-import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
-import { getSimpleUserList } from '@/api/system/user'
 import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { SceneRuleSelect } from '@/views/iot/rule/scene/components'
 import { MailTemplateSelect } from '@/views/system/mail/template/components'
 import { NotifyTemplateSelect } from '@/views/system/notify/template/components'
 import { SmsTemplateSelect } from '@/views/system/sms/template/components'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AlertConfigForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -50,15 +48,13 @@ const formData = ref<{
 })
 const formRules = reactive<Record<string, any>>({
   name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
-  level: [{ required: true, message: '告警级别不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '配置状态不能为空', trigger: 'blur' }],
-  sceneRuleIds: [{ required: true, message: '关联场景联动规则不能为空', trigger: 'blur' }],
-  receiveUserIds: [{ required: true, message: '接收用户不能为空', trigger: 'blur' }],
-  receiveTypes: [{ required: true, message: '接收类型不能为空', trigger: 'blur' }]
+  level: [{ required: true, message: '告警级别不能为空', trigger: 'change' }],
+  status: [{ required: true, message: '配置状态不能为空', trigger: 'change' }],
+  sceneRuleIds: [{ required: true, message: '关联场景联动规则不能为空', trigger: 'change' }],
+  receiveUserIds: [{ required: true, message: '接收用户不能为空', trigger: 'change' }],
+  receiveTypes: [{ required: true, message: '接收类型不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const sceneRuleOptions = ref<any[]>([])
-const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 按接收类型同步模板校验规则 */
 function syncTemplateFormRules() {
@@ -119,19 +115,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-
-  await loadOptions()
-}
-
-/** 加载场景联动规则和接收用户选项 */
-async function loadOptions() {
-  try {
-    const [scenes, users] = await Promise.all([getSimpleSceneRuleList(), getSimpleUserList()])
-    sceneRuleOptions.value = scenes
-    userOptions.value = users
-  } catch (error) {
-    console.error('加载选项数据失败:', error)
-  }
 }
 
 /** 提交表单 */
@@ -147,11 +130,10 @@ async function submitForm() {
     const data = formData.value as IotAlertConfigSaveReqVO
     if (!formData.value.id) {
       await createAlertConfig(data)
-      message.success(t('common.createSuccess'))
     } else {
       await updateAlertConfig(data)
-      message.success(t('common.updateSuccess'))
     }
+    message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -185,109 +167,95 @@ defineExpose({ open })
 
 <template>
   <Dialog :title="title" v-model="dialogVisible">
-    <el-form
+    <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
       label-width="140px"
       v-loading="formLoading"
     >
-      <el-form-item label="配置名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入配置名称" />
-      </el-form-item>
-      <el-form-item label="配置描述" prop="description">
-        <el-input v-model="formData.description" placeholder="请输入配置描述" />
-      </el-form-item>
-      <el-form-item label="告警级别" prop="level">
-        <el-select v-model="formData.level" placeholder="请选择告警级别">
-          <el-option
+      <ElFormItem label="配置名称" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入配置名称" />
+      </ElFormItem>
+      <ElFormItem label="配置描述" prop="description">
+        <ElInput v-model="formData.description" placeholder="请输入配置描述" />
+      </ElFormItem>
+      <ElFormItem label="告警级别" prop="level">
+        <ElSelect v-model="formData.level" placeholder="请选择告警级别">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.IOT_ALERT_LEVEL)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="配置状态" prop="status">
-        <el-select v-model="formData.status">
-          <el-option
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="配置状态" prop="status">
+        <ElSelect v-model="formData.status">
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="关联场景联动规则" prop="sceneRuleIds">
-        <el-select
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="关联场景联动规则" prop="sceneRuleIds">
+        <SceneRuleSelect
           v-model="formData.sceneRuleIds"
           multiple
           placeholder="请选择关联的场景联动规则"
           class="w-full"
-        >
-          <el-option
-            v-for="scene in sceneRuleOptions"
-            :key="scene.id"
-            :label="scene.name"
-            :value="scene.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="接收的用户" prop="receiveUserIds">
-        <el-select
+        />
+      </ElFormItem>
+      <ElFormItem label="接收的用户" prop="receiveUserIds">
+        <UserSelect
           v-model="formData.receiveUserIds"
           multiple
+          :clearable="false"
           placeholder="请选择接收的用户"
-          class="w-full"
-        >
-          <el-option
-            v-for="user in userOptions"
-            :key="user.id"
-            :label="user.nickname"
-            :value="user.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="接收类型" prop="receiveTypes">
-        <el-select
+        />
+      </ElFormItem>
+      <ElFormItem label="接收类型" prop="receiveTypes">
+        <ElSelect
           v-model="formData.receiveTypes"
           multiple
           placeholder="请选择接收类型"
           class="w-full"
         >
-          <el-option
+          <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.IOT_ALERT_RECEIVE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.receiveTypes?.includes(IotAlertReceiveTypeEnum.SMS)"
         label="短信模板"
         prop="smsTemplateCode"
       >
         <SmsTemplateSelect v-model="formData.smsTemplateCode" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.receiveTypes?.includes(IotAlertReceiveTypeEnum.MAIL)"
         label="邮件模板"
         prop="mailTemplateCode"
       >
         <MailTemplateSelect v-model="formData.mailTemplateCode" />
-      </el-form-item>
-      <el-form-item
+      </ElFormItem>
+      <ElFormItem
         v-if="formData.receiveTypes?.includes(IotAlertReceiveTypeEnum.NOTIFY)"
         label="站内信模板"
         prop="notifyTemplateCode"
       >
         <NotifyTemplateSelect v-model="formData.notifyTemplateCode" />
-      </el-form-item>
-    </el-form>
+      </ElFormItem>
+    </ElForm>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
+      <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
 </template>

@@ -54,6 +54,12 @@ function handleChange(val: number | undefined) {
   emit('change', item)
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return allList.value.find((item) => item.id === id)?.name ?? ''
+}
+
 watch(
   () => props.modelValue,
   (val) => {
@@ -76,10 +82,13 @@ onMounted(async () => {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue)
   }
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
+  <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
         <div>编码：{{ selectedItem.code }}</div>
@@ -88,7 +97,7 @@ onMounted(async () => {
         <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
-    <el-select
+    <ElSelect
       v-bind="$attrs"
       v-model="selectValue"
       :placeholder="placeholder"
@@ -99,14 +108,14 @@ onMounted(async () => {
       class="!w-1/1"
       @change="handleChange"
     >
-      <el-option v-for="item in filteredList" :key="item.id" :label="item.name" :value="item.id">
+      <ElOption v-for="item in filteredList" :key="item.id" :label="item.name" :value="item.id">
         <div class="flex items-center gap-8px">
           <span>{{ item.name }}</span>
-          <el-tag v-if="item.code" size="small" type="info" class="ml-4px">
+          <ElTag v-if="item.code" size="small" type="info" class="ml-4px">
             编号: {{ item.code }}
-          </el-tag>
+          </ElTag>
         </div>
-      </el-option>
-    </el-select>
-  </el-tooltip>
+      </ElOption>
+    </ElSelect>
+  </ElTooltip>
 </template>

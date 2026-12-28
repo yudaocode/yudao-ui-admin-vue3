@@ -34,8 +34,8 @@ function getUserTypeColor(type: number) {
 
 <template>
   <div class="pt-20px">
-    <el-timeline v-if="logList.length > 0">
-      <el-timeline-item v-for="log in logList" :key="log.id" class="!pb-12px">
+    <ElTimeline v-if="logList.length > 0">
+      <ElTimelineItem v-for="log in logList" :key="log.id" class="!pb-12px">
         <template #dot>
           <span
             :style="{ backgroundColor: getUserTypeColor(log.userType) }"
@@ -51,20 +51,20 @@ function getUserTypeColor(type: number) {
           <span class="w-140px shrink-0 text-13px text-[var(--el-text-color-secondary)]">
             {{ formatDateTime(log.createTime) }}
           </span>
-          <el-tag
+          <ElTag
             :title="log.userName"
             class="operate-log-user max-w-[min(160px,calc(100%_-_148px))] shrink-0"
             type="success"
           >
             {{ log.userName }}
-          </el-tag>
+          </ElTag>
           <span class="min-w-0 basis-full [overflow-wrap:anywhere] sm:flex-1 sm:basis-0">
             {{ log.action }}
           </span>
         </div>
-      </el-timeline-item>
-    </el-timeline>
-    <el-empty v-else-if="!loading" :image-size="80" description="暂无操作日志" />
+      </ElTimelineItem>
+    </ElTimeline>
+    <ElEmpty v-else-if="!loading" :image-size="80" description="暂无操作日志" />
   </div>
 </template>
 

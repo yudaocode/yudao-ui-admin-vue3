@@ -61,7 +61,7 @@ export const getMachineryPage = async (params: MesDvMachineryPageReqVO) => {
 
 /** 查询设备 */
 export const getMachinery = async (id: number) => {
-  return await request.get<MesDvMachineryRespVO>({ url: `/mes/dv/machinery/get?id=` + id })
+  return await request.get<MesDvMachineryRespVO | null>({ url: `/mes/dv/machinery/get?id=` + id })
 }
 
 /** 新增设备 */

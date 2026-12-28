@@ -7,7 +7,6 @@ import OaContactCategoryForm from './oa-contact-category-form.vue'
 defineOptions({ name: 'OaContactCategoryList' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 列表弹窗是否展示
 const loading = ref(false) // 列表加载中
@@ -46,13 +45,15 @@ async function handleSuccess() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm('删除分类后，原分类下的联系人将变为未分类，是否继续？')
-    // 发起删除
-    await deleteContactCategory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新分类列表并通知父组件
-    await handleRefresh()
-    emit('success')
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteContactCategory(id)
+  message.success('删除成功')
+  // 刷新分类列表并通知父组件
+  await handleRefresh()
+  emit('success')
 }
 
 /** 供父组件打开弹窗 */
@@ -63,18 +64,18 @@ defineExpose({ open })
   <!-- 联系人分类列表 -->
   <Dialog v-model="dialogVisible" title="管理联系人分类" width="640px">
     <div class="mb-12px flex justify-end">
-      <el-button type="primary" @click="handleForm()"> <Icon icon="ep:plus" /> 新增分类 </el-button>
+      <ElButton type="primary" @click="handleForm()"> <Icon icon="ep:plus" /> 新增分类 </ElButton>
     </div>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="分类名称" prop="name" min-width="180" />
-      <el-table-column label="排序" prop="sort" width="100" />
-      <el-table-column label="操作" align="center" width="140">
+    <ElTable v-loading="loading" :data="list">
+      <ElTableColumn label="分类名称" prop="name" min-width="180" />
+      <ElTableColumn label="排序" prop="sort" width="100" />
+      <ElTableColumn label="操作" align="center" width="140">
         <template #default="scope">
-          <el-button type="primary" link @click="handleForm(scope.row.id)"> 修改 </el-button>
-          <el-button type="danger" link @click="handleDelete(scope.row.id)"> 删除 </el-button>
+          <ElButton type="primary" link @click="handleForm(scope.row.id)"> 修改 </ElButton>
+          <ElButton type="danger" link @click="handleDelete(scope.row.id)"> 删除 </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </Dialog>
 
   <!-- 独立分类表单 -->

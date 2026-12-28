@@ -95,8 +95,8 @@ function removeRow(rowIndex: number) {
       <div class="columns-row__header">
         <span>表头第 {{ rowIndex + 1 }} 行（{{ row.length }} 列）</span>
         <span>
-          <el-button link type="primary" size="small" @click="addColumn(rowIndex)">加列</el-button>
-          <el-button
+          <ElButton link type="primary" size="small" @click="addColumn(rowIndex)">加列</ElButton>
+          <ElButton
             v-if="rows.length > 1"
             link
             type="danger"
@@ -104,11 +104,11 @@ function removeRow(rowIndex: number) {
             @click="removeRow(rowIndex)"
           >
             删行
-          </el-button>
+          </ElButton>
         </span>
       </div>
-      <el-collapse v-model="expanded">
-        <el-collapse-item
+      <ElCollapse v-model="expanded">
+        <ElCollapseItem
           v-for="(column, columnIndex) in row"
           :key="`${rowIndex}-${columnIndex}`"
           :name="`${rowIndex}-${columnIndex}`"
@@ -119,13 +119,13 @@ function removeRow(rowIndex: number) {
               <span class="columns-row__field">{{ column.field || '' }}</span>
             </span>
           </template>
-          <el-form label-position="top" size="small" @submit.prevent>
+          <ElForm label-position="top" size="small" @submit.prevent>
             <div class="grid-2">
-              <el-form-item label="标题">
-                <el-input v-model="column.title" @change="commit" />
-              </el-form-item>
-              <el-form-item label="字段">
-                <el-select
+              <ElFormItem label="标题">
+                <ElInput v-model="column.title" @change="commit" />
+              </ElFormItem>
+              <ElFormItem label="字段">
+                <ElSelect
                   v-model="column.field"
                   filterable
                   allow-create
@@ -134,16 +134,16 @@ function removeRow(rowIndex: number) {
                   class="!w-full"
                   @change="commit"
                 >
-                  <el-option
+                  <ElOption
                     v-for="item in fieldOptions"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="宽度（pt）">
-                <el-input-number
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem label="宽度（pt）">
+                <ElInputNumber
                   v-model="column.width"
                   :min="1"
                   :precision="1"
@@ -151,36 +151,32 @@ function removeRow(rowIndex: number) {
                   class="!w-full"
                   @change="commit"
                 />
-              </el-form-item>
-              <el-form-item
-                v-for="key in COLUMN_OPTION_KEYS"
-                :key="key"
-                :label="catalog[key].label"
-              >
+              </ElFormItem>
+              <ElFormItem v-for="key in COLUMN_OPTION_KEYS" :key="key" :label="catalog[key].label">
                 <OptionEditor
                   :name="key"
                   :meta="catalog[key]"
                   :value="column[key]"
                   @change="(value) => setColumnOption(column, key, value)"
                 />
-              </el-form-item>
+              </ElFormItem>
             </div>
             <div class="flex justify-end gap-8px">
-              <el-button
+              <ElButton
                 size="small"
                 :disabled="columnIndex === 0"
                 @click="move(rowIndex, columnIndex, -1)"
               >
                 左移
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 size="small"
                 :disabled="columnIndex === row.length - 1"
                 @click="move(rowIndex, columnIndex, 1)"
               >
                 右移
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 size="small"
                 type="danger"
                 plain
@@ -188,13 +184,13 @@ function removeRow(rowIndex: number) {
                 @click="removeColumn(rowIndex, columnIndex)"
               >
                 删除列
-              </el-button>
+              </ElButton>
             </div>
-          </el-form>
-        </el-collapse-item>
-      </el-collapse>
+          </ElForm>
+        </ElCollapseItem>
+      </ElCollapse>
     </div>
-    <el-button size="small" class="mt-8px" @click="addRow">加一行表头</el-button>
+    <ElButton size="small" class="mt-8px" @click="addRow">加一行表头</ElButton>
   </div>
 </template>
 

@@ -57,49 +57,49 @@ defineExpose({ open })
           controls
           class="mb-12px max-h-400px w-full rounded-6px bg-black"
         ></video>
-        <el-descriptions :column="2" border>
+        <ElDescriptions :column="2" border>
           <template v-if="scope === 'admin'">
-            <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-            <el-descriptions-item label="用户">
+            <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="用户">
               {{ detailData.userNickname || detailData.userId }}
-            </el-descriptions-item>
+            </ElDescriptionsItem>
           </template>
-          <el-descriptions-item label="创作类型">
+          <ElDescriptionsItem label="创作类型">
             <DictTag :type="DICT_TYPE.AI_VIDEO_TYPE" :value="detailData.type" />
-          </el-descriptions-item>
-          <el-descriptions-item label="状态">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="状态">
             <DictTag :type="DICT_TYPE.AI_VIDEO_STATUS" :value="detailData.status" />
-          </el-descriptions-item>
-          <el-descriptions-item label="服务商">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="服务商">
             <DictTag :type="DICT_TYPE.AI_PLATFORM" :value="detailData.platform" />
-          </el-descriptions-item>
-          <el-descriptions-item label="模型">{{ detailData.model }}</el-descriptions-item>
-          <el-descriptions-item v-if="detailData.mode" label="生成方式">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="模型">{{ detailData.model }}</ElDescriptionsItem>
+          <ElDescriptionsItem v-if="detailData.mode" label="生成方式">
             {{ VIDEO_MODE_LABELS[detailData.mode] || detailData.mode }}
-          </el-descriptions-item>
-          <el-descriptions-item v-if="scope !== 'admin'" label="作者">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="scope !== 'admin'" label="作者">
             {{ detailData.userNickname }}
-          </el-descriptions-item>
+          </ElDescriptionsItem>
           <template v-if="scope === 'admin'">
-            <el-descriptions-item label="模型供应商">
+            <ElDescriptionsItem label="模型供应商">
               {{ detailData.providerName || detailData.providerId }}
-            </el-descriptions-item>
-            <el-descriptions-item label="服务商任务" :span="2">
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="服务商任务" :span="2">
               <span class="break-all">{{ detailData.taskId }}</span>
-            </el-descriptions-item>
+            </ElDescriptionsItem>
           </template>
-          <el-descriptions-item label="提示词" :span="2">
+          <ElDescriptionsItem label="提示词" :span="2">
             <span class="whitespace-pre-wrap break-all">{{ detailData.prompt }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="参数" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="参数" :span="2">
             <span class="break-all">{{ formatVideoOptions(detailData) }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="detailData.inputUrls" label="输入文件" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="detailData.inputUrls" label="输入文件" :span="2">
             <div v-for="(urls, role) in detailData.inputUrls" :key="role" class="leading-22px">
               <span class="text-[var(--el-text-color-secondary)]">
                 {{ VIDEO_ROLE_LABELS[role] || role }}：
               </span>
-              <el-link
+              <ElLink
                 v-for="(url, index) in urls"
                 :key="index"
                 :href="url"
@@ -108,27 +108,27 @@ defineExpose({ open })
                 class="mr-8px"
               >
                 查看{{ urls.length > 1 ? index + 1 : '' }}
-              </el-link>
+              </ElLink>
             </div>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="detailData.errorMessage" label="失败原因" :span="2">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="detailData.errorMessage" label="失败原因" :span="2">
             <span class="break-all text-[var(--el-color-danger)]">
               {{ detailData.errorMessage }}
             </span>
-          </el-descriptions-item>
-          <el-descriptions-item label="创建时间">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="创建时间">
             {{ formatDateTime(detailData.createTime) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="完成时间">
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="完成时间">
             {{ formatDateTime(detailData.finishTime) }}
-          </el-descriptions-item>
-        </el-descriptions>
+          </ElDescriptionsItem>
+        </ElDescriptions>
       </template>
-      <el-empty v-else-if="!loading" description="视频不存在" />
+      <ElEmpty v-else-if="!loading" description="视频不存在" />
     </div>
     <template v-if="scope !== 'admin'" #footer>
-      <el-button v-if="detailData?.videoUrl" @click="handleDownload">下载</el-button>
-      <el-button type="primary" :disabled="!detailData" @click="handleSame">做同款</el-button>
+      <ElButton v-if="detailData?.videoUrl" @click="handleDownload">下载</ElButton>
+      <ElButton type="primary" :disabled="!detailData" @click="handleSame">做同款</ElButton>
     </template>
   </Dialog>
 </template>

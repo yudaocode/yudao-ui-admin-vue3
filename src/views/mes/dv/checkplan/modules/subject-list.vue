@@ -42,7 +42,7 @@ async function handleRefresh() {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const formData = ref({
@@ -58,7 +58,7 @@ const formRules = reactive<FormRules>({
 /** 添加项目 */
 async function handleForm(type: string) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   resetForm()
 }
 
@@ -74,7 +74,7 @@ async function submitForm() {
     // 提交请求
     const data = formData.value as MesDvCheckPlanSubjectSaveReqVO
     await createCheckPlanSubject(data)
-    message.success(t('common.createSuccess'))
+    message.success('操作成功')
     dialogVisible.value = false
     // 刷新列表
     await handleRefresh()
@@ -98,12 +98,14 @@ function resetForm() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteCheckPlanSubject(id)
-    message.success('删除成功')
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCheckPlanSubject(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(
@@ -120,7 +122,7 @@ watch(
 <template>
   <div>
     <!-- 操作栏 -->
-    <el-button
+    <ElButton
       v-if="isUpdate"
       type="primary"
       plain
@@ -129,44 +131,44 @@ watch(
       class="mb-10px"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加项目
-    </el-button>
+    </ElButton>
     <!-- 列表 -->
-    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
-      <el-table-column label="项目编码" align="center" prop="subjectCode" min-width="120" />
-      <el-table-column label="项目名称" align="center" prop="subjectName" min-width="150" />
-      <el-table-column label="项目类型" align="center" prop="subjectType" min-width="100">
+    <ElTable v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <ElTableColumn label="项目编码" align="center" prop="subjectCode" min-width="120" />
+      <ElTableColumn label="项目名称" align="center" prop="subjectName" min-width="150" />
+      <ElTableColumn label="项目类型" align="center" prop="subjectType" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="scope.row.subjectType" />
         </template>
-      </el-table-column>
-      <el-table-column label="项目内容" align="center" prop="subjectContent" min-width="150" />
-      <el-table-column label="标准" align="center" prop="subjectStandard" min-width="120" />
-      <el-table-column v-if="isUpdate" label="操作" align="center" width="80">
+      </ElTableColumn>
+      <ElTableColumn label="项目内容" align="center" prop="subjectContent" min-width="150" />
+      <ElTableColumn label="标准" align="center" prop="subjectStandard" min-width="120" />
+      <ElTableColumn v-if="isUpdate" label="操作" align="center" width="80">
         <template #default="scope">
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
 
     <!-- 表单弹窗 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
-      <el-form
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
+      <ElForm
         ref="formRef"
         :model="formData"
         :rules="formRules"
         label-width="80px"
         v-loading="formLoading"
       >
-        <el-form-item label="项目" prop="subjectId">
+        <ElFormItem label="项目" prop="subjectId">
           <DvSubjectSelect v-model="formData.subjectId" :subject-type="planType" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+        </ElFormItem>
+        <ElFormItem label="备注" prop="remark">
+          <ElInput v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+        </ElFormItem>
+      </ElForm>
       <template #footer>
-        <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <ElButton @click="submitForm" type="primary" :disabled="formLoading">确 定</ElButton>
+        <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>
   </div>

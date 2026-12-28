@@ -10,14 +10,13 @@ import download from '@/utils/download'
 import { isNullOrUndefined, formatYuan } from '@/utils'
 import { formatDimensionText, formatWeight } from '@/views/wms/utils'
 
-import { ItemBrandSelect } from './brand/components'
-import { ItemCategoryTree } from './category/components'
+import { WmsItemBrandSelect } from './brand/components'
+import { WmsItemCategoryTree } from './category/components'
 import ItemForm from './modules/form.vue'
 
 defineOptions({ name: 'WmsItem' })
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const list = ref<WmsItemSkuRespVO[]>([]) // 按 SKU 展开的商品列表
@@ -31,7 +30,7 @@ const queryParams = reactive<WmsItemPageReqVO>({
   brandId: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const categoryTreeRef = ref<InstanceType<typeof ItemCategoryTree>>()
+const categoryTreeRef = ref<InstanceType<typeof WmsItemCategoryTree>>()
 const exportLoading = ref(false)
 const formRef = ref<InstanceType<typeof ItemForm>>()
 
@@ -94,23 +93,28 @@ function handleForm(id?: number) {
 async function handleDelete(id: number, name?: string) {
   try {
     await message.confirm('确认删除商品【' + name + '】吗？')
-    // 发起删除
-    await deleteItem(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteItem(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 导出商品 */
 async function handleExport() {
   try {
     await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
     const data = await exportItem(queryParams)
     download.excel(data, '商品.xls')
-  } catch {
   } finally {
     exportLoading.value = false
   }
@@ -119,11 +123,17 @@ async function handleExport() {
 /** 合并商品维度的重复单元格 */
 function spanMethod({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: number }) {
   if (![0, 5].includes(columnIndex)) {
-    return { rowspan: 1, colspan: 1 }
+    return {
+      rowspan: 1,
+      colspan: 1
+    }
   }
   const row = list.value[rowIndex]
   if (rowIndex > 0 && list.value[rowIndex - 1]?.itemId === row.itemId) {
-    return { rowspan: 0, colspan: 0 }
+    return {
+      rowspan: 0,
+      colspan: 0
+    }
   }
   let rowspan = 1
   for (let index = rowIndex + 1; index < list.value.length; index++) {
@@ -132,7 +142,10 @@ function spanMethod({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: 
     }
     rowspan++
   }
-  return { rowspan, colspan: 1 }
+  return {
+    rowspan,
+    colspan: 1
+  }
 }
 
 /** 初始化 */
@@ -142,57 +155,57 @@ onMounted(handleRefresh)
 <template>
   <DocAlert title="【基础】商品、SKU、分类、品牌" url="https://doc.iocoder.cn/wms/md/item/" />
 
-  <el-row :gutter="20">
-    <el-col :span="4" :xs="24">
+  <ElRow :gutter="20">
+    <ElCol :span="4" :xs="24">
       <ContentWrap class="h-1/1">
-        <ItemCategoryTree ref="categoryTreeRef" @node-click="handleCategoryNodeClick" />
+        <WmsItemCategoryTree ref="categoryTreeRef" @node-click="handleCategoryNodeClick" />
       </ContentWrap>
-    </el-col>
-    <el-col :span="20" :xs="24">
+    </ElCol>
+    <ElCol :span="20" :xs="24">
       <!-- 搜索 -->
       <ContentWrap>
-        <el-form
+        <ElForm
           ref="queryFormRef"
           :inline="true"
           :model="queryParams"
           class="-mb-15px"
           label-width="68px"
         >
-          <el-form-item label="商品编号" prop="code">
-            <el-input
+          <ElFormItem label="商品编号" prop="code">
+            <ElInput
               v-model="queryParams.code"
               class="!w-240px"
               clearable
               placeholder="请输入商品编号"
               @keyup.enter="handleQuery"
             />
-          </el-form-item>
-          <el-form-item label="商品名称" prop="name">
-            <el-input
+          </ElFormItem>
+          <ElFormItem label="商品名称" prop="name">
+            <ElInput
               v-model="queryParams.name"
               class="!w-240px"
               clearable
               placeholder="请输入商品名称"
               @keyup.enter="handleQuery"
             />
-          </el-form-item>
-          <el-form-item label="商品品牌" prop="brandId">
-            <ItemBrandSelect v-model="queryParams.brandId" class="!w-240px" />
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery">
+          </ElFormItem>
+          <ElFormItem label="商品品牌" prop="brandId">
+            <WmsItemBrandSelect v-model="queryParams.brandId" class="!w-240px" />
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery">
               <Icon class="mr-5px" icon="ep:search" />
               搜索
-            </el-button>
-            <el-button @click="handleReset">
+            </ElButton>
+            <ElButton @click="handleReset">
               <Icon class="mr-5px" icon="ep:refresh" />
               重置
-            </el-button>
-            <el-button v-hasPermi="['wms:item:create']" plain type="primary" @click="handleForm()">
+            </ElButton>
+            <ElButton v-hasPermi="['wms:item:create']" plain type="primary" @click="handleForm()">
               <Icon class="mr-5px" icon="ep:plus" />
               新增
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['wms:item:export']"
               :loading="exportLoading"
               plain
@@ -201,20 +214,20 @@ onMounted(handleRefresh)
             >
               <Icon class="mr-5px" icon="ep:download" />
               导出
-            </el-button>
-          </el-form-item>
-        </el-form>
+            </ElButton>
+          </ElFormItem>
+        </ElForm>
       </ContentWrap>
 
       <!-- 列表 -->
       <ContentWrap>
-        <el-table
+        <ElTable
           v-loading="loading"
           :data="list"
           :show-overflow-tooltip="true"
           :span-method="spanMethod"
         >
-          <el-table-column label="商品信息" min-width="220">
+          <ElTableColumn label="商品信息" min-width="220">
             <template #default="scope">
               <div class="text-14px">{{ scope.row.itemName }}</div>
               <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
@@ -227,8 +240,8 @@ onMounted(handleRefresh)
                 分类：{{ scope.row.categoryName }}
               </div>
             </template>
-          </el-table-column>
-          <el-table-column label="规格信息" min-width="180">
+          </ElTableColumn>
+          <ElTableColumn label="规格信息" min-width="180">
             <template #default="scope">
               <div class="text-14px">{{ scope.row.name }}</div>
               <div v-if="scope.row.code" class="text-12px text-gray-500">
@@ -238,8 +251,8 @@ onMounted(handleRefresh)
                 条码：{{ scope.row.barCode }}
               </div>
             </template>
-          </el-table-column>
-          <el-table-column label="金额(元)" min-width="140">
+          </ElTableColumn>
+          <ElTableColumn label="金额(元)" min-width="140">
             <template #default="scope">
               <div v-if="!isNullOrUndefined(scope.row.costPrice)">
                 成本价：{{ formatYuan(scope.row.costPrice) }}
@@ -248,8 +261,8 @@ onMounted(handleRefresh)
                 销售价：{{ formatYuan(scope.row.sellingPrice) }}
               </div>
             </template>
-          </el-table-column>
-          <el-table-column label="重量(kg)" min-width="140">
+          </ElTableColumn>
+          <ElTableColumn label="重量(kg)" min-width="140">
             <template #default="scope">
               <div v-if="!isNullOrUndefined(scope.row.netWeight)">
                 净重：{{ formatWeight(scope.row.netWeight) }}
@@ -258,33 +271,33 @@ onMounted(handleRefresh)
                 毛重：{{ formatWeight(scope.row.grossWeight) }}
               </div>
             </template>
-          </el-table-column>
-          <el-table-column align="right" label="长宽高(cm)" min-width="180">
+          </ElTableColumn>
+          <ElTableColumn align="right" label="长宽高(cm)" min-width="180">
             <template #default="scope">
               {{ formatDimensionText(scope.row.length, scope.row.width, scope.row.height) }}
             </template>
-          </el-table-column>
-          <el-table-column align="center" label="操作" width="120">
+          </ElTableColumn>
+          <ElTableColumn align="center" label="操作" width="120">
             <template #default="scope">
-              <el-button
+              <ElButton
                 v-hasPermi="['wms:item:update']"
                 link
                 type="primary"
                 @click="handleForm(scope.row.itemId)"
               >
                 修改
-              </el-button>
-              <el-button
+              </ElButton>
+              <ElButton
                 v-hasPermi="['wms:item:delete']"
                 link
                 type="danger"
                 @click="handleDelete(scope.row.itemId, scope.row.itemName)"
               >
                 删除
-              </el-button>
+              </ElButton>
             </template>
-          </el-table-column>
-        </el-table>
+          </ElTableColumn>
+        </ElTable>
         <!-- 分页 -->
         <Pagination
           v-model:limit="queryParams.pageSize"
@@ -293,8 +306,8 @@ onMounted(handleRefresh)
           @pagination="handleRefresh"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </ElCol>
+  </ElRow>
 
   <!-- 表单弹窗 -->
   <ItemForm ref="formRef" @success="handleRefresh" />

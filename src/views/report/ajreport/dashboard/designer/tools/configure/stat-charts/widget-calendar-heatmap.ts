@@ -2,6 +2,7 @@
  * 日历热力图 json：数据为「日期、数值」的行；不存在的日期跳过、闰日保留，无观测日显示底色（见 statChartData.ts）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   flowDataItems,
   flowPositionItems,

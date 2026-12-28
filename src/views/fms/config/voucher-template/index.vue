@@ -15,7 +15,6 @@ import FmsVoucherTemplateCategoryForm from './modules/category-form.vue'
 
 defineOptions({ name: 'FmsVoucherTemplate' })
 
-const { t } = useI18n()
 const message = useMessage()
 const router = useRouter()
 const fmsStore = useFmsStore()
@@ -82,12 +81,14 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   }
   try {
     await message.delConfirm(`确认删除凭证模板分类“${row.name}”吗？`)
-    // 发起删除
-    await deleteVoucherTemplateCategory(accountSetId.value, row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteVoucherTemplateCategory(accountSetId.value, row.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 编辑凭证模板 */
@@ -102,12 +103,14 @@ async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   }
   try {
     await message.delConfirm(`确认删除凭证模板“${row.name}”吗？`)
-    // 发起删除
-    await deleteVoucherTemplate(accountSetId.value, row.id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteVoucherTemplate(accountSetId.value, row.id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 watch(accountSetId, handleRefresh, { immediate: true })
@@ -115,7 +118,7 @@ onActivated(handleRefresh)
 </script>
 
 <template>
-  <doc-alert
+  <DocAlert
     title="【设置】凭证字、常用摘要、凭证模板"
     url="https://doc.iocoder.cn/fms/config/voucher/"
   />
@@ -124,7 +127,7 @@ onActivated(handleRefresh)
     <ContentWrap>
       <div class="mb-16px flex items-center justify-between">
         <span class="text-16px font-bold">凭证模板分类</span>
-        <el-button
+        <ElButton
           v-hasPermi="['fms:config:voucher-template-category:create']"
           plain
           type="primary"
@@ -132,9 +135,9 @@ onActivated(handleRefresh)
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon class="mr-5px" icon="ep:plus" /> 新增
-        </el-button>
+        </ElButton>
       </div>
-      <el-table
+      <ElTable
         ref="categoryTableRef"
         v-loading="loading"
         :data="categories"
@@ -143,18 +146,18 @@ onActivated(handleRefresh)
         row-key="id"
         @row-click="handleCategoryChange"
       >
-        <el-table-column min-width="230">
+        <ElTableColumn min-width="230">
           <template #default="scope">
             <div class="flex items-center justify-between">
               <div class="min-w-0 flex items-center">
                 <span class="truncate">{{ scope.row.name }}</span>
-                <el-tag class="ml-6px" size="small">
+                <ElTag class="ml-6px" size="small">
                   {{ getCategoryTemplateCount(scope.row.id) }}
-                </el-tag>
+                </ElTag>
               </div>
               <div class="ml-4px flex shrink-0">
-                <el-tooltip content="编辑" placement="top">
-                  <el-button
+                <ElTooltip content="编辑" placement="top">
+                  <ElButton
                     v-hasPermi="['fms:config:voucher-template-category:update']"
                     link
                     type="primary"
@@ -162,10 +165,10 @@ onActivated(handleRefresh)
                     v-if="fmsStore.isAccountSetWritable"
                   >
                     <Icon icon="ep:edit" />
-                  </el-button>
-                </el-tooltip>
-                <el-tooltip content="删除" placement="top">
-                  <el-button
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip content="删除" placement="top">
+                  <ElButton
                     v-hasPermi="['fms:config:voucher-template-category:delete']"
                     link
                     type="danger"
@@ -173,32 +176,32 @@ onActivated(handleRefresh)
                     v-if="fmsStore.isAccountSetWritable"
                   >
                     <Icon icon="ep:delete" />
-                  </el-button>
-                </el-tooltip>
+                  </ElButton>
+                </ElTooltip>
               </div>
             </div>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </ContentWrap>
 
     <!-- 凭证模板 -->
     <ContentWrap class="min-w-0">
       <div class="mb-16px text-16px font-bold">凭证模板</div>
-      <el-table
+      <ElTable
         v-loading="loading"
         :data="currentTemplates"
         :empty-text="currentCategory ? '暂无凭证模板' : '请选择凭证模板分类'"
         :show-overflow-tooltip="true"
         stripe
       >
-        <el-table-column label="模板名称" prop="name" min-width="260" />
-        <el-table-column label="分录数" align="center" width="100">
+        <ElTableColumn label="模板名称" prop="name" min-width="260" />
+        <ElTableColumn label="分录数" align="center" width="100">
           <template #default="scope">{{ scope.row.entries.length }}</template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" width="120">
+        </ElTableColumn>
+        <ElTableColumn label="操作" align="center" width="120">
           <template #default="scope">
-            <el-button
+            <ElButton
               v-hasPermi="['fms:config:voucher-template:update']"
               link
               type="primary"
@@ -206,8 +209,8 @@ onActivated(handleRefresh)
               v-if="fmsStore.isAccountSetWritable"
             >
               编辑
-            </el-button>
-            <el-button
+            </ElButton>
+            <ElButton
               v-hasPermi="['fms:config:voucher-template:delete']"
               link
               type="danger"
@@ -215,10 +218,10 @@ onActivated(handleRefresh)
               v-if="fmsStore.isAccountSetWritable"
             >
               删除
-            </el-button>
+            </ElButton>
           </template>
-        </el-table-column>
-      </el-table>
+        </ElTableColumn>
+      </ElTable>
     </ContentWrap>
   </div>
 

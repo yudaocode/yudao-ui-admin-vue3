@@ -71,8 +71,8 @@ defineExpose({ open })
     <div class="mb-12px text-13px text-[var(--el-text-color-secondary)]">
       推送方式只影响本次通知的接收通道，客户端需要已建立对应协议的连接。
     </div>
-    <el-radio-group v-model="pushMode" class="w-full !block">
-      <el-card
+    <ElRadioGroup v-model="pushMode" class="w-full !block">
+      <ElCard
         v-for="item in PUSH_MODES"
         :key="item.value"
         shadow="never"
@@ -81,13 +81,13 @@ defineExpose({ open })
         @click="pushMode = item.value"
       >
         <div class="flex items-start justify-between gap-12px">
-          <el-radio :value="item.value" class="!h-auto !items-start">
+          <ElRadio :value="item.value" class="!h-auto !items-start">
             <div class="font-medium">{{ item.label }}</div>
             <div class="mt-4px whitespace-normal text-12px text-[var(--el-text-color-secondary)]">
               {{ item.description }}
             </div>
-          </el-radio>
-          <el-link
+          </ElRadio>
+          <ElLink
             type="primary"
             :href="item.docUrl"
             target="_blank"
@@ -95,13 +95,13 @@ defineExpose({ open })
             @click.stop
           >
             {{ item.docText }}
-          </el-link>
+          </ElLink>
         </div>
-      </el-card>
-    </el-radio-group>
+      </ElCard>
+    </ElRadioGroup>
     <template #footer>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">确认推送</el-button>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+      <ElButton type="primary" :loading="formLoading" @click="submitForm">确认推送</ElButton>
     </template>
   </Dialog>
 </template>

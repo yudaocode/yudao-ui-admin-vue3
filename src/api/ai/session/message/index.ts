@@ -10,13 +10,13 @@ import { config } from '@/config/axios/config'
 export interface SessionMessageToolCall {
   name: string // 工具名称
   title?: string // 工具标题
-  status: number // 状态：10 执行中；20 成功；30 失败；40 结果未知
+  status: number // 状态，参见 AiSessionMessageToolStatusEnum 枚举
   input?: Record<string, any> // 入参
   output?: string // 输出
   error?: string // 错误信息
   startTime?: number // 开始时间
   endTime?: number // 结束时间
-  confirmStatus?: number // 确认状态，只有调用前需要用户确认的工具才有：10 待确认；20 已允许；30 已拒绝；40 已失效；50 已取消
+  confirmStatus?: number // 确认状态，只有调用前需要用户确认的工具才有，参见 AiSessionMessageToolConfirmStatusEnum 枚举
   ask?: SessionMessageAsk // 提问，仅 ask_question 有；调用前需要用户确认的工具也有（confirm 为 true，没有题目）
   // TODO @AI：新的话，是不是要改成 tasks，相关的都要改下噢；
   todos?: SessionMessageTodo[] // 任务清单快照，仅 todo_write 有
@@ -30,7 +30,7 @@ export interface SessionMessageSubAgent {
   agentId?: number // 子 Agent 编号
   agentName?: string // 子 Agent 名称
   background?: boolean // 是否后台执行
-  status?: number // 子会话助手消息的状态：0 生成中；1 完成；2 失败；3 已停止
+  status?: number // 子会话助手消息的状态，参见 AiSessionMessageStatusEnum 枚举
   totalTokens?: number // 子会话消耗的 Token 数
 }
 
@@ -42,7 +42,7 @@ export interface SessionMessageNotice {
   agentId?: number // 子 Agent 编号
   agentName?: string // 子 Agent 名称
   description?: string // 任务描述
-  status?: number // 子会话助手消息的终态
+  status?: number // 子会话助手消息的终态，参见 AiSessionMessageStatusEnum 枚举
   text?: string // 返回给模型的结果
 }
 
@@ -83,13 +83,13 @@ export interface SessionMessageAsk {
 export interface SessionMessageTodo {
   content: string // 事项
   activeForm?: string // 进行中的描述
-  status: string // 状态，参见 AiSessionMessageTodoStatusEnum
+  status: string // 状态，参见 AiSessionMessageTodoStatusEnum 枚举
 }
 
 /** 消息片段 */
 export interface SessionMessagePart {
   id: string // 片段编号，如 p1
-  type: string // 片段类型，参见 AiSessionMessagePartTypeEnum
+  type: string // 片段类型，参见 AiSessionMessagePartTypeEnum 枚举
   text?: string // 文本内容（text / reasoning）
   toolCall?: SessionMessageToolCall // 工具调用（tool）
   compaction?: Record<string, any> // 上下文压缩记录（compaction），仅上下文摘要消息有，界面不展示
@@ -165,15 +165,15 @@ export interface AiSessionMessageAnswerReqVO {
 }
 
 /** AI 会话消息确认工具调用 Request VO */
-export interface AiSessionMessageConfirmToolReqVO {
-  messageId: number // 待确认工具所在的助手消息编号
-  partId: string // 待确认工具的消息片段编号
-  approved: boolean // 是否允许调用
+export interface AiSessionMessageToolConfirmReqVO {
+  messageId: number // 工具调用所在的助手消息编号
+  partId: string // 待确认的工具调用片段编号
+  approved: boolean // 是否允许执行：true 允许，false 拒绝
 }
 
 /** AI 会话消息 SSE 事件 */
 export interface SessionStreamEvent {
-  event: string // 事件类型，枚举见 @/utils/constants 的 AiSessionStreamEventEnum
+  event: string // 事件类型，参见 AiSessionStreamEventEnum 枚举
   data: any // 事件数据（JSON 解析后的结果）
   id?: string // 事件编号，断线后携带它续传
 }
@@ -219,15 +219,18 @@ const openSessionStream = (
         throw new Error(`会话请求失败（HTTP ${response.status}）`)
       }
       // 校验、权限等错误可能返回 JSON，交给现有 error 事件展示并终止断线重试
-      let errorMessage = response.ok
+      const defaultMessage = response.ok
         ? '会话响应格式异常，请稍后重试'
         : `会话请求失败（HTTP ${response.status}），请稍后重试`
+      let errorMessage: string
       try {
         const result = await response.json()
-        if (typeof result?.msg === 'string' && result.msg.trim()) {
-          errorMessage = result.msg
-        }
-      } catch {}
+        errorMessage =
+          typeof result?.msg === 'string' && result.msg.trim() ? result.msg : defaultMessage
+      } catch {
+        // 响应体不是 JSON（如网关返回的 HTML 错误页）时使用默认提示
+        errorMessage = defaultMessage
+      }
       handlers.onEvent({ event: 'error', data: errorMessage })
       throw new Error(errorMessage)
     },
@@ -285,7 +288,7 @@ export const stopSessionMessageMy = async (messageId: number) => {
 
 /** 确认工具调用：允许或拒绝助手消息里待确认的工具，返回续接占位的助手消息编号，按它续传接收流式结果 */
 export const confirmSessionMessageTool = async (
-  data: AiSessionMessageConfirmToolReqVO,
+  data: AiSessionMessageToolConfirmReqVO,
   silent = false
 ) => {
   return await request.post<number>({ url: '/ai/session/message/confirm-tool', data, silent })
@@ -304,8 +307,11 @@ export const sendSessionMessageStream = async (
 }
 
 /**
- * 回答提问：可逐题跳过；登记回答并投递续接任务，返回续接的助手消息编号，流式结果走续传接口；
- * 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
+ * 回答提问
+ *
+ * @param data 回答内容，可逐题跳过
+ * @param silent 为 true 时请求错误不弹提示，由调用方处理
+ * @returns 续接的助手消息编号，按它续传接收流式结果；重复提交返回原来的编号
  */
 export const answerSessionMessage = async (data: AiSessionMessageAnswerReqVO, silent = false) => {
   return await request.post<number>({ url: '/ai/session/message/answer', data, silent })

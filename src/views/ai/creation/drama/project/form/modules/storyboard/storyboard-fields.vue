@@ -144,11 +144,11 @@ defineExpose({ load, getState, buildData, dirty })
 </script>
 
 <template>
-  <el-form :model="formData" label-width="100px">
-    <el-divider content-position="left">生成设置</el-divider>
-    <el-row :gutter="12">
-      <el-col :span="10">
-        <el-form-item label="视频模型">
+  <ElForm :model="formData" label-width="100px">
+    <ElDivider content-position="left">生成设置</ElDivider>
+    <ElRow :gutter="12">
+      <ElCol :span="10">
+        <ElFormItem label="视频模型">
           <ModelSelect
             v-model="formData.videoModelId"
             :type="AiModelTypeEnum.VIDEO"
@@ -157,201 +157,201 @@ defineExpose({ load, getState, buildData, dirty })
             class="!w-full"
             @loaded="(list) => (videoModels = list)"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="7">
-        <el-form-item label="分辨率">
-          <el-select
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="7">
+        <ElFormItem label="分辨率">
+          <ElSelect
             v-model="formData.videoResolution"
             :disabled="!formData.videoModelId"
             placeholder="跟随默认"
             clearable
             class="!w-full"
           >
-            <el-option v-for="item in resolutions" :key="item" :label="item" :value="item" />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="7">
-        <el-form-item label="时长（秒）">
-          <el-input-number
+            <ElOption v-for="item in resolutions" :key="item" :label="item" :value="item" />
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="7">
+        <ElFormItem label="时长（秒）">
+          <ElInputNumber
             v-model="formData.duration"
             :min="1"
             :max="60"
             controls-position="right"
             class="!w-full"
           />
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-form-item label="起始帧">
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+    <ElFormItem label="起始帧">
       <div class="flex flex-wrap items-center gap-12px">
-        <el-switch v-model="continuity.useFirstFrame" active-text="使用起始帧" />
-        <el-switch v-model="continuity.includeLocation" active-text="参考图包含场景" />
+        <ElSwitch v-model="continuity.useFirstFrame" active-text="使用起始帧" />
+        <ElSwitch v-model="continuity.includeLocation" active-text="参考图包含场景" />
       </div>
       <div class="w-full text-12px leading-18px text-[var(--el-text-color-secondary)]">
         视频模型留空时跟随默认视频模型；设置后本镜固定使用。使用起始帧时按图生视频，不使用时由支持参考生视频的模型带上参考素材与选用样音
       </div>
-    </el-form-item>
+    </ElFormItem>
 
-    <el-divider content-position="left">镜头内容</el-divider>
-    <el-row :gutter="12">
-      <el-col :span="8">
-        <el-form-item label="镜头序号">
-          <el-input-number
+    <ElDivider content-position="left">镜头内容</ElDivider>
+    <ElRow :gutter="12">
+      <ElCol :span="8">
+        <ElFormItem label="镜头序号">
+          <ElInputNumber
             v-model="formData.sceneNo"
             :min="1"
             controls-position="right"
             class="!w-full"
           />
-        </el-form-item>
-      </el-col>
-      <el-col :span="16">
-        <el-form-item label="镜头标题">
-          <el-input v-model="formData.title" maxlength="128" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="8">
-        <el-form-item label="景别">
-          <el-input v-model="formData.shotType" placeholder="例如：中景" maxlength="32" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="8">
-        <el-form-item label="运镜">
-          <el-input v-model="formData.cameraMove" placeholder="例如：缓慢推进" maxlength="64" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="8">
-        <el-form-item label="场景类型">
-          <el-select v-model="formData.sceneType" placeholder="请选择" clearable class="!w-full">
-            <el-option
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="16">
+        <ElFormItem label="镜头标题">
+          <ElInput v-model="formData.title" maxlength="128" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="8">
+        <ElFormItem label="景别">
+          <ElInput v-model="formData.shotType" placeholder="例如：中景" maxlength="32" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="8">
+        <ElFormItem label="运镜">
+          <ElInput v-model="formData.cameraMove" placeholder="例如：缓慢推进" maxlength="64" />
+        </ElFormItem>
+      </ElCol>
+      <ElCol :span="8">
+        <ElFormItem label="场景类型">
+          <ElSelect v-model="formData.sceneType" placeholder="请选择" clearable class="!w-full">
+            <ElOption
               v-for="dict in getIntDictOptions(DICT_TYPE.AI_DRAMA_SCENE_TYPE)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
             />
-          </el-select>
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-form-item label="画面描述">
-      <el-input
+          </ElSelect>
+        </ElFormItem>
+      </ElCol>
+    </ElRow>
+    <ElFormItem label="画面描述">
+      <ElInput
         v-model="formData.sceneText"
         type="textarea"
         :rows="3"
         maxlength="2000"
         show-word-limit
       />
-    </el-form-item>
-    <el-form-item label="台词">
+    </ElFormItem>
+    <ElFormItem label="台词">
       <div class="w-full">
         <div
           v-for="(dialogue, index) in formData.dialogues"
           :key="index"
           class="mb-6px flex gap-6px"
         >
-          <el-select v-model="dialogue.characterId" placeholder="旁白" clearable class="!w-140px">
-            <el-option
+          <ElSelect v-model="dialogue.characterId" placeholder="旁白" clearable class="!w-140px">
+            <ElOption
               v-for="item in detail.characters"
               :key="item.id"
               :label="item.name"
               :value="item.id"
             />
-          </el-select>
-          <el-input v-model="dialogue.line" placeholder="台词" class="flex-1" />
-          <el-button link type="danger" @click="formData.dialogues.splice(index, 1)">
+          </ElSelect>
+          <ElInput v-model="dialogue.line" placeholder="台词" class="flex-1" />
+          <ElButton link type="danger" @click="formData.dialogues.splice(index, 1)">
             删除
-          </el-button>
+          </ElButton>
         </div>
-        <el-button link type="primary" @click="formData.dialogues.push({ line: '' })">
+        <ElButton link type="primary" @click="formData.dialogues.push({ line: '' })">
           + 添加台词
-        </el-button>
+        </ElButton>
       </div>
-    </el-form-item>
-    <el-form-item label="表演指导">
+    </ElFormItem>
+    <ElFormItem label="表演指导">
       <div class="w-full">
         <div v-for="(note, index) in formData.actingNotes" :key="index" class="mb-6px flex gap-6px">
-          <el-input v-model="note.name" placeholder="角色" class="!w-140px" />
-          <el-input v-model="note.acting" placeholder="表演指令" class="flex-1" />
-          <el-button link type="danger" @click="formData.actingNotes.splice(index, 1)">
+          <ElInput v-model="note.name" placeholder="角色" class="!w-140px" />
+          <ElInput v-model="note.acting" placeholder="表演指令" class="flex-1" />
+          <ElButton link type="danger" @click="formData.actingNotes.splice(index, 1)">
             删除
-          </el-button>
+          </ElButton>
         </div>
-        <el-button link type="primary" @click="formData.actingNotes.push({ name: '', acting: '' })">
+        <ElButton link type="primary" @click="formData.actingNotes.push({ name: '', acting: '' })">
           + 添加表演指导
-        </el-button>
+        </ElButton>
       </div>
-    </el-form-item>
+    </ElFormItem>
 
-    <el-divider content-position="left">提示词</el-divider>
+    <ElDivider content-position="left">提示词</ElDivider>
     <div class="mb-8px flex justify-end">
-      <el-radio-group v-model="promptMode" size="small">
-        <el-radio-button value="read">阅读</el-radio-button>
-        <el-radio-button value="edit">编辑</el-radio-button>
-      </el-radio-group>
+      <ElRadioGroup v-model="promptMode" size="small">
+        <ElRadioButton value="read">阅读</ElRadioButton>
+        <ElRadioButton value="edit">编辑</ElRadioButton>
+      </ElRadioGroup>
     </div>
     <template v-if="promptMode === 'read'">
-      <el-form-item label="视频提示词">
+      <ElFormItem label="视频提示词">
         <div class="w-full whitespace-pre-wrap break-all text-14px leading-22px">
           {{ formData.videoPrompt || formData.sceneText || '未填写，使用画面描述' }}
         </div>
-      </el-form-item>
-      <el-form-item label="关键帧提示词">
+      </ElFormItem>
+      <ElFormItem label="关键帧提示词">
         <div class="w-full whitespace-pre-wrap break-all text-14px leading-22px">
           {{ formData.imagePrompt || formData.sceneText || '未填写，使用画面描述' }}
         </div>
-      </el-form-item>
+      </ElFormItem>
     </template>
     <template v-else>
-      <el-form-item label="视频提示词">
-        <el-input
+      <ElFormItem label="视频提示词">
+        <ElInput
           v-model="formData.videoPrompt"
           type="textarea"
           :rows="4"
           placeholder="为空时使用画面描述"
           maxlength="2000"
         />
-      </el-form-item>
-      <el-form-item label="关键帧提示词">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="关键帧提示词">
+        <ElInput
           v-model="formData.imagePrompt"
           type="textarea"
           :rows="2"
           placeholder="为空时使用画面描述"
           maxlength="2000"
         />
-      </el-form-item>
+      </ElFormItem>
     </template>
 
-    <el-divider content-position="left">参考素材</el-divider>
-    <el-form-item label="场景">
-      <el-select v-model="formData.locationId" placeholder="选择场景" clearable class="!w-full">
-        <el-option
+    <ElDivider content-position="left">参考素材</ElDivider>
+    <ElFormItem label="场景">
+      <ElSelect v-model="formData.locationId" placeholder="选择场景" clearable class="!w-full">
+        <ElOption
           v-for="item in detail.locations"
           :key="item.id"
           :label="item.name"
           :value="item.id"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item label="出场角色">
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="出场角色">
       <div class="w-full">
         <div v-for="(item, index) in formData.characters" :key="index" class="mb-6px flex gap-6px">
-          <el-select v-model="item.appearanceId" placeholder="选择角色形象" class="flex-1">
-            <el-option-group
+          <ElSelect v-model="item.appearanceId" placeholder="选择角色形象" class="flex-1">
+            <ElOptionGroup
               v-for="character in detail.characters"
               :key="character.id"
               :label="character.name"
             >
-              <el-option
+              <ElOption
                 v-for="appearance in character.appearances"
                 :key="appearance.id"
                 :label="`${character.name} · 形象 ${appearance.appearanceIndex}`"
                 :value="appearance.id"
               />
-            </el-option-group>
-          </el-select>
-          <el-select
+            </ElOptionGroup>
+          </ElSelect>
+          <ElSelect
             v-model="item.slot"
             placeholder="站位"
             clearable
@@ -359,33 +359,31 @@ defineExpose({ load, getState, buildData, dirty })
             allow-create
             class="!w-160px"
           >
-            <el-option v-for="slot in slots" :key="slot" :label="slot" :value="slot" />
-          </el-select>
-          <el-button link type="danger" @click="formData.characters.splice(index, 1)">
+            <ElOption v-for="slot in slots" :key="slot" :label="slot" :value="slot" />
+          </ElSelect>
+          <ElButton link type="danger" @click="formData.characters.splice(index, 1)">
             删除
-          </el-button>
+          </ElButton>
         </div>
-        <el-button link type="primary" @click="formData.characters.push({})">
-          + 添加角色
-        </el-button>
+        <ElButton link type="primary" @click="formData.characters.push({})"> + 添加角色 </ElButton>
       </div>
-    </el-form-item>
-    <el-form-item label="道具">
+    </ElFormItem>
+    <ElFormItem label="道具">
       <div class="w-full">
-        <el-checkbox v-model="propsAuto">按道具关联的镜头自动选择</el-checkbox>
-        <el-select
+        <ElCheckbox v-model="propsAuto">按道具关联的镜头自动选择</ElCheckbox>
+        <ElSelect
           v-if="!propsAuto"
           v-model="formData.visualAssetIds"
           multiple
           placeholder="不选表示没有道具"
           class="!w-full"
         >
-          <el-option v-for="item in propList" :key="item.id" :label="item.title" :value="item.id" />
-        </el-select>
+          <ElOption v-for="item in propList" :key="item.id" :label="item.title" :value="item.id" />
+        </ElSelect>
       </div>
-    </el-form-item>
-    <el-form-item label="动作参考视频">
-      <el-select
+    </ElFormItem>
+    <ElFormItem label="动作参考视频">
+      <ElSelect
         v-model="continuity.referenceVideoUrls"
         multiple
         filterable
@@ -394,15 +392,15 @@ defineExpose({ load, getState, buildData, dirty })
         placeholder="从动作参考中选择，或输入视频地址后回车"
         class="!w-full"
       >
-        <el-option
+        <ElOption
           v-for="item in detail.motionReferences || []"
           :key="item.id"
           :label="item.name"
           :value="item.fileUrl"
         />
-      </el-select>
-    </el-form-item>
-    <el-form-item label="素材图片">
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="素材图片">
       <ImageUpload
         multiple
         v-model="continuity.materialUrls"
@@ -410,14 +408,14 @@ defineExpose({ load, getState, buildData, dirty })
         width="80px"
         :max-number="9"
       />
-    </el-form-item>
-    <el-form-item label="手动起始帧">
+    </ElFormItem>
+    <ElFormItem label="手动起始帧">
       <div class="w-full">
         <ImageUpload v-model="manualStartFrameUrl" height="96px" width="96px" :max-size="10" />
         <div class="mt-6px text-12px leading-18px text-[var(--el-text-color-secondary)]">
           使用起始帧时，优先使用手动起始帧，否则使用关键帧
         </div>
       </div>
-    </el-form-item>
-  </el-form>
+    </ElFormItem>
+  </ElForm>
 </template>

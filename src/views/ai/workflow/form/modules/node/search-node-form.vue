@@ -17,17 +17,17 @@ function handleInsert(reference: string) {
 </script>
 
 <template>
-  <el-form label-position="top" size="default">
-    <el-form-item label="搜索内容" required>
-      <el-input
+  <ElForm label-position="top" size="default">
+    <ElFormItem label="搜索内容" required>
+      <ElInput
         v-model="config.query"
         type="textarea"
         :rows="4"
         placeholder="例如：{{start.question}} 最新进展"
       />
-    </el-form-item>
-    <el-form-item label="结果条数">
-      <el-input-number
+    </ElFormItem>
+    <ElFormItem label="结果条数">
+      <ElInputNumber
         v-model="config.count"
         class="!w-full"
         :min="1"
@@ -37,13 +37,13 @@ function handleInsert(reference: string) {
         controls-position="right"
         placeholder="默认 5"
       />
-    </el-form-item>
-    <el-form-item label="返回摘要">
-      <el-switch v-model="config.summary" />
-    </el-form-item>
+    </ElFormItem>
+    <ElFormItem label="返回摘要">
+      <ElSwitch v-model="config.summary" />
+    </ElFormItem>
     <div class="flex gap-12px">
-      <el-form-item class="flex-1" label="超时（秒）">
-        <el-input-number
+      <ElFormItem class="flex-1" label="超时（秒）">
+        <ElInputNumber
           v-model="config.timeoutSeconds"
           class="!w-full"
           :min="1"
@@ -53,9 +53,9 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="默认 15"
         />
-      </el-form-item>
-      <el-form-item class="flex-1" label="重试次数">
-        <el-input-number
+      </ElFormItem>
+      <ElFormItem class="flex-1" label="重试次数">
+        <ElInputNumber
           v-model="config.maxRetries"
           class="!w-full"
           :min="0"
@@ -65,7 +65,7 @@ function handleInsert(reference: string) {
           controls-position="right"
           placeholder="默认 0"
         />
-      </el-form-item>
+      </ElFormItem>
     </div>
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       使用与 Agent
@@ -77,5 +77,5 @@ function handleInsert(reference: string) {
       >（数组）、<code v-pre>{{ 节点编号.total }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
-  </el-form>
+  </ElForm>
 </template>

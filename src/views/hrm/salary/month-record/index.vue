@@ -1,6 +1,6 @@
 <!-- 月度工资表页 -->
 <script lang="ts" setup>
-import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import {
@@ -34,12 +34,12 @@ defineOptions({ name: 'HrmSalaryMonthRecord' })
 const message = useMessage()
 const pageLoading = ref(false)
 const createLoading = ref(false)
-const record = ref<HrmSalaryMonthRecordRespVO>({}) // 工资表
+const record = ref<Partial<HrmSalaryMonthRecordRespVO>>({}) // 工资表
 const loading = ref(false) // 员工工资加载中
 const total = ref(0)
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([])
 const employeeChangeCount = ref<Record<number, number>>({})
-const summaryList = ref<SalaryOptionValueVO[]>([])
+const summaryList = ref<HrmSalaryOptionValueVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -160,10 +160,12 @@ async function handleCreateNext() {
     await message.confirm(
       '新建下月工资表后，当前工资表将归入历史工资且不可修改。请确认要新建下月工资表吗？'
     )
-    await createNextSalaryMonthRecord()
-    message.success('新建成功')
-    await init()
-  } catch {}
+  } catch {
+    return
+  }
+  await createNextSalaryMonthRecord()
+  message.success('新建成功')
+  await init()
 }
 
 /** 打开发送工资条表单 */
@@ -182,11 +184,13 @@ async function handleDelete() {
     await message.delConfirm(
       '删除当前工资表后，上月工资表将恢复为当前工资表且支持修改。请确认要删除当前工资表吗？'
     )
-    // 发起删除
-    await deleteSalaryMonthRecord(record.value.id)
-    message.success('删除成功')
-    await init()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteSalaryMonthRecord(record.value.id)
+  message.success('删除成功')
+  await init()
 }
 
 /** 查询工资项汇总 */
@@ -240,7 +244,7 @@ onMounted(init)
 </script>
 
 <template>
-  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
+  <DocAlert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
 
   <ContentWrap v-loading="pageLoading">
     <template v-if="record.id">
@@ -252,34 +256,32 @@ onMounted(init)
       </div>
 
       <!-- 搜索工作栏 -->
-      <el-form :inline="true" :model="queryParams" class="mt-16px -mb-15px" label-width="68px">
-        <el-form-item label="员工姓名" prop="employeeName">
-          <el-input
+      <ElForm :inline="true" :model="queryParams" class="mt-16px -mb-15px" label-width="68px">
+        <ElFormItem label="员工姓名" prop="employeeName">
+          <ElInput
             v-model="queryParams.employeeName"
             class="!w-240px"
             clearable
             placeholder="请输入员工姓名"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="工号" prop="jobNumber">
-          <el-input
+        </ElFormItem>
+        <ElFormItem label="工号" prop="jobNumber">
+          <ElInput
             v-model="queryParams.jobNumber"
             class="!w-240px"
             clearable
             placeholder="请输入工号"
             @keyup.enter="handleQuery"
           />
-        </el-form-item>
-        <el-form-item label="部门" prop="deptId">
+        </ElFormItem>
+        <ElFormItem label="部门" prop="deptId">
           <DeptSelect v-model="queryParams.deptId" class="!w-240px" placeholder="请选择部门" />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"> <Icon class="mr-5px" icon="ep:search" />搜索 </el-button>
-          <el-button @click="handleReset">
-            <Icon class="mr-5px" icon="ep:refresh" />重置
-          </el-button>
-          <el-button
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton @click="handleQuery"> <Icon class="mr-5px" icon="ep:search" />搜索 </ElButton>
+          <ElButton @click="handleReset"> <Icon class="mr-5px" icon="ep:refresh" />重置 </ElButton>
+          <ElButton
             v-if="isWritable"
             v-hasPermi="['hrm:salary:month-record:update']"
             plain
@@ -287,8 +289,8 @@ onMounted(init)
             @click="openBatchEdit"
           >
             <Icon class="mr-5px" icon="ep:edit" />在线编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="isWritable"
             v-hasPermi="['hrm:salary:month-record:compute']"
             plain
@@ -296,8 +298,8 @@ onMounted(init)
             @click="computeFormRef?.open(record)"
           >
             <Icon class="mr-5px" icon="ep:cpu" />核算工资
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="isComputed"
             v-hasPermi="['hrm:salary:slip:create']"
             plain
@@ -305,16 +307,16 @@ onMounted(init)
             @click="openSlipSendForm"
           >
             <Icon class="mr-5px" icon="ep:promotion" />发送工资条
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['hrm:salary:month-record:create']"
             plain
             type="primary"
             @click="handleCreateNext"
           >
             <Icon class="mr-5px" icon="ep:plus" />创建下月工资表
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-if="isWritable"
             v-hasPermi="['hrm:salary:month-record:delete']"
             plain
@@ -322,11 +324,11 @@ onMounted(init)
             @click="handleDelete"
           >
             <Icon class="mr-5px" icon="ep:delete" />删除工资表
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </ElButton>
+        </ElFormItem>
+      </ElForm>
 
-      <el-alert
+      <ElAlert
         v-if="isArchived"
         :closable="false"
         class="!mt-8px"
@@ -339,27 +341,27 @@ onMounted(init)
     </template>
 
     <!-- 空状态 -->
-    <el-empty v-else description="暂无月度工资表">
-      <el-button
+    <ElEmpty v-else description="暂无月度工资表">
+      <ElButton
         v-hasPermi="['hrm:salary:month-record:create']"
         :loading="createLoading"
         type="primary"
         @click="handleCreate"
       >
         初始化月度工资表
-      </el-button>
-    </el-empty>
+      </ElButton>
+    </ElEmpty>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap v-if="record.id">
-    <el-tabs v-model="queryParams.employeeChangeType" @tab-change="handleTabChange">
-      <el-tab-pane v-for="tab in employeeChangeTabs" :key="tab.type" :name="tab.type">
+    <ElTabs v-model="queryParams.employeeChangeType" @tab-change="handleTabChange">
+      <ElTabPane v-for="tab in employeeChangeTabs" :key="tab.type" :name="tab.type">
         <template #label>{{ tab.label }}（{{ employeeChangeCount[tab.type] || 0 }}）</template>
-      </el-tab-pane>
-    </el-tabs>
+      </ElTabPane>
+    </ElTabs>
 
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
@@ -368,17 +370,17 @@ onMounted(init)
       border
       show-summary
     >
-      <el-table-column fixed="left" label="姓名" min-width="130" prop="employeeName" />
-      <el-table-column label="工号" prop="jobNumber" width="120" />
-      <el-table-column label="部门" min-width="130" prop="deptName" />
-      <el-table-column label="岗位" min-width="130" prop="postName" />
-      <el-table-column align="right" label="计薪天数" width="110">
+      <ElTableColumn fixed="left" label="姓名" min-width="130" prop="employeeName" />
+      <ElTableColumn label="工号" prop="jobNumber" width="120" />
+      <ElTableColumn label="部门" min-width="130" prop="deptName" />
+      <ElTableColumn label="岗位" min-width="130" prop="postName" />
+      <ElTableColumn align="right" label="计薪天数" width="110">
         <template #default="scope">{{ formatHrmDays(scope.row.needWorkDay) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="实际计薪天数" width="130">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="实际计薪天数" width="130">
         <template #default="scope">{{ formatHrmDays(scope.row.actualWorkDay) }}</template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         v-for="option in optionColumns"
         :key="option.code"
         :label="option.name"
@@ -389,8 +391,8 @@ onMounted(init)
         <template #default="scope">
           {{ formatHrmMoney(getSalaryOptionValue(scope.row, option.code)) }}
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

@@ -123,42 +123,42 @@ onMounted(handleQuery)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form
+    <ElForm
       ref="queryFormRef"
       :inline="true"
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
     >
-      <el-form-item label="用户昵称" prop="nickname">
-        <el-input
+      <ElFormItem label="用户昵称" prop="nickname">
+        <ElInput
           v-model="queryParams.nickname"
           class="!w-240px"
           clearable
           placeholder="请输入用户昵称"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="手机号" prop="mobile">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="手机号" prop="mobile">
+        <ElInput
           v-model="queryParams.mobile"
           class="!w-240px"
           clearable
           placeholder="请输入手机号"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="邮箱" prop="email">
-        <el-input
+      </ElFormItem>
+      <ElFormItem label="邮箱" prop="email">
+        <ElInput
           v-model="queryParams.email"
           class="!w-240px"
           clearable
           placeholder="请输入邮箱"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="注册时间" prop="createTime">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="注册时间" prop="createTime">
+        <ElDatePicker
           v-model="queryParams.createTime"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -167,9 +167,9 @@ onMounted(handleQuery)
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="登录时间" prop="loginDate">
-        <el-date-picker
+      </ElFormItem>
+      <ElFormItem label="登录时间" prop="loginDate">
+        <ElDatePicker
           v-model="queryParams.loginDate"
           :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
@@ -178,86 +178,81 @@ onMounted(handleQuery)
           type="daterange"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="用户标签" prop="tagIds">
+      </ElFormItem>
+      <ElFormItem label="用户标签" prop="tagIds">
         <MemberTagSelect v-model="queryParams.tagIds" />
-      </el-form-item>
-      <el-form-item label="用户等级" prop="levelId">
+      </ElFormItem>
+      <ElFormItem label="用户等级" prop="levelId">
         <MemberLevelSelect v-model="queryParams.levelId" />
-      </el-form-item>
-      <el-form-item label="用户分组" prop="groupId">
+      </ElFormItem>
+      <ElFormItem label="用户分组" prop="groupId">
         <MemberGroupSelect v-model="queryParams.groupId" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery">
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
-        </el-button>
-        <el-button @click="handleReset">
+        </ElButton>
+        <ElButton @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
-        </el-button>
-        <el-button v-hasPermi="['promotion:coupon:send']" @click="handleSendCoupon">
+        </ElButton>
+        <ElButton v-hasPermi="['promotion:coupon:send']" @click="handleSendCoupon">
           发送优惠券
-        </el-button>
-      </el-form-item>
-    </el-form>
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table
+    <ElTable
       v-loading="loading"
       :data="list"
       :show-overflow-tooltip="true"
       :stripe="true"
       @selection-change="handleRowCheckboxChange"
     >
-      <el-table-column type="selection" width="55" />
-      <el-table-column align="center" label="用户编号" prop="id" width="120px" />
-      <el-table-column align="center" label="头像" prop="avatar" width="80px">
+      <ElTableColumn type="selection" width="55" />
+      <ElTableColumn align="center" label="用户编号" prop="id" width="120px" />
+      <ElTableColumn align="center" label="头像" prop="avatar" width="80px">
         <template #default="scope">
           <img :src="scope.row.avatar" style="width: 40px" />
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="手机号" prop="mobile" width="120px" />
-      <el-table-column align="center" label="邮箱" prop="email" width="180px" />
-      <el-table-column align="center" label="昵称" prop="nickname" width="80px" />
-      <el-table-column align="center" label="等级" prop="levelName" width="100px" />
-      <el-table-column align="center" label="分组" prop="groupName" width="100px" />
-      <el-table-column
-        :show-overflow-tooltip="false"
-        align="center"
-        label="用户标签"
-        prop="tagNames"
-      >
+      </ElTableColumn>
+      <ElTableColumn align="center" label="手机号" prop="mobile" width="120px" />
+      <ElTableColumn align="center" label="邮箱" prop="email" width="180px" />
+      <ElTableColumn align="center" label="昵称" prop="nickname" width="80px" />
+      <ElTableColumn align="center" label="等级" prop="levelName" width="100px" />
+      <ElTableColumn align="center" label="分组" prop="groupName" width="100px" />
+      <ElTableColumn :show-overflow-tooltip="false" align="center" label="用户标签" prop="tagNames">
         <template #default="scope">
-          <el-tag v-for="(tagName, index) in scope.row.tagNames" :key="index" class="mr-5px">
+          <ElTag v-for="(tagName, index) in scope.row.tagNames" :key="index" class="mr-5px">
             {{ tagName }}
-          </el-tag>
+          </ElTag>
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="积分" prop="point" width="100px" />
-      <el-table-column align="center" label="状态" prop="status" width="100px">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="积分" prop="point" width="100px" />
+      <ElTableColumn align="center" label="状态" prop="status" width="100px">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
-      </el-table-column>
-      <el-table-column
+      </ElTableColumn>
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="登录时间"
         prop="loginDate"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         :formatter="dateTimeColumnFormatter"
         align="center"
         label="注册时间"
         prop="createTime"
         width="180px"
       />
-      <el-table-column
+      <ElTableColumn
         :show-overflow-tooltip="false"
         align="center"
         fixed="right"
@@ -266,8 +261,8 @@ onMounted(handleQuery)
       >
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button link type="primary" @click="handleDetail(scope.row.id)">详情</el-button>
-            <el-dropdown
+            <ElButton link type="primary" @click="handleDetail(scope.row.id)">详情</ElButton>
+            <ElDropdown
               v-hasPermi="[
                 'member:user:update',
                 'member:user:update-level',
@@ -276,43 +271,40 @@ onMounted(handleQuery)
               ]"
               @command="(command) => handleCommand(command, scope.row)"
             >
-              <el-button link type="primary">
+              <ElButton link type="primary">
                 <Icon icon="ep:d-arrow-right" />
                 更多
-              </el-button>
+              </ElButton>
               <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                    v-if="checkPermi(['member:user:update'])"
-                    command="handleUpdate"
-                  >
+                <ElDropdownMenu>
+                  <ElDropdownItem v-if="checkPermi(['member:user:update'])" command="handleUpdate">
                     编辑
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     v-if="checkPermi(['member:user:update-level'])"
                     command="handleUpdateLevel"
                   >
                     修改等级
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     v-if="checkPermi(['member:user:update-point'])"
                     command="handleUpdatePoint"
                   >
                     修改积分
-                  </el-dropdown-item>
-                  <el-dropdown-item
+                  </ElDropdownItem>
+                  <ElDropdownItem
                     v-if="checkPermi(['pay:wallet:update-balance'])"
                     command="handleUpdateBlance"
                   >
                     修改余额
-                  </el-dropdown-item>
-                </el-dropdown-menu>
+                  </ElDropdownItem>
+                </ElDropdownMenu>
               </template>
-            </el-dropdown>
+            </ElDropdown>
           </div>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
     <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"

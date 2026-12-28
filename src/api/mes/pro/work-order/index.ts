@@ -77,7 +77,9 @@ export const getWorkOrderPage = async (params: MesProWorkOrderPageReqVO) => {
 
 /** 查询生产工单 */
 export const getWorkOrder = async (id: number) => {
-  return await request.get<MesProWorkOrderRespVO>({ url: `/mes/pro/work-order/get?id=` + id })
+  return await request.get<MesProWorkOrderRespVO | null>({
+    url: `/mes/pro/work-order/get?id=` + id
+  })
 }
 
 /** 新增生产工单 */

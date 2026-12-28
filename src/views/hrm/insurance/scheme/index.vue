@@ -9,7 +9,6 @@ import InsuranceSchemeForm from './modules/insurance-scheme-form.vue'
 defineOptions({ name: 'HrmInsuranceScheme' })
 
 const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const list = ref<HrmInsuranceSchemeRespVO[]>([]) // 参保方案列表
@@ -37,12 +36,14 @@ async function handleDelete(id?: number) {
   }
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteInsuranceScheme(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteInsuranceScheme(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -50,65 +51,65 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
+  <DocAlert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
 
   <ContentWrap>
     <div class="mb-16px flex justify-end">
-      <el-button
+      <ElButton
         v-hasPermi="['hrm:insurance:scheme:create']"
         plain
         type="primary"
         @click="handleForm()"
       >
         <Icon icon="ep:plus" class="mr-5px" />新建参保方案
-      </el-button>
+      </ElButton>
     </div>
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column label="方案名称" prop="name" min-width="180" />
-      <el-table-column label="参保城市" prop="areaName" min-width="180" />
-      <el-table-column align="right" label="个人社保" width="120">
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn label="方案名称" prop="name" min-width="180" />
+      <ElTableColumn label="参保城市" prop="areaName" min-width="180" />
+      <ElTableColumn align="right" label="个人社保" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.personalInsuranceAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司社保" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="公司社保" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.corporateInsuranceAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="个人公积金" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="个人公积金" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.personalProvidentFundAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司公积金" width="120">
+      </ElTableColumn>
+      <ElTableColumn align="right" label="公司公积金" width="120">
         <template #default="scope">
           {{ formatHrmMoney(scope.row.corporateProvidentFundAmount) }}
         </template>
-      </el-table-column>
-      <el-table-column align="center" label="使用人数" prop="useCount" width="100" />
-      <el-table-column align="center" label="历史月记录" prop="monthRecordCount" width="110" />
-      <el-table-column align="center" fixed="right" label="操作" width="140">
+      </ElTableColumn>
+      <ElTableColumn align="center" label="使用人数" prop="useCount" width="100" />
+      <ElTableColumn align="center" label="历史月记录" prop="monthRecordCount" width="110" />
+      <ElTableColumn align="center" fixed="right" label="操作" width="140">
         <template #default="scope">
-          <el-button
+          <ElButton
             v-hasPermi="['hrm:insurance:scheme:update']"
             link
             type="primary"
             @click="handleForm(scope.row.id)"
           >
             编辑
-          </el-button>
-          <el-button
+          </ElButton>
+          <ElButton
             v-hasPermi="['hrm:insurance:scheme:delete']"
             link
             type="danger"
             @click="handleDelete(scope.row.id)"
           >
             删除
-          </el-button>
+          </ElButton>
         </template>
-      </el-table-column>
-    </el-table>
+      </ElTableColumn>
+    </ElTable>
   </ContentWrap>
 
   <InsuranceSchemeForm ref="formRef" @success="handleRefresh" />

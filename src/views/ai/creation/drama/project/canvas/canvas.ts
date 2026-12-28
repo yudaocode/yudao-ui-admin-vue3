@@ -26,12 +26,11 @@ export interface DramaCanvasData {
   width?: number // 分组的宽、高
   height?: number
   directorSourceId?: string // 预演：复制来源的节点，用于复制 3D 导演工程
-  // 关联的业务数据：剧本、角色（及形象）、场景、道具、分镜
   business?: {
     id: number
     type: 'script' | 'character' | 'location' | 'prop' | 'storyboard'
     appearanceId?: number
-  }
+  } // 关联的业务数据：剧本、角色（及形象）、场景、道具、分镜
 }
 
 export interface DramaCanvasNode {
@@ -108,7 +107,11 @@ function newId() {
 
 /** 空白画布文档 */
 export function emptyDramaCanvas(): DramaCanvasDocument {
-  return { schema: 1, nodes: [], edges: [] }
+  return {
+    schema: 1,
+    nodes: [],
+    edges: []
+  }
 }
 
 /** 新建画布节点 */
@@ -394,7 +397,10 @@ export function buildDramaResourceGraph(detail: AiDramaProjectDetailRespVO) {
     propIds.forEach((id) => link(`prop:${id}`, target, '道具参考'))
     storyboard.continuity?.voiceSpeakerIds?.forEach((id) => link(`voice:${id}`, target, '指定发言'))
   })
-  return { resources, links }
+  return {
+    resources,
+    links
+  }
 }
 
 /**

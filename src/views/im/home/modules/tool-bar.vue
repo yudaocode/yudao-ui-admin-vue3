@@ -76,22 +76,22 @@ function goProfile() {
         :class="{ 'bg-white/15 text-white': isActive(item.name) }"
         @click="goTab(item.name)"
       >
-        <el-badge
+        <ElBadge
           v-if="item.name === 'ImHomeConversation' && totalUnread > 0"
           :value="totalUnread"
           :max="99"
           class="tool-bar__badge"
         >
           <Icon :icon="item.icon" :size="22" />
-        </el-badge>
-        <el-badge
+        </ElBadge>
+        <ElBadge
           v-else-if="item.name === 'ImHomeContact' && unhandledRequestCount > 0"
           :value="unhandledRequestCount"
           :max="99"
           class="tool-bar__badge"
         >
           <Icon :icon="item.icon" :size="22" />
-        </el-badge>
+        </ElBadge>
         <Icon v-else :icon="item.icon" :size="22" />
       </div>
     </div>

@@ -26,21 +26,30 @@ const selectValue = computed({
   set: (value) => emit('update:modelValue', value)
 })
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue
+  return list.value.find((item) => item.id === id)?.name ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleSensitiveWordConfigList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <el-select
+  <ElSelect
     v-bind="$attrs"
     v-model="selectValue"
     :placeholder="placeholder"
     class="w-1/1"
     filterable
   >
-    <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
+    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id">
       <div class="flex items-center justify-between gap-8px">
         <span class="truncate">{{ item.name }}</span>
         <div class="flex shrink-0 gap-4px">
@@ -48,6 +57,6 @@ onMounted(async () => {
           <DictTag :type="DICT_TYPE.AI_SENSITIVE_WORD_ACTION" :value="item.action" />
         </div>
       </div>
-    </el-option>
-  </el-select>
+    </ElOption>
+  </ElSelect>
 </template>

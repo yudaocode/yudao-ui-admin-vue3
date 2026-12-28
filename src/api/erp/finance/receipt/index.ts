@@ -5,8 +5,8 @@ export interface ErpFinanceReceiptPageReqVO extends PageParam {
   no?: string // 收款单编号
   receiptTime?: string[] // 收款时间
   customerId?: number // 客户编号
-  creator?: string // 创建者
-  financeUserId?: string // 财务人员编号
+  creator?: number // 创建者
+  financeUserId?: number // 财务人员编号
   accountId?: number // 收款账户编号
   status?: number // 收款状态，参见 ErpAuditStatus 枚举
   remark?: string // 备注
@@ -79,7 +79,9 @@ export const getFinanceReceiptPage = async (params: ErpFinanceReceiptPageReqVO) 
 
 /** 查询收款单 */
 export const getFinanceReceipt = async (id: number) => {
-  return await request.get<ErpFinanceReceiptRespVO>({ url: `/erp/finance-receipt/get?id=` + id })
+  return await request.get<ErpFinanceReceiptRespVO | null>({
+    url: `/erp/finance-receipt/get?id=` + id
+  })
 }
 
 /** 新增收款单 */
@@ -103,7 +105,7 @@ export const updateFinanceReceiptStatus = async (id: number, status: number) => 
   })
 }
 
-/** 删除收款单 */
+/** 批量删除收款单 */
 export const deleteFinanceReceipt = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: `/erp/finance-receipt/delete`,

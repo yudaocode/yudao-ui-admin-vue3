@@ -8,5 +8,5 @@ defineProps<{ property: UserOrderProperty }>()
 </script>
 
 <template>
-  <el-image src="https://shopro.sheepjs.com/admin/static/images/shop/decorate/orderCardStyle.png" />
+  <ElImage src="https://shopro.sheepjs.com/admin/static/images/shop/decorate/orderCardStyle.png" />
 </template>

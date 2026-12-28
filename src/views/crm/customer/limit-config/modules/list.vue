@@ -16,7 +16,6 @@ defineOptions({ name: 'CustomerLimitConfigList' })
 const { confType } = defineProps<{ confType: LimitConfType }>()
 
 const message = useMessage()
-const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
@@ -55,12 +54,14 @@ function handleForm(id?: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    // 发起删除
-    await deleteCustomerLimitConfig(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await handleRefresh()
-  } catch {}
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCustomerLimitConfig(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
 }
 
 /** 初始化 */
@@ -68,41 +69,41 @@ onMounted(handleRefresh)
 </script>
 
 <template>
-  <el-button plain @click="handleQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 刷新 </el-button>
-  <el-button
+  <ElButton plain @click="handleQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 刷新 </ElButton>
+  <ElButton
     type="primary"
     plain
     @click="handleForm()"
     v-hasPermi="['crm:customer-limit-config:create']"
   >
     <Icon icon="ep:plus" class="mr-5px" /> 新增
-  </el-button>
-  <el-table
+  </ElButton>
+  <ElTable
     v-loading="loading"
     :data="list"
     :stripe="true"
     :show-overflow-tooltip="true"
     class="mt-4"
   >
-    <el-table-column label="编号" align="center" prop="id" />
-    <el-table-column
+    <ElTableColumn label="编号" align="center" prop="id" />
+    <ElTableColumn
       label="规则适用人群"
       align="center"
       :formatter="(row) => row.users?.map((user: any) => user.nickname).join('，')"
     />
-    <el-table-column
+    <ElTableColumn
       label="规则适用部门"
       align="center"
       :formatter="(row) => row.depts?.map((dept: any) => dept.name).join('，')"
     />
-    <el-table-column
+    <ElTableColumn
       :label="
         confType === LimitConfType.CUSTOMER_QUANTITY_LIMIT ? '拥有客户数上限' : '锁定客户数上限'
       "
       align="center"
       prop="maxCount"
     />
-    <el-table-column
+    <ElTableColumn
       v-if="confType === LimitConfType.CUSTOMER_QUANTITY_LIMIT"
       label="成交客户是否占用拥有客户数"
       align="center"
@@ -112,35 +113,35 @@ onMounted(handleRefresh)
       <template #default="scope">
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.dealCountEnabled" />
       </template>
-    </el-table-column>
-    <el-table-column
+    </ElTableColumn>
+    <ElTableColumn
       label="创建时间"
       align="center"
       prop="createTime"
       :formatter="dateTimeColumnFormatter"
       width="180px"
     />
-    <el-table-column label="操作" align="center" min-width="110" fixed="right">
+    <ElTableColumn label="操作" align="center" min-width="110" fixed="right">
       <template #default="scope">
-        <el-button
+        <ElButton
           link
           type="primary"
           @click="handleForm(scope.row.id)"
           v-hasPermi="['crm:customer-limit-config:update']"
         >
           编辑
-        </el-button>
-        <el-button
+        </ElButton>
+        <ElButton
           link
           type="danger"
           @click="handleDelete(scope.row.id)"
           v-hasPermi="['crm:customer-limit-config:delete']"
         >
           删除
-        </el-button>
+        </ElButton>
       </template>
-    </el-table-column>
-  </el-table>
+    </ElTableColumn>
+  </ElTable>
   <!-- 分页 -->
   <Pagination
     :total="total"
