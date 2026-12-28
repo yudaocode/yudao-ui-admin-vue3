@@ -22,6 +22,11 @@ export const LMS_DICT_TYPE = {
   CREDIT_BIZ_TYPE: 'lms_credit_biz_type'
 } as const
 
+export const LmsLecturerTypeOptions = [
+  { label: '内部讲师', value: false },
+  { label: '外聘讲师', value: true }
+] // LMS 讲师类型的选项，取值为是否外聘
+
 /** LMS 课程状态 */
 export const LmsCourseStatus = {
   DRAFT: 0, // 草稿
