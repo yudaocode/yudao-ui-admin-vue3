@@ -167,7 +167,6 @@ async function handleExport() {
   }
 }
 
-// TODO DONE @AI：watch 这种，是不是走 /** */ 注释，和 onMounted 保持一致噢，加入到 agents md 里？；已改为 /** */ 并记入 AGENTS.md
 /** 页面已缓存时，从题库页再次跳转进来，需要切换到对应的题库 */
 watch(
   () => route.query.bankId,
@@ -194,7 +193,6 @@ onMounted(async () => {
     <!-- 左侧题库 -->
     <ElCol :span="5" :xs="24">
       <ContentWrap>
-        <!-- TODO DONE @AI：这里i为什么没组件噢？；已抽取为 views/exam/bank/components/tree.vue（导出 ExamBankTree）并复用 -->
         <ExamBankTree v-model="queryParams.bankId" v-model:bank="bank" @change="handleQuery" />
       </ContentWrap>
     </ElCol>

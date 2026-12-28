@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ExamQuestionOption, ExamQuestionSaveReqVO, ExamScoreRule } from '@/api/exam/question'
+import type { ExamQuestionSaveReqVO } from '@/api/exam/question'
 
 import { createQuestion, getQuestion, updateQuestion } from '@/api/exam/question'
 import { cloneDeep } from '@/utils'
@@ -32,33 +32,26 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}试题`)
 const formLoading = ref(false)
-// TODO DONE @AI：默认值，是不是一个变量噢。这里为什么没遵守呀。；3 处合并处理：getDefaultData / getDefaultOptions / getDefaultScoreRule 改为 defaultData / defaultOptions / defaultScoreRule 常量，使用时 cloneDeep，避免共享嵌套引用
-const defaultOptions: ExamQuestionOption[] = [...OPTION_KEYS.slice(0, 4)].map((key) => ({
-  key,
-  content: ''
-})) // 默认的 4 个选项
-const defaultScoreRule: ExamScoreRule = {
-  partialScoreMode: ExamPartialScoreModeEnum.HALF,
-  blankOrdered: true,
-  ignoreCase: true,
-  trimSpace: true,
-  keywordAutoScore: false
-} // 默认的判分规则
+// TODO DONE @AI：defaultOptions、defaultScoreRule 为什么不直接内嵌到 defaultData 呀？然后“默认数据；使用时 cloneDeep”应该不需要注释哇；；已将默认选项、判分规则内嵌到 defaultData，删除两个独立常量与多余的类型导入，并去掉末尾注释
 const defaultData: Partial<ExamQuestionSaveReqVO> = {
-  // TODO DONE @AI：枚举值？；0 表示未设置（对应后端 ExamQuestionDO.KNOWLEDGE_ID_NONE，非业务枚举；相邻 difficulty 已改为 ExamQuestionDifficultyEnum.MEDIUM）
   knowledgeId: 0,
   type: ExamQuestionTypeEnum.SINGLE,
-  // TODO DONE @AI：枚举值？；已改为 ExamQuestionDifficultyEnum.MEDIUM
   difficulty: ExamQuestionDifficultyEnum.MEDIUM,
   stem: '',
-  options: defaultOptions,
+  options: [...OPTION_KEYS.slice(0, 4)].map((key) => ({ key, content: '' })),
   standardAnswer: { values: [], blanks: [[]], text: '', keywords: [] },
-  scoreRule: defaultScoreRule,
+  scoreRule: {
+    partialScoreMode: ExamPartialScoreModeEnum.HALF,
+    blankOrdered: true,
+    ignoreCase: true,
+    trimSpace: true,
+    keywordAutoScore: false
+  },
   analysis: '',
   allowAttachment: false,
   defaultScore: 2,
   status: CommonStatusEnum.ENABLE
-} // 默认数据；使用时 cloneDeep
+}
 const formData = ref<Partial<ExamQuestionSaveReqVO>>(cloneDeep(defaultData))
 const formRules = reactive<FormRules<ExamQuestionSaveReqVO>>({
   bankId: [{ required: true, message: '题库不能为空', trigger: 'change' }],
@@ -96,7 +89,6 @@ async function open(id?: number, bankId?: number) {
       dialogVisible.value = false
       return
     }
-    // TODO DONE @AI：后端一般保证了的把，如果是 agents md 里加下；感觉这种不要过度处理；尽量还是保证 formData.value = data；不安掐断过度防御了；；已删除 standardAnswer / scoreRule 的 ??= 兜底，直接 formData.value = data，并记入 AGENTS.md
     formData.value = data
   } catch (error) {
     dialogVisible.value = false

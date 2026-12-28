@@ -1,15 +1,23 @@
 import { openWindow } from './window'
 
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'blob:'])
+const SCHEME_PATTERN = /^[a-z][a-z\d+.-]*:/i // 显式写出的协议，如 https:
 
-/** URL 是否可安全打开 */
+/**
+ * URL 是否可安全打开：只允许 http、https、blob 协议
+ *
+ * 没写协议的地址只允许本站：协议相对地址（如 //evil.com、/\evil.com）会被解析到其它站点
+ */
 export function isOpenableUrl(url?: string | null): boolean {
   if (!url) {
     return false
   }
   try {
     const parsed = new URL(url, window.location.origin)
-    return SAFE_PROTOCOLS.has(parsed.protocol)
+    if (!SAFE_PROTOCOLS.has(parsed.protocol)) {
+      return false
+    }
+    return SCHEME_PATTERN.test(url.trim()) || parsed.host === window.location.host
   } catch {
     return false
   }

@@ -11,6 +11,7 @@ import {
   parseQuestionExcel
 } from '@/api/exam/question'
 import download from '@/utils/download'
+import { checkFileType } from '@/utils/file'
 import { ExamBankSelect } from '@/views/exam/bank/components'
 
 import ImportResult from './import-result.vue'
@@ -66,7 +67,8 @@ function buildFormData() {
 /** 选择文件后，立即预检 */
 async function handleFileChange(uploadFile: UploadFile) {
   handleClear()
-  if (!/\.xlsx?$/i.test(uploadFile.name)) {
+  // TODO DONE @AI：“!/\.xlsx?$/i.test(uploadFile.name)”是不是应该抽到全局噢；类似这种小工具方法，agents md 加下，得让 ai 有意识的抽取；；已改用 @/utils/file 的 checkFileType（xls 同时放行 xlsx），并在两份 AGENTS.md 补充「通用小工具优先复用与抽取」约定
+  if (!uploadFile.raw || !checkFileType(uploadFile.raw, ['xls'])) {
     message.error('只支持 xls、xlsx 格式的文件')
     return
   }

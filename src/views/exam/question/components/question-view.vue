@@ -3,6 +3,8 @@
 import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/question'
 
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
+import { getFileNameFromUrl } from '@/utils/file'
+import { isOpenableUrl } from '@/utils/url'
 import { formatOptionKeys, formatUserAnswer, getOptionLetter } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamQuestionView' })
@@ -66,20 +68,6 @@ function getOptionClass(key?: string) {
   return 'border-[var(--el-border-color-lighter)]'
 }
 
-/** 附件的展示名称；文件名不是合法的 URI 编码时，原样展示 */
-function getFileName(url: string) {
-  const raw = url.slice(url.lastIndexOf('/') + 1)
-  try {
-    return decodeURIComponent(raw)
-  } catch {
-    return raw
-  }
-}
-
-/** 附件地址是否可以打开：只允许 http、https 与站内相对地址 */
-function isSafeUrl(url: string) {
-  return /^(?:https?:\/\/|\/(?!\/))/i.test(url)
-}
 </script>
 
 <template>
@@ -120,15 +108,15 @@ function isSafeUrl(url: string) {
       <span class="whitespace-pre-wrap break-words">{{ userAnswerText }}</span>
       <div v-for="url in attachments" :key="url">
         <ElLink
-          v-if="isSafeUrl(url)"
+          v-if="isOpenableUrl(url)"
           :href="url"
           rel="noopener noreferrer"
           target="_blank"
           type="primary"
         >
-          {{ getFileName(url) }}
+          {{ getFileNameFromUrl(url) }}
         </ElLink>
-        <span v-else class="break-all">{{ getFileName(url) }}</span>
+        <span v-else class="break-all">{{ getFileNameFromUrl(url) }}</span>
       </div>
     </div>
     <div v-if="standardAnswer" class="mt-10px">

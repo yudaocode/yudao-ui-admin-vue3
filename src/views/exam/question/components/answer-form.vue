@@ -28,8 +28,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ change: [] }>()
 
-// 考生作答：选择、判断为选项标识；填空为每个空的内容；简答的第 1 个元素为正文，其后为附件地址
-const modelValue = defineModel<string[]>({ default: () => [] })
+const modelValue = defineModel<string[]>({ default: () => [] }) // 考生作答：选择、判断为选项标识；填空为每个空的内容；简答的第 1 个元素为正文，其后为附件地址
 
 const choices = computed(() => {
   if (props.type === ExamQuestionTypeEnum.JUDGE) {
