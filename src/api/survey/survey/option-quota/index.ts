@@ -45,22 +45,16 @@ export interface SurveyOptionQuotaCreateBookingListRespVO {
   skipped: number // 跳过数，包含已开始的时段
 }
 
-/** 问卷名额修改 Request VO */
-export interface SurveyOptionQuotaUpdateReqVO {
-  id: number // 名额编号
-  limitCount: number // 名额上限
-  fullStrategy: number // 满额策略，参见 SurveyQuotaFullStrategyEnum 枚举
-}
-
-/** 问卷名额批量修改上限 Request VO */
-export interface SurveyOptionQuotaUpdateLimitListReqVO {
+/** 问卷名额批量更新 Request VO */
+export interface SurveyOptionQuotaUpdateListReqVO {
   surveyId: number // 问卷编号
   ids: number[] // 名额编号数组
   limitCount: number // 名额上限
+  fullStrategy?: number // 满额策略，参见 SurveyQuotaFullStrategyEnum 枚举；为空时不修改
 }
 
-/** 问卷名额批量修改上限 Response VO */
-export interface SurveyOptionQuotaUpdateLimitListRespVO {
+/** 问卷名额批量更新 Response VO */
+export interface SurveyOptionQuotaUpdateListRespVO {
   updated: number // 更新数
   conflicts: {
     questionKey: string // 题目标识
@@ -81,15 +75,10 @@ export interface SurveyOptionQuotaReconcileRespVO {
 }
 
 /** 查询问卷名额列表 */
-export const getSurveyOptionQuotaList = async (
-  surveyId: number,
-  questionKey?: string,
-  options?: { signal?: AbortSignal; silent?: boolean }
-) => {
+export const getSurveyOptionQuotaList = async (surveyId: number, questionKey?: string) => {
   return await request.get<SurveyOptionQuotaRespVO[]>({
     url: '/survey/option-quota/list',
-    params: { surveyId, questionKey },
-    ...options
+    params: { surveyId, questionKey }
   })
 }
 
@@ -108,17 +97,10 @@ export const createSurveyBookingQuotaList = async (
   })
 }
 
-/** 更新问卷名额 */
-export const updateSurveyOptionQuota = async (data: SurveyOptionQuotaUpdateReqVO) => {
-  return await request.put<boolean>({ url: '/survey/option-quota/update', data })
-}
-
-/** 批量更新问卷名额上限 */
-export const updateSurveyOptionQuotaLimitList = async (
-  data: SurveyOptionQuotaUpdateLimitListReqVO
-) => {
-  return await request.put<SurveyOptionQuotaUpdateLimitListRespVO>({
-    url: '/survey/option-quota/update-limit-list',
+/** 批量更新问卷名额 */
+export const updateSurveyOptionQuotaList = async (data: SurveyOptionQuotaUpdateListReqVO) => {
+  return await request.put<SurveyOptionQuotaUpdateListRespVO>({
+    url: '/survey/option-quota/update-list',
     data
   })
 }

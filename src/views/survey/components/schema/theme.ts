@@ -101,16 +101,15 @@ function getTheme(key?: string): SurveyTheme {
 /** 套用主题，只替换配色与背景图，保留 LOGO、页眉与显示开关 */
 export function applyTheme(style: SurveyStyleConfig, key: string): SurveyStyleConfig {
   const theme = getTheme(key)
-  const result: SurveyStyleConfig = {
+  return {
     ...style,
     theme: theme.key,
     primaryColor: theme.primaryColor,
     progressColor: theme.progressColor,
-    backgroundColor: theme.backgroundColor
+    backgroundColor: theme.backgroundColor,
+    backgroundImage: undefined,
+    backgroundMode: undefined
   }
-  delete result.backgroundImage
-  delete result.backgroundMode
-  return result
 }
 
 /** 取合法颜色，非法时用兜底值，避免任意文本进入 CSS */

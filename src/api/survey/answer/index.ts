@@ -1,4 +1,4 @@
-import type { SurveyAnswers, SurveySchema } from '@/api/survey/types'
+import type { SurveyAnswers, SurveyQuestion, SurveySchema } from '@/api/survey/types'
 
 import request from '@/config/axios'
 
@@ -78,6 +78,8 @@ export interface SurveyAnswerColumnRespVO {
   type: string // 题型
   removed: boolean // 当前版本是否已移除
   version: number // 最后出现的版本号
+  question?: SurveyQuestion | null // 合并各版本后的题目，已删除的选项、行、列带“（已删除）”；矩阵按行拆列时，只在第一列返回
+  evaluationEnabled: boolean // 问卷是否有版本开启了测评，每列相同
 }
 
 /** 答卷批量处理 Response VO */

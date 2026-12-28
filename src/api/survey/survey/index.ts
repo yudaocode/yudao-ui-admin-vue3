@@ -129,24 +129,17 @@ export interface SurveyImportExcelQuestionsRespVO {
   }[] // 解析失败的行
 }
 
-/** AI 生成的大纲项 */
-export interface SurveyAiOutlineVO {
-  title: string // 题目标题
-  type: string // 题型
-}
-
-/** AI 生成问卷 Request VO */
+/** AI 生成题目 Request VO */
 export interface SurveyAiGenerateReqVO {
-  id?: number // 问卷编号
-  stage: string // 阶段：OUTLINE 大纲，QUESTIONS 题目
+  id?: number // 问卷编号，新建问卷时为空
   prompt: string // 需求描述
-  outlines?: SurveyAiOutlineVO[] // 已确认的大纲
+  scene?: string // 使用场景
+  questionCount?: number // 题目数量，1 至 30
 }
 
-/** AI 生成问卷 Response VO */
+/** AI 生成题目 Response VO */
 export interface SurveyAiGenerateRespVO {
-  outlines?: SurveyAiOutlineVO[] // 大纲
-  questions?: SurveyQuestion[] // 题目
+  questions: SurveyQuestion[] // 题目
 }
 
 /** 问卷版本 Response VO */
@@ -424,7 +417,7 @@ export const importSurveyExcelQuestions = async (id: number, file: File) => {
   return res.data
 }
 
-/** AI 生成问卷大纲或题目 */
+/** AI 生成题目，只返回结果，不保存 */
 export const aiGenerateSurvey = async (data: SurveyAiGenerateReqVO) => {
   return await request.post<SurveyAiGenerateRespVO>({
     url: '/survey/survey/ai-generate',

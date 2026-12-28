@@ -103,6 +103,7 @@ export interface SurveyFormRespVO {
 
 /** 名额余量 Response VO */
 export interface SurveyFormQuotaRespVO {
+  version: number // 线上版本号，与已打开的表单不同时需重新加载
   serverTime: number // 服务端时间，毫秒时间戳
   quotas: SurveyPublicQuotaRespVO[] // 名额余量
 }

@@ -1,4 +1,5 @@
 import type {
+  SurveyFormQuotaRespVO,
   SurveyFormRespVO,
   SurveySubmitRespVO,
   SurveyScoreResultVO,
@@ -59,6 +60,11 @@ export const getMySurveyDonePage = async (params: PageParam) => {
 /** 查询内部填报表单 */
 export const getMySurveyForm = async (id: number) => {
   return await request.get<SurveyFormRespVO>({ url: '/survey/my/get-form?id=' + id })
+}
+
+/** 查询内部问卷名额余量 */
+export const getMySurveyQuota = async (id: number) => {
+  return await request.get<SurveyFormQuotaRespVO>({ url: '/survey/my/get-quota?id=' + id })
 }
 
 /** 提交内部答卷 */
