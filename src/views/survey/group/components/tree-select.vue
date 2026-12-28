@@ -88,12 +88,12 @@ defineExpose({ reload, reset, setCurrent })
 
 <template>
   <div class="h-full">
-    <ElInput v-model="filterText" class="p-[15px]" clearable :placeholder="filterPlaceholder">
+    <ElInput v-model="filterText" class="mb-12px" clearable :placeholder="filterPlaceholder">
       <template #prefix>
         <Icon icon="ep:search" />
       </template>
     </ElInput>
-    <ElScrollbar class="!h-[calc(100%-32px-30px)]">
+    <ElScrollbar class="!h-[calc(100%-32px-12px)]">
       <ElTree
         ref="treeRef"
         :data="treeData"

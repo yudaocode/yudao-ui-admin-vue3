@@ -7,7 +7,7 @@ export interface SurveyOptionQuotaRespVO {
   type: number // 名额类型，参见 SurveyOptionQuotaTypeEnum 枚举
   itemKey: string // 名额项标识：选项为选项标识，矩阵为“rowKey:colKey”，预约为“yyyyMMdd:HHmm-HHmm”
   limitCount: number // 名额上限，0 表示关闭
-  usedCount?: number | null // 已用名额，无数据权限时为空
+  usedCount: number // 已用名额
   fullStrategy: number // 满额策略，参见 SurveyQuotaFullStrategyEnum 枚举
   removed: boolean // 对应的题目或选项是否已移除
 }
@@ -35,7 +35,7 @@ export interface SurveyOptionQuotaCreateBookingListReqVO {
   intervalMinutes: number // 每个时段的分钟数，5 至 720
   breakMinutes: number // 时段间隔的分钟数
   limitCount: number // 每个时段的名额
-  updateExisting: boolean // 是否更新已有时段的名额，发布后须同时可编辑、可查看数据
+  updateExisting: boolean // 是否更新已有时段的名额
 }
 
 /** 预约时段批量生成 Response VO */
@@ -66,7 +66,7 @@ export interface SurveyOptionQuotaUpdateLimitListRespVO {
     questionKey: string // 题目标识
     type: number // 名额类型，参见 SurveyOptionQuotaTypeEnum 枚举
     itemKey: string // 名额项标识
-    usedCount?: number | null // 已用名额，无数据权限时为空
+    usedCount: number // 已用名额
   }[] // 新上限小于已用数的名额
 }
 
@@ -108,12 +108,12 @@ export const createSurveyBookingQuotaList = async (
   })
 }
 
-/** 更新问卷名额，发布后须同时可编辑、可查看数据 */
+/** 更新问卷名额 */
 export const updateSurveyOptionQuota = async (data: SurveyOptionQuotaUpdateReqVO) => {
   return await request.put<boolean>({ url: '/survey/option-quota/update', data })
 }
 
-/** 批量更新问卷名额上限，发布后须同时可编辑、可查看数据 */
+/** 批量更新问卷名额上限 */
 export const updateSurveyOptionQuotaLimitList = async (
   data: SurveyOptionQuotaUpdateLimitListReqVO
 ) => {
@@ -123,7 +123,7 @@ export const updateSurveyOptionQuotaLimitList = async (
   })
 }
 
-/** 批量删除问卷名额，发布后须同时可编辑、可查看数据 */
+/** 批量删除问卷名额 */
 export const deleteSurveyOptionQuotaList = async (surveyId: number, ids: number[]) => {
   return await request.delete<boolean>({
     url: '/survey/option-quota/delete-list',

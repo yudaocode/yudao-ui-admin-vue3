@@ -1,4 +1,5 @@
 export * from './answers'
 export * from './draft'
 export * from './link'
+export * from './permission'
 export * from './question'

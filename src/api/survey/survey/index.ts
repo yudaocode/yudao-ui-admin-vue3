@@ -2,15 +2,6 @@ import type { SurveyEvaluationConfig, SurveyQuestion, SurveySchema } from '@/api
 
 import request from '@/config/axios'
 
-/** 当前用户对问卷的数据权限 */
-export interface SurveyAccessVO {
-  owner: boolean // 是否负责人
-  canEdit: boolean // 是否可编辑
-  canViewData: boolean // 是否可查看数据
-  dataEgress: boolean // 是否可配置数据外发，须同时可编辑、可查看数据
-  manage: boolean // 是否可管理，负责人或租户管理员
-}
-
 /** 问卷分页 Request VO */
 export interface SurveyPageReqVO extends PageParam {
   viewType: number // 视图类型，参见 SurveyViewTypeEnum 枚举
@@ -42,11 +33,11 @@ export interface SurveyRespVO {
   version: number | null // 线上版本号，空表示未发布
   hasUnpublishedChange: boolean // 是否有未发布的修改
   tags: string[] // 标签
-  answerCount: number | null // 有效答卷数，无数据权限时为空
-  viewCount: number | null // 浏览数，无数据权限时为空
+  answerCount: number // 有效答卷数
+  viewCount: number // 浏览数
   createTime: Date // 创建时间
   updateTime: Date // 更新时间
-  access: SurveyAccessVO // 当前用户的数据权限
+  permissionLevel: number // 当前用户的权限级别，参见 SurveyPermissionLevelEnum 枚举
 }
 
 /** 问卷状态计数 Response VO */
@@ -102,7 +93,7 @@ export interface SurveyDraftRespVO {
   content: SurveySchema // 草稿内容
   updateTime: Date // 最近修改时间
   hasUnpublishedChange: boolean // 是否有未发布的修改
-  access: SurveyAccessVO // 当前用户的数据权限
+  permissionLevel: number // 当前用户的权限级别，参见 SurveyPermissionLevelEnum 枚举
 }
 
 /** 问卷草稿保存 Request VO */
@@ -136,12 +127,6 @@ export interface SurveyImportExcelQuestionsRespVO {
     row: number // 行号
     message: string // 失败原因
   }[] // 解析失败的行
-}
-
-/** 问卷运行时配置 Response VO */
-export interface SurveyRuntimeConfigRespVO {
-  maxUploadMb: number // 单文件上传上限，单位 MB
-  aiEnabled: boolean // 是否开启 AI 生成
 }
 
 /** AI 生成的大纲项 */
@@ -233,10 +218,10 @@ export interface SurveySettingRespVO {
   anonymous: boolean // 是否匿名
   collect: SurveySettingCollectVO // 收集设置
   channels: SurveySettingChannelVO[] // 投放渠道
-  webhooks: SurveySettingWebhookVO[] | null // Webhook 订阅，无数据外发权限时为空
-  publicQueries: SurveySettingPublicQueryVO[] | null // 公开查询页，无数据外发权限时为空
+  webhooks: SurveySettingWebhookVO[] | null // Webhook 订阅，只读权限时为空
+  publicQueries: SurveySettingPublicQueryVO[] | null // 公开查询页，只读权限时为空
   evaluation: SurveyEvaluationConfig | null // 测评设置
-  access: SurveyAccessVO // 当前用户的数据权限
+  permissionLevel: number // 当前用户的权限级别，参见 SurveyPermissionLevelEnum 枚举
 }
 
 /** 收集设置修改 Request VO */
@@ -327,11 +312,6 @@ export const getSurveyStatusCount = async (params: SurveyPageReqVO) => {
 /** 查询问卷 */
 export const getSurvey = async (id: number) => {
   return await request.get<SurveyRespVO>({ url: '/survey/survey/get?id=' + id })
-}
-
-/** 查询问卷运行时配置 */
-export const getSurveyRuntimeConfig = async () => {
-  return await request.get<SurveyRuntimeConfigRespVO>({ url: '/survey/survey/get-runtime-config' })
 }
 
 /** 新增问卷 */
@@ -463,7 +443,7 @@ export const getSurveyVersionList = async (surveyId: number) => {
 
 /** 查询问卷版本 */
 export const getSurveyVersion = async (surveyId: number, version: number) => {
-  return await request.get<SurveyVersionRespVO>({
+  return await request.get<SurveyVersionRespVO | null>({
     url: '/survey/version/get',
     params: { surveyId, version }
   })

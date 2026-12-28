@@ -10,7 +10,8 @@ export const SurveyViewTypeEnum = {
 export const SurveyStatusEnum = {
   DRAFT: 0, // 草稿
   COLLECTING: 1, // 收集中
-  PAUSED: 2 // 已暂停
+  PAUSED: 2, // 已暂停
+  RECYCLED: 3 // 回收站
 } as const
 
 /** 问卷访问模式 */
@@ -35,11 +36,11 @@ export const SurveyIpLimitPeriodEnum = {
   DAY: 3 // 每天
 } as const
 
-/** 问卷协作者权限级别；三档互不包含，不能比较大小 */
+/** 问卷权限级别 */
 export const SurveyPermissionLevelEnum = {
-  ADMIN: 1, // 全部权限
-  READ: 2, // 查看数据
-  WRITE: 3 // 编辑
+  OWNER: 1, // 负责人
+  READ: 2, // 只读
+  WRITE: 3 // 读写
 } as const
 
 /** 问卷题型 */

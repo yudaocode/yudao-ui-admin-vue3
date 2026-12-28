@@ -18,6 +18,8 @@ import { compressImage, useFileSaver } from './controls/local-file'
 
 defineOptions({ name: 'SurveyUpload' })
 
+const DEFAULT_MAX_UPLOAD_MB = 10 // 默认的单文件上限，单位 MB；服务端按实际配置再次校验
+
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
@@ -41,7 +43,7 @@ const maxCount = computed(() =>
 const maxSizeMb = computed(() => {
   const limits = [
     getNumberProp(props.question, 'maxSizeMb') ?? 0,
-    context.maxUploadMb.value ?? 0
+    context.maxUploadMb.value ?? DEFAULT_MAX_UPLOAD_MB
   ].filter((value) => value > 0)
   return limits.length > 0 ? Math.min(...limits) : 0
 })
