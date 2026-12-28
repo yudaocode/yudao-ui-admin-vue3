@@ -25,7 +25,12 @@ import { SurveyTemplateFromSurveyForm } from '@/views/survey/template/components
 import { canWriteSurvey, getOpenTab } from '@/views/survey/utils'
 import { SurveyPublishDialog, SurveyVersionDrawer } from '@/views/survey/survey/detail/components'
 
-import { SurveyCreateForm } from './components'
+import {
+  SurveyCreateAiForm,
+  SurveyCreateForm,
+  SurveyCreateTemplateForm,
+  SurveyImportForm
+} from './components'
 import SurveyPermissionDrawer from './modules/permission-drawer.vue'
 import SurveyForm from './modules/form.vue'
 import SurveyMoveForm from './modules/move-form.vue'
@@ -72,6 +77,9 @@ const statusTabs = computed(() => [
 
 const groupTreeRef = ref<InstanceType<typeof SurveyGroupTreeSelect>>()
 const createFormRef = ref<InstanceType<typeof SurveyCreateForm>>()
+const createTemplateFormRef = ref<InstanceType<typeof SurveyCreateTemplateForm>>()
+const createAiFormRef = ref<InstanceType<typeof SurveyCreateAiForm>>()
+const importFormRef = ref<InstanceType<typeof SurveyImportForm>>()
 const formRef = ref<InstanceType<typeof SurveyForm>>()
 const moveFormRef = ref<InstanceType<typeof SurveyMoveForm>>()
 const transferFormRef = ref<InstanceType<typeof SurveyTransferForm>>()
@@ -304,39 +312,68 @@ onActivated(async () => {
       </ContentWrap>
       <!-- 列表 -->
       <ContentWrap>
-        <div class="mb-12px flex flex-wrap items-center gap-10px">
-          <ElButton
-            v-if="!recycled"
-            v-hasPermi="['survey:survey:create']"
-            type="primary"
-            @click="createFormRef?.open({ groupId: queryParams.groupId || undefined })"
-          >
-            <Icon icon="ep:plus" class="mr-5px" />
-            新建问卷
-          </ElButton>
-          <ElButton
-            v-if="!recycled"
-            v-hasPermi="['survey:survey:update']"
-            class="!ml-0"
-            :disabled="checkedIds.length === 0"
-            @click="moveFormRef?.open(checkedIds)"
-          >
-            移动到分组{{ checkedIds.length > 0 ? `（${checkedIds.length}）` : '' }}
-          </ElButton>
-          <div v-if="!recycled" class="flex gap-6px">
+        <div class="mb-12px flex flex-wrap items-center gap-8px">
+          <template v-if="!recycled">
             <ElButton
-              v-for="item in statusTabs"
-              :key="item.label"
-              text
-              class="!ml-0"
-              :bg="queryParams.status === item.value"
-              :type="queryParams.status === item.value ? 'primary' : undefined"
-              @click="handleStatusChange(item.value)"
+              v-hasPermi="['survey:survey:create']"
+              type="primary"
+              plain
+              @click="createFormRef?.open(queryParams.groupId || undefined)"
             >
-              {{ item.label }}
-              <span class="ml-4px tabular-nums">{{ item.count }}</span>
+              <Icon icon="ep:plus" class="mr-5px" />
+              新增
             </ElButton>
-          </div>
+            <ElButton
+              v-hasPermi="['survey:survey:create']"
+              plain
+              class="!ml-0"
+              @click="createTemplateFormRef?.open({ groupId: queryParams.groupId || undefined })"
+            >
+              <Icon icon="ep:collection" class="mr-5px" />
+              模板创建
+            </ElButton>
+            <ElButton
+              v-hasPermi="['survey:survey:create']"
+              plain
+              class="!ml-0"
+              @click="createAiFormRef?.open(queryParams.groupId || undefined)"
+            >
+              <Icon icon="ep:magic-stick" class="mr-5px" />
+              AI 生成
+            </ElButton>
+            <ElButton
+              v-hasPermi="['survey:survey:create']"
+              type="warning"
+              plain
+              class="!ml-0"
+              @click="importFormRef?.open(queryParams.groupId || undefined)"
+            >
+              <Icon icon="ep:upload" class="mr-5px" />
+              导入
+            </ElButton>
+            <ElButton
+              v-hasPermi="['survey:survey:update']"
+              class="!ml-0"
+              :disabled="checkedIds.length === 0"
+              @click="moveFormRef?.open(checkedIds)"
+            >
+              移动到分组{{ checkedIds.length > 0 ? `（${checkedIds.length}）` : '' }}
+            </ElButton>
+            <div class="flex gap-2px">
+              <ElButton
+                v-for="item in statusTabs"
+                :key="item.label"
+                text
+                class="!ml-0 !px-8px"
+                :bg="queryParams.status === item.value"
+                :type="queryParams.status === item.value ? 'primary' : undefined"
+                @click="handleStatusChange(item.value)"
+              >
+                {{ item.label }}
+                <span class="ml-4px tabular-nums">{{ item.count }}</span>
+              </ElButton>
+            </div>
+          </template>
           <ElRadioGroup v-model="layoutMode" class="ml-auto" @change="checkedIds = []">
             <ElRadioButton value="table" title="表格">
               <Icon icon="ep:list" />
@@ -377,7 +414,11 @@ onActivated(async () => {
   </ElRow>
 
   <!-- 弹窗与抽屉 -->
+  <!-- TODO @AI：按照 agents md，是不是每个写一行注释噢？ -->
   <SurveyCreateForm ref="createFormRef" />
+  <SurveyCreateTemplateForm ref="createTemplateFormRef" />
+  <SurveyCreateAiForm ref="createAiFormRef" />
+  <SurveyImportForm ref="importFormRef" />
   <SurveyForm ref="formRef" @success="handleRefresh" />
   <SurveyMoveForm ref="moveFormRef" @success="handleRefresh" />
   <SurveyTransferForm ref="transferFormRef" @success="handleRefresh" />
