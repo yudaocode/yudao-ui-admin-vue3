@@ -68,6 +68,11 @@ function handleForm(id?: number) {
   return formRef.value?.open(id, queryParams.categoryId)
 }
 
+/** 预览课程 */
+function handlePreview(id: number) {
+  push({ name: 'LmsCoursePreview', query: { id } })
+}
+
 /** 发布或下架课程 */
 async function handleUpdateStatus(row: LmsCourseRespVO) {
   const publish = row.status !== LmsCourseStatus.PUBLISHED
@@ -107,7 +112,7 @@ async function handleCopy(row: LmsCourseRespVO) {
   } catch {
     return
   }
-  await copyCourse({ id: row.id })
+  await copyCourse(row.id)
   message.success('复制成功')
   await handleRefresh()
 }
@@ -206,11 +211,12 @@ onMounted(handleQuery)
                   class="h-45px w-80px shrink-0 rounded-4px"
                   fit="cover"
                 />
+                <!-- TODO DONE @AI：是不是得抽方法的噢？；已抽取 handlePreview 方法 -->
                 <ElLink
                   v-if="checkPermi(['lms:course:query'])"
                   type="primary"
                   underline="never"
-                  @click="push({ path: '/lms/course/preview', query: { id: row.id } })"
+                  @click="handlePreview(row.id)"
                 >
                   <span class="line-clamp-2">{{ row.name }}</span>
                 </ElLink>
@@ -246,7 +252,7 @@ onMounted(handleQuery)
                   v-hasPermi="['lms:course:update']"
                   link
                   type="primary"
-                  @click="push({ path: '/lms/course/form', query: { id: row.id } })"
+                  @click="push({ name: 'LmsCourseForm', query: { id: row.id } })"
                 >
                   编排
                 </ElButton>

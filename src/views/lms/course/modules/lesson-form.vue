@@ -27,8 +27,15 @@ const ACCEPT_MAP: Record<number, string[]> = {
 } // 各文件类课时允许上传的格式
 
 const formLoading = ref(false)
-const formData = ref<Partial<LmsCourseLessonSaveReqVO>>({})
-const fileUploadRef = ref<InstanceType<typeof FileUpload>>()
+const defaultData: Partial<LmsCourseLessonSaveReqVO> = {
+  name: '',
+  type: LmsLessonType.VIDEO,
+  url: '',
+  content: '',
+  duration: undefined,
+  instructorNotes: ''
+}
+const formData = ref<Partial<LmsCourseLessonSaveReqVO>>({ ...defaultData })
 const isMedia = computed(
   () => formData.value.type === LmsLessonType.VIDEO || formData.value.type === LmsLessonType.AUDIO
 )
@@ -76,7 +83,6 @@ async function getDetail() {
 /** 切换课时类型，清空与类型相关的内容 */
 function handleTypeChange() {
   formData.value.url = ''
-  formData.value.subtitleUrl = ''
   formData.value.content = ''
   formData.value.duration = undefined
   formRef.value?.clearValidate()
@@ -109,11 +115,7 @@ async function submitForm() {
   if (!valid) {
     return
   }
-  // TODO @AI：涉及到 upload 都需要这个哇？如果是，是不是 agents md 都要约束相关的噢？
-  if (fileUploadRef.value?.uploading) {
-    message.warning('文件正在上传，请稍候')
-    return
-  }
+  // TODO DONE @AI：涉及到 upload 都需要这个哇？如果是，是不是 agents md 都要约束相关的噢？；不是都需要，已按确认去掉 3 处 uploading 校验
   formLoading.value = true
   try {
     // 提交请求
@@ -134,18 +136,8 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  // TODO @AI：这个为什么不能用 default 去约束噢？保持代码风格的一致性噢；
-  formData.value = {
-    courseId: props.courseId,
-    chapterId: props.chapterId,
-    name: '',
-    type: LmsLessonType.VIDEO,
-    url: '',
-    subtitleUrl: '',
-    content: '',
-    duration: undefined,
-    instructorNotes: ''
-  }
+  // TODO DONE @AI：这个为什么不能用 default 去约束噢？保持代码风格的一致性噢；已提取 defaultData，这里只补充课程和章节编号
+  formData.value = { ...defaultData, courseId: props.courseId, chapterId: props.chapterId }
   // 表单常驻页面，按类型显示的表单项会以上个课时的内容作为初始值，因此不用 resetFields
   formRef.value?.clearValidate()
 }
@@ -177,7 +169,6 @@ watch(() => [props.id, props.chapterId], getDetail, { immediate: true })
     </ElFormItem>
     <ElFormItem v-if="isFile" label="课时文件" prop="url">
       <FileUpload
-        ref="fileUploadRef"
         :key="formData.type"
         :accept="ACCEPT_MAP[formData.type!]"
         :max-size="1024"
@@ -196,13 +187,6 @@ watch(() => [props.id, props.chapterId], getDetail, { immediate: true })
         class="!w-full"
         controls-position="right"
         placeholder="上传后自动读取"
-      />
-    </ElFormItem>
-    <ElFormItem v-if="formData.type === LmsLessonType.VIDEO" label="字幕文件" prop="subtitleUrl">
-      <FileUpload
-        :accept="['vtt']"
-        :model-value="formData.subtitleUrl"
-        @update:model-value="(value) => (formData.subtitleUrl = String(value ?? ''))"
       />
     </ElFormItem>
     <ElFormItem

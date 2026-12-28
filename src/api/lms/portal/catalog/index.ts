@@ -1,0 +1,126 @@
+import type { LmsCourseChapterRespVO } from '@/api/lms/course/chapter'
+import type { LmsLecturerRespVO } from '@/api/lms/lecturer'
+
+import request from '@/config/axios'
+
+/** LMS 课程中心课程分页 Request VO */
+export interface LmsPortalCoursePageReqVO extends PageParam {
+  name?: string // 课程名称，模糊匹配
+  categoryId?: number // 分类编号，包含子分类
+}
+
+/** LMS 课程中心课程 Response VO */
+export interface LmsPortalCourseRespVO {
+  id: number // 课程编号
+  name: string // 课程名称
+  categoryName?: string // 分类名称
+  coverUrl?: string // 封面图地址
+  introduction?: string // 课程短简介
+  credit: number // 完课奖励学分
+  lessonCount: number // 课时总数
+  lecturerNames?: string[] // 讲师姓名列表
+  favorite: boolean // 是否已收藏
+  enrollmentId?: number // 本人自主选课编号，为空表示未选课
+  description?: string // 课程详情，富文本，仅详情返回
+  sequential?: boolean // 是否按顺序解锁课时，仅详情返回
+  hasCertificate?: boolean // 完课是否发证，仅详情返回
+  lecturers?: LmsLecturerRespVO[] // 讲师列表，仅详情返回
+  chapters?: LmsCourseChapterRespVO[] // 课程大纲，仅详情返回
+}
+
+/** LMS 开放报名计划分页 Request VO */
+export interface LmsPortalPlanCatalogPageReqVO extends PageParam {
+  name?: string // 计划名称，模糊匹配
+}
+
+/** LMS 开放报名计划 - 课程 */
+export interface LmsPortalPlanCatalogRespVOCourse {
+  courseId: number // 课程编号
+  courseName?: string // 课程名称
+  lessonCount?: number // 课时总数
+  credit?: number // 完课奖励学分
+  required: boolean // 是否必修
+}
+
+/** LMS 开放报名计划 - 排课 */
+export interface LmsPortalPlanCatalogRespVOSchedule {
+  title: string // 日程标题
+  type: number // 排课类型
+  required: boolean // 是否必到场次
+  startTime: number // 开始时间
+  endTime: number // 结束时间
+  lecturerName?: string // 讲师姓名
+  location?: string // 线下地点
+}
+
+/** LMS 开放报名计划 Response VO */
+export interface LmsPortalPlanCatalogRespVO {
+  id: number // 计划编号
+  name: string // 计划名称
+  coverUrl?: string // 封面地址
+  description?: string // 简介
+  trainMode: number // 培训方式
+  startTime: number // 开始时间
+  endTime: number // 结束时间
+  enrollEndTime: number // 报名截止时间
+  maxCount: number // 名额上限，0 表示不限
+  enrolledCount: number // 已占名额人数
+  planUserStatus?: number // 本人学员状态，为空表示未报名
+  planUserSource?: number // 本人入班来源
+  content?: string // 计划图文详情，仅详情返回
+  courses?: LmsPortalPlanCatalogRespVOCourse[] // 课程清单，仅详情返回
+  schedules?: LmsPortalPlanCatalogRespVOSchedule[] // 排课清单，不含参会链接，仅详情返回
+}
+
+/** 查询开放选课的课程分页 */
+export const getCatalogCoursePage = async (params: LmsPortalCoursePageReqVO) => {
+  return await request.get<PageResult<LmsPortalCourseRespVO>>({
+    url: '/lms/portal/catalog/course-page',
+    params
+  })
+}
+
+/** 查询开放选课的课程详情 */
+export const getCatalogCourse = async (id: number) => {
+  return await request.get<LmsPortalCourseRespVO>({
+    url: '/lms/portal/catalog/get-course?id=' + id
+  })
+}
+
+/** 自主选课，返回选课编号 */
+export const joinCourse = async (courseId: number) => {
+  return await request.post<number>({
+    url: '/lms/portal/catalog/join-course',
+    params: { courseId }
+  })
+}
+
+/** 收藏或取消收藏，返回是否已收藏 */
+export const toggleFavorite = async (courseId: number) => {
+  return await request.post<boolean>({ url: '/lms/portal/favorite/toggle', params: { courseId } })
+}
+
+/** 查询开放报名的计划分页 */
+export const getCatalogPlanPage = async (params: LmsPortalPlanCatalogPageReqVO) => {
+  return await request.get<PageResult<LmsPortalPlanCatalogRespVO>>({
+    url: '/lms/portal/catalog/plan-page',
+    params
+  })
+}
+
+/** 查询开放报名的计划详情 */
+export const getCatalogPlan = async (id: number) => {
+  return await request.get<LmsPortalPlanCatalogRespVO>({
+    url: '/lms/portal/catalog/get-plan?id=' + id
+  })
+}
+
+/** 自助报名 */
+export const enrollPlan = async (planId: number) => {
+  return await request.post<boolean>({ url: '/lms/portal/catalog/enroll-plan', params: { planId } })
+}
+
+/** 自助退班 */
+export const quitPlan = async (planId: number) => {
+  return await request.put<boolean>({ url: '/lms/portal/catalog/quit-plan', params: { planId } })
+}

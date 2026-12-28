@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { LmsCourseRespVO } from '@/api/lms/course'
 import type { LmsCourseChapterRespVO } from '@/api/lms/course/chapter'
-import type { LmsCourseLessonPreviewRespVO } from '@/api/lms/course/lesson'
+import type { LmsCourseLessonRespVO } from '@/api/lms/course/lesson'
 
 import { getCourse } from '@/api/lms/course'
 import { getChapterList } from '@/api/lms/course/chapter'
@@ -23,7 +23,7 @@ const loading = ref(false)
 const course = ref<LmsCourseRespVO>()
 const chapters = ref<LmsCourseChapterRespVO[]>([])
 const lessonId = ref<number>()
-const lesson = ref<LmsCourseLessonPreviewRespVO>()
+const lesson = ref<LmsCourseLessonRespVO>()
 
 /** 选择课时 */
 async function handleSelect(id: number) {
@@ -46,8 +46,7 @@ async function handleSelect(id: number) {
 /** 关闭当前标签页并返回课程列表 */
 function handleClose() {
   delView(unref(currentRoute))
-  // TODO @AI：name；
-  push('/lms/course/list')
+  push({ name: 'LmsCourse' })
 }
 
 /** 初始化 */
@@ -85,7 +84,6 @@ onMounted(async () => {
               :key="lesson.id"
               :content="lesson.content"
               :name="lesson.name"
-              :subtitle-url="lesson.subtitleUrl"
               :type="lesson.type"
               :url="lesson.url"
             />

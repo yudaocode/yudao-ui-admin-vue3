@@ -40,7 +40,7 @@ const routes: AppRouteRecordRaw[] = [
           hidden: true,
           activeMenu: '/lms/portal/course'
         },
-        component: () => import('@/views/lms/learn/index.vue')
+        component: () => import('@/views/lms/portal/learn/index.vue')
       }
     ]
   }

@@ -43,7 +43,7 @@ export const withdrawEnrollment = async (id: number) => {
   return await request.put<boolean>({ url: '/lms/enrollment/withdraw', data: { id } })
 }
 
-/** 重算选课与计划进度 */
-export const recalculateEnrollment = async (id: number) => {
-  return await request.post<boolean>({ url: '/lms/enrollment/recalculate', data: { id } })
+/** 导出学习档案 */
+export const exportEnrollmentExcel = async (params: LmsEnrollmentPageReqVO) => {
+  return await request.download<Blob>({ url: '/lms/enrollment/export-excel', params })
 }

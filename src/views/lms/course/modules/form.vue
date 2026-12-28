@@ -19,7 +19,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}课程`)
 const formLoading = ref(false)
-const fileUploadRef = ref<InstanceType<typeof FileUpload>>()
 const defaultData: Partial<LmsCourseSaveReqVO> = {
   name: '',
   categoryId: undefined,
@@ -35,18 +34,12 @@ const defaultData: Partial<LmsCourseSaveReqVO> = {
   certificateValidDays: 0,
   sort: 0
 }
-
-/** 创建默认表单，数组字段每次新建，避免多次打开互相影响 */
-// TODO @AI：按道理说，defaultData 就够了把。看看为什么要单独在弄个？
-function createDefaultData(): Partial<LmsCourseSaveReqVO> {
-  return {
-    ...defaultData,
-    attachments: [],
-    lecturerIds: []
-  }
-}
-
-const formData = ref<Partial<LmsCourseSaveReqVO>>(createDefaultData())
+// TODO DONE @AI：按道理说，defaultData 就够了把。看看为什么要单独在弄个？；已删除 createDefaultData，数组字段在拷贝处新建，避免多次打开互相影响
+const formData = ref<Partial<LmsCourseSaveReqVO>>({
+  ...defaultData,
+  attachments: [],
+  lecturerIds: []
+})
 const attachmentUrls = computed({
   get: () => formData.value.attachments?.map((item) => item.url) ?? [],
   set: (urls: string[]) => {
@@ -77,19 +70,13 @@ async function open(id?: number, categoryId?: number) {
   formLoading.value = true
   try {
     const course = await getCourse(id)
-    // TODO @AI：按道理说，后端已经保证了，没必要再这么搞哇。
-    formData.value = {
-      ...course,
-      lecturerIds: course.lecturerIds ?? [],
-      attachments: (course.attachments ?? [])
-        .filter((item) => item.url)
-        .map((item) => ({
-          url: item.url!,
-          name: item.name,
-          extension: item.extension,
-          fileSize: item.fileSize
-        }))
+    if (!course) {
+      message.error('课程不存在或已删除')
+      dialogVisible.value = false
+      return
     }
+    // TODO DONE @AI：按道理说，后端已经保证了，没必要再这么搞哇。；已改为直接回填，并补充课程为空的判断
+    formData.value = course as LmsCourseSaveReqVO
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -113,10 +100,6 @@ async function submitForm() {
   if (!valid) {
     return
   }
-  if (fileUploadRef.value?.uploading) {
-    message.warning('附件正在上传，请稍候')
-    return
-  }
   formLoading.value = true
   try {
     // 提交请求
@@ -137,7 +120,7 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = createDefaultData()
+  formData.value = { ...defaultData, attachments: [], lecturerIds: [] }
   formRef.value?.resetFields()
 }
 
@@ -246,7 +229,6 @@ defineExpose({ open })
         <ElCol :span="24">
           <ElFormItem label="课程附件" prop="attachments">
             <FileUpload
-              ref="fileUploadRef"
               :accept="['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'txt']"
               :max-number="20"
               :max-size="50"

@@ -113,9 +113,7 @@ export const LmsAttendanceStatus = {
 /** LMS 签到方式 */
 export const LmsSignType = {
   SELF: 1, // 自助签到
-  MANUAL: 2, // 管理员代签
-  IMPORT: 3, // 直播导入
-  SYSTEM: 4 // 系统补缺
+  MANUAL: 2 // 管理员代签
 } as const
 
 /** LMS 作业状态 */
@@ -150,6 +148,5 @@ export const LmsEnrollmentStatus = {
 /** LMS 学分流水类型 */
 export const LmsCreditBizType = {
   COURSE: 1, // 课程完课
-  MANUAL: 2, // 人工补录
-  REVERSE: 3 // 冲正
+  MANUAL: 2 // 人工调整
 } as const

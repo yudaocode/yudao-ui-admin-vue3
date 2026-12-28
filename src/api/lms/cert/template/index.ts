@@ -56,8 +56,3 @@ export const updateCertTemplate = async (data: LmsCertTemplateSaveReqVO) => {
 export const deleteCertTemplate = async (id: number) => {
   return await request.delete<boolean>({ url: '/lms/cert-template/delete?id=' + id })
 }
-
-/** 预览证书模板 PDF */
-export const previewCertTemplate = async (data: LmsCertTemplateSaveReqVO) => {
-  return await request.post<Blob>({ url: '/lms/cert-template/preview', data, responseType: 'blob' })
-}

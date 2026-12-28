@@ -170,8 +170,7 @@ async function handleLessonSuccess(id: number) {
 /** 关闭当前标签页并返回课程列表 */
 function handleClose() {
   delView(unref(currentRoute))
-  // TODO @AI：使用 name；这个 agents md 应该写了把？如果没有，补充下；
-  push('/lms/course/list')
+  push({ name: 'LmsCourse' })
 }
 
 /** 初始化 */
@@ -193,7 +192,7 @@ onMounted(async () => {
         <span class="text-16px font-bold">{{ course?.name }}</span>
         <DictTag v-if="course" :type="LMS_DICT_TYPE.COURSE_STATUS" :value="course.status" />
       </div>
-      <ElButton @click="push({ path: '/lms/course/preview', query: { id: courseId } })">
+      <ElButton @click="push({ name: 'LmsCoursePreview', query: { id: courseId } })">
         <Icon class="mr-5px" icon="ep:view" />
         预览
       </ElButton>
@@ -281,6 +280,7 @@ onMounted(async () => {
       </ContentWrap>
     </ElCol>
   </ElRow>
-  <!-- TODO @AI：这里是不是缺了一个弹窗之类的注释噢？如果没有，补充下；agents md 漏了么？ -->
+  <!-- TODO DONE @AI：这里是不是缺了一个弹窗之类的注释噢？如果没有，补充下；agents md 漏了么？；已补充注释，AGENTS.md 已有该约束 -->
+  <!-- 表单弹窗：新增/修改章节 -->
   <ChapterForm ref="chapterFormRef" @success="getOutline" />
 </template>

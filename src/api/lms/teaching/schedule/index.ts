@@ -64,7 +64,7 @@ export interface LmsTeachingAttendanceRespVO {
 /** LMS 场次考勤修改 Request VO */
 export interface LmsTeachingAttendanceUpdateReqVO {
   scheduleId: number // 排课编号
-  userId: number // 学员用户编号
+  userIds: number[] // 学员用户编号列表，支持批量修改
   status: number // 考勤状态，参见 LmsAttendanceStatus 枚举
   remark?: string // 修正说明
 }
@@ -73,12 +73,6 @@ export interface LmsTeachingAttendanceUpdateReqVO {
 export interface LmsTeachingReplayUpdateReqVO {
   scheduleId: number // 排课编号
   replayUrl?: string // 回放地址，为空表示清除
-}
-
-/** LMS 直播参会导入 Response VO */
-export interface LmsTeachingAttendanceImportRespVO {
-  successCount: number // 导入成功的人数
-  failureMessages: string[] // 导入失败的原因
 }
 
 /** 查询授课安排分页 */
@@ -104,17 +98,9 @@ export const getAttendancePage = async (params: LmsTeachingAttendancePageReqVO) 
   })
 }
 
-/** 修改考勤 */
+/** 修改考勤，支持批量 */
 export const updateAttendance = async (data: LmsTeachingAttendanceUpdateReqVO) => {
   return await request.put<boolean>({ url: '/lms/teaching/schedule/update-attendance', data })
-}
-
-/** 导入直播参会名单 */
-export const importAttendance = async (scheduleId: number, file: File) => {
-  return await request.upload<LmsTeachingAttendanceImportRespVO>({
-    url: '/lms/teaching/schedule/import-attendance',
-    data: { scheduleId, file }
-  })
 }
 
 /** 修改直播回放地址 */

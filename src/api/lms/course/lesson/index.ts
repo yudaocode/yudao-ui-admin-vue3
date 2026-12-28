@@ -8,7 +8,6 @@ export interface LmsCourseLessonSaveReqVO {
   name: string // 课时名称
   type: number // 课时类型，参见 LmsLessonType 枚举
   url?: string // 文件地址或外链地址，类型为 LmsLessonType.VIDEO / AUDIO / PDF / LINK 时必填
-  subtitleUrl?: string // 字幕地址，仅视频使用
   content?: string // 图文正文或作业要求，类型为 LmsLessonType.ARTICLE / HOMEWORK 时必填
   duration?: number // 音视频时长，单位：秒，类型为 LmsLessonType.VIDEO / AUDIO 时必填
   instructorNotes?: string // 讲师备注，仅管理端可见
@@ -22,24 +21,10 @@ export interface LmsCourseLessonRespVO {
   name: string // 课时名称
   type: number // 课时类型
   url?: string // 文件地址或外链地址
-  subtitleUrl?: string // 字幕地址
   content?: string // 图文正文或作业要求
   duration?: number // 音视频时长，单位：秒
-  instructorNotes?: string // 讲师备注
+  instructorNotes?: string // 讲师备注，预览时不返回
   sort: number // 章内显示顺序
-}
-
-/** LMS 课时预览 Response VO */
-export interface LmsCourseLessonPreviewRespVO {
-  id: number // 课时编号
-  courseId: number // 课程编号
-  chapterId: number // 章节编号
-  name: string // 课时名称
-  type: number // 课时类型
-  url?: string // 文件地址或外链地址
-  subtitleUrl?: string // 字幕地址
-  content?: string // 图文正文或作业要求
-  duration?: number // 音视频时长，单位：秒
 }
 
 /** 查询课时，用于编辑回显 */
@@ -64,7 +49,5 @@ export const deleteLesson = async (id: number) => {
 
 /** 预览课时，不产生学习记录 */
 export const previewLesson = async (id: number) => {
-  return await request.get<LmsCourseLessonPreviewRespVO>({
-    url: '/lms/course-lesson/preview?id=' + id
-  })
+  return await request.get<LmsCourseLessonRespVO>({ url: '/lms/course-lesson/preview?id=' + id })
 }

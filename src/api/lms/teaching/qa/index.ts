@@ -27,7 +27,6 @@ export interface LmsCourseQaRespVO {
   lastAskTime?: number // 最近提问或追问时间
   top?: boolean // 是否置顶
   hidden?: boolean // 是否隐藏
-  hideReason?: string // 隐藏原因
   createTime: number // 发布时间
   replies?: LmsCourseQaRespVO[] // 回复列表，按发布时间升序
 }
@@ -40,16 +39,15 @@ export interface LmsTeachingQaReplyReqVO {
 }
 
 /** LMS 答疑置顶 Request VO */
-export interface LmsTeachingQaManageReqVO {
+export interface LmsTeachingQaTopReqVO {
   id: number // 提问编号
   top: boolean // 是否置顶
 }
 
-/** LMS 答疑隐藏与恢复 Request VO */
+/** LMS 提问隐藏与恢复 Request VO */
 export interface LmsTeachingQaHideReqVO {
-  id: number // 答疑编号
+  id: number // 提问编号
   hidden: boolean // 是否隐藏
-  reason?: string // 隐藏原因，隐藏时必填
 }
 
 /** 查询学员答疑分页 */
@@ -63,11 +61,11 @@ export const replyQa = async (data: LmsTeachingQaReplyReqVO) => {
 }
 
 /** 置顶或取消置顶提问 */
-export const manageQa = async (data: LmsTeachingQaManageReqVO) => {
-  return await request.put<boolean>({ url: '/lms/teaching/qa/manage', data })
+export const updateQaTop = async (data: LmsTeachingQaTopReqVO) => {
+  return await request.put<boolean>({ url: '/lms/teaching/qa/update-top', data })
 }
 
-/** 隐藏或恢复答疑 */
+/** 隐藏或恢复提问 */
 export const hideQa = async (data: LmsTeachingQaHideReqVO) => {
   return await request.put<boolean>({ url: '/lms/teaching/qa/hide', data })
 }

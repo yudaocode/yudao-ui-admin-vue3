@@ -64,12 +64,6 @@ export interface LmsCourseUpdateStatusReqVO {
   status: number // 课程状态，参见 LmsCourseStatus 枚举
 }
 
-/** LMS 课程复制 Request VO */
-export interface LmsCourseCopyReqVO {
-  id: number // 课程编号
-  name?: string // 新课程名称，为空时使用原名称加副本后缀
-}
-
 /** LMS 课程大纲排序 - 章节 */
 export interface LmsCourseOutlineSortReqVOChapter {
   id: number // 章节编号
@@ -108,8 +102,8 @@ export const updateCourseStatus = async (data: LmsCourseUpdateStatusReqVO) => {
 }
 
 /** 复制课程 */
-export const copyCourse = async (data: LmsCourseCopyReqVO) => {
-  return await request.post<number>({ url: '/lms/course/copy', data })
+export const copyCourse = async (id: number) => {
+  return await request.post<number>({ url: '/lms/course/copy?id=' + id })
 }
 
 /** 删除课程 */

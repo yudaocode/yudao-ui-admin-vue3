@@ -65,14 +65,6 @@ export interface LmsPlanRespVO {
   createTime: number // 创建时间
 }
 
-/** LMS 培训计划复制 Request VO */
-export interface LmsPlanCopyReqVO {
-  id: number // 计划编号
-  name?: string // 新计划名称，为空时使用原名称加副本后缀
-  startTime?: number // 新计划开始时间，为空时使用原时间
-  endTime?: number // 新计划结束时间，为空时按原时长推算
-}
-
 /** 查询培训计划分页 */
 export const getPlanPage = async (params: LmsPlanPageReqVO) => {
   return await request.get<PageResult<LmsPlanRespVO>>({ url: '/lms/plan/page', params })
@@ -109,8 +101,8 @@ export const cancelPlan = async (id: number) => {
 }
 
 /** 复制培训计划 */
-export const copyPlan = async (data: LmsPlanCopyReqVO) => {
-  return await request.post<number>({ url: '/lms/plan/copy', data })
+export const copyPlan = async (id: number) => {
+  return await request.post<number>({ url: '/lms/plan/copy?id=' + id })
 }
 
 /** 删除培训计划 */
