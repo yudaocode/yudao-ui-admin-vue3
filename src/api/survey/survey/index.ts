@@ -27,7 +27,7 @@ export interface SurveyRespVO {
   perTargetLimit: number | null // 每人限填次数，空表示不限
   startTime: Date | null // 收集开始时间
   endTime: Date | null // 收集截止时间
-  maxAnswerCount: number | null // 回收总量上限，空表示不限
+  maxAnswerCount: number // 回收总量上限，0 表示不限
   anonymous: boolean // 是否匿名
   anonymousLocked: boolean // 匿名开关是否已锁定
   version: number | null // 线上版本号，空表示未发布
@@ -214,7 +214,7 @@ export interface SurveySettingRespVO {
   perTargetLimit: number | null // 每人限填次数，空表示不限
   startTime: Date | null // 收集开始时间
   endTime: Date | null // 收集截止时间
-  maxAnswerCount: number | null // 回收总量上限，空表示不限
+  maxAnswerCount: number // 回收总量上限，0 表示不限
   anonymous: boolean // 是否匿名
   collect: SurveySettingCollectVO // 收集设置
   channels: SurveySettingChannelVO[] // 投放渠道
@@ -232,7 +232,7 @@ export interface SurveySettingUpdateCollectReqVO {
   perTargetLimit: number | null // 每人限填次数，空表示不限
   startTime: Date | null // 收集开始时间
   endTime: Date | null // 收集截止时间
-  maxAnswerCount: number | null // 回收总量上限，空表示不限
+  maxAnswerCount: number // 回收总量上限，0 表示不限
   collect: SurveySettingCollectVO // 收集设置
 }
 

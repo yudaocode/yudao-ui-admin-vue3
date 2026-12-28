@@ -413,18 +413,28 @@ onActivated(async () => {
     </ElCol>
   </ElRow>
 
-  <!-- 弹窗与抽屉 -->
-  <!-- TODO @AI：按照 agents md，是不是每个写一行注释噢？ -->
+  <!-- 表单弹窗：新增问卷 -->
   <SurveyCreateForm ref="createFormRef" />
+  <!-- 表单弹窗：从模板创建 -->
   <SurveyCreateTemplateForm ref="createTemplateFormRef" />
+  <!-- 表单弹窗：AI 生成问卷 -->
   <SurveyCreateAiForm ref="createAiFormRef" />
+  <!-- 导入弹窗 -->
   <SurveyImportForm ref="importFormRef" />
+  <!-- 表单弹窗：编辑问卷 -->
   <SurveyForm ref="formRef" @success="handleRefresh" />
+  <!-- 表单弹窗：移动分组 -->
   <SurveyMoveForm ref="moveFormRef" @success="handleRefresh" />
+  <!-- 表单弹窗：转交负责人 -->
   <SurveyTransferForm ref="transferFormRef" @success="handleRefresh" />
+  <!-- 表单弹窗：彻底删除 -->
   <SurveyPurgeForm ref="purgeFormRef" @success="handleRefresh" />
+  <!-- 协作者抽屉 -->
   <SurveyPermissionDrawer ref="permissionRef" />
+  <!-- 版本记录抽屉 -->
   <SurveyVersionDrawer ref="versionRef" @restored="handleRefresh" />
+  <!-- 发布弹窗 -->
   <SurveyPublishDialog ref="publishRef" @success="handleRefresh" @locate="handleLocate" />
+  <!-- 表单弹窗：保存为模板 -->
   <SurveyTemplateFromSurveyForm ref="templateFormRef" />
 </template>
