@@ -142,7 +142,7 @@ const whiteList = [
 const publicRouteNames = new Set<string | symbol>([
   'ReportAjShareLink',
   'SurveyShare',
-  'SurveyQuery'
+  'SurveyShareQuery'
 ])
 
 // 最近一次进入全局前置守卫的目标路由，用于判断出错的导航是否仍是最新导航

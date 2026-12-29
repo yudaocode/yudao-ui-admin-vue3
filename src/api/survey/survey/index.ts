@@ -187,7 +187,7 @@ export interface SurveySettingWebhookVO {
 }
 
 /** 公开查询页 */
-export interface SurveySettingPublicQueryVO {
+export interface SurveySettingShareQueryVO {
   queryCode: string // 查询码
   name: string // 名称
   enabled: boolean // 是否启用
@@ -195,7 +195,7 @@ export interface SurveySettingPublicQueryVO {
   startTime?: number // 开始时间，毫秒时间戳
   endTime?: number // 结束时间，毫秒时间戳
   conditionKeys: string[] // 条件题
-  fields: Record<string, number> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举
+  fields: Record<string, number> // 字段权限，参见 SurveyShareQueryFieldPermissionEnum 枚举
   allowUpdate: boolean // 是否允许自助修改；允许时须至少 2 道条件题或设置查询密码
 }
 
@@ -212,7 +212,7 @@ export interface SurveySettingRespVO {
   collect: SurveySettingCollectVO // 收集设置
   channels: SurveySettingChannelVO[] // 投放渠道
   webhooks: SurveySettingWebhookVO[] | null // Webhook 订阅，只读权限时为空
-  publicQueries: SurveySettingPublicQueryVO[] | null // 公开查询页，只读权限时为空
+  shareQueries: SurveySettingShareQueryVO[] | null // 公开查询页，只读权限时为空
   evaluation: SurveyEvaluationConfig | null // 测评设置
   permissionLevel: number // 当前用户的权限级别，参见 SurveyPermissionLevelEnum 枚举
 }
@@ -268,7 +268,7 @@ export interface SurveySettingUpdateWebhooksRespVO {
 }
 
 /** 公开查询页保存项 */
-export interface SurveySettingPublicQuerySaveVO {
+export interface SurveySettingShareQuerySaveVO {
   queryCode?: string // 查询码，新增时缺省
   name: string // 名称
   enabled: boolean // 是否启用
@@ -276,14 +276,14 @@ export interface SurveySettingPublicQuerySaveVO {
   startTime?: number // 开始时间，毫秒时间戳
   endTime?: number // 结束时间，毫秒时间戳
   conditionKeys: string[] // 条件题
-  fields: Record<string, number> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举
+  fields: Record<string, number> // 字段权限，参见 SurveyShareQueryFieldPermissionEnum 枚举
   allowUpdate: boolean // 是否允许自助修改；允许时须至少 2 道条件题或设置查询密码
 }
 
 /** 公开查询设置修改 Request VO */
-export interface SurveySettingUpdatePublicQueriesReqVO {
+export interface SurveySettingUpdateShareQueriesReqVO {
   surveyId: number // 问卷编号
-  publicQueries: SurveySettingPublicQuerySaveVO[] // 公开查询页
+  shareQueries: SurveySettingShareQuerySaveVO[] // 公开查询页
 }
 
 /** 查询问卷分页 */
@@ -485,8 +485,8 @@ export const updateSurveyWebhooksSetting = async (data: SurveySettingUpdateWebho
 }
 
 /** 更新公开查询设置 */
-export const updateSurveyPublicQueriesSetting = async (
-  data: SurveySettingUpdatePublicQueriesReqVO
+export const updateSurveyShareQueriesSetting = async (
+  data: SurveySettingUpdateShareQueriesReqVO
 ) => {
-  return await request.put<boolean>({ url: '/survey/survey/update-public-queries', data })
+  return await request.put<boolean>({ url: '/survey/survey/update-share-queries', data })
 }

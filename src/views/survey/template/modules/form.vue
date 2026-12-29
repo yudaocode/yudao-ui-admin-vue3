@@ -15,7 +15,7 @@ import { cloneDeep } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, SurveyTemplateTypeEnum } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { createDefaultStyle } from '@/views/survey/components/schema'
-import { SurveyStyleForm } from '@/views/survey/components/style-form'
+import { SurveyThemeFields } from '@/views/survey/components/theme-fields'
 
 import ThemeSample from './theme-sample.vue'
 
@@ -181,7 +181,7 @@ defineExpose({ open })
       </template>
       <div v-if="isTheme && !formLoading" class="flex items-start gap-24px">
         <div class="min-w-0 flex-1">
-          <SurveyStyleForm :model-value="style" theme-only @change="handleStyleChange" />
+          <SurveyThemeFields :model-value="style" @change="handleStyleChange" />
         </div>
         <ThemeSample :theme="style" />
       </div>

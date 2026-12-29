@@ -44,7 +44,7 @@ const props = withDefaults(
     title?: string // 问卷标题
     description?: string // 问卷说明，支持富文本
     anonymous?: boolean // 是否匿名
-    fields?: Record<string, number> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举，仅修改模式使用
+    fields?: Record<string, number> // 字段权限，参见 SurveyShareQueryFieldPermissionEnum 枚举，仅修改模式使用
     uploadFile?: SurveyUploadFile // 上传方法，预览时不传，文件只留在页面
     loadAreaTree?: SurveyAreaLoader // 省市区数据
     maxUploadMb?: number // 单文件上限，单位 MB

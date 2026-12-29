@@ -13,7 +13,7 @@ export interface SurveyTheme {
 }
 
 /** 随主题套用的字段；LOGO、页脚、显示项与分页方式属于问卷自身 */
-type SurveyThemeFields = Pick<
+export type SurveyThemeStyle = Pick<
   SurveyStyleConfig,
   | 'backgroundColor'
   | 'backgroundImage'
@@ -113,7 +113,7 @@ function getTheme(key?: string): SurveyTheme {
 }
 
 /** 外观是否与主题一致：比较配色、图片与图片的展示方式，颜色不区分大小写 */
-export function isSameTheme(style: SurveyStyleConfig, theme: SurveyThemeFields): boolean {
+export function isSameTheme(style: SurveyStyleConfig, theme: SurveyThemeStyle): boolean {
   return (
     (['primaryColor', 'progressColor', 'backgroundColor'] as const).every(
       (key) => style[key]?.toLowerCase() === theme[key]?.toLowerCase()
@@ -126,12 +126,12 @@ export function isSameTheme(style: SurveyStyleConfig, theme: SurveyThemeFields):
 }
 
 /** 获取背景图的铺放方式，未设置时为铺满 */
-function getBackgroundMode(style: SurveyThemeFields): string {
+function getBackgroundMode(style: SurveyThemeStyle): string {
   return style.backgroundMode || SurveyBackgroundModeEnum.COVER
 }
 
 /** 获取页眉高度，未设置时取默认值，并限制在允许的范围内 */
-function getHeaderHeight(style: SurveyThemeFields): number {
+function getHeaderHeight(style: SurveyThemeStyle): number {
   return Math.min(
     SURVEY_HEADER_HEIGHT_MAX,
     Math.max(SURVEY_HEADER_HEIGHT_MIN, Number(style.headerHeight) || SURVEY_HEADER_HEIGHT_DEFAULT)
@@ -139,7 +139,7 @@ function getHeaderHeight(style: SurveyThemeFields): number {
 }
 
 /** 取随主题套用的配色与图片；没有的图片显式置空，用于清除原有设置 */
-export function pickThemeFields(theme: SurveyThemeFields): SurveyThemeFields {
+export function pickThemeFields(theme: SurveyThemeStyle): SurveyThemeStyle {
   return {
     primaryColor: theme.primaryColor,
     progressColor: theme.progressColor,
@@ -148,16 +148,6 @@ export function pickThemeFields(theme: SurveyThemeFields): SurveyThemeFields {
     backgroundMode: theme.backgroundMode || undefined,
     headerImage: theme.headerImage || undefined,
     headerHeight: theme.headerHeight || undefined
-  }
-}
-
-/** 套用内置主题，替换配色并清除背景图与页眉图，保留 LOGO 与显示开关 */
-export function applyTheme(style: SurveyStyleConfig, key: string): SurveyStyleConfig {
-  const theme = getTheme(key)
-  return {
-    ...style,
-    theme: theme.key,
-    ...pickThemeFields(theme)
   }
 }
 

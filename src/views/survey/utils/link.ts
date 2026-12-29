@@ -25,7 +25,7 @@ export function getSurveyShareUrl(
 
 /** 获取公开查询链接 */
 export function getSurveyQueryUrl(router: Router, queryCode: string): string {
-  return resolveUrl(router, 'SurveyQuery', { queryCode })
+  return resolveUrl(router, 'SurveyShareQuery', { queryCode })
 }
 
 /** 获取内部员工填报链接 */

@@ -11,9 +11,9 @@ const routes: AppRouteRecordRaw[] = [
     }
   },
   {
-    path: '/survey/query/:queryCode',
-    component: () => import('@/views/survey/query/index.vue'),
-    name: 'SurveyQuery',
+    path: '/survey/share/query/:queryCode',
+    component: () => import('@/views/survey/share/query/index.vue'),
+    name: 'SurveyShareQuery',
     meta: {
       hidden: true,
       title: '答卷查询',

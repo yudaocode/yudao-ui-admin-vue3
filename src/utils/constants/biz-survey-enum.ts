@@ -228,7 +228,7 @@ export const SurveySubmitOutcomeEnum = {
 } as const
 
 /** 公开查询的字段权限 */
-export const SurveyPublicQueryFieldPermissionEnum = {
+export const SurveyShareQueryFieldPermissionEnum = {
   HIDDEN: 0, // 隐藏
   READ: 1, // 只读
   WRITE: 2 // 可修改

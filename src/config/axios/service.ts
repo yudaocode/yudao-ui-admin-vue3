@@ -30,15 +30,18 @@ const ignoreMsgs = [
 export const isRelogin = { show: false } // 是否显示重新登录
 /**
  * 请求选项 silent 为 true 时，业务错误、500、网络与 HTTP 错误不弹出提示，改以要提示的文字拒绝（SilentRequestError），由调用方自行提示；
- * 默认 false。401 刷新令牌与登出、忽略的提示、901、空响应与解密失败、请求取消的处理不变（仍由这里提示或原样拒绝）
+ * 默认 false。401 刷新令牌与登出（isToken 为 false 的免登请求除外）、忽略的提示、901、空响应与解密失败、请求取消的处理不变（仍由这里提示或原样拒绝）
  */
 const isSilent = (config?: object) => (config as Recordable | undefined)?.silent === true
 
-/** 请求选项 silent 为 true 时、交给调用方提示的错误；message 为本应提示的文字 */
+/** 请求选项 silent 为 true 时、交给调用方提示的错误；message 为本应提示的文字，code 为业务错误码，网络与 HTTP 错误时为空 */
 export class SilentRequestError extends Error {
-  constructor(message: string) {
+  readonly code?: number
+
+  constructor(message: string, code?: number) {
     super(message)
     this.name = 'SilentRequestError'
+    this.code = code
   }
 }
 
@@ -83,6 +86,13 @@ service.interceptors.request.use(
       // 保留 false，刷新令牌后重新发起的请求复用同一个 config，仍不设置访问租户
       config.headers.delete('visit-tenant-id')
     }
+    // 是否需要设置租户；同样保留 false，Axios 不会发送
+    const isTenant = config.headers.get('isTenant') !== false
+    if (isTenant) {
+      config.headers.delete('isTenant')
+    } else {
+      config.headers.delete('tenant-id')
+    }
     // 是否需要设置 token；命中白名单的接口（如 /system/auth/login）不带 token
     let isToken = (config!.headers || {}).isToken !== false
     if (isToken && whiteList.includes(config.url?.split('?')[0] ?? '')) {
@@ -94,7 +104,7 @@ service.interceptors.request.use(
     // 设置租户
     if (tenantEnable && tenantEnable === 'true') {
       const tenantId = getTenantId()
-      if (tenantId) {
+      if (tenantId && isTenant) {
         config.headers['tenant-id'] = tenantId
       }
       // 只有登录时，才设置 visit-tenant-id 访问租户
@@ -212,6 +222,13 @@ service.interceptors.response.use(
     if (ignoreMsgs.indexOf(msg) !== -1) {
       // 如果是忽略的错误码，直接返回 msg 异常
       return Promise.reject(msg)
+    } else if (code === 401 && (config.headers || {}).isToken === false) {
+      // 免登请求未携带令牌，不刷新令牌，也不提示重新登录
+      if (isSilent(config)) {
+        return Promise.reject(new SilentRequestError(msg, code))
+      }
+      ElNotification.error({ title: msg })
+      return Promise.reject('error')
     } else if (code === 401) {
       // 如果未认证，并且未进行刷新令牌，说明可能是访问令牌过期了
       if (!isRefreshToken) {
@@ -261,7 +278,7 @@ service.interceptors.response.use(
       }
     } else if (code === 500) {
       if (isSilent(config)) {
-        return Promise.reject(new SilentRequestError(t('sys.api.errMsg500')))
+        return Promise.reject(new SilentRequestError(t('sys.api.errMsg500'), code))
       }
       ElMessage.error(t('sys.api.errMsg500'))
       return Promise.reject(new Error(msg))
@@ -285,7 +302,7 @@ service.interceptors.response.use(
         console.log(msg)
         return handleAuthorized()
       } else if (isSilent(config)) {
-        return Promise.reject(new SilentRequestError(msg))
+        return Promise.reject(new SilentRequestError(msg, code))
       } else {
         ElNotification.error({ title: msg })
       }

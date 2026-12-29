@@ -4,10 +4,15 @@ import type { SurveyStyleConfig } from '@/api/survey/types'
 import type { SurveyTemplateRespVO } from '@/api/survey/template'
 
 import { deleteSurveyTemplate, getSimpleSurveyTemplateList } from '@/api/survey/template'
-import { SurveyTemplateTypeEnum } from '@/utils/constants'
+import { ImageUpload } from '@/components/upload'
+import {
+  SurveyLogoPositionEnum,
+  SurveyPaginationModeEnum,
+  SurveyTemplateTypeEnum
+} from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
-import { isSameTheme, pickThemeFields, SURVEY_THEMES } from '@/views/survey/components/schema'
-import { SurveyStyleForm, SurveyThemeOption } from '@/views/survey/components/style-form'
+import { isSameTheme, SURVEY_THEMES } from '@/views/survey/components/schema'
+import { SurveyThemeFields } from '@/views/survey/components/theme-fields'
 
 import { useDesigner } from '../composables/use-designer'
 
@@ -22,6 +27,25 @@ const emit = defineEmits<{ saveTheme: [] }>()
 
 const message = useMessage()
 const { style, updateStyle } = useDesigner()
+
+const SWITCH_FIELDS = [
+  { key: 'showNumber', label: '题号' },
+  { key: 'showProgress', label: '进度条' },
+  { key: 'showTypeLabel', label: '题型标签' },
+  { key: 'showDescription', label: '说明' }
+] as const
+const LOGO_POSITIONS: { value: string; label: string }[] = [
+  { value: SurveyLogoPositionEnum.HEADER_LEFT, label: '页眉左侧' },
+  { value: SurveyLogoPositionEnum.HEADER_CENTER, label: '页眉居中' },
+  { value: SurveyLogoPositionEnum.HEADER_RIGHT, label: '页眉右侧' },
+  { value: SurveyLogoPositionEnum.TITLE_TOP, label: '标题上方' },
+  { value: SurveyLogoPositionEnum.FOOTER, label: '页脚' }
+]
+const PAGINATION_MODES: { value: string; label: string }[] = [
+  { value: SurveyPaginationModeEnum.SINGLE, label: '不分页' },
+  { value: SurveyPaginationModeEnum.PAGE, label: '按分页符' },
+  { value: SurveyPaginationModeEnum.ONE_BY_ONE, label: '一题一页' }
+]
 
 let disposed = false // 组件是否已经卸载
 const loading = ref(false)
@@ -51,13 +75,14 @@ async function loadThemes() {
   }
 }
 
-/** 套用租户主题；LOGO、页脚、显示项与分页方式属于问卷自身，不随主题变化 */
-function handleApplyTheme(theme: SurveyStyleConfig) {
-  updateStyle({ theme: theme.theme || style.value.theme, ...pickThemeFields(theme) })
+/** 修改 LOGO，删除后一并移除位置设置 */
+function handleLogo(value: string | string[]) {
+  const url = typeof value === 'string' ? value : ''
+  updateStyle(url ? { logoUrl: url } : { logoUrl: undefined, logoPosition: undefined })
 }
 
 /** 删除租户主题；已套用的问卷不受影响 */
-async function handleDeleteTheme(theme: SurveyTemplateRespVO) {
+async function handleDeleteTheme(theme: { id: number; name: string }) {
   if (deleteLoading.value) {
     return
   }
@@ -98,32 +123,75 @@ defineExpose({ reload: loadThemes })
     class="style-panel"
     @submit.prevent
   >
-    <SurveyStyleForm :model-value="style" @change="updateStyle">
+    <SurveyThemeFields :model-value="style" :themes="themes" @change="updateStyle">
       <template v-if="checkPermi(['survey:template:create'])" #theme-action>
         <ElButton link type="primary" @click="emit('saveTheme')">保存当前外观</ElButton>
       </template>
-      <template #themes>
-        <div v-for="theme in themes" :key="theme.id" class="group relative">
-          <SurveyThemeOption
-            :name="theme.name"
-            :theme="theme.style"
-            :active="isSameTheme(style, theme.style)"
-            @click="handleApplyTheme(theme.style)"
-          />
-          <button
-            v-if="checkPermi(['survey:template:delete'])"
-            type="button"
-            class="absolute h-18px w-18px flex cursor-pointer items-center justify-center border-0 rounded-full bg-[var(--el-text-color-secondary)] p-0 text-[var(--el-color-white)] opacity-0 -right-6px -top-6px focus-visible:opacity-100 group-hover:opacity-100"
-            :aria-label="`删除主题${theme.name}`"
-            title="删除主题"
-            :disabled="deleteLoading"
-            @click="handleDeleteTheme(theme)"
-          >
-            <Icon icon="ep:close" :size="10" />
-          </button>
-        </div>
+      <template v-if="checkPermi(['survey:template:delete'])" #theme-extra="{ theme }">
+        <button
+          type="button"
+          class="absolute h-18px w-18px flex cursor-pointer items-center justify-center border-0 rounded-full bg-[var(--el-text-color-secondary)] p-0 text-[var(--el-color-white)] opacity-0 -right-6px -top-6px focus-visible:opacity-100 group-hover:opacity-100"
+          :aria-label="`删除主题${theme.name}`"
+          title="删除主题"
+          :disabled="deleteLoading"
+          @click="handleDeleteTheme(theme)"
+        >
+          <Icon icon="ep:close" :size="10" />
+        </button>
       </template>
-    </SurveyStyleForm>
+    </SurveyThemeFields>
+    <ElFormItem label="LOGO">
+      <ImageUpload
+        :model-value="style.logoUrl"
+        height="60px"
+        width="140px"
+        directory="survey-design"
+        @update:model-value="handleLogo"
+      />
+      <ElSelect
+        v-if="style.logoUrl"
+        :model-value="style.logoPosition ?? SurveyLogoPositionEnum.HEADER_LEFT"
+        aria-label="LOGO 位置"
+        class="mt-6px !w-140px"
+        @change="(value) => updateStyle({ logoPosition: value })"
+      >
+        <ElOption
+          v-for="item in LOGO_POSITIONS"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="页脚文字">
+      <ElInput
+        :model-value="style.footerText"
+        maxlength="100"
+        show-word-limit
+        placeholder="选填"
+        @update:model-value="(value) => updateStyle({ footerText: value || undefined }, true)"
+      />
+    </ElFormItem>
+    <ElFormItem label="显示">
+      <ElCheckbox
+        v-for="item in SWITCH_FIELDS"
+        :key="item.key"
+        :model-value="style[item.key]"
+        @change="(value) => updateStyle({ [item.key]: !!value })"
+      >
+        {{ item.label }}
+      </ElCheckbox>
+    </ElFormItem>
+    <ElFormItem label="分页方式">
+      <ElRadioGroup
+        :model-value="style.paginationMode"
+        @change="(value) => updateStyle({ paginationMode: value as string })"
+      >
+        <ElRadio v-for="item in PAGINATION_MODES" :key="item.value" :value="item.value">
+          {{ item.label }}
+        </ElRadio>
+      </ElRadioGroup>
+    </ElFormItem>
   </ElForm>
 </template>
 
