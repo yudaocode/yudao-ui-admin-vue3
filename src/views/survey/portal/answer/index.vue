@@ -1,0 +1,163 @@
+<!-- 员工填写问卷 -->
+<script lang="ts" setup>
+import type { SurveyAnswers, SurveySubmitRespVO } from '@/api/survey/types'
+
+import {
+  getPortalAnswerForm,
+  getPortalAnswerQuota,
+  submitPortalAnswer,
+  uploadPortalAnswerFile
+} from '@/api/survey/portal/answer'
+import { getAreaTree } from '@/api/system/area'
+import { useUserStore } from '@/store/modules/user'
+import { parseId } from '@/utils'
+import {
+  SurveyPageShell,
+  SurveyRestoredTip,
+  SurveySubmitResult,
+  useFill
+} from '@/views/survey/components/fill'
+import { SurveyRenderer } from '@/views/survey/components/widgets'
+import { getDraftKey } from '@/views/survey/utils'
+
+defineOptions({ name: 'SurveyPortalAnswer' })
+
+const route = useRoute()
+const router = useRouter()
+const message = useMessage()
+const userStore = useUserStore()
+
+const id = parseId(route.query.id)
+
+const loading = ref(true)
+const submitting = ref(false)
+const result = shallowRef<SurveySubmitRespVO>()
+const rendererKey = ref(0) // 更换版本或重新填写时重建渲染器
+const rendererRef = ref<InstanceType<typeof SurveyRenderer>>()
+
+const { form, answers, dirty, restored, start, replaceForm, updateQuotas, updateAnswers, ...fill } =
+  useFill()
+
+/** 加载表单 */
+async function loadForm() {
+  if (id === undefined) {
+    loading.value = false
+    return
+  }
+  loading.value = true
+  try {
+    start(await getPortalAnswerForm(id), getDraftKey(`my:${userStore.getUser.id}:${id}`))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 上传文件 */
+// TODO @AI：为什么上传不使用上传组件噢。
+function handleUpload(questionKey: string, file: File) {
+  return uploadPortalAnswerFile(id!, questionKey, file, form.value?.version)
+}
+
+/** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单，已填答案按题目保留 */
+async function refreshForm() {
+  const data = await getPortalAnswerQuota(id!)
+  if (data.version === form.value?.version) {
+    updateQuotas(data)
+    await nextTick()
+    rendererRef.value?.validate()
+    return
+  }
+  replaceForm(await getPortalAnswerForm(id!))
+  rendererKey.value++
+  message.warning('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
+}
+
+/** 提交答卷 */
+async function handleSubmit(data: SurveyAnswers) {
+  submitting.value = true
+  try {
+    result.value = await submitPortalAnswer({ surveyId: id!, ...fill.getSubmitData(data) })
+    fill.finish()
+  } catch {
+    // 失败原因已由请求层提示
+    await refreshForm()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 重新填写 */
+function handleRestart() {
+  fill.restart()
+  rendererKey.value++
+}
+
+/** 返回我的问卷 */
+function handleBack() {
+  router.push({ name: 'SurveyPortalSurvey' })
+}
+
+/** 离开前提醒；草稿不含手机号等敏感内容，这部分需要重新填写 */
+onBeforeRouteLeave(async () => {
+  if (!dirty.value) {
+    return true
+  }
+  try {
+    await message.confirm(
+      '问卷尚未提交，已填写的内容会保存在本机，手机号等敏感信息除外。是否离开？'
+    )
+    return true
+  } catch {
+    return false
+  }
+})
+
+onMounted(loadForm)
+</script>
+
+<template>
+  <div v-loading="loading" class="survey-fill">
+    <SurveyPageShell v-if="result" embedded :survey-style="form?.schema.style">
+      <SurveySubmitResult :result="result" :color="form?.schema.style.primaryColor ?? '#1677FF'">
+        <ElButton class="mt-24px" @click="handleBack">返回我的问卷</ElButton>
+      </SurveySubmitResult>
+    </SurveyPageShell>
+    <SurveyPageShell v-else-if="form" embedded :survey-style="form.schema.style">
+      <SurveyRestoredTip v-if="restored" @close="restored = false" @restart="handleRestart" />
+      <SurveyRenderer
+        ref="rendererRef"
+        :key="rendererKey"
+        mode="fill"
+        :schema="form.schema"
+        :model-value="answers"
+        :title="form.title"
+        :description="form.description"
+        :anonymous="form.anonymous"
+        :quotas="form.quotas"
+        :server-time="form.serverTime"
+        :max-upload-mb="form.maxUploadMb"
+        :submitting="submitting"
+        :upload-file="handleUpload"
+        :load-area-tree="getAreaTree"
+        @update:model-value="updateAnswers"
+        @submit="handleSubmit"
+      />
+    </SurveyPageShell>
+    <ElResult v-else-if="!loading" icon="warning" title="问卷暂时无法填写">
+      <template #extra>
+        <ElButton v-if="id !== undefined" type="primary" @click="loadForm">重新加载</ElButton>
+        <ElButton @click="handleBack">返回我的问卷</ElButton>
+      </template>
+    </ElResult>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+// 高度为视口减去顶栏、标签栏与内容区上下留白，页面内部自行滚动
+.survey-fill {
+  height: calc(
+    100vh - var(--top-tool-height) - var(--tags-view-height) - var(--app-content-padding) * 2
+  );
+  min-height: 400px;
+}
+</style>
