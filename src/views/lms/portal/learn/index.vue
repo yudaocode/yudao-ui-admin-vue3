@@ -22,6 +22,7 @@ import QaPanel from './modules/qa-panel.vue'
 defineOptions({ name: 'LmsPortalLearn' })
 
 const HEARTBEAT_INTERVAL = 30_000 // 心跳间隔，单位：毫秒
+const AUTO_NEXT_SECONDS = 5 // 播完后自动连播下一节的倒计时，单位：秒
 
 const message = useMessage()
 const { back, push, currentRoute } = useRouter()
@@ -37,6 +38,10 @@ const lesson = ref<LmsPortalLessonRespVO>()
 const activeTab = ref('qa')
 
 const lessons = computed(() => learn.value?.chapters.flatMap((chapter) => chapter.lessons) ?? [])
+const nextLesson = computed(() => {
+  const index = lessons.value.findIndex((item) => item.id === lessonId.value)
+  return index >= 0 ? lessons.value[index + 1] : undefined
+}) // 当前课时的下一节，可跨章节；已是最后一节时为空
 const isMedia = computed(
   () =>
     lesson.value?.type === LmsLessonTypeEnum.VIDEO ||
@@ -63,8 +68,8 @@ async function getDetail() {
   }
 }
 
-/** 选择课时 */
-async function handleSelect(id: number) {
+/** 选择课时；仅自动连播时，进入后自动播放 */
+async function handleSelect(id: number, autoplay = false) {
   const target = lessons.value.find((item) => item.id === id)
   if (!enrollmentId || !target || id === lessonId.value) {
     return
@@ -73,6 +78,8 @@ async function handleSelect(id: number) {
     message.warning('请先完成前面的课时')
     return
   }
+  cancelAutoNext()
+  autoPlayNext.value = autoplay
   // 离开当前课时前上报进度，并清空累计，避免计入新课时
   flushProgress()
   pending.position = 0
@@ -96,15 +103,26 @@ async function handleSelect(id: number) {
 // ========== 学习进度上报 ==========
 
 const pending = { position: 0, watchedSeconds: 0 } // 当前课时尚未上报的播放位置与观看时长，单位：秒
+let flushing: Promise<unknown> = Promise.resolve() // 进行中的上报，播完时需等待其完成
 
 /** 累计正常播放的观看时长与播放位置 */
 function handlePlay(seconds: number, watchedSeconds: number) {
+  // 倒计时期间重新播放，不再自动连播
+  if (autoNextSeconds.value > 0) {
+    cancelAutoNext()
+  }
   pending.position = Math.min(Math.floor(seconds), lesson.value?.duration ?? 0)
   pending.watchedSeconds += watchedSeconds
 }
 
-/** 上报当前课时的学习进度 */
+/** 上报当前课时的学习进度，并等待之前未完成的上报 */
 async function flushProgress() {
+  flushing = Promise.allSettled([flushing, reportProgress()])
+  await flushing
+}
+
+/** 发送学习心跳，并更新课时进度 */
+async function reportProgress() {
   const id = lesson.value?.id
   const watchedSeconds = Math.round(pending.watchedSeconds)
   if (!enrollmentId || !id || watchedSeconds <= 0) {
@@ -173,6 +191,51 @@ async function handleComplete() {
   }
 }
 
+// ========== 自动连播 ==========
+
+const autoNextSeconds = ref(0) // 自动连播剩余秒数，大于 0 时展示倒计时
+const autoPlayNext = ref(false) // 当前课时是否由自动连播进入
+let unmounted = false // 页面已卸载时，不再开始倒计时
+
+const { pause: pauseAutoNext, resume: resumeAutoNext } = useIntervalFn(
+  () => {
+    autoNextSeconds.value--
+    if (autoNextSeconds.value <= 0) {
+      handlePlayNext(true)
+    }
+  },
+  1000,
+  { immediate: false }
+)
+
+/** 取消自动连播 */
+function cancelAutoNext() {
+  pauseAutoNext()
+  autoNextSeconds.value = 0
+}
+
+/** 进入下一节 */
+async function handlePlayNext(autoplay = false) {
+  cancelAutoNext()
+  if (nextLesson.value) {
+    await handleSelect(nextLesson.value.id, autoplay)
+  }
+}
+
+/** 音视频播完，先上报进度以解锁后面的课时，再开始连播倒计时 */
+async function handleMediaEnded() {
+  const currentId = lesson.value?.id
+  await flushProgress()
+  if (unmounted || lesson.value?.id !== currentId) {
+    return
+  }
+  if (!nextLesson.value || nextLesson.value.locked) {
+    return
+  }
+  autoNextSeconds.value = AUTO_NEXT_SECONDS
+  resumeAutoNext()
+}
+
 /** 关闭当前标签页并返回来源页；直接打开链接、没有来源页时，进入有权限的学习中心页面 */
 function handleClose() {
   delView(unref(currentRoute))
@@ -208,7 +271,11 @@ onMounted(async () => {
     await handleSelect(target.id)
   }
 })
-onBeforeUnmount(flushProgress)
+onBeforeUnmount(() => {
+  unmounted = true
+  cancelAutoNext()
+  flushProgress()
+})
 </script>
 
 <template>
@@ -233,25 +300,54 @@ onBeforeUnmount(flushProgress)
         <div v-loading="lessonLoading" class="min-h-400px" data-testid="lms-learn-player">
           <template v-if="lesson">
             <div class="mb-16px flex items-center justify-between gap-8px">
-              <h3 class="text-16px font-bold">{{ lesson.name }}</h3>
+              <h3 class="flex-1 text-16px font-bold">{{ lesson.name }}</h3>
               <ElTag :type="lesson.finished ? 'success' : 'info'">
                 {{ lesson.finished ? '已完成' : isMedia ? `已学 ${lesson.progress}%` : '未完成' }}
               </ElTag>
+              <ElButton
+                v-if="nextLesson && !nextLesson.locked"
+                :title="nextLesson.name"
+                data-testid="lms-learn-next-btn"
+                link
+                type="primary"
+                @click="handlePlayNext()"
+              >
+                下一节
+                <Icon class="ml-5px" icon="ep:arrow-right" />
+              </ElButton>
             </div>
             <LessonViewer
               :key="lesson.id"
               :allow-drag="learn?.allowDrag"
               :allow-speed="learn?.allowSpeed"
+              :autoplay="autoPlayNext"
               :content="lesson.content"
               :name="lesson.name"
               :reached-position="lesson.maxWatchedPosition"
               :start-position="lesson.lastPosition"
               :type="lesson.type"
               :url="lesson.url"
-              @ended="flushProgress"
+              @ended="handleMediaEnded"
               @pause="flushProgress"
               @play="handlePlay"
             />
+            <!-- 自动连播倒计时 -->
+            <div
+              v-if="autoNextSeconds > 0 && nextLesson"
+              class="mt-8px flex items-center gap-8px rounded-4px bg-[var(--el-color-primary-light-9)] px-12px py-8px text-14px"
+              data-testid="lms-learn-auto-next"
+            >
+              <Icon color="var(--el-color-primary)" icon="ep:video-play" />
+              <span class="min-w-0 flex-1 break-words">
+                本节已播完，{{ autoNextSeconds }} 秒后自动播放下一节：{{ nextLesson.name }}
+              </span>
+              <div class="shrink-0">
+                <ElButton size="small" type="primary" @click="handlePlayNext(true)">
+                  立即播放
+                </ElButton>
+                <ElButton size="small" @click="cancelAutoNext">取消</ElButton>
+              </div>
+            </div>
             <p v-if="isMedia" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
               学习进度每 {{ HEARTBEAT_INTERVAL / 1000 }} 秒同步一次，观看达到 90% 自动完成
             </p>

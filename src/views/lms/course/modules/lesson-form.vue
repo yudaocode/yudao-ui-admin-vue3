@@ -1,14 +1,19 @@
 <!-- 课时编辑表单，嵌入课程编排页右侧 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { Editor as TinymceEditor } from 'tinymce'
 
 import type { LmsCourseLessonSaveReqVO } from '@/api/lms/course/lesson'
+
+import { useEventListener } from '@vueuse/core'
 
 import { createLesson, getLesson, updateLesson } from '@/api/lms/course/lesson'
 import { FileUpload } from '@/components/upload'
 import { HTTP_URL_REGEX } from '@/utils'
 import { DICT_TYPE, LmsLessonTypeEnum } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+import { checkPermi } from '@/utils/permission'
 
 defineOptions({ name: 'LmsCourseLessonForm' })
 
@@ -72,6 +77,13 @@ const formRules = computed<FormRules>(() => ({
   ]
 }))
 const formRef = ref<FormInstance>()
+const isDirty = ref(false) // 是否有未保存的修改
+const lastSavedTime = ref('') // 最近一次保存成功的时间
+const editorOptions = {
+  setup: (editor: TinymceEditor) => {
+    editor.on('keydown', handleKeydown, true)
+  }
+} // 正文在 iframe 中，按键不会冒泡到 window，需单独监听；且要先于编辑器自带的 Ctrl+S 执行，它会原生提交表单、刷新页面
 let unmounted = false // 组件已卸载时，不再回写结果或关闭表单
 
 /** 加载课时 */
@@ -93,6 +105,7 @@ async function getDetail() {
       return
     }
     formData.value = data
+    isDirty.value = false
   } catch (error) {
     // 关闭表单，避免停留在新增状态，保存时误建课时
     if (!unmounted) {
@@ -145,6 +158,8 @@ async function submitForm() {
     return
   }
   formLoading.value = true
+  // 提交前清除标记，请求期间的新修改会重新标记为未保存
+  isDirty.value = false
   try {
     // 提交请求；编辑期间课时可能已拖到其它章节，以父组件传入的章节为准
     const data = { ...formData.value, chapterId: props.chapterId } as LmsCourseLessonSaveReqVO
@@ -153,19 +168,50 @@ async function submitForm() {
       await updateLesson(data)
     } else {
       id = await createLesson(data)
+      // 回写编号，避免大纲刷新完成前再次保存时重复新增
+      formData.value.id = id
+      isDirty.value = false
     }
+    lastSavedTime.value = formatDate(new Date(), 'HH:mm:ss')
     message.success('操作成功')
     emit('success', id)
+  } catch (error) {
+    isDirty.value = true
+    throw error
   } finally {
     formLoading.value = false
   }
 }
 
+/** 按 Ctrl+S 或 ⌘S 时保存课时 */
+function handleKeydown(event: KeyboardEvent) {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') {
+    return
+  }
+  event.preventDefault()
+  if (event.repeat || formLoading.value || !checkPermi(['lms:course:update'])) {
+    return
+  }
+  // 数字输入框失焦后才写回表单，先失焦再恢复，避免丢失正在输入的时长
+  const input = document.activeElement
+  if (input instanceof HTMLInputElement) {
+    input.blur()
+    input.focus()
+  }
+  submitForm()
+}
+
 /** 重置表单 */
 function resetForm() {
   formData.value = { ...defaultData, courseId: props.courseId, chapterId: props.chapterId }
+  isDirty.value = false
   formRef.value?.clearValidate()
 }
+
+/** 表单变化时标记为未保存；同步执行，加载回填后才能立即清除标记 */
+watch(formData, () => (isDirty.value = true), { deep: true, flush: 'sync' })
+
+useEventListener(window, 'keydown', handleKeydown)
 
 /** 初始化 */
 onMounted(getDetail)
@@ -180,6 +226,7 @@ onUnmounted(() => {
     v-loading="formLoading"
     :model="formData"
     :rules="formRules"
+    :validate-on-rule-change="false"
     label-width="100px"
   >
     <ElFormItem label="课时名称" prop="name">
@@ -226,7 +273,7 @@ onUnmounted(() => {
       :label="formData.type === LmsLessonTypeEnum.HOMEWORK ? '作业要求' : '图文正文'"
       prop="content"
     >
-      <Editor v-model="formData.content" :height="400" />
+      <Editor v-model="formData.content" :height="400" :options="editorOptions" />
     </ElFormItem>
     <ElFormItem label="讲师备注" prop="instructorNotes">
       <ElInput
@@ -245,6 +292,19 @@ onUnmounted(() => {
       >
         保 存
       </ElButton>
+      <span
+        v-hasPermi="['lms:course:update']"
+        class="ml-12px text-12px text-[var(--el-text-color-secondary)]"
+        data-testid="lms-lesson-save-status"
+      >
+        <span v-if="isDirty" class="text-[var(--el-color-warning)]">
+          有未保存修改（支持 Ctrl+S 快捷保存）
+        </span>
+        <span v-else-if="lastSavedTime" class="text-[var(--el-color-success)]">
+          已保存 {{ lastSavedTime }}（支持 Ctrl+S）
+        </span>
+        <template v-else>支持 Ctrl+S 快捷保存</template>
+      </span>
     </ElFormItem>
   </ElForm>
 </template>

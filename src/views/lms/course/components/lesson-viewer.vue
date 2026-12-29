@@ -16,6 +16,7 @@ const props = withDefaults(
     allowSpeed?: boolean // 是否允许倍速播放
     startPosition?: number // 起播秒数
     reachedPosition?: number // 最远观看到的秒数，禁止拖动时只能在此范围内跳转
+    autoplay?: boolean // 是否自动播放，由自动连播进入时开启
   }>(),
   {
     url: undefined,
@@ -23,7 +24,8 @@ const props = withDefaults(
     allowDrag: true,
     allowSpeed: true,
     startPosition: 0,
-    reachedPosition: 0
+    reachedPosition: 0,
+    autoplay: false
   }
 )
 const emit = defineEmits<{
@@ -60,6 +62,10 @@ function handleLoadedMetadata() {
   currentSeconds = start
   if (start > 0) {
     media.currentTime = start
+  }
+  // 浏览器可能拦截自动播放，此时由用户手动播放
+  if (props.autoplay) {
+    media.play().catch(() => undefined)
   }
 }
 
