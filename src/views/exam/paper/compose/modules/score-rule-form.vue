@@ -44,7 +44,7 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="判分规则" width="520">
     <ElForm :model="formData" label-width="80px">
       <ElFormItem v-if="question?.questionType === ExamQuestionTypeEnum.MULTIPLE" label="漏选规则">
-        <ElSelect v-model="formData.partialScoreMode" class="!w-200px">
+        <ElSelect v-model="formData.partialScoreMode" class="!w-full">
           <ElOption
             v-for="item in ExamPartialScoreModeOptions"
             :key="item.value"

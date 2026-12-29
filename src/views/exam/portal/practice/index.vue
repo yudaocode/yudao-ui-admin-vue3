@@ -1,19 +1,32 @@
-<!-- 刷题与错题 -->
+<!-- 题库练习 -->
 <script lang="ts" setup>
-import BankPanel from './modules/bank-panel.vue'
-import QuestionPanel from './modules/question-panel.vue'
+import type { ExamPortalPracticeBankRespVO } from '@/api/exam/portal/practice'
+
+import { getPracticeBankList } from '@/api/exam/portal/practice'
+import { DICT_TYPE, ExamPracticeModeEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ExamPortalPractice' })
 
+const message = useMessage() // 消息弹窗
 const router = useRouter()
 
-const activeTab = ref('bank') // 当前的页签
-const bankPanelRef = ref<InstanceType<typeof BankPanel>>()
-const questionPanelRef = ref<InstanceType<typeof QuestionPanel>>()
+const loading = ref(true) // 列表的加载中
+const list = ref<ExamPortalPracticeBankRespVO[]>([]) // 题库列表
 let deactivated = false // 是否离开过页面
 
-/** 开始刷题；题库编号为 0 表示全部错题 */
-function handleStart(mode: number, bankId = 0, restart = false) {
+/** 查询题库列表 */
+async function getList() {
+  loading.value = true
+  try {
+    list.value = await getPracticeBankList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 开始刷题 */
+function handleStart(mode: number, bankId: number, restart = false) {
   void router.push({
     name: 'ExamPracticeDo',
     params: { bankId },
@@ -23,30 +36,114 @@ function handleStart(mode: number, bankId = 0, restart = false) {
   })
 }
 
+/** 从第 1 题重新开始 */
+async function handleRestart(bankId: number) {
+  try {
+    // 二次确认
+    await message.confirm('是否从第 1 题重新开始？已有的刷题记录和错题会保留。')
+  } catch {
+    return
+  }
+  handleStart(ExamPracticeModeEnum.ORDER, bankId, true)
+}
+
+/** 查询题型的试题数 */
+function getTypeCounts(bank: ExamPortalPracticeBankRespVO) {
+  return getIntDictOptions(DICT_TYPE.EXAM_QUESTION_TYPE)
+    .map((dict) => ({
+      label: dict.label,
+      count: bank.typeCounts[dict.value] ?? 0
+    }))
+    .filter((item) => item.count > 0)
+}
+
+/** 查询练习进度 */
+function getPercentage(bank: ExamPortalPracticeBankRespVO) {
+  return bank.questionCount > 0
+    ? Math.min(Math.round((bank.practicedCount / bank.questionCount) * 100), 100)
+    : 0
+}
+
 /** 刷题返回后，刷新列表 */
 onActivated(() => {
   if (deactivated) {
-    void bankPanelRef.value?.getList()
-    void questionPanelRef.value?.getList()
+    void getList()
   }
   deactivated = false
 })
 onDeactivated(() => (deactivated = true))
+
+/** 初始化 */
+onMounted(getList)
 </script>
 
 <template>
   <ContentWrap>
-    <ElTabs v-model="activeTab">
-      <ElTabPane label="题库练习" name="bank">
-        <BankPanel ref="bankPanelRef" @start="handleStart" />
-      </ElTabPane>
-      <ElTabPane label="我的题本" lazy name="question">
-        <QuestionPanel
-          ref="questionPanelRef"
-          @removed="bankPanelRef?.getList()"
-          @start="handleStart"
-        />
-      </ElTabPane>
-    </ElTabs>
+    <div v-loading="loading" class="min-h-200px">
+      <ElEmpty v-if="!loading && list.length === 0" description="暂无开放刷题的题库" />
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-16px">
+        <div
+          v-for="bank in list"
+          :key="bank.id"
+          class="flex max-w-460px flex-col rounded-6px border border-solid border-[var(--el-border-color-light)] p-16px"
+        >
+          <div class="flex items-start gap-8px">
+            <div class="min-w-0 flex-1 break-words text-16px font-bold">{{ bank.name }}</div>
+            <ElTag class="flex-none" :type="bank.allDept ? 'success' : 'info'">
+              {{ bank.allDept ? '全员' : '本部门' }}
+            </ElTag>
+          </div>
+          <div class="mt-8px flex flex-1 flex-wrap content-start gap-6px">
+            <span class="mr-4px">共 {{ bank.questionCount }} 题</span>
+            <ElTag v-for="item in getTypeCounts(bank)" :key="item.label" size="small" type="info">
+              {{ item.label }} {{ item.count }}
+            </ElTag>
+          </div>
+          <div class="mt-12px flex justify-between text-13px">
+            <span>已练 {{ bank.practicedCount }} / {{ bank.questionCount }} 题</span>
+            <span v-if="bank.rightRate !== undefined && bank.rightRate !== null">
+              正确率 {{ bank.rightRate }}%
+            </span>
+          </div>
+          <ElProgress :percentage="getPercentage(bank)" :show-text="false" class="my-8px" />
+          <div class="mt-8px flex flex-wrap gap-8px">
+            <ElButton
+              :disabled="bank.questionCount === 0"
+              size="small"
+              type="primary"
+              @click="handleStart(ExamPracticeModeEnum.ORDER, bank.id)"
+            >
+              {{ bank.practicedCount > 0 ? '继续练习' : '顺序练习' }}
+            </ElButton>
+            <ElButton
+              v-if="bank.practicedCount > 0"
+              class="!ml-0"
+              size="small"
+              @click="handleRestart(bank.id)"
+            >
+              重新开始
+            </ElButton>
+            <ElButton
+              :disabled="bank.questionCount === 0"
+              class="!ml-0"
+              size="small"
+              @click="handleStart(ExamPracticeModeEnum.RANDOM, bank.id)"
+            >
+              随机练习
+            </ElButton>
+            <ElButton
+              :disabled="bank.wrongCount === 0"
+              class="!ml-0"
+              plain
+              size="small"
+              type="danger"
+              @click="handleStart(ExamPracticeModeEnum.WRONG, bank.id)"
+            >
+              错题重练（{{ bank.wrongCount }}）
+            </ElButton>
+          </div>
+        </div>
+      </div>
+    </div>
   </ContentWrap>
 </template>

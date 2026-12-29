@@ -2,7 +2,8 @@
 <script lang="ts" setup>
 import type { ExamPortalPreCheckRespVO } from '@/api/exam/portal/exam'
 
-import { getPreCheck, startAnswer } from '@/api/exam/portal/exam'
+import { startAnswer } from '@/api/exam/portal/answer'
+import { getPreCheck } from '@/api/exam/portal/exam'
 import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'ExamPreCheck' })
@@ -107,7 +108,10 @@ defineExpose({ open })
         </ol>
         <template v-if="data.notice">
           <h4 class="mb-8px mt-16px">考前须知</h4>
-          <div v-dompurify-html="data.notice" class="notice"></div>
+          <div
+            v-dompurify-html="data.notice"
+            class="max-h-200px overflow-auto rounded-4px bg-[var(--el-fill-color-light)] px-14px py-10px [overflow-wrap:anywhere]"
+          ></div>
         </template>
         <div v-if="data.passwordRequired" class="mt-16px flex items-center gap-10px">
           <label class="flex-none" for="exam-password">考场口令</label>
@@ -137,16 +141,4 @@ defineExpose({ open })
       <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
-  <!-- TODO @AI：下面 unocss 掉么？ -->
 </template>
-
-<style lang="scss" scoped>
-.notice {
-  max-height: 200px;
-  padding: 10px 14px;
-  overflow: auto;
-  overflow-wrap: anywhere;
-  background-color: var(--el-fill-color-light);
-  border-radius: 4px;
-}
-</style>

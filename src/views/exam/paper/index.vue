@@ -87,7 +87,6 @@ function handleCompose(id: number) {
 }
 
 /** 发布试卷 */
-// TODO DONE @AI：“可能泄题”这种有点怪把？；已删除发布前的刷题题库泄题提示与 getPracticeBankNameList 接口，发布只做普通确认
 async function handlePublish(row: ExamPaperRespVO) {
   try {
     await message.confirm(`发布后不能再修改「${row.name}」的试题与分值，确认发布吗？`)

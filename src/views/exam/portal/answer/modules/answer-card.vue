@@ -1,18 +1,19 @@
 <!-- 答题卡 -->
 <script lang="ts" setup>
-import type { TakeAnswer } from './use-answer-queue'
+// TODO @AI：card？
+import type { AnswerDraft } from './use-answer-queue'
 
 import type {
   ExamPortalAnswerEnterQuestionRespVO,
   ExamPortalAnswerEnterSectionRespVO
 } from '@/api/exam/portal/answer'
 
-defineOptions({ name: 'ExamTakeAnswerCard' })
+defineOptions({ name: 'ExamAnswerCard' })
 
 const props = defineProps<{
   sections: ExamPortalAnswerEnterSectionRespVO[] // 大题列表
   questions: ExamPortalAnswerEnterQuestionRespVO[] // 试题列表
-  answers: Record<number, TakeAnswer> // 试题编号与作答的映射
+  answers: Record<number, AnswerDraft> // 试题编号与作答的映射
   currentId?: number // 当前试题编号
 }>()
 const emit = defineEmits<{ select: [id: number] }>()

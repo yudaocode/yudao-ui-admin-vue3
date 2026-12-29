@@ -2,7 +2,11 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ExamAnswerDetailQuestionRespVO, ExamMarkAdjustRespVO } from '@/api/exam/mark'
+import type {
+  ExamAnswerDetailQuestionRespVO,
+  ExamMarkAdjustReqVO,
+  ExamMarkAdjustRespVO
+} from '@/api/exam/mark'
 
 import { adjustScore } from '@/api/exam/mark'
 import { DICT_TYPE } from '@/utils/constants'
@@ -15,9 +19,8 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const answerId = ref(0)
 const question = ref<ExamAnswerDetailQuestionRespVO>()
-const formData = ref({ score: undefined as number | undefined, reason: '' })
+const formData = ref<Partial<ExamMarkAdjustReqVO>>({})
 const formRules = reactive<FormRules>({
   score: [{ required: true, message: '新的得分不能为空', trigger: 'blur' }],
   reason: [
@@ -29,9 +32,8 @@ const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 function open(id: number, row: ExamAnswerDetailQuestionRespVO) {
-  answerId.value = id
   question.value = row
-  formData.value = { score: row.finalScore, reason: '' }
+  formData.value = { answerId: id, id: row.id, score: row.finalScore, reason: '' }
   formRef.value?.clearValidate()
   dialogVisible.value = true
 }
@@ -55,13 +57,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = await adjustScore({
-      answerId: answerId.value,
-      id: question.value!.id,
-      // TODO @AI：是不是可以 ..formData 这种？agents md 记录下；这个是我们项目的风格噢；其它类似也检查下；
-      score: formData.value.score!,
-      reason: formData.value.reason
-    })
+    const data = await adjustScore(formData.value as ExamMarkAdjustReqVO)
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -94,6 +90,7 @@ defineExpose({ open })
           :max="question?.fullScore"
           :min="0"
           :precision="2"
+          class="!w-full"
           controls-position="right"
         />
       </ElFormItem>

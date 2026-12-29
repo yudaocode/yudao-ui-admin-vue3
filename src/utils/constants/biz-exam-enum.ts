@@ -203,7 +203,7 @@ export const ExamPortalExamStatusEnum = {
 } as const
 
 /** 考场操作结果枚举 */
-export const ExamTakeResultEnum = {
+export const ExamPortalAnswerResultEnum = {
   OK: 0, // 成功
   KICKED: 1, // 已在其它设备进入
   SUBMITTED: 2 // 已交卷

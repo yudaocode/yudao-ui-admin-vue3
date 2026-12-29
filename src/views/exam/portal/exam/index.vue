@@ -1,12 +1,10 @@
 <!-- 我的考试 -->
 <script lang="ts" setup>
-import type {
-  ExamPortalAnswerRespVO,
-  ExamPortalExamOverviewRespVO,
-  ExamPortalExamRespVO
-} from '@/api/exam/portal/exam'
+import type { ExamPortalAnswerRespVO } from '@/api/exam/portal/answer'
+import type { ExamPortalExamOverviewRespVO, ExamPortalExamRespVO } from '@/api/exam/portal/exam'
 
-import { getAnswerPage, getExamOverview } from '@/api/exam/portal/exam'
+import { getAnswerPage } from '@/api/exam/portal/answer'
+import { getExamOverview } from '@/api/exam/portal/exam'
 import { DICT_TYPE, ExamPortalExamStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, formatDateTime } from '@/utils/date'
 
@@ -108,7 +106,7 @@ async function handleTick() {
 /** 继续考试 */
 function handleContinue(answerId?: number) {
   if (answerId) {
-    void router.push({ name: 'ExamTakeFull', params: { answerId } })
+    void router.push({ name: 'ExamPortalAnswer', params: { answerId } })
   }
 }
 

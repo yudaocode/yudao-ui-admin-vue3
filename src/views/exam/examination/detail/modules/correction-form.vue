@@ -4,8 +4,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { ExamQuestionOptionStatRespVO } from '@/api/exam/examination/statistics'
 
-import { createCorrection } from '@/api/exam/examination/correction'
 import { getQuestionOptionStat } from '@/api/exam/examination/statistics'
+import { createCorrection } from '@/api/exam/mark'
 import {
   ExamCorrectionFullScoreOptions,
   ExamJudgeAnswerOptions,
@@ -103,13 +103,11 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const { fullScore, reason } = formData.value
     const data = await createCorrection({
+      ...formData.value,
       examinationId: examinationId.value,
       questionId: question.value!.questionId,
-      fullScore,
-      standardAnswer: fullScore ? undefined : buildStandardAnswer(),
-      reason
+      standardAnswer: formData.value.fullScore ? undefined : buildStandardAnswer()
     })
     const summary = `重判 ${data.totalCount} 份：${data.upCount} 份分数上升，${data.downCount} 份分数下降`
     if (data.failCount > 0) {

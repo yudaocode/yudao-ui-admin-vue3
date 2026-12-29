@@ -70,14 +70,17 @@ defineExpose({ open })
     >
       <ElFormItem label="考生">{{ nickname }}</ElFormItem>
       <ElFormItem label="补时" prop="minutes">
+        <template #label>
+          <Tooltip message="单位：分钟" title="补时" />
+        </template>
         <ElInputNumber
           v-model="formData.minutes"
           :max="180"
           :min="1"
           :precision="0"
+          class="!w-full"
           controls-position="right"
         />
-        <span class="ml-10px">分钟</span>
       </ElFormItem>
       <ElFormItem label="补时原因" prop="reason">
         <ElInput

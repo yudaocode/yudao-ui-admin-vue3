@@ -1,6 +1,45 @@
-import type { ExamQuestionOption } from '@/api/exam/question'
+import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/question'
 
 import request from '@/config/axios'
+
+/** 考生端的开考 Request VO */
+export interface ExamPortalAnswerStartReqVO {
+  examinationId: number // 考试编号
+  password?: string // 考场口令
+}
+
+/** 考生端的历史答卷 Response VO */
+export interface ExamPortalAnswerRespVO {
+  id: number // 答卷编号
+  examinationId: number // 考试编号
+  examName?: string // 考试名称
+  attemptIndex: number // 第几次作答
+  submitTime?: Date // 交卷时间
+  submitType?: number // 交卷方式，参见 ExamSubmitTypeEnum 枚举
+  invalid: boolean // 是否违纪作废
+  scoreVisible: boolean // 成绩是否已公布
+  fullScore?: number // 满分
+  totalScore?: number // 成绩；未公布时为空
+  passed?: boolean // 是否及格；未公布时为空
+}
+
+/** 考生端的答卷详情 Response VO */
+export interface ExamPortalAnswerDetailRespVO {
+  id: number // 答卷编号
+  examName: string // 考试名称
+  attemptIndex: number // 第几次作答
+  startTime: Date // 开考时间
+  submitTime?: Date // 交卷时间
+  submitType?: number // 交卷方式，参见 ExamSubmitTypeEnum 枚举
+  fullScore: number // 满分
+  passScore: number // 及格分数
+  totalScore: number // 成绩
+  passed: boolean // 是否及格
+  adjusted: boolean // 成绩是否经过复核调整
+  answerVisible: boolean // 答案与解析是否可见
+  sections: ExamPortalAnswerDetailSectionRespVO[] // 大题列表
+  questions: ExamPortalAnswerDetailQuestionRespVO[] // 试题列表
+}
 
 /** 进入考场 Request VO */
 export interface ExamPortalAnswerEnterReqVO {
@@ -33,7 +72,7 @@ export interface ExamPortalAnswerBaseReqVO {
 
 /** 考场状态 Response VO */
 export interface ExamPortalAnswerStateRespVO {
-  result: number // 结果，参见 ExamTakeResultEnum 枚举
+  result: number // 结果，参见 ExamPortalAnswerResultEnum 枚举
   serverTime: Date // 服务器时间，用于校准倒计时
   deadlineTime?: Date // 答卷的截止时间
   switchCount?: number // 切屏次数
@@ -77,6 +116,37 @@ export interface ExamPortalAnswerNoticeRespVO {
   message?: string // 通知内容
   minutes?: number // 补时，单位：分钟
   createTime: Date // 发送时间
+}
+
+/** 答卷详情的大题 */
+export interface ExamPortalAnswerDetailSectionRespVO {
+  key: string // 大题标识
+  title: string // 大题标题
+  score: number // 得分
+  fullScore: number // 满分
+}
+
+/** 答卷详情的试题 */
+export interface ExamPortalAnswerDetailQuestionRespVO {
+  id: number // 答卷试题编号
+  sectionKey: string // 大题标识
+  sort: number // 卷内序号
+  type: number // 题型，参见 ExamQuestionTypeEnum 枚举
+  fullScore: number // 满分
+  stem: string // 题干
+  options?: ExamQuestionOption[] // 选项列表，按考生看到的顺序
+  userAnswer?: string[] // 作答
+  finalScore?: number // 得分；答案不可见时为空
+  result?: number // 判分结果，参见 ExamAnswerResultEnum 枚举；答案不可见时为空
+  scoreRemark?: string // 判分说明；答案不可见时为空
+  standardAnswer?: ExamQuestionStandardAnswer // 标准答案；答案不可见时为空
+  analysis?: string // 答案解析；答案不可见时为空
+  markRemark?: string // 阅卷评语；答案不可见时为空
+}
+
+/** 开考 */
+export const startAnswer = async (data: ExamPortalAnswerStartReqVO) => {
+  return await request.post<number>({ url: '/exam/portal/answer/start', data })
 }
 
 /** 进入考场 */
@@ -126,5 +196,20 @@ export const submitAnswer = async (data: ExamPortalAnswerBaseReqVO) => {
     data,
     silent: true,
     timeout: 15000
+  })
+}
+
+/** 查询我的历史答卷分页 */
+export const getAnswerPage = async (params: PageParam) => {
+  return await request.get<PageResult<ExamPortalAnswerRespVO>>({
+    url: '/exam/portal/answer/page',
+    params
+  })
+}
+
+/** 查询我的答卷详情 */
+export const getAnswerDetail = async (id: number) => {
+  return await request.get<ExamPortalAnswerDetailRespVO>({
+    url: '/exam/portal/answer/get-detail?id=' + id
   })
 }

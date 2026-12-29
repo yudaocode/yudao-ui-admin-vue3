@@ -90,8 +90,12 @@ onMounted(async () => {
 <template>
   <div v-loading="loading" class="min-h-300px">
     <ElEmpty v-if="!loading && list.length === 0" description="还没有证书，通过考试后自动颁发" />
-    <div class="certificate-list">
-      <div v-for="item in list" :key="item.id" class="certificate-card">
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-16px">
+      <div
+        v-for="item in list"
+        :key="item.id"
+        class="overflow-hidden rounded-8px border border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-bg-color)] text-14px"
+      >
         <div class="relative cursor-pointer" @click="detailRef?.open(item)">
           <ExamCertificateView
             :background-key="item.templateSnapshot.backgroundKey"
@@ -139,21 +143,4 @@ onMounted(async () => {
 
   <!-- 证书弹窗 -->
   <ExamCertificateDetail ref="detailRef" />
-  <!-- TODO @AI：下面的要 unocss 掉么？ -->
 </template>
-
-<style lang="scss" scoped>
-.certificate-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
-}
-
-.certificate-card {
-  overflow: hidden;
-  font-size: 14px;
-  background-color: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-}
-</style>

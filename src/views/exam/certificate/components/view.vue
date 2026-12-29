@@ -1,6 +1,5 @@
 <!-- 证书的 HTML 预览：固定排版，与导出的 PDF 一致 -->
 <script lang="ts" setup>
-// TODO DONE @AI：是不是不用前缀噢？；已按目录去冗余前缀重命名为 view.vue，导出名 ExamCertificateView 不变
 import { useElementSize } from '@vueuse/core'
 
 import background1 from '@/assets/exam/certificate/background-1.png'
@@ -84,7 +83,7 @@ function getElementStyle(item: CertificateElement) {
 </script>
 
 <template>
-  <div ref="containerRef" class="certificate-view">
+  <div ref="containerRef" class="relative aspect-[297/210] w-full overflow-hidden">
     <img :src="theme.background" alt="证书底图" class="block h-full w-full" />
     <!-- 印章在文字下层 -->
     <img v-if="sealUrl" :src="sealUrl" alt="印章" class="absolute left-[69.5%] top-[73%] w-[11%]" />
@@ -97,12 +96,3 @@ function getElementStyle(item: CertificateElement) {
     ></span>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.certificate-view {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  aspect-ratio: 297 / 210;
-}
-</style>

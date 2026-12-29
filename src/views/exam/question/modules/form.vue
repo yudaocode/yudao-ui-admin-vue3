@@ -32,7 +32,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}试题`)
 const formLoading = ref(false)
-// TODO DONE @AI：defaultOptions、defaultScoreRule 为什么不直接内嵌到 defaultData 呀？然后“默认数据；使用时 cloneDeep”应该不需要注释哇；；已将默认选项、判分规则内嵌到 defaultData，删除两个独立常量与多余的类型导入，并去掉末尾注释
 const defaultData: Partial<ExamQuestionSaveReqVO> = {
   knowledgeId: 0,
   type: ExamQuestionTypeEnum.SINGLE,
@@ -374,7 +373,7 @@ defineExpose({ open })
         <template #label>
           <Tooltip message="有错选时不得分" title="漏选规则" />
         </template>
-        <ElSelect v-model="formData.scoreRule!.partialScoreMode" class="!w-200px">
+        <ElSelect v-model="formData.scoreRule!.partialScoreMode" class="!w-full">
           <ElOption
             v-for="item in ExamPartialScoreModeOptions"
             :key="item.value"

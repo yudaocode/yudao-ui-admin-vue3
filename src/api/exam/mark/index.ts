@@ -80,6 +80,23 @@ export interface ExamMarkAdjustRespVO {
   newPassStatus: number // 考生的新考核结果，参见 ExamPassStatusEnum 枚举
 }
 
+/** 试题勘误 Request VO */
+export interface ExamCorrectionSaveReqVO {
+  examinationId: number // 考试编号
+  questionId: number // 试题编号
+  fullScore: boolean // 是否全员满分，包含未作答的考生
+  standardAnswer?: ExamQuestionStandardAnswer // 修正后的答案，不是全员满分时必填
+  reason: string // 勘误原因
+}
+
+/** 试题勘误结果 Response VO */
+export interface ExamCorrectionResultRespVO {
+  totalCount: number // 重新判分的答卷数
+  upCount: number // 分数上升的答卷数
+  downCount: number // 分数下降的答卷数
+  failCount: number // 处理失败的答卷数；可以重新执行，不会重复计分
+}
+
 /** 阅卷流水 Response VO */
 export interface ExamMarkRecordRespVO {
   id: number // 编号
@@ -159,6 +176,14 @@ export const finishAnswer = async (answerId: number) => {
 /** 改分 */
 export const adjustScore = async (data: ExamMarkAdjustReqVO) => {
   return await request.put<ExamMarkAdjustRespVO>({ url: '/exam/mark/adjust', data })
+}
+
+/** 执行勘误 */
+export const createCorrection = async (data: ExamCorrectionSaveReqVO) => {
+  return await request.post<ExamCorrectionResultRespVO>({
+    url: '/exam/mark/create-correction',
+    data
+  })
 }
 
 /** 查询答卷的阅卷流水列表 */

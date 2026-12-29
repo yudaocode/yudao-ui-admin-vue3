@@ -1,17 +1,18 @@
 <!-- 考场的单道试题 -->
 <script lang="ts" setup>
-import type { TakeAnswer } from './use-answer-queue'
+// TODO @AI：question？
+import type { AnswerDraft } from './use-answer-queue'
 
 import type { ExamPortalAnswerEnterQuestionRespVO } from '@/api/exam/portal/answer'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { ExamAnswerForm } from '@/views/exam/question/components'
 
-defineOptions({ name: 'ExamTakeQuestion' })
+defineOptions({ name: 'ExamAnswerQuestion' })
 
 defineProps<{
   question: ExamPortalAnswerEnterQuestionRespVO // 试题
-  answer: TakeAnswer // 作答
+  answer: AnswerDraft // 作答
   total: number // 总题数
   disabled: boolean // 是否锁定作答
   offline: boolean // 是否断网；断网时不能上传附件
@@ -24,7 +25,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div :id="`exam-question-${question.id}`" class="take-question" @focusout="emit('blur')">
+  <div :id="`exam-question-${question.id}`" class="answer-question" @focusout="emit('blur')">
     <div class="flex flex-wrap items-center gap-10px">
       <DictTag :type="DICT_TYPE.EXAM_QUESTION_TYPE" :value="question.type" />
       <span>第 {{ question.sort }} / {{ total }} 题</span>
@@ -44,7 +45,7 @@ const emit = defineEmits<{
         {{ answer.flagged ? '取消标记' : '标记' }}
       </ElButton>
     </div>
-    <div v-dompurify-html="question.stem" class="take-question__stem"></div>
+    <div v-dompurify-html="question.stem" class="answer-question__stem"></div>
     <ExamAnswerForm
       :allow-attachment="question.allowAttachment"
       :attachment-disabled="offline"
@@ -59,7 +60,7 @@ const emit = defineEmits<{
 </template>
 
 <style lang="scss" scoped>
-.take-question {
+.answer-question {
   font-size: 16px;
 
   &__stem {

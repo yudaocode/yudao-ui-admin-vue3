@@ -1,8 +1,8 @@
 <!-- 考生回看自己的答卷；答案不可见时，接口不返回逐题得分、答案与解析 -->
 <script lang="ts" setup>
-import type { ExamPortalAnswerDetailRespVO } from '@/api/exam/portal/exam'
+import type { ExamPortalAnswerDetailRespVO } from '@/api/exam/portal/answer'
 
-import { getAnswerDetail } from '@/api/exam/portal/exam'
+import { getAnswerDetail } from '@/api/exam/portal/answer'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getDictLabel } from '@/utils/dict'

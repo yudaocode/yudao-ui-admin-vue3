@@ -82,8 +82,12 @@ onMounted(loadData)
 
 <template>
   <div v-loading="loading">
-    <div class="overview">
-      <div v-for="item in overviewItems" :key="item.label" class="overview__item">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-12px">
+      <div
+        v-for="item in overviewItems"
+        :key="item.label"
+        class="rounded-6px bg-[var(--el-fill-color-light)] p-12px text-center"
+      >
         <div class="text-[var(--el-text-color-secondary)]">{{ item.label }}</div>
         <div class="mt-6px h-28px text-20px font-bold">{{ item.value }}</div>
       </div>
@@ -166,18 +170,3 @@ onMounted(loadData)
   <!-- 勘误弹窗 -->
   <CorrectionForm ref="correctionFormRef" @success="loadData" />
 </template>
-
-<style lang="scss" scoped>
-.overview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 12px;
-
-  &__item {
-    padding: 12px;
-    text-align: center;
-    background-color: var(--el-fill-color-light);
-    border-radius: 6px;
-  }
-}
-</style>

@@ -13,8 +13,7 @@ const route = useRoute()
 const answerId = ref(parseId(route.params.answerId)!)
 const scene = ref(route.query.scene)
 
-// 同路由切换答卷编号或场景时同步刷新
-// TODO @AI：注释风格？
+/** 同路由切换答卷编号或场景时同步刷新 */
 watch(
   () => [route.params.answerId, route.query.scene],
   ([value, nextScene]) => {

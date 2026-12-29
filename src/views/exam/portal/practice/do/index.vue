@@ -1,6 +1,7 @@
 <!-- 刷题 -->
 <script lang="ts" setup>
-// TODO @AI：感觉要拆分下？
+// TODO DONE @AI：感觉要拆分下？；已拆分为 modules/practice-header.vue（题库、模式、本次统计与进度）与 modules/practice-question.vue（题面、作答、判分结果与自评），本页只保留会话、取题、提交与切题
+// TODO @AI：这个叫 DO 会不会有点奇怪噢；
 import type {
   ExamPortalPracticeAnswerRespVO,
   ExamPortalPracticeQuestionRespVO,
@@ -19,14 +20,11 @@ import { updateFavorite } from '@/api/exam/portal/user-question'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
 import { getTenantId } from '@/utils/auth'
-import {
-  DICT_TYPE,
-  ExamAnswerResultEnum,
-  ExamPracticeModeEnum,
-  ExamQuestionTypeEnum
-} from '@/utils/constants'
+import { ExamAnswerResultEnum, ExamPracticeModeEnum, ExamQuestionTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
-import { ExamAnswerForm, ExamQuestionView } from '@/views/exam/question/components'
+
+import PracticeHeader from './modules/practice-header.vue'
+import PracticeQuestion from './modules/practice-question.vue'
 
 defineOptions({ name: 'ExamPracticeDo' })
 
@@ -48,6 +46,7 @@ const userStore = useUserStore()
 const bankId = parseId(route.params.bankId) || undefined // 题库编号；为空表示全部错题
 const mode = Number(route.query.mode) || ExamPracticeModeEnum.ORDER // 刷题模式
 const sessionKey = `exam:practice:${getTenantId()}:${userStore.getUser.id}:${bankId ?? 0}:${mode}` // 会话的暂存键，按租户、用户隔离
+const backPath = (window.history.state?.back as null | string) || '/exam/portal/practice' // 结束后返回的来源页：题库练习或我的题本
 
 const containerRef = ref<HTMLElement>() // 专注模式的全屏容器
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef)
@@ -65,8 +64,6 @@ const questionId = computed(() => session.value?.questionIds[index.value])
 const result = computed(() =>
   questionId.value ? session.value?.results[questionId.value] : undefined
 )
-const isEssay = computed(() => question.value?.type === ExamQuestionTypeEnum.ESSAY)
-const waitJudge = computed(() => result.value?.result === ExamAnswerResultEnum.NONE)
 const modeName = computed(() => {
   if (mode === ExamPracticeModeEnum.WRONG) {
     return '错题重练'
@@ -253,7 +250,7 @@ async function handleClose() {
     await document.exitFullscreen()
   }
   tagsViewStore.delView(router.currentRoute.value)
-  await router.push('/exam/portal/practice')
+  await router.push(backPath)
 }
 
 /** 初始化 */
@@ -268,124 +265,40 @@ onMounted(async () => {
 <template>
   <div ref="containerRef" class="practice">
     <ContentWrap>
-      <div class="flex flex-wrap items-center gap-12px">
-        <span v-if="session" class="text-16px font-bold">
-          {{ session.bankName || '全部错题' }}
-        </span>
-        <ElTag>{{ modeName }}</ElTag>
-        <span class="text-[var(--el-text-color-secondary)]">
-          本次已答 {{ summary.answered }} 题，答对 {{ summary.right }} 题
-        </span>
-        <div class="ml-auto">
-          <ElButton @click="toggleFullscreen">
-            {{ isFullscreen ? '退出专注' : '专注模式' }}
-          </ElButton>
-          <ElButton @click="handleClose">结束刷题</ElButton>
-        </div>
-      </div>
-      <ElProgress
-        v-if="total > 0"
-        :percentage="Math.round(((index + 1) / total) * 100)"
-        class="mt-12px"
-      >
-        {{ index + 1 }} / {{ total }}
-      </ElProgress>
+      <PracticeHeader
+        :answered="summary.answered"
+        :bank-name="session?.bankName"
+        :fullscreen="isFullscreen"
+        :index="index"
+        :loaded="!!session"
+        :mode-name="modeName"
+        :right="summary.right"
+        :total="total"
+        @close="handleClose"
+        @toggle-fullscreen="toggleFullscreen"
+      />
     </ContentWrap>
 
     <ContentWrap>
-      <div v-loading="loading" class="practice__main">
+      <div v-loading="loading" class="min-h-320px">
         <ElEmpty v-if="!loading && total === 0" description="没有可以练习的试题">
           <ElButton @click="handleClose">返回</ElButton>
         </ElEmpty>
         <ElResult v-else-if="questionFailed" icon="warning" title="试题加载失败">
           <template #extra><ElButton @click="getQuestion">重 试</ElButton></template>
         </ElResult>
-        <template v-else-if="question">
-          <div class="mb-16px flex flex-wrap items-center gap-10px">
-            <DictTag :type="DICT_TYPE.EXAM_QUESTION_TYPE" :value="question.type" />
-            <DictTag :type="DICT_TYPE.EXAM_QUESTION_DIFFICULTY" :value="question.difficulty" />
-            <div class="ml-auto">
-              <ElButton link type="primary" @click="handleFavorite">
-                <Icon :icon="question.favorite ? 'ep:star-filled' : 'ep:star'" class="mr-4px" />
-                {{ question.favorite ? '取消收藏' : '收藏' }}
-              </ElButton>
-            </div>
-          </div>
-
-          <!-- 已判分：展示答案与解析 -->
-          <template v-if="result">
-            <ExamQuestionView
-              :analysis="result.analysis"
-              :standard-answer="result.standardAnswer"
-              :options="question.options"
-              :show-type="false"
-              :stem="question.stem"
-              :type="question.type"
-              :user-answer="result.userAnswer"
-            />
-            <div
-              v-if="!result.standardAnswer"
-              class="mt-10px text-[var(--el-text-color-secondary)]"
-            >
-              答案与解析将在考试公布答案后可见
-            </div>
-            <div class="mt-16px flex flex-wrap items-center gap-12px">
-              <template v-if="waitJudge">
-                <span>对照参考答案，这道题你答对了吗？</span>
-                <ElButton :loading="submitting" type="success" @click="handleSelfJudge(true)">
-                  答对了
-                </ElButton>
-                <ElButton
-                  :loading="submitting"
-                  class="!ml-0"
-                  type="danger"
-                  @click="handleSelfJudge(false)"
-                >
-                  答错了
-                </ElButton>
-              </template>
-              <template v-else>
-                <DictTag :type="DICT_TYPE.EXAM_ANSWER_RESULT" :value="result.result" />
-                <span v-if="result.wrong" class="text-[var(--el-text-color-secondary)]">
-                  <template v-if="mode === ExamPracticeModeEnum.WRONG">
-                    连续答对 {{ result.rightStreak }} / 3 次，满 3 次自动移出错题本
-                  </template>
-                  <template v-else-if="result.result === ExamAnswerResultEnum.RIGHT">
-                    该题仍在错题本中，可在错题重练中移出
-                  </template>
-                  <template v-else>已加入错题本</template>
-                </span>
-                <span
-                  v-else-if="mode === ExamPracticeModeEnum.WRONG"
-                  class="text-[var(--el-color-success)]"
-                >
-                  已掌握，移出错题本
-                </span>
-              </template>
-            </div>
-          </template>
-          <!-- 未作答 -->
-          <template v-else>
-            <div v-dompurify-html="question.stem" class="practice__stem"></div>
-            <ExamAnswerForm
-              v-model="userAnswer"
-              :blank-count="question.blankCount"
-              :disabled="submitting"
-              :options="question.options"
-              :type="question.type"
-              @change="handleChange"
-            />
-            <ElButton
-              :disabled="userAnswer.length === 0 && !isEssay"
-              :loading="submitting"
-              class="mt-16px"
-              type="primary"
-              @click="handleSubmit"
-            >
-              {{ isEssay ? '查看参考答案' : '提交答案' }}
-            </ElButton>
-          </template>
-        </template>
+        <PracticeQuestion
+          v-else-if="question"
+          v-model="userAnswer"
+          :mode="mode"
+          :question="question"
+          :result="result"
+          :submitting="submitting"
+          @change="handleChange"
+          @favorite="handleFavorite"
+          @self-judge="handleSelfJudge"
+          @submit="handleSubmit"
+        />
       </div>
       <div v-if="total > 0" class="mt-20px flex justify-between">
         <ElButton :disabled="index === 0" @click="handleMove(-1)">上一题</ElButton>
@@ -399,31 +312,10 @@ onMounted(async () => {
 </template>
 
 <style lang="scss" scoped>
-.practice {
-  // 专注模式下，全屏容器默认没有背景和滚动
-  &:fullscreen {
-    padding: 24px max(24px, calc((100vw - 1000px) / 2));
-    overflow: auto;
-    background-color: var(--el-bg-color-page);
-  }
-
-  &__main {
-    min-height: 320px;
-  }
-
-  &__stem {
-    margin-bottom: 16px;
-    font-size: 16px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-
-    :deep(p) {
-      margin: 0;
-    }
-
-    :deep(img) {
-      max-width: 100%;
-    }
-  }
+// 专注模式下，全屏容器默认没有背景和滚动
+.practice:fullscreen {
+  padding: 24px max(24px, calc((100vw - 1000px) / 2));
+  overflow: auto;
+  background-color: var(--el-bg-color-page);
 }
 </style>

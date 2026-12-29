@@ -34,9 +34,7 @@ const backgrounds: Record<string, string> = {
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}证书模板`)
 const formLoading = ref(false)
-
-// TODO DONE @AI：是不是不用方法。这个 agents md 里强调下噢；代码风格的一致性；已去掉 getDefaultData()，对齐 DeptForm 与 codegen form.vue.vm 改为 defaultData 常量，规则写入 AGENTS.md
-const defaultData: ExamCertificateTemplateSaveReqVO = {
+const defaultData: Partial<ExamCertificateTemplateSaveReqVO> = {
   name: '',
   organizationName: '',
   backgroundKey: ExamCertificateBackgroundEnum.CLASSIC,
@@ -46,7 +44,7 @@ const defaultData: ExamCertificateTemplateSaveReqVO = {
   status: CommonStatusEnum.ENABLE,
   remark: ''
 }
-const formData = ref<ExamCertificateTemplateSaveReqVO>({ ...defaultData })
+const formData = ref<Partial<ExamCertificateTemplateSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
   name: [
     { required: true, whitespace: true, message: '模板名称不能为空', trigger: 'blur' },
@@ -116,7 +114,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value
+    const data = formData.value as ExamCertificateTemplateSaveReqVO
     await (data.id ? updateCertificateTemplate(data) : createCertificateTemplate(data))
     message.success('操作成功')
     dialogVisible.value = false
@@ -144,7 +142,7 @@ defineExpose({ open })
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="80px"
+      label-width="100px"
     >
       <ElRow :gutter="24">
         <ElCol :span="11">
@@ -175,41 +173,41 @@ defineExpose({ open })
             </div>
           </ElFormItem>
           <ElFormItem label="印章" prop="sealUrl">
-            <div>
-              <ImageUpload
-                v-model="formData.sealUrl"
-                :accept="['png']"
-                :max-size="0.2"
-                directory="exam"
-                height="90px"
-                width="90px"
+            <template #label>
+              <Tooltip
+                message="仅为视觉装饰，不具备电子签章法律效力；PNG 格式，不超过 200KB"
+                title="印章"
               />
-              <!-- TODO @AI：tips 都检查下，agents md； -->
-              <div class="text-12px leading-20px text-[var(--el-text-color-secondary)]">
-                仅为视觉装饰，不具备电子签章法律效力；PNG 格式，不超过 200KB
-              </div>
-            </div>
+            </template>
+            <ImageUpload
+              v-model="formData.sealUrl"
+              :accept="['png']"
+              :max-size="0.2"
+              directory="exam"
+              height="90px"
+              width="90px"
+            />
           </ElFormItem>
-          <!-- TODO @AI：宽度，批量都检查下 -->
           <ElFormItem label="编号前缀" prop="noPrefix">
             <ElInput
               v-model="formData.noPrefix"
-              class="!w-240px"
+              class="!w-full"
               placeholder="例如 SAFE"
-              @input="formData.noPrefix = formData.noPrefix.toUpperCase()"
+              @input="formData.noPrefix = formData.noPrefix?.toUpperCase()"
             />
           </ElFormItem>
           <ElFormItem label="有效天数" prop="validDays">
+            <template #label>
+              <Tooltip message="单位：天，0 表示永久有效" title="有效天数" />
+            </template>
             <ElInputNumber
               v-model="formData.validDays"
               :max="3650"
               :min="0"
               :precision="0"
+              class="!w-full"
               controls-position="right"
             />
-            <!-- TODO @AI：tips 都检查下，agents md； -->
-            <!-- TODO @AI：宽度，批量都检查下 -->
-            <span class="ml-10px">天，0 表示永久有效</span>
           </ElFormItem>
           <ElFormItem label="备注" prop="remark">
             <ElInput v-model="formData.remark" placeholder="请输入备注" type="textarea" />
@@ -225,7 +223,8 @@ defineExpose({ open })
                 ...ExamCertificateExampleTexts,
                 certificateNo: `证书编号：${formData.noPrefix || 'SAFE'}20261224000001`,
                 issueDate: previewIssueDate,
-                organizationName: formData.organizationName || ExamCertificateExampleTexts.organizationName
+                organizationName:
+                  formData.organizationName || ExamCertificateExampleTexts.organizationName
               }"
             />
           </div>
@@ -240,5 +239,4 @@ defineExpose({ open })
       <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
-  <!-- TODO DONE @AI：unocss 简化掉？；已改用 UnoCSS 原子类（选中态按条件切换边框与文字颜色），删除整个 <style> 块 -->
 </template>

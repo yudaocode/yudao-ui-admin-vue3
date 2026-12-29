@@ -3,15 +3,15 @@ import { Layout } from '@/utils/router-helper'
 const routes: AppRouteRecordRaw[] = [
   // 全屏考场：不使用后台布局
   {
-    path: '/exam/portal/take/:answerId(\\d+)',
-    name: 'ExamTakeFull',
+    path: '/exam/portal/answer/:answerId(\\d+)',
+    name: 'ExamPortalAnswer',
     meta: {
       title: '在线考场',
       noCache: true,
       hidden: true,
       noTagsView: true
     },
-    component: () => import('@/views/exam/portal/take/index.vue')
+    component: () => import('@/views/exam/portal/answer/index.vue')
   },
   {
     path: '/exam',

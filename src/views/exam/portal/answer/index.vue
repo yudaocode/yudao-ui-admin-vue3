@@ -1,6 +1,5 @@
 <!-- 全屏考场 -->
 <script lang="ts" setup>
-// TODO @AI：按照之前讨论的，这个叫 take，还是 answer 啥的呀？
 import type {
   ExamPortalAnswerEnterQuestionRespVO,
   ExamPortalAnswerEnterRespVO,
@@ -19,20 +18,24 @@ import {
 } from '@/api/exam/portal/answer'
 import { useUserStore } from '@/store/modules/user'
 import { getTenantId } from '@/utils/auth'
-import { ExamEventTypeEnum, ExamQuestionTypeEnum, ExamTakeResultEnum } from '@/utils/constants'
+import {
+  ExamEventTypeEnum,
+  ExamPortalAnswerResultEnum,
+  ExamQuestionTypeEnum
+} from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
 import AnswerCard from './modules/answer-card.vue'
-import TakeQuestion from './modules/take-question.vue'
+import AnswerQuestion from './modules/answer-question.vue'
 import { useAnswerQueue } from './modules/use-answer-queue'
 import { useSwitchMonitor } from './modules/use-switch-monitor'
 
-defineOptions({ name: 'ExamTakeFull' })
+defineOptions({ name: 'ExamPortalAnswer' })
 
 const HEARTBEAT_MS = 30 * 1000 // 心跳间隔
 
-type TakePhase = 'loading' | 'error' | 'answering' | 'kicked' | 'submitted'
+type AnswerPhase = 'loading' | 'error' | 'answering' | 'kicked' | 'submitted'
 
 const route = useRoute()
 const router = useRouter()
@@ -41,7 +44,7 @@ const userStore = useUserStore()
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
 
 const answerId = parseId(route.params.answerId)! // 路由已限制为数字
-const phase = ref<TakePhase>('loading') // 考场阶段
+const phase = ref<AnswerPhase>('loading') // 考场阶段
 const errorMessage = ref('') // 进入考场失败的原因
 const entering = ref(false) // 是否正在进入考场
 const submitting = ref(false) // 是否交卷中
@@ -76,7 +79,7 @@ const {
   resume,
   clear
 } = useAnswerQueue(
-  `exam:take:${getTenantId()}:${userStore.getUser.id}:${answerId}`,
+  `exam:answer:${getTenantId()}:${userStore.getUser.id}:${answerId}`,
   async (items) => {
     const token = sessionToken
     const data = await saveAnswerList({ answerId, sessionToken: token, items })
@@ -86,7 +89,7 @@ const {
     }
     online.value = true
     handleState(data)
-    return data.result === ExamTakeResultEnum.OK
+    return data.result === ExamPortalAnswerResultEnum.OK
   }
 )
 const { flush: flushSwitch } = useSwitchMonitor(
@@ -164,11 +167,11 @@ function handleState(data: ExamPortalAnswerStateRespVO) {
     return
   }
   applyState(data)
-  if (data.result === ExamTakeResultEnum.KICKED) {
+  if (data.result === ExamPortalAnswerResultEnum.KICKED) {
     phase.value = 'kicked'
     clearTimers()
     pause()
-  } else if (data.result === ExamTakeResultEnum.SUBMITTED) {
+  } else if (data.result === ExamPortalAnswerResultEnum.SUBMITTED) {
     void handleSubmitted()
   }
 }
@@ -179,7 +182,7 @@ async function handleEnter() {
   try {
     const data = await enterAnswer({ answerId })
     online.value = true
-    if (data.result === ExamTakeResultEnum.SUBMITTED) {
+    if (data.result === ExamPortalAnswerResultEnum.SUBMITTED) {
       handleState(data)
       return
     }
@@ -240,7 +243,7 @@ async function handleHeartbeat() {
   if (data) {
     handleState(data)
   }
-  if (data?.result === ExamTakeResultEnum.OK) {
+  if (data?.result === ExamPortalAnswerResultEnum.OK) {
     void flush()
     void flushSwitch()
   }
@@ -256,7 +259,7 @@ async function handleSwitch() {
     return
   }
   handleState(data)
-  if (data.result === ExamTakeResultEnum.OK && maxSwitchCount.value > 0) {
+  if (data.result === ExamPortalAnswerResultEnum.OK && maxSwitchCount.value > 0) {
     message.warning(
       `已切屏 ${switchCount.value} 次，达到 ${maxSwitchCount.value} 次后将自动交卷，请勿离开考场`
     )
@@ -350,7 +353,7 @@ async function submit(auto: boolean) {
     }
     const token = sessionToken
     const data = await submitAnswer({ answerId, sessionToken: token })
-    if (data.result === ExamTakeResultEnum.KICKED) {
+    if (data.result === ExamPortalAnswerResultEnum.KICKED) {
       if (token === sessionToken) {
         handleState(data)
       }
@@ -477,7 +480,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-loading="phase === 'loading'" class="exam-take">
+  <div v-loading="phase === 'loading'" class="exam-answer">
     <!-- 进入失败 -->
     <ElResult
       v-if="phase === 'error'"
@@ -522,9 +525,9 @@ onBeforeUnmount(() => {
     </ElResult>
     <!-- 答题 -->
     <template v-else-if="paper">
-      <header class="exam-take__header">
+      <header class="exam-answer__header">
         <div class="min-w-0 flex-1">
-          <h1 class="exam-take__title">{{ paper.examName }}</h1>
+          <h1 class="exam-answer__title">{{ paper.examName }}</h1>
           <div class="truncate text-13px text-[var(--el-text-color-secondary)]">
             {{ paper.nickname }}
             <template v-if="paper.deptName"> · {{ paper.deptName }}</template>
@@ -539,13 +542,13 @@ onBeforeUnmount(() => {
           次
         </span>
         <span
-          class="exam-take__countdown"
+          class="exam-answer__countdown"
           :class="{ 'is-urgent': remainingMs < 5 * 60 * 1000 }"
           :title="`截止时间：${formatDateTime(deadline)}`"
         >
           {{ countdownText }}
         </span>
-        <ElButton class="exam-take__card-button" @click="cardVisible = true">答题卡</ElButton>
+        <ElButton class="exam-answer__card-button" @click="cardVisible = true">答题卡</ElButton>
         <ElButton @click="toggleFullscreen">{{ isFullscreen ? '退出全屏' : '全屏' }}</ElButton>
         <ElTooltip
           :content="`${formatDate(paper.minSubmitTime, 'HH:mm:ss')} 后可以交卷`"
@@ -569,8 +572,8 @@ onBeforeUnmount(() => {
         title="考试时间已到，正在自动交卷，请不要关闭页面。"
         type="warning"
       />
-      <div class="exam-take__body">
-        <aside class="exam-take__aside">
+      <div class="exam-answer__body">
+        <aside class="exam-answer__aside">
           <AnswerCard
             :answers="answers"
             :current-id="currentId"
@@ -579,7 +582,7 @@ onBeforeUnmount(() => {
             @select="handleSelect"
           />
         </aside>
-        <main class="exam-take__main">
+        <main class="exam-answer__main">
           <div class="mb-16px flex items-center justify-between gap-12px">
             <span class="text-[var(--el-text-color-secondary)]">
               共 {{ questions.length }} 题，满分 {{ paper.fullScore }} 分，还有
@@ -590,8 +593,12 @@ onBeforeUnmount(() => {
               <ElRadioButton value="all">整卷</ElRadioButton>
             </ElRadioGroup>
           </div>
-          <div v-for="question in visibleQuestions" :key="question.id" class="exam-take__question">
-            <TakeQuestion
+          <div
+            v-for="question in visibleQuestions"
+            :key="question.id"
+            class="exam-answer__question"
+          >
+            <AnswerQuestion
               :answer="answers[question.id]"
               :disabled="locked"
               :offline="!online"
@@ -661,7 +668,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss" scoped>
-.exam-take {
+.exam-answer {
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -736,7 +743,7 @@ onBeforeUnmount(() => {
 }
 
 @media (width <= 900px) {
-  .exam-take {
+  .exam-answer {
     &__aside {
       display: none;
     }

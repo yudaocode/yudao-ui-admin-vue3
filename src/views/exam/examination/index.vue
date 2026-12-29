@@ -301,7 +301,6 @@ onMounted(handleQuery)
             </ElButton>
           </template>
           <template v-else>
-            <!-- TODO DONE @AI：详情是不是应该在名字上就够了，这里不用重复噢；其它界面也检查下；；已删除操作列的「详情」，从考试名称进入，操作列收窄到 220；已检查 bank、question、paper、mark、certificate、portal 列表页，均无名称可点又重复放详情的情况（mark 的「批改 / 查看」、portal 的「查看答卷」是该行唯一入口，保留） -->
             <template v-if="scope.row.displayStatus !== ExamDisplayStatusEnum.ARCHIVED">
               <ElButton
                 v-hasPermi="['exam:examination:update']"

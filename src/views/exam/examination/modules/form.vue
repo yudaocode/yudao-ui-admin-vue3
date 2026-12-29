@@ -6,6 +6,7 @@ import type { ExamExaminationSaveReqVO } from '@/api/exam/examination'
 import type { ExamPaperRespVO } from '@/api/exam/paper'
 
 import { createExam, getExam, updateExam } from '@/api/exam/examination'
+import { cloneDeep } from '@/utils'
 import {
   ExamStandardAnswerVisibleTypeEnum,
   ExamStandardAnswerVisibleTypeOptions,
@@ -24,15 +25,6 @@ import { ExamPaperSelect } from '@/views/exam/paper/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
 
-/** 表单数据：新增时试卷、及格分数、起止时间为空 */
-type ExamFormData = Omit<
-  ExamExaminationSaveReqVO,
-  'endTime' | 'paperId' | 'passScore' | 'startTime'
-> &
-  Partial<Pick<ExamExaminationSaveReqVO, 'endTime' | 'paperId' | 'passScore' | 'startTime'>> & {
-    paperName?: string // 试卷名称；已发布时展示，试卷停用后也能回显
-  }
-
 defineOptions({ name: 'ExamExaminationForm' })
 const emit = defineEmits<{ success: [] }>()
 
@@ -46,41 +38,34 @@ const scorePublished = ref(false) // 是否已公布成绩；已公布时，公�
 const hasPassword = ref(false) // 是否已设置口令
 const paper = ref<ExamPaperRespVO>() // 选中的试卷，由试卷选择器同步
 
-/** 默认的表单数据 */
-function getDefaultData(): ExamFormData {
-  return {
-    name: '',
-    categoryId: 0,
-    paperId: undefined,
-    notice: '',
-    startTime: undefined,
-    endTime: undefined,
-    durationMinutes: 60,
-    lateLimitMinutes: 0,
-    minSubmitMinutes: 0,
-    passScore: undefined,
-    maxAttempts: 1,
-    scoreStrategy: ExamScoreStrategyEnum.HIGHEST,
-    scopeType: ExamScopeTypeEnum.ALL,
-    scopeDeptIds: [],
-    scopeUserIds: [],
-    passwordRequired: false,
-    accessPassword: '',
-    markerUserIds: [],
-    anonymousMark: true,
-    antiCheatConfig: {
-      shuffleQuestion: true,
-      shuffleOption: true,
-      maxSwitchCount: 5,
-      singleSession: true
-    },
-    scoreVisibleType: ExamScoreVisibleTypeEnum.IMMEDIATE,
-    standardAnswerVisibleType: ExamStandardAnswerVisibleTypeEnum.AFTER_EXAM,
-    certificateTemplateId: undefined
-  }
+const defaultData: Partial<ExamExaminationSaveReqVO> & { paperName?: string } = {
+  name: '',
+  categoryId: 0,
+  notice: '',
+  durationMinutes: 60,
+  lateLimitMinutes: 0,
+  minSubmitMinutes: 0,
+  maxAttempts: 1,
+  scoreStrategy: ExamScoreStrategyEnum.HIGHEST,
+  scopeType: ExamScopeTypeEnum.ALL,
+  scopeDeptIds: [],
+  scopeUserIds: [],
+  passwordRequired: false,
+  accessPassword: '',
+  markerUserIds: [],
+  anonymousMark: true,
+  antiCheatConfig: {
+    shuffleQuestion: true,
+    shuffleOption: true,
+    maxSwitchCount: 5,
+    singleSession: true
+  },
+  scoreVisibleType: ExamScoreVisibleTypeEnum.IMMEDIATE,
+  standardAnswerVisibleType: ExamStandardAnswerVisibleTypeEnum.AFTER_EXAM
 }
-
-const formData = ref<ExamFormData>(getDefaultData())
+const formData = ref<Partial<ExamExaminationSaveReqVO> & { paperName?: string }>(
+  cloneDeep(defaultData)
+)
 const needMarker = computed(
   () => !!paper.value && paper.value.objectiveScore < paper.value.totalScore
 ) // 是否有需要人工阅卷的试题
@@ -114,7 +99,7 @@ const formRules = computed<FormRules>(() => ({
       validator: (_rule, value: number, callback) => {
         const { durationMinutes } = formData.value
         callback(
-          durationMinutes > 0 && value > durationMinutes
+          !!durationMinutes && value > durationMinutes
             ? new Error('最短交卷时间不能大于作答限时')
             : undefined
         )
@@ -201,7 +186,7 @@ function resetForm() {
   scorePublished.value = false
   hasPassword.value = false
   paper.value = undefined
-  formData.value = getDefaultData()
+  formData.value = cloneDeep(defaultData)
   formRef.value?.clearValidate()
 }
 
@@ -447,10 +432,10 @@ defineExpose({ open })
       <ElRow :gutter="16">
         <ElCol :span="12">
           <ElFormItem label="乱序">
-            <ElCheckbox v-model="formData.antiCheatConfig.shuffleQuestion" :disabled="published">
+            <ElCheckbox v-model="formData.antiCheatConfig!.shuffleQuestion" :disabled="published">
               试题乱序
             </ElCheckbox>
-            <ElCheckbox v-model="formData.antiCheatConfig.shuffleOption" :disabled="published">
+            <ElCheckbox v-model="formData.antiCheatConfig!.shuffleOption" :disabled="published">
               选项乱序
             </ElCheckbox>
           </ElFormItem>
@@ -461,7 +446,7 @@ defineExpose({ open })
               <Tooltip message="超过后自动收卷；0 表示只记录，不收卷" title="切屏上限" />
             </template>
             <ElInputNumber
-              v-model="formData.antiCheatConfig.maxSwitchCount"
+              v-model="formData.antiCheatConfig!.maxSwitchCount"
               :disabled="published"
               :min="0"
               :precision="0"
@@ -472,7 +457,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="单设备作答">
-            <ElSwitch v-model="formData.antiCheatConfig.singleSession" :disabled="published" />
+            <ElSwitch v-model="formData.antiCheatConfig!.singleSession" :disabled="published" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

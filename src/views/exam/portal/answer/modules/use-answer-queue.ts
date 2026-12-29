@@ -4,7 +4,7 @@ import type {
 } from '@/api/exam/portal/answer'
 
 /** 单题作答 */
-export interface TakeAnswer {
+export interface AnswerDraft {
   id: number // 答卷试题编号
   userAnswer: string[] // 作答
   flagged: boolean // 是否标记疑难
@@ -22,7 +22,7 @@ export const useAnswerQueue = (
   storageKey: string,
   save: (items: ExamPortalAnswerItemReqVO[]) => Promise<boolean>
 ) => {
-  const answers = ref<Record<number, TakeAnswer>>({}) // 试题编号与作答的映射
+  const answers = ref<Record<number, AnswerDraft>>({}) // 试题编号与作答的映射
   const pendingIds = ref(new Set<number>()) // 还未保存到服务器的试题编号
   const saving = ref(false) // 是否保存中
   const failed = ref(false) // 最近一次保存是否失败
@@ -32,7 +32,7 @@ export const useAnswerQueue = (
   let sending: Promise<boolean> | undefined // 进行中的保存
 
   /** 查询还未保存的作答 */
-  function getPendingItems(): TakeAnswer[] {
+  function getPendingItems(): AnswerDraft[] {
     return [...pendingIds.value].map((id) => ({ ...answers.value[id] }))
   }
 
@@ -73,7 +73,7 @@ export const useAnswerQueue = (
   }
 
   /** 修改作答或标记：立即写入本机，延迟后保存 */
-  function change(id: number, value: Partial<TakeAnswer>, delay = 0) {
+  function change(id: number, value: Partial<AnswerDraft>, delay = 0) {
     if (!answers.value[id]) {
       return
     }
@@ -102,7 +102,7 @@ export const useAnswerQueue = (
   }
 
   /** 发送作答；发送期间又修改的，等待下一次保存 */
-  async function send(items: TakeAnswer[]) {
+  async function send(items: AnswerDraft[]) {
     saving.value = true
     try {
       if (!(await save(items))) {
