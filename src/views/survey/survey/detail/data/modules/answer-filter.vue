@@ -1,0 +1,229 @@
+<!-- 答卷的题目筛选条件 -->
+<script lang="ts" setup>
+import type { SurveyOption } from '@/api/survey/types'
+
+import type { FilterForm, FilterRule } from '../utils'
+
+import { toPlainText } from '@/utils'
+import { SurveyQuestionTypeEnum } from '@/utils/constants'
+
+import { useDataContext } from '../use-data-context'
+import {
+  createFilterForm,
+  getFilterCols,
+  getFilterOpLabel,
+  getFilterRows,
+  getFilterRule,
+  getFilterValueTip,
+  MAX_FILTER_COUNT,
+  MAX_FILTER_VALUE_LENGTH
+} from '../utils'
+
+defineOptions({ name: 'SurveyDataAnswerFilter' })
+defineProps<{
+  disabled?: boolean // 是否停用，所选状态的答卷不支持题目条件时为 true
+}>()
+const forms = defineModel<FilterForm[]>({ required: true })
+
+const { areas, loadAreas, questions } = useDataContext()
+
+const items = computed(() =>
+  forms.value.map((form) => {
+    const question = questions.value.find((item) => item.key === form.questionKey)?.question
+    const cols = question ? getFilterCols(question) : []
+    const rule =
+      question && (cols.length === 0 || form.colKey)
+        ? getFilterRule(question, form.colKey)
+        : undefined
+    return {
+      form,
+      question,
+      rows: question ? getFilterRows(question) : [],
+      cols,
+      rule,
+      options: toPlainOptions(rule?.options)
+    }
+  })
+)
+const areaOptions = computed<any[]>(() => areas.value)
+const cascaderProps = { value: 'key', label: 'label', checkStrictly: true, emitPath: false }
+const areaProps = { value: 'id', label: 'name', checkStrictly: true, emitPath: false }
+
+/** 添加条件 */
+function handleAdd() {
+  forms.value.push(createFilterForm())
+}
+
+/** 按所选的题目与列重置操作符和取值 */
+function resetRule(form: FilterForm, rule?: FilterRule) {
+  form.op = rule?.ops[0] ?? ''
+  form.value = ''
+}
+
+/** 切换题目 */
+async function handleQuestionChange(form: FilterForm) {
+  const question = questions.value.find((item) => item.key === form.questionKey)?.question
+  if (!question) {
+    return
+  }
+  form.rowKey = ''
+  form.colKey = getFilterCols(question)[0]?.key ?? ''
+  resetRule(form, getFilterRule(question, form.colKey))
+  if (question.type === SurveyQuestionTypeEnum.ADDRESS) {
+    await loadAreas()
+  }
+}
+
+/** 转为下拉、级联可用的纯文本选项 */
+function toPlainOptions(
+  options?: SurveyOption[]
+): { children?: any[]; key: string; label: string }[] {
+  return (options ?? []).map((item) => ({
+    key: item.key,
+    label: toPlainText(item.label) || item.key,
+    children: item.children?.length ? toPlainOptions(item.children) : undefined
+  }))
+}
+</script>
+
+<template>
+  <div class="flex flex-col gap-8px">
+    <div v-for="(item, index) in items" :key="index" class="flex flex-wrap items-center gap-8px">
+      <ElSelect
+        v-model="item.form.questionKey"
+        filterable
+        placeholder="选择题目"
+        aria-label="题目"
+        class="!w-260px"
+        @change="handleQuestionChange(item.form)"
+      >
+        <ElOption
+          v-for="question in questions"
+          :key="question.key"
+          :label="question.removed ? `${question.title}（已删除）` : question.title"
+          :value="question.key"
+        />
+      </ElSelect>
+      <ElSelect
+        v-if="item.rows.length"
+        v-model="item.form.rowKey"
+        clearable
+        placeholder="任意行"
+        aria-label="矩阵行"
+        :empty-values="[null, undefined, '']"
+        :value-on-clear="''"
+        class="!w-150px"
+      >
+        <ElOption v-for="row in item.rows" :key="row.key" :label="row.label" :value="row.key" />
+      </ElSelect>
+      <ElSelect
+        v-if="item.cols.length && item.question"
+        v-model="item.form.colKey"
+        aria-label="列"
+        class="!w-150px"
+        @change="resetRule(item.form, getFilterRule(item.question, item.form.colKey))"
+      >
+        <ElOption v-for="col in item.cols" :key="col.key" :label="col.label" :value="col.key" />
+      </ElSelect>
+      <template v-if="item.rule">
+        <ElSelect
+          v-if="item.rule.ops.length > 1"
+          v-model="item.form.op"
+          aria-label="比较方式"
+          class="!w-110px"
+        >
+          <ElOption
+            v-for="op in item.rule.ops"
+            :key="op"
+            :label="getFilterOpLabel(op, item.rule.control)"
+            :value="op"
+          />
+        </ElSelect>
+        <span v-else class="text-13px text-[var(--el-text-color-secondary)]">
+          {{ getFilterOpLabel(item.rule.ops[0], item.rule.control) }}
+        </span>
+        <ElSelect
+          v-if="item.rule.control === 'select'"
+          v-model="item.form.value"
+          filterable
+          placeholder="选择选项"
+          aria-label="选项"
+          class="!w-220px"
+        >
+          <ElOption
+            v-for="option in item.options"
+            :key="option.key"
+            :label="option.label"
+            :value="option.key"
+          />
+        </ElSelect>
+        <ElCascader
+          v-else-if="item.rule.control === 'cascader'"
+          v-model="item.form.value"
+          filterable
+          :options="item.options"
+          :props="cascaderProps"
+          placeholder="选择任意一级"
+          class="!w-220px"
+        />
+        <ElCascader
+          v-else-if="item.rule.control === 'area'"
+          :model-value="item.form.value ? Number(item.form.value) : undefined"
+          filterable
+          :options="areaOptions"
+          :props="areaProps"
+          placeholder="选择任意一级地区"
+          class="!w-220px"
+          @update:model-value="(value) => (item.form.value = String(value ?? ''))"
+        />
+        <ElDatePicker
+          v-else-if="item.rule.control === 'date' || item.rule.control === 'booking'"
+          v-model="item.form.value"
+          type="date"
+          :value-format="item.rule.control === 'booking' ? 'YYYYMMDD' : 'YYYY-MM-DD'"
+          :clearable="false"
+          placeholder="选择日期"
+          class="!w-220px"
+        />
+        <ElTimePicker
+          v-else-if="item.rule.control === 'time'"
+          v-model="item.form.value"
+          format="HH:mm"
+          value-format="HH:mm"
+          :clearable="false"
+          placeholder="选择时间"
+          class="!w-220px"
+        />
+        <ElInput
+          v-else
+          v-model="item.form.value"
+          :type="item.rule.control === 'number' ? 'number' : 'text'"
+          :maxlength="MAX_FILTER_VALUE_LENGTH"
+          :placeholder="
+            item.rule.control === 'number' && item.question
+              ? `输入${getFilterValueTip(item.question)}`
+              : '输入内容'
+          "
+          class="!w-220px"
+        />
+      </template>
+      <ElButton link type="danger" @click="forms.splice(index, 1)">移除</ElButton>
+    </div>
+    <div class="flex items-center gap-8px">
+      <ElButton
+        link
+        type="primary"
+        :disabled="disabled || forms.length >= MAX_FILTER_COUNT || questions.length === 0"
+        @click="handleAdd"
+      >
+        <Icon icon="ep:plus" class="mr-5px" />添加题目条件
+      </ElButton>
+      <span class="text-12px text-[var(--el-text-color-secondary)]">
+        <template v-if="disabled">
+          作废与甄别淘汰的答卷不支持题目条件，已添加的条件会自动移除
+        </template>
+        <template v-else>最多 {{ MAX_FILTER_COUNT }} 条，需同时满足；只匹配有效答卷</template>
+      </span>
+    </div>
+  </div>
+</template>

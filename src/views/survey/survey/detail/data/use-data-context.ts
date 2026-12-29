@@ -1,0 +1,168 @@
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
+// TODO @AI：可以没有这个么？先讨论，因为 yudao 貌似一般没这个。有没类似的模块，采用了这个方式呀。
+
+import type { SurveyRespVO } from '@/api/survey/survey'
+import type { SurveyAnswerColumnRespVO } from '@/api/survey/answer'
+import type { SurveyQuestion, SurveySchema } from '@/api/survey/types'
+import type { SurveyStatisticsOverviewRespVO } from '@/api/survey/statistics'
+import type { AreaNodeRespVO } from '@/api/system/area'
+
+import type { DataView, AnswerPreset } from './utils'
+
+import { getSurveyAnswerColumnList } from '@/api/survey/answer'
+import { getSurveyStatisticsOverview } from '@/api/survey/statistics'
+import { getSurveyVersion } from '@/api/survey/survey'
+import { getAreaTree } from '@/api/system/area'
+import { toPlainText } from '@/utils'
+import { parseSchema } from '@/views/survey/components/schema'
+
+const SCHEMA_BATCH_SIZE = 6 // 同时加载的版本内容数
+
+/** 历次版本合并后的题目 */
+export interface DataQuestion {
+  key: string // 题目 Key
+  title: string // 标题
+  removed: boolean // 当前版本是否已移除
+  question: SurveyQuestion // 合并后的定义，含历史版本已删除的选项、行与列
+}
+
+/** 数据页签的共享状态 */
+interface DataContext {
+  surveyId: ComputedRef<number> // 问卷编号
+  survey: ComputedRef<SurveyRespVO> // 问卷
+  overview: Ref<SurveyStatisticsOverviewRespVO | undefined> // 概览
+  anonymous: ComputedRef<boolean> // 答卷是否按匿名处理，决定小时、渠道、设备与部门维度是否可用
+  evaluationEnabled: ComputedRef<boolean> // 是否有版本启用了测评
+  columns: Ref<SurveyAnswerColumnRespVO[]> // 答卷题目列
+  questions: ComputedRef<DataQuestion[]> // 历次版本合并后的题目
+  preset: Ref<AnswerPreset | undefined> // 从其它视图带到答卷列表的筛选
+  loadOverview: () => Promise<void> // 刷新概览
+  loadSchemas: (versions: number[]) => Promise<void> // 加载版本内容，已加载的跳过
+  getSchema: (version: number) => SurveySchema | undefined // 获取已加载的版本内容
+  getChannelName: (code: string | null) => string // 渠道名称，找不到时返回渠道码；匿名答卷没有渠道，返回空串
+  areas: Ref<AreaNodeRespVO[]> // 地区树，调用 loadAreas 后可用
+  loadAreas: () => Promise<void> // 加载地区树，已加载时跳过
+  resolveArea: (code: string) => string | undefined // 行政码转地区名
+  navigate: (view: DataView, preset?: AnswerPreset) => void // 切换视图
+}
+
+const DATA_CONTEXT_KEY: InjectionKey<DataContext> = Symbol('survey-data-context')
+
+/** 创建数据页签的共享状态 */
+export function useDataProvider(
+  props: { survey: SurveyRespVO; surveyId: number },
+  onNavigate: (view: DataView) => void
+) {
+  const loading = ref(true) // 首次加载完成前不渲染视图
+  const failed = ref(false)
+  const overview = ref<SurveyStatisticsOverviewRespVO>()
+  const columns = shallowRef<SurveyAnswerColumnRespVO[]>([])
+  const schemas = shallowReactive(new Map<number, SurveySchema>()) // 版本号 → 内容
+  const areas = shallowRef<AreaNodeRespVO[]>([])
+  const preset = ref<AnswerPreset>()
+
+  const anonymous = computed(() => !!overview.value?.anonymous)
+  const evaluationEnabled = computed(() => columns.value.some((item) => item.evaluationEnabled))
+  const areaNames = computed(() => {
+    const names = new Map<string, string>()
+    const nodes = [...areas.value]
+    while (nodes.length > 0) {
+      const node = nodes.pop()!
+      names.set(String(node.id), node.name)
+      nodes.push(...(node.children ?? []))
+    }
+    return names
+  })
+  // 矩阵按行拆列，只有第一列带题目；当前版本的行排在前面，因此第一列的 removed 就是整道题是否已移除
+  const questions = computed<DataQuestion[]>(() =>
+    columns.value.flatMap(({ key, question, removed }) =>
+      question ? { key, title: toPlainText(question.title), removed, question } : []
+    )
+  )
+
+  /** 刷新概览 */
+  async function loadOverview() {
+    overview.value = await getSurveyStatisticsOverview({ surveyId: props.surveyId })
+  }
+
+  /** 加载版本内容，分批请求 */
+  async function loadSchemas(versionNumbers: number[]) {
+    const missing = [...new Set(versionNumbers)].filter((version) => !schemas.has(version))
+    for (let i = 0; i < missing.length; i += SCHEMA_BATCH_SIZE) {
+      const list = await Promise.all(
+        missing
+          .slice(i, i + SCHEMA_BATCH_SIZE)
+          .map((version) => getSurveyVersion(props.surveyId, version))
+      )
+      list.forEach((item) => {
+        if (item) {
+          schemas.set(item.version, parseSchema(item.content))
+        }
+      })
+    }
+  }
+
+  /** 加载题目列与概览 */
+  async function load() {
+    loading.value = true
+    failed.value = false
+    try {
+      const [columnList] = await Promise.all([
+        getSurveyAnswerColumnList(props.surveyId),
+        loadOverview()
+      ])
+      columns.value = columnList
+    } catch {
+      failed.value = true
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /** 加载地区树 */
+  async function loadAreas() {
+    if (areas.value.length === 0) {
+      areas.value = await getAreaTree()
+    }
+  }
+
+  /** 切换视图 */
+  function navigate(view: DataView, value?: AnswerPreset) {
+    preset.value = value
+    onNavigate(view)
+  }
+
+  provide(DATA_CONTEXT_KEY, {
+    surveyId: computed(() => props.surveyId),
+    survey: computed(() => props.survey),
+    overview,
+    anonymous,
+    evaluationEnabled,
+    columns,
+    questions,
+    preset,
+    loadOverview,
+    loadSchemas,
+    getSchema: (version) => schemas.get(version),
+    getChannelName: (code) =>
+      overview.value?.channels.find((item) => item.code === code)?.name ?? code ?? '',
+    areas,
+    loadAreas,
+    resolveArea: (code) => areaNames.value.get(code),
+    navigate
+  })
+  return {
+    failed,
+    load,
+    loading
+  }
+}
+
+/** 使用数据页签的共享状态 */
+export function useDataContext(): DataContext {
+  const context = inject(DATA_CONTEXT_KEY)
+  if (!context) {
+    throw new Error('useDataContext 必须在数据页签内使用')
+  }
+  return context
+}

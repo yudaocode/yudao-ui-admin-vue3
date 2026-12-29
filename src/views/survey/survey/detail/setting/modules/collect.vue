@@ -1,0 +1,419 @@
+<!-- 收集设置：填写身份、时间总量、防重与结果页 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { SurveySettingRespVO, SurveySettingUpdateCollectReqVO } from '@/api/survey/survey'
+
+import { updateSurveyCollectSetting } from '@/api/survey/survey'
+import {
+  DICT_TYPE,
+  SurveyAccessModeEnum,
+  SurveyIpLimitPeriodEnum,
+  SurveyStatusEnum,
+  SurveyResultTypeEnum,
+  SurveyRespondentScopeEnum
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { isUrl } from '@/utils/validator'
+
+import SurveySettingPanel from '../../modules/setting-panel.vue'
+import { useSettingContext, useSettingForm } from '../../use-setting-context'
+import {
+  applyAccessModeDefaults,
+  applyIpLimit,
+  applyResultTypeDefaults,
+  isIdentifiedAccessMode,
+  MAX_LIMIT_COUNT
+} from './collect-form'
+
+defineOptions({ name: 'SurveySettingCollect' })
+
+const ACCESS_MODE_TIPS: Record<number, string> = {
+  [SurveyAccessModeEnum.PUBLIC]: '任何人打开链接即可填写',
+  [SurveyAccessModeEnum.PASSWORD]: '输入密码后填写，打开和提交时各验证一次',
+  [SurveyAccessModeEnum.WHITELIST]: '仅名单内的外部人员可以填写，名单在「投放」中维护',
+  [SurveyAccessModeEnum.PRIVATE]: '员工登录后台后，在「我的问卷」中填写'
+}
+const IP_PERIODS = [
+  { label: '总共', value: SurveyIpLimitPeriodEnum.TOTAL },
+  { label: '每分钟', value: SurveyIpLimitPeriodEnum.MINUTE },
+  { label: '每小时', value: SurveyIpLimitPeriodEnum.HOUR },
+  { label: '每天', value: SurveyIpLimitPeriodEnum.DAY }
+]
+const RESPONDENT_SCOPES = [
+  { label: '全体员工', value: SurveyRespondentScopeEnum.ALL },
+  { label: '指定员工', value: SurveyRespondentScopeEnum.SPECIFIED }
+]
+
+const { survey, readonly, save, setting } = useSettingContext()
+const { formData, resetForm } = useSettingForm(buildForm)
+
+const formRef = ref<FormInstance>()
+const anonymous = computed(() => setting.value.anonymous)
+const internal = computed(() => formData.value.accessMode === SurveyAccessModeEnum.PRIVATE)
+const limitable = computed(() => isIdentifiedAccessMode(formData.value.accessMode)) // 公开与密码访问没有稳定身份，不能按人限次
+const ipLimited = computed({
+  get: () => formData.value.collect.ipLimitCount !== null,
+  set: (value) => applyIpLimit(formData.value.collect, value)
+}) // 是否限制同一 IP 的填写次数
+const resultTypes = computed(() => [
+  {
+    value: SurveyResultTypeEnum.THANKS,
+    label: '感谢语',
+    disabledReason: getResultTypeDisabledReason(SurveyResultTypeEnum.THANKS)
+  },
+  {
+    value: SurveyResultTypeEnum.REDIRECT,
+    label: '跳转链接',
+    disabledReason: getResultTypeDisabledReason(SurveyResultTypeEnum.REDIRECT)
+  },
+  {
+    value: SurveyResultTypeEnum.VOTE,
+    label: '投票结果',
+    disabledReason: getResultTypeDisabledReason(SurveyResultTypeEnum.VOTE)
+  },
+  {
+    value: SurveyResultTypeEnum.EVALUATION,
+    label: '测评结果',
+    disabledReason: getResultTypeDisabledReason(SurveyResultTypeEnum.EVALUATION)
+  }
+])
+const formRules = computed<FormRules>(() => ({
+  accessMode: [{ required: true, message: '填写身份不能为空', trigger: 'change' }],
+  endTime: [{ validator: validateEndTime, trigger: 'change' }],
+  maxAnswerCount: [{ validator: validateMaxAnswerCount, trigger: 'change' }],
+  'collect.password': [{ validator: validatePassword, trigger: 'blur' }],
+  'collect.redirectUrl': [{ validator: validateRedirectUrl, trigger: 'blur' }]
+}))
+
+/** 构造表单 */
+function buildForm(data: SurveySettingRespVO) {
+  const { hasPassword: _hasPassword, ...collect } = data.collect
+  return {
+    accessMode: data.accessMode,
+    respondentScope: data.respondentScope,
+    perRespondentLimit: data.perRespondentLimit,
+    startTime: data.startTime,
+    endTime: data.endTime,
+    maxAnswerCount: data.maxAnswerCount || null, // 0 表示不限，展示为空
+    collect: {
+      ...collect,
+      captchaEnabled: Boolean(collect.captchaEnabled),
+      ownerMailEnabled: Boolean(collect.ownerMailEnabled),
+      password: ''
+    }
+  }
+}
+
+/** 结果页不可选的原因 */
+function getResultTypeDisabledReason(type: number) {
+  if (type === SurveyResultTypeEnum.VOTE && anonymous.value) {
+    return '匿名问卷不支持公开投票结果'
+  }
+  if (type === SurveyResultTypeEnum.EVALUATION && !setting.value.evaluation?.enabled) {
+    return '请先在「测评计分」中启用测评'
+  }
+  return undefined
+}
+
+/** 校验截止时间 */
+function validateEndTime(_rule: unknown, value: Date | null, callback: (error?: Error) => void) {
+  const { startTime } = formData.value
+  const invalid = value && startTime && Number(value) <= Number(startTime)
+  callback(invalid ? new Error('截止时间必须晚于开始时间') : undefined)
+}
+
+/** 校验回收上限：0 或留空为不限，否则须为正整数 */
+function validateMaxAnswerCount(
+  _rule: unknown,
+  value: number | null | undefined,
+  callback: (error?: Error) => void
+) {
+  const empty = value === null || value === undefined
+  const valid = empty || (Number.isInteger(value) && value >= 0)
+  callback(valid ? undefined : new Error('回收上限须为正整数，0 或留空表示不限'))
+}
+
+/** 校验访问密码：首次使用密码访问时必填 */
+function validatePassword(_rule: unknown, value: string, callback: (error?: Error) => void) {
+  const missing = !value && !setting.value.collect.hasPassword
+  callback(missing ? new Error('请设置访问密码') : undefined)
+}
+
+/** 校验跳转地址 */
+function validateRedirectUrl(_rule: unknown, value: string, callback: (error?: Error) => void) {
+  const valid = isUrl(value)
+  callback(valid ? undefined : new Error('请输入 http 或 https 地址'))
+}
+
+/** 切换填写身份：带出投放范围、每人次数与防重默认值 */
+function handleAccessModeChange() {
+  applyAccessModeDefaults(formData.value)
+}
+
+/** 切换结果页：外部投票默认开启 IP 限制 */
+function handleResultTypeChange() {
+  applyResultTypeDefaults(formData.value)
+}
+
+/** 保存 */
+async function handleSave() {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  const { collect, ...data } = formData.value
+  const { password, ...collectData } = collect
+  const params: SurveySettingUpdateCollectReqVO = {
+    ...data,
+    maxAnswerCount: data.maxAnswerCount ?? 0,
+    surveyId: setting.value.surveyId,
+    collect: collectData
+  }
+  if (password && data.accessMode === SurveyAccessModeEnum.PASSWORD) {
+    params.collect.password = password
+  }
+  // 提交请求
+  await save(() => updateSurveyCollectSetting(params))
+}
+</script>
+
+<template>
+  <SurveySettingPanel
+    title="收集设置"
+    description="保存后立即对正在收集的问卷生效，无需重新发布"
+    savable
+    @save="handleSave"
+    @reset="resetForm"
+  >
+    <ElAlert
+      v-if="survey.status === SurveyStatusEnum.COLLECTING && !readonly"
+      type="warning"
+      show-icon
+      :closable="false"
+      title="问卷正在收集，修改填写身份或限制会立即影响填写者"
+      class="!mb-16px"
+    />
+    <ElForm
+      ref="formRef"
+      :model="formData"
+      :rules="formRules"
+      :disabled="readonly"
+      label-width="110px"
+      class="max-w-820px pb-72px"
+    >
+      <!-- 填写身份 -->
+      <div class="mb-16px text-14px font-600">填写身份</div>
+      <ElFormItem label="填写身份" prop="accessMode">
+        <ElRadioGroup v-model="formData.accessMode" @change="handleAccessModeChange">
+          <ElRadio
+            v-for="dict in getIntDictOptions(DICT_TYPE.SURVEY_ACCESS_MODE)"
+            :key="dict.value"
+            :value="dict.value"
+          >
+            {{ dict.label }}
+          </ElRadio>
+        </ElRadioGroup>
+        <div class="setting-tip w-full">{{ ACCESS_MODE_TIPS[formData.accessMode] }}</div>
+      </ElFormItem>
+      <ElFormItem
+        v-if="formData.accessMode === SurveyAccessModeEnum.PASSWORD"
+        label="访问密码"
+        prop="collect.password"
+        :required="!setting.collect.hasPassword"
+      >
+        <ElInput
+          v-model="formData.collect.password"
+          show-password
+          autocomplete="new-password"
+          maxlength="32"
+          :placeholder="setting.collect.hasPassword ? '已设置，留空表示不修改' : '请输入访问密码'"
+          class="!w-320px"
+        />
+      </ElFormItem>
+      <ElFormItem v-if="internal" label="投放范围" prop="respondentScope">
+        <ElRadioGroup
+          :model-value="formData.respondentScope ?? undefined"
+          @update:model-value="(value) => (formData.respondentScope = Number(value))"
+        >
+          <ElRadio v-for="item in RESPONDENT_SCOPES" :key="item.value" :value="item.value">
+            {{ item.label }}
+          </ElRadio>
+        </ElRadioGroup>
+        <div
+          v-if="formData.respondentScope === SurveyRespondentScopeEnum.SPECIFIED"
+          class="setting-tip w-full"
+        >
+          在「投放」的填报对象中添加员工
+        </div>
+      </ElFormItem>
+
+      <!-- 时间与数量 -->
+      <div class="mb-16px mt-26px text-14px font-600">时间与数量</div>
+      <ElFormItem label="开始时间" prop="startTime">
+        <ElDatePicker
+          v-model="formData.startTime"
+          type="datetime"
+          value-format="x"
+          placeholder="不限"
+          class="!w-320px"
+        />
+      </ElFormItem>
+      <ElFormItem label="截止时间" prop="endTime">
+        <ElDatePicker
+          v-model="formData.endTime"
+          type="datetime"
+          value-format="x"
+          placeholder="不限"
+          class="!w-320px"
+        />
+      </ElFormItem>
+      <ElFormItem label="回收上限" prop="maxAnswerCount">
+        <ElInputNumber
+          v-model="formData.maxAnswerCount"
+          :min="0"
+          :precision="0"
+          :value-on-clear="null"
+          controls-position="right"
+          placeholder="不限"
+          class="!w-160px"
+        />
+        <span class="ml-8px">份</span>
+        <span class="setting-tip ml-12px">
+          已回收 {{ survey.answerCount }} 份，上限不能小于已回收数；0 或留空表示不限
+        </span>
+      </ElFormItem>
+      <ElFormItem label="停止后提示" prop="collect.closedMessage">
+        <ElInput
+          v-model="formData.collect.closedMessage"
+          maxlength="200"
+          show-word-limit
+          placeholder="暂停、到期或收满后展示给填写者的文字"
+        />
+      </ElFormItem>
+
+      <!-- 防止重复填写 -->
+      <div class="mb-16px mt-26px text-14px font-600">防止重复填写</div>
+      <ElFormItem label="每人次数" prop="perRespondentLimit">
+        <ElInputNumber
+          v-model="formData.perRespondentLimit"
+          :disabled="!limitable"
+          :min="1"
+          :max="MAX_LIMIT_COUNT"
+          :precision="0"
+          :value-on-clear="null"
+          controls-position="right"
+          placeholder="不限"
+          class="!w-160px"
+        />
+        <span class="ml-8px">次</span>
+        <span class="setting-tip ml-12px">
+          {{
+            limitable
+              ? `留空表示不限，最多 ${MAX_LIMIT_COUNT} 次`
+              : '公开和密码访问无法识别填写者，不能按人限制，可使用下方的 IP 限制'
+          }}
+        </span>
+      </ElFormItem>
+      <ElFormItem label="IP 限制">
+        <div class="flex items-center gap-10px">
+          <ElSwitch v-model="ipLimited" :disabled="internal" />
+          <span v-if="internal" class="setting-tip"> 内部问卷按员工账号识别，不使用 IP 限制 </span>
+          <template v-else-if="ipLimited">
+            <span>同一 IP</span>
+            <ElSelect v-model="formData.collect.ipLimitPeriod" class="!w-110px">
+              <ElOption
+                v-for="item in IP_PERIODS"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+            <span>最多</span>
+            <ElInputNumber
+              v-model="formData.collect.ipLimitCount"
+              :min="1"
+              :max="MAX_LIMIT_COUNT"
+              :precision="0"
+              :value-on-clear="1"
+              controls-position="right"
+              class="!w-120px"
+            />
+            <span>次</span>
+            <span class="setting-tip">可填 1 至 {{ MAX_LIMIT_COUNT }}</span>
+          </template>
+        </div>
+      </ElFormItem>
+      <ElFormItem label="滑块验证">
+        <ElSwitch v-model="formData.collect.captchaEnabled" :disabled="internal" />
+        <span class="setting-tip ml-10px">
+          {{ internal ? '员工已登录，不需要滑块验证' : '提交前拖动滑块，减少机器填写' }}
+        </span>
+      </ElFormItem>
+
+      <!-- 提交之后 -->
+      <div class="mb-16px mt-26px text-14px font-600">提交之后</div>
+      <ElFormItem label="结果页">
+        <ElRadioGroup v-model="formData.collect.resultType" @change="handleResultTypeChange">
+          <ElTooltip
+            v-for="item in resultTypes"
+            :key="item.value"
+            :content="item.disabledReason"
+            :disabled="!item.disabledReason"
+          >
+            <ElRadio :value="item.value" :disabled="!!item.disabledReason">
+              {{ item.label }}
+            </ElRadio>
+          </ElTooltip>
+        </ElRadioGroup>
+      </ElFormItem>
+      <ElFormItem
+        v-if="formData.collect.resultType === SurveyResultTypeEnum.REDIRECT"
+        label="跳转地址"
+        prop="collect.redirectUrl"
+        required
+      >
+        <ElInput v-model="formData.collect.redirectUrl" maxlength="500" placeholder="https://" />
+      </ElFormItem>
+      <ElFormItem
+        v-else-if="formData.collect.resultType === SurveyResultTypeEnum.VOTE"
+        label="展示题目"
+      >
+        <div class="setting-tip w-full">
+          提交后公开全部选择、评分、量表、NPS、滑块、排序，以及矩阵单选、多选、量表和评分题的统计结果
+        </div>
+        <div v-if="!internal" class="setting-tip w-full">
+          外部投票默认开启 IP 限制，可在「防止重复填写」中调整
+        </div>
+      </ElFormItem>
+      <ElFormItem label="提交成功提示" prop="collect.resultMessage">
+        <ElInput
+          v-model="formData.collect.resultMessage"
+          type="textarea"
+          :rows="2"
+          maxlength="500"
+          show-word-limit
+          placeholder="感谢您的填写"
+        />
+      </ElFormItem>
+
+      <!-- 通知 -->
+      <div class="mb-16px mt-26px text-14px font-600">通知</div>
+      <ElFormItem label="邮件通知">
+        <ElSwitch v-model="formData.collect.ownerMailEnabled" />
+        <span class="setting-tip ml-10px">
+          收到新答卷时，发送到负责人（{{ survey.ownerName }}）的系统账号邮箱
+        </span>
+      </ElFormItem>
+    </ElForm>
+  </SurveySettingPanel>
+</template>
+
+<style lang="scss" scoped>
+.setting-tip {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--el-text-color-secondary);
+}
+</style>

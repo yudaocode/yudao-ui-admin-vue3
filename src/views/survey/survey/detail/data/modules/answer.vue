@@ -1,0 +1,532 @@
+<!-- 数据：答卷列表 -->
+<script lang="ts" setup>
+import type { FilterForm } from '../utils'
+import type { SurveyAnswerPageReqVO, SurveyAnswerRespVO } from '@/api/survey/answer'
+import type { AnswerPrintTemplate } from '@/views/survey/components/print'
+
+import {
+  deleteSurveyAnswer,
+  getSurveyAnswerListByIds,
+  getSurveyAnswerPage
+} from '@/api/survey/answer'
+import { TableColumnSetting } from '@/components/table'
+import { DICT_TYPE, SurveyQuestionTypeEnum, SurveyAnswerStatusEnum } from '@/utils/constants'
+import { DEFAULT_TIME_RANGE, defaultShortcuts, formatDate, formatDateTime } from '@/utils/date'
+import { getIntDictOptions } from '@/utils/dict'
+import { checkPermi } from '@/utils/permission'
+import { SurveyPrint } from '@/views/survey/components/print'
+import { getQuestionMap, readKey } from '@/views/survey/components/schema'
+import {
+  canWriteSurvey,
+  formatAnswer,
+  formatAnswerDuration,
+  formatStatNumber,
+  isSurveyOwner
+} from '@/views/survey/utils'
+
+import { useDataContext } from '../use-data-context'
+import { isQuestionFilterSupported, useAnswerQuery } from '../use-answer-query'
+import { isFilterComplete, toAnswerFilter } from '../utils'
+import DataAnswerDetail from './answer-detail.vue'
+import DataAnswerExport from './answer-export.vue'
+import DataAnswerFilter from './answer-filter.vue'
+import DataAnswerStatusForm from './answer-status-form.vue'
+
+defineOptions({ name: 'SurveyDataAnswer' })
+
+const DEFAULT_QUESTION_COLUMNS = 8 // 默认展示的题目列数
+const MAX_BATCH = 500 // 单次最多处理的答卷数
+const MAX_PRINT = 100 // 单次最多打印的答卷数
+const FIXED_COLUMNS = [
+  { prop: '$endTime', label: '提交时间' },
+  { prop: '$user', label: '提交人' },
+  { prop: '$dept', label: '部门' },
+  { prop: '$channel', label: '渠道' },
+  { prop: '$status', label: '状态' },
+  { prop: '$duration', label: '用时' },
+  { prop: '$score', label: '测评得分' },
+  { prop: '$version', label: '版本', visible: false },
+  { prop: '$remark', label: '处理备注', visible: false }
+]
+
+const message = useMessage()
+const {
+  columns,
+  getChannelName,
+  getSchema,
+  loadAreas,
+  loadOverview,
+  loadSchemas,
+  overview,
+  preset,
+  survey,
+  questions,
+  resolveArea,
+  surveyId
+} = useDataContext()
+
+const { appliedParams, changePage, failed, list, loading, query, reload, total } = useAnswerQuery(
+  async (params) => {
+    const data = await getSurveyAnswerPage(params)
+    await loadSchemas(data.list.map((item) => item.version))
+    return data
+  }
+)
+const actionLoading = ref(false)
+const selection = ref<SurveyAnswerRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 20,
+  status: preset.value?.status,
+  channelCode: undefined as string | undefined,
+  endTime: [] as string[]
+})
+const filterForms = ref<FilterForm[]>([])
+const focusKey = ref(preset.value?.questionKey) // 从统计跳转时固定展示的题目
+const tableRef = ref<{ clearSelection: () => void }>()
+const columnRef = ref<InstanceType<typeof TableColumnSetting>>()
+const detailRef = ref<InstanceType<typeof DataAnswerDetail>>()
+const statusFormRef = ref<InstanceType<typeof DataAnswerStatusForm>>()
+const printRef = ref<InstanceType<typeof SurveyPrint>>()
+
+const questionFilterDisabled = computed(() => !isQuestionFilterSupported(queryParams.status))
+const canUpdate = computed(
+  () => canWriteSurvey(survey.value.permissionLevel) && checkPermi(['survey:answer:update'])
+)
+const canDelete = computed(
+  () => isSurveyOwner(survey.value.permissionLevel) && checkPermi(['survey:answer:delete'])
+)
+const questionColumns = computed(() => {
+  let visibleCount = 0
+  return columns.value.map((column) => ({
+    ...column,
+    prop: column.rowKey ? `${column.key}.${column.rowKey}` : column.key,
+    label: column.removed ? `${column.title}（已删除）` : column.title,
+    visible: !column.removed && ++visibleCount <= DEFAULT_QUESTION_COLUMNS
+  }))
+})
+const settingColumns = computed(() => [...FIXED_COLUMNS, ...questionColumns.value])
+const answerTexts = computed(() => {
+  const result = new Map<number, Record<string, string>>()
+  for (const row of list.value) {
+    const schema = getSchema(row.version)
+    const questionMap = schema && getQuestionMap(schema)
+    const texts: Record<string, string> = {}
+    for (const { key, prop, rowKey } of questionColumns.value) {
+      const question = questionMap?.get(key)
+      if (question) {
+        texts[prop] = formatAnswer(question, readKey(row.answers, key), { rowKey, resolveArea })
+      }
+    }
+    result.set(row.id, texts)
+  }
+  return result
+})
+const invalidatable = computed(() =>
+  selection.value.filter((item) => item.status === SurveyAnswerStatusEnum.VALID)
+)
+const recoverable = computed(() =>
+  selection.value.filter((item) => item.status === SurveyAnswerStatusEnum.INVALID)
+)
+
+/** 列是否展示 */
+function isVisible(prop: string, questionKey?: string) {
+  return !!columnRef.value?.isVisible(prop) || (!!questionKey && questionKey === focusKey.value)
+}
+
+/** 按表单内容构建查询参数 */
+function buildParams(filters?: string): SurveyAnswerPageReqVO {
+  return {
+    ...queryParams,
+    surveyId: surveyId.value,
+    endTime: queryParams.endTime?.length ? queryParams.endTime : undefined,
+    filters
+  }
+}
+
+/** 刷新列表，沿用最近一次提交的条件 */
+function getList() {
+  return reload({
+    pageNo: queryParams.pageNo,
+    pageSize: queryParams.pageSize
+  })
+}
+
+/** 翻页，沿用已生效的条件 */
+function handlePageChange() {
+  return changePage({ pageNo: queryParams.pageNo, pageSize: queryParams.pageSize })
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  const forms = questionFilterDisabled.value ? [] : filterForms.value
+  const filters = forms.map((form) => ({
+    form,
+    question: questions.value.find((item) => item.key === form.questionKey)?.question
+  }))
+  if (filters.some(({ form, question }) => !isFilterComplete(form, question))) {
+    message.warning('请补全或移除未填写完整的题目条件')
+    return
+  }
+  queryParams.pageNo = 1
+  clearSelection()
+  return query(
+    buildParams(
+      filters.length
+        ? JSON.stringify(filters.map(({ form, question }) => toAnswerFilter(form, question!)))
+        : undefined
+    )
+  )
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  Object.assign(queryParams, {
+    status: undefined,
+    channelCode: undefined,
+    endTime: []
+  })
+  filterForms.value = []
+  focusKey.value = undefined
+  return handleQuery()
+}
+
+/** 清空选中 */
+function clearSelection() {
+  selection.value = []
+  tableRef.value?.clearSelection()
+}
+
+/** 答卷变更后刷新列表与概览 */
+async function handleChanged() {
+  clearSelection()
+  await Promise.all([getList(), loadOverview(), detailRef.value?.refresh()])
+}
+
+/** 作废或恢复 */
+function handleStatus(status: number, rows: SurveyAnswerRespVO[]) {
+  if (rows.length > MAX_BATCH) {
+    message.warning(`单次最多处理 ${MAX_BATCH} 份答卷`)
+    return
+  }
+  statusFormRef.value?.open(status, rows)
+}
+
+/** 删除 */
+async function handleDelete(row: SurveyAnswerRespVO) {
+  try {
+    await message.delConfirm(
+      `${row.anonymous ? '该答卷' : `答卷 ${row.id} `}删除后不能恢复，确定删除吗？`
+    )
+  } catch {
+    return
+  }
+  actionLoading.value = true
+  try {
+    await deleteSurveyAnswer(row.id)
+    message.success('删除成功')
+    detailRef.value?.close()
+    if (list.value.length === 1 && queryParams.pageNo > 1) {
+      queryParams.pageNo--
+    }
+    await handleChanged()
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 打印答卷，按列表中的选择顺序 */
+async function handlePrint(template: AnswerPrintTemplate, ids: number[]) {
+  if (ids.length > MAX_PRINT) {
+    message.warning(`单次最多打印 ${MAX_PRINT} 份答卷`)
+    return
+  }
+  actionLoading.value = true
+  try {
+    const data = await getSurveyAnswerListByIds(surveyId.value, ids)
+    const answers = ids
+      .flatMap((id) => data.filter((item) => item.id === id))
+      .filter((item) => template === 'registration' || !!item.evaluation)
+    if (answers.length === 0) {
+      message.warning(template === 'evaluation' ? '所选答卷没有测评结果' : '所选答卷已不存在')
+      return
+    }
+    if (answers.length < ids.length) {
+      message.warning(`${ids.length - answers.length} 份答卷已删除或没有测评结果，不会打印`)
+    }
+    await loadAddressNames()
+    await printRef.value?.printAnswers({
+      title: survey.value.title,
+      template,
+      answers,
+      resolveArea
+    })
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 问卷有省市区题时加载地区名称 */
+async function loadAddressNames() {
+  if (questions.value.some((item) => item.question.type === SurveyQuestionTypeEnum.ADDRESS)) {
+    await loadAreas()
+  }
+}
+
+/** 所选状态不支持题目条件时移除已添加的条件 */
+watch(questionFilterDisabled, (disabled) => {
+  if (disabled) {
+    filterForms.value = []
+  }
+})
+
+/** 初始化 */
+onMounted(async () => {
+  preset.value = undefined
+  await Promise.all([handleQuery(), loadAddressNames()])
+})
+</script>
+
+<template>
+  <div class="p-16px">
+    <!-- 筛选 -->
+    <ElForm :inline="true" class="-mb-6px">
+      <ElFormItem label="状态">
+        <ElSelect v-model="queryParams.status" clearable placeholder="全部状态" class="!w-140px">
+          <ElOption
+            v-for="dict in getIntDictOptions(DICT_TYPE.SURVEY_ANSWER_STATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="渠道">
+        <ElSelect
+          v-model="queryParams.channelCode"
+          clearable
+          filterable
+          allow-create
+          placeholder="选择或输入渠道码"
+          class="!w-180px"
+        >
+          <ElOption
+            v-for="item in overview?.channels"
+            :key="item.code"
+            :label="item.name"
+            :value="item.code"
+          />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="提交时间">
+        <ElDatePicker
+          v-model="queryParams.endTime"
+          type="daterange"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          :default-time="DEFAULT_TIME_RANGE"
+          :shortcuts="defaultShortcuts"
+          class="!w-240px"
+        />
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</ElButton>
+        <ElButton @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</ElButton>
+      </ElFormItem>
+    </ElForm>
+    <DataAnswerFilter v-model="filterForms" :disabled="questionFilterDisabled" class="mb-12px" />
+
+    <!-- 操作 -->
+    <div class="mb-12px flex flex-wrap items-center gap-8px">
+      <template v-if="canUpdate">
+        <ElButton
+          type="danger"
+          plain
+          :disabled="invalidatable.length === 0"
+          @click="handleStatus(SurveyAnswerStatusEnum.INVALID, invalidatable)"
+        >
+          批量作废
+        </ElButton>
+        <ElButton
+          class="!ml-0"
+          :disabled="recoverable.length === 0"
+          @click="handleStatus(SurveyAnswerStatusEnum.VALID, recoverable)"
+        >
+          批量恢复
+        </ElButton>
+      </template>
+      <ElDropdown
+        :disabled="selection.length === 0"
+        @command="
+          (command) =>
+            handlePrint(
+              command,
+              selection.map((item) => item.id)
+            )
+        "
+      >
+        <ElButton :disabled="selection.length === 0" :loading="actionLoading">批量打印</ElButton>
+        <template #dropdown>
+          <ElDropdownMenu>
+            <ElDropdownItem command="registration">报名表</ElDropdownItem>
+            <ElDropdownItem command="evaluation">测评报告</ElDropdownItem>
+          </ElDropdownMenu>
+        </template>
+      </ElDropdown>
+      <DataAnswerExport
+        v-hasPermi="['survey:answer:export']"
+        :ids="selection.map((item) => item.id)"
+        :params="appliedParams"
+        :total="loading || failed ? 0 : total"
+      />
+      <span v-if="selection.length" class="text-13px text-[var(--el-text-color-secondary)]">
+        已选 {{ selection.length }} 份
+        <ElButton link type="primary" @click="clearSelection">清空</ElButton>
+      </span>
+      <TableColumnSetting
+        ref="columnRef"
+        :columns="settingColumns"
+        :storage-key="`survey:answer:${surveyId}`"
+        class="ml-auto"
+      />
+    </div>
+
+    <!-- 列表 -->
+    <ElResult v-if="failed" icon="error" title="答卷加载失败">
+      <template #extra><ElButton @click="getList">重试</ElButton></template>
+    </ElResult>
+    <template v-else>
+      <ElTable
+        ref="tableRef"
+        v-loading="loading"
+        :data="list"
+        row-key="id"
+        empty-text="没有符合条件的答卷"
+        @selection-change="(rows) => (selection = rows)"
+      >
+        <ElTableColumn type="selection" width="44" fixed="left" reserve-selection />
+        <ElTableColumn label="编号" prop="id" width="100" fixed="left">
+          <template #default="{ row, $index }">
+            <!-- 数据库编号反映提交先后，匿名答卷只展示当前页的序号 -->
+            <ElButton link type="primary" @click="detailRef?.open(row.id)">
+              {{ row.anonymous ? `#${$index + 1}` : row.id }}
+            </ElButton>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn v-if="isVisible('$endTime')" label="提交时间" width="170">
+          <template #default="{ row }">
+            {{ row.anonymous ? formatDate(row.endTime) : formatDateTime(row.endTime) }}
+          </template>
+        </ElTableColumn>
+        <ElTableColumn v-if="isVisible('$user')" label="提交人" width="110" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span v-if="row.anonymous" class="text-[var(--el-text-color-secondary)]">匿名</span>
+            <template v-else>{{ row.userName }}</template>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn
+          v-if="isVisible('$dept')"
+          label="部门"
+          prop="deptName"
+          width="120"
+          show-overflow-tooltip
+        />
+        <ElTableColumn v-if="isVisible('$channel')" label="渠道" width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ getChannelName(row.channelCode) }}</template>
+        </ElTableColumn>
+        <ElTableColumn v-if="isVisible('$status')" label="状态" width="90">
+          <template #default="{ row }">
+            <DictTag :type="DICT_TYPE.SURVEY_ANSWER_STATUS" :value="row.status" />
+          </template>
+        </ElTableColumn>
+        <ElTableColumn v-if="isVisible('$duration')" label="用时" width="120">
+          <template #default="{ row }">{{ formatAnswerDuration(row.duration) }}</template>
+        </ElTableColumn>
+        <ElTableColumn
+          v-if="isVisible('$score')"
+          label="测评得分"
+          width="130"
+          show-overflow-tooltip
+        >
+          <template #default="{ row }">
+            {{ formatStatNumber(row.totalScore) }} {{ row.levelName }}
+          </template>
+        </ElTableColumn>
+        <ElTableColumn v-if="isVisible('$version')" label="版本" width="80">
+          <template #default="{ row }">V{{ row.version }}</template>
+        </ElTableColumn>
+        <ElTableColumn
+          v-if="isVisible('$remark')"
+          label="处理备注"
+          prop="reviewRemark"
+          min-width="140"
+          show-overflow-tooltip
+        />
+        <template v-for="column in questionColumns" :key="column.prop">
+          <ElTableColumn
+            v-if="isVisible(column.prop, column.key)"
+            :label="column.label"
+            min-width="180"
+            show-overflow-tooltip
+          >
+            <template #header>
+              <span class="block truncate" :title="column.label">{{ column.title }}</span>
+              <ElTag v-if="column.removed" type="info" size="small">已删除</ElTag>
+            </template>
+            <template #default="{ row }">{{ answerTexts.get(row.id)?.[column.prop] }}</template>
+          </ElTableColumn>
+        </template>
+        <ElTableColumn label="操作" width="150" fixed="right">
+          <template #default="{ row }">
+            <ElButton link type="primary" @click="detailRef?.open(row.id)">详情</ElButton>
+            <ElButton
+              v-if="canUpdate && row.status === SurveyAnswerStatusEnum.VALID"
+              link
+              type="danger"
+              @click="handleStatus(SurveyAnswerStatusEnum.INVALID, [row])"
+            >
+              作废
+            </ElButton>
+            <ElButton
+              v-if="canUpdate && row.status === SurveyAnswerStatusEnum.INVALID"
+              link
+              type="primary"
+              @click="handleStatus(SurveyAnswerStatusEnum.VALID, [row])"
+            >
+              恢复
+            </ElButton>
+            <ElButton
+              v-if="canDelete"
+              link
+              type="danger"
+              :disabled="actionLoading"
+              @click="handleDelete(row)"
+            >
+              删除
+            </ElButton>
+          </template>
+        </ElTableColumn>
+      </ElTable>
+      <Pagination
+        v-model:page="queryParams.pageNo"
+        v-model:limit="queryParams.pageSize"
+        :total="total"
+        @pagination="handlePageChange"
+      />
+    </template>
+
+    <!-- 弹窗与抽屉 -->
+    <DataAnswerDetail
+      ref="detailRef"
+      :can-delete="canDelete"
+      :can-update="canUpdate"
+      :printing="actionLoading"
+      @delete="handleDelete"
+      @print="handlePrint"
+      @status="handleStatus"
+    />
+    <DataAnswerStatusForm ref="statusFormRef" @success="handleChanged" />
+    <SurveyPrint ref="printRef" />
+  </div>
+</template>

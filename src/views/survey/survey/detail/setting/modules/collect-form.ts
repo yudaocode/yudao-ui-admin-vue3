@@ -1,0 +1,58 @@
+import type { SurveySettingCollectVO } from '@/api/survey/survey'
+
+import {
+  SurveyAccessModeEnum,
+  SurveyIpLimitPeriodEnum,
+  SurveyResultTypeEnum,
+  SurveyRespondentScopeEnum
+} from '@/utils/constants'
+
+export const MAX_LIMIT_COUNT = 1000 // 每人次数、IP 次数的上限
+
+/** 收集设置表单中，随填写身份与结果页联动的字段 */
+export interface SurveyCollectLinkageForm {
+  accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
+  respondentScope: number | null // 内部投放范围，参见 SurveyRespondentScopeEnum 枚举；非内部员工模式为空
+  perRespondentLimit: number | null // 每人限填次数，空表示不限
+  collect: Pick<SurveySettingCollectVO, 'ipLimitCount' | 'ipLimitPeriod' | 'resultType'> // 收集设置
+}
+
+/** 访问模式能否识别填写者 */
+export function isIdentifiedAccessMode(accessMode: number) {
+  return accessMode !== SurveyAccessModeEnum.PUBLIC && accessMode !== SurveyAccessModeEnum.PASSWORD
+}
+
+/** 开启或关闭 IP 限制，开启时默认同一 IP 每天 1 次 */
+export function applyIpLimit(
+  collect: Pick<SurveySettingCollectVO, 'ipLimitCount' | 'ipLimitPeriod'>,
+  enabled: boolean
+) {
+  collect.ipLimitPeriod = enabled ? SurveyIpLimitPeriodEnum.DAY : null
+  collect.ipLimitCount = enabled ? 1 : null
+}
+
+/** 切换结果页后的默认值：外部投票开启 IP 限制，之后可手动关闭 */
+export function applyResultTypeDefaults(form: SurveyCollectLinkageForm) {
+  if (
+    form.accessMode !== SurveyAccessModeEnum.PRIVATE &&
+    form.collect.resultType === SurveyResultTypeEnum.VOTE &&
+    form.collect.ipLimitCount === null
+  ) {
+    applyIpLimit(form.collect, true)
+  }
+}
+
+/** 切换填写身份后的默认值 */
+export function applyAccessModeDefaults(form: SurveyCollectLinkageForm) {
+  const internal = form.accessMode === SurveyAccessModeEnum.PRIVATE
+  const oldInternal = form.respondentScope !== null // 只有内部问卷有投放范围
+  form.respondentScope = internal ? SurveyRespondentScopeEnum.ALL : null
+  form.perRespondentLimit = isIdentifiedAccessMode(form.accessMode) ? 1 : null
+  if (internal) {
+    // 同一出口 IP 会有多名员工
+    applyIpLimit(form.collect, false)
+  } else if (oldInternal) {
+    // 外部身份之间切换时，保留手动选择的 IP 限制
+    applyResultTypeDefaults(form)
+  }
+}
