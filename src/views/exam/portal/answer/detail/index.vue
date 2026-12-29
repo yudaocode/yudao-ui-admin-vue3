@@ -16,8 +16,8 @@ defineOptions({ name: 'ExamPortalAnswerDetail' })
 
 const route = useRoute()
 
-const answerId = parseId(route.query.id) // 答卷编号；不合法时为空
-const loading = ref(!!answerId)
+const answerId = computed(() => parseId(route.query.id)) // 答卷编号；不合法时为空
+const loading = ref(true)
 const detail = ref<ExamPortalAnswerDetailRespVO>()
 
 /** 大题标题：答案不可见时不返回大题得分，只展示满分 */
@@ -28,17 +28,38 @@ function getSectionTitle(section: ExamPortalAnswerDetailSectionRespVO) {
   return `${section.title}（${section.score} / ${section.fullScore} 分）`
 }
 
-/** 初始化 */
-onMounted(async () => {
-  if (!answerId) {
+/** 加载答卷 */
+async function loadDetail() {
+  const id = answerId.value
+  if (!id) {
     return
   }
+  loading.value = true
   try {
-    detail.value = await getAnswerDetail(answerId)
+    const data = await getAnswerDetail(id)
+    // 加载期间可能已切换答卷
+    if (id === answerId.value) {
+      detail.value = data
+    }
   } finally {
-    loading.value = false
+    // TODO @AI：这个需要做么？会不会有点过度噢？
+    if (id === answerId.value) {
+      loading.value = false
+    }
   }
+}
+
+/** 地址中的答卷编号变化时，重新加载 */
+watch(answerId, async () => {
+  if (route.name !== 'ExamPortalAnswerDetail') {
+    return
+  }
+  detail.value = undefined
+  await loadDetail()
 })
+
+/** 初始化 */
+onMounted(loadDetail)
 </script>
 
 <template>

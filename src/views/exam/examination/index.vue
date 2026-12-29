@@ -16,7 +16,7 @@ import {
 import {
   DICT_TYPE,
   ExamCategoryTypeEnum,
-  ExamDisplayStatusEnum,
+  ExamExaminationDisplayStatusEnum,
   ExamScoreVisibleTypeEnum
 } from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
@@ -282,7 +282,7 @@ onMounted(handleQuery)
       </ElTableColumn>
       <ElTableColumn label="操作" align="center" width="220" fixed="right">
         <template #default="scope">
-          <template v-if="scope.row.displayStatus === ExamDisplayStatusEnum.DRAFT">
+          <template v-if="scope.row.displayStatus === ExamExaminationDisplayStatusEnum.DRAFT">
             <ElButton
               v-hasPermi="['exam:examination:update']"
               link
@@ -301,7 +301,7 @@ onMounted(handleQuery)
             </ElButton>
           </template>
           <template v-else>
-            <template v-if="scope.row.displayStatus !== ExamDisplayStatusEnum.ARCHIVED">
+            <template v-if="scope.row.displayStatus !== ExamExaminationDisplayStatusEnum.ARCHIVED">
               <ElButton
                 v-hasPermi="['exam:examination:update']"
                 link
@@ -313,7 +313,7 @@ onMounted(handleQuery)
               <ElButton
                 v-if="
                   scope.row.submittedCount + scope.row.answeringCount === 0 &&
-                  scope.row.displayStatus !== ExamDisplayStatusEnum.ENDED
+                  scope.row.displayStatus !== ExamExaminationDisplayStatusEnum.ENDED
                 "
                 v-hasPermi="['exam:examination:publish']"
                 link
@@ -326,7 +326,7 @@ onMounted(handleQuery)
                 v-if="
                   scope.row.scoreVisibleType === ExamScoreVisibleTypeEnum.MANUAL &&
                   !scope.row.scorePublishTime &&
-                  scope.row.displayStatus === ExamDisplayStatusEnum.ENDED
+                  scope.row.displayStatus === ExamExaminationDisplayStatusEnum.ENDED
                 "
                 v-hasPermi="['exam:examination:publish']"
                 link
@@ -336,7 +336,7 @@ onMounted(handleQuery)
                 公布成绩
               </ElButton>
               <ElButton
-                v-if="scope.row.displayStatus === ExamDisplayStatusEnum.ENDED"
+                v-if="scope.row.displayStatus === ExamExaminationDisplayStatusEnum.ENDED"
                 v-hasPermi="['exam:examination:publish']"
                 link
                 type="warning"
@@ -355,7 +355,7 @@ onMounted(handleQuery)
             复制
           </ElButton>
           <ElButton
-            v-if="scope.row.displayStatus === ExamDisplayStatusEnum.DRAFT"
+            v-if="scope.row.displayStatus === ExamExaminationDisplayStatusEnum.DRAFT"
             v-hasPermi="['exam:examination:delete']"
             link
             type="danger"

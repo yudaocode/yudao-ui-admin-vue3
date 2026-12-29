@@ -3,8 +3,7 @@
 import type { ExamCertificateTemplateRespVO } from '@/api/exam/certificate/template'
 
 import { getSimpleCertificateTemplateList } from '@/api/exam/certificate/template'
-import { CommonStatusEnum } from '@/utils/constants'
-import { sortDisabledLast } from '@/views/exam/utils'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ExamCertificateTemplateSelect', inheritAttrs: false })
 
@@ -15,9 +14,7 @@ withDefaults(defineProps<{ placeholder?: string }>(), {
 const modelValue = defineModel<number>() // 证书模板编号
 
 const list = ref<ExamCertificateTemplateRespVO[]>([])
-const options = computed(() =>
-  sortDisabledLast(list.value, (item) => item.status === CommonStatusEnum.DISABLE)
-)
+const options = computed(() => buildStatusOptions(list.value))
 
 /** 初始化；包含停用的模板，保证历史数据可以回显名称 */
 onMounted(async () => {
@@ -30,8 +27,8 @@ onMounted(async () => {
     <ElOption
       v-for="item in options"
       :key="item.id"
-      :disabled="item.status === CommonStatusEnum.DISABLE"
-      :label="item.status === CommonStatusEnum.DISABLE ? `${item.name}（已停用）` : item.name"
+      :disabled="item.disabled"
+      :label="item.disabled ? `${item.name}（已停用）` : item.name"
       :value="item.id"
     />
   </ElSelect>

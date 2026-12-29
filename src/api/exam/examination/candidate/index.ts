@@ -54,7 +54,7 @@ export const getCandidatePage = async (params: ExamCandidatePageReqVO) => {
 }
 
 /** 导出考生成绩 Excel */
-export const exportCandidateExcel = async (params: ExamCandidatePageReqVO) => {
+export const exportCandidate = async (params: ExamCandidatePageReqVO) => {
   return await request.download<Blob>({ url: '/exam/candidate/export-excel', params })
 }
 

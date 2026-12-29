@@ -1,6 +1,5 @@
 <!-- 考场的单道试题 -->
 <script lang="ts" setup>
-// TODO DONE @AI：question？；已重命名为 modules/question.vue，目录已表达归属，不再重复 answer 前缀
 import type { AnswerDraft } from './use-answer-queue'
 
 import type { ExamPortalAnswerEnterQuestionRespVO } from '@/api/exam/portal/answer'
@@ -25,7 +24,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div :id="`exam-question-${question.id}`" class="answer-question" @focusout="emit('blur')">
+  <div :id="`exam-question-${question.id}`" class="text-16px" @focusout="emit('blur')">
     <div class="flex flex-wrap items-center gap-10px">
       <DictTag :type="DICT_TYPE.EXAM_QUESTION_TYPE" :value="question.type" />
       <span>第 {{ question.sort }} / {{ total }} 题</span>
@@ -45,7 +44,10 @@ const emit = defineEmits<{
         {{ answer.flagged ? '取消标记' : '标记' }}
       </ElButton>
     </div>
-    <div v-dompurify-html="question.stem" class="answer-question__stem"></div>
+    <div
+      v-dompurify-html="question.stem"
+      class="question-stem my-16px leading-[1.8] [overflow-wrap:anywhere]"
+    ></div>
     <ExamAnswerForm
       :allow-attachment="question.allowAttachment"
       :attachment-disabled="offline"
@@ -60,21 +62,13 @@ const emit = defineEmits<{
 </template>
 
 <style lang="scss" scoped>
-.answer-question {
-  font-size: 16px;
+.question-stem {
+  :deep(p) {
+    margin: 0;
+  }
 
-  &__stem {
-    margin: 16px 0;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-
-    :deep(p) {
-      margin: 0;
-    }
-
-    :deep(img) {
-      max-width: 100%;
-    }
+  :deep(img) {
+    max-width: 100%;
   }
 }
 </style>

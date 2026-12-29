@@ -121,7 +121,7 @@ defineExpose({ open })
             v-model="password"
             :maxlength="32"
             autocomplete="off"
-            class="!w-240px"
+            class="!w-full"
             placeholder="请输入考场口令"
             show-password
             @keyup.enter="handleStart"

@@ -2,7 +2,11 @@
 <script lang="ts" setup>
 import type { InputInstance } from 'element-plus'
 
-import type { ExamQuestionImportItemRespVO, ExamQuestionImportRespVO } from '@/api/exam/question'
+import type {
+  ExamQuestionImportItemRespVO,
+  ExamQuestionImportRespVO,
+  ExamQuestionTextImportReqVO
+} from '@/api/exam/question'
 
 import { useClipboard, useDebounceFn } from '@vueuse/core'
 import { isCancel } from 'axios'
@@ -152,8 +156,7 @@ async function submitForm() {
   }
   submitLoading.value = true
   try {
-    const { bankId, skipDuplicate, text } = formData.value
-    const data = await importQuestionText({ bankId: bankId!, text, skipDuplicate })
+    const data = await importQuestionText(formData.value as ExamQuestionTextImportReqVO)
     message.success(`成功导入 ${data.importCount} 道试题`)
     dialogVisible.value = false
     // 发送操作成功的事件

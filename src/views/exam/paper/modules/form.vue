@@ -102,7 +102,7 @@ defineExpose({ open })
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="140px"
+      label-width="110px"
     >
       <ElFormItem label="试卷名称" prop="name">
         <ElInput v-model="formData.name" placeholder="请输入试卷名称" />
@@ -114,7 +114,10 @@ defineExpose({ open })
           :type="ExamCategoryTypeEnum.PAPER"
         />
       </ElFormItem>
-      <ElFormItem label="建议时长（分钟）" prop="suggestMinutes">
+      <ElFormItem label="建议时长" prop="suggestMinutes">
+        <template #label>
+          <Tooltip message="单位：分钟，新增考试选择该试卷时，默认作为作答限时" title="建议时长" />
+        </template>
         <ElInputNumber
           v-model="formData.suggestMinutes"
           :min="1"

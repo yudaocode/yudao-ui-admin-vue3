@@ -68,7 +68,7 @@ export const ExamPaperStatusEnum = {
 } as const
 
 /** 考试展示状态枚举 */
-export const ExamDisplayStatusEnum = {
+export const ExamExaminationDisplayStatusEnum = {
   DRAFT: 1, // 草稿
   NOT_STARTED: 2, // 未开始
   ONGOING: 3, // 进行中
@@ -264,7 +264,6 @@ export const ExamCertificateBackgroundOptions = [
   { label: '极简科技认证', value: ExamCertificateBackgroundEnum.TECHNOLOGY }
 ] // 证书底图选项
 
-// TODO DONE @AI：这个是不是不用。。。单独一个类噢？搞到枚举去？；已从 certificate/template/data.ts 迁入本文件并改名 ExamCertificateExampleTexts，删除 data.ts
 /** 证书模板预览使用的示例文字 */
 export const ExamCertificateExampleTexts: Record<string, string> = {
   userName: '王小明',

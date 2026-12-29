@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 
 import type { ExamBankPageReqVO, ExamBankRespVO } from '@/api/exam/bank'
 
-import { deleteBank, exportBankExcel, getBankPage } from '@/api/exam/bank'
+import { deleteBank, exportBank, getBankPage } from '@/api/exam/bank'
 import { DICT_TYPE, ExamBankPracticeEnabledOptions, ExamCategoryTypeEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
@@ -33,6 +33,7 @@ const queryParams = reactive<ExamBankPageReqVO>({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>()
+const categoryTreeRef = ref<InstanceType<typeof ExamCategoryTree>>()
 const exportLoading = ref(false)
 const formRef = ref<InstanceType<typeof BankForm>>()
 
@@ -54,9 +55,11 @@ async function handleQuery() {
   await getList()
 }
 
-/** 重置搜索条件 */
+/** 重置搜索条件，同时清空左侧分类的选中状态 */
 async function resetQuery() {
   queryFormRef.value?.resetFields()
+  queryParams.categoryId = undefined
+  categoryTreeRef.value?.reset()
   await handleQuery()
 }
 
@@ -100,7 +103,7 @@ async function handleExport() {
   exportLoading.value = true
   try {
     // 发起导出
-    const data = await exportBankExcel(queryParams)
+    const data = await exportBank(queryParams)
     download.excel(data, '题库列表.xls')
   } finally {
     exportLoading.value = false
@@ -116,7 +119,11 @@ onMounted(getList)
     <!-- 左侧分类 -->
     <ElCol :span="5" :xs="24">
       <ContentWrap>
-        <ExamCategoryTree :type="ExamCategoryTypeEnum.BANK" @change="handleCategoryChange" />
+        <ExamCategoryTree
+          ref="categoryTreeRef"
+          :type="ExamCategoryTypeEnum.BANK"
+          @change="handleCategoryChange"
+        />
       </ContentWrap>
     </ElCol>
     <ElCol :span="19" :xs="24">

@@ -4,7 +4,6 @@ import type { ExamPaperRespVO } from '@/api/exam/paper'
 
 import { getSimplePaperList } from '@/api/exam/paper'
 import { ExamPaperStatusEnum } from '@/utils/constants'
-import { sortDisabledLast } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamPaperSelect', inheritAttrs: false })
 
@@ -17,9 +16,10 @@ const modelValue = defineModel<number>() // 试卷编号
 const paper = defineModel<ExamPaperRespVO>('paper') // 选中的试卷，用于展示总分、题数等
 
 const list = ref<ExamPaperRespVO[]>([])
-const options = computed(() =>
-  sortDisabledLast(list.value, (item) => item.status === ExamPaperStatusEnum.DISABLED)
-)
+const options = computed(() => [
+  ...list.value.filter((item) => item.status !== ExamPaperStatusEnum.DISABLED),
+  ...list.value.filter((item) => item.status === ExamPaperStatusEnum.DISABLED)
+]) // 试卷状态与 CommonStatusEnum 的取值不同，不能使用 buildStatusOptions
 
 /** 选中值或列表变化时，同步选中的试卷；编辑时列表加载完成后回显 */
 watch([modelValue, list], () => {

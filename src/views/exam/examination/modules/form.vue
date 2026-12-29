@@ -11,7 +11,7 @@ import {
   ExamStandardAnswerVisibleTypeEnum,
   ExamStandardAnswerVisibleTypeOptions,
   ExamCategoryTypeEnum,
-  ExamDisplayStatusEnum,
+  ExamExaminationDisplayStatusEnum,
   ExamScopeTypeEnum,
   ExamScopeTypeOptions,
   ExamScoreStrategyEnum,
@@ -67,6 +67,14 @@ const formData = ref<Partial<ExamExaminationSaveReqVO>>(cloneDeep(defaultData))
 const needMarker = computed(
   () => !!paper.value && paper.value.objectiveScore < paper.value.totalScore
 ) // 是否有需要人工阅卷的试题
+const paperSummary = computed(() => {
+  if (!paper.value) {
+    return ''
+  }
+  const { totalScore, questionCount } = paper.value
+  const markText = needMarker.value ? '含人工阅卷题' : '全部自动判分'
+  return `总分 ${totalScore} 分，共 ${questionCount} 题，${markText}`
+}) // 选中试卷的总分、题数与阅卷方式
 const formRules = computed<FormRules>(() => ({
   name: [
     { required: true, message: '考试名称不能为空', trigger: 'blur' },
@@ -134,7 +142,7 @@ async function open(id?: number) {
       dialogVisible.value = false
       return
     }
-    published.value = data.displayStatus !== ExamDisplayStatusEnum.DRAFT
+    published.value = data.displayStatus !== ExamExaminationDisplayStatusEnum.DRAFT
     scorePublished.value =
       (published.value && data.scoreVisibleType === ExamScoreVisibleTypeEnum.IMMEDIATE) ||
       !!data.scorePublishTime
@@ -239,10 +247,7 @@ defineExpose({ open })
               v-if="paper"
               class="whitespace-nowrap text-12px text-[var(--el-text-color-secondary)]"
             >
-              <!-- TODO @AI：类似这里还是有换行问题吧，agents md 加下； -->
-              总分 {{ paper.totalScore }} 分，共 {{ paper.questionCount }} 题，{{
-                needMarker ? '含人工阅卷题' : '全部自动判分'
-              }}
+              {{ paperSummary }}
             </div>
           </ElFormItem>
         </ElCol>

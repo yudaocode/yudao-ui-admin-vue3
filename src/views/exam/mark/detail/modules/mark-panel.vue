@@ -82,18 +82,21 @@ async function handleSave() {
     message.warning('请先输入得分')
     return false
   }
+  // 固定提交的内容，避免保存期间切换试题后写错
   const current = question.value!
+  const submittedScore = score.value
+  const submittedRemark = remark.value
   saving.value = true
   try {
     await scoreQuestion({
       answerId: props.answerId,
       id: current.id,
-      score: score.value,
-      remark: remark.value
+      score: submittedScore,
+      remark: submittedRemark
     })
     Object.assign(current, {
-      finalScore: score.value,
-      markRemark: remark.value,
+      finalScore: submittedScore,
+      markRemark: submittedRemark,
       markStatus: ExamQuestionMarkStatusEnum.MANUAL,
       scoreRemark: '人工评分'
     })

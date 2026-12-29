@@ -131,13 +131,14 @@ defineExpose({ open })
           v-if="dialogVisible"
           v-model="formData.categoryId"
           :type="ExamCategoryTypeEnum.BANK"
+          class="!w-full"
         />
       </ElFormItem>
       <ElFormItem label="归属部门" prop="deptId">
         <template #label>
           <Tooltip message="仅用于归属与筛选，不影响其他人查看题库" title="归属部门" />
         </template>
-        <DeptSelect v-model="formData.deptId" />
+        <DeptSelect v-model="formData.deptId" class="!w-full" />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElRadioGroup v-model="formData.status">
@@ -174,6 +175,7 @@ defineExpose({ open })
         <ElFormItem v-if="!practiceAllDept" label="开放部门" prop="practiceDeptIds">
           <DeptSelect
             v-model="formData.practiceDeptIds"
+            class="!w-full"
             multiple
             placeholder="请选择部门，包含下级部门"
           />

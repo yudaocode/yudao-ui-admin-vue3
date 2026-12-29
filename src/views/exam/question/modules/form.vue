@@ -165,7 +165,11 @@ function validateContent(): string | undefined {
 
 /** 按题型组装提交的数据，不提交其它题型的内容 */
 function buildSubmitData(): Partial<ExamQuestionSaveReqVO> {
-  const { scoreRule, ...data } = formData.value
+  const { scoreRule, ...rest } = formData.value
+  const data = {
+    ...rest,
+    allowAttachment: rest.type === ExamQuestionTypeEnum.ESSAY && rest.allowAttachment // 只有简答题可以上传附件
+  }
   const standardAnswer = formData.value.standardAnswer!
   const rule = scoreRule!
   switch (data.type) {

@@ -1,6 +1,5 @@
 <!-- 组卷页：固定大题挑题，随机大题配置抽题规则 -->
 <script lang="ts" setup>
-// TODO DONE @AI：这个界面挺复杂的，有必要拆分多个 modules 么？；已拆分为 modules/{section-list,question-panel,rule-panel}.vue 三个子面板
 import type { ComposeQuestion, ComposeRule, ComposeSection } from './modules/section'
 
 import type {
@@ -42,7 +41,7 @@ const route = useRoute()
 const router = useRouter()
 const message = useMessage()
 
-const paperId = parseId(route.query.id) ?? 0 // 试卷编号；不合法时为 0，加载时提示并返回列表
+const paperId = computed(() => parseId(route.query.id) ?? 0) // 试卷编号；不合法时为 0，加载时提示并返回列表
 const loading = ref(true)
 const saving = ref(false)
 const paper = ref<ExamPaperRespVO>()
@@ -98,7 +97,7 @@ const ruleStockMap = computed(() => {
   return map
 })
 const saveData = computed<ExamPaperComposeSaveReqVO>(() => ({
-  id: paperId,
+  id: paperId.value,
   sections: sections.value.map(({ key, title, mode }) => ({ key, title, mode })),
   rules: sections.value.flatMap((section) =>
     section.rules.map(
@@ -121,7 +120,7 @@ const saveData = computed<ExamPaperComposeSaveReqVO>(() => ({
       scoreRule
     }))
   )
-})) // TODO DONE @AI：是不是 formData 更符合项目的风格噢？只是讨论；saveData 是由 sections 派生的提交载荷 computed（非双向绑定表单对象），保留原名避免与表单 ref 混淆
+}))
 const dirty = computed(() => editable.value && getContent() !== savedContent.value)
 
 /** 用于对比是否有未保存修改的内容 */
@@ -131,14 +130,19 @@ function getContent() {
 
 /** 加载组卷信息 */
 async function loadCompose() {
-  if (!paperId) {
+  const id = paperId.value
+  if (!id) {
     message.warning('试卷编号不正确')
     await router.push({ name: 'ExamPaper' })
     return
   }
   loading.value = true
   try {
-    const data = await getPaperCompose(paperId)
+    const data = await getPaperCompose(id)
+    // 加载期间已离开页面或切换试卷
+    if (id !== paperId.value) {
+      return
+    }
     if (!data) {
       message.warning('试卷不存在或已删除')
       await router.push({ name: 'ExamPaper' })
@@ -157,7 +161,9 @@ async function loadCompose() {
     }
     savedContent.value = getContent()
   } finally {
-    loading.value = false
+    if (id === paperId.value) {
+      loading.value = false
+    }
   }
 }
 
@@ -233,6 +239,9 @@ function validateCompose(): string | undefined {
     if (section.rules.some((rule) => !rule.bankId)) {
       return `「${section.title}」的抽题规则没有选择题库`
     }
+    if (section.rules.some((rule) => !rule.questionCount || rule.questionCount < 1)) {
+      return `「${section.title}」的抽题规则没有设置抽题数`
+    }
     if (
       section.questions.some((item) => !item.score) ||
       section.rules.some((rule) => !rule.score)
@@ -265,6 +274,7 @@ async function handleSave() {
 
 /** 发布试卷：有修改时先保存 */
 async function handlePublish() {
+  const id = paperId.value
   if (dirty.value && !(await handleSave())) {
     return
   }
@@ -275,7 +285,7 @@ async function handlePublish() {
   }
   saving.value = true
   try {
-    await publishPaper(paperId)
+    await publishPaper(id)
     message.success('发布成功')
     await router.push({ name: 'ExamPaper' })
   } finally {
@@ -288,7 +298,7 @@ async function handlePreview() {
   if (dirty.value && !(await handleSave())) {
     return
   }
-  previewRef.value?.open(paperId)
+  previewRef.value?.open(paperId.value)
 }
 
 /** 有未保存的修改时，阻止关闭或刷新浏览器 */
@@ -318,8 +328,8 @@ watch(
 /** 有未保存的修改时，阻止关闭或刷新浏览器 */
 useEventListener(window, 'beforeunload', handleBeforeUnload)
 
-/** 有未保存的修改时，离开页面前确认 */
-onBeforeRouteLeave(async () => {
+/** 有未保存的修改时，离开页面或切换试卷前确认 */
+async function confirmLeave() {
   if (!dirty.value) {
     return true
   }
@@ -329,6 +339,21 @@ onBeforeRouteLeave(async () => {
   } catch {
     return false
   }
+}
+onBeforeRouteLeave(confirmLeave)
+onBeforeRouteUpdate(confirmLeave)
+
+/** 地址中的试卷编号变化时，清空原试卷并重新加载 */
+watch(paperId, async () => {
+  if (route.name !== 'ExamPaperCompose') {
+    return
+  }
+  paper.value = undefined
+  sections.value = []
+  stocks.value = []
+  stockNo++
+  stockLoading.value = false
+  await loadCompose()
 })
 
 /** 初始化 */

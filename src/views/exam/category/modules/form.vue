@@ -116,6 +116,7 @@ defineExpose({ open })
           v-model="formData.parentId"
           :type="formData.type!"
           :clearable="false"
+          class="!w-full"
           root-name="顶级"
           placeholder="请选择上级"
         />

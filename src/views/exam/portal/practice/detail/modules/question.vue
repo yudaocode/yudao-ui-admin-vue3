@@ -1,6 +1,5 @@
 <!-- 刷题题面：作答、判分结果与简答题自评 -->
 <script lang="ts" setup>
-// TODO DONE @AI：question？；已重命名为 modules/question.vue，目录已表达归属，不再重复 practice 前缀
 import type {
   ExamPortalPracticeAnswerRespVO,
   ExamPortalPracticeQuestionRespVO
@@ -99,7 +98,10 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
   </template>
   <!-- 未作答 -->
   <template v-else>
-    <div v-dompurify-html="question.stem" class="practice-question__stem"></div>
+    <div
+      v-dompurify-html="question.stem"
+      class="question-stem mb-16px text-16px leading-[1.8] [overflow-wrap:anywhere]"
+    ></div>
     <ExamAnswerForm
       v-model="userAnswer"
       :blank-count="question.blankCount"
@@ -121,12 +123,7 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
 </template>
 
 <style lang="scss" scoped>
-.practice-question__stem {
-  margin-bottom: 16px;
-  font-size: 16px;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-
+.question-stem {
   :deep(p) {
     margin: 0;
   }

@@ -25,6 +25,7 @@ const skipDuplicate = ref(true)
 const file = ref<File>()
 const result = ref<ExamQuestionImportRespVO>()
 const uploadRef = ref<UploadInstance>()
+let parseSeq = 0 // 预检的序号，只展示最后一次的结果；重新选择文件、关闭弹窗后，之前的预检失效
 
 const submitCount = computed(() => {
   const items = result.value?.items ?? []
@@ -42,8 +43,15 @@ function open(id?: number) {
   dialogVisible.value = true
 }
 
+/** 使进行中的预检失效 */
+function cancelParse() {
+  parseSeq++
+  loading.value = false
+}
+
 /** 清空已选择的文件 */
 function handleClear() {
+  cancelParse()
   file.value = undefined
   result.value = undefined
   uploadRef.value?.clearFiles()
@@ -74,14 +82,22 @@ async function handleParse() {
   if (!file.value || !bankId.value) {
     return
   }
+  const currentSeq = ++parseSeq
   loading.value = true
   try {
-    result.value = (await parseQuestionExcel(buildFormData())).data
+    const { data } = await parseQuestionExcel(buildFormData())
+    if (currentSeq === parseSeq) {
+      result.value = data
+    }
   } catch (error) {
-    handleClear()
+    if (currentSeq === parseSeq) {
+      handleClear()
+    }
     throw error
   } finally {
-    loading.value = false
+    if (currentSeq === parseSeq) {
+      loading.value = false
+    }
   }
 }
 
@@ -118,6 +134,13 @@ async function submitForm() {
     submitLoading.value = false
   }
 }
+
+/** 关闭弹窗时，使进行中的预检失效 */
+watch(dialogVisible, (visible) => {
+  if (!visible) {
+    cancelParse()
+  }
+})
 
 /** 供父组件打开弹窗 */
 defineExpose({ open })

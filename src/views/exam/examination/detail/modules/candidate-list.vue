@@ -8,7 +8,7 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import {
   addCandidateList,
   cancelCandidateViolation,
-  exportCandidateExcel,
+  exportCandidate,
   getCandidatePage,
   removeCandidate,
   syncCandidateList
@@ -155,7 +155,7 @@ async function handleExport() {
   // 发起导出
   exportLoading.value = true
   try {
-    const data = await exportCandidateExcel(queryParams)
+    const data = await exportCandidate(queryParams)
     download.excel(data, '考生成绩.xls')
   } finally {
     exportLoading.value = false

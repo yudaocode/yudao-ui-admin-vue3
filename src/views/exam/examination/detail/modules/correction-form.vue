@@ -35,7 +35,9 @@ const formRules = reactive<FormRules>({
     {
       validator: (_rule, value: string[], callback) =>
         callback(
-          value.some((item) => !item.trim()) ? new Error('每个空的答案不能为空') : undefined
+          value.some((item) => !item.split('|').some((text) => text.trim()))
+            ? new Error('每个空至少填写 1 个答案')
+            : undefined
         ),
       trigger: 'blur'
     }

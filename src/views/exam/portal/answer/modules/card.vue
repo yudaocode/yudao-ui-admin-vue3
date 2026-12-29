@@ -1,6 +1,5 @@
 <!-- 答题卡 -->
 <script lang="ts" setup>
-// TODO DONE @AI：card？；已重命名为 modules/card.vue，目录已表达归属，不再重复 answer 前缀
 import type { AnswerDraft } from './use-answer-queue'
 
 import type {

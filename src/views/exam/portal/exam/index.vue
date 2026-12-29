@@ -28,6 +28,7 @@ const preCheckRef = ref<InstanceType<typeof PreCheck>>()
 let clockOffset = 0 // 服务器时间与 performance.now() 的差值
 let timer: number | undefined
 let refreshing = false // 是否正在因为到时间而刷新
+let deactivated = false // 是否离开过页面
 
 const countItems = computed(() => [
   { label: '待考', value: overview.value?.pendingCount, color: 'var(--el-color-primary)' },
@@ -103,6 +104,15 @@ async function handleTick() {
   }
 }
 
+/** 打开考前确认弹窗 */
+async function handleOpenPreCheck(examinationId: number) {
+  try {
+    await preCheckRef.value?.open(examinationId)
+  } catch {
+    // 加载失败时，请求层已提示原因，弹窗已关闭
+  }
+}
+
 /** 继续考试 */
 function handleContinue(answerId?: number) {
   if (answerId) {
@@ -119,6 +129,15 @@ function handleDetail(answerId: number) {
 function isNotStarted(exam: ExamPortalExamRespVO) {
   return exam.displayStatus === ExamPortalExamStatusEnum.NOT_STARTED
 }
+
+/** 考试返回后，刷新列表 */
+onActivated(() => {
+  if (deactivated) {
+    handleRefresh()
+  }
+  deactivated = false
+})
+onDeactivated(() => (deactivated = true))
 
 /** 初始化 */
 onMounted(() => {
@@ -198,7 +217,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
           <ElButton v-else-if="isNotStarted(exam)" class="w-full" disabled>
             距开考 {{ formatCountdown(exam.startTime) }}
           </ElButton>
-          <ElButton v-else class="w-full" type="primary" @click="preCheckRef?.open(exam.id)">
+          <ElButton v-else class="w-full" type="primary" @click="handleOpenPreCheck(exam.id)">
             {{ exam.displayStatus === ExamPortalExamStatusEnum.RETAKE ? '补考' : '开始考试' }}
           </ElButton>
         </div>

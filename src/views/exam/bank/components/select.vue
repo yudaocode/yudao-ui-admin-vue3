@@ -1,22 +1,28 @@
 <!-- 题库选择器 -->
 <script lang="ts" setup>
-import type { ExamBankRespVO } from '@/api/exam/bank'
-
 import { getSimpleBankList } from '@/api/exam/bank'
-import { CommonStatusEnum } from '@/utils/constants'
-import { sortDisabledLast } from '@/views/exam/utils'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ExamBankSelect' })
 
-withDefaults(
+/** 题库选项 */
+interface BankOption {
+  id: number // 题库编号
+  name: string // 题库名称
+  status?: number // 状态，参见 CommonStatusEnum 枚举；为空时不区分启停用
+}
+
+const props = withDefaults(
   defineProps<{
     clearable?: boolean // 是否可以清空
     disabled?: boolean // 是否禁用
+    loadList?: () => Promise<BankOption[]> // 题库列表的加载方法；不传时加载全部题库
     placeholder?: string // 占位文字
   }>(),
   {
     clearable: true,
     disabled: false,
+    loadList: undefined,
     placeholder: '请选择题库'
   }
 )
@@ -24,14 +30,12 @@ const emit = defineEmits<{ change: [value: number | undefined] }>()
 
 const modelValue = defineModel<number>() // 题库编号
 
-const list = ref<ExamBankRespVO[]>([])
-const options = computed(() =>
-  sortDisabledLast(list.value, (item) => item.status === CommonStatusEnum.DISABLE)
-)
+const list = ref<BankOption[]>([])
+const options = computed(() => buildStatusOptions(list.value))
 
-/** 初始化；包含停用的题库，保证历史数据可以回显名称 */
+/** 初始化；默认包含停用的题库，保证历史数据可以回显名称 */
 onMounted(async () => {
-  list.value = await getSimpleBankList()
+  list.value = await (props.loadList ?? getSimpleBankList)()
 })
 </script>
 
@@ -49,7 +53,7 @@ onMounted(async () => {
       :key="item.id"
       :label="item.name"
       :value="item.id"
-      :disabled="item.status === CommonStatusEnum.DISABLE"
+      :disabled="item.disabled"
     />
   </ElSelect>
 </template>

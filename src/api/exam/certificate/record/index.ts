@@ -81,7 +81,7 @@ export const getCertificatePage = async (params: ExamCertificatePageReqVO) => {
 }
 
 /** 导出证书 Excel */
-export const exportCertificateExcel = async (params: ExamCertificatePageReqVO) => {
+export const exportCertificate = async (params: ExamCertificatePageReqVO) => {
   return await request.download<Blob>({ url: '/exam/certificate/export-excel', params })
 }
 

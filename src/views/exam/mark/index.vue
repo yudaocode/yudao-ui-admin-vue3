@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ExamExaminationRespVO } from '@/api/exam/examination'
 import type { ExamMarkAnswerRespVO, ExamMarkPageReqVO } from '@/api/exam/mark'
 
 import { getMarkAnswerPage, getMarkExamSimpleList } from '@/api/exam/mark'
@@ -11,6 +10,7 @@ import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
+import { ExamExaminationSelect } from '@/views/exam/examination/components'
 
 defineOptions({ name: 'ExamMarkWorkbench' })
 
@@ -20,7 +20,6 @@ const router = useRouter()
 const loading = ref(true)
 const total = ref(0)
 const list = ref<ExamMarkAnswerRespVO[]>([])
-const exams = ref<ExamExaminationRespVO[]>([])
 const queryParams = reactive<ExamMarkPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -29,6 +28,7 @@ const queryParams = reactive<ExamMarkPageReqVO>({
   submitTime: undefined
 })
 const queryFormRef = ref<FormInstance>()
+const examinationSelectRef = ref<InstanceType<typeof ExamExaminationSelect>>()
 const markStatusOptions = computed(() =>
   getIntDictOptions(DICT_TYPE.EXAM_ANSWER_MARK_STATUS).filter(
     (dict) => dict.value !== ExamAnswerMarkStatusEnum.NONE
@@ -66,22 +66,22 @@ function handleDetail(answerId: number) {
 
 let initialized = false
 
-/** 加载工作台考试下拉与列表 */
+/** 同步路由参数，并加载列表 */
 async function loadWorkbench() {
   const routeExaminationId = parseId(route.query.examinationId)
   if (routeExaminationId !== undefined) {
     queryParams.examinationId = routeExaminationId
     queryParams.pageNo = 1
   }
-  exams.value = await getMarkExamSimpleList()
   await handleRefresh()
 }
 
-/** 从其它页面返回时，同步路由参数并刷新列表 */
+/** 从其它页面返回时，同步路由参数并刷新考试下拉与列表 */
 onActivated(() => {
   if (!initialized) {
     return
   }
+  examinationSelectRef.value?.refresh()
   loadWorkbench()
 })
 
@@ -103,15 +103,13 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="考试" prop="examinationId">
-        <ElSelect
+        <ExamExaminationSelect
+          ref="examinationSelectRef"
           v-model="queryParams.examinationId"
+          :load-list="getMarkExamSimpleList"
           class="!w-240px"
           clearable
-          filterable
-          placeholder="请选择考试"
-        >
-          <ElOption v-for="item in exams" :key="item.id" :label="item.name" :value="item.id" />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="阅卷状态" prop="markStatus">
         <ElSelect

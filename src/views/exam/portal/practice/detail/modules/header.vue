@@ -1,6 +1,5 @@
 <!-- 刷题头部：题库、模式、本次统计与进度 -->
 <script lang="ts" setup>
-// TODO DONE @AI：header？；已重命名为 modules/header.vue，目录已表达归属，不再重复 practice 前缀
 defineOptions({ name: 'ExamPracticeHeader' })
 
 defineProps<{

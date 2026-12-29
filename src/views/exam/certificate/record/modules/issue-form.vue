@@ -101,6 +101,7 @@ defineExpose({ open })
         <ElFormItem label="考试">
           <ExamExaminationSelect
             v-model="queryParams.examinationId"
+            :disabled="loading"
             certificate-only
             class="!w-240px"
             @change="handleQuery"

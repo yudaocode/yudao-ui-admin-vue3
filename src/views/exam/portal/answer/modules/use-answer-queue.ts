@@ -143,7 +143,11 @@ export const useAnswerQueue = (
   /** 交卷后，清除本机暂存 */
   function clear() {
     pendingIds.value = new Set()
-    localStorage.removeItem(storageKey)
+    try {
+      localStorage.removeItem(storageKey)
+    } catch {
+      // 本机存储不可用时，没有暂存需要清除
+    }
   }
 
   return {

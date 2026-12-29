@@ -7,7 +7,7 @@ import type { ExamQuestionPageReqVO, ExamQuestionRespVO } from '@/api/exam/quest
 
 import {
   deleteQuestion,
-  exportQuestionExcel,
+  exportQuestion,
   getQuestionPage,
   updateQuestionStatusList
 } from '@/api/exam/question'
@@ -160,7 +160,7 @@ async function handleExport() {
   exportLoading.value = true
   try {
     // 发起导出
-    const data = await exportQuestionExcel(queryParams)
+    const data = await exportQuestion(queryParams)
     download.excel(data, '试题列表.xls')
   } finally {
     exportLoading.value = false

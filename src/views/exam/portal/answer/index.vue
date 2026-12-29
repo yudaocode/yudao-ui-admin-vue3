@@ -34,6 +34,10 @@ import { useSwitchMonitor } from './modules/use-switch-monitor'
 defineOptions({ name: 'ExamPortalAnswer' })
 
 const HEARTBEAT_MS = 30 * 1000 // 心跳间隔
+const VIEW_MODE_OPTIONS = [
+  { label: '单题', value: 'single' },
+  { label: '整卷', value: 'all' }
+] // 试题展示方式选项
 
 type AnswerPhase = 'loading' | 'error' | 'answering' | 'kicked' | 'submitted'
 
@@ -65,6 +69,7 @@ let autoSubmitCount = 0 // 自动交卷的重试次数
 let clockTimer: number | undefined
 let heartbeatTimer: number | undefined
 let submitTimer: number | undefined
+let unmounted = false // 是否已离开考场；离开后，未完成的请求不再更新状态、安排心跳与自动交卷
 
 const {
   answers,
@@ -87,8 +92,10 @@ const {
     if (token !== sessionToken) {
       return false
     }
-    online.value = true
-    handleState(data)
+    if (!unmounted) {
+      online.value = true
+      handleState(data)
+    }
     return data.result === ExamPortalAnswerResultEnum.OK
   }
 )
@@ -186,6 +193,9 @@ async function handleEnter() {
   entering.value = true
   try {
     const data = await enterAnswer({ answerId })
+    if (unmounted) {
+      return
+    }
     online.value = true
     if (data.result === ExamPortalAnswerResultEnum.SUBMITTED) {
       handleState(data)
@@ -200,6 +210,9 @@ async function handleEnter() {
     resume()
     scheduleHeartbeat(HEARTBEAT_MS)
   } catch (error) {
+    if (unmounted) {
+      return
+    }
     errorMessage.value = getErrorMessage(error)
     if (phase.value === 'loading') {
       phase.value = 'error'
@@ -225,7 +238,7 @@ function clearTimers() {
 /** 安排下一次心跳 */
 function scheduleHeartbeat(delay: number) {
   window.clearTimeout(heartbeatTimer)
-  if (phase.value === 'answering') {
+  if (!unmounted && phase.value === 'answering') {
     heartbeatTimer = window.setTimeout(handleHeartbeat, delay)
   }
 }
@@ -240,8 +253,8 @@ async function handleHeartbeat() {
   } catch {
     // 网络异常时，等待下一次心跳
   }
-  // 等待期间已重新进入考场，新的会话有自己的心跳
-  if (token !== sessionToken) {
+  // 等待期间已离开考场；或已重新进入考场，新的会话有自己的心跳
+  if (unmounted || token !== sessionToken) {
     return
   }
   online.value = !!data
@@ -259,8 +272,8 @@ async function handleHeartbeat() {
 async function handleSwitch() {
   const token = sessionToken
   const data = await reportSwitch({ answerId, sessionToken: token })
-  // 等待期间已重新进入考场
-  if (token !== sessionToken) {
+  // 等待期间已离开或重新进入考场
+  if (unmounted || token !== sessionToken) {
     return
   }
   handleState(data)
@@ -329,8 +342,8 @@ async function handleSubmit() {
   } catch {
     return
   }
-  // 确认期间，可能已到时间自动交卷
-  if (!locked.value) {
+  // 确认期间，可能已离开考场，或已到时间自动交卷
+  if (!unmounted && !locked.value) {
     await submit(false)
   }
 }
@@ -338,7 +351,7 @@ async function handleSubmit() {
 /** 到时间自动交卷：先通过心跳确认没有补时 */
 async function handleAutoSubmit() {
   await handleHeartbeat()
-  if (expired.value && !submitting.value) {
+  if (!unmounted && expired.value && !submitting.value) {
     await submit(true)
   }
 }
@@ -349,8 +362,8 @@ async function submit(auto: boolean) {
   try {
     // 先保存全部作答；保存失败时不交卷，避免丢失作答
     const saved = await flushAll()
-    // 等待保存期间，可能已交卷或被其它设备接管
-    if (phase.value !== 'answering') {
+    // 等待保存期间，可能已离开考场、已交卷或被其它设备接管
+    if (unmounted || phase.value !== 'answering') {
       return
     }
     if (!saved) {
@@ -358,6 +371,9 @@ async function submit(auto: boolean) {
     }
     const token = sessionToken
     const data = await submitAnswer({ answerId, sessionToken: token })
+    if (unmounted) {
+      return
+    }
     if (data.result === ExamPortalAnswerResultEnum.KICKED) {
       if (token === sessionToken) {
         handleState(data)
@@ -367,6 +383,9 @@ async function submit(auto: boolean) {
     applyState(data)
     await handleSubmitted()
   } catch (error) {
+    if (unmounted) {
+      return
+    }
     if (!auto) {
       message.error(getErrorMessage(error))
     }
@@ -474,6 +493,7 @@ onMounted(() => {
 
 /** 销毁 */
 onBeforeUnmount(() => {
+  unmounted = true
   window.clearInterval(clockTimer)
   clearTimers()
   window.removeEventListener('online', handleOnline)
@@ -605,8 +625,13 @@ onBeforeUnmount(() => {
               {{ unansweredCount }} 题未作答
             </span>
             <ElRadioGroup v-model="viewMode" class="flex-none !flex-nowrap" size="small">
-              <ElRadioButton value="single">单题</ElRadioButton>
-              <ElRadioButton value="all">整卷</ElRadioButton>
+              <ElRadioButton
+                v-for="item in VIEW_MODE_OPTIONS"
+                :key="item.value"
+                :value="item.value"
+              >
+                {{ item.label }}
+              </ElRadioButton>
             </ElRadioGroup>
           </div>
           <div

@@ -7,7 +7,7 @@ import type { ExamCertificatePageReqVO, ExamCertificateRespVO } from '@/api/exam
 import {
   downloadCertificatePdf,
   downloadCertificateZip,
-  exportCertificateExcel,
+  exportCertificate,
   getCertificatePage,
   reissueCertificate,
   revokeCertificate
@@ -153,7 +153,7 @@ async function handleExport() {
   // 发起导出
   exportLoading.value = true
   try {
-    const data = await exportCertificateExcel(queryParams)
+    const data = await exportCertificate(queryParams)
     download.excel(data, '证书记录.xls')
   } finally {
     exportLoading.value = false
@@ -161,9 +161,7 @@ async function handleExport() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleQuery()
-})
+onMounted(handleQuery)
 </script>
 
 <template>

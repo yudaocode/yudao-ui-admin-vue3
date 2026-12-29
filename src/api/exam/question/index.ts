@@ -159,7 +159,7 @@ export const getQuestionPage = async (params: ExamQuestionPageReqVO) => {
 }
 
 /** 导出试题 Excel */
-export const exportQuestionExcel = async (params: ExamQuestionPageReqVO) => {
+export const exportQuestion = async (params: ExamQuestionPageReqVO) => {
   return await request.download<Blob>({ url: '/exam/question/export-excel', params })
 }
 

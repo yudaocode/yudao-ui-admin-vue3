@@ -4,8 +4,8 @@ import type { ExamCategoryRespVO } from '@/api/exam/category'
 
 import { getSimpleCategoryList } from '@/api/exam/category'
 import { CommonStatusEnum } from '@/utils/constants'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { sortDisabledLast } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamCategorySelect' })
 
@@ -55,7 +55,7 @@ function buildStatusTree(nodes: CategoryTreeNode[], parentStopped = false): Cate
     node.disabled = parentStopped || node.status === CommonStatusEnum.DISABLE
     node.children = node.children && buildStatusTree(node.children, node.disabled)
   })
-  return sortDisabledLast(nodes, (node) => node.status === CommonStatusEnum.DISABLE)
+  return buildStatusOptions(nodes)
 }
 
 /** 加载分类；包含停用的分类，保证历史数据可以回显名称 */

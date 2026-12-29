@@ -1,7 +1,5 @@
 <!-- 刷题：路由 /exam/portal/practice-detail?id=&mode=；id 为题库编号，仅错题重练允许不传或传 0（表示全部错题）；结束后按 history.state.back 返回来源页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：感觉要拆分下？；已拆分为 modules/header.vue（题库、模式、本次统计与进度）与 modules/question.vue（题面、作答、判分结果与自评），本页只保留会话、取题、提交与切题
-// TODO DONE @AI：这个叫 DO 会不会有点奇怪噢；已改为 practice/detail/index.vue，路由改为 portal/practice-detail/:bankId、名称 ExamPortalPracticeDetail，避免与后端 DO 撞词
 import type {
   ExamPortalPracticeAnswerRespVO,
   ExamPortalPracticeQuestionRespVO,
@@ -30,6 +28,8 @@ defineOptions({ name: 'ExamPortalPracticeDetail' })
 
 /** 暂存的刷题会话；刷新页面后，随机练习、错题重练仍使用原来的试题 */
 interface PracticeSession extends ExamPortalPracticeStartRespVO {
+  mode: number // 刷题模式，参见 ExamPracticeModeEnum 枚举
+  bankId?: number // 题库编号；为空表示全部错题
   results: Record<number, ExamPortalPracticeAnswerRespVO> // 试题编号与判分结果的映射
   removedQuestions: Record<number, ExamPortalPracticeQuestionRespVO> // 已移出错题本的试题；移出后服务端不再返回，留作回看
 }
@@ -43,10 +43,13 @@ const message = useMessage() // 消息弹窗
 const tagsViewStore = useTagsViewStore()
 const userStore = useUserStore()
 
-const bankId = parseId(route.query.id) || undefined // 题库编号；错题重练时，不传或 0 表示全部错题
-const mode = route.query.mode ? Number(route.query.mode) : ExamPracticeModeEnum.ORDER // 刷题模式；不传时为顺序练习
-const modeValid = (Object.values(ExamPracticeModeEnum) as number[]).includes(mode) // 刷题模式是否合法
-const sessionKey = `exam:practice:${getTenantId()}:${userStore.getUser.id}:${bankId ?? 0}:${mode}` // 会话的暂存键，按租户、用户隔离
+const bankId = computed(() => parseId(route.query.id) || undefined) // 题库编号；错题重练时，不传或 0 表示全部错题
+const mode = computed(() =>
+  route.query.mode ? Number(route.query.mode) : ExamPracticeModeEnum.ORDER
+) // 刷题模式；不传时为顺序练习
+const modeValid = computed(() =>
+  (Object.values(ExamPracticeModeEnum) as number[]).includes(mode.value)
+) // 刷题模式是否合法
 const backPath = window.history.state?.back as null | string // 结束后返回的来源页：我的练习或我的题本
 
 const containerRef = ref<HTMLElement>() // 专注模式的全屏容器
@@ -59,6 +62,7 @@ const index = ref(0) // 当前位置
 const question = ref<ExamPortalPracticeQuestionRespVO>() // 当前试题
 const questionFailed = ref(false) // 当前试题是否加载失败
 const userAnswer = ref<string[]>([]) // 当前作答
+let startNo = 0 // 开始刷题的序号，只使用最后一次的会话
 
 const total = computed(() => session.value?.questionIds.length ?? 0)
 const questionId = computed(() => session.value?.questionIds[index.value])
@@ -66,10 +70,10 @@ const result = computed(() =>
   questionId.value ? session.value?.results[questionId.value] : undefined
 )
 const modeName = computed(() => {
-  if (mode === ExamPracticeModeEnum.WRONG) {
+  if (mode.value === ExamPracticeModeEnum.WRONG) {
     return '错题重练'
   }
-  return mode === ExamPracticeModeEnum.RANDOM ? '随机练习' : '顺序练习'
+  return mode.value === ExamPracticeModeEnum.RANDOM ? '随机练习' : '顺序练习'
 })
 const summary = computed(() => {
   const results = Object.values(session.value?.results ?? {})
@@ -81,45 +85,66 @@ const summary = computed(() => {
 
 /** 开始刷题 */
 async function handleStart(type: PracticeStartType) {
+  const currentNo = ++startNo
+  const practice = { mode: mode.value, bankId: bankId.value }
   loading.value = true
   try {
-    const cache = type === 'resume' ? readSession() : undefined
-    session.value = cache ?? {
+    const cache = type === 'resume' ? readSession(practice.mode, practice.bankId) : undefined
+    const data = cache ?? {
       ...(await startPractice({
-        mode,
-        bankId,
-        restart: mode === ExamPracticeModeEnum.ORDER && type === 'restart'
+        ...practice,
+        restart: practice.mode === ExamPracticeModeEnum.ORDER && type === 'restart'
       })),
+      ...practice,
       results: {},
       removedQuestions: {}
     }
-    writeSession()
-    index.value = cache ? getFirstUnansweredIndex() : session.value.startIndex
+    // 等待期间已切换题库或模式
+    if (currentNo !== startNo) {
+      return
+    }
+    session.value = data
+    writeSession(data)
+    index.value = cache ? getFirstUnansweredIndex() : data.startIndex
     await getQuestion()
   } finally {
-    loading.value = false
+    if (currentNo === startNo) {
+      loading.value = false
+    }
   }
 }
 
+/** 会话的暂存键，按租户、用户隔离 */
+function getSessionKey(practiceMode: number, practiceBankId?: number) {
+  return `exam:practice:${getTenantId()}:${userStore.getUser.id}:${practiceBankId ?? 0}:${practiceMode}`
+}
+
 /** 读取会话；顺序练习由服务器记录进度，不需要恢复 */
-function readSession(): PracticeSession | undefined {
-  if (mode === ExamPracticeModeEnum.ORDER) {
+function readSession(practiceMode: number, practiceBankId?: number): PracticeSession | undefined {
+  if (practiceMode === ExamPracticeModeEnum.ORDER) {
     return undefined
   }
   try {
-    return JSON.parse(sessionStorage.getItem(sessionKey) ?? '') as PracticeSession
+    const cache = JSON.parse(
+      sessionStorage.getItem(getSessionKey(practiceMode, practiceBankId)) ?? ''
+    ) as PracticeSession
+    return {
+      ...cache,
+      mode: practiceMode,
+      bankId: practiceBankId
+    }
   } catch {
     return undefined
   }
 }
 
-/** 暂存会话 */
-function writeSession() {
-  if (mode === ExamPracticeModeEnum.ORDER) {
+/** 暂存会话；按会话自身的题库与模式保存，不受切换路由影响 */
+function writeSession(data: PracticeSession) {
+  if (data.mode === ExamPracticeModeEnum.ORDER) {
     return
   }
   try {
-    sessionStorage.setItem(sessionKey, JSON.stringify(session.value))
+    sessionStorage.setItem(getSessionKey(data.mode, data.bankId), JSON.stringify(data))
   } catch {
     // 存储不可用时，只影响刷新后的恢复
   }
@@ -138,7 +163,8 @@ function getFirstUnansweredIndex() {
 
 /** 查询当前试题 */
 async function getQuestion() {
-  if (!questionId.value) {
+  const current = session.value
+  if (!current || !questionId.value) {
     return
   }
   loading.value = true
@@ -146,13 +172,21 @@ async function getQuestion() {
   question.value = undefined
   userAnswer.value = result.value?.userAnswer ?? []
   try {
-    question.value =
-      session.value?.removedQuestions[questionId.value] ??
-      (await getPracticeQuestion(questionId.value, mode))
+    const data =
+      current.removedQuestions[questionId.value] ??
+      (await getPracticeQuestion(questionId.value, current.mode))
+    // 等待期间可能已切换会话
+    if (current === session.value) {
+      question.value = data
+    }
   } catch {
-    questionFailed.value = true
+    if (current === session.value) {
+      questionFailed.value = true
+    }
   } finally {
-    loading.value = false
+    if (current === session.value) {
+      loading.value = false
+    }
   }
 }
 
@@ -166,32 +200,34 @@ async function handleMove(offset: number) {
   await getQuestion()
 }
 
-/** 保存判分结果 */
-function applyResult(data: ExamPortalPracticeAnswerRespVO) {
-  if (session.value) {
-    session.value.results[data.questionId] = data
-    if (mode === ExamPracticeModeEnum.WRONG && !data.wrong && question.value) {
-      session.value.removedQuestions[data.questionId] = question.value
-    }
-    writeSession()
+/** 保存判分结果到作答时的会话 */
+function applyResult(current: PracticeSession, data: ExamPortalPracticeAnswerRespVO) {
+  current.results[data.questionId] = data
+  if (
+    current.mode === ExamPracticeModeEnum.WRONG &&
+    !data.wrong &&
+    question.value?.id === data.questionId
+  ) {
+    current.removedQuestions[data.questionId] = question.value
   }
+  writeSession(current)
 }
 
 /** 提交作答 */
 async function handleSubmit() {
-  if (!session.value || !questionId.value || submitting.value || result.value) {
+  const current = session.value
+  if (!current || !questionId.value || submitting.value || result.value) {
     return
   }
   submitting.value = true
   try {
-    applyResult(
-      await answerPractice({
-        groupUuid: session.value.groupUuid,
-        mode,
-        questionId: questionId.value,
-        userAnswer: userAnswer.value
-      })
-    )
+    const data = await answerPractice({
+      groupUuid: current.groupUuid,
+      mode: current.mode,
+      questionId: questionId.value,
+      userAnswer: userAnswer.value
+    })
+    applyResult(current, data)
   } finally {
     submitting.value = false
   }
@@ -207,18 +243,18 @@ function handleChange() {
 
 /** 简答题自评 */
 async function handleSelfJudge(right: boolean) {
-  if (!session.value || !questionId.value || submitting.value) {
+  const current = session.value
+  if (!current || !questionId.value || submitting.value) {
     return
   }
   submitting.value = true
   try {
-    applyResult(
-      await selfJudgePractice({
-        groupUuid: session.value.groupUuid,
-        questionId: questionId.value,
-        right
-      })
-    )
+    const data = await selfJudgePractice({
+      groupUuid: current.groupUuid,
+      questionId: questionId.value,
+      right
+    })
+    applyResult(current, data)
   } finally {
     submitting.value = false
   }
@@ -226,13 +262,20 @@ async function handleSelfJudge(right: boolean) {
 
 /** 收藏、取消收藏 */
 async function handleFavorite() {
-  if (!question.value) {
+  const current = session.value
+  const target = question.value
+  if (!current || !target) {
     return
   }
-  const favorite = !question.value.favorite
-  await updateFavorite(question.value.id, favorite)
-  question.value.favorite = favorite
-  writeSession()
+  const targetId = target.id
+  const favorite = !target.favorite
+  await updateFavorite(targetId, favorite)
+  // 等待期间可能已切题：更新原试题；切走又切回时，当前试题是重新加载的，也需要更新
+  target.favorite = favorite
+  if (question.value?.id === targetId) {
+    question.value.favorite = favorite
+  }
+  writeSession(current)
   message.success(favorite ? '已收藏' : '已取消收藏')
 }
 
@@ -246,7 +289,7 @@ async function handleRestart() {
 
 /** 结束刷题 */
 async function handleClose() {
-  sessionStorage.removeItem(sessionKey)
+  sessionStorage.removeItem(getSessionKey(mode.value, bankId.value))
   if (document.fullscreenElement) {
     await document.exitFullscreen()
   }
@@ -262,15 +305,15 @@ async function handleClose() {
   )
 }
 
-/** 初始化 */
-onMounted(async () => {
+/** 按地址中的题库与模式，开始刷题 */
+async function initPractice() {
   // 校验参数：刷题模式合法；只有错题重练可以不指定题库
-  if (!modeValid) {
+  if (!modeValid.value) {
     message.warning('刷题模式不正确')
     await handleClose()
     return
   }
-  if (!bankId && mode !== ExamPracticeModeEnum.WRONG) {
+  if (!bankId.value && mode.value !== ExamPracticeModeEnum.WRONG) {
     message.warning('题库编号不正确')
     await handleClose()
     return
@@ -279,7 +322,22 @@ onMounted(async () => {
   const state = window.history.state ?? {}
   window.history.replaceState({ ...state, practiceStart: undefined }, '')
   await handleStart((state.practiceStart as PracticeStartType | undefined) ?? 'resume')
+}
+
+/** 地址中的题库或模式变化时，清空原会话并重新开始 */
+watch([bankId, mode], async () => {
+  if (route.name !== 'ExamPortalPracticeDetail') {
+    return
+  }
+  startNo++
+  session.value = undefined
+  question.value = undefined
+  questionFailed.value = false
+  await initPractice()
 })
+
+/** 初始化 */
+onMounted(initPractice)
 </script>
 
 <template>

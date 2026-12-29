@@ -68,6 +68,6 @@ export const getSimpleBankList = async (status?: number) => {
 }
 
 /** 导出题库 Excel */
-export const exportBankExcel = async (params: ExamBankPageReqVO) => {
+export const exportBank = async (params: ExamBankPageReqVO) => {
   return await request.download<Blob>({ url: '/exam/bank/export-excel', params })
 }

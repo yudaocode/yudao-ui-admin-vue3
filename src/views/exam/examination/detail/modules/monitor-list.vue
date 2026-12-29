@@ -50,6 +50,8 @@ const refreshTime = ref<Date>() // 最近一次刷新的时间
 const documentVisibility = useDocumentVisibility()
 const timelineRef = ref<InstanceType<typeof ExamEventTimeline>>()
 const extendFormRef = ref<InstanceType<typeof MonitorExtendForm>>()
+let latestRequestSeq = 0 // 最近一次请求的序号，只展示最后一次的结果
+let unmounted = false // 是否已卸载；卸载后不再安排刷新
 
 const summaryItems = computed(() => [
   { label: '应考', value: summary.value?.candidateCount },
@@ -64,12 +66,16 @@ const { start: startTimer, stop: stopTimer } = useTimeoutFn(refreshSilently, REF
   immediate: false
 })
 
-/** 加载汇总与列表 */
+/** 加载汇总与列表；忽略过期的响应，避免覆盖新的筛选、翻页结果 */
 async function loadData() {
+  const requestSeq = ++latestRequestSeq
   const [summaryData, pageData] = await Promise.all([
     getMonitorSummary(props.examinationId),
     getMonitorAnswerPage(queryParams)
   ])
+  if (unmounted || requestSeq !== latestRequestSeq) {
+    return
+  }
   summary.value = summaryData
   refreshTime.value = new Date()
   list.value = pageData.list
@@ -82,7 +88,7 @@ async function refreshSilently() {
   try {
     await loadData()
   } finally {
-    if (props.active && documentVisibility.value === 'visible') {
+    if (!unmounted && props.active && documentVisibility.value === 'visible') {
       startTimer()
     }
   }
@@ -173,6 +179,9 @@ watch(
   },
   { immediate: true }
 )
+
+/** 销毁 */
+onBeforeUnmount(() => (unmounted = true))
 </script>
 
 <template>

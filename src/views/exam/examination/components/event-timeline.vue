@@ -21,6 +21,9 @@ async function open(row: { id: number; nickname?: string }) {
   loading.value = true
   try {
     list.value = await getAnswerEventList(row.id)
+  } catch {
+    // 加载失败时，请求层已提示原因，关闭空弹窗
+    dialogVisible.value = false
   } finally {
     loading.value = false
   }

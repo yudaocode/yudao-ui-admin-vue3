@@ -1,6 +1,5 @@
 <!-- 我的题本：错题本、我的收藏 -->
 <script lang="ts" setup>
-import type { ExamPortalPracticeBankRespVO } from '@/api/exam/portal/practice'
 import type {
   ExamPortalUserQuestionPageReqVO,
   ExamPortalUserQuestionRespVO
@@ -16,6 +15,7 @@ import {
 import { DICT_TYPE, ExamPracticeModeEnum, ExamUserQuestionWrongOptions } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+import { ExamBankSelect } from '@/views/exam/bank/components'
 import { ExamQuestionView } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamPortalUserQuestion' })
@@ -35,7 +35,6 @@ const queryParams = reactive<ExamPortalUserQuestionPageReqVO>({
   keyword: undefined
 }) // 查询参数
 const queryFormRef = ref<FormInstance>()
-const bankList = ref<ExamPortalPracticeBankRespVO[]>([]) // 题库列表
 const detailVisible = ref(false) // 试题弹窗是否展示
 const detail = ref<ExamPortalUserQuestionRespVO>() // 试题详情
 let deactivated = false // 是否离开过页面
@@ -115,10 +114,7 @@ onActivated(() => {
 onDeactivated(() => (deactivated = true))
 
 /** 初始化 */
-onMounted(async () => {
-  void getList()
-  bankList.value = await getPracticeBankList()
-})
+onMounted(getList)
 </script>
 
 <template>
@@ -143,9 +139,11 @@ onMounted(async () => {
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="题库" prop="bankId">
-        <ElSelect v-model="queryParams.bankId" class="!w-240px" clearable placeholder="请选择题库">
-          <ElOption v-for="bank in bankList" :key="bank.id" :label="bank.name" :value="bank.id" />
-        </ElSelect>
+        <ExamBankSelect
+          v-model="queryParams.bankId"
+          :load-list="getPracticeBankList"
+          class="!w-240px"
+        />
       </ElFormItem>
       <ElFormItem label="题型" prop="questionType">
         <ElSelect

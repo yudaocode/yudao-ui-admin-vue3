@@ -9,8 +9,8 @@ defineOptions({ name: 'ExamAnswerDetail' })
 
 const route = useRoute()
 
-const answerId = parseId(route.query.id) // 答卷编号；不合法时为空
-const scene = route.query.scene
+const answerId = computed(() => parseId(route.query.id)) // 答卷编号；不合法时为空，变化时由面板的 key 触发重新加载
+const scene = computed(() => route.query.scene)
 </script>
 
 <template>
