@@ -81,7 +81,9 @@ function buildStandardAnswer() {
       )
     }
   }
-  return { values: [...answers].sort() }
+  return {
+    values: [...answers].sort()
+  }
 }
 
 /** 执行勘误 */

@@ -1,6 +1,5 @@
 <!-- 分类、知识点选择器 -->
 <script lang="ts" setup>
-// TODO @AI：是不是应该叫 select 组件噢？
 import type { ExamCategoryRespVO } from '@/api/exam/category'
 
 import { getSimpleCategoryList } from '@/api/exam/category'

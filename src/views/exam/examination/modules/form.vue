@@ -253,10 +253,12 @@ defineExpose({ open })
               class="!w-full"
               @change="handlePaperChange"
             />
-            <div v-if="paper" class="text-12px text-[var(--el-text-color-secondary)]">
-              <!-- TODO @AI：不要折行噢。 -->
+            <div
+              v-if="paper"
+              class="whitespace-nowrap text-12px text-[var(--el-text-color-secondary)]"
+            >
               总分 {{ paper.totalScore }} 分，共 {{ paper.questionCount }} 题，{{
-                needMarker ? '包含需要人工阅卷的简答题' : '全部自动判分'
+                needMarker ? '含人工阅卷题' : '全部自动判分'
               }}
             </div>
           </ElFormItem>

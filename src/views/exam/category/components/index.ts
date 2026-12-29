@@ -1,2 +1,2 @@
-export { default as ExamCategorySelect } from './category-select.vue'
-export { default as ExamCategoryTree } from './category-tree.vue'
+export { default as ExamCategorySelect } from './select.vue'
+export { default as ExamCategoryTree } from './tree.vue'

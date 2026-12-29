@@ -3,7 +3,7 @@ import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/
 import request from '@/config/axios'
 
 /** 考生端的个人题本分页 Request VO */
-export interface ExamUserQuestionPageReqVO extends PageParam {
+export interface ExamPortalUserQuestionPageReqVO extends PageParam {
   wrong?: boolean // 是否错题
   favorite?: boolean // 是否收藏
   bankId?: number // 题库编号
@@ -12,7 +12,7 @@ export interface ExamUserQuestionPageReqVO extends PageParam {
 }
 
 /** 考生端的个人题本 Response VO */
-export interface ExamUserQuestionRespVO {
+export interface ExamPortalUserQuestionRespVO {
   questionId: number // 试题编号
   questionType: number // 题型，参见 ExamQuestionTypeEnum 枚举
   stemText?: string // 题干的纯文本摘要；试题已删除时为空
@@ -31,8 +31,8 @@ export interface ExamUserQuestionRespVO {
 }
 
 /** 查询个人题本分页 */
-export const getUserQuestionPage = async (params: ExamUserQuestionPageReqVO) => {
-  return await request.get<PageResult<ExamUserQuestionRespVO>>({
+export const getUserQuestionPage = async (params: ExamPortalUserQuestionPageReqVO) => {
+  return await request.get<PageResult<ExamPortalUserQuestionRespVO>>({
     url: '/exam/portal/user-question/page',
     params
   })

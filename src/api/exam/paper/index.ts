@@ -220,7 +220,7 @@ export const getSimplePaperList = async () => {
 /** 查询抽题规则的可用余量 */
 export const getPaperRuleStockList = async (data: ExamPaperRuleStockReqVO) => {
   return await request.post<ExamPaperRuleStockRespVO[]>({
-    url: '/exam/paper/get-rule-stock-list',
+    url: '/exam/paper/rule-stock-list',
     data
   })
 }

@@ -3,7 +3,7 @@ import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/
 import request from '@/config/axios'
 
 /** 考生端的刷题题库 Response VO */
-export interface ExamPracticeBankRespVO {
+export interface ExamPortalPracticeBankRespVO {
   id: number // 题库编号
   name: string // 题库名称
   allDept: boolean // 是否全员开放
@@ -15,14 +15,14 @@ export interface ExamPracticeBankRespVO {
 }
 
 /** 考生端的开始刷题 Request VO */
-export interface ExamPracticeStartReqVO {
+export interface ExamPortalPracticeStartReqVO {
   mode: number // 模式，参见 ExamPracticeModeEnum 枚举
   bankId?: number // 题库编号；错题重练时允许为空，表示全部错题
   restart?: boolean // 顺序练习时，是否从第 1 题重新开始
 }
 
 /** 考生端的开始刷题 Response VO */
-export interface ExamPracticeStartRespVO {
+export interface ExamPortalPracticeStartRespVO {
   groupUuid: string // 刷题分组 UUID
   bankName?: string // 题库名称；练习全部错题时为空
   questionIds: number[] // 试题编号列表，按练习顺序
@@ -30,7 +30,7 @@ export interface ExamPracticeStartRespVO {
 }
 
 /** 考生端的刷题试题 Response VO；不包含答案与解析 */
-export interface ExamPracticeQuestionRespVO {
+export interface ExamPortalPracticeQuestionRespVO {
   id: number // 试题编号
   type: number // 题型，参见 ExamQuestionTypeEnum 枚举
   difficulty: number // 难度，参见 ExamQuestionDifficultyEnum 枚举
@@ -41,7 +41,7 @@ export interface ExamPracticeQuestionRespVO {
 }
 
 /** 考生端的刷题作答 Request VO */
-export interface ExamPracticeAnswerReqVO {
+export interface ExamPortalPracticeAnswerReqVO {
   groupUuid: string // 刷题分组 UUID
   mode: number // 模式，参见 ExamPracticeModeEnum 枚举
   questionId: number // 试题编号
@@ -49,7 +49,7 @@ export interface ExamPracticeAnswerReqVO {
 }
 
 /** 考生端的刷题判分 Response VO */
-export interface ExamPracticeAnswerRespVO {
+export interface ExamPortalPracticeAnswerRespVO {
   questionId: number // 试题编号
   result: number // 判分结果，参见 ExamAnswerResultEnum 枚举；0 表示需要自评
   userAnswer: string[] // 作答；重复提交时，返回首次的作答
@@ -60,7 +60,7 @@ export interface ExamPracticeAnswerRespVO {
 }
 
 /** 考生端的简答题自评 Request VO */
-export interface ExamPracticeSelfJudgeReqVO {
+export interface ExamPortalPracticeSelfJudgeReqVO {
   groupUuid: string // 刷题分组 UUID
   questionId: number // 试题编号
   right: boolean // 是否答对
@@ -68,30 +68,38 @@ export interface ExamPracticeSelfJudgeReqVO {
 
 /** 查询对本人开放刷题的题库列表 */
 export const getPracticeBankList = async () => {
-  return await request.get<ExamPracticeBankRespVO[]>({ url: '/exam/portal/practice/bank-list' })
+  return await request.get<ExamPortalPracticeBankRespVO[]>({
+    url: '/exam/portal/practice/bank-list'
+  })
 }
 
 /** 开始刷题 */
-export const startPractice = async (data: ExamPracticeStartReqVO) => {
-  return await request.post<ExamPracticeStartRespVO>({ url: '/exam/portal/practice/start', data })
+export const startPractice = async (data: ExamPortalPracticeStartReqVO) => {
+  return await request.post<ExamPortalPracticeStartRespVO>({
+    url: '/exam/portal/practice/start',
+    data
+  })
 }
 
 /** 查询刷题的试题 */
 export const getPracticeQuestion = async (questionId: number, mode: number) => {
-  return await request.get<ExamPracticeQuestionRespVO>({
+  return await request.get<ExamPortalPracticeQuestionRespVO>({
     url: '/exam/portal/practice/get-question',
     params: { questionId, mode }
   })
 }
 
 /** 刷题作答 */
-export const answerPractice = async (data: ExamPracticeAnswerReqVO) => {
-  return await request.post<ExamPracticeAnswerRespVO>({ url: '/exam/portal/practice/answer', data })
+export const answerPractice = async (data: ExamPortalPracticeAnswerReqVO) => {
+  return await request.post<ExamPortalPracticeAnswerRespVO>({
+    url: '/exam/portal/practice/answer',
+    data
+  })
 }
 
 /** 简答题自评 */
-export const selfJudgePractice = async (data: ExamPracticeSelfJudgeReqVO) => {
-  return await request.put<ExamPracticeAnswerRespVO>({
+export const selfJudgePractice = async (data: ExamPortalPracticeSelfJudgeReqVO) => {
+  return await request.put<ExamPortalPracticeAnswerRespVO>({
     url: '/exam/portal/practice/self-judge',
     data
   })
