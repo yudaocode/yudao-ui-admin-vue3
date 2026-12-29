@@ -8,7 +8,7 @@ export interface LmsPortalLearnRespVO {
   courseId: number // 课程编号
   courseName: string // 课程名称
   planId: number // 计划编号，0 表示自主选课
-  status: number // 选课状态，参见 LmsEnrollmentStatus 枚举
+  status: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
   progress: number // 进度百分比
   allowDrag: boolean // 是否允许拖动进度
   allowSpeed: boolean // 是否允许倍速播放
@@ -20,7 +20,7 @@ export interface LmsPortalLearnRespVO {
     lessons: {
       id: number // 课时编号
       name: string // 课时名称
-      type: number // 课时类型，参见 LmsLessonType 枚举
+      type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
       duration?: number // 音视频时长，单位：秒
       progress: number // 学习进度百分比
       finished: boolean // 是否完成
@@ -33,7 +33,7 @@ export interface LmsPortalLearnRespVO {
 export interface LmsPortalLessonRespVO {
   id: number // 课时编号
   name: string // 课时名称
-  type: number // 课时类型，参见 LmsLessonType 枚举
+  type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
   url?: string // 文件地址或外链地址
   content?: string // 图文正文或作业要求
   duration?: number // 音视频时长，单位：秒
@@ -57,7 +57,7 @@ export interface LmsPortalHeartbeatRespVO {
   progress: number // 课时学习进度百分比
   finished: boolean // 课时是否完成
   enrollmentProgress: number // 课程进度百分比
-  enrollmentStatus: number // 选课状态，参见 LmsEnrollmentStatus 枚举
+  enrollmentStatus: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
 }
 
 /** LMS 课时申请完课 Request VO */

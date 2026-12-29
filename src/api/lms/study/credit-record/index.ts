@@ -22,7 +22,7 @@ export interface LmsCreditRecordPageReqVO extends PageParam {
   userId?: number // 学员用户编号
   deptId?: number // 部门编号，包含子部门
   creditYear?: number // 归属年度
-  bizType?: number // 流水类型，参见 LmsCreditBizType 枚举
+  bizType?: number // 流水类型，参见 LmsCreditBizTypeEnum 枚举
 }
 
 /** LMS 学分流水 Response VO */

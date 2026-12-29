@@ -1,4 +1,4 @@
-import type { LmsCertificateRespVO } from '@/api/lms/certificate'
+import type { LmsCertificateRespVO } from '@/api/lms/certificate/record'
 
 import request from '@/config/axios'
 

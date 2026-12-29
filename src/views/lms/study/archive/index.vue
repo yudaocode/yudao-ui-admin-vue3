@@ -5,9 +5,9 @@ import type { FormInstance } from 'element-plus'
 
 import type { LmsEnrollmentPageReqVO, LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
 
-import { issueCertificate } from '@/api/lms/certificate'
+import { issueCertificate } from '@/api/lms/certificate/record'
 import { exportEnrollment, getEnrollmentPage, withdrawEnrollment } from '@/api/lms/study/enrollment'
-import { LMS_DICT_TYPE, LmsCertificateSourceType, LmsEnrollmentStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsCertificateSourceTypeEnum, LmsEnrollmentStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -101,7 +101,7 @@ async function handleIssue(row: LmsEnrollmentRespVO) {
   } catch {
     return
   }
-  await issueCertificate({ sourceType: LmsCertificateSourceType.COURSE, sourceId: row.id })
+  await issueCertificate({ sourceType: LmsCertificateSourceTypeEnum.COURSE, sourceId: row.id })
   message.success('补发成功')
 }
 
@@ -142,7 +142,7 @@ onMounted(handleQuery)
           placeholder="请选择学习状态"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.ENROLLMENT_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_ENROLLMENT_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -202,7 +202,7 @@ onMounted(handleQuery)
       </ElTableColumn>
       <ElTableColumn align="center" label="状态" width="90">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.ENROLLMENT_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.LMS_ENROLLMENT_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="进度" min-width="140">
@@ -227,9 +227,9 @@ onMounted(handleQuery)
       />
       <ElTableColumn align="center" fixed="right" label="操作" width="130">
         <template #default="{ row }">
-          <template v-if="row.status !== LmsEnrollmentStatus.WITHDRAWN">
+          <template v-if="row.status !== LmsEnrollmentStatusEnum.WITHDRAWN">
             <ElButton
-              v-if="!row.planId && row.status !== LmsEnrollmentStatus.FINISHED"
+              v-if="!row.planId && row.status !== LmsEnrollmentStatusEnum.FINISHED"
               v-hasPermi="['lms:study-archive:update']"
               link
               type="danger"
@@ -238,7 +238,7 @@ onMounted(handleQuery)
               退课
             </ElButton>
             <ElButton
-              v-if="row.status === LmsEnrollmentStatus.FINISHED"
+              v-if="row.status === LmsEnrollmentStatusEnum.FINISHED"
               v-hasPermi="['lms:certificate:issue']"
               link
               type="primary"

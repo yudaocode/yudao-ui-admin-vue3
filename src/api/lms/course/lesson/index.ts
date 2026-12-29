@@ -6,10 +6,10 @@ export interface LmsCourseLessonSaveReqVO {
   courseId: number // 课程编号
   chapterId: number // 章节编号
   name: string // 课时名称
-  type: number // 课时类型，参见 LmsLessonType 枚举
-  url?: string // 文件地址或外链地址，类型为 LmsLessonType.VIDEO / AUDIO / PDF / LINK 时必填
-  content?: string // 图文正文或作业要求，类型为 LmsLessonType.ARTICLE / HOMEWORK 时必填
-  duration?: number // 音视频时长，单位：秒，类型为 LmsLessonType.VIDEO / AUDIO 时必填
+  type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
+  url?: string // 文件地址或外链地址，类型为 LmsLessonTypeEnum.VIDEO / AUDIO / PDF / LINK 时必填
+  content?: string // 图文正文或作业要求，类型为 LmsLessonTypeEnum.ARTICLE / HOMEWORK 时必填
+  duration?: number // 音视频时长，单位：秒，类型为 LmsLessonTypeEnum.VIDEO / AUDIO 时必填
   instructorNotes?: string // 讲师备注，仅管理端可见
 }
 

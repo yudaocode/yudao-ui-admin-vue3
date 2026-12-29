@@ -1,8 +1,8 @@
 <!-- 证书验真公开页，无需登录 -->
 <script lang="ts" setup>
-import type { LmsCertificateVerifyRespVO } from '@/api/lms/certificate'
+import type { LmsCertificateVerifyRespVO } from '@/api/lms/certificate/record'
 
-import { verifyCertificate } from '@/api/lms/certificate'
+import { verifyCertificate } from '@/api/lms/certificate/record'
 import { LMS_CERTIFICATE_VERIFY_STATUS_MAP } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 

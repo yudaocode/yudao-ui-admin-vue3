@@ -7,11 +7,11 @@ import type { LmsPlanSaveReqVO } from '@/api/lms/plan'
 import { createPlan, getPlan, updatePlan } from '@/api/lms/plan'
 import { ImageUpload } from '@/components/upload'
 import {
-  LMS_DICT_TYPE,
-  LmsPlanJoinMode,
-  LmsPlanScopeType,
-  LmsPlanStatus,
-  LmsPlanTrainMode
+  DICT_TYPE,
+  LmsPlanJoinModeEnum,
+  LmsPlanScopeTypeEnum,
+  LmsPlanStatusEnum,
+  LmsPlanTrainModeEnum
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { CategorySelect } from '@/views/lms/category/components'
@@ -36,13 +36,13 @@ const defaultData: Partial<LmsPlanSaveReqVO> = {
   description: '',
   content: '',
   notice: '',
-  trainMode: LmsPlanTrainMode.ONLINE,
+  trainMode: LmsPlanTrainModeEnum.ONLINE,
   startTime: undefined,
   endTime: undefined,
-  joinMode: LmsPlanJoinMode.ASSIGN,
+  joinMode: LmsPlanJoinModeEnum.ASSIGN,
   enrollEndTime: undefined,
   maxCount: 0,
-  scopeType: LmsPlanScopeType.ALL,
+  scopeType: LmsPlanScopeTypeEnum.ALL,
   enforceCourseOrder: false,
   certificateTemplateId: 0,
   certificateValidDays: 0,
@@ -51,8 +51,8 @@ const defaultData: Partial<LmsPlanSaveReqVO> = {
 const formData = ref<Partial<LmsPlanSaveReqVO>>({ ...defaultData, scopeIds: [] })
 const isScoped = computed(
   () =>
-    formData.value.scopeType === LmsPlanScopeType.DEPT ||
-    formData.value.scopeType === LmsPlanScopeType.POST
+    formData.value.scopeType === LmsPlanScopeTypeEnum.DEPT ||
+    formData.value.scopeType === LmsPlanScopeTypeEnum.POST
 )
 const formRules = reactive<FormRules>({
   name: [{ required: true, whitespace: true, message: '计划名称不能为空', trigger: 'blur' }],
@@ -95,7 +95,7 @@ async function open(id?: number) {
       dialogVisible.value = false
       return
     }
-    locked.value = plan.status !== LmsPlanStatus.DRAFT
+    locked.value = plan.status !== LmsPlanStatusEnum.DRAFT
     formData.value = plan
     // 分类为 0 表示未分类，回显时置空
     formData.value.categoryId = plan.categoryId || undefined
@@ -184,7 +184,7 @@ defineExpose({ open })
           <ElFormItem label="培训方式" prop="trainMode">
             <ElSelect v-model="formData.trainMode" placeholder="请选择培训方式">
               <ElOption
-                v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_TRAIN_MODE)"
+                v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_TRAIN_MODE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -219,7 +219,7 @@ defineExpose({ open })
           <ElFormItem label="入班方式" prop="joinMode">
             <ElSelect v-model="formData.joinMode" :disabled="locked" placeholder="请选择入班方式">
               <ElOption
-                v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_JOIN_MODE)"
+                v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_JOIN_MODE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -227,7 +227,7 @@ defineExpose({ open })
             </ElSelect>
           </ElFormItem>
         </ElCol>
-        <ElCol v-if="formData.joinMode !== LmsPlanJoinMode.ASSIGN" :span="12">
+        <ElCol v-if="formData.joinMode !== LmsPlanJoinModeEnum.ASSIGN" :span="12">
           <ElFormItem label="报名截止" prop="enrollEndTime">
             <ElDatePicker
               v-model="formData.enrollEndTime"
@@ -273,7 +273,7 @@ defineExpose({ open })
               @change="handleScopeTypeChange"
             >
               <ElOption
-                v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_SCOPE_TYPE)"
+                v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_SCOPE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -283,11 +283,11 @@ defineExpose({ open })
         </ElCol>
         <ElCol v-if="isScoped" :span="12">
           <ElFormItem
-            :label="formData.scopeType === LmsPlanScopeType.DEPT ? '部门' : '岗位'"
+            :label="formData.scopeType === LmsPlanScopeTypeEnum.DEPT ? '部门' : '岗位'"
             prop="scopeIds"
           >
             <DeptSelect
-              v-if="formData.scopeType === LmsPlanScopeType.DEPT"
+              v-if="formData.scopeType === LmsPlanScopeTypeEnum.DEPT"
               v-model="formData.scopeIds"
               :disabled="locked"
               class="!w-full"

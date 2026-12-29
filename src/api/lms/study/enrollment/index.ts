@@ -6,7 +6,7 @@ export interface LmsEnrollmentPageReqVO extends PageParam {
   deptId?: number // 部门编号，包含子部门
   courseId?: number // 课程编号
   planId?: number // 计划编号，0 表示自主选课
-  status?: number // 选课状态，参见 LmsEnrollmentStatus 枚举
+  status?: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
   createTime?: string[] // 选课时间
 }
 

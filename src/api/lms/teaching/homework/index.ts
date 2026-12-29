@@ -6,7 +6,7 @@ import request from '@/config/axios'
 export interface LmsTeachingHomeworkPageReqVO extends PageParam {
   queryAll?: boolean // 是否查看全部，需要对应权限
   courseId?: number // 课程编号
-  status?: number // 作业状态，参见 LmsHomeworkStatus 枚举
+  status?: number // 作业状态，参见 LmsHomeworkStatusEnum 枚举
   latest?: boolean // 是否仅看最新一轮，默认仅看最新
   submitTime?: string[] // 提交时间
 }

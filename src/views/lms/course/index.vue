@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { LmsCoursePageReqVO, LmsCourseRespVO } from '@/api/lms/course'
 
 import { copyCourse, deleteCourse, getCoursePage, updateCourseStatus } from '@/api/lms/course'
-import { LMS_DICT_TYPE, LmsCourseStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsCourseStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
@@ -75,7 +75,7 @@ function handlePreview(id: number) {
 
 /** 发布或下架课程 */
 async function handleUpdateStatus(row: LmsCourseRespVO) {
-  const publish = row.status !== LmsCourseStatus.PUBLISHED
+  const publish = row.status !== LmsCourseStatusEnum.PUBLISHED
   try {
     await message.confirm(
       publish
@@ -87,7 +87,7 @@ async function handleUpdateStatus(row: LmsCourseRespVO) {
   }
   await updateCourseStatus({
     id: row.id,
-    status: publish ? LmsCourseStatus.PUBLISHED : LmsCourseStatus.OFFLINE
+    status: publish ? LmsCourseStatusEnum.PUBLISHED : LmsCourseStatusEnum.OFFLINE
   })
   message.success(publish ? '发布成功' : '下架成功')
   await handleRefresh()
@@ -175,7 +175,7 @@ onMounted(handleQuery)
               placeholder="请选择课程状态"
             >
               <ElOption
-                v-for="dict in getIntDictOptions(LMS_DICT_TYPE.COURSE_STATUS)"
+                v-for="dict in getIntDictOptions(DICT_TYPE.LMS_COURSE_STATUS)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -235,7 +235,7 @@ onMounted(handleQuery)
           </ElTableColumn>
           <ElTableColumn align="center" label="状态" width="90">
             <template #default="{ row }">
-              <DictTag :type="LMS_DICT_TYPE.COURSE_STATUS" :value="row.status" />
+              <DictTag :type="DICT_TYPE.LMS_COURSE_STATUS" :value="row.status" />
             </template>
           </ElTableColumn>
           <ElTableColumn
@@ -266,16 +266,17 @@ onMounted(handleQuery)
                 </ElButton>
                 <ElButton
                   v-hasPermi="['lms:course:publish']"
-                  :type="row.status === LmsCourseStatus.PUBLISHED ? 'warning' : 'success'"
+                  :type="row.status === LmsCourseStatusEnum.PUBLISHED ? 'warning' : 'success'"
                   link
                   @click="handleUpdateStatus(row)"
                 >
-                  {{ row.status === LmsCourseStatus.PUBLISHED ? '下架' : '发布' }}
+                  {{ row.status === LmsCourseStatusEnum.PUBLISHED ? '下架' : '发布' }}
                 </ElButton>
                 <ElDropdown
                   v-if="
                     checkPermi(['lms:course:create']) ||
-                    (row.status !== LmsCourseStatus.PUBLISHED && checkPermi(['lms:course:delete']))
+                    (row.status !== LmsCourseStatusEnum.PUBLISHED &&
+                      checkPermi(['lms:course:delete']))
                   "
                   class="ml-12px"
                   @command="(command) => handleCommand(command, row)"
@@ -288,7 +289,7 @@ onMounted(handleQuery)
                       </ElDropdownItem>
                       <ElDropdownItem
                         v-if="
-                          row.status !== LmsCourseStatus.PUBLISHED &&
+                          row.status !== LmsCourseStatusEnum.PUBLISHED &&
                           checkPermi(['lms:course:delete'])
                         "
                         command="handleDelete"

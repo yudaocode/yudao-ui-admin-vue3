@@ -6,7 +6,7 @@ export interface LmsPlanScheduleSaveReqVO {
   planId: number // 计划编号
   courseId?: number // 关联课程编号，0 表示无
   title: string // 日程标题
-  type: number // 排课类型，参见 LmsPlanScheduleType 枚举
+  type: number // 排课类型，参见 LmsPlanScheduleTypeEnum 枚举
   required: boolean // 是否必到场次
   startTime: Date // 开始时间
   endTime: Date // 结束时间

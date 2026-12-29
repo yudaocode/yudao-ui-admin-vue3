@@ -4,8 +4,8 @@ import request from '@/config/axios'
 export interface LmsTeachingSchedulePageReqVO extends PageParam {
   queryAll?: boolean // 是否查看全部，需要对应权限
   title?: string // 日程标题，模糊匹配
-  type?: number // 排课类型，参见 LmsPlanScheduleType 枚举
-  status?: number // 排课状态，参见 LmsPlanScheduleStatus 枚举
+  type?: number // 排课类型，参见 LmsPlanScheduleTypeEnum 枚举
+  status?: number // 排课状态，参见 LmsPlanScheduleStatusEnum 枚举
   startTime?: string[] // 开始时间
 }
 
@@ -65,7 +65,7 @@ export interface LmsTeachingAttendanceRespVO {
 export interface LmsTeachingAttendanceUpdateReqVO {
   scheduleId: number // 排课编号
   userIds: number[] // 学员用户编号列表，支持批量修改
-  status: number // 考勤状态，参见 LmsAttendanceStatus 枚举
+  status: number // 考勤状态，参见 LmsAttendanceStatusEnum 枚举
   remark?: string // 修正说明
 }
 

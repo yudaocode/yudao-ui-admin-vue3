@@ -2,10 +2,10 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { LmsCertificatePageReqVO, LmsCertificateRespVO } from '@/api/lms/certificate'
+import type { LmsCertificatePageReqVO, LmsCertificateRespVO } from '@/api/lms/certificate/record'
 
-import { getCertificatePage, restoreCertificate } from '@/api/lms/certificate'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { getCertificatePage, restoreCertificate } from '@/api/lms/certificate/record'
+import { DICT_TYPE } from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
@@ -113,7 +113,7 @@ onMounted(handleQuery)
           placeholder="请选择证书状态"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.CERTIFICATE_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_CERTIFICATE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -172,7 +172,7 @@ onMounted(handleQuery)
       <ElTableColumn align="center" label="状态" width="90">
         <template #default="{ row }">
           <ElTooltip :content="row.revokeReason" :disabled="!row.revokeReason">
-            <DictTag :type="LMS_DICT_TYPE.CERTIFICATE_STATUS" :value="row.status" />
+            <DictTag :type="DICT_TYPE.LMS_CERTIFICATE_STATUS" :value="row.status" />
           </ElTooltip>
         </template>
       </ElTableColumn>

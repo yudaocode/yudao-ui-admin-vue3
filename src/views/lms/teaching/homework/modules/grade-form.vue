@@ -21,7 +21,6 @@ const formLoading = ref(false)
 const gradable = ref(false) // 是否可以批改，否则仅查看
 const commentRequired = ref(false) // 评语是否必填，仅退回重交时必填
 const detailData = ref<LmsTeachingHomeworkDetailRespVO>()
-// TODO DONE @AI：类似这种的格式，看看怎么优化下；已改用 Partial<LmsTeachingHomeworkApproveReqVO>，并提取 defaultData 与 resetForm，评语改由表单规则校验
 const defaultData: Partial<LmsTeachingHomeworkApproveReqVO> = {
   id: undefined,
   score: undefined,

@@ -6,7 +6,7 @@ import type { LmsPlanRespVO } from '@/api/lms/plan'
 import type { LmsPlanScheduleRespVO, LmsPlanScheduleSaveReqVO } from '@/api/lms/plan/schedule'
 
 import { createPlanSchedule, updatePlanSchedule } from '@/api/lms/plan/schedule'
-import { LMS_DICT_TYPE, LmsPlanScheduleType } from '@/utils/constants'
+import { DICT_TYPE, LmsPlanScheduleTypeEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
 import { PlanCourseSelect } from '@/views/lms/plan/components'
@@ -23,7 +23,7 @@ const defaultData: Partial<LmsPlanScheduleSaveReqVO> = {
   planId: undefined,
   courseId: undefined,
   title: '',
-  type: LmsPlanScheduleType.OFFLINE,
+  type: LmsPlanScheduleTypeEnum.OFFLINE,
   required: true,
   startTime: undefined,
   endTime: undefined,
@@ -54,14 +54,14 @@ const formRules = computed<FormRules>(() => ({
   ],
   location: [
     {
-      required: formData.value.type === LmsPlanScheduleType.OFFLINE,
+      required: formData.value.type === LmsPlanScheduleTypeEnum.OFFLINE,
       message: '线下地点不能为空',
       trigger: 'blur'
     }
   ],
   joinUrl: [
     {
-      required: formData.value.type === LmsPlanScheduleType.LIVE,
+      required: formData.value.type === LmsPlanScheduleTypeEnum.LIVE,
       message: '参会链接不能为空',
       trigger: 'blur'
     },
@@ -96,7 +96,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const isLive = formData.value.type === LmsPlanScheduleType.LIVE
+    const isLive = formData.value.type === LmsPlanScheduleTypeEnum.LIVE
     const data = {
       ...formData.value,
       courseId: formData.value.courseId ?? 0,
@@ -147,7 +147,7 @@ defineExpose({ open })
           <ElFormItem label="排课类型" prop="type">
             <ElSelect v-model="formData.type" placeholder="请选择排课类型">
               <ElOption
-                v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_SCHEDULE_TYPE)"
+                v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_SCHEDULE_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -200,12 +200,12 @@ defineExpose({ open })
             />
           </ElFormItem>
         </ElCol>
-        <template v-if="formData.type === LmsPlanScheduleType.LIVE">
+        <template v-if="formData.type === LmsPlanScheduleTypeEnum.LIVE">
           <ElCol :span="12">
             <ElFormItem label="直播平台" prop="livePlatform">
               <ElSelect v-model="formData.livePlatform" clearable placeholder="请选择直播平台">
                 <ElOption
-                  v-for="dict in getStringDictOptions(LMS_DICT_TYPE.LIVE_PLATFORM)"
+                  v-for="dict in getStringDictOptions(DICT_TYPE.LMS_LIVE_PLATFORM)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"

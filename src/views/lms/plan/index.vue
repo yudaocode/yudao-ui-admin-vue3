@@ -12,7 +12,7 @@ import {
   getPlanPage,
   publishPlan
 } from '@/api/lms/plan'
-import { LMS_DICT_TYPE, LmsPlanStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsPlanStatusEnum } from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
@@ -167,7 +167,7 @@ onMounted(handleQuery)
           placeholder="请选择计划状态"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -182,7 +182,7 @@ onMounted(handleQuery)
           placeholder="请选择培训方式"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_TRAIN_MODE)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_TRAIN_MODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -235,12 +235,12 @@ onMounted(handleQuery)
       </ElTableColumn>
       <ElTableColumn align="center" label="培训方式" width="100">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="row.trainMode" />
+          <DictTag :type="DICT_TYPE.LMS_PLAN_TRAIN_MODE" :value="row.trainMode" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="入班方式" width="110">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.PLAN_JOIN_MODE" :value="row.joinMode" />
+          <DictTag :type="DICT_TYPE.LMS_PLAN_JOIN_MODE" :value="row.joinMode" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="培训时间" width="170">
@@ -258,13 +258,16 @@ onMounted(handleQuery)
       <ElTableColumn align="center" label="归属部门" min-width="110" prop="deptName" />
       <ElTableColumn align="center" label="状态" width="90">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.PLAN_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.LMS_PLAN_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" fixed="right" label="操作" width="260">
         <template #default="{ row }">
           <ElButton
-            v-if="row.status === LmsPlanStatus.DRAFT || row.status === LmsPlanStatus.PUBLISHED"
+            v-if="
+              row.status === LmsPlanStatusEnum.DRAFT ||
+              row.status === LmsPlanStatusEnum.PUBLISHED
+            "
             v-hasPermi="['lms:plan:update']"
             link
             type="primary"
@@ -273,7 +276,7 @@ onMounted(handleQuery)
             编辑
           </ElButton>
           <ElButton
-            v-if="row.status === LmsPlanStatus.DRAFT"
+            v-if="row.status === LmsPlanStatusEnum.DRAFT"
             v-hasPermi="['lms:plan:publish']"
             link
             type="success"
@@ -282,7 +285,7 @@ onMounted(handleQuery)
             发布
           </ElButton>
           <ElButton
-            v-if="row.status === LmsPlanStatus.PUBLISHED"
+            v-if="row.status === LmsPlanStatusEnum.PUBLISHED"
             v-hasPermi="['lms:plan:publish']"
             link
             type="warning"
@@ -291,7 +294,10 @@ onMounted(handleQuery)
             结束
           </ElButton>
           <ElButton
-            v-if="row.status === LmsPlanStatus.DRAFT || row.status === LmsPlanStatus.PUBLISHED"
+            v-if="
+              row.status === LmsPlanStatusEnum.DRAFT ||
+              row.status === LmsPlanStatusEnum.PUBLISHED
+            "
             v-hasPermi="['lms:plan:publish']"
             link
             type="danger"
@@ -303,7 +309,7 @@ onMounted(handleQuery)
             复制
           </ElButton>
           <ElButton
-            v-if="row.status === LmsPlanStatus.DRAFT"
+            v-if="row.status === LmsPlanStatusEnum.DRAFT"
             v-hasPermi="['lms:plan:delete']"
             link
             type="danger"

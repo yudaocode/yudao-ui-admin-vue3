@@ -5,7 +5,7 @@ export interface LmsPlanUserPageReqVO extends PageParam {
   planId: number // 计划编号
   nickname?: string // 学员昵称，模糊匹配
   deptId?: number // 部门编号，包含子部门
-  status?: number // 学员状态，参见 LmsPlanUserStatus 枚举
+  status?: number // 学员状态，参见 LmsPlanUserStatusEnum 枚举
 }
 
 /** LMS 培训计划学员 Response VO */

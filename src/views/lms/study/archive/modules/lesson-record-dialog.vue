@@ -5,7 +5,7 @@ import type { LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
 import type { LmsLessonRecordRespVO } from '@/api/lms/study/lesson-record'
 
 import { getLessonRecordList } from '@/api/lms/study/lesson-record'
-import { LMS_DICT_TYPE, LmsEnrollmentStatus, LmsLessonType } from '@/utils/constants'
+import { DICT_TYPE, LmsEnrollmentStatusEnum, LmsLessonTypeEnum } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
 
 import LessonVerifyForm from './lesson-verify-form.vue'
@@ -21,7 +21,7 @@ const verifyFormRef = ref<InstanceType<typeof LessonVerifyForm>>()
 
 /** 是否音视频课时 */
 function isMedia(type: number) {
-  return type === LmsLessonType.VIDEO || type === LmsLessonType.AUDIO
+  return type === LmsLessonTypeEnum.VIDEO || type === LmsLessonTypeEnum.AUDIO
 }
 
 /** 加载课时明细 */
@@ -74,14 +74,14 @@ defineExpose({ open })
       >
         <div class="flex items-center justify-between">
           <div class="flex min-w-0 items-center gap-8px">
-            <DictTag :type="LMS_DICT_TYPE.LESSON_TYPE" :value="item.type" />
+            <DictTag :type="DICT_TYPE.LMS_LESSON_TYPE" :value="item.type" />
             <span class="truncate font-bold">{{ item.lessonName }}</span>
             <ElTag :type="item.finished ? 'success' : 'info'" size="small">
               {{ item.finished ? '已完成' : '未完成' }}
             </ElTag>
           </div>
           <ElButton
-            v-if="!item.finished && enrollment?.status !== LmsEnrollmentStatus.WITHDRAWN"
+            v-if="!item.finished && enrollment?.status !== LmsEnrollmentStatusEnum.WITHDRAWN"
             v-hasPermi="['lms:study-archive:verify']"
             link
             type="primary"

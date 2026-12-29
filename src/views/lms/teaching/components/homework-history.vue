@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { LmsHomeworkRespVO } from '@/api/lms/teaching/homework'
 
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { AttachmentList } from '@/views/lms/components'
 
@@ -22,7 +22,7 @@ defineProps<{
     >
       <div class="mb-8px flex items-center gap-8px">
         <span class="font-bold">第 {{ item.attemptIndex }} 次提交</span>
-        <DictTag :type="LMS_DICT_TYPE.HOMEWORK_STATUS" :value="item.status" />
+        <DictTag :type="DICT_TYPE.LMS_HOMEWORK_STATUS" :value="item.status" />
         <span v-if="item.score != null">得分：{{ item.score }}</span>
       </div>
       <p v-if="item.content" class="mb-8px whitespace-pre-wrap break-words">{{ item.content }}</p>

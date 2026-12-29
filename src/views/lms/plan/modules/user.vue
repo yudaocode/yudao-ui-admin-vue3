@@ -6,14 +6,14 @@ import type { LmsPlanRespVO } from '@/api/lms/plan'
 import type { LmsPlanUserPageReqVO, LmsPlanUserRespVO } from '@/api/lms/plan/user'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { issueCertificate } from '@/api/lms/certificate'
+import { issueCertificate } from '@/api/lms/certificate/record'
 import { assignPlanUser, getPlanUserPage, urgePlanUser } from '@/api/lms/plan/user'
 import {
-  LMS_DICT_TYPE,
-  LmsCertificateSourceType,
-  LmsPlanJoinMode,
-  LmsPlanStatus,
-  LmsPlanUserStatus
+  DICT_TYPE,
+  LmsCertificateSourceTypeEnum,
+  LmsPlanJoinModeEnum,
+  LmsPlanStatusEnum,
+  LmsPlanUserStatusEnum
 } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
@@ -46,7 +46,8 @@ const userSelectRef = ref<InstanceType<typeof UserSelectModal>>()
 const quitFormRef = ref<InstanceType<typeof UserQuitForm>>()
 const canAssign = computed(
   () =>
-    props.plan.joinMode !== LmsPlanJoinMode.SELF && props.plan.status === LmsPlanStatus.PUBLISHED
+    props.plan.joinMode !== LmsPlanJoinModeEnum.SELF &&
+    props.plan.status === LmsPlanStatusEnum.PUBLISHED
 )
 
 /** 刷新列表 */
@@ -125,7 +126,7 @@ async function handleIssue(row: LmsPlanUserRespVO) {
   } catch {
     return
   }
-  await issueCertificate({ sourceType: LmsCertificateSourceType.PLAN, sourceId: row.id })
+  await issueCertificate({ sourceType: LmsCertificateSourceTypeEnum.PLAN, sourceId: row.id })
   message.success('补发成功')
 }
 
@@ -150,7 +151,7 @@ onMounted(handleQuery)
     <ElFormItem label="状态" prop="status">
       <ElSelect v-model="queryParams.status" class="!w-240px" clearable placeholder="请选择状态">
         <ElOption
-          v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_USER_STATUS)"
+          v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_USER_STATUS)"
           :key="dict.value"
           :label="dict.label"
           :value="dict.value"
@@ -177,7 +178,7 @@ onMounted(handleQuery)
         指派学员
       </ElButton>
       <ElButton
-        v-if="plan.status === LmsPlanStatus.PUBLISHED"
+        v-if="plan.status === LmsPlanStatusEnum.PUBLISHED"
         v-hasPermi="['lms:plan:update']"
         plain
         type="warning"
@@ -190,7 +191,7 @@ onMounted(handleQuery)
   </ElForm>
   <ElTable v-loading="loading" :data="list" @selection-change="(rows) => (checkedRows = rows)">
     <ElTableColumn
-      :selectable="(row) => row.status === LmsPlanUserStatus.TRAINING"
+      :selectable="(row) => row.status === LmsPlanUserStatusEnum.TRAINING"
       type="selection"
       width="45"
     />
@@ -198,13 +199,13 @@ onMounted(handleQuery)
     <ElTableColumn align="center" label="部门" min-width="110" prop="deptName" />
     <ElTableColumn align="center" label="来源" width="100">
       <template #default="{ row }">
-        <DictTag :type="LMS_DICT_TYPE.PLAN_USER_SOURCE" :value="row.source" />
+        <DictTag :type="DICT_TYPE.LMS_PLAN_USER_SOURCE" :value="row.source" />
       </template>
     </ElTableColumn>
     <ElTableColumn align="center" label="状态" width="90">
       <template #default="{ row }">
         <ElTooltip :content="row.quitReason" :disabled="!row.quitReason">
-          <DictTag :type="LMS_DICT_TYPE.PLAN_USER_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.LMS_PLAN_USER_STATUS" :value="row.status" />
         </ElTooltip>
       </template>
     </ElTableColumn>
@@ -228,7 +229,7 @@ onMounted(handleQuery)
     <ElTableColumn align="center" fixed="right" label="操作" width="130">
       <template #default="{ row }">
         <ElButton
-          v-if="row.status === LmsPlanUserStatus.TRAINING"
+          v-if="row.status === LmsPlanUserStatusEnum.TRAINING"
           v-hasPermi="['lms:plan:update']"
           link
           type="danger"
@@ -237,7 +238,7 @@ onMounted(handleQuery)
           退班
         </ElButton>
         <ElButton
-          v-if="row.status === LmsPlanUserStatus.PASSED && plan.certificateTemplateId"
+          v-if="row.status === LmsPlanUserStatusEnum.PASSED && plan.certificateTemplateId"
           v-hasPermi="['lms:certificate:issue']"
           link
           type="primary"

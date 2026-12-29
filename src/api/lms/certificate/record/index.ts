@@ -5,14 +5,14 @@ export interface LmsCertificatePageReqVO extends PageParam {
   userName?: string // 持证人姓名，模糊匹配
   courseId?: number // 课程编号
   planId?: number // 计划编号
-  status?: number // 证书状态，参见 LmsCertificateStatus 枚举，临期表示 30 天内到期
+  status?: number // 证书状态，参见 LmsCertificateStatusEnum 枚举，临期表示 30 天内到期
   issueTime?: string[] // 发证时间
 }
 
 /** LMS 证书 Response VO */
 export interface LmsCertificateRespVO {
   id: number // 证书编号
-  sourceType: number // 来源类型，参见 LmsCertificateSourceType 枚举
+  sourceType: number // 来源类型，参见 LmsCertificateSourceTypeEnum 枚举
   sourceId: number // 来源编号
   userId: number // 持证用户编号
   userName: string // 持证人姓名
@@ -38,12 +38,12 @@ export interface LmsCertificateRespVO {
   revoked: boolean // 是否已撤销
   revokeTime?: Date // 撤销时间
   revokeReason?: string // 撤销原因
-  status: number // 证书状态，参见 LmsCertificateStatus 枚举
+  status: number // 证书状态，参见 LmsCertificateStatusEnum 枚举
 }
 
 /** LMS 证书补发 Request VO */
 export interface LmsCertificateIssueReqVO {
-  sourceType: number // 来源类型，参见 LmsCertificateSourceType 枚举
+  sourceType: number // 来源类型，参见 LmsCertificateSourceTypeEnum 枚举
   sourceId: number // 来源编号：课程证书为选课编号，计划证书为计划学员编号
 }
 
@@ -55,7 +55,7 @@ export interface LmsCertificateRevokeReqVO {
 
 /** LMS 证书验真 Response VO */
 export interface LmsCertificateVerifyRespVO {
-  status: number // 证书状态，参见 LmsCertificateStatus 枚举
+  status: number // 证书状态，参见 LmsCertificateStatusEnum 枚举
   userName: string // 脱敏后的持证人姓名
   certificateTitle: string // 证书主标题
   sourceTitle: string // 课程或计划标题

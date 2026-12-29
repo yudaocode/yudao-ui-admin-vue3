@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { LmsPortalPlanPageReqVO, LmsPortalPlanRespVO } from '@/api/lms/portal/plan'
 
 import { getMyPlanPage } from '@/api/lms/portal/plan'
-import { LMS_DICT_TYPE, LmsPlanScheduleStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsPlanScheduleStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -73,7 +73,7 @@ onActivated(handleRefresh)
           placeholder="请选择参训状态"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_USER_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_USER_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -101,8 +101,8 @@ onActivated(handleRefresh)
     <ContentWrap v-for="plan in list" :key="plan.planId">
       <div class="mb-12px flex flex-wrap items-center gap-8px">
         <span class="text-16px font-bold">{{ plan.name }}</span>
-        <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="plan.trainMode" />
-        <DictTag :type="LMS_DICT_TYPE.PLAN_USER_STATUS" :value="plan.status" />
+        <DictTag :type="DICT_TYPE.LMS_PLAN_TRAIN_MODE" :value="plan.trainMode" />
+        <DictTag :type="DICT_TYPE.LMS_PLAN_USER_STATUS" :value="plan.status" />
       </div>
       <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
         培训时间：{{ formatDateTime(plan.startTime) }} 至 {{ formatDateTime(plan.endTime) }}
@@ -130,7 +130,7 @@ onActivated(handleRefresh)
         </ElTableColumn>
         <ElTableColumn align="center" label="状态" width="90">
           <template #default="{ row }">
-            <DictTag :type="LMS_DICT_TYPE.ENROLLMENT_STATUS" :value="row.status" />
+            <DictTag :type="DICT_TYPE.LMS_ENROLLMENT_STATUS" :value="row.status" />
           </template>
         </ElTableColumn>
         <ElTableColumn align="center" label="操作" width="90">
@@ -150,7 +150,7 @@ onActivated(handleRefresh)
         <ElTableColumn label="日程" min-width="160" prop="title" show-overflow-tooltip />
         <ElTableColumn align="center" label="类型" width="100">
           <template #default="{ row }">
-            <DictTag :type="LMS_DICT_TYPE.PLAN_SCHEDULE_TYPE" :value="row.type" />
+            <DictTag :type="DICT_TYPE.LMS_PLAN_SCHEDULE_TYPE" :value="row.type" />
           </template>
         </ElTableColumn>
         <ElTableColumn align="center" label="时间" width="170">
@@ -165,7 +165,7 @@ onActivated(handleRefresh)
           <template #default="{ row }">
             <DictTag
               v-if="row.attendanceStatus"
-              :type="LMS_DICT_TYPE.ATTENDANCE_STATUS"
+              :type="DICT_TYPE.LMS_ATTENDANCE_STATUS"
               :value="row.attendanceStatus"
             />
             <span v-else>{{ row.required ? '未签到' : '选到' }}</span>
@@ -173,7 +173,7 @@ onActivated(handleRefresh)
         </ElTableColumn>
         <ElTableColumn align="center" label="操作" width="170">
           <template #default="{ row }">
-            <span v-if="row.status === LmsPlanScheduleStatus.CANCELLED">已取消</span>
+            <span v-if="row.status === LmsPlanScheduleStatusEnum.CANCELLED">已取消</span>
             <template v-else>
               <ElButton v-if="row.signInOpen" link type="primary" @click="signInRef?.open(row)">
                 签到

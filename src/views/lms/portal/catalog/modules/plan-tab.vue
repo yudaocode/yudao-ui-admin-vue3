@@ -8,7 +8,7 @@ import type {
 } from '@/api/lms/portal/catalog'
 
 import { getCatalogPlanPage } from '@/api/lms/portal/catalog'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'LmsPortalCatalogPlanTab' })
@@ -92,10 +92,10 @@ defineExpose({ handleRefresh })
         <ElCard class="mb-16px cursor-pointer" shadow="hover" @click="emit('detail', item.id)">
           <div class="mb-8px flex items-center gap-8px">
             <span class="truncate font-bold">{{ item.name }}</span>
-            <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="item.trainMode" />
+            <DictTag :type="DICT_TYPE.LMS_PLAN_TRAIN_MODE" :value="item.trainMode" />
             <DictTag
               v-if="item.planUserStatus != null"
-              :type="LMS_DICT_TYPE.PLAN_USER_STATUS"
+              :type="DICT_TYPE.LMS_PLAN_USER_STATUS"
               :value="item.planUserStatus"
             />
           </div>

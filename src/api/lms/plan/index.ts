@@ -3,9 +3,9 @@ import request from '@/config/axios'
 /** LMS 培训计划分页 Request VO */
 export interface LmsPlanPageReqVO extends PageParam {
   name?: string // 计划名称，模糊匹配
-  status?: number // 计划状态，参见 LmsPlanStatus 枚举
-  trainMode?: number // 培训方式，参见 LmsPlanTrainMode 枚举
-  joinMode?: number // 入班方式，参见 LmsPlanJoinMode 枚举
+  status?: number // 计划状态，参见 LmsPlanStatusEnum 枚举
+  trainMode?: number // 培训方式，参见 LmsPlanTrainModeEnum 枚举
+  joinMode?: number // 入班方式，参见 LmsPlanJoinModeEnum 枚举
   startTime?: string[] // 开始时间
 }
 
@@ -18,13 +18,13 @@ export interface LmsPlanSaveReqVO {
   description?: string // 简介
   content?: string // 计划图文详情
   notice?: string // 班务公告
-  trainMode?: number // 培训方式，参见 LmsPlanTrainMode 枚举
+  trainMode?: number // 培训方式，参见 LmsPlanTrainModeEnum 枚举
   startTime: Date // 开始时间
   endTime: Date // 结束时间
-  joinMode: number // 入班方式，参见 LmsPlanJoinMode 枚举
+  joinMode: number // 入班方式，参见 LmsPlanJoinModeEnum 枚举
   enrollEndTime?: Date // 报名截止时间，为空时使用结束时间
   maxCount: number // 名额上限，0 表示不限
-  scopeType: number // 人群范围，参见 LmsPlanScopeType 枚举
+  scopeType: number // 人群范围，参见 LmsPlanScopeTypeEnum 枚举
   scopeIds?: number[] // 部门或岗位编号列表
   enforceCourseOrder: boolean // 是否必修课按序解锁
   certificateTemplateId: number // 结业证书模板编号，0 表示不发证

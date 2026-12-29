@@ -429,5 +429,25 @@ export enum DICT_TYPE {
   IM_RTC_CALL_END_REASON = 'im_rtc_call_end_reason', // IM 通话结束原因：1=通话结束 / 2=已拒绝 / 3=已取消 / 4=无人接听 / 5=对方正忙 / 9=通话异常
   IM_RTC_PARTICIPANT_ROLE = 'im_rtc_participant_role', // IM 通话参与角色：1=发起人 / 2=被邀请者 / 3=主动加入者
   IM_RTC_PARTICIPANT_STATUS = 'im_rtc_participant_status', // IM 通话参与状态：10=邀请中 / 20=已加入 / 30=已拒绝 / 40=未应答 / 50=已离开
-  IM_CHANNEL_MATERIAL_TYPE = 'im_channel_material_type' // IM 频道素材内容类型：1=富文本 / 2=外链
+  IM_CHANNEL_MATERIAL_TYPE = 'im_channel_material_type', // IM 频道素材内容类型：1=富文本 / 2=外链
+
+  // ========== LMS - 培训学习模块 ==========
+  LMS_COURSE_STATUS = 'lms_course_status', // LMS 课程状态
+  LMS_LESSON_TYPE = 'lms_lesson_type', // LMS 课时类型
+  LMS_PLAN_STATUS = 'lms_plan_status', // LMS 培训计划状态
+  LMS_PLAN_TRAIN_MODE = 'lms_plan_train_mode', // LMS 培训方式
+  LMS_PLAN_JOIN_MODE = 'lms_plan_join_mode', // LMS 入班方式
+  LMS_PLAN_SCOPE_TYPE = 'lms_plan_scope_type', // LMS 人群范围
+  LMS_PLAN_USER_SOURCE = 'lms_plan_user_source', // LMS 学员来源
+  LMS_PLAN_USER_STATUS = 'lms_plan_user_status', // LMS 计划学员状态
+  LMS_PLAN_SCHEDULE_TYPE = 'lms_plan_schedule_type', // LMS 排课类型
+  LMS_PLAN_SCHEDULE_STATUS = 'lms_plan_schedule_status', // LMS 排课状态
+  LMS_LIVE_PLATFORM = 'lms_live_platform', // LMS 直播平台
+  LMS_ATTENDANCE_STATUS = 'lms_attendance_status', // LMS 考勤状态
+  LMS_SIGN_TYPE = 'lms_sign_type', // LMS 签到方式
+  LMS_HOMEWORK_STATUS = 'lms_homework_status', // LMS 作业状态
+  LMS_CERTIFICATE_SOURCE_TYPE = 'lms_certificate_source_type', // LMS 证书来源类型
+  LMS_CERTIFICATE_STATUS = 'lms_certificate_status', // LMS 证书状态
+  LMS_ENROLLMENT_STATUS = 'lms_enrollment_status', // LMS 选课状态
+  LMS_CREDIT_BIZ_TYPE = 'lms_credit_biz_type' // LMS 学分流水类型
 }

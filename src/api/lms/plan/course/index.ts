@@ -16,7 +16,7 @@ export interface LmsPlanCourseRespVO {
   planId: number // 计划编号
   courseId: number // 课程编号
   courseName?: string // 课程名称
-  courseStatus?: number // 课程状态，参见 LmsCourseStatus 枚举
+  courseStatus?: number // 课程状态，参见 LmsCourseStatusEnum 枚举
   lessonCount?: number // 课时总数
   credit?: number // 完课奖励学分
   required: boolean // 是否必修

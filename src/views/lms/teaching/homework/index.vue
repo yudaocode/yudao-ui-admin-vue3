@@ -6,13 +6,13 @@ import type { FormInstance } from 'element-plus'
 import type { LmsHomeworkRespVO, LmsTeachingHomeworkPageReqVO } from '@/api/lms/teaching/homework'
 
 import { getTeachingHomeworkPage } from '@/api/lms/teaching/homework'
-import { LMS_DICT_TYPE, LmsHomeworkLatestOptions, LmsHomeworkStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsHomeworkLatestOptions, LmsHomeworkStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
 
-import HomeworkGradeForm from './modules/homework-grade-form.vue'
+import HomeworkGradeForm from './modules/grade-form.vue'
 
 defineOptions({ name: 'LmsTeachingHomework' })
 
@@ -24,7 +24,7 @@ const queryParams = reactive<LmsTeachingHomeworkPageReqVO>({
   pageSize: 10,
   queryAll: false,
   courseId: undefined,
-  status: LmsHomeworkStatus.PENDING,
+  status: LmsHomeworkStatusEnum.PENDING,
   latest: true,
   submitTime: undefined
 })
@@ -65,7 +65,7 @@ async function handleToggleQueryAll() {
 function canGrade(row: LmsHomeworkRespVO) {
   return (
     row.latest &&
-    row.status === LmsHomeworkStatus.PENDING &&
+    row.status === LmsHomeworkStatusEnum.PENDING &&
     checkPermi(['lms:teaching-homework:grade'])
   )
 }
@@ -105,7 +105,7 @@ onMounted(handleQuery)
           placeholder="请选择批改状态"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.HOMEWORK_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_HOMEWORK_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -180,7 +180,7 @@ onMounted(handleQuery)
       />
       <ElTableColumn align="center" label="状态" width="90">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.HOMEWORK_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.LMS_HOMEWORK_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="得分" prop="score" width="70" />

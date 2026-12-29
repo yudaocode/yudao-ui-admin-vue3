@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** LMS 我的计划分页 Request VO */
 export interface LmsPortalPlanPageReqVO extends PageParam {
-  status?: number // 学员状态，参见 LmsPlanUserStatus 枚举
+  status?: number // 学员状态，参见 LmsPlanUserStatusEnum 枚举
 }
 
 /** LMS 我的计划 Response VO */
@@ -13,12 +13,12 @@ export interface LmsPortalPlanRespVO {
   description?: string // 简介
   notice?: string // 班务公告
   noticeTime?: Date // 班务公告发布时间
-  trainMode: number // 培训方式，参见 LmsPlanTrainMode 枚举
+  trainMode: number // 培训方式，参见 LmsPlanTrainModeEnum 枚举
   startTime: Date // 开始时间
   endTime: Date // 结束时间
-  planStatus: number // 计划状态，参见 LmsPlanStatus 枚举
-  status: number // 学员状态，参见 LmsPlanUserStatus 枚举
-  source: number // 入班来源，参见 LmsPlanUserSource 枚举
+  planStatus: number // 计划状态，参见 LmsPlanStatusEnum 枚举
+  status: number // 学员状态，参见 LmsPlanUserStatusEnum 枚举
+  source: number // 入班来源，参见 LmsPlanUserSourceEnum 枚举
   progress: number // 必修进度
   finishTime?: Date // 结业时间
   courses: {
@@ -26,13 +26,13 @@ export interface LmsPortalPlanRespVO {
     courseName?: string // 课程名称
     required: boolean // 是否必修
     enrollmentId?: number // 选课编号
-    status?: number // 选课状态，参见 LmsEnrollmentStatus 枚举
+    status?: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
     progress?: number // 进度百分比
   }[] // 课程清单
   schedules: {
     id: number // 排课编号
     title: string // 日程标题
-    type: number // 排课类型，参见 LmsPlanScheduleType 枚举
+    type: number // 排课类型，参见 LmsPlanScheduleTypeEnum 枚举
     required: boolean // 是否必到场次
     startTime: Date // 开始时间
     endTime: Date // 结束时间
@@ -40,8 +40,8 @@ export interface LmsPortalPlanRespVO {
     location?: string // 线下地点
     joinUrl?: string // 参会链接
     replayUrl?: string // 回放地址
-    status: number // 排课状态，参见 LmsPlanScheduleStatus 枚举
-    attendanceStatus?: number // 本人考勤状态，参见 LmsAttendanceStatus 枚举，为空表示未签到
+    status: number // 排课状态，参见 LmsPlanScheduleStatusEnum 枚举
+    attendanceStatus?: number // 本人考勤状态，参见 LmsAttendanceStatusEnum 枚举，为空表示未签到
     signInOpen: boolean // 当前是否允许签到
   }[] // 排课清单
 }

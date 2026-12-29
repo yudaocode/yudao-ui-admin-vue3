@@ -6,7 +6,7 @@ import type { LmsCourseLessonSaveReqVO } from '@/api/lms/course/lesson'
 
 import { createLesson, getLesson, updateLesson } from '@/api/lms/course/lesson'
 import { FileUpload } from '@/components/upload'
-import { LMS_DICT_TYPE, LmsLessonType } from '@/utils/constants'
+import { DICT_TYPE, LmsLessonTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'LmsCourseLessonForm' })
@@ -24,15 +24,15 @@ const emit = defineEmits<{
 const message = useMessage()
 
 const ACCEPT_MAP: Record<number, string[]> = {
-  [LmsLessonType.VIDEO]: ['mp4', 'webm'],
-  [LmsLessonType.AUDIO]: ['mp3', 'm4a', 'wav'],
-  [LmsLessonType.PDF]: ['pdf']
+  [LmsLessonTypeEnum.VIDEO]: ['mp4', 'webm'],
+  [LmsLessonTypeEnum.AUDIO]: ['mp3', 'm4a', 'wav'],
+  [LmsLessonTypeEnum.PDF]: ['pdf']
 } // 各文件类课时允许上传的格式
 
 const formLoading = ref(false)
 const defaultData: Partial<LmsCourseLessonSaveReqVO> = {
   name: '',
-  type: LmsLessonType.VIDEO,
+  type: LmsLessonTypeEnum.VIDEO,
   url: '',
   content: '',
   duration: undefined,
@@ -40,19 +40,22 @@ const defaultData: Partial<LmsCourseLessonSaveReqVO> = {
 }
 const formData = ref<Partial<LmsCourseLessonSaveReqVO>>({ ...defaultData })
 const isMedia = computed(
-  () => formData.value.type === LmsLessonType.VIDEO || formData.value.type === LmsLessonType.AUDIO
+  () =>
+    formData.value.type === LmsLessonTypeEnum.VIDEO ||
+    formData.value.type === LmsLessonTypeEnum.AUDIO
 )
-const isFile = computed(() => isMedia.value || formData.value.type === LmsLessonType.PDF)
+const isFile = computed(() => isMedia.value || formData.value.type === LmsLessonTypeEnum.PDF)
 const isContent = computed(
   () =>
-    formData.value.type === LmsLessonType.ARTICLE || formData.value.type === LmsLessonType.HOMEWORK
+    formData.value.type === LmsLessonTypeEnum.ARTICLE ||
+    formData.value.type === LmsLessonTypeEnum.HOMEWORK
 )
 const formRules = computed<FormRules>(() => ({
   name: [{ required: true, whitespace: true, message: '课时名称不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '课时类型不能为空', trigger: 'change' }],
   url: [
     { required: true, message: isFile.value ? '请上传课时文件' : '外链地址不能为空' },
-    ...(formData.value.type === LmsLessonType.LINK
+    ...(formData.value.type === LmsLessonTypeEnum.LINK
       ? [{ pattern: /^https?:\/\//i, message: '外链地址需以 http:// 或 https:// 开头' }]
       : [])
   ],
@@ -63,6 +66,7 @@ const formRules = computed<FormRules>(() => ({
   ]
 }))
 const formRef = ref<FormInstance>()
+let unmounted = false // 组件已卸载时，不再回写结果或关闭表单
 
 /** 加载课时 */
 async function getDetail() {
@@ -74,9 +78,8 @@ async function getDetail() {
   formLoading.value = true
   try {
     const data = await getLesson(id)
-    // 加载期间已切换课时的，丢弃旧结果
-    // TODO @AI：这种算竞态吧。
-    if (id !== props.id) {
+    // TODO DONE @AI：这种算竞态吧。；已改由父组件按章节与课时加 :key 重建组件，并移除手工 props.id 比对
+    if (unmounted) {
       return
     }
     if (!data) {
@@ -87,7 +90,7 @@ async function getDetail() {
     formData.value = data
   } catch (error) {
     // 关闭表单，避免停留在新增状态，保存时误建课时
-    if (id === props.id) {
+    if (!unmounted) {
       emit('close')
     }
     throw error
@@ -112,7 +115,7 @@ function handleUrlChange(value: string | string[]) {
     return
   }
   const media = document.createElement(
-    formData.value.type === LmsLessonType.VIDEO ? 'video' : 'audio'
+    formData.value.type === LmsLessonTypeEnum.VIDEO ? 'video' : 'audio'
   )
   media.preload = 'metadata'
   media.onloadedmetadata = () => {
@@ -131,7 +134,6 @@ async function submitForm() {
   if (!valid) {
     return
   }
-  // TODO DONE @AI：涉及到 upload 都需要这个哇？如果是，是不是 agents md 都要约束相关的噢？；不是都需要，已按确认去掉 3 处 uploading 校验
   formLoading.value = true
   try {
     // 提交请求
@@ -156,7 +158,11 @@ function resetForm() {
   formRef.value?.clearValidate()
 }
 
-watch(() => [props.id, props.chapterId], getDetail, { immediate: true })
+/** 初始化 */
+onMounted(getDetail)
+onUnmounted(() => {
+  unmounted = true
+})
 </script>
 
 <template>
@@ -173,7 +179,7 @@ watch(() => [props.id, props.chapterId], getDetail, { immediate: true })
     <ElFormItem label="课时类型" prop="type">
       <ElRadioGroup v-model="formData.type" @change="handleTypeChange">
         <ElRadio
-          v-for="dict in getIntDictOptions(LMS_DICT_TYPE.LESSON_TYPE)"
+          v-for="dict in getIntDictOptions(DICT_TYPE.LMS_LESSON_TYPE)"
           :key="dict.value"
           :value="dict.value"
         >
@@ -190,7 +196,7 @@ watch(() => [props.id, props.chapterId], getDetail, { immediate: true })
         @update:model-value="handleUrlChange"
       />
     </ElFormItem>
-    <ElFormItem v-if="formData.type === LmsLessonType.LINK" label="外链地址" prop="url">
+    <ElFormItem v-if="formData.type === LmsLessonTypeEnum.LINK" label="外链地址" prop="url">
       <ElInput v-model="formData.url" maxlength="1024" placeholder="请输入 https:// 开头的地址" />
     </ElFormItem>
     <ElFormItem v-if="isMedia" label="时长（秒）" prop="duration">
@@ -205,7 +211,7 @@ watch(() => [props.id, props.chapterId], getDetail, { immediate: true })
     </ElFormItem>
     <ElFormItem
       v-if="isContent"
-      :label="formData.type === LmsLessonType.HOMEWORK ? '作业要求' : '图文正文'"
+      :label="formData.type === LmsLessonTypeEnum.HOMEWORK ? '作业要求' : '图文正文'"
       prop="content"
     >
       <Editor v-model="formData.content" :height="400" />

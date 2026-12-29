@@ -8,7 +8,7 @@ import type {
 } from '@/api/lms/teaching/schedule'
 
 import { getAttendancePage } from '@/api/lms/teaching/schedule'
-import { LMS_ATTENDANCE_UNSIGNED_OPTION, LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, LMS_ATTENDANCE_UNSIGNED_OPTION } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
@@ -31,7 +31,7 @@ const queryParams = reactive<LmsTeachingAttendancePageReqVO>({
 })
 const statusOptions = computed(() => [
   LMS_ATTENDANCE_UNSIGNED_OPTION,
-  ...getIntDictOptions(LMS_DICT_TYPE.ATTENDANCE_STATUS)
+  ...getIntDictOptions(DICT_TYPE.LMS_ATTENDANCE_STATUS)
 ])
 const formRef = ref<InstanceType<typeof AttendanceForm>>()
 
@@ -133,7 +133,7 @@ defineExpose({ open })
           <template #default="{ row }">
             <DictTag
               v-if="row.status"
-              :type="LMS_DICT_TYPE.ATTENDANCE_STATUS"
+              :type="DICT_TYPE.LMS_ATTENDANCE_STATUS"
               :value="row.status"
             />
             <span v-else>{{ LMS_ATTENDANCE_UNSIGNED_OPTION.label }}</span>
@@ -148,7 +148,7 @@ defineExpose({ open })
         />
         <ElTableColumn align="center" label="签到方式" width="110">
           <template #default="{ row }">
-            <DictTag :type="LMS_DICT_TYPE.SIGN_TYPE" :value="row.signType" />
+            <DictTag :type="DICT_TYPE.LMS_SIGN_TYPE" :value="row.signType" />
           </template>
         </ElTableColumn>
         <ElTableColumn align="center" label="参与时长" width="100">

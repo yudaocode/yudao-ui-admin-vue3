@@ -1,9 +1,9 @@
 <!-- 我的证书页 -->
 <script lang="ts" setup>
-import type { LmsCertificateRespVO } from '@/api/lms/certificate'
+import type { LmsCertificateRespVO } from '@/api/lms/certificate/record'
 
 import { getMyCertificatePage } from '@/api/lms/portal/certificate'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { CertificateCard } from '@/views/lms/certificate/components'
 
@@ -66,7 +66,7 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn align="center" label="状态" width="90">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.CERTIFICATE_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.LMS_CERTIFICATE_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="操作" width="80">

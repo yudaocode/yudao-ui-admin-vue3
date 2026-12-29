@@ -11,7 +11,7 @@ import { useIntervalFn } from '@vueuse/core'
 
 import { completeLesson, getLearn, getLearnLesson, sendHeartbeat } from '@/api/lms/portal/learn'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { LMS_DICT_TYPE, LmsLessonType } from '@/utils/constants'
+import { DICT_TYPE, LmsLessonTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { AttachmentList } from '@/views/lms/components'
@@ -39,7 +39,9 @@ const activeTab = ref('qa')
 
 const lessons = computed(() => learn.value?.chapters.flatMap((chapter) => chapter.lessons) ?? [])
 const isMedia = computed(
-  () => lesson.value?.type === LmsLessonType.VIDEO || lesson.value?.type === LmsLessonType.AUDIO
+  () =>
+    lesson.value?.type === LmsLessonTypeEnum.VIDEO ||
+    lesson.value?.type === LmsLessonTypeEnum.AUDIO
 )
 const canViewPlan = computed(() => checkPermi(['lms:portal-plan:query'])) // 是否有“我的计划”菜单
 const canViewCourse = computed(() => checkPermi(['lms:portal-course:query'])) // 是否有“我的课程”菜单
@@ -249,7 +251,7 @@ onBeforeUnmount(flushProgress)
               学习进度每 30 秒同步一次，观看达到 90% 自动完成
             </p>
             <HomeworkPanel
-              v-else-if="lesson.type === LmsLessonType.HOMEWORK"
+              v-else-if="lesson.type === LmsLessonTypeEnum.HOMEWORK"
               :key="`homework-${lesson.id}`"
               :enrollment-id="enrollmentId"
               :lesson-id="lesson.id"
@@ -301,7 +303,7 @@ onBeforeUnmount(flushProgress)
               />
               <Icon v-else icon="ep:video-play" />
               <span class="flex-1 truncate">{{ item.name }}</span>
-              <DictTag :type="LMS_DICT_TYPE.LESSON_TYPE" :value="item.type" />
+              <DictTag :type="DICT_TYPE.LMS_LESSON_TYPE" :value="item.type" />
             </div>
           </div>
         </div>

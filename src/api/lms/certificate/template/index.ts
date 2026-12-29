@@ -37,6 +37,13 @@ export const getCertificateTemplateList = async (name?: string) => {
   })
 }
 
+/** 查询证书模板精简列表 */
+export const getSimpleCertificateTemplateList = async () => {
+  return await request.get<LmsCertificateTemplateRespVO[]>({
+    url: '/lms/certificate-template/simple-list'
+  })
+}
+
 /** 查询证书模板 */
 export const getCertificateTemplate = async (id: number) => {
   return await request.get<LmsCertificateTemplateRespVO | null>({

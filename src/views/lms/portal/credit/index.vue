@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { LmsPortalCreditSummaryRespVO } from '@/api/lms/portal/credit'
 
 import { getMyCreditSummary } from '@/api/lms/portal/credit'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'LmsPortalCredit' })
@@ -82,7 +82,7 @@ onMounted(handleQuery)
       <ElTable :data="summary?.records ?? []" empty-text="本年度暂无学分记录">
         <ElTableColumn align="center" label="类型" width="100">
           <template #default="{ row }">
-            <DictTag :type="LMS_DICT_TYPE.CREDIT_BIZ_TYPE" :value="row.bizType" />
+            <DictTag :type="DICT_TYPE.LMS_CREDIT_BIZ_TYPE" :value="row.bizType" />
           </template>
         </ElTableColumn>
         <ElTableColumn label="课程" min-width="180" prop="courseName" show-overflow-tooltip />

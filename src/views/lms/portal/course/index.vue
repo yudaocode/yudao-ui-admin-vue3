@@ -6,7 +6,7 @@ import type { LmsPortalMyCoursePageReqVO, LmsPortalMyCourseRespVO } from '@/api/
 
 import { getMyCoursePage } from '@/api/lms/portal/course'
 import { createFavorite, deleteFavorite } from '@/api/lms/portal/favorite'
-import { LMS_DICT_TYPE, LmsEnrollmentStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsEnrollmentStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -65,10 +65,10 @@ async function handleFavorite(row: LmsPortalMyCourseRespVO) {
 
 /** 学习按钮文案 */
 function getLearnText(row: LmsPortalMyCourseRespVO) {
-  if (row.status === LmsEnrollmentStatus.FINISHED) {
+  if (row.status === LmsEnrollmentStatusEnum.FINISHED) {
     return '复习'
   }
-  return row.status === LmsEnrollmentStatus.NOT_STARTED ? '开始学习' : '继续学习'
+  return row.status === LmsEnrollmentStatusEnum.NOT_STARTED ? '开始学习' : '继续学习'
 }
 
 /** 初始化 */
@@ -103,7 +103,7 @@ onActivated(handleRefresh)
           placeholder="请选择学习状态"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.ENROLLMENT_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_ENROLLMENT_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -174,9 +174,9 @@ onActivated(handleRefresh)
                 <span v-else-if="item.deadline">截止 {{ formatDateTime(item.deadline) }}</span>
               </div>
               <div class="mt-8px flex items-center justify-between">
-                <DictTag :type="LMS_DICT_TYPE.ENROLLMENT_STATUS" :value="item.status" />
+                <DictTag :type="DICT_TYPE.LMS_ENROLLMENT_STATUS" :value="item.status" />
                 <ElButton
-                  v-if="item.status !== LmsEnrollmentStatus.WITHDRAWN"
+                  v-if="item.status !== LmsEnrollmentStatusEnum.WITHDRAWN"
                   size="small"
                   type="primary"
                   @click="push({ name: 'LmsPortalLearn', query: { id: item.enrollmentId } })"

@@ -6,7 +6,7 @@ import request from '@/config/axios'
 export interface LmsCoursePageReqVO extends PageParam {
   name?: string // 课程名称，模糊匹配
   categoryId?: number // 分类编号，包含子分类
-  status?: number // 课程状态，参见 LmsCourseStatus 枚举
+  status?: number // 课程状态，参见 LmsCourseStatusEnum 枚举
   lecturerId?: number // 讲师编号
   disableSelfLearning?: boolean // 是否禁止自主选课
   createTime?: string[] // 创建时间
@@ -61,7 +61,7 @@ export interface LmsCourseRespVO {
 /** LMS 课程更新状态 Request VO */
 export interface LmsCourseUpdateStatusReqVO {
   id: number // 课程编号
-  status: number // 课程状态，参见 LmsCourseStatus 枚举
+  status: number // 课程状态，参见 LmsCourseStatusEnum 枚举
 }
 
 /** LMS 课程大纲排序 Request VO */

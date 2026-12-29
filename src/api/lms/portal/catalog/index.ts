@@ -39,14 +39,14 @@ export interface LmsPortalPlanCatalogRespVO {
   name: string // 计划名称
   coverUrl?: string // 封面地址
   description?: string // 简介
-  trainMode: number // 培训方式，参见 LmsPlanTrainMode 枚举
+  trainMode: number // 培训方式，参见 LmsPlanTrainModeEnum 枚举
   startTime: Date // 开始时间
   endTime: Date // 结束时间
   enrollEndTime: Date // 报名截止时间
   maxCount: number // 名额上限，0 表示不限
   enrolledCount: number // 已占名额人数
-  planUserStatus?: number // 本人学员状态，参见 LmsPlanUserStatus 枚举，为空表示未报名
-  planUserSource?: number // 本人入班来源，参见 LmsPlanUserSource 枚举
+  planUserStatus?: number // 本人学员状态，参见 LmsPlanUserStatusEnum 枚举，为空表示未报名
+  planUserSource?: number // 本人入班来源，参见 LmsPlanUserSourceEnum 枚举
   content?: string // 计划图文详情，仅详情返回
   courses?: {
     courseId: number // 课程编号
@@ -57,7 +57,7 @@ export interface LmsPortalPlanCatalogRespVO {
   }[] // 课程清单，仅详情返回
   schedules?: {
     title: string // 日程标题
-    type: number // 排课类型，参见 LmsPlanScheduleType 枚举
+    type: number // 排课类型，参见 LmsPlanScheduleTypeEnum 枚举
     required: boolean // 是否必到场次
     startTime: Date // 开始时间
     endTime: Date // 结束时间

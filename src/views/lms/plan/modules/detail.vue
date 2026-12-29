@@ -3,12 +3,12 @@
 import type { LmsPlanRespVO } from '@/api/lms/plan'
 
 import { getPlan } from '@/api/lms/plan'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
-import PlanCourse from './plan-course.vue'
-import PlanSchedule from './plan-schedule.vue'
-import PlanUser from './plan-user.vue'
+import PlanCourse from './course.vue'
+import PlanSchedule from './schedule.vue'
+import PlanUser from './user.vue'
 
 defineOptions({ name: 'LmsPlanDetail' })
 const emit = defineEmits<{ change: [] }>()
@@ -70,10 +70,10 @@ defineExpose({ open })
         <ElTabPane label="基本信息" name="info">
           <ElDescriptions :column="2" border>
             <ElDescriptionsItem label="计划状态">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_STATUS" :value="detailData.status" />
+              <DictTag :type="DICT_TYPE.LMS_PLAN_STATUS" :value="detailData.status" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="培训方式">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="detailData.trainMode" />
+              <DictTag :type="DICT_TYPE.LMS_PLAN_TRAIN_MODE" :value="detailData.trainMode" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="培训时间">
               {{ formatDateTime(detailData.startTime) }} 至 {{ formatDateTime(detailData.endTime) }}
@@ -82,10 +82,10 @@ defineExpose({ open })
               {{ formatDateTime(detailData.enrollEndTime) }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="入班方式">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_JOIN_MODE" :value="detailData.joinMode" />
+              <DictTag :type="DICT_TYPE.LMS_PLAN_JOIN_MODE" :value="detailData.joinMode" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="人群范围">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_SCOPE_TYPE" :value="detailData.scopeType" />
+              <DictTag :type="DICT_TYPE.LMS_PLAN_SCOPE_TYPE" :value="detailData.scopeType" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="人数 / 名额">
               {{ detailData.enrolledCount }} / {{ detailData.maxCount || '不限' }}

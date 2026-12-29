@@ -8,7 +8,7 @@ import {
   deletePlanSchedule,
   getPlanScheduleList
 } from '@/api/lms/plan/schedule'
-import { LMS_DICT_TYPE, LmsPlanScheduleStatus, LmsPlanStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsPlanScheduleStatusEnum, LmsPlanStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import ScheduleForm from './schedule-form.vue'
@@ -24,7 +24,9 @@ const loading = ref(false)
 const list = ref<LmsPlanScheduleRespVO[]>([])
 const formRef = ref<InstanceType<typeof ScheduleForm>>()
 const editable = computed(
-  () => props.plan.status === LmsPlanStatus.DRAFT || props.plan.status === LmsPlanStatus.PUBLISHED
+  () =>
+    props.plan.status === LmsPlanStatusEnum.DRAFT ||
+    props.plan.status === LmsPlanStatusEnum.PUBLISHED
 )
 
 /** 加载排课 */
@@ -87,7 +89,7 @@ onMounted(getList)
     <ElTableColumn label="日程标题" min-width="160" prop="title" show-overflow-tooltip />
     <ElTableColumn align="center" label="类型" width="100">
       <template #default="{ row }">
-        <DictTag :type="LMS_DICT_TYPE.PLAN_SCHEDULE_TYPE" :value="row.type" />
+        <DictTag :type="DICT_TYPE.LMS_PLAN_SCHEDULE_TYPE" :value="row.type" />
       </template>
     </ElTableColumn>
     <ElTableColumn align="center" label="必到" width="70">
@@ -106,12 +108,12 @@ onMounted(getList)
     <ElTableColumn align="center" label="关联课程" min-width="130" prop="courseName" />
     <ElTableColumn align="center" label="状态" width="90">
       <template #default="{ row }">
-        <DictTag :type="LMS_DICT_TYPE.PLAN_SCHEDULE_STATUS" :value="row.status" />
+        <DictTag :type="DICT_TYPE.LMS_PLAN_SCHEDULE_STATUS" :value="row.status" />
       </template>
     </ElTableColumn>
     <ElTableColumn v-if="editable" align="center" fixed="right" label="操作" width="160">
       <template #default="{ row }">
-        <template v-if="row.status === LmsPlanScheduleStatus.NORMAL">
+        <template v-if="row.status === LmsPlanScheduleStatusEnum.NORMAL">
           <ElButton
             v-hasPermi="['lms:plan:update']"
             link

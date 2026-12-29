@@ -8,7 +8,7 @@ import type {
 } from '@/api/lms/teaching/schedule'
 
 import { updateAttendance } from '@/api/lms/teaching/schedule'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'LmsTeachingAttendanceForm' })
@@ -84,7 +84,7 @@ defineExpose({ open })
       <ElFormItem label="考勤状态" prop="status">
         <ElSelect v-model="formData.status" placeholder="请选择考勤状态">
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.ATTENDANCE_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_ATTENDANCE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

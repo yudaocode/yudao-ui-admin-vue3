@@ -10,7 +10,7 @@ import {
   joinCourse,
   quitPlan
 } from '@/api/lms/portal/catalog'
-import { LMS_DICT_TYPE, LmsPlanUserSource, LmsPlanUserStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsPlanUserSourceEnum, LmsPlanUserStatusEnum } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
 
 defineOptions({ name: 'LmsPortalCatalogDetail' })
@@ -29,12 +29,12 @@ const canEnroll = computed(() => {
   if (!data || Date.now() > Number(data.enrollEndTime)) {
     return false
   }
-  return data.planUserStatus == null || data.planUserStatus === LmsPlanUserStatus.QUIT
+  return data.planUserStatus == null || data.planUserStatus === LmsPlanUserStatusEnum.QUIT
 }) // 未报名或已退班，且在报名截止前
 const canQuit = computed(
   () =>
-    plan.value?.planUserStatus === LmsPlanUserStatus.TRAINING &&
-    plan.value.planUserSource === LmsPlanUserSource.SELF
+    plan.value?.planUserStatus === LmsPlanUserStatusEnum.TRAINING &&
+    plan.value.planUserSource === LmsPlanUserSourceEnum.SELF
 ) // 仅自主报名且未结业的可以自助退班
 const isFull = computed(() => {
   const data = plan.value
@@ -172,7 +172,7 @@ defineExpose({ openCourse, openPlan })
             :key="lesson.id"
             class="flex items-center gap-8px py-4px"
           >
-            <DictTag :type="LMS_DICT_TYPE.LESSON_TYPE" :value="lesson.type" />
+            <DictTag :type="DICT_TYPE.LMS_LESSON_TYPE" :value="lesson.type" />
             <span class="flex-1 truncate">{{ lesson.name }}</span>
             <span v-if="lesson.duration" class="text-12px text-[var(--el-text-color-secondary)]">
               {{ formatSeconds(lesson.duration) }}
@@ -188,7 +188,7 @@ defineExpose({ openCourse, openPlan })
       <template v-else-if="plan">
         <ElDescriptions :column="1" border>
           <ElDescriptionsItem label="培训方式">
-            <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="plan.trainMode" />
+            <DictTag :type="DICT_TYPE.LMS_PLAN_TRAIN_MODE" :value="plan.trainMode" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="培训时间">
             {{ formatDateTime(plan.startTime) }} 至 {{ formatDateTime(plan.endTime) }}
@@ -216,7 +216,7 @@ defineExpose({ openCourse, openPlan })
           <ElDivider content-position="left">排课安排</ElDivider>
           <div v-for="(item, index) in plan.schedules" :key="index" class="mb-12px">
             <div class="flex items-center gap-8px">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_SCHEDULE_TYPE" :value="item.type" />
+              <DictTag :type="DICT_TYPE.LMS_PLAN_SCHEDULE_TYPE" :value="item.type" />
               <span class="font-bold">{{ item.title }}</span>
               <ElTag v-if="item.required" size="small" type="danger">必到</ElTag>
             </div>

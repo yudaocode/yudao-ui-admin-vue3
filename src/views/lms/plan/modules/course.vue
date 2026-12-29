@@ -5,7 +5,7 @@ import type { LmsPlanRespVO } from '@/api/lms/plan'
 import type { LmsPlanCourseRespVO } from '@/api/lms/plan/course'
 
 import { getPlanCourseList, updatePlanCourseList } from '@/api/lms/plan/course'
-import { LMS_DICT_TYPE, LmsCourseStatus, LmsPlanStatus } from '@/utils/constants'
+import { DICT_TYPE, LmsCourseStatusEnum, LmsPlanStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
@@ -24,7 +24,8 @@ const list = ref<PlanCourseRow[]>([])
 const selectedCourseId = ref<number>()
 const editable = computed(
   () =>
-    (props.plan.status === LmsPlanStatus.DRAFT || props.plan.status === LmsPlanStatus.PUBLISHED) &&
+    (props.plan.status === LmsPlanStatusEnum.DRAFT ||
+      props.plan.status === LmsPlanStatusEnum.PUBLISHED) &&
     checkPermi(['lms:plan:update'])
 )
 
@@ -66,7 +67,7 @@ function handleMove(index: number, offset: number) {
 
 /** 保存课程 */
 async function handleSave() {
-  if (props.plan.status === LmsPlanStatus.PUBLISHED) {
+  if (props.plan.status === LmsPlanStatusEnum.PUBLISHED) {
     try {
       await message.confirm(
         '计划已发布，保存后将为在训学员补建选课，并重新计算结业进度，是否继续？'
@@ -101,7 +102,7 @@ onMounted(getList)
   <div v-if="editable" class="mb-12px flex items-center gap-8px">
     <CourseSelect
       v-model="selectedCourseId"
-      :status="LmsCourseStatus.PUBLISHED"
+      :status="LmsCourseStatusEnum.PUBLISHED"
       class="!w-320px"
       placeholder="搜索并加入已发布的课程"
       @change="handleAdd"
@@ -113,7 +114,7 @@ onMounted(getList)
     <ElTableColumn label="课程名称" min-width="200" prop="courseName" show-overflow-tooltip />
     <ElTableColumn align="center" label="课程状态" width="90">
       <template #default="{ row }">
-        <DictTag :type="LMS_DICT_TYPE.COURSE_STATUS" :value="row.courseStatus" />
+        <DictTag :type="DICT_TYPE.LMS_COURSE_STATUS" :value="row.courseStatus" />
       </template>
     </ElTableColumn>
     <ElTableColumn align="center" label="课时" prop="lessonCount" width="70" />

@@ -1,7 +1,7 @@
 <!-- 课时内容查看器：视频、音频、PDF、图文、外链与作业要求 -->
 <script lang="ts" setup>
 import { FilePreview } from '@/components/file-preview'
-import { LmsLessonType } from '@/utils/constants'
+import { LmsLessonTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'LmsLessonViewer' })
 
@@ -38,7 +38,7 @@ const MAX_SPEED = 2 // 允许倍速时的最高倍速
 const mediaRef = ref<HTMLMediaElement>()
 const mediaError = ref(false)
 const isMedia = computed(
-  () => props.type === LmsLessonType.VIDEO || props.type === LmsLessonType.AUDIO
+  () => props.type === LmsLessonTypeEnum.VIDEO || props.type === LmsLessonTypeEnum.AUDIO
 )
 const safeLinkUrl = computed(() => {
   if (!props.url) {
@@ -134,11 +134,11 @@ onBeforeUnmount(() => {
     <template v-if="isMedia">
       <ElResult v-if="!url || mediaError" icon="error" title="媒体加载失败，请刷新后重试" />
       <component
-        :is="type === LmsLessonType.VIDEO ? 'video' : 'audio'"
+        :is="type === LmsLessonTypeEnum.VIDEO ? 'video' : 'audio'"
         v-else
         ref="mediaRef"
         :key="url"
-        :class="type === LmsLessonType.VIDEO ? 'max-h-560px bg-black' : 'my-40px'"
+        :class="type === LmsLessonTypeEnum.VIDEO ? 'max-h-560px bg-black' : 'my-40px'"
         :controlslist="allowSpeed ? 'nodownload' : 'nodownload noplaybackrate'"
         :src="url"
         class="block w-full"
@@ -154,13 +154,13 @@ onBeforeUnmount(() => {
       />
     </template>
     <FilePreview
-      v-else-if="type === LmsLessonType.PDF && url"
+      v-else-if="type === LmsLessonTypeEnum.PDF && url"
       :file-name="`${name}.pdf`"
       :url="url"
       file-type="pdf"
       height="620px"
     />
-    <template v-else-if="type === LmsLessonType.LINK">
+    <template v-else-if="type === LmsLessonTypeEnum.LINK">
       <div v-if="safeLinkUrl" class="py-60px text-center">
         <ElLink :href="safeLinkUrl" rel="noopener noreferrer" target="_blank" type="primary">
           <Icon class="mr-5px" icon="ep:link" />

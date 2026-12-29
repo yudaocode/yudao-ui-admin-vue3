@@ -8,7 +8,7 @@ import { getCourse } from '@/api/lms/course'
 import { getChapterList } from '@/api/lms/course/chapter'
 import { getLessonPreview } from '@/api/lms/course/lesson'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils'
 import { LessonViewer } from '@/views/lms/course/components'
 
@@ -114,7 +114,7 @@ onMounted(async () => {
             class="flex cursor-pointer items-center gap-8px rounded-4px p-8px hover:bg-[var(--el-fill-color-light)]"
             @click="handleSelect(item.id)"
           >
-            <DictTag :type="LMS_DICT_TYPE.LESSON_TYPE" :value="item.type" />
+            <DictTag :type="DICT_TYPE.LMS_LESSON_TYPE" :value="item.type" />
             <span class="truncate">{{ item.name }}</span>
           </div>
         </div>

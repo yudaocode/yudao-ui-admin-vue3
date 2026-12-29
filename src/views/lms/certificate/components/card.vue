@@ -1,11 +1,11 @@
 <!-- 证书弹窗：按横向 A4 版式展示证书，支持打印或另存 PDF -->
 <script lang="ts" setup>
-import type { LmsCertificateRespVO } from '@/api/lms/certificate'
+import type { LmsCertificateRespVO } from '@/api/lms/certificate/record'
 import type { LmsCertificateTemplateSaveReqVO } from '@/api/lms/certificate/template'
 
 import { useResizeObserver } from '@vueuse/core'
 
-import { LmsCertificateStatus } from '@/utils/constants'
+import { LmsCertificateStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'LmsCertificateCard' })
@@ -28,7 +28,7 @@ const cardRef = ref<HTMLElement>()
 const contentRef = ref<HTMLElement>()
 
 const template = computed(() => certificate.value.templateSnapshot)
-const revoked = computed(() => certificate.value.status === LmsCertificateStatus.REVOKED)
+const revoked = computed(() => certificate.value.status === LmsCertificateStatusEnum.REVOKED)
 const titleSize = computed(() =>
   Math.min(36, Math.floor(720 / Math.max(template.value?.title.length ?? 0, 1)))
 ) // 标题字号，标题较长时缩小，保证单行展示

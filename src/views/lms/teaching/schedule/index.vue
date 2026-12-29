@@ -12,10 +12,10 @@ import { ElMessageBox } from 'element-plus'
 
 import { getTeachingSchedulePage, updateReplay } from '@/api/lms/teaching/schedule'
 import {
-  LMS_DICT_TYPE,
-  LmsPlanScheduleStatus,
-  LmsPlanScheduleType,
-  LmsPlanStatus
+  DICT_TYPE,
+  LmsPlanScheduleStatusEnum,
+  LmsPlanScheduleTypeEnum,
+  LmsPlanStatusEnum
 } from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
@@ -141,7 +141,7 @@ onMounted(handleQuery)
           placeholder="请选择排课类型"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_SCHEDULE_TYPE)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_SCHEDULE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -156,7 +156,7 @@ onMounted(handleQuery)
           placeholder="请选择排课状态"
         >
           <ElOption
-            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_SCHEDULE_STATUS)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_PLAN_SCHEDULE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -203,7 +203,7 @@ onMounted(handleQuery)
       <ElTableColumn label="培训计划" min-width="160" prop="planName" show-overflow-tooltip />
       <ElTableColumn align="center" label="类型" width="100">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.PLAN_SCHEDULE_TYPE" :value="row.type" />
+          <DictTag :type="DICT_TYPE.LMS_PLAN_SCHEDULE_TYPE" :value="row.type" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="讲师" prop="lecturerName" width="100" />
@@ -233,18 +233,19 @@ onMounted(handleQuery)
       </ElTableColumn>
       <ElTableColumn align="center" label="状态" width="90">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.PLAN_SCHEDULE_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.LMS_PLAN_SCHEDULE_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" fixed="right" label="操作" width="180">
         <template #default="{ row }">
           <template
             v-if="
-              row.status === LmsPlanScheduleStatus.NORMAL && row.planStatus !== LmsPlanStatus.DRAFT
+              row.status === LmsPlanScheduleStatusEnum.NORMAL &&
+              row.planStatus !== LmsPlanStatusEnum.DRAFT
             "
           >
             <ElButton
-              v-if="row.planStatus === LmsPlanStatus.PUBLISHED"
+              v-if="row.planStatus === LmsPlanStatusEnum.PUBLISHED"
               v-hasPermi="['lms:teaching-schedule:attendance']"
               link
               type="primary"
@@ -261,7 +262,7 @@ onMounted(handleQuery)
               考勤
             </ElButton>
             <ElButton
-              v-if="row.type === LmsPlanScheduleType.LIVE"
+              v-if="row.type === LmsPlanScheduleTypeEnum.LIVE"
               v-hasPermi="['lms:teaching-schedule:playback']"
               link
               type="primary"

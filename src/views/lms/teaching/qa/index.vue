@@ -11,7 +11,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
 
-import QaReplyForm from './modules/qa-reply-form.vue'
+import QaReplyForm from './modules/reply-form.vue'
 
 defineOptions({ name: 'LmsTeachingQa' })
 

@@ -2,9 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { LmsCertificateRevokeReqVO } from '@/api/lms/certificate'
+import type { LmsCertificateRevokeReqVO } from '@/api/lms/certificate/record'
 
-import { revokeCertificate } from '@/api/lms/certificate'
+import { revokeCertificate } from '@/api/lms/certificate/record'
 
 defineOptions({ name: 'LmsCertificateRevokeForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -14,12 +14,12 @@ import {
   getCreditRecordPage,
   getCreditSummaryPage
 } from '@/api/lms/study/credit-record'
-import { LMS_DICT_TYPE, LmsCreditViewOptions } from '@/utils/constants'
+import { DICT_TYPE, LmsCreditViewOptions } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import download from '@/utils/download'
 import { DeptSelect } from '@/views/system/dept/components'
 
-import CreditForm from './modules/credit-form.vue'
+import CreditForm from './modules/form.vue'
 
 defineOptions({ name: 'LmsStudyCredit' })
 
@@ -179,7 +179,7 @@ onMounted(handleQuery)
       <ElTableColumn align="center" label="部门" min-width="110" prop="deptName" />
       <ElTableColumn align="center" label="类型" width="100">
         <template #default="{ row }">
-          <DictTag :type="LMS_DICT_TYPE.CREDIT_BIZ_TYPE" :value="row.bizType" />
+          <DictTag :type="DICT_TYPE.LMS_CREDIT_BIZ_TYPE" :value="row.bizType" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="课程" min-width="160" prop="courseName" show-overflow-tooltip />

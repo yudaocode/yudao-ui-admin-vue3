@@ -9,7 +9,7 @@ import { getCourse, updateCourseOutlineSort } from '@/api/lms/course'
 import { deleteChapter, getChapterList } from '@/api/lms/course/chapter'
 import { deleteLesson } from '@/api/lms/course/lesson'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { LMS_DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils'
 
 import ChapterForm from '../modules/chapter-form.vue'
@@ -201,7 +201,7 @@ onMounted(async () => {
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-10px">
         <span class="text-16px font-bold">{{ course?.name }}</span>
-        <DictTag v-if="course" :type="LMS_DICT_TYPE.COURSE_STATUS" :value="course.status" />
+        <DictTag v-if="course" :type="DICT_TYPE.LMS_COURSE_STATUS" :value="course.status" />
       </div>
       <ElButton @click="push({ name: 'LmsCoursePreview', query: { id: courseId } })">
         <Icon class="mr-5px" icon="ep:view" />
@@ -253,7 +253,7 @@ onMounted(async () => {
                 <span class="flex min-w-0 items-center gap-6px">
                   <DictTag
                     v-if="!data.children"
-                    :type="LMS_DICT_TYPE.LESSON_TYPE"
+                    :type="DICT_TYPE.LMS_LESSON_TYPE"
                     :value="data.type"
                   />
                   <span :class="{ 'font-bold': data.children }" :title="data.name" class="truncate">
@@ -283,6 +283,7 @@ onMounted(async () => {
         <LessonForm
           v-if="currentLesson"
           :id="currentLesson.id"
+          :key="`${currentLesson.chapterId}-${currentLesson.id ?? 'new'}`"
           :chapter-id="currentLesson.chapterId"
           :course-id="courseId"
           @close="handleLessonClose"
