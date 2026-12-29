@@ -18,6 +18,7 @@ export interface ExamPortalAnswerRespVO {
   submitType?: number // 交卷方式，参见 ExamSubmitTypeEnum 枚举
   invalid: boolean // 是否违纪作废
   scoreVisible: boolean // 成绩是否已公布
+  rankVisible?: boolean // 成绩排名是否可见
   fullScore?: number // 满分
   totalScore?: number // 成绩；未公布时为空
   passed?: boolean // 是否及格；未公布时为空
@@ -26,6 +27,7 @@ export interface ExamPortalAnswerRespVO {
 /** 考试中心的答卷详情 Response VO */
 export interface ExamPortalAnswerDetailRespVO {
   id: number // 答卷编号
+  examinationId?: number // 考试编号
   examName: string // 考试名称
   attemptIndex: number // 第几次作答
   startTime: Date // 开考时间
@@ -37,6 +39,9 @@ export interface ExamPortalAnswerDetailRespVO {
   passed: boolean // 是否及格
   adjusted: boolean // 成绩是否经过复核调整
   answerVisible: boolean // 答案与解析是否可见
+  rankVisible?: boolean // 成绩排名是否可见
+  rank?: number // 本场考试的名次，按最终成绩计算；排名不可见或未上榜时为空
+  rankTotal?: number // 本场考试参与排名的总人数；排名不可见时为空
   sections: ExamPortalAnswerDetailSectionRespVO[] // 大题列表
   questions: ExamPortalAnswerDetailQuestionRespVO[] // 试题列表
 }

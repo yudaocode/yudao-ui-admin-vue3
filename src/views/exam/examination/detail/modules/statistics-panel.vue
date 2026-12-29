@@ -2,12 +2,13 @@
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 
-import type { ExamStatisticsRespVO } from '@/api/exam/examination/statistics'
+import type { ExamRankRespVO, ExamStatisticsRespVO } from '@/api/exam/examination/statistics'
 
-import { getStatisticsSummary } from '@/api/exam/examination/statistics'
+import { getRankList, getStatisticsSummary } from '@/api/exam/examination/statistics'
 import { Echart } from '@/components/echart'
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
-import { formatRate } from '@/views/exam/utils'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { ExamRankColors, formatRate, formatUsedTime } from '@/views/exam/utils'
 
 import CorrectionForm from './correction-form.vue'
 import OptionStat from './option-stat.vue'
@@ -22,6 +23,7 @@ const props = defineProps<{
 
 const loading = ref(true)
 const data = ref<ExamStatisticsRespVO>()
+const rankData = ref<ExamRankRespVO>() // 成绩排名
 const correctionFormRef = ref<InstanceType<typeof CorrectionForm>>()
 const optionStatRef = ref<InstanceType<typeof OptionStat>>()
 
@@ -64,7 +66,12 @@ const chartOptions = computed<EChartsOption>(() => ({
 async function loadData() {
   loading.value = true
   try {
-    data.value = await getStatisticsSummary(props.examinationId)
+    const [statistics, rank] = await Promise.all([
+      getStatisticsSummary(props.examinationId),
+      getRankList(props.examinationId)
+    ])
+    data.value = statistics
+    rankData.value = rank
   } finally {
     loading.value = false
   }
@@ -113,6 +120,47 @@ onMounted(loadData)
         </ElTable>
       </ElCol>
     </ElRow>
+
+    <h4 class="mb-10px mt-20px">
+      成绩排名
+      <span class="ml-8px text-13px text-[var(--el-text-color-secondary)] font-normal">
+        共 {{ rankData?.totalCount ?? 0 }} 人参与排名，不包含违纪与未出分的考生
+      </span>
+    </h4>
+    <ElTable :data="rankData?.list ?? []" max-height="480">
+      <ElTableColumn align="center" label="名次" width="80">
+        <template #default="scope">
+          <ElTag
+            v-if="ExamRankColors[scope.row.rank]"
+            :color="ExamRankColors[scope.row.rank]"
+            class="!border-none"
+            effect="dark"
+            round
+          >
+            {{ scope.row.rank }}
+          </ElTag>
+          <span v-else>{{ scope.row.rank }}</span>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn label="考生姓名" min-width="120" prop="nickname" show-overflow-tooltip />
+      <ElTableColumn label="部门" min-width="120" prop="deptName" show-overflow-tooltip />
+      <ElTableColumn align="center" label="成绩" prop="score" width="90" />
+      <ElTableColumn align="center" label="结果" width="100">
+        <template #default="scope">
+          <DictTag :type="DICT_TYPE.EXAM_PASS_STATUS" :value="scope.row.passStatus" />
+        </template>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="用时" width="150">
+        <template #default="scope">{{ formatUsedTime(scope.row.durationSeconds) }}</template>
+      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="交卷时间"
+        prop="submitTime"
+        width="180"
+      />
+    </ElTable>
 
     <h4 class="mb-10px mt-20px">单题分析</h4>
     <ElTable :data="data?.questions ?? []" max-height="480">

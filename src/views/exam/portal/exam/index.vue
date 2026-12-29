@@ -9,6 +9,7 @@ import { DICT_TYPE, ExamPortalExamStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, formatDateTime } from '@/utils/date'
 
 import PreCheck from './modules/pre-check.vue'
+import RankDialog from './modules/rank-dialog.vue'
 
 defineOptions({ name: 'ExamPortalExam' })
 
@@ -25,6 +26,7 @@ const queryParams = reactive({
 }) // 查询参数
 const now = ref(0) // 当前的服务器时间
 const preCheckRef = ref<InstanceType<typeof PreCheck>>()
+const rankDialogRef = ref<InstanceType<typeof RankDialog>>()
 let clockOffset = 0 // 服务器时间与 performance.now() 的差值
 let timer: number | undefined
 let refreshing = false // 是否正在因为到时间而刷新
@@ -263,7 +265,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
           </ElTag>
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="操作" width="110">
+      <ElTableColumn align="center" label="操作" width="170">
         <template #default="scope">
           <ElButton
             v-if="scope.row.scoreVisible && !scope.row.invalid"
@@ -272,6 +274,14 @@ onBeforeUnmount(() => window.clearInterval(timer))
             @click="handleDetail(scope.row.id)"
           >
             查看答卷
+          </ElButton>
+          <ElButton
+            v-if="scope.row.scoreVisible && !scope.row.invalid && scope.row.rankVisible"
+            link
+            type="primary"
+            @click="rankDialogRef?.open(scope.row.examinationId, scope.row.examName)"
+          >
+            排行榜
           </ElButton>
         </template>
       </ElTableColumn>
@@ -286,4 +296,6 @@ onBeforeUnmount(() => window.clearInterval(timer))
 
   <!-- 考前确认弹窗 -->
   <PreCheck ref="preCheckRef" @success="handleContinue" />
+  <!-- 成绩排行榜弹窗 -->
+  <RankDialog ref="rankDialogRef" />
 </template>

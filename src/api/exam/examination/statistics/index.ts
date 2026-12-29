@@ -22,6 +22,15 @@ export interface ExamQuestionOptionStatRespVO {
   optionCounts: Record<string, number> // 选项标识与选择人数的映射；填空、简答题为空
 }
 
+/** 考试成绩排名 Response VO */
+export interface ExamRankRespVO {
+  totalCount: number // 参与排名总人数，只包含已出分、非违纪的考生
+  myRank?: number // 当前考生的名次；管理端查询或未上榜时为空
+  myScore?: number // 当前考生的最终成绩；管理端查询或未上榜时为空
+  myDurationSeconds?: number // 当前考生的有效答卷用时，单位：秒；管理端查询或未上榜时为空
+  list: ExamRankItemRespVO[] // 排名列表，按名次正序
+}
+
 /** 总体统计 */
 export interface ExamStatisticsOverviewRespVO {
   candidateCount: number // 应考人数
@@ -65,6 +74,19 @@ export interface ExamStatisticsQuestionRespVO {
   corrected: boolean // 是否已勘误
 }
 
+/** 成绩排名 */
+export interface ExamRankItemRespVO {
+  rank: number // 名次，从 1 开始；成绩与用时都相同时并列
+  userId: number // 考生用户编号
+  nickname?: string // 考生姓名
+  deptName?: string // 考生部门名称
+  score: number // 最终成绩
+  passStatus: number // 考核结果，参见 ExamPassStatusEnum 枚举
+  durationSeconds?: number // 作答用时，单位：秒
+  submitTime?: Date // 交卷时间
+  self?: boolean // 是否为当前登录用户；管理端查询时为空
+}
+
 /** 查询考情统计汇总 */
 export const getStatisticsSummary = async (examinationId: number) => {
   return await request.get<ExamStatisticsRespVO>({
@@ -77,5 +99,12 @@ export const getQuestionOptionStat = async (examinationId: number, questionId: n
   return await request.get<ExamQuestionOptionStatRespVO>({
     url: '/exam/statistics/get-question-option-stat',
     params: { examinationId, questionId }
+  })
+}
+
+/** 查询考试的成绩排名 */
+export const getRankList = async (examinationId: number) => {
+  return await request.get<ExamRankRespVO>({
+    url: '/exam/statistics/get-rank-list?examinationId=' + examinationId
   })
 }

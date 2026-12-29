@@ -1,3 +1,5 @@
+import type { ExamRankRespVO } from '@/api/exam/examination/statistics'
+
 import request from '@/config/axios'
 
 /** 考试中心的考试概览 Response VO */
@@ -48,5 +50,12 @@ export const getExamOverview = async () => {
 export const getPreCheck = async (examinationId: number) => {
   return await request.get<ExamPortalPreCheckRespVO>({
     url: '/exam/portal/exam/get-pre-check?examinationId=' + examinationId
+  })
+}
+
+/** 查询考试的成绩排名 */
+export const getExamRank = async (examinationId: number) => {
+  return await request.get<ExamRankRespVO>({
+    url: '/exam/portal/exam/get-rank?examinationId=' + examinationId
   })
 }

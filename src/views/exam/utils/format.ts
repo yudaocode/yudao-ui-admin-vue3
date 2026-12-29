@@ -2,6 +2,13 @@ import type { ExamQuestionOption } from '@/api/exam/question'
 
 import { ExamJudgeAnswerOptions, ExamQuestionTypeEnum } from '@/utils/constants'
 
+/** 前三名的标签颜色，依次为金、银、铜 */
+export const ExamRankColors: Record<number, string> = {
+  1: '#b8860b',
+  2: '#7d8790',
+  3: '#a0522d'
+}
+
 /** 获得选项的展示字母：按展示位置从 A 开始编排，与选项标识无关 */
 export function getOptionLetter(index: number) {
   return String.fromCharCode(65 + index)
@@ -30,6 +37,23 @@ export function formatOptionKeys(
 /** 格式化百分比；没有数据时为空 */
 export function formatRate(value?: number | null) {
   return value === undefined || value === null ? '' : `${value}%`
+}
+
+/** 格式化作答用时，如 12 分 30 秒；没有数据时为空 */
+export function formatUsedTime(seconds?: number | null) {
+  if (seconds === undefined || seconds === null) {
+    return ''
+  }
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const parts = [`${seconds % 60} 秒`]
+  if (hours > 0 || minutes > 0) {
+    parts.unshift(`${minutes} 分`)
+  }
+  if (hours > 0) {
+    parts.unshift(`${hours} 小时`)
+  }
+  return parts.join(' ')
 }
 
 /** 格式化考生作答：填空题逐空展示，没有填写的空位也列出；简答题只返回正文 */

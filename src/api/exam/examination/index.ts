@@ -25,6 +25,7 @@ export interface ExamExaminationSaveReqVO {
   antiCheatConfig: ExamAntiCheatConfig // 防作弊与乱序配置
   scoreVisibleType: number // 成绩公布策略，参见 ExamScoreVisibleTypeEnum 枚举
   standardAnswerVisibleType: number // 答案公布策略，参见 ExamStandardAnswerVisibleTypeEnum 枚举
+  rankVisible?: boolean // 是否公布成绩排名
   certificateTemplateId?: number // 证书模板编号，为空表示不颁证
 }
 
@@ -56,6 +57,7 @@ export interface ExamExaminationRespVO {
   scoreVisibleType: number // 成绩公布策略，参见 ExamScoreVisibleTypeEnum 枚举
   scorePublishTime?: Date // 成绩公布时间
   standardAnswerVisibleType: number // 答案公布策略，参见 ExamStandardAnswerVisibleTypeEnum 枚举
+  rankVisible?: boolean // 是否公布成绩排名
   certificateTemplateId?: number // 证书模板编号
   certificateTemplateName?: string // 证书模板名称
   status: number // 状态，参见 ExamExaminationStatusEnum 枚举

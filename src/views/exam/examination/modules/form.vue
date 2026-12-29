@@ -63,7 +63,8 @@ const defaultData: Partial<ExamExaminationSaveReqVO> = {
     forbidCopy: false
   },
   scoreVisibleType: ExamScoreVisibleTypeEnum.IMMEDIATE,
-  standardAnswerVisibleType: ExamStandardAnswerVisibleTypeEnum.AFTER_EXAM
+  standardAnswerVisibleType: ExamStandardAnswerVisibleTypeEnum.AFTER_EXAM,
+  rankVisible: false
 }
 const formData = ref<Partial<ExamExaminationSaveReqVO>>(cloneDeep(defaultData))
 const needMarker = computed(
@@ -524,6 +525,14 @@ defineExpose({ open })
                 {{ item.label }}
               </ElRadio>
             </ElRadioGroup>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem prop="rankVisible">
+            <template #label>
+              <Tooltip message="成绩公布后，考生可查看个人名次与成绩排行榜" title="公布排名" />
+            </template>
+            <ElSwitch v-model="formData.rankVisible" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="24">

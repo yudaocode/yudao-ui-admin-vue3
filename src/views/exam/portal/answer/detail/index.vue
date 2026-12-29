@@ -10,6 +10,7 @@ import { parseId } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getDictLabel } from '@/utils/dict'
+import RankDialog from '@/views/exam/portal/exam/modules/rank-dialog.vue'
 import { ExamQuestionView } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamPortalAnswerDetail' })
@@ -19,6 +20,7 @@ const route = useRoute()
 const answerId = computed(() => parseId(route.query.id)) // 答卷编号；不合法时为空
 const loading = ref(true)
 const detail = ref<ExamPortalAnswerDetailRespVO>()
+const rankDialogRef = ref<InstanceType<typeof RankDialog>>()
 
 /** 大题标题：答案不可见时不返回大题得分，只展示满分 */
 function getSectionTitle(section: ExamPortalAnswerDetailSectionRespVO) {
@@ -26,6 +28,13 @@ function getSectionTitle(section: ExamPortalAnswerDetailSectionRespVO) {
     return `${section.title}（共 ${section.fullScore} 分）`
   }
   return `${section.title}（${section.score} / ${section.fullScore} 分）`
+}
+
+/** 查看排行榜 */
+function handleOpenRank() {
+  if (detail.value?.examinationId) {
+    void rankDialogRef.value?.open(detail.value.examinationId, detail.value.examName)
+  }
 }
 
 /** 加载答卷 */
@@ -76,6 +85,12 @@ onMounted(loadDetail)
             <ElTag :type="detail.passed ? 'success' : 'danger'" class="ml-8px">
               {{ detail.passed ? '及格' : '不及格' }}
             </ElTag>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem v-if="detail.rankVisible && detail.rank" label="本场排名">
+            第 {{ detail.rank }} / {{ detail.rankTotal }} 名
+            <ElButton class="ml-8px" link type="primary" @click="handleOpenRank">
+              查看排行榜
+            </ElButton>
           </ElDescriptionsItem>
         </ElDescriptions>
         <ElAlert
@@ -133,4 +148,7 @@ onMounted(loadDetail)
       </ContentWrap>
     </template>
   </div>
+
+  <!-- 成绩排行榜弹窗 -->
+  <RankDialog ref="rankDialogRef" />
 </template>
