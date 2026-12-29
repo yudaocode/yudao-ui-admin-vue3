@@ -22,8 +22,7 @@ const queryParams = reactive<LmsPortalMyCoursePageReqVO>({
   pageNo: 1,
   pageSize: 20,
   name: undefined,
-  status: undefined,
-  onlyFavorite: false
+  status: undefined
 })
 const queryFormRef = ref<FormInstance>()
 let activated = false // 是否已首次激活；首次进入由 onMounted 加载，避免重复请求
@@ -118,15 +117,6 @@ onActivated(() => {
             :value="dict.value"
           />
         </ElSelect>
-      </ElFormItem>
-      <ElFormItem label="课程收藏" prop="onlyFavorite">
-        <ElCheckbox
-          v-model="queryParams.onlyFavorite"
-          data-testid="lms-my-course-fav-toggle"
-          @change="handleQuery"
-        >
-          只看收藏
-        </ElCheckbox>
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery">

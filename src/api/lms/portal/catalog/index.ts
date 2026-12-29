@@ -21,6 +21,8 @@ export interface LmsPortalCourseRespVO {
   lecturerNames?: string[] // 讲师姓名列表
   favorite: boolean // 是否已收藏
   enrollmentId?: number // 本人自主选课编号，为空表示未选课
+  status?: number // 课程状态，参见 LmsCourseStatusEnum 枚举
+  disableSelfLearning?: boolean // 是否禁止自主选课
   description?: string // 课程详情，富文本，仅详情返回
   sequential?: boolean // 是否按顺序解锁课时，仅详情返回
   hasCertificate?: boolean // 完课是否发证，仅详情返回

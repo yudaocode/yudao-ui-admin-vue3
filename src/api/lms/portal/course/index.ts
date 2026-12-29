@@ -4,7 +4,6 @@ import request from '@/config/axios'
 export interface LmsPortalMyCoursePageReqVO extends PageParam {
   name?: string // 课程名称，模糊匹配
   status?: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
-  onlyFavorite?: boolean // 是否仅看收藏
 }
 
 /** LMS 我的课程 Response VO */
