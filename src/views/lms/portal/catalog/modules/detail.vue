@@ -11,7 +11,12 @@ import {
   joinCourse,
   quitPlan
 } from '@/api/lms/portal/catalog'
-import { DICT_TYPE, LmsPlanUserSourceEnum, LmsPlanUserStatusEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  LmsLessonTypeEnum,
+  LmsPlanUserSourceEnum,
+  LmsPlanUserStatusEnum
+} from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
 import { LessonViewer } from '@/views/lms/course/components'
 
@@ -92,6 +97,15 @@ async function handleLearn() {
   }
   dialogVisible.value = false
   await push({ name: 'LmsPortalLearn', query: { id: enrollmentId } })
+}
+
+/** 课时时长文案：音视频为播放时长，PDF、图文、外链为最低停留时长 */
+function getDurationText(lesson: LmsCourseLessonRespVO) {
+  const duration = lesson.duration ?? 0
+  if (lesson.type === LmsLessonTypeEnum.VIDEO || lesson.type === LmsLessonTypeEnum.AUDIO) {
+    return formatSeconds(duration)
+  }
+  return `最低停留 ${duration} 秒`
 }
 
 /** 关闭课程详情，查看讲师主页 */
@@ -227,7 +241,7 @@ defineExpose({ openCourse, openPlan })
             <DictTag :type="DICT_TYPE.LMS_LESSON_TYPE" :value="lesson.type" />
             <span class="flex-1 truncate">{{ lesson.name }}</span>
             <span v-if="lesson.duration" class="text-12px text-[var(--el-text-color-secondary)]">
-              {{ formatSeconds(lesson.duration) }}
+              {{ getDurationText(lesson) }}
             </span>
             <ElButton
               v-if="lesson.preview"

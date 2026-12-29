@@ -16,11 +16,12 @@ const props = withDefaults(
     content?: string // 图文正文或作业要求
     allowDrag?: boolean // 是否允许拖动进度
     allowSpeed?: boolean // 是否允许倍速播放
-    startPosition?: number // 起播秒数
-    reachedPosition?: number // 最远观看到的秒数，禁止拖动时只能在此范围内跳转
+    startPosition?: number // 起播秒数；PDF 为上次阅读页码
+    reachedPosition?: number // 最远观看到的秒数，禁止拖动时只能在此范围内跳转；PDF 为最远阅读页码
     autoplay?: boolean // 是否自动播放，由自动连播进入时开启
     watermarkText?: string // 动态水印文字，仅视频课时展示，为空时不展示
     singlePlay?: boolean // 是否同一浏览器多标签页互斥播放，仅挂载时读取
+    enablePdfResume?: boolean // 是否展示 PDF 续读栏，记录阅读页码，仅学员学习页开启
   }>(),
   {
     url: undefined,
@@ -31,13 +32,15 @@ const props = withDefaults(
     reachedPosition: 0,
     autoplay: false,
     watermarkText: '',
-    singlePlay: false
+    singlePlay: false,
+    enablePdfResume: false
   }
 )
 const emit = defineEmits<{
   play: [seconds: number, watchedSeconds: number] // 正常播放到的秒数，以及本次新增的观看秒数
   pause: []
   ended: []
+  'pdf-page': [page: number] // PDF 阅读页码变更
 }>()
 
 const message = useMessage()
@@ -122,6 +125,18 @@ const watermarkTop = ref('28%') // 水印距视频顶部的位置
 /** 水印每飘过一轮，随机调整高度，避免被固定区域裁剪 */
 function handleWatermarkIteration() {
   watermarkTop.value = `${15 + Math.round(Math.random() * 60)}%`
+}
+
+// ========== PDF 续读 ==========
+
+const pdfPage = ref<number | undefined>(Math.max(props.startPosition, 1)) // 当前阅读页码，输入框清空时为空
+const pdfPageSaved = ref(false) // 本次是否已记录过页码
+
+/** 修改阅读页码，通知父组件保存 */
+function handlePdfPageChange(page?: number) {
+  pdfPage.value = Math.max(page ?? 1, 1)
+  pdfPageSaved.value = true
+  emit('pdf-page', pdfPage.value)
 }
 
 // ========== 多标签页互斥播放 ==========
@@ -254,13 +269,49 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </template>
-    <FilePreview
-      v-else-if="type === LmsLessonTypeEnum.PDF && url"
-      :file-name="`${name}.pdf`"
-      :url="url"
-      file-type="pdf"
-      height="620px"
-    />
+    <template v-else-if="type === LmsLessonTypeEnum.PDF && url">
+      <!-- PDF 续读栏：记录阅读页码，下次进入时提示续读 -->
+      <div
+        v-if="enablePdfResume"
+        class="mb-8px flex flex-wrap items-center justify-between gap-8px rounded-4px bg-[var(--el-fill-color-light)] px-12px py-8px text-13px"
+        data-testid="lms-pdf-resume-bar"
+      >
+        <div class="flex items-center gap-8px text-[var(--el-text-color-secondary)]">
+          <Icon icon="ep:reading" />
+          <template v-if="startPosition > 0">
+            <ElTag data-testid="lms-pdf-last-page-tag" size="small" type="success">
+              上次读至第 {{ startPosition }} 页
+            </ElTag>
+            <span v-if="reachedPosition > 0">最远读至第 {{ reachedPosition }} 页</span>
+          </template>
+          <span v-else>记录当前页码，下次自动续读</span>
+        </div>
+        <div class="flex items-center gap-8px">
+          <ElButton
+            :disabled="!pdfPage || pdfPage <= 1"
+            size="small"
+            @click="handlePdfPageChange((pdfPage ?? 1) - 1)"
+          >
+            上一页
+          </ElButton>
+          <ElInputNumber
+            v-model="pdfPage"
+            :controls="false"
+            :min="1"
+            :precision="0"
+            class="!w-80px"
+            data-testid="lms-pdf-page-input"
+            size="small"
+            @change="handlePdfPageChange"
+          />
+          <ElButton size="small" @click="handlePdfPageChange((pdfPage ?? 0) + 1)">下一页</ElButton>
+          <span v-if="pdfPageSaved" class="text-12px text-[var(--el-color-success)]">
+            第 {{ pdfPage }} 页已自动保存
+          </span>
+        </div>
+      </div>
+      <FilePreview :file-name="`${name}.pdf`" :url="url" file-type="pdf" height="620px" />
+    </template>
     <template v-else-if="type === LmsLessonTypeEnum.LINK">
       <div v-if="safeLinkUrl" class="py-60px text-center">
         <ElLink :href="safeLinkUrl" rel="noopener noreferrer" target="_blank" type="primary">

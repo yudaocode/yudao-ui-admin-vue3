@@ -24,6 +24,8 @@ defineOptions({ name: 'LmsPortalLearn' })
 
 const HEARTBEAT_INTERVAL = 30_000 // 心跳间隔，单位：毫秒
 const AUTO_NEXT_SECONDS = 5 // 播完后自动连播下一节的倒计时，单位：秒
+const DWELL_FLUSH_SECONDS = 15 // 停留计时的上报间隔，单位：秒
+const PDF_PAGE_DEBOUNCE = 300 // PDF 翻页后延迟上报页码，单位：毫秒
 
 const message = useMessage()
 const { back, push, currentRoute } = useRouter()
@@ -49,6 +51,12 @@ const isMedia = computed(
     lesson.value?.type === LmsLessonTypeEnum.VIDEO ||
     lesson.value?.type === LmsLessonTypeEnum.AUDIO
 )
+const isDwellLesson = computed(
+  () =>
+    lesson.value?.type === LmsLessonTypeEnum.PDF ||
+    lesson.value?.type === LmsLessonTypeEnum.ARTICLE ||
+    lesson.value?.type === LmsLessonTypeEnum.LINK
+) // 是否为按停留时长计时的课时
 const canViewPlan = computed(() => checkPermi(['lms:portal-plan:query'])) // 是否有“我的计划”菜单
 const canViewCourse = computed(() => checkPermi(['lms:portal-course:query'])) // 是否有“我的课程”菜单
 const watermarkText = computed(() => {
@@ -87,15 +95,19 @@ async function handleSelect(id: number, autoplay = false) {
   }
   cancelAutoNext()
   autoPlayNext.value = autoplay
-  // 离开当前课时前上报进度，并清空累计，避免计入新课时
-  flushProgress()
+  // 离开当前课时前上报进度与待保存的页码，并清空累计，避免计入新课时
+  flushProgress(cancelPdfPageTimer())
   pending.position = 0
   pending.watchedSeconds = 0
   lessonId.value = id
   lesson.value = undefined
   lessonLoading.value = true
   try {
-    lesson.value = await getLearnLesson(enrollmentId, id)
+    const data = await getLearnLesson(enrollmentId, id)
+    lesson.value = data
+    if (isDwellLesson.value) {
+      initDwell(data)
+    }
   } catch (error) {
     // 加载失败时取消选中，允许再次点击该课时重试
     if (lessonId.value === id) {
@@ -109,7 +121,7 @@ async function handleSelect(id: number, autoplay = false) {
 
 // ========== 学习进度上报 ==========
 
-const pending = { position: 0, watchedSeconds: 0 } // 当前课时尚未上报的播放位置与观看时长，单位：秒
+const pending = { position: 0, watchedSeconds: 0 } // 当前课时尚未上报的播放位置（PDF 为页码）与观看或停留时长，单位：秒
 let flushing: Promise<unknown> = Promise.resolve() // 进行中的上报，播完时需等待其完成
 
 /** 累计正常播放的观看时长与播放位置 */
@@ -122,17 +134,17 @@ function handlePlay(seconds: number, watchedSeconds: number) {
   pending.watchedSeconds += watchedSeconds
 }
 
-/** 上报当前课时的学习进度，并等待之前未完成的上报 */
-async function flushProgress() {
-  flushing = Promise.allSettled([flushing, reportProgress()])
+/** 上报当前课时的学习进度，并等待之前未完成的上报；force 为 true 时没有新增时长也上报 */
+async function flushProgress(force = false) {
+  flushing = Promise.allSettled([flushing, reportProgress(force)])
   await flushing
 }
 
 /** 发送学习心跳，并更新课时进度 */
-async function reportProgress() {
+async function reportProgress(force: boolean) {
   const id = lesson.value?.id
   const watchedSeconds = Math.round(pending.watchedSeconds)
-  if (!enrollmentId || !id || watchedSeconds <= 0) {
+  if (!enrollmentId || !id || (watchedSeconds <= 0 && !force)) {
     return
   }
   // 发送前先扣减，请求期间新增的时长留到下次上报
@@ -191,12 +203,66 @@ async function handleComplete() {
   }
   lessonLoading.value = true
   try {
+    // 先同步最后几秒的停留时长与页码，确保服务端完课校验通过
+    await flushProgress(cancelPdfPageTimer())
     await completeLesson({ enrollmentId, lessonId: id })
     await updateProgress(id, 100, true)
   } finally {
     lessonLoading.value = false
   }
 }
+
+// ========== PDF、图文、外链停留计时 ==========
+
+const dwellSeconds = ref(0) // 已有效停留的秒数
+const requiredDwell = ref(0) // 最低停留秒数，0 表示不限制
+const remainingDwell = computed(() => Math.max(requiredDwell.value - dwellSeconds.value, 0))
+let pdfPageTimer: ReturnType<typeof setTimeout> | undefined // 翻页后延迟上报页码的定时器
+
+/** 进入课时时恢复已停留时长，并上报初始心跳，开始服务端计时 */
+function initDwell(data: LmsPortalLessonRespVO) {
+  dwellSeconds.value = data.effectiveDuration ?? 0
+  requiredDwell.value = data.duration ?? 0
+  // 翻页前沿用上次页码，避免覆盖已有的续读位置
+  pending.position = data.lastPosition ?? 0
+  flushProgress(true)
+}
+
+/** PDF 翻页后延迟上报页码；没有新增停留时长也保存，离开后再进入可续读 */
+function handlePdfPageChange(page: number) {
+  pending.position = page
+  cancelPdfPageTimer()
+  pdfPageTimer = setTimeout(() => {
+    pdfPageTimer = undefined
+    flushProgress(true)
+  }, PDF_PAGE_DEBOUNCE)
+}
+
+/** 取消待上报的页码；有待上报时返回 true，由调用方立即上报 */
+function cancelPdfPageTimer() {
+  if (!pdfPageTimer) {
+    return false
+  }
+  clearTimeout(pdfPageTimer)
+  pdfPageTimer = undefined
+  return true
+}
+
+/** 页面可见时每秒累计停留时长，切屏暂停；每隔一段时间及计满时上报 */
+useIntervalFn(() => {
+  const current = lesson.value
+  if (!current || current.finished || !isDwellLesson.value || remainingDwell.value <= 0) {
+    return
+  }
+  if (document.hidden) {
+    return
+  }
+  dwellSeconds.value++
+  pending.watchedSeconds++
+  if (remainingDwell.value === 0 || dwellSeconds.value % DWELL_FLUSH_SECONDS === 0) {
+    flushProgress()
+  }
+}, 1000)
 
 // ========== 自动连播 ==========
 
@@ -281,7 +347,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   unmounted = true
   cancelAutoNext()
-  flushProgress()
+  flushProgress(cancelPdfPageTimer())
 })
 </script>
 
@@ -335,9 +401,11 @@ onBeforeUnmount(() => {
               :type="lesson.type"
               :url="lesson.url"
               :watermark-text="watermarkText"
+              enable-pdf-resume
               single-play
               @ended="handleMediaEnded"
-              @pause="flushProgress"
+              @pause="flushProgress()"
+              @pdf-page="handlePdfPageChange"
               @play="handlePlay"
             />
             <!-- 自动连播倒计时 -->
@@ -368,7 +436,22 @@ onBeforeUnmount(() => {
               class="mt-16px"
             />
             <div v-else-if="!lesson.finished" class="mt-16px text-center">
-              <ElButton type="primary" @click="handleComplete">我已学完</ElButton>
+              <ElButton
+                :disabled="remainingDwell > 0"
+                data-testid="lms-learn-complete-btn"
+                type="primary"
+                @click="handleComplete"
+              >
+                {{ remainingDwell > 0 ? `还需学习 ${remainingDwell} 秒后可完课` : '我已学完' }}
+              </ElButton>
+              <p
+                v-if="remainingDwell > 0"
+                class="mt-8px text-12px text-[var(--el-text-color-secondary)]"
+                data-testid="lms-learn-dwell-hint"
+              >
+                本节要求最低停留学习 {{ requiredDwell }} 秒（当前已学习 {{ dwellSeconds }}
+                秒，切屏暂停计时）
+              </p>
             </div>
           </template>
           <ElEmpty v-else-if="!lessonLoading && !loading" description="暂无可学习的课时" />

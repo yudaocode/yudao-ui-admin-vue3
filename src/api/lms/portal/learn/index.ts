@@ -21,7 +21,7 @@ export interface LmsPortalLearnRespVO {
       id: number // 课时编号
       name: string // 课时名称
       type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
-      duration?: number // 音视频时长，单位：秒
+      duration?: number // 音视频时长；PDF、图文、外链为最低停留时长，单位：秒
       progress: number // 学习进度，单位：%
       finished: boolean // 是否完成
       locked: boolean // 是否未解锁
@@ -36,9 +36,10 @@ export interface LmsPortalLessonRespVO {
   type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
   url?: string // 文件地址或外链地址
   content?: string // 图文正文或作业要求
-  duration?: number // 音视频时长，单位：秒
-  maxWatchedPosition?: number // 最远观看位置，单位：秒
-  lastPosition?: number // 续播位置，单位：秒
+  duration?: number // 音视频时长；PDF、图文、外链为最低停留时长，0 或为空表示不限制，单位：秒
+  maxWatchedPosition?: number // 最远观看位置，单位：秒；PDF 为最远阅读页码
+  lastPosition?: number // 续播位置，单位：秒；PDF 为上次阅读页码
+  effectiveDuration?: number // 有效学习时长，单位：秒
   progress: number // 学习进度，单位：%
   finished: boolean // 是否完成
 }
@@ -47,8 +48,8 @@ export interface LmsPortalLessonRespVO {
 export interface LmsPortalHeartbeatReqVO {
   enrollmentId: number // 选课编号
   lessonId: number // 课时编号
-  position: number // 当前播放位置，单位：秒
-  watchedSeconds: number // 距离上次上报新增的观看时长，单位：秒
+  position: number // 当前播放位置，单位：秒；PDF 为当前阅读页码
+  watchedSeconds: number // 距离上次上报新增的观看或停留时长，单位：秒
 }
 
 /** LMS 学习心跳 Response VO */
@@ -81,7 +82,7 @@ export const getLearnLesson = async (enrollmentId: number, lessonId: number) => 
   })
 }
 
-/** 上报音视频学习进度 */
+/** 上报学习进度：音视频观看时长，或 PDF、图文、外链的停留时长与 PDF 页码 */
 export const sendHeartbeat = async (data: LmsPortalHeartbeatReqVO) => {
   return await request.post<LmsPortalHeartbeatRespVO>({ url: '/lms/portal/learn/heartbeat', data })
 }

@@ -59,6 +59,9 @@ const isContent = computed(
     formData.value.type === LmsLessonTypeEnum.ARTICLE ||
     formData.value.type === LmsLessonTypeEnum.HOMEWORK
 )
+const isDwell = computed(
+  () => !isMedia.value && formData.value.type !== LmsLessonTypeEnum.HOMEWORK
+) // PDF、图文、外链课时，可设置最低停留时长
 const formRules = computed<FormRules>(() => ({
   name: [{ required: true, whitespace: true, message: '课时名称不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '课时类型不能为空', trigger: 'change' }],
@@ -73,10 +76,12 @@ const formRules = computed<FormRules>(() => ({
       : [])
   ],
   content: [{ required: true, whitespace: true, message: '正文不能为空', trigger: 'blur' }],
-  duration: [
-    { required: true, message: '音视频时长不能为空', trigger: 'blur' },
-    { type: 'number', min: 1, message: '音视频时长需大于 0 秒', trigger: 'blur' }
-  ]
+  duration: isMedia.value
+    ? [
+        { required: true, message: '音视频时长不能为空', trigger: 'blur' },
+        { type: 'number', min: 1, message: '音视频时长需大于 0 秒', trigger: 'blur' }
+      ]
+    : [{ type: 'number', min: 0, message: '最低停留时长不能小于 0 秒', trigger: 'blur' }]
 }))
 const formRef = ref<FormInstance>()
 const isDirty = ref(false) // 是否有未保存的修改
@@ -280,6 +285,20 @@ onUnmounted(() => {
       prop="content"
     >
       <Editor v-model="formData.content" :height="400" :options="editorOptions" />
+    </ElFormItem>
+    <ElFormItem v-if="isDwell" label="最低停留" prop="duration">
+      <template #label>
+        <Tooltip message="单位：秒，防止学员秒点完课，0 或留空表示不限制" title="最低停留" />
+      </template>
+      <ElInputNumber
+        v-model="formData.duration"
+        :min="0"
+        :precision="0"
+        class="!w-full"
+        controls-position="right"
+        data-testid="lms-lesson-dwell-input"
+        placeholder="0 表示不限制"
+      />
     </ElFormItem>
     <ElFormItem label="发布状态" prop="published">
       <ElSwitch
