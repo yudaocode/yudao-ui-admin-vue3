@@ -39,6 +39,7 @@ export interface SurveyAction {
  * @param recycled 是否回收站视图
  * @returns 同时满足菜单权限与问卷权限级别的操作
  */
+// TODO @AI：我们项目里，是不是一般不这么搞噢？检查下；
 export function getSurveyActions(row: SurveyRespVO, recycled: boolean): SurveyAction[] {
   const { permissionLevel, status } = row
   const owner = isSurveyOwner(permissionLevel)
@@ -123,7 +124,7 @@ export function getSurveyActions(row: SurveyRespVO, recycled: boolean): SurveyAc
         {
           command: 'export',
           label: '导出 JSON',
-          visible: writable && checkPermi(['survey:survey:query'])
+          visible: writable && checkPermi(['survey:survey:update'])
         },
         {
           command: 'move',

@@ -634,7 +634,7 @@ export function parseFormulaReferences(expression: string): SurveyFormulaReferen
 }
 
 /**
- * 替换公式引用中的 Key，找不到对应关系的保持原样
+ * 替换公式引用中的 Key；题目不在对应关系中的整处引用保持原样
  *
  * @param expression 公式
  * @param questionKeys 题目 Key 的新旧对应
@@ -645,11 +645,12 @@ export function remapFormula(
   questionKeys: Map<string, string>,
   subKeys: Map<string, string>
 ): string {
-  return expression.replace(new RegExp(FORMULA_REFERENCE_SOURCE, 'g'), (_, text: string) => {
-    const keys = text
-      .split('.')
-      .map((key, index) => (index === 0 ? questionKeys : subKeys).get(key) ?? key)
-    return `{${keys.join('.')}}`
+  return expression.replace(new RegExp(FORMULA_REFERENCE_SOURCE, 'g'), (match, text: string) => {
+    const [questionKey, ...keys] = text.split('.')
+    const nextKey = questionKeys.get(questionKey)
+    return nextKey
+      ? `{${[nextKey, ...keys.map((key) => subKeys.get(key) ?? key)].join('.')}}`
+      : match
   })
 }
 

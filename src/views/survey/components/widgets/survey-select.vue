@@ -82,6 +82,9 @@ const treeOptions = computed(() => {
   return isChoice.value ? [] : toCascaderOptions(props.question.options ?? [])
 })
 const sheetOptions = computed(() => (isChoice.value ? choiceOptions.value : treeOptions.value))
+const structureOptions = computed(() =>
+  context.mode.value === 'structure' && !isAddress.value ? flattenOptions(sheetOptions.value) : []
+) // 查看结构时下拉框不能展开，直接列出全部选项
 
 const selectedKeys = computed(() =>
   isChoice.value
@@ -123,6 +126,18 @@ const triggerText = computed(() =>
         .join('、')
     : pathText.value
 )
+
+/** 按层级展开选项，路径用作列表的唯一标识 */
+function flattenOptions(
+  options: SurveySheetOption[],
+  parentPath = '',
+  depth = 0
+): { depth: number; label: string; path: string }[] {
+  return options.flatMap(({ value, label, children }) => {
+    const path = `${parentPath}/${value}`
+    return [{ depth, label, path }, ...flattenOptions(children ?? [], path, depth + 1)]
+  })
+}
 
 /** 下拉选项是否不可选；已选的选项始终可以取消 */
 function isOptionDisabled(option: SurveySheetOption): boolean {
@@ -270,6 +285,15 @@ watch(
       clearable
       @update:model-value="updatePath(asKeys($event))"
     />
+    <ul v-if="structureOptions.length > 0" class="survey-select__options">
+      <li
+        v-for="option in structureOptions"
+        :key="option.path"
+        :style="{ paddingLeft: `${option.depth * 16}px` }"
+      >
+        {{ option.label }}
+      </li>
+    </ul>
     <ElInput
       v-for="option in otherOptions"
       :key="option.key"
@@ -324,6 +348,13 @@ watch(
     &:disabled {
       opacity: 0.6;
     }
+  }
+
+  &__options {
+    padding: 0;
+    margin: 8px 0 0;
+    line-height: 1.8;
+    list-style: none;
   }
 
   &__failed {

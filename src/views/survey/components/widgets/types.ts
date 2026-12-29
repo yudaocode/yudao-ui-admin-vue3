@@ -1,8 +1,8 @@
 import type { SurveyAxis, SurveyFileAnswer, SurveyOption, SurveyQuestion } from '@/api/survey/types'
 import type { SurveyAnswerError, SurveySlot } from '../schema'
 
-/** 渲染模式：填写、预览、只读回看、修改已提交的答卷 */
-export type SurveyRendererMode = 'fill' | 'preview' | 'readonly' | 'edit'
+/** 渲染模式：填写、预览、只读回看、修改已提交的答卷、查看问卷结构 */
+export type SurveyRendererMode = 'fill' | 'preview' | 'readonly' | 'edit' | 'structure'
 
 /** 名额余量 */
 export interface SurveyQuota extends SurveySlot {

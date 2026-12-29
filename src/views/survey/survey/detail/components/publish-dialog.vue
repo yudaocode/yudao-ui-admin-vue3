@@ -124,12 +124,11 @@ async function handlePublish() {
       dialogVisible.value = false
     }
     emit('success', id)
-  } catch (error) {
+  } catch {
     // 草稿或设置可能已被他人修改，按最新内容重新体检
     if (surveyId.value === id) {
       await handleCheck()
     }
-    throw error
   } finally {
     if (surveyId.value === id) {
       loading.value = false

@@ -11,12 +11,18 @@ import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 defineOptions({ name: 'SurveyPreviewDialog' })
 
+// TODO @AI：constants 里搞下？
+const DEVICES = [
+  { label: '电脑', value: 'pc' },
+  { label: '手机', value: 'mobile' }
+]
+
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
 const device = ref<'mobile' | 'pc'>('pc')
-const options = ref<SurveyPreviewOptions>()
+const options = shallowRef<SurveyPreviewOptions>()
 const answers = ref<SurveyAnswers>({})
 const quotas = ref<SurveyPublicQuotaRespVO[]>([])
 const serverTime = ref(Date.now())
@@ -28,12 +34,16 @@ async function open(data: SurveyPreviewOptions) {
   quotas.value = []
   dialogVisible.value = true
   handleReset()
+  loading.value = !!data.surveyId
   if (!data.surveyId) {
     return
   }
-  loading.value = true
   try {
     const list = await getSurveyOptionQuotaList(data.surveyId)
+    // 加载期间已关闭或打开其它问卷，不再更新
+    if (!dialogVisible.value || options.value !== data) {
+      return
+    }
     // 只按配置的上限演示，不使用真实占用
     quotas.value = list
       .filter((item) => !item.removed)
@@ -45,8 +55,15 @@ async function open(data: SurveyPreviewOptions) {
         full: item.limitCount <= 0,
         expired: false
       }))
+  } catch {
+    // 名额只用于演示，加载失败时仍可预览题目
+    if (options.value === data) {
+      quotas.value = []
+    }
   } finally {
-    loading.value = false
+    if (options.value === data) {
+      loading.value = false
+    }
   }
 }
 
@@ -70,8 +87,9 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="问卷预览" width="1000" destroy-on-close>
     <div class="mb-12px flex items-center justify-between">
       <ElRadioGroup v-model="device" size="small">
-        <ElRadioButton value="pc">电脑</ElRadioButton>
-        <ElRadioButton value="mobile">手机</ElRadioButton>
+        <ElRadioButton v-for="item in DEVICES" :key="item.value" :value="item.value">
+          {{ item.label }}
+        </ElRadioButton>
       </ElRadioGroup>
       <ElButton size="small" @click="handleReset">重新作答</ElButton>
     </div>

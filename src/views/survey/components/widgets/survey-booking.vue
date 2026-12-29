@@ -31,6 +31,9 @@ const activeDate = ref('') // 当前查看的日期
 const answerDate = computed(() => toText(asMap(modelValue.value).date))
 const answerSlot = computed(() => toText(asMap(modelValue.value).slot))
 const invalid = computed(() => (props.errors?.length ?? 0) > 0)
+const emptyText = computed(() =>
+  context.mode.value === 'structure' ? '可预约时段在「设置」的名额与预约中查看' : '暂无可预约时段'
+)
 
 /** 日期 → 时段，均按先后排序；已选但名额配置中没有的时段也保留 */
 const slotMap = computed(() => {
@@ -145,7 +148,7 @@ watch(
 
 <template>
   <AnswerText v-if="readonly" :text="answerText" />
-  <div v-else-if="dates.length === 0" class="survey-booking__empty">暂无可预约时段</div>
+  <div v-else-if="dates.length === 0" class="survey-booking__empty">{{ emptyText }}</div>
   <div v-else class="survey-booking">
     <div class="survey-booking__dates" role="group" aria-label="选择日期">
       <button

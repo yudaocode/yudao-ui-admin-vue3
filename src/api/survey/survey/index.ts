@@ -367,10 +367,12 @@ export const saveSurveyDraft = async (data: SurveyDraftSaveReqVO) => {
   return await request.put<boolean>({ url: '/survey/survey/save-draft', data })
 }
 
-/** 发布前体检 */
-export const publishCheckSurvey = async (id: number) => {
+/** 发布前体检；signal 用于丢弃过期的检查，取消不弹出错误提示 */
+export const publishCheckSurvey = async (id: number, signal?: AbortSignal) => {
   return await request.post<SurveyPublishCheckRespVO[]>({
-    url: '/survey/survey/publish-check?id=' + id
+    url: '/survey/survey/publish-check?id=' + id,
+    signal,
+    silentCancel: true
   })
 }
 
@@ -405,24 +407,28 @@ export const getSurveyImportTemplate = async () => {
   return await request.download<Blob>({ url: '/survey/survey/get-import-template' })
 }
 
-/** 解析 Excel 题目，只返回解析结果，不写入草稿 */
-export const importSurveyExcelQuestions = async (id: number, file: File) => {
+/** 解析 Excel 题目，只返回解析结果，不写入草稿；signal 用于关闭弹窗时丢弃进行中的请求 */
+export const importSurveyExcelQuestions = async (id: number, file: File, signal?: AbortSignal) => {
   const data = new FormData()
   data.append('id', String(id))
   data.append('file', file)
   const res = await request.upload<IResponse<SurveyImportExcelQuestionsRespVO>>({
     url: '/survey/survey/import-excel-questions',
-    data
+    data,
+    signal,
+    silentCancel: true
   })
   return res.data
 }
 
-/** AI 生成题目，只返回结果，不保存 */
-export const aiGenerateSurvey = async (data: SurveyAiGenerateReqVO) => {
+/** AI 生成题目，只返回结果，不保存；signal 用于关闭弹窗时丢弃进行中的请求 */
+export const aiGenerateSurvey = async (data: SurveyAiGenerateReqVO, signal?: AbortSignal) => {
   return await request.post<SurveyAiGenerateRespVO>({
     url: '/survey/survey/ai-generate',
     data,
-    timeout: 120000
+    timeout: 130_000,
+    signal,
+    silentCancel: true
   })
 }
 

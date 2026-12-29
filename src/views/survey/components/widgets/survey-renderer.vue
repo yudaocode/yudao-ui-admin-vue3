@@ -1,4 +1,4 @@
-<!-- 问卷渲染器：逻辑显隐、分页、进度、校验与提交；填写、预览、回看、修改共用 -->
+<!-- 问卷渲染器：逻辑显隐、分页、进度、校验与提交；填写、预览、回看、修改、查看结构共用 -->
 <script lang="ts" setup>
 import type {
   SurveyAnswers,
@@ -6,7 +6,7 @@ import type {
   SurveyQuestion,
   SurveySchema
 } from '@/api/survey/types'
-import type { SurveyAnswerError } from '../schema'
+import type { SurveyAnswerError, SurveyEvaluateResult } from '../schema'
 
 import type { SurveyAreaLoader, SurveyQuota, SurveyRendererMode, SurveyUploadFile } from './types'
 
@@ -70,9 +70,21 @@ const checkedKeys = shallowRef(new Set<string>()) // 已校验过的题目，之
 const pageId = ref('')
 const pageIndex = ref(0)
 
-const editable = computed(() => props.mode !== 'readonly')
+const isStructure = computed(() => props.mode === 'structure') // 展示全部题目与选项，不受显隐逻辑影响
+const editable = computed(() => props.mode !== 'readonly' && !isStructure.value)
 const compact = computed(() => width.value > 0 && width.value < COMPACT_WIDTH)
-const result = computed(() => evaluateLogic(props.schema, answers.value))
+const result = computed<SurveyEvaluateResult>(() =>
+  isStructure.value
+    ? {
+        visibleKeys: props.schema.questions.map((question) => question.key),
+        options: {},
+        rows: {},
+        finish: null,
+        finishKey: null,
+        formulas: {}
+      }
+    : evaluateLogic(props.schema, answers.value)
+)
 const visibleKeys = computed(() => {
   const keys = result.value.visibleKeys
   return new Set(
@@ -335,7 +347,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
           :model-value="readKey(answers, question.key)"
           :disabled="!isQuestionEditable(question)"
           :number="numberMap.get(question.key)"
-          :answers="answers"
+          :answers="isStructure ? undefined : answers"
           :result="result"
           :errors="errorMap.get(question.key)"
           @update:model-value="handleChange(question, $event)"

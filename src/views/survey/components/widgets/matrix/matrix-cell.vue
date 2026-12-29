@@ -30,7 +30,7 @@ const props = defineProps<{
 
 const modelValue = defineModel<any>()
 
-const { compact, popupContainer, renderLabel } = useRenderContext()
+const { compact, mode, popupContainer, renderLabel } = useRenderContext()
 const groupName = useId()
 const sheetVisible = ref(false)
 
@@ -54,6 +54,7 @@ const selectedText = computed(() =>
     })
     .join('、')
 )
+const isStructure = computed(() => mode.value === 'structure') // 下拉框不能展开，直接列出全部选项
 const answerText = computed(() =>
   SURVEY_CHOICE_CELL_TYPES.includes(type.value) ? selectedText.value : toText(modelValue.value)
 )
@@ -89,6 +90,9 @@ function handleClick(key: string) {
     :placeholder="col.placeholder || '数字'"
     :aria-label="label"
   />
+  <span v-else-if="isStructure && type === SurveyCellTypeEnum.SELECT">
+    {{ options.map((option) => option.label).join('、') || '暂无可选项' }}
+  </span>
   <template v-else-if="type === SurveyCellTypeEnum.SELECT">
     <template v-if="compact">
       <button

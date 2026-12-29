@@ -98,7 +98,24 @@ function getTheme(key?: string): SurveyTheme {
   return SURVEY_THEMES.find((theme) => theme.key === key) ?? SURVEY_THEMES[0]
 }
 
-/** 套用主题，只替换配色与背景图，保留 LOGO、页眉与显示开关 */
+/** 外观是否与主题一致：比较配色、背景图与页眉图，颜色不区分大小写 */
+export function isSameTheme(
+  style: SurveyStyleConfig,
+  theme: Pick<
+    SurveyStyleConfig,
+    'backgroundColor' | 'backgroundImage' | 'headerImage' | 'primaryColor' | 'progressColor'
+  >
+): boolean {
+  return (
+    (['primaryColor', 'progressColor', 'backgroundColor'] as const).every(
+      (key) => style[key]?.toLowerCase() === theme[key]?.toLowerCase()
+    ) &&
+    (style.backgroundImage || '') === (theme.backgroundImage || '') &&
+    (style.headerImage || '') === (theme.headerImage || '')
+  )
+}
+
+/** 套用内置主题，替换配色并清除背景图与页眉图，保留 LOGO 与显示开关 */
 export function applyTheme(style: SurveyStyleConfig, key: string): SurveyStyleConfig {
   const theme = getTheme(key)
   return {
@@ -108,7 +125,9 @@ export function applyTheme(style: SurveyStyleConfig, key: string): SurveyStyleCo
     progressColor: theme.progressColor,
     backgroundColor: theme.backgroundColor,
     backgroundImage: undefined,
-    backgroundMode: undefined
+    backgroundMode: undefined,
+    headerImage: undefined,
+    headerHeight: undefined
   }
 }
 
