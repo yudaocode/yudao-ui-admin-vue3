@@ -2,13 +2,13 @@ import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/
 
 import request from '@/config/axios'
 
-/** 考生端的开考 Request VO */
+/** 考试中心的开考 Request VO */
 export interface ExamPortalAnswerStartReqVO {
   examinationId: number // 考试编号
   password?: string // 考场口令
 }
 
-/** 考生端的历史答卷 Response VO */
+/** 考试中心的历史答卷 Response VO */
 export interface ExamPortalAnswerRespVO {
   id: number // 答卷编号
   examinationId: number // 考试编号
@@ -23,7 +23,7 @@ export interface ExamPortalAnswerRespVO {
   passed?: boolean // 是否及格；未公布时为空
 }
 
-/** 考生端的答卷详情 Response VO */
+/** 考试中心的答卷详情 Response VO */
 export interface ExamPortalAnswerDetailRespVO {
   id: number // 答卷编号
   examName: string // 考试名称
@@ -122,7 +122,7 @@ export interface ExamPortalAnswerNoticeRespVO {
 export interface ExamPortalAnswerDetailSectionRespVO {
   key: string // 大题标识
   title: string // 大题标题
-  score: number // 得分
+  score?: number // 得分；答案不可见时为空
   fullScore: number // 满分
 }
 

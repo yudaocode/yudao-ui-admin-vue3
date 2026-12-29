@@ -182,6 +182,41 @@ export const ExamCorrectionFullScoreOptions = [
   { label: '全员满分', value: true }
 ] // 试题勘误方式选项
 
+export const ExamBankPracticeEnabledOptions = [
+  { label: '已开放', value: true },
+  { label: '未开放', value: false }
+] // 题库是否开放刷题选项
+
+export const ExamBankPracticeAllDeptOptions = [
+  { label: '全员', value: true },
+  { label: '指定部门', value: false }
+] // 题库刷题开放范围选项
+
+export const ExamPaperPrintWithAnswerOptions = [
+  { label: '考生空白卷', value: false },
+  { label: '含答案解析卷', value: true }
+] // 试卷打印版本选项
+
+export const ExamEssayKeywordAutoScoreOptions = [
+  { label: '人工阅卷', value: false },
+  { label: '按关键词自动判分', value: true }
+] // 简答题阅卷方式选项
+
+export const ExamCandidateAttemptedOptions = [
+  { label: '已开考', value: true },
+  { label: '未开考', value: false }
+] // 考生是否开考选项
+
+export const ExamMonitorOnlineOptions = [
+  { label: '在线', value: true },
+  { label: '离线', value: false }
+] // 在考监控连接状态选项
+
+export const ExamUserQuestionWrongOptions = [
+  { label: '错题本', value: true },
+  { label: '我的收藏', value: false }
+] // 个人题本类型选项
+
 /** 考试事件类型枚举 */
 export const ExamEventTypeEnum = {
   SWITCH_SCREEN: 1, // 切屏
@@ -191,7 +226,7 @@ export const ExamEventTypeEnum = {
   VIOLATION: 14 // 违纪作废
 } as const
 
-/** 考生端考试状态枚举 */
+/** 考试中心考试状态枚举 */
 export const ExamPortalExamStatusEnum = {
   ANSWERING: 1, // 进行中
   NOT_STARTED: 2, // 未开始

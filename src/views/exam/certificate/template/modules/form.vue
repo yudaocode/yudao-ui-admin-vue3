@@ -82,6 +82,10 @@ async function open(id?: number, copy = false) {
   if (!id) {
     return
   }
+  // 编辑时先回写编号，避免加载期间标题显示为「新增」
+  if (!copy) {
+    formData.value.id = id
+  }
   formLoading.value = true
   try {
     const data = await getCertificateTemplate(id)

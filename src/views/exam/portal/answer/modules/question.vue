@@ -1,6 +1,6 @@
 <!-- 考场的单道试题 -->
 <script lang="ts" setup>
-// TODO @AI：question？
+// TODO DONE @AI：question？；已重命名为 modules/question.vue，目录已表达归属，不再重复 answer 前缀
 import type { AnswerDraft } from './use-answer-queue'
 
 import type { ExamPortalAnswerEnterQuestionRespVO } from '@/api/exam/portal/answer'

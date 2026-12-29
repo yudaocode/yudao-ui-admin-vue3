@@ -127,7 +127,7 @@ export const publishExamScore = async (id: number) => {
 
 /** 查询考试 */
 export const getExam = async (id: number) => {
-  return await request.get<ExamExaminationRespVO>({ url: '/exam/examination/get?id=' + id })
+  return await request.get<ExamExaminationRespVO | null>({ url: '/exam/examination/get?id=' + id })
 }
 
 /** 查询考试分页 */

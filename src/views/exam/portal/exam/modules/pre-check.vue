@@ -52,8 +52,9 @@ async function open(examinationId: number) {
   loading.value = true
   try {
     data.value = await getPreCheck(examinationId)
-  } catch {
+  } catch (error) {
     dialogVisible.value = false
+    throw error
   } finally {
     loading.value = false
   }

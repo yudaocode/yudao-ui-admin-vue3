@@ -41,7 +41,7 @@ export interface ExamHomeMarkingExam {
   firstSubmitTime: Date // 最早的交卷时间
 }
 
-/** 查询考试首页 */
-export const getHome = async () => {
-  return await request.get<ExamHomeRespVO>({ url: '/exam/home/get' })
+/** 查询考试首页汇总 */
+export const getHomeSummary = async () => {
+  return await request.get<ExamHomeRespVO>({ url: '/exam/home/get-summary' })
 }

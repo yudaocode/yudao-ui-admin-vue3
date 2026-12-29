@@ -2,7 +2,7 @@ import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/
 
 import request from '@/config/axios'
 
-/** 考生端的刷题题库 Response VO */
+/** 考试中心的刷题题库 Response VO */
 export interface ExamPortalPracticeBankRespVO {
   id: number // 题库编号
   name: string // 题库名称
@@ -14,14 +14,14 @@ export interface ExamPortalPracticeBankRespVO {
   wrongCount: number // 错题数
 }
 
-/** 考生端的开始刷题 Request VO */
+/** 考试中心的开始刷题 Request VO */
 export interface ExamPortalPracticeStartReqVO {
   mode: number // 模式，参见 ExamPracticeModeEnum 枚举
   bankId?: number // 题库编号；错题重练时允许为空，表示全部错题
   restart?: boolean // 顺序练习时，是否从第 1 题重新开始
 }
 
-/** 考生端的开始刷题 Response VO */
+/** 考试中心的开始刷题 Response VO */
 export interface ExamPortalPracticeStartRespVO {
   groupUuid: string // 刷题分组 UUID
   bankName?: string // 题库名称；练习全部错题时为空
@@ -29,7 +29,7 @@ export interface ExamPortalPracticeStartRespVO {
   startIndex: number // 开始的位置，从 0 开始
 }
 
-/** 考生端的刷题试题 Response VO；不包含答案与解析 */
+/** 考试中心的刷题试题 Response VO；不包含答案与解析 */
 export interface ExamPortalPracticeQuestionRespVO {
   id: number // 试题编号
   type: number // 题型，参见 ExamQuestionTypeEnum 枚举
@@ -40,7 +40,7 @@ export interface ExamPortalPracticeQuestionRespVO {
   favorite: boolean // 是否已收藏
 }
 
-/** 考生端的刷题作答 Request VO */
+/** 考试中心的刷题作答 Request VO */
 export interface ExamPortalPracticeAnswerReqVO {
   groupUuid: string // 刷题分组 UUID
   mode: number // 模式，参见 ExamPracticeModeEnum 枚举
@@ -48,18 +48,18 @@ export interface ExamPortalPracticeAnswerReqVO {
   userAnswer?: string[] // 作答：选择、判断为选项标识；填空为每个空的内容；简答的第 1 个元素为正文
 }
 
-/** 考生端的刷题判分 Response VO */
+/** 考试中心的刷题判分 Response VO */
 export interface ExamPortalPracticeAnswerRespVO {
   questionId: number // 试题编号
   result: number // 判分结果，参见 ExamAnswerResultEnum 枚举；0 表示需要自评
   userAnswer: string[] // 作答；重复提交时，返回首次的作答
-  standardAnswer: ExamQuestionStandardAnswer // 标准答案
+  standardAnswer?: ExamQuestionStandardAnswer // 标准答案；答案不可见时为空
   analysis?: string // 答案解析
   wrong: boolean // 是否在错题本中
   rightStreak: number // 错题重练的连对次数
 }
 
-/** 考生端的简答题自评 Request VO */
+/** 考试中心的简答题自评 Request VO */
 export interface ExamPortalPracticeSelfJudgeReqVO {
   groupUuid: string // 刷题分组 UUID
   questionId: number // 试题编号

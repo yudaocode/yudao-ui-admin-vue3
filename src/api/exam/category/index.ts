@@ -54,7 +54,7 @@ export const deleteCategory = async (id: number) => {
 
 /** 查询考试分类 */
 export const getCategory = async (id: number) => {
-  return await request.get<ExamCategoryRespVO>({ url: '/exam/category/get?id=' + id })
+  return await request.get<ExamCategoryRespVO | null>({ url: '/exam/category/get?id=' + id })
 }
 
 /** 查询考试分类列表 */

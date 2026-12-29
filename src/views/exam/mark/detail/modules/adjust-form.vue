@@ -20,7 +20,13 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const question = ref<ExamAnswerDetailQuestionRespVO>()
-const formData = ref<Partial<ExamMarkAdjustReqVO>>({})
+const defaultData: Partial<ExamMarkAdjustReqVO> = {
+  answerId: undefined,
+  id: undefined,
+  score: undefined,
+  reason: ''
+}
+const formData = ref<Partial<ExamMarkAdjustReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
   score: [{ required: true, message: '新的得分不能为空', trigger: 'blur' }],
   reason: [
@@ -32,9 +38,9 @@ const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 function open(id: number, row: ExamAnswerDetailQuestionRespVO) {
+  resetForm()
   question.value = row
-  formData.value = { answerId: id, id: row.id, score: row.finalScore, reason: '' }
-  formRef.value?.clearValidate()
+  formData.value = { ...defaultData, answerId: id, id: row.id, score: row.finalScore }
   dialogVisible.value = true
 }
 
@@ -65,6 +71,13 @@ async function submitForm() {
   } finally {
     formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  question.value = undefined
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

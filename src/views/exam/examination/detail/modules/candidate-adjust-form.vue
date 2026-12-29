@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ExamCandidateRespVO } from '@/api/exam/examination/candidate'
 
 import { adjustCandidateList } from '@/api/exam/examination/candidate'
+import { cloneDeep } from '@/utils'
 
 defineOptions({ name: 'ExamCandidateAdjustForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -16,14 +17,15 @@ const formLoading = ref(false)
 const names = ref('')
 const batch = ref(false) // 是否批量调整
 const checked = reactive({ extraMinutes: true, extraAttempts: true, customEndTime: true }) // 批量调整时，需要修改的项
-const formData = ref({
+const defaultData = {
   examinationId: 0,
   ids: [] as number[],
   extraMinutes: 0,
   extraAttempts: 0,
   customEndTime: undefined as Date | undefined,
   reason: ''
-})
+}
+const formData = ref(cloneDeep(defaultData))
 const formRules = reactive<FormRules>({
   reason: [
     { required: true, message: '调整原因不能为空', trigger: 'blur' },
@@ -34,23 +36,21 @@ const formRef = ref<FormInstance>()
 
 /** 打开表单；只有一名考生时，回显当前的调整 */
 function open(examinationId: number, rows: ExamCandidateRespVO[]) {
+  resetForm()
   names.value = rows.map((row) => row.nickname).join('、')
   batch.value = rows.length > 1
   checked.extraMinutes = !batch.value
   checked.extraAttempts = !batch.value
   checked.customEndTime = !batch.value
-  const { extraMinutes, extraAttempts, customEndTime } = batch.value
-    ? { extraMinutes: 0, extraAttempts: 0, customEndTime: undefined }
-    : rows[0]
+  const { extraMinutes, extraAttempts, customEndTime } = batch.value ? defaultData : rows[0]
   formData.value = {
+    ...cloneDeep(defaultData),
     examinationId,
     ids: rows.map((item) => item.id),
     extraMinutes,
     extraAttempts,
-    customEndTime,
-    reason: ''
+    customEndTime
   }
-  formRef.value?.clearValidate()
   dialogVisible.value = true
 }
 
@@ -83,6 +83,12 @@ async function submitForm() {
   } finally {
     formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = cloneDeep(defaultData)
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

@@ -5,7 +5,13 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ExamBankSaveReqVO } from '@/api/exam/bank'
 
 import { createBank, getBank, updateBank } from '@/api/exam/bank'
-import { CommonStatusEnum, DICT_TYPE, ExamCategoryTypeEnum } from '@/utils/constants'
+import { cloneDeep } from '@/utils'
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  ExamBankPracticeAllDeptOptions,
+  ExamCategoryTypeEnum
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamCategorySelect } from '@/views/exam/category/components'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -27,7 +33,7 @@ const defaultData: Partial<ExamBankSaveReqVO> = {
   practiceDeptIds: [],
   remark: ''
 }
-const formData = ref<Partial<ExamBankSaveReqVO>>({ ...defaultData })
+const formData = ref<Partial<ExamBankSaveReqVO>>(cloneDeep(defaultData))
 const formRules = reactive<FormRules<ExamBankSaveReqVO>>({
   name: [
     { required: true, message: '题库名称不能为空', trigger: 'blur' },
@@ -57,7 +63,7 @@ async function open(id?: number) {
       return
     }
     formData.value = data
-    practiceAllDept.value = !(data.practiceDeptIds && data.practiceDeptIds.length > 0)
+    practiceAllDept.value = !data.practiceDeptIds?.length
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -73,14 +79,16 @@ async function submitForm() {
   if (!valid) {
     return
   }
-  // 不开放刷题或全员开放时，不保存开放部门
-  if (!formData.value.practiceEnabled || practiceAllDept.value) {
-    formData.value.practiceDeptIds = []
-  }
   formLoading.value = true
   try {
-    // 提交请求
-    const data = formData.value as ExamBankSaveReqVO
+    // 提交请求；不开放刷题或全员开放时，不保存开放部门
+    const data = {
+      ...formData.value,
+      practiceDeptIds:
+        formData.value.practiceEnabled && !practiceAllDept.value
+          ? formData.value.practiceDeptIds
+          : []
+    } as ExamBankSaveReqVO
     if (data.id) {
       await updateBank(data)
     } else {
@@ -97,7 +105,7 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = { ...defaultData }
+  formData.value = cloneDeep(defaultData)
   practiceAllDept.value = true
   formRef.value?.resetFields()
 }
@@ -154,8 +162,13 @@ defineExpose({ open })
             />
           </template>
           <ElRadioGroup v-model="practiceAllDept">
-            <ElRadio :value="true">全员</ElRadio>
-            <ElRadio :value="false">指定部门</ElRadio>
+            <ElRadio
+              v-for="item in ExamBankPracticeAllDeptOptions"
+              :key="String(item.value)"
+              :value="item.value"
+            >
+              {{ item.label }}
+            </ElRadio>
           </ElRadioGroup>
         </ElFormItem>
         <ElFormItem v-if="!practiceAllDept" label="开放部门" prop="practiceDeptIds">

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { ExamHomeRespVO } from '@/api/exam/home'
 
-import { getHome } from '@/api/exam/home'
+import { getHomeSummary } from '@/api/exam/home'
 
 import OverviewCard from './modules/overview-card.vue'
 import ShortcutCard from './modules/shortcut-card.vue'
@@ -20,7 +20,7 @@ async function getData() {
   loading.value = true
   failed.value = false
   try {
-    home.value = await getHome()
+    home.value = await getHomeSummary()
   } catch {
     failed.value = true
   } finally {

@@ -60,6 +60,20 @@ function handleForm(id?: number, parentId?: number) {
   return formRef.value?.open(queryParams.type, id, parentId)
 }
 
+/** 删除分类 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteCategory(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
+}
+
 /** 修改分类状态 */
 async function handleStatusChange(row: ExamCategoryRespVO) {
   const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
@@ -88,20 +102,6 @@ function handleToggleExpandAll() {
     }
     tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
   })
-}
-
-/** 删除分类 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-  } catch {
-    return
-  }
-  // 发起删除
-  await deleteCategory(id)
-  message.success('删除成功')
-  // 刷新列表
-  await handleRefresh()
 }
 
 /** 初始化 */

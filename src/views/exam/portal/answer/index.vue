@@ -24,10 +24,10 @@ import {
   ExamQuestionTypeEnum
 } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
-import AnswerCard from './modules/answer-card.vue'
-import AnswerQuestion from './modules/answer-question.vue'
+import AnswerCard from './modules/card.vue'
+import AnswerQuestion from './modules/question.vue'
 import { useAnswerQueue } from './modules/use-answer-queue'
 import { useSwitchMonitor } from './modules/use-switch-monitor'
 
@@ -43,7 +43,7 @@ const message = useMessage() // 消息弹窗
 const userStore = useUserStore()
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
 
-const answerId = parseId(route.params.answerId)! // 路由已限制为数字
+const answerId = parseId(route.query.id) ?? 0 // 答卷编号；不合法时为 0，进入考场时提示
 const phase = ref<AnswerPhase>('loading') // 考场阶段
 const errorMessage = ref('') // 进入考场失败的原因
 const entering = ref(false) // 是否正在进入考场
@@ -178,6 +178,11 @@ function handleState(data: ExamPortalAnswerStateRespVO) {
 
 /** 进入考场；单设备作答时，其它设备会被踢下线 */
 async function handleEnter() {
+  if (!answerId) {
+    errorMessage.value = '答卷编号不正确'
+    phase.value = 'error'
+    return
+  }
   entering.value = true
   try {
     const data = await enterAnswer({ answerId })
@@ -480,7 +485,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-loading="phase === 'loading'" class="exam-answer">
+  <div
+    v-loading="phase === 'loading'"
+    class="h-100vh flex flex-col bg-[var(--el-bg-color-page)] text-[var(--el-text-color-primary)]"
+  >
     <!-- 进入失败 -->
     <ElResult
       v-if="phase === 'error'"
@@ -525,9 +533,11 @@ onBeforeUnmount(() => {
     </ElResult>
     <!-- 答题 -->
     <template v-else-if="paper">
-      <header class="exam-answer__header">
+      <header
+        class="flex flex-wrap items-center gap-x-16px gap-y-12px border-b border-b-[var(--el-border-color-light)] border-b-solid bg-[var(--el-bg-color)] px-20px py-12px"
+      >
         <div class="min-w-0 flex-1">
-          <h1 class="exam-answer__title">{{ paper.examName }}</h1>
+          <h1 class="m-0 truncate text-18px">{{ paper.examName }}</h1>
           <div class="truncate text-13px text-[var(--el-text-color-secondary)]">
             {{ paper.nickname }}
             <template v-if="paper.deptName"> · {{ paper.deptName }}</template>
@@ -542,13 +552,15 @@ onBeforeUnmount(() => {
           次
         </span>
         <span
-          class="exam-answer__countdown"
-          :class="{ 'is-urgent': remainingMs < 5 * 60 * 1000 }"
+          class="min-w-96px text-center text-22px font-bold tabular-nums"
+          :class="{ 'text-[var(--el-color-danger)]': remainingMs < 5 * 60 * 1000 }"
           :title="`截止时间：${formatDateTime(deadline)}`"
         >
           {{ countdownText }}
         </span>
-        <ElButton class="exam-answer__card-button" @click="cardVisible = true">答题卡</ElButton>
+        <ElButton class="!hidden max-[900px]:!inline-flex" @click="cardVisible = true">
+          答题卡
+        </ElButton>
         <ElButton @click="toggleFullscreen">{{ isFullscreen ? '退出全屏' : '全屏' }}</ElButton>
         <ElTooltip
           :content="`${formatDate(paper.minSubmitTime, 'HH:mm:ss')} 后可以交卷`"
@@ -572,8 +584,10 @@ onBeforeUnmount(() => {
         title="考试时间已到，正在自动交卷，请不要关闭页面。"
         type="warning"
       />
-      <div class="exam-answer__body">
-        <aside class="exam-answer__aside">
+      <div class="min-h-0 flex flex-1 gap-16px px-20px py-16px max-[900px]:p-10px">
+        <aside
+          class="w-260px flex-none overflow-auto rounded-6px bg-[var(--el-bg-color)] p-16px max-[900px]:hidden"
+        >
           <AnswerCard
             :answers="answers"
             :current-id="currentId"
@@ -582,7 +596,9 @@ onBeforeUnmount(() => {
             @select="handleSelect"
           />
         </aside>
-        <main class="exam-answer__main">
+        <main
+          class="min-w-0 flex-1 overflow-auto rounded-6px bg-[var(--el-bg-color)] px-24px py-20px max-[900px]:p-16px"
+        >
           <div class="mb-16px flex items-center justify-between gap-12px">
             <span class="text-[var(--el-text-color-secondary)]">
               共 {{ questions.length }} 题，满分 {{ paper.fullScore }} 分，还有
@@ -596,7 +612,7 @@ onBeforeUnmount(() => {
           <div
             v-for="question in visibleQuestions"
             :key="question.id"
-            class="exam-answer__question"
+            class="[&+&]:mt-24px [&+&]:border-t-1px [&+&]:border-t-[var(--el-border-color-lighter)] [&+&]:border-t-solid [&+&]:pt-24px"
           >
             <AnswerQuestion
               :answer="answers[question.id]"
@@ -666,99 +682,3 @@ onBeforeUnmount(() => {
     </Dialog>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.exam-answer {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  color: var(--el-text-color-primary);
-  background-color: var(--el-bg-color-page);
-
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 16px;
-    align-items: center;
-    padding: 12px 20px;
-    background-color: var(--el-bg-color);
-    border-bottom: 1px solid var(--el-border-color-light);
-  }
-
-  &__title {
-    margin: 0;
-    overflow: hidden;
-    font-size: 18px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__countdown {
-    min-width: 96px;
-    font-size: 22px;
-    font-weight: bold;
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-
-    &.is-urgent {
-      color: var(--el-color-danger);
-    }
-  }
-
-  &__card-button {
-    display: none;
-  }
-
-  &__body {
-    display: flex;
-    flex: 1;
-    gap: 16px;
-    min-height: 0;
-    padding: 16px 20px;
-  }
-
-  &__aside {
-    flex: none;
-    width: 260px;
-    padding: 16px;
-    overflow: auto;
-    background-color: var(--el-bg-color);
-    border-radius: 6px;
-  }
-
-  &__main {
-    flex: 1;
-    min-width: 0;
-    padding: 20px 24px;
-    overflow: auto;
-    background-color: var(--el-bg-color);
-    border-radius: 6px;
-  }
-
-  &__question + &__question {
-    padding-top: 24px;
-    margin-top: 24px;
-    border-top: 1px solid var(--el-border-color-lighter);
-  }
-}
-
-@media (width <= 900px) {
-  .exam-answer {
-    &__aside {
-      display: none;
-    }
-
-    &__card-button {
-      display: inline-flex;
-    }
-
-    &__body {
-      padding: 10px;
-    }
-
-    &__main {
-      padding: 16px;
-    }
-  }
-}
-</style>

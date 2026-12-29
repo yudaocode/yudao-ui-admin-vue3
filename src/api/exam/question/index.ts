@@ -145,7 +145,7 @@ export const deleteQuestion = async (id: number) => {
 
 /** 查询试题 */
 export const getQuestion = async (id: number) => {
-  return await request.get<ExamQuestionRespVO>({ url: '/exam/question/get?id=' + id })
+  return await request.get<ExamQuestionRespVO | null>({ url: '/exam/question/get?id=' + id })
 }
 
 /** 查询试题的使用与作答统计 */

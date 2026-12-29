@@ -1,32 +1,25 @@
-<!-- 答卷详情：阅卷、管理员查看与改分、考生回看，由 scene 区分；权限由各自的接口校验 -->
+<!-- 答卷详情：阅卷、管理员查看与改分，由 scene 区分；权限由各自的接口校验 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import AdminPanel from './modules/admin-panel.vue'
 import MarkPanel from './modules/mark-panel.vue'
-import PortalPanel from './modules/portal-panel.vue'
 
 defineOptions({ name: 'ExamAnswerDetail' })
 
 const route = useRoute()
 
-const answerId = ref(parseId(route.params.answerId)!)
-const scene = ref(route.query.scene)
-
-/** 同路由切换答卷编号或场景时同步刷新 */
-watch(
-  () => [route.params.answerId, route.query.scene],
-  ([value, nextScene]) => {
-    if (route.name === 'ExamAnswerDetail' && value) {
-      answerId.value = parseId(value)!
-      scene.value = nextScene
-    }
-  }
-)
+const answerId = parseId(route.query.id) // 答卷编号；不合法时为空
+const scene = route.query.scene
 </script>
 
 <template>
-  <MarkPanel v-if="scene === 'mark'" :key="answerId" :answer-id="answerId" />
+  <ContentWrap v-if="!answerId">
+    <ElEmpty description="答卷编号不正确" />
+  </ContentWrap>
+  <MarkPanel v-else-if="scene === 'mark'" :key="answerId" :answer-id="answerId" />
   <AdminPanel v-else-if="scene === 'admin'" :key="answerId" :answer-id="answerId" />
-  <PortalPanel v-else :key="answerId" :answer-id="answerId" />
+  <ContentWrap v-else>
+    <ElEmpty description="答卷详情场景不正确" />
+  </ContentWrap>
 </template>

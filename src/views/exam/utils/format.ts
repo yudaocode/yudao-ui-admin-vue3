@@ -2,6 +2,12 @@ import type { ExamQuestionOption } from '@/api/exam/question'
 
 import { ExamJudgeAnswerOptions, ExamQuestionTypeEnum } from '@/utils/constants'
 
+/** 选择器选项排序：启用在前，停用置底；组内保持原顺序 */
+// TODO @AI：这个是不是全局已经有了？从 master 分支拉下最新代码，然后看看呢。
+export function sortDisabledLast<T>(list: T[], isDisabled: (item: T) => boolean): T[] {
+  return [...list.filter((item) => !isDisabled(item)), ...list.filter((item) => isDisabled(item))]
+}
+
 /** 获得选项的展示字母：按展示位置从 A 开始编排，与选项标识无关 */
 export function getOptionLetter(index: number) {
   return String.fromCharCode(65 + index)

@@ -1,6 +1,6 @@
 <!-- 刷题题面：作答、判分结果与简答题自评 -->
 <script lang="ts" setup>
-// TODO @AI：question？
+// TODO DONE @AI：question？；已重命名为 modules/question.vue，目录已表达归属，不再重复 practice 前缀
 import type {
   ExamPortalPracticeAnswerRespVO,
   ExamPortalPracticeQuestionRespVO

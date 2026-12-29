@@ -2,7 +2,7 @@ import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/
 
 import request from '@/config/axios'
 
-/** 考生端的个人题本分页 Request VO */
+/** 考试中心的个人题本分页 Request VO */
 export interface ExamPortalUserQuestionPageReqVO extends PageParam {
   wrong?: boolean // 是否错题
   favorite?: boolean // 是否收藏
@@ -11,7 +11,7 @@ export interface ExamPortalUserQuestionPageReqVO extends PageParam {
   keyword?: string // 题干关键字
 }
 
-/** 考生端的个人题本 Response VO */
+/** 考试中心的个人题本 Response VO */
 export interface ExamPortalUserQuestionRespVO {
   questionId: number // 试题编号
   questionType: number // 题型，参见 ExamQuestionTypeEnum 枚举

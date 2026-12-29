@@ -199,7 +199,7 @@ export const deletePaper = async (id: number) => {
 
 /** 查询试卷 */
 export const getPaper = async (id: number) => {
-  return await request.get<ExamPaperRespVO>({ url: '/exam/paper/get?id=' + id })
+  return await request.get<ExamPaperRespVO | null>({ url: '/exam/paper/get?id=' + id })
 }
 
 /** 查询试卷的大题、抽题规则与固定试题 */

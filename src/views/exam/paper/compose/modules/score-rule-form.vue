@@ -3,7 +3,11 @@
 import type { ExamPaperComposeQuestionRespVO } from '@/api/exam/paper'
 import type { ExamScoreRule } from '@/api/exam/question'
 
-import { ExamPartialScoreModeOptions, ExamQuestionTypeEnum } from '@/utils/constants'
+import {
+  ExamEssayKeywordAutoScoreOptions,
+  ExamPartialScoreModeOptions,
+  ExamQuestionTypeEnum
+} from '@/utils/constants'
 
 defineOptions({ name: 'ExamPaperScoreRuleForm' })
 
@@ -59,8 +63,13 @@ defineExpose({ open })
       </ElFormItem>
       <ElFormItem v-if="question?.questionType === ExamQuestionTypeEnum.ESSAY" label="阅卷方式">
         <ElRadioGroup v-model="formData.keywordAutoScore">
-          <ElRadio :value="false">人工阅卷</ElRadio>
-          <ElRadio :value="true">按关键词自动判分</ElRadio>
+          <ElRadio
+            v-for="item in ExamEssayKeywordAutoScoreOptions"
+            :key="String(item.value)"
+            :value="item.value"
+          >
+            {{ item.label }}
+          </ElRadio>
         </ElRadioGroup>
       </ElFormItem>
     </ElForm>

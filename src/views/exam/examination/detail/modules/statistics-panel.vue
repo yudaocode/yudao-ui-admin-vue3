@@ -4,7 +4,7 @@ import type { EChartsOption } from 'echarts'
 
 import type { ExamStatisticsRespVO } from '@/api/exam/examination/statistics'
 
-import { getExamStatistics } from '@/api/exam/examination/statistics'
+import { getStatisticsSummary } from '@/api/exam/examination/statistics'
 import { Echart } from '@/components/echart'
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
 import { formatRate } from '@/views/exam/utils'
@@ -64,7 +64,7 @@ const chartOptions = computed<EChartsOption>(() => ({
 async function loadData() {
   loading.value = true
   try {
-    data.value = await getExamStatistics(props.examinationId)
+    data.value = await getStatisticsSummary(props.examinationId)
   } finally {
     loading.value = false
   }

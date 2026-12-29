@@ -15,7 +15,7 @@ import {
   violateAnswer,
   warnAnswer
 } from '@/api/exam/examination/monitor'
-import { DICT_TYPE, ExamAnswerStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, ExamAnswerStatusEnum, ExamMonitorOnlineOptions } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamEventTimeline } from '@/views/exam/examination/components'
@@ -223,8 +223,12 @@ watch(
         placeholder="请选择"
         @change="handleQuery"
       >
-        <ElOption :value="true" label="在线" />
-        <ElOption :value="false" label="离线" />
+        <ElOption
+          v-for="item in ExamMonitorOnlineOptions"
+          :key="String(item.value)"
+          :label="item.label"
+          :value="item.value"
+        />
       </ElSelect>
     </ElFormItem>
     <ElFormItem>

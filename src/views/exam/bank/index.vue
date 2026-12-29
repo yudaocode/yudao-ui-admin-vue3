@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ExamBankPageReqVO, ExamBankRespVO } from '@/api/exam/bank'
 
 import { deleteBank, exportBankExcel, getBankPage } from '@/api/exam/bank'
-import { DICT_TYPE, ExamCategoryTypeEnum } from '@/utils/constants'
+import { DICT_TYPE, ExamBankPracticeEnabledOptions, ExamCategoryTypeEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -148,8 +148,12 @@ onMounted(getList)
               clearable
               class="!w-240px"
             >
-              <ElOption label="已开放" :value="true" />
-              <ElOption label="未开放" :value="false" />
+              <ElOption
+                v-for="item in ExamBankPracticeEnabledOptions"
+                :key="String(item.value)"
+                :label="item.label"
+                :value="item.value"
+              />
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="状态" prop="status">

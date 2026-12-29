@@ -6,6 +6,7 @@ import type { ExamQuestionOptionStatRespVO } from '@/api/exam/examination/statis
 
 import { getQuestionOptionStat } from '@/api/exam/examination/statistics'
 import { createCorrection } from '@/api/exam/mark'
+import { cloneDeep } from '@/utils'
 import {
   ExamCorrectionFullScoreOptions,
   ExamJudgeAnswerOptions,
@@ -22,11 +23,12 @@ const dialogVisible = ref(false)
 const formLoading = ref(false)
 const examinationId = ref(0)
 const question = ref<ExamQuestionOptionStatRespVO>()
-const formData = ref({
+const defaultData = {
   fullScore: false,
   answers: [] as string[], // 新答案：选择题为选项标识；填空题为每个空的答案，多个答案用竖线分隔
   reason: ''
-})
+}
+const formData = ref(cloneDeep(defaultData))
 const formRules = reactive<FormRules>({
   answers: [
     { required: true, message: '新答案不能为空', trigger: 'change' },
@@ -63,6 +65,9 @@ async function open(id: number, questionId: number) {
     question.value = await getQuestionOptionStat(id, questionId)
     const { values = [], blanks = [] } = question.value.standardAnswer ?? {}
     formData.value.answers = isBlank.value ? blanks.map((item) => item.join('|')) : [...values]
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -126,7 +131,7 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   question.value = undefined
-  formData.value = { fullScore: false, answers: [], reason: '' }
+  formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
 }
 

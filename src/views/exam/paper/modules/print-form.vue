@@ -3,7 +3,11 @@
 import type { ExamPaperPreviewRespVO, ExamPaperRespVO } from '@/api/exam/paper'
 
 import { getPaperPreview } from '@/api/exam/paper'
-import { ExamPaperStatusEnum, ExamQuestionTypeEnum } from '@/utils/constants'
+import {
+  ExamPaperPrintWithAnswerOptions,
+  ExamPaperStatusEnum,
+  ExamQuestionTypeEnum
+} from '@/utils/constants'
 import { ExamQuestionView } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamPaperPrintForm' })
@@ -73,8 +77,13 @@ defineExpose({ open })
       <ElFormItem label="试卷名称">{{ paper?.name }}</ElFormItem>
       <ElFormItem label="版本">
         <ElRadioGroup v-model="withAnswer">
-          <ElRadio :value="false">考生空白卷</ElRadio>
-          <ElRadio :value="true">含答案解析卷</ElRadio>
+          <ElRadio
+            v-for="item in ExamPaperPrintWithAnswerOptions"
+            :key="String(item.value)"
+            :value="item.value"
+          >
+            {{ item.label }}
+          </ElRadio>
         </ElRadioGroup>
       </ElFormItem>
     </ElForm>

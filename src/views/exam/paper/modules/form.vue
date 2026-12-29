@@ -45,9 +45,6 @@ async function open(id?: number) {
   formLoading.value = true
   try {
     const data = await getPaper(id)
-    if (!dialogVisible.value) {
-      return
-    }
     if (!data) {
       message.warning('试卷不存在或已删除')
       dialogVisible.value = false
@@ -77,7 +74,7 @@ async function submitForm() {
       await updatePaper(data)
     } else {
       const paperId = await createPaper(data)
-      await router.push({ name: 'ExamPaperCompose', params: { paperId } })
+      await router.push({ name: 'ExamPaperCompose', query: { id: paperId } })
     }
     message.success('操作成功')
     dialogVisible.value = false

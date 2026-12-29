@@ -9,7 +9,8 @@ import { getMarkAnswerPage, getMarkExamSimpleList } from '@/api/exam/mark'
 import { DICT_TYPE, ExamAnswerMarkStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
+import { checkPermi } from '@/utils/permission'
 
 defineOptions({ name: 'ExamMarkWorkbench' })
 
@@ -60,7 +61,7 @@ async function handleReset() {
 
 /** 批改或查看答卷 */
 function handleDetail(answerId: number) {
-  return router.push({ name: 'ExamAnswerDetail', params: { answerId }, query: { scene: 'mark' } })
+  return router.push({ name: 'ExamAnswerDetail', query: { id: answerId, scene: 'mark' } })
 }
 
 let initialized = false
@@ -187,16 +188,17 @@ onMounted(async () => {
       </ElTableColumn>
       <ElTableColumn label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <template v-if="scope.row.markStatus === ExamAnswerMarkStatusEnum.PENDING">
-            <ElButton
-              v-hasPermi="['exam:mark:score']"
-              link
-              type="primary"
-              @click="handleDetail(scope.row.id)"
-            >
-              批改
-            </ElButton>
-          </template>
+          <ElButton
+            v-if="
+              scope.row.markStatus === ExamAnswerMarkStatusEnum.PENDING &&
+              checkPermi(['exam:mark:score'])
+            "
+            link
+            type="primary"
+            @click="handleDetail(scope.row.id)"
+          >
+            批改
+          </ElButton>
           <ElButton v-else link type="primary" @click="handleDetail(scope.row.id)">查看</ElButton>
         </template>
       </ElTableColumn>

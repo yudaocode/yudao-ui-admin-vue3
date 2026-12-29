@@ -4,6 +4,7 @@ import type { ExamCertificateTemplateRespVO } from '@/api/exam/certificate/templ
 
 import { getSimpleCertificateTemplateList } from '@/api/exam/certificate/template'
 import { CommonStatusEnum } from '@/utils/constants'
+import { sortDisabledLast } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamCertificateTemplateSelect', inheritAttrs: false })
 
@@ -14,11 +15,9 @@ withDefaults(defineProps<{ placeholder?: string }>(), {
 const modelValue = defineModel<number>() // 证书模板编号
 
 const list = ref<ExamCertificateTemplateRespVO[]>([])
-// 启用在前，停用置底；组内保持原顺序
-const options = computed(() => [
-  ...list.value.filter((item) => item.status !== CommonStatusEnum.DISABLE),
-  ...list.value.filter((item) => item.status === CommonStatusEnum.DISABLE)
-])
+const options = computed(() =>
+  sortDisabledLast(list.value, (item) => item.status === CommonStatusEnum.DISABLE)
+)
 
 /** 初始化；包含停用的模板，保证历史数据可以回显名称 */
 onMounted(async () => {

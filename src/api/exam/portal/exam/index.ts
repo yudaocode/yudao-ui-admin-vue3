@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** 考生端的考试概览 Response VO */
+/** 考试中心的考试概览 Response VO */
 export interface ExamPortalExamOverviewRespVO {
   serverTime: Date // 服务器时间，用于校准倒计时
   pendingCount: number // 待考的考试数，包含未开始、待考、可补考
@@ -10,7 +10,7 @@ export interface ExamPortalExamOverviewRespVO {
   exams: ExamPortalExamRespVO[] // 进行中、待考的考试列表
 }
 
-/** 考生端的考前确认 Response VO */
+/** 考试中心的考前确认 Response VO */
 export interface ExamPortalPreCheckRespVO extends ExamPortalExamRespVO {
   notice?: string // 考前须知
   questionCount: number // 总题数
@@ -19,7 +19,7 @@ export interface ExamPortalPreCheckRespVO extends ExamPortalExamRespVO {
   singleSession: boolean // 是否只允许一个设备答题
 }
 
-/** 考生端的考试 Response VO */
+/** 考试中心的考试 Response VO */
 export interface ExamPortalExamRespVO {
   id: number // 考试编号
   name: string // 考试名称

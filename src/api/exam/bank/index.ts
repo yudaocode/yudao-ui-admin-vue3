@@ -54,7 +54,7 @@ export const deleteBank = async (id: number) => {
 
 /** 查询题库 */
 export const getBank = async (id: number) => {
-  return await request.get<ExamBankRespVO>({ url: '/exam/bank/get?id=' + id })
+  return await request.get<ExamBankRespVO | null>({ url: '/exam/bank/get?id=' + id })
 }
 
 /** 查询题库分页 */

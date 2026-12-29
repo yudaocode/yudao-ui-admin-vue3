@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ExamQuestionUpdateBankReqVO } from '@/api/exam/question'
 
 import { updateQuestionBankList } from '@/api/exam/question'
+import { cloneDeep } from '@/utils'
 import { ExamBankSelect } from '@/views/exam/bank/components'
 
 defineOptions({ name: 'ExamQuestionMoveForm' })
@@ -14,7 +15,8 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<Partial<ExamQuestionUpdateBankReqVO>>({ ids: [] })
+const defaultData: Partial<ExamQuestionUpdateBankReqVO> = { ids: [], bankId: undefined }
+const formData = ref<Partial<ExamQuestionUpdateBankReqVO>>(cloneDeep(defaultData))
 const formRules = reactive<FormRules<ExamQuestionUpdateBankReqVO>>({
   bankId: [{ required: true, message: '目标题库不能为空', trigger: 'change' }]
 })
@@ -49,7 +51,7 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = { ids: [], bankId: undefined }
+  formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
 }
 

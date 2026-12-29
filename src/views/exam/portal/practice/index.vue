@@ -1,4 +1,4 @@
-<!-- 题库练习 -->
+<!-- 我的练习 -->
 <script lang="ts" setup>
 import type { ExamPortalPracticeBankRespVO } from '@/api/exam/portal/practice'
 
@@ -28,9 +28,8 @@ async function getList() {
 /** 开始刷题 */
 function handleStart(mode: number, bankId: number, restart = false) {
   void router.push({
-    name: 'ExamPracticeDo',
-    params: { bankId },
-    query: { mode },
+    name: 'ExamPortalPracticeDetail',
+    query: { id: bankId, mode },
     // 刷题页只使用一次；刷新页面时不再重新开始
     state: { practiceStart: restart ? 'restart' : 'new' }
   })

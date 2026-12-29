@@ -38,7 +38,7 @@ const scorePublished = ref(false) // 是否已公布成绩；已公布时，公�
 const hasPassword = ref(false) // 是否已设置口令
 const paper = ref<ExamPaperRespVO>() // 选中的试卷，由试卷选择器同步
 
-const defaultData: Partial<ExamExaminationSaveReqVO> & { paperName?: string } = {
+const defaultData: Partial<ExamExaminationSaveReqVO> = {
   name: '',
   categoryId: 0,
   notice: '',
@@ -63,9 +63,7 @@ const defaultData: Partial<ExamExaminationSaveReqVO> & { paperName?: string } = 
   scoreVisibleType: ExamScoreVisibleTypeEnum.IMMEDIATE,
   standardAnswerVisibleType: ExamStandardAnswerVisibleTypeEnum.AFTER_EXAM
 }
-const formData = ref<Partial<ExamExaminationSaveReqVO> & { paperName?: string }>(
-  cloneDeep(defaultData)
-)
+const formData = ref<Partial<ExamExaminationSaveReqVO>>(cloneDeep(defaultData))
 const needMarker = computed(
   () => !!paper.value && paper.value.objectiveScore < paper.value.totalScore
 ) // 是否有需要人工阅卷的试题
@@ -187,7 +185,7 @@ function resetForm() {
   hasPassword.value = false
   paper.value = undefined
   formData.value = cloneDeep(defaultData)
-  formRef.value?.clearValidate()
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */
@@ -229,12 +227,11 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="试卷" prop="paperId">
-            <!-- 已发布时不能更换试卷，试卷也可能已停用而不在列表中，因此展示名称；选择器仍保留挂载，用于同步试卷信息 -->
-            <ElInput v-if="published" :model-value="formData.paperName" disabled />
+            <!-- 已发布时不能更换试卷；已停用的试卷仍在选择器中回显 -->
             <ExamPaperSelect
-              v-show="!published"
               v-model="formData.paperId"
               v-model:paper="paper"
+              :disabled="published"
               class="!w-full"
               @change="handlePaperChange"
             />
@@ -242,6 +239,7 @@ defineExpose({ open })
               v-if="paper"
               class="whitespace-nowrap text-12px text-[var(--el-text-color-secondary)]"
             >
+              <!-- TODO @AI：类似这里还是有换行问题吧，agents md 加下； -->
               总分 {{ paper.totalScore }} 分，共 {{ paper.questionCount }} 题，{{
                 needMarker ? '含人工阅卷题' : '全部自动判分'
               }}

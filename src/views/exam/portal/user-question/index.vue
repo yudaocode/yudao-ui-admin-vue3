@@ -13,7 +13,7 @@ import {
   removeWrongQuestion,
   updateFavorite
 } from '@/api/exam/portal/user-question'
-import { DICT_TYPE, ExamPracticeModeEnum } from '@/utils/constants'
+import { DICT_TYPE, ExamPracticeModeEnum, ExamUserQuestionWrongOptions } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamQuestionView } from '@/views/exam/question/components'
@@ -98,9 +98,8 @@ async function handleRemove(questionId: number) {
 /** 错题重练；题库编号为 0 表示全部错题 */
 function handleStart() {
   void router.push({
-    name: 'ExamPracticeDo',
-    params: { bankId: queryParams.bankId ?? 0 },
-    query: { mode: ExamPracticeModeEnum.WRONG },
+    name: 'ExamPortalPracticeDetail',
+    query: { id: queryParams.bankId ?? 0, mode: ExamPracticeModeEnum.WRONG },
     // 刷题页只使用一次；刷新页面时不再重新开始
     state: { practiceStart: 'new' }
   })
@@ -134,8 +133,13 @@ onMounted(async () => {
     >
       <ElFormItem label="类型">
         <ElRadioGroup v-model="isWrong" @change="handleQuery">
-          <ElRadioButton :value="true">错题本</ElRadioButton>
-          <ElRadioButton :value="false">我的收藏</ElRadioButton>
+          <ElRadioButton
+            v-for="item in ExamUserQuestionWrongOptions"
+            :key="String(item.value)"
+            :value="item.value"
+          >
+            {{ item.label }}
+          </ElRadioButton>
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="题库" prop="bankId">

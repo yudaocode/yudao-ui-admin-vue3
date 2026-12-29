@@ -106,13 +106,13 @@ async function handleTick() {
 /** 继续考试 */
 function handleContinue(answerId?: number) {
   if (answerId) {
-    void router.push({ name: 'ExamPortalAnswer', params: { answerId } })
+    void router.push({ name: 'ExamPortalAnswer', query: { id: answerId } })
   }
 }
 
 /** 查看答卷 */
 function handleDetail(answerId: number) {
-  void router.push({ name: 'ExamAnswerDetail', params: { answerId }, query: { scene: 'portal' } })
+  void router.push({ name: 'ExamPortalAnswerDetail', query: { id: answerId } })
 }
 
 /** 是否未开始 */
@@ -155,8 +155,12 @@ onBeforeUnmount(() => window.clearInterval(timer))
         :image-size="80"
         description="暂无需要参加的考试"
       />
-      <div class="exam-grid">
-        <div v-for="exam in overview?.exams" :key="exam.id" class="exam-card">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),420px))] gap-16px">
+        <div
+          v-for="exam in overview?.exams"
+          :key="exam.id"
+          class="flex flex-col border border-[var(--el-border-color-light)] rounded-6px border-solid p-16px"
+        >
           <div class="flex items-start gap-8px">
             <div class="min-w-0 flex-1 break-words text-16px font-bold">{{ exam.name }}</div>
             <DictTag
@@ -165,15 +169,23 @@ onBeforeUnmount(() => window.clearInterval(timer))
               class="flex-none"
             />
           </div>
-          <dl class="exam-card__info">
-            <dt>考试时间</dt>
-            <dd>{{ formatDateTime(exam.startTime) }} 至 {{ formatDateTime(exam.endTime) }}</dd>
-            <dt>作答限时</dt>
-            <dd>{{ exam.durationMinutes > 0 ? `${exam.durationMinutes} 分钟` : '不限' }}</dd>
-            <dt>总分 / 及格</dt>
-            <dd>{{ exam.fullScore }} / {{ exam.passScore }} 分</dd>
-            <dt>剩余次数</dt>
-            <dd>{{ exam.remainingCount == null ? '不限' : `${exam.remainingCount} 次` }}</dd>
+          <dl
+            class="mx-0 mb-16px mt-12px grid flex-1 grid-cols-[80px_1fr] gap-x-8px gap-y-6px text-13px"
+          >
+            <dt class="text-[var(--el-text-color-secondary)]">考试时间</dt>
+            <dd class="m-0"
+              >{{ formatDateTime(exam.startTime) }} 至 {{ formatDateTime(exam.endTime) }}</dd
+            >
+            <dt class="text-[var(--el-text-color-secondary)]">作答限时</dt>
+            <dd class="m-0">{{
+              exam.durationMinutes > 0 ? `${exam.durationMinutes} 分钟` : '不限'
+            }}</dd>
+            <dt class="text-[var(--el-text-color-secondary)]">总分 / 及格</dt>
+            <dd class="m-0">{{ exam.fullScore }} / {{ exam.passScore }} 分</dd>
+            <dt class="text-[var(--el-text-color-secondary)]">剩余次数</dt>
+            <dd class="m-0">{{
+              exam.remainingCount == null ? '不限' : `${exam.remainingCount} 次`
+            }}</dd>
           </dl>
           <ElButton
             v-if="exam.displayStatus === ExamPortalExamStatusEnum.ANSWERING"
@@ -256,42 +268,3 @@ onBeforeUnmount(() => window.clearInterval(timer))
   <!-- 考前确认弹窗 -->
   <PreCheck ref="preCheckRef" @success="handleContinue" />
 </template>
-
-<style lang="scss" scoped>
-.exam-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 420px));
-  gap: 16px;
-}
-
-.exam-card {
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 6px;
-
-  &__info {
-    display: grid;
-    flex: 1;
-    grid-template-columns: 80px 1fr;
-    gap: 6px 8px;
-    margin: 12px 0 16px;
-    font-size: 13px;
-
-    dt {
-      color: var(--el-text-color-secondary);
-    }
-
-    dd {
-      margin: 0;
-    }
-  }
-}
-
-@media (width <= 480px) {
-  .exam-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

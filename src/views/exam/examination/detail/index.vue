@@ -11,7 +11,7 @@ import {
   getExamEnumLabel
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 
 import CandidateList from './modules/candidate-list.vue'
@@ -21,8 +21,10 @@ import StatisticsPanel from './modules/statistics-panel.vue'
 defineOptions({ name: 'ExamExaminationDetail' })
 
 const route = useRoute()
+const router = useRouter()
+const message = useMessage()
 
-const examinationId = parseId(route.params.examinationId)!
+const examinationId = parseId(route.query.id) ?? 0 // 考试编号；不合法时为 0，加载时提示并返回列表
 const loading = ref(true)
 const exam = ref<ExamExaminationRespVO>()
 const activeTab = ref('candidate')
@@ -34,9 +36,20 @@ const readonly = computed(
 
 /** 加载考试 */
 async function loadExam() {
+  if (!examinationId) {
+    message.warning('考试编号不正确')
+    await router.push({ name: 'ExamExamination' })
+    return
+  }
   loading.value = true
   try {
-    exam.value = await getExam(examinationId)
+    const data = await getExam(examinationId)
+    if (!data) {
+      message.warning('考试不存在或已删除')
+      await router.push({ name: 'ExamExamination' })
+      return
+    }
+    exam.value = data
   } finally {
     loading.value = false
   }

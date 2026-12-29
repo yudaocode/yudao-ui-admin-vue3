@@ -83,7 +83,7 @@ function handleForm(id?: number) {
 
 /** 进入组卷页 */
 function handleCompose(id: number) {
-  return router.push({ name: 'ExamPaperCompose', params: { paperId: id } })
+  return router.push({ name: 'ExamPaperCompose', query: { id } })
 }
 
 /** 发布试卷 */

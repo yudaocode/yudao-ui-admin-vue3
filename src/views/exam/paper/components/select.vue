@@ -1,8 +1,10 @@
-<!-- 试卷选择器：只包含已发布的试卷 -->
+<!-- 试卷选择器：包含已发布、已停用的试卷；已停用的置底禁用，仅用于回显 -->
 <script lang="ts" setup>
 import type { ExamPaperRespVO } from '@/api/exam/paper'
 
 import { getSimplePaperList } from '@/api/exam/paper'
+import { ExamPaperStatusEnum } from '@/utils/constants'
+import { sortDisabledLast } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamPaperSelect', inheritAttrs: false })
 
@@ -15,6 +17,9 @@ const modelValue = defineModel<number>() // 试卷编号
 const paper = defineModel<ExamPaperRespVO>('paper') // 选中的试卷，用于展示总分、题数等
 
 const list = ref<ExamPaperRespVO[]>([])
+const options = computed(() =>
+  sortDisabledLast(list.value, (item) => item.status === ExamPaperStatusEnum.DISABLED)
+)
 
 /** 选中值或列表变化时，同步选中的试卷；编辑时列表加载完成后回显 */
 watch([modelValue, list], () => {
@@ -41,6 +46,12 @@ onMounted(async () => {
     filterable
     @change="handleChange"
   >
-    <ElOption v-for="item in list" :key="item.id" :label="item.name" :value="item.id" />
+    <ElOption
+      v-for="item in options"
+      :key="item.id"
+      :disabled="item.status === ExamPaperStatusEnum.DISABLED"
+      :label="item.status === ExamPaperStatusEnum.DISABLED ? `${item.name}（已停用）` : item.name"
+      :value="item.id"
+    />
   </ElSelect>
 </template>

@@ -3,7 +3,7 @@ import { Layout } from '@/utils/router-helper'
 const routes: AppRouteRecordRaw[] = [
   // 全屏考场：不使用后台布局
   {
-    path: '/exam/portal/answer/:answerId(\\d+)',
+    path: '/exam/portal/answer',
     name: 'ExamPortalAnswer',
     meta: {
       title: '在线考场',
@@ -20,7 +20,7 @@ const routes: AppRouteRecordRaw[] = [
     meta: { hidden: true },
     children: [
       {
-        path: 'manage/paper-compose/:paperId(\\d+)',
+        path: 'manage/paper-compose',
         name: 'ExamPaperCompose',
         meta: {
           title: '试卷组卷',
@@ -31,7 +31,7 @@ const routes: AppRouteRecordRaw[] = [
         component: () => import('@/views/exam/paper/compose/index.vue')
       },
       {
-        path: 'manage/examination-detail/:examinationId(\\d+)',
+        path: 'manage/examination-detail',
         name: 'ExamExaminationDetail',
         meta: {
           title: '考试详情',
@@ -42,7 +42,7 @@ const routes: AppRouteRecordRaw[] = [
         component: () => import('@/views/exam/examination/detail/index.vue')
       },
       {
-        path: 'manage/answer-detail/:answerId(\\d+)',
+        path: 'manage/answer-detail',
         name: 'ExamAnswerDetail',
         meta: {
           title: '答卷详情',
@@ -53,15 +53,26 @@ const routes: AppRouteRecordRaw[] = [
         component: () => import('@/views/exam/mark/detail/index.vue')
       },
       {
-        path: 'portal/practice-do/:bankId(\\d+)',
-        name: 'ExamPracticeDo',
+        path: 'portal/answer-detail',
+        name: 'ExamPortalAnswerDetail',
+        meta: {
+          title: '答卷详情',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/exam/portal/exam'
+        },
+        component: () => import('@/views/exam/portal/answer/detail/index.vue')
+      },
+      {
+        path: 'portal/practice-detail',
+        name: 'ExamPortalPracticeDetail',
         meta: {
           title: '刷题',
           noCache: true,
           hidden: true,
           activeMenu: '/exam/portal/practice'
         },
-        component: () => import('@/views/exam/portal/practice/do/index.vue')
+        component: () => import('@/views/exam/portal/practice/detail/index.vue')
       }
     ]
   }

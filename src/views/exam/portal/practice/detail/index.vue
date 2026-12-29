@@ -1,7 +1,7 @@
-<!-- 刷题 -->
+<!-- 刷题：路由 /exam/portal/practice-detail?id=&mode=；id 为题库编号，仅错题重练允许不传或传 0（表示全部错题）；结束后按 history.state.back 返回来源页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：感觉要拆分下？；已拆分为 modules/practice-header.vue（题库、模式、本次统计与进度）与 modules/practice-question.vue（题面、作答、判分结果与自评），本页只保留会话、取题、提交与切题
-// TODO @AI：这个叫 DO 会不会有点奇怪噢；
+// TODO DONE @AI：感觉要拆分下？；已拆分为 modules/header.vue（题库、模式、本次统计与进度）与 modules/question.vue（题面、作答、判分结果与自评），本页只保留会话、取题、提交与切题
+// TODO DONE @AI：这个叫 DO 会不会有点奇怪噢；已改为 practice/detail/index.vue，路由改为 portal/practice-detail/:bankId、名称 ExamPortalPracticeDetail，避免与后端 DO 撞词
 import type {
   ExamPortalPracticeAnswerRespVO,
   ExamPortalPracticeQuestionRespVO,
@@ -21,12 +21,12 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
 import { getTenantId } from '@/utils/auth'
 import { ExamAnswerResultEnum, ExamPracticeModeEnum, ExamQuestionTypeEnum } from '@/utils/constants'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
-import PracticeHeader from './modules/practice-header.vue'
-import PracticeQuestion from './modules/practice-question.vue'
+import PracticeHeader from './modules/header.vue'
+import PracticeQuestion from './modules/question.vue'
 
-defineOptions({ name: 'ExamPracticeDo' })
+defineOptions({ name: 'ExamPortalPracticeDetail' })
 
 /** 暂存的刷题会话；刷新页面后，随机练习、错题重练仍使用原来的试题 */
 interface PracticeSession extends ExamPortalPracticeStartRespVO {
@@ -43,10 +43,11 @@ const message = useMessage() // 消息弹窗
 const tagsViewStore = useTagsViewStore()
 const userStore = useUserStore()
 
-const bankId = parseId(route.params.bankId) || undefined // 题库编号；为空表示全部错题
-const mode = Number(route.query.mode) || ExamPracticeModeEnum.ORDER // 刷题模式
+const bankId = parseId(route.query.id) || undefined // 题库编号；错题重练时，不传或 0 表示全部错题
+const mode = route.query.mode ? Number(route.query.mode) : ExamPracticeModeEnum.ORDER // 刷题模式；不传时为顺序练习
+const modeValid = (Object.values(ExamPracticeModeEnum) as number[]).includes(mode) // 刷题模式是否合法
 const sessionKey = `exam:practice:${getTenantId()}:${userStore.getUser.id}:${bankId ?? 0}:${mode}` // 会话的暂存键，按租户、用户隔离
-const backPath = (window.history.state?.back as null | string) || '/exam/portal/practice' // 结束后返回的来源页：题库练习或我的题本
+const backPath = window.history.state?.back as null | string // 结束后返回的来源页：我的练习或我的题本
 
 const containerRef = ref<HTMLElement>() // 专注模式的全屏容器
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef)
@@ -250,11 +251,30 @@ async function handleClose() {
     await document.exitFullscreen()
   }
   tagsViewStore.delView(router.currentRoute.value)
-  await router.push(backPath)
+  if (backPath) {
+    await router.push(backPath)
+    return
+  }
+  await router.push(
+    router.hasRoute('ExamPortalPractice')
+      ? { name: 'ExamPortalPractice' }
+      : { name: 'ExamPortalUserQuestion' }
+  )
 }
 
 /** 初始化 */
 onMounted(async () => {
+  // 校验参数：刷题模式合法；只有错题重练可以不指定题库
+  if (!modeValid) {
+    message.warning('刷题模式不正确')
+    await handleClose()
+    return
+  }
+  if (!bankId && mode !== ExamPracticeModeEnum.WRONG) {
+    message.warning('题库编号不正确')
+    await handleClose()
+    return
+  }
   // 开始方式只使用一次；不修改地址，避免页面被重新创建
   const state = window.history.state ?? {}
   window.history.replaceState({ ...state, practiceStart: undefined }, '')

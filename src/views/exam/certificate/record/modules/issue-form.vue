@@ -4,15 +4,12 @@ import type {
   ExamCertificatePendingUserPageReqVO,
   ExamCertificatePendingUserRespVO
 } from '@/api/exam/certificate/record'
-import type { ExamExaminationRespVO } from '@/api/exam/examination'
 
 import { getPendingUserPage, issueCertificateList } from '@/api/exam/certificate/record'
+import { ExamExaminationSelect } from '@/views/exam/examination/components'
 
 defineOptions({ name: 'ExamCertificateIssueForm' })
 
-defineProps<{
-  exams: ExamExaminationRespVO[] // 考试列表
-}>()
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
@@ -102,20 +99,12 @@ defineExpose({ open })
         @submit.prevent
       >
         <ElFormItem label="考试">
-          <ElSelect
+          <ExamExaminationSelect
             v-model="queryParams.examinationId"
+            certificate-only
             class="!w-240px"
-            filterable
-            placeholder="请选择考试"
             @change="handleQuery"
-          >
-            <ElOption
-              v-for="item in exams.filter((exam) => exam.certificateTemplateId)"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </ElSelect>
+          />
         </ElFormItem>
         <ElFormItem label="姓名">
           <ElInput

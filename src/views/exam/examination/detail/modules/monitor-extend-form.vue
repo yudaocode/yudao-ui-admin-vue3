@@ -17,7 +17,8 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const nickname = ref('')
-const formData = ref<ExamMonitorExtendReqVO>({ answerId: 0, minutes: 5, reason: '' })
+const defaultData: ExamMonitorExtendReqVO = { answerId: 0, minutes: 5, reason: '' }
+const formData = ref<ExamMonitorExtendReqVO>({ ...defaultData })
 const formRules = reactive<FormRules<ExamMonitorExtendReqVO>>({
   minutes: [{ required: true, message: '补时不能为空', trigger: 'blur' }],
   reason: [
@@ -29,9 +30,9 @@ const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 function open(row: ExamMonitorAnswerRespVO) {
+  resetForm()
   nickname.value = row.nickname ?? ''
-  formData.value = { answerId: row.id, minutes: 5, reason: '' }
-  formRef.value?.clearValidate()
+  formData.value = { ...defaultData, answerId: row.id }
   dialogVisible.value = true
 }
 
@@ -53,6 +54,12 @@ async function submitForm() {
   } finally {
     formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

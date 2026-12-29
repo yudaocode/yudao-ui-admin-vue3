@@ -115,7 +115,6 @@ defineExpose({ open })
           v-if="dialogVisible"
           v-model="formData.parentId"
           :type="formData.type!"
-          :disabled-id="formData.id"
           :clearable="false"
           root-name="顶级"
           placeholder="请选择上级"

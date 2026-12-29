@@ -67,7 +67,6 @@ function getOptionClass(key?: string) {
   }
   return 'border-[var(--el-border-color-lighter)]'
 }
-
 </script>
 
 <template>

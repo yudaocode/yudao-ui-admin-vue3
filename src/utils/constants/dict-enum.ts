@@ -444,7 +444,7 @@ export enum DICT_TYPE {
   EXAM_ANSWER_RESULT = 'exam_answer_result', // 判分结果
   EXAM_SUBMIT_TYPE = 'exam_submit_type', // 交卷方式
   EXAM_EVENT_TYPE = 'exam_event_type', // 考试事件类型
-  EXAM_PORTAL_EXAM_STATUS = 'exam_portal_exam_status', // 考生端考试状态
+  EXAM_PORTAL_EXAM_STATUS = 'exam_portal_exam_status', // 考试中心考试状态
   EXAM_MARK_ACTION_TYPE = 'exam_mark_action_type', // 改分类型
   EXAM_CERTIFICATE_ISSUE_TYPE = 'exam_certificate_issue_type', // 证书颁发方式
   EXAM_CERTIFICATE_STATUS = 'exam_certificate_status' // 证书状态

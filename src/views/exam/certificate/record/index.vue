@@ -3,7 +3,6 @@
 import type { FormInstance } from 'element-plus'
 
 import type { ExamCertificatePageReqVO, ExamCertificateRespVO } from '@/api/exam/certificate/record'
-import type { ExamExaminationRespVO } from '@/api/exam/examination'
 
 import {
   downloadCertificatePdf,
@@ -13,12 +12,12 @@ import {
   reissueCertificate,
   revokeCertificate
 } from '@/api/exam/certificate/record'
-import { getSimpleExamList } from '@/api/exam/examination'
 import { DICT_TYPE, ExamCertificateStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE, formatDate } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { ExamCertificateDetail } from '@/views/exam/certificate/components'
+import { ExamExaminationSelect } from '@/views/exam/examination/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
 import IssueForm from './modules/issue-form.vue'
@@ -32,7 +31,6 @@ const exportLoading = ref(false)
 const zipLoading = ref(false)
 const total = ref(0)
 const list = ref<ExamCertificateRespVO[]>([])
-const exams = ref<ExamExaminationRespVO[]>([])
 const queryParams = reactive<ExamCertificatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -77,7 +75,7 @@ function isExpired(row: ExamCertificateRespVO) {
   return (
     row.status === ExamCertificateStatusEnum.VALID &&
     !!row.expireTime &&
-    new Date(row.expireTime).getTime() < Date.now()
+    Number(row.expireTime) < Date.now()
   )
 }
 
@@ -165,7 +163,6 @@ async function handleExport() {
 /** 初始化 */
 onMounted(async () => {
   await handleQuery()
-  exams.value = await getSimpleExamList()
 })
 </script>
 
@@ -201,15 +198,7 @@ onMounted(async () => {
         <DeptSelect v-model="queryParams.deptId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="考试" prop="examinationId">
-        <ElSelect
-          v-model="queryParams.examinationId"
-          class="!w-240px"
-          clearable
-          filterable
-          placeholder="请选择考试"
-        >
-          <ElOption v-for="item in exams" :key="item.id" :label="item.name" :value="item.id" />
-        </ElSelect>
+        <ExamExaminationSelect v-model="queryParams.examinationId" class="!w-240px" clearable />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElSelect v-model="queryParams.status" class="!w-240px" clearable placeholder="请选择状态">
@@ -375,7 +364,7 @@ onMounted(async () => {
   </ContentWrap>
 
   <!-- 颁证弹窗 -->
-  <IssueForm ref="issueFormRef" :exams="exams" @success="handleRefresh" />
+  <IssueForm ref="issueFormRef" @success="handleRefresh" />
   <!-- 证书弹窗 -->
   <ExamCertificateDetail ref="detailRef" />
 </template>

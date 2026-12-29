@@ -65,7 +65,7 @@ function handleOpen(name: string) {
       <button
         v-for="card in cards"
         :key="card.title"
-        class="home-card"
+        class="flex flex-[1_1_240px] cursor-pointer items-center gap-16px border border-transparent rounded-6px border-solid bg-[var(--el-fill-color-light)] p-16px text-inherit outline-none focus-visible:border-[var(--el-color-primary)] hover:border-[var(--el-color-primary)]"
         type="button"
         @click="handleOpen(card.name)"
       >
@@ -79,24 +79,3 @@ function handleOpen(name: string) {
     </div>
   </ContentWrap>
 </template>
-
-<style lang="scss" scoped>
-.home-card {
-  display: flex;
-  flex: 1 1 240px;
-  gap: 16px;
-  align-items: center;
-  padding: 16px;
-  color: inherit;
-  cursor: pointer;
-  background-color: var(--el-fill-color-light);
-  border: 1px solid transparent;
-  border-radius: 6px;
-
-  &:hover,
-  &:focus-visible {
-    border-color: var(--el-color-primary);
-    outline: none;
-  }
-}
-</style>

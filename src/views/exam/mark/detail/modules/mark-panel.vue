@@ -7,6 +7,7 @@ import type { ExamAnswerDetailRespVO } from '@/api/exam/mark'
 import { finishAnswer, getMarkAnswerDetail, scoreQuestion } from '@/api/exam/mark'
 import { ExamQuestionMarkStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 import { ExamQuestionView } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamAnswerMarkPanel' })
@@ -33,6 +34,7 @@ const questions = computed(() =>
   )
 )
 const question = computed(() => questions.value.find((item) => item.id === currentId.value))
+const editable = computed(() => !!detail.value?.editable && checkPermi(['exam:mark:score'])) // 待阅卷且有打分权限时，才可以批改
 const pendingQuestions = computed(() =>
   (detail.value?.questions ?? []).filter(
     (item) => item.markStatus === ExamQuestionMarkStatusEnum.PENDING
@@ -40,7 +42,7 @@ const pendingQuestions = computed(() =>
 )
 const scorable = computed(
   () =>
-    !!detail.value?.editable &&
+    editable.value &&
     !!question.value &&
     question.value.markStatus !== ExamQuestionMarkStatusEnum.AUTO
 ) // 当前试题是否可以打分
@@ -123,7 +125,7 @@ async function handleSaveNext() {
 
 /** 完成阅卷，并返回工作台 */
 async function handleFinish() {
-  if (!detail.value?.editable || saving.value) {
+  if (!editable.value || saving.value) {
     return
   }
   // 待打分题只要输入有效分数（含 0 分），或已打分题分数/评语变更时，先保存
@@ -168,7 +170,7 @@ onMounted(loadDetail)
         </span>
         <div class="ml-auto flex items-center gap-12px">
           <ElCheckbox v-model="onlyManual">只看人工题</ElCheckbox>
-          <ElButton v-if="detail?.editable" :loading="saving" type="primary" @click="handleFinish">
+          <ElButton v-if="editable" :loading="saving" type="primary" @click="handleFinish">
             完成阅卷
           </ElButton>
         </div>

@@ -65,10 +65,10 @@ export interface ExamStatisticsQuestionRespVO {
   corrected: boolean // 是否已勘误
 }
 
-/** 查询考情统计 */
-export const getExamStatistics = async (examinationId: number) => {
+/** 查询考情统计汇总 */
+export const getStatisticsSummary = async (examinationId: number) => {
   return await request.get<ExamStatisticsRespVO>({
-    url: '/exam/statistics/get?examinationId=' + examinationId
+    url: '/exam/statistics/get-summary?examinationId=' + examinationId
   })
 }
 

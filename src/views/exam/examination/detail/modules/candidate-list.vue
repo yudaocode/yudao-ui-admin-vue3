@@ -15,6 +15,7 @@ import {
 } from '@/api/exam/examination/candidate'
 import {
   DICT_TYPE,
+  ExamCandidateAttemptedOptions,
   ExamCandidateStatusEnum,
   ExamCandidateStatusOptions,
   ExamPassStatusEnum
@@ -165,8 +166,7 @@ async function handleExport() {
 function handleAnswer(answerId: number) {
   return router.push({
     name: 'ExamAnswerDetail',
-    params: { answerId },
-    query: { scene: 'admin' }
+    query: { id: answerId, scene: 'admin' }
   })
 }
 
@@ -221,8 +221,12 @@ onMounted(handleQuery)
     </ElFormItem>
     <ElFormItem label="是否开考" prop="attempted">
       <ElSelect v-model="queryParams.attempted" class="!w-240px" clearable placeholder="请选择">
-        <ElOption :value="true" label="已开考" />
-        <ElOption :value="false" label="未开考" />
+        <ElOption
+          v-for="item in ExamCandidateAttemptedOptions"
+          :key="String(item.value)"
+          :label="item.label"
+          :value="item.value"
+        />
       </ElSelect>
     </ElFormItem>
     <ElFormItem>

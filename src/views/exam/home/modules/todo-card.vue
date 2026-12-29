@@ -28,7 +28,7 @@ const router = useRouter()
                 @click="
                   router.push({
                     name: 'ExamExaminationDetail',
-                    params: { examinationId: scope.row.id }
+                    query: { id: scope.row.id }
                   })
                 "
               >

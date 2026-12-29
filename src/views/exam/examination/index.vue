@@ -75,7 +75,7 @@ function handleForm(id?: number) {
 
 /** 查看考试详情 */
 function handleDetail(id: number) {
-  return router.push({ name: 'ExamExaminationDetail', params: { examinationId: id } })
+  return router.push({ name: 'ExamExaminationDetail', query: { id } })
 }
 
 /** 发布考试 */
