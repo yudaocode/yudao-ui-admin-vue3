@@ -1,0 +1,256 @@
+<!-- 选课报名详情抽屉：课程选课与计划报名 -->
+<script lang="ts" setup>
+// TODO @AI：是不是弹窗先；
+import type { LmsPortalCourseRespVO, LmsPortalPlanCatalogRespVO } from '@/api/lms/portal/catalog'
+
+import {
+  enrollPlan,
+  getCatalogCourse,
+  getCatalogPlan,
+  joinCourse,
+  quitPlan
+} from '@/api/lms/portal/catalog'
+import { LMS_DICT_TYPE, LmsPlanUserSource, LmsPlanUserStatus } from '@/utils/constants'
+import { formatDateTime, formatSeconds } from '@/utils/date'
+
+defineOptions({ name: 'LmsPortalCatalogDrawer' })
+const emit = defineEmits<{ 'course-change': []; 'plan-change': [] }>()
+
+const message = useMessage()
+const { push } = useRouter()
+
+const drawerVisible = ref(false)
+const loading = ref(false)
+const course = ref<LmsPortalCourseRespVO>()
+const plan = ref<LmsPortalPlanCatalogRespVO>()
+
+const canEnroll = computed(() => {
+  const data = plan.value
+  if (!data || Date.now() > data.enrollEndTime) {
+    return false
+  }
+  return data.planUserStatus == null || data.planUserStatus === LmsPlanUserStatus.QUIT
+}) // 未报名或已退班，且在报名截止前
+const canQuit = computed(
+  () =>
+    plan.value?.planUserStatus === LmsPlanUserStatus.TRAINING &&
+    plan.value.planUserSource === LmsPlanUserSource.SELF
+) // 仅自主报名且未结业的可以自助退班
+const isFull = computed(() => {
+  const data = plan.value
+  return !!data && data.maxCount > 0 && data.enrolledCount >= data.maxCount
+})
+
+/** 打开课程详情 */
+async function openCourse(id: number) {
+  plan.value = undefined
+  course.value = undefined
+  await load(async () => {
+    course.value = await getCatalogCourse(id)
+  })
+}
+
+/** 打开计划详情 */
+async function openPlan(id: number) {
+  plan.value = undefined
+  course.value = undefined
+  await load(async () => {
+    plan.value = await getCatalogPlan(id)
+  })
+}
+
+/** 打开抽屉并加载详情，失败时关闭 */
+async function load(api: () => Promise<void>) {
+  drawerVisible.value = true
+  loading.value = true
+  try {
+    await api()
+  } catch (error) {
+    drawerVisible.value = false
+    throw error
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 加入课程或继续学习 */
+async function handleLearn() {
+  let enrollmentId = course.value!.enrollmentId
+  if (!enrollmentId) {
+    loading.value = true
+    try {
+      enrollmentId = await joinCourse(course.value!.id)
+      message.success('选课成功')
+      emit('course-change')
+    } finally {
+      loading.value = false
+    }
+  }
+  drawerVisible.value = false
+  await push({ name: 'LmsPortalLearn', query: { id: enrollmentId } })
+}
+
+/** 报名计划 */
+async function handleEnroll() {
+  const id = plan.value!.id
+  loading.value = true
+  try {
+    await enrollPlan(id)
+    message.success('报名成功，请到我的计划中开始学习')
+    emit('plan-change')
+    plan.value = await getCatalogPlan(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 退出计划 */
+async function handleQuit() {
+  try {
+    await message.confirm(`确认退出培训计划“${plan.value!.name}”？`)
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
+    await quitPlan(plan.value!.id)
+    message.success('已退出')
+    drawerVisible.value = false
+    emit('plan-change')
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开详情 */
+defineExpose({ openCourse, openPlan })
+</script>
+
+<template>
+  <ElDrawer
+    v-model="drawerVisible"
+    :title="course?.name || plan?.name || '详情'"
+    destroy-on-close
+    size="560px"
+  >
+    <div v-loading="loading" class="min-h-200px" data-testid="lms-catalog-drawer">
+      <!-- 课程 -->
+      <template v-if="course">
+        <ElImage
+          v-if="course.coverUrl"
+          :src="course.coverUrl"
+          class="mb-16px block h-220px w-full rounded-4px"
+          fit="cover"
+        />
+        <div class="mb-12px flex flex-wrap gap-8px">
+          <ElTag>{{ course.lessonCount }} 课时</ElTag>
+          <ElTag type="success">{{ course.credit }} 学分</ElTag>
+          <ElTag v-if="course.hasCertificate" type="warning">完课发证</ElTag>
+          <ElTag v-if="course.sequential" type="info">按顺序学习</ElTag>
+        </div>
+        <p class="mb-16px">{{ course.introduction }}</p>
+        <div
+          v-for="item in course.lecturers"
+          :key="item.id"
+          class="mb-12px flex items-start gap-10px"
+        >
+          <ElAvatar :src="item.avatar">{{ item.name.slice(0, 1) }}</ElAvatar>
+          <div>
+            <div>
+              <span class="font-bold">{{ item.name }}</span>
+              <span class="ml-8px text-13px text-[var(--el-text-color-secondary)]">
+                {{ item.position }}
+              </span>
+            </div>
+            <p class="text-13px text-[var(--el-text-color-secondary)]">{{ item.introduction }}</p>
+          </div>
+        </div>
+        <ElDivider content-position="left">课程大纲</ElDivider>
+        <div v-for="chapter in course.chapters" :key="chapter.id" class="mb-12px">
+          <div class="mb-6px font-bold">{{ chapter.name }}</div>
+          <div
+            v-for="lesson in chapter.lessons"
+            :key="lesson.id"
+            class="flex items-center gap-8px py-4px"
+          >
+            <DictTag :type="LMS_DICT_TYPE.LESSON_TYPE" :value="lesson.type" />
+            <span class="flex-1 truncate">{{ lesson.name }}</span>
+            <span v-if="lesson.duration" class="text-12px text-[var(--el-text-color-secondary)]">
+              {{ formatSeconds(lesson.duration) }}
+            </span>
+          </div>
+        </div>
+        <template v-if="course.description">
+          <ElDivider content-position="left">课程详情</ElDivider>
+          <div v-dompurify-html="course.description" class="break-words"></div>
+        </template>
+      </template>
+      <!-- 培训计划 -->
+      <template v-else-if="plan">
+        <ElDescriptions :column="1" border>
+          <ElDescriptionsItem label="培训方式">
+            <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="plan.trainMode" />
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="培训时间">
+            {{ formatDateTime(plan.startTime) }} 至 {{ formatDateTime(plan.endTime) }}
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="报名截止">
+            {{ formatDateTime(plan.enrollEndTime) }}
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="已报名">
+            {{ plan.enrolledCount }} / {{ plan.maxCount || '不限' }}
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="简介">{{ plan.description || '-' }}</ElDescriptionsItem>
+        </ElDescriptions>
+        <ElDivider content-position="left">课程清单</ElDivider>
+        <div v-for="item in plan.courses" :key="item.courseId" class="mb-8px flex gap-8px">
+          <ElTag :type="item.required ? 'danger' : 'info'" size="small">
+            {{ item.required ? '必修' : '选修' }}
+          </ElTag>
+          <span class="flex-1 truncate">{{ item.courseName }}</span>
+          <span class="text-12px text-[var(--el-text-color-secondary)]">
+            {{ item.lessonCount }} 课时
+          </span>
+        </div>
+        <ElEmpty v-if="!plan.courses?.length" :image-size="60" description="暂无课程" />
+        <template v-if="plan.schedules?.length">
+          <ElDivider content-position="left">排课安排</ElDivider>
+          <div v-for="(item, index) in plan.schedules" :key="index" class="mb-12px">
+            <div class="flex items-center gap-8px">
+              <DictTag :type="LMS_DICT_TYPE.PLAN_SCHEDULE_TYPE" :value="item.type" />
+              <span class="font-bold">{{ item.title }}</span>
+              <ElTag v-if="item.required" size="small" type="danger">必到</ElTag>
+            </div>
+            <div class="text-13px text-[var(--el-text-color-secondary)]">
+              {{ formatDateTime(item.startTime) }} 至 {{ formatDateTime(item.endTime) }}
+              {{ item.lecturerName }} {{ item.location }}
+            </div>
+          </div>
+        </template>
+        <template v-if="plan.content">
+          <ElDivider content-position="left">计划详情</ElDivider>
+          <div v-dompurify-html="plan.content" class="break-words"></div>
+        </template>
+      </template>
+    </div>
+    <template #footer>
+      <ElButton v-if="course" :disabled="loading" type="primary" @click="handleLearn">
+        {{ course.enrollmentId ? '继续学习' : '加入学习' }}
+      </ElButton>
+      <template v-if="plan">
+        <ElButton
+          v-if="canEnroll"
+          :disabled="loading || isFull"
+          type="primary"
+          @click="handleEnroll"
+        >
+          {{ isFull ? '名额已满' : '立即报名' }}
+        </ElButton>
+        <ElButton v-if="canQuit" :disabled="loading" type="danger" @click="handleQuit">
+          退出计划
+        </ElButton>
+      </template>
+      <ElButton @click="drawerVisible = false">关 闭</ElButton>
+    </template>
+  </ElDrawer>
+</template>
