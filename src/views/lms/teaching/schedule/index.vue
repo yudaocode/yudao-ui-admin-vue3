@@ -19,6 +19,7 @@ import {
 } from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+import { isOpenableUrl } from '@/utils/url'
 
 import AttendanceDialog from './modules/attendance-dialog.vue'
 import SignDialog from './modules/sign-dialog.vue'
@@ -216,7 +217,7 @@ onMounted(handleQuery)
       <ElTableColumn label="地点 / 参会链接" min-width="150" show-overflow-tooltip>
         <template #default="{ row }">
           <ElLink
-            v-if="row.joinUrl"
+            v-if="isOpenableUrl(row.joinUrl)"
             :href="row.joinUrl"
             rel="noopener noreferrer"
             target="_blank"

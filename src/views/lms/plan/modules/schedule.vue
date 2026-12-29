@@ -41,7 +41,7 @@ async function getList() {
 
 /** 新增或编辑排课 */
 function handleForm(row?: LmsPlanScheduleRespVO) {
-  formRef.value?.open(props.plan, row)
+  formRef.value?.open(props.plan, row?.id)
 }
 
 /** 排课变更后刷新 */

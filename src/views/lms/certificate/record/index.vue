@@ -70,7 +70,7 @@ function handleRevoke(row: LmsCertificateRespVO) {
 /** 恢复已撤销的证书 */
 async function handleRestore(row: LmsCertificateRespVO) {
   try {
-    await message.confirm(`确认恢复“${row.userName}”的证书？恢复后原验真码继续有效。`)
+    await message.confirm(`确认恢复“${row.userName || row.id}”的证书？恢复后原验真码继续有效。`)
   } catch {
     return
   }

@@ -22,9 +22,10 @@ const options = computed(() => [
   ...list.value.map((item) => ({ label: item.name, value: item.id }))
 ]) // 选项，首项为不发证
 
-/** 获取证书模板名称 */
-function format(value?: number) {
-  return options.value.find((item) => item.value === value)?.label ?? ''
+/** 获取证书模板名称，不传参时使用当前选中值 */
+function format(...args: [value?: number]) {
+  const target = args.length > 0 ? args[0] : modelValue.value
+  return options.value.find((item) => item.value === target)?.label ?? ''
 }
 
 /** 初始化 */

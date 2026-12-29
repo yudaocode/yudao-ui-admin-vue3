@@ -16,6 +16,7 @@ const props = defineProps<{
   id?: number // 课时编号，为空表示新增
   courseId: number // 课程编号
   chapterId: number // 章节编号
+  sortChanged?: boolean // 大纲是否有未保存的排序
 }>()
 const emit = defineEmits<{
   close: [] // 课时不存在或加载失败
@@ -133,6 +134,11 @@ function handleUrlChange(value: string | string[]) {
 
 /** 提交表单 */
 async function submitForm() {
+  // 保存成功后会刷新大纲，有未保存的排序时先提示保存，避免丢失
+  if (props.sortChanged) {
+    message.warning('大纲顺序有调整，请先保存排序')
+    return
+  }
   // 校验表单
   const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
@@ -140,12 +146,13 @@ async function submitForm() {
   }
   formLoading.value = true
   try {
-    // 提交请求
-    let id = formData.value.id
+    // 提交请求；编辑期间课时可能已拖到其它章节，以父组件传入的章节为准
+    const data = { ...formData.value, chapterId: props.chapterId } as LmsCourseLessonSaveReqVO
+    let id = data.id
     if (id) {
-      await updateLesson(formData.value as LmsCourseLessonSaveReqVO)
+      await updateLesson(data)
     } else {
-      id = await createLesson(formData.value as LmsCourseLessonSaveReqVO)
+      id = await createLesson(data)
     }
     message.success('操作成功')
     emit('success', id)

@@ -2,9 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { LmsCourseChapterRespVO, LmsCourseChapterSaveReqVO } from '@/api/lms/course/chapter'
+import type { LmsCourseChapterSaveReqVO } from '@/api/lms/course/chapter'
 
-import { createChapter, updateChapter } from '@/api/lms/course/chapter'
+import { createChapter, getChapter, updateChapter } from '@/api/lms/course/chapter'
 
 defineOptions({ name: 'LmsCourseChapterForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -25,15 +25,29 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-function open(courseId: number, chapter?: LmsCourseChapterRespVO) {
+async function open(courseId: number, id?: number) {
   resetForm()
   formData.value.courseId = courseId
-  if (chapter) {
-    formData.value.id = chapter.id
-    formData.value.name = chapter.name
-    formData.value.description = chapter.description
-  }
   dialogVisible.value = true
+  if (!id) {
+    return
+  }
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    const chapter = await getChapter(id)
+    if (!chapter) {
+      message.error('章节不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
+    formData.value = chapter
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
+  }
 }
 
 /** 提交表单 */

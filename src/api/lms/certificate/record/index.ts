@@ -15,7 +15,7 @@ export interface LmsCertificateRespVO {
   sourceType: number // 来源类型，参见 LmsCertificateSourceTypeEnum 枚举
   sourceId: number // 来源编号
   userId: number // 持证用户编号
-  userName: string // 持证人姓名
+  userName?: string // 持证人姓名，用户不存在时为空
   deptId?: number // 发证时部门编号
   deptName?: string // 部门名称
   courseId?: number // 课程编号

@@ -132,7 +132,6 @@ export const LmsCertificateStatusEnum = {
   REVOKED: 4 // 已撤销
 } as const
 
-// TODO @AI：我们的 agents md 是不是要换行的？
 export const LMS_CERTIFICATE_TEMPLATE_NONE_OPTION = { label: '不发证', value: 0 } // LMS 证书模板选择器的「不发证」选项，0 表示不发证
 
 export const LMS_CERTIFICATE_VERIFY_STATUS_MAP: Record<

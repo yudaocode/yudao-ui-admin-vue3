@@ -27,6 +27,14 @@ export const getChapterList = async (courseId: number) => {
   })
 }
 
+/** 查询课程章节 */
+export const getChapter = async (id: number) => {
+  return await request.get<LmsCourseChapterRespVO | null>({
+    url: '/lms/course-chapter/get',
+    params: { id }
+  })
+}
+
 /** 新增课程章节 */
 export const createChapter = async (data: LmsCourseChapterSaveReqVO) => {
   return await request.post<number>({ url: '/lms/course-chapter/create', data })

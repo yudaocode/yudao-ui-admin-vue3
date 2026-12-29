@@ -33,9 +33,10 @@ async function getList() {
   }
 }
 
-/** 获取课程名称 */
-function format(value?: number) {
-  return list.value.find((item) => item.courseId === value)?.courseName ?? ''
+/** 获取课程名称，不传参时使用当前选中值 */
+function format(...args: [value?: number]) {
+  const target = args.length > 0 ? args[0] : modelValue.value
+  return list.value.find((item) => item.courseId === target)?.courseName ?? ''
 }
 
 /** 计划变化时，重新加载课程 */

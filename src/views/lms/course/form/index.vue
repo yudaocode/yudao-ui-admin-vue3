@@ -3,7 +3,6 @@
 import type { AllowDropType, NodeDropType, RenderContentContext, TreeInstance } from 'element-plus'
 
 import type { LmsCourseRespVO } from '@/api/lms/course'
-import type { LmsCourseChapterRespVO } from '@/api/lms/course/chapter'
 
 import { getCourse, updateCourseOutlineSort } from '@/api/lms/course'
 import { deleteChapter, getChapterList } from '@/api/lms/course/chapter'
@@ -36,7 +35,6 @@ const defaultProps = { label: 'name', children: 'children' } // 大纲树的字�
 
 const loading = ref(false)
 const course = ref<LmsCourseRespVO>()
-const chapters = ref<LmsCourseChapterRespVO[]>([])
 const outline = ref<OutlineNode[]>([])
 const sortChanged = ref(false) // 是否有未保存的排序
 const currentLesson = ref<{ id?: number; chapterId: number }>() // 正在编辑的课时
@@ -50,8 +48,8 @@ async function getOutline() {
   }
   loading.value = true
   try {
-    chapters.value = await getChapterList(courseId)
-    outline.value = chapters.value.map((chapter) => ({
+    const chapters = await getChapterList(courseId)
+    outline.value = chapters.map((chapter) => ({
       key: `chapter-${chapter.id}`,
       id: chapter.id,
       name: chapter.name,
@@ -109,6 +107,14 @@ async function handleSaveSort() {
       }))
     })
     message.success('保存成功')
+    // 正在编辑的课时可能已拖到其它章节，同步章节编号，避免保存课时时被移回原章节
+    const current = currentLesson.value
+    const chapter = outline.value.find((item) =>
+      item.children!.some((lesson) => lesson.id === current?.id)
+    )
+    if (current && chapter) {
+      currentLesson.value = { ...current, chapterId: chapter.id }
+    }
     await getOutline()
   } finally {
     loading.value = false
@@ -118,10 +124,7 @@ async function handleSaveSort() {
 /** 新增或编辑章节 */
 function handleChapterForm(id?: number) {
   if (courseId && checkSortSaved()) {
-    chapterFormRef.value?.open(
-      courseId,
-      chapters.value.find((item) => item.id === id)
-    )
+    chapterFormRef.value?.open(courseId, id)
   }
 }
 
@@ -135,7 +138,7 @@ function handleCreateLesson(chapterId: number) {
 
 /** 点击课时进行编辑 */
 function handleNodeClick(data: OutlineNode, node: TreeNode) {
-  if (!data.children) {
+  if (!data.children && checkSortSaved()) {
     currentLesson.value = { id: data.id, chapterId: node.parent!.data.id }
   }
 }
@@ -290,9 +293,10 @@ onMounted(async () => {
         <LessonForm
           v-if="currentLesson && courseId"
           :id="currentLesson.id"
-          :key="`${currentLesson.chapterId}-${currentLesson.id ?? 'new'}`"
+          :key="currentLesson.id ?? `new-${currentLesson.chapterId}`"
           :chapter-id="currentLesson.chapterId"
           :course-id="courseId"
+          :sort-changed="sortChanged"
           @close="handleLessonClose"
           @success="handleLessonSuccess"
         />

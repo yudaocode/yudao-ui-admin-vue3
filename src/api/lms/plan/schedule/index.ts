@@ -49,6 +49,14 @@ export const getPlanScheduleList = async (planId: number) => {
   })
 }
 
+/** 查询排课 */
+export const getPlanSchedule = async (id: number) => {
+  return await request.get<LmsPlanScheduleRespVO | null>({
+    url: '/lms/plan-schedule/get',
+    params: { id }
+  })
+}
+
 /** 新增排课 */
 export const createPlanSchedule = async (data: LmsPlanScheduleSaveReqVO) => {
   return await request.post<number>({ url: '/lms/plan-schedule/create', data })

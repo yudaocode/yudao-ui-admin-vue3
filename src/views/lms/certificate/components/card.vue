@@ -99,7 +99,8 @@ async function handlePrint() {
     await loaded
     const printWindow = iframe.contentWindow!
     const printDocument = printWindow.document
-    printDocument.title = `${certificate.value.userName}-${template.value?.title}`
+    const titles = [certificate.value.userName, template.value?.title] // 持证人可能为空
+    printDocument.title = titles.filter(Boolean).join('-')
     const style = printDocument.createElement('style')
     style.textContent = PRINT_STYLE
     printDocument.head.append(style)

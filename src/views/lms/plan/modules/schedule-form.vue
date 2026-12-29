@@ -3,9 +3,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { LmsPlanRespVO } from '@/api/lms/plan'
-import type { LmsPlanScheduleRespVO, LmsPlanScheduleSaveReqVO } from '@/api/lms/plan/schedule'
+import type { LmsPlanScheduleSaveReqVO } from '@/api/lms/plan/schedule'
 
-import { createPlanSchedule, updatePlanSchedule } from '@/api/lms/plan/schedule'
+import { createPlanSchedule, getPlanSchedule, updatePlanSchedule } from '@/api/lms/plan/schedule'
 import { HTTP_URL_REGEX } from '@/utils'
 import { DICT_TYPE, LmsPlanScheduleTypeEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
@@ -87,19 +87,34 @@ const formRules = computed<FormRules>(() => ({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-function open(plan: LmsPlanRespVO, schedule?: LmsPlanScheduleRespVO) {
+async function open(plan: LmsPlanRespVO, id?: number) {
   resetForm()
-  if (schedule) {
+  formData.value.planId = plan.id
+  dialogVisible.value = true
+  if (!id) {
+    return
+  }
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    const schedule = await getPlanSchedule(id)
+    if (!schedule) {
+      message.error('排课不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
     // 关联课程、讲师为 0 表示无，回显时置空
     formData.value = {
       ...schedule,
       courseId: schedule.courseId === 0 ? undefined : schedule.courseId,
       lecturerId: schedule.lecturerId === 0 ? undefined : schedule.lecturerId
     }
-  } else {
-    formData.value.planId = plan.id
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  } finally {
+    formLoading.value = false
   }
-  dialogVisible.value = true
 }
 
 /** 提交表单 */
@@ -151,6 +166,7 @@ defineExpose({ open })
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
+      :validate-on-rule-change="false"
       label-width="130px"
     >
       <ElRow :gutter="16">

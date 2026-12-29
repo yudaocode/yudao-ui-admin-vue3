@@ -73,6 +73,18 @@ function handlePreview(id: number) {
   push({ name: 'LmsCoursePreview', query: { id } })
 }
 
+/** 删除课程 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
+  await deleteCourse(id)
+  message.success('删除成功')
+  await handleRefresh()
+}
+
 /** 发布或下架课程 */
 async function handleUpdateStatus(row: LmsCourseRespVO) {
   const publish = row.status !== LmsCourseStatusEnum.PUBLISHED
@@ -114,18 +126,6 @@ async function handleCopy(row: LmsCourseRespVO) {
   }
   await copyCourse(row.id)
   message.success('复制成功')
-  await handleRefresh()
-}
-
-/** 删除课程 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-  } catch {
-    return
-  }
-  await deleteCourse(id)
-  message.success('删除成功')
   await handleRefresh()
 }
 

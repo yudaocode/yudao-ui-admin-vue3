@@ -82,6 +82,12 @@ async function handleSelect(id: number) {
   lessonLoading.value = true
   try {
     lesson.value = await getLearnLesson(enrollmentId, id)
+  } catch (error) {
+    // 加载失败时取消选中，允许再次点击该课时重试
+    if (lessonId.value === id) {
+      lessonId.value = undefined
+    }
+    throw error
   } finally {
     lessonLoading.value = false
   }
