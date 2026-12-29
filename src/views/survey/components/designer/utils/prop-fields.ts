@@ -1,0 +1,261 @@
+import type { SurveyQuestion } from '@/api/survey/types'
+
+import { SurveyQuestionTypeEnum } from '@/utils/constants'
+
+import {
+  SURVEY_MAX_DYNAMIC_ROWS,
+  SURVEY_MAX_UPLOAD_COUNT,
+  SURVEY_NUMBER_MAX_SCALE
+} from '../../schema'
+
+/** 题型属性的编辑控件 */
+export interface PropField {
+  name: string // 属性名
+  label: string // 名称
+  control: 'date' | 'extensions' | 'number' | 'radio' | 'switch' | 'text' | 'time' // 控件
+  min?: number // 数值下限
+  max?: number // 数值上限
+  step?: number // 数值步长
+  precision?: number // 数值小数位数
+  defaultValue?: any // 未设置时的生效值
+  placeholder?: string // 占位提示
+  options?: { value: any; label: string }[] // 单选项；value 为 undefined 表示移除该属性
+  tip?: string // 补充说明
+  visible?: (question: SurveyQuestion) => boolean // 是否显示
+}
+
+const placeholder: PropField = {
+  name: 'placeholder',
+  label: '占位提示',
+  control: 'text',
+  placeholder: '未作答时显示的提示'
+}
+
+const unit: PropField = { name: 'unit', label: '单位', control: 'text', placeholder: '例如：元' }
+
+const precision: PropField = {
+  name: 'precision',
+  label: '小数位数',
+  control: 'number',
+  min: 0,
+  max: SURVEY_NUMBER_MAX_SCALE,
+  precision: 0,
+  defaultValue: 0
+}
+
+const numberPrecision: PropField = { ...precision, defaultValue: SURVEY_NUMBER_MAX_SCALE }
+
+/** 最小值与最大值 */
+function range(
+  options: Pick<PropField, 'control' | 'max' | 'min' | 'precision'>,
+  defaults: [any?, any?] = []
+): PropField[] {
+  return [
+    { ...options, name: 'min', label: '最小值', defaultValue: defaults[0] },
+    { ...options, name: 'max', label: '最大值', defaultValue: defaults[1] }
+  ]
+}
+
+const numberRange = range({ control: 'number', precision: SURVEY_NUMBER_MAX_SCALE })
+const scaleRange = range({ control: 'number', min: 0, max: 20, precision: 0 }, [1, 5])
+const sliderFields: PropField[] = [
+  ...range({ control: 'number', precision: SURVEY_NUMBER_MAX_SCALE }, [0, 100]),
+  {
+    name: 'step',
+    label: '步长',
+    control: 'number',
+    min: 0.0001,
+    precision: SURVEY_NUMBER_MAX_SCALE,
+    defaultValue: 1
+  }
+]
+
+const rateMax: PropField = {
+  name: 'max',
+  label: '星数',
+  control: 'number',
+  min: 1,
+  max: 10,
+  precision: 0,
+  defaultValue: 5
+}
+
+const scaleTexts: PropField[] = [
+  { name: 'lowText', label: '低分文案', control: 'text', placeholder: '显示在最低分一侧' },
+  { name: 'highText', label: '高分文案', control: 'text', placeholder: '显示在最高分一侧' }
+]
+
+const textFields: PropField[] = [
+  placeholder,
+  { name: 'minLength', label: '最少字数', control: 'number', min: 0, max: 10000, precision: 0 },
+  { name: 'maxLength', label: '最多字数', control: 'number', min: 1, max: 10000, precision: 0 },
+  {
+    name: 'format',
+    label: '内容格式',
+    control: 'radio',
+    options: [
+      { value: undefined, label: '不限' },
+      { value: 'url', label: '网址' }
+    ]
+  }
+]
+
+const layoutFields: PropField[] = [
+  {
+    name: 'display',
+    label: '排列方式',
+    control: 'radio',
+    defaultValue: 'vertical',
+    options: [
+      { value: 'vertical', label: '竖排' },
+      { value: 'horizontal', label: '横排' }
+    ]
+  },
+  {
+    name: 'columns',
+    label: '每行个数',
+    control: 'number',
+    min: 1,
+    max: 6,
+    precision: 0,
+    tip: '手机上会自动减少每行个数'
+  }
+]
+
+const selectLimitFields: PropField[] = [
+  { name: 'minSelect', label: '最少选择', control: 'number', min: 0, max: 200, precision: 0 },
+  { name: 'maxSelect', label: '最多选择', control: 'number', min: 1, max: 200, precision: 0 }
+]
+
+const rowLimitFields: PropField[] = [
+  {
+    name: 'minRows',
+    label: '最少行数',
+    control: 'number',
+    min: 0,
+    max: SURVEY_MAX_DYNAMIC_ROWS,
+    precision: 0
+  },
+  {
+    name: 'maxRows',
+    label: '最多行数',
+    control: 'number',
+    min: 1,
+    max: SURVEY_MAX_DYNAMIC_ROWS,
+    precision: 0
+  }
+]
+
+const dateRange = range({ control: 'date' })
+
+export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
+  [SurveyQuestionTypeEnum.INPUT_TEXT]: textFields,
+  [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: textFields,
+  [SurveyQuestionTypeEnum.INPUT_MOBILE]: [placeholder],
+  [SurveyQuestionTypeEnum.INPUT_EMAIL]: [placeholder],
+  [SurveyQuestionTypeEnum.INPUT_ID_CARD]: [placeholder],
+  [SurveyQuestionTypeEnum.INPUT_NUMBER]: [placeholder, ...numberRange, numberPrecision, unit],
+  [SurveyQuestionTypeEnum.RADIO]: layoutFields,
+  [SurveyQuestionTypeEnum.CHECKBOX]: [...layoutFields, ...selectLimitFields],
+  [SurveyQuestionTypeEnum.IMAGE_RADIO]: layoutFields,
+  [SurveyQuestionTypeEnum.IMAGE_CHECKBOX]: [...layoutFields, ...selectLimitFields],
+  [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: selectLimitFields,
+  [SurveyQuestionTypeEnum.BOOLEAN]: layoutFields,
+  [SurveyQuestionTypeEnum.ADDRESS]: [
+    {
+      name: 'level',
+      label: '选择到',
+      control: 'radio',
+      defaultValue: 3,
+      options: [
+        { value: 1, label: '省' },
+        { value: 2, label: '市' },
+        { value: 3, label: '区县' }
+      ]
+    },
+    { name: 'detail', label: '填写详细地址', control: 'switch' }
+  ],
+  [SurveyQuestionTypeEnum.RATE]: [
+    rateMax,
+    { name: 'allowHalf', label: '允许半星', control: 'switch' }
+  ],
+  [SurveyQuestionTypeEnum.SCALE]: [...scaleRange, ...scaleTexts],
+  [SurveyQuestionTypeEnum.NPS]: scaleTexts,
+  [SurveyQuestionTypeEnum.SLIDER]: [...sliderFields, unit],
+  [SurveyQuestionTypeEnum.DATE]: dateRange,
+  [SurveyQuestionTypeEnum.DATE_RANGE]: dateRange,
+  [SurveyQuestionTypeEnum.TIME]: range({ control: 'time' }),
+  [SurveyQuestionTypeEnum.MATRIX_SCALE]: scaleRange,
+  [SurveyQuestionTypeEnum.MATRIX_RATE]: [rateMax],
+  [SurveyQuestionTypeEnum.MATRIX_SLIDER]: sliderFields,
+  [SurveyQuestionTypeEnum.MATRIX_NUMBER]: [...numberRange, numberPrecision],
+  [SurveyQuestionTypeEnum.MATRIX_AUTO]: rowLimitFields,
+  [SurveyQuestionTypeEnum.SUBFORM]: rowLimitFields,
+  [SurveyQuestionTypeEnum.BOOKING]: [
+    {
+      name: 'closeBeforeMinutes',
+      label: '提前截止',
+      control: 'number',
+      min: 0,
+      max: 43200,
+      precision: 0,
+      defaultValue: 0,
+      tip: '时段开始前多少分钟停止预约'
+    },
+    { name: 'showRemain', label: '显示剩余名额', control: 'switch', defaultValue: true }
+  ],
+  [SurveyQuestionTypeEnum.FORMULA]: [{ ...precision, defaultValue: 2 }, unit],
+  [SurveyQuestionTypeEnum.UPLOAD]: [
+    {
+      name: 'uploadKind',
+      label: '上传内容',
+      control: 'radio',
+      defaultValue: 'file',
+      options: [
+        { value: 'file', label: '文件' },
+        { value: 'image', label: '图片' }
+      ]
+    },
+    {
+      name: 'maxCount',
+      label: '最多个数',
+      control: 'number',
+      min: 1,
+      max: SURVEY_MAX_UPLOAD_COUNT,
+      precision: 0,
+      defaultValue: 1
+    },
+    {
+      name: 'maxSizeMb',
+      label: '单个大小',
+      control: 'number',
+      min: 1,
+      max: 16,
+      precision: 0,
+      tip: '单位 MB，不填时使用问卷设置中的上限'
+    },
+    {
+      name: 'accept',
+      label: '允许的类型',
+      control: 'extensions',
+      tip: '填写扩展名，不填时图片题允许常见图片，文件题不限'
+    }
+  ],
+  [SurveyQuestionTypeEnum.DESCRIPTION]: [
+    { name: 'divider', label: '显示分割线', control: 'switch' }
+  ]
+}
+
+export const FILE_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'zip']
+
+export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']
+
+const DENIED_EXTENSIONS = ['html', 'htm', 'svg', 'js', 'jsp'] // 服务端始终拒绝的类型
+
+/** 规范化扩展名，去掉前导点与不允许的类型 */
+export function normalizeExtensions(values: string[]): string[] {
+  const extensions = values.map((value) => value.trim().toLowerCase().replace(/^\./, ''))
+  return [...new Set(extensions)].filter(
+    (value) => /^[a-z0-9]{1,10}$/.test(value) && !DENIED_EXTENSIONS.includes(value)
+  )
+}

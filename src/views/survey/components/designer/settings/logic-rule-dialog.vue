@@ -1,0 +1,448 @@
+<!-- 逻辑规则编辑：显示、跳转、提前结束、甄别淘汰与选项关联 -->
+<script lang="ts" setup>
+import type { SurveyLogicCondition, SurveyLogicRule } from '@/api/survey/types'
+
+import { cloneDeep } from '@/utils'
+import {
+  SurveyLogicActionEnum,
+  SurveyLogicMatchEnum,
+  SurveyLogicModeEnum,
+  SurveyLogicOperatorEnum
+} from '@/utils/constants'
+import {
+  createSurveyKey,
+  getQuestionOrderMap,
+  getQuestionTypeMeta,
+  isEmptyValue,
+  isFixedMatrixType,
+  SURVEY_CARRY_OPTION_TARGET_TYPES,
+  SURVEY_CARRY_ROW_TARGET_TYPES,
+  SURVEY_CARRY_SOURCE_TYPES
+} from '@/views/survey/components/schema'
+
+import { useDesigner } from '../composables/use-designer'
+import { isAnswerOperator, LOGIC_ACTIONS } from '../utils'
+import LogicCondition from './logic-condition.vue'
+
+defineOptions({ name: 'SurveyDesignerLogicRuleDialog' })
+
+const MATCHES = [
+  { label: '全部', value: SurveyLogicMatchEnum.ALL },
+  { label: '任意一个', value: SurveyLogicMatchEnum.ANY }
+]
+const MODES = [
+  { label: '源题中已选的项', value: SurveyLogicModeEnum.SELECTED },
+  { label: '源题中未选的项', value: SurveyLogicModeEnum.UNSELECTED }
+]
+const KEEP_OPTIONS = [
+  { label: '保留，始终显示', value: true },
+  { label: '删除', value: false }
+]
+
+const { labels, logicRules, questionMap, questions, removeRule, saveRule, syncOptions } =
+  useDesigner()
+
+const dialogVisible = ref(false)
+const ruleId = ref<string>() // 正在修改的规则，新增时为空
+const targetLocked = ref(false) // 从题目属性打开时，目标题固定
+const action = ref<string>(SurveyLogicActionEnum.SHOW)
+const match = ref<string>(SurveyLogicMatchEnum.ALL)
+const conditions = ref<{ id: string; value: SurveyLogicCondition }[]>([])
+const targets = ref<string[]>([])
+const anchor = ref<string>()
+const sourceKey = ref<string>()
+const targetKey = ref<string>()
+const mode = ref<string>(SurveyLogicModeEnum.SELECTED)
+const keepOthers = ref(true)
+const errors = ref<string[]>([])
+
+const orderMap = computed(() => getQuestionOrderMap(questions.value))
+const conditionQuestions = computed(() =>
+  questions.value.filter((question) => getQuestionTypeMeta(question.type)?.logicable)
+)
+const lastConditionIndex = computed(() =>
+  Math.max(-1, ...conditions.value.map(({ value }) => getIndex(value.questionKey)))
+)
+const conditionLimit = computed(() => {
+  const isShow = action.value === SurveyLogicActionEnum.SHOW
+  const keys = isShow ? targets.value : [anchor.value]
+  const indexes = keys.map(getIndex).filter((index) => index >= 0)
+  // 显示规则的条件在目标题之前；跳转、结束的条件可以是触发题本身
+  return indexes.length > 0 ? Math.min(...indexes) + (isShow ? 0 : 1) : questions.value.length
+}) // 条件题的位置上限（不含）
+const anchorIndex = computed(() =>
+  anchor.value ? getIndex(anchor.value) : lastConditionIndex.value
+)
+const sourceQuestions = computed(() =>
+  questions.value.filter(
+    (question) =>
+      SURVEY_CARRY_SOURCE_TYPES.includes(question.type) &&
+      (!targetLocked.value || getIndex(question.key) < getIndex(targetKey.value))
+  )
+)
+const carryTargets = computed(() =>
+  questions.value.filter(
+    (question) =>
+      SURVEY_CARRY_OPTION_TARGET_TYPES.includes(question.type) ||
+      SURVEY_CARRY_ROW_TARGET_TYPES.includes(question.type)
+  )
+)
+const targetName = computed(() => {
+  const target = questionMap.value.get(targetKey.value ?? '')
+  return target && isFixedMatrixType(target.type) ? '矩阵行' : '选项'
+})
+
+/** 获取题目位置，不存在时为 -1 */
+function getIndex(key?: string): number {
+  return orderMap.value.get(key ?? '') ?? -1
+}
+
+/** 打开弹窗 */
+function open(rule: Partial<SurveyLogicRule> = {}, lockTarget = false) {
+  ruleId.value = rule.id
+  targetLocked.value = lockTarget
+  action.value = rule.action ?? SurveyLogicActionEnum.SHOW
+  match.value = rule.match ?? SurveyLogicMatchEnum.ALL
+  conditions.value = (rule.conditions ?? []).map(toConditionItem)
+  targets.value = [...(rule.targets ?? [])]
+  anchor.value = rule.anchor
+  sourceKey.value = rule.sourceQuestionKey
+  targetKey.value = rule.targetQuestionKey
+  mode.value = rule.mode ?? SurveyLogicModeEnum.SELECTED
+  keepOthers.value = true
+  errors.value = []
+  if (!rule.id && action.value !== SurveyLogicActionEnum.SHOW_OPTIONS) {
+    handleAddCondition()
+  }
+  dialogVisible.value = true
+}
+
+/** 条件附加编号，用作列表标识 */
+function toConditionItem(value: SurveyLogicCondition) {
+  return {
+    id: createSurveyKey('c_'),
+    value
+  }
+}
+
+/** 添加条件 */
+function handleAddCondition() {
+  conditions.value.push(toConditionItem({ questionKey: '', op: SurveyLogicOperatorEnum.ANSWERED }))
+}
+
+/** 切换动作；不同动作的目标题含义不同，清空重选 */
+function handleActionChange() {
+  targets.value = []
+  anchor.value = undefined
+  errors.value = []
+}
+
+/** 组装规则 */
+function buildRule(): SurveyLogicRule {
+  const rule: SurveyLogicRule = {
+    id: ruleId.value ?? createSurveyKey('l_'),
+    action: action.value,
+    match: match.value,
+    conditions: cloneDeep(conditions.value.map((item) => item.value))
+  }
+  if (action.value === SurveyLogicActionEnum.SHOW || action.value === SurveyLogicActionEnum.JUMP) {
+    // 目标题按题目顺序保存，描述与题序一致
+    rule.targets = [...targets.value].sort((a, b) => getIndex(a) - getIndex(b))
+  }
+  if (action.value !== SurveyLogicActionEnum.SHOW && anchor.value) {
+    rule.anchor = anchor.value
+  }
+  return rule
+}
+
+/** 校验条件的比较值是否完整 */
+function isConditionComplete({ op, value }: SurveyLogicCondition): boolean {
+  if (isAnswerOperator(op)) {
+    return true
+  }
+  const values: unknown[] = Array.isArray(value) ? value : [value]
+  const count = op === SurveyLogicOperatorEnum.BETWEEN ? 2 : 1
+  return values.length >= count && !values.some(isEmptyValue)
+}
+
+/** 校验规则；只允许向后显示、跳转，避免自引用与环路，其余问题由保存后的问卷检查提示 */
+function validateRule(rule: SurveyLogicRule): string[] {
+  const { conditions = [], targets: targetKeys = [] } = rule
+  const messages: string[] = []
+  // 1. 条件
+  if (conditions.some(({ questionKey }) => getIndex(questionKey) < 0)) {
+    messages.push('条件引用了不存在的题目')
+  }
+  if (!conditions.every(isConditionComplete)) {
+    messages.push('条件缺少比较值')
+  }
+  // 2. 触发题
+  const isShow = rule.action === SurveyLogicActionEnum.SHOW
+  if (!isShow && anchorIndex.value < 0) {
+    messages.push('请选择触发题')
+  } else if (!isShow && anchorIndex.value < lastConditionIndex.value) {
+    messages.push('触发题不能早于条件题')
+  }
+  // 3. 目标题
+  if (isShow || rule.action === SurveyLogicActionEnum.JUMP) {
+    const targetIndex = targetKeys.length > 0 ? Math.min(...targetKeys.map(getIndex)) : -1
+    if (targetIndex < 0) {
+      messages.push(isShow ? '请选择要显示的题目' : '请选择要跳转到的题目')
+    } else if (targetIndex <= (isShow ? lastConditionIndex.value : anchorIndex.value)) {
+      messages.push(isShow ? '显示的题目必须在条件题之后' : '只能跳转到触发题之后的题目')
+    }
+  }
+  return messages
+}
+
+/** 保存选项关联，同步源题选项 */
+async function submitCarry() {
+  if (!sourceKey.value || !targetKey.value) {
+    errors.value = ['请选择源题和目标题']
+    return
+  }
+  const sourceIndex = getIndex(sourceKey.value)
+  const targetIndex = getIndex(targetKey.value)
+  if (sourceIndex < 0 || targetIndex < 0) {
+    errors.value = ['源题或目标题已不存在，请重新选择']
+    return
+  }
+  if (sourceIndex >= targetIndex) {
+    errors.value = ['源题必须在目标题之前']
+    return
+  }
+  const synced = await syncOptions(
+    {
+      sourceKey: sourceKey.value,
+      targetKey: targetKey.value,
+      mode: mode.value,
+      keepOthers: keepOthers.value
+    },
+    ruleId.value
+  )
+  if (synced) {
+    dialogVisible.value = false
+  }
+}
+
+/** 提交规则 */
+async function handleSubmit() {
+  errors.value = []
+  if (action.value === SurveyLogicActionEnum.SHOW_OPTIONS) {
+    await submitCarry()
+    return
+  }
+  if (conditions.value.some(({ value }) => !value.questionKey)) {
+    errors.value = ['请为每个条件选择题目，或删除多余的条件']
+    return
+  }
+  const rule = buildRule()
+  errors.value = validateRule(rule)
+  if (errors.value.length > 0) {
+    return
+  }
+  saveRule(rule)
+  dialogVisible.value = false
+}
+
+/** 删除规则；取消确认时保留弹窗 */
+async function handleDelete() {
+  if (ruleId.value && !(await removeRule(ruleId.value))) {
+    return
+  }
+  dialogVisible.value = false
+}
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="ruleId ? '修改逻辑' : '添加逻辑'" width="820">
+    <ElForm label-width="80px" @submit.prevent>
+      <ElFormItem v-if="!targetLocked" label="动作">
+        <ElRadioGroup
+          v-model="action"
+          :disabled="!!ruleId && action === SurveyLogicActionEnum.SHOW_OPTIONS"
+          @change="handleActionChange"
+        >
+          <ElRadioButton
+            v-for="item in LOGIC_ACTIONS"
+            :key="item.value"
+            :value="item.value"
+            :disabled="!!ruleId && item.value === SurveyLogicActionEnum.SHOW_OPTIONS"
+          >
+            {{ item.label }}
+          </ElRadioButton>
+        </ElRadioGroup>
+        <div class="w-full text-12px leading-24px text-[var(--el-text-color-secondary)]">
+          {{ LOGIC_ACTIONS.find((item) => item.value === action)?.description }}
+        </div>
+      </ElFormItem>
+
+      <!-- 选项关联 -->
+      <template v-if="action === SurveyLogicActionEnum.SHOW_OPTIONS">
+        <ElFormItem label="源题">
+          <ElSelect v-model="sourceKey" filterable placeholder="选择前面的选择题" class="!w-full">
+            <ElOption
+              v-for="item in sourceQuestions"
+              :key="item.key"
+              :label="labels.get(item.key)"
+              :value="item.key"
+              :disabled="!!targetKey && getIndex(item.key) >= getIndex(targetKey)"
+            />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="目标题">
+          <ElSelect
+            v-model="targetKey"
+            filterable
+            :disabled="targetLocked"
+            placeholder="选择要显示选项的题目"
+            class="!w-full"
+          >
+            <ElOption
+              v-for="item in carryTargets"
+              :key="item.key"
+              :label="labels.get(item.key)"
+              :value="item.key"
+              :disabled="!!sourceKey && getIndex(item.key) <= getIndex(sourceKey)"
+            />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="显示">
+          <ElRadioGroup v-model="mode">
+            <ElRadio v-for="item in MODES" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <ElFormItem :label="`原有${targetName}`">
+          <ElRadioGroup v-model="keepOthers">
+            <ElRadio v-for="item in KEEP_OPTIONS" :key="item.label" :value="item.value">
+              {{ item.label }}
+            </ElRadio>
+          </ElRadioGroup>
+        </ElFormItem>
+        <div class="pl-80px text-12px leading-20px text-[var(--el-text-color-secondary)]">
+          确定后把源题的选项同步为目标题的{{ targetName }}，已同步的项保留目标题中的文案与设置。
+          之后修改源题选项时，需要重新同步。
+        </div>
+      </template>
+
+      <!-- 条件 -->
+      <template v-else>
+        <ElFormItem label="条件">
+          <div class="w-full">
+            <div v-if="conditions.length > 1" class="mb-8px">
+              满足
+              <ElSelect v-model="match" aria-label="条件关系" class="!w-90px">
+                <ElOption
+                  v-for="item in MATCHES"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </ElSelect>
+              条件时
+            </div>
+            <LogicCondition
+              v-for="(item, index) in conditions"
+              :key="item.id"
+              :condition="item.value"
+              :questions="conditionQuestions"
+              :is-disabled="(key) => getIndex(key) >= conditionLimit"
+              @change="(value) => (item.value = value)"
+              @remove="conditions.splice(index, 1)"
+            />
+            <ElButton link type="primary" @click="handleAddCondition">
+              <Icon icon="ep:plus" class="mr-2px" />添加条件
+            </ElButton>
+            <span
+              v-if="conditions.length === 0"
+              class="ml-8px text-12px text-[var(--el-text-color-secondary)]"
+            >
+              没有条件时始终执行
+            </span>
+          </div>
+        </ElFormItem>
+        <ElFormItem v-if="action !== SurveyLogicActionEnum.SHOW" label="触发题">
+          <ElSelect
+            v-model="anchor"
+            clearable
+            filterable
+            placeholder="答完最后一个条件题后触发"
+            class="!w-full"
+          >
+            <ElOption
+              v-for="item in questions"
+              :key="item.key"
+              :label="labels.get(item.key)"
+              :value="item.key"
+              :disabled="getIndex(item.key) < lastConditionIndex"
+            />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem v-if="action === SurveyLogicActionEnum.SHOW" label="显示题目">
+          <ElSelect
+            v-model="targets"
+            multiple
+            filterable
+            placeholder="选择条件题之后的题目"
+            class="!w-full"
+          >
+            <ElOption
+              v-for="item in questions"
+              :key="item.key"
+              :label="labels.get(item.key)"
+              :value="item.key"
+              :disabled="getIndex(item.key) <= lastConditionIndex"
+            />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem v-if="action === SurveyLogicActionEnum.JUMP" label="跳转到">
+          <ElSelect
+            :model-value="targets[0]"
+            filterable
+            placeholder="选择触发题之后的题目"
+            class="!w-full"
+            @change="(key: string) => (targets = [key])"
+          >
+            <ElOption
+              v-for="item in questions"
+              :key="item.key"
+              :label="labels.get(item.key)"
+              :value="item.key"
+              :disabled="getIndex(item.key) <= anchorIndex"
+            />
+          </ElSelect>
+        </ElFormItem>
+      </template>
+      <ElAlert
+        v-for="item in errors"
+        :key="item"
+        :title="item"
+        type="error"
+        :closable="false"
+        class="!mt-8px"
+      />
+      <div
+        v-if="
+          action !== SurveyLogicActionEnum.SHOW &&
+          action !== SurveyLogicActionEnum.SHOW_OPTIONS &&
+          logicRules.length > 1
+        "
+        class="mt-8px text-12px text-[var(--el-text-color-secondary)]"
+      >
+        同一触发题有多条跳转或结束逻辑时，按列表顺序执行第一条成立的。
+      </div>
+    </ElForm>
+    <template #footer>
+      <ElButton v-if="ruleId" type="danger" plain class="float-left" @click="handleDelete">
+        删除
+      </ElButton>
+      <ElButton type="primary" @click="handleSubmit">确 定</ElButton>
+      <ElButton @click="dialogVisible = false">取 消</ElButton>
+    </template>
+  </Dialog>
+</template>

@@ -1,0 +1,210 @@
+// 模板先移出可视区渲染，再复制到打印文档；内容复制后不带外层容器
+.survey-print-host {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 700px;
+}
+
+.survey-print {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #1f2329;
+  background: #fff;
+
+  h1,
+  h2,
+  h3,
+  p,
+  dl,
+  dd,
+  ol {
+    margin: 0;
+  }
+
+  h2 {
+    padding-left: 8px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    border-left: 3px solid #409eff;
+    break-after: avoid;
+  }
+
+  h3 {
+    margin: 12px 0 8px;
+    font-size: 13px;
+    break-after: avoid;
+  }
+
+  small {
+    margin-left: 6px;
+    font-weight: 400;
+    color: #86909c;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  // 长表格跨页时重复表头
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  th,
+  td {
+    padding: 6px 8px;
+    text-align: left;
+    word-break: break-word;
+    border: 1px solid #dcdfe6;
+  }
+
+  th {
+    font-weight: 600;
+    background: #f5f7fa;
+  }
+
+  .print-page:not(:last-child) {
+    break-after: page;
+  }
+
+  .print-header {
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    text-align: center;
+    border-bottom: 1px solid #dcdfe6;
+
+    h1 {
+      font-size: 20px;
+    }
+
+    p {
+      color: #86909c;
+    }
+
+    .print-warning {
+      font-weight: 600;
+      color: #d46b08;
+    }
+  }
+
+  .print-section {
+    margin-bottom: 20px;
+  }
+
+  .print-block {
+    break-inside: avoid;
+  }
+
+  .print-question {
+    margin-bottom: 18px;
+  }
+
+  .print-metrics,
+  .print-metas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 12px;
+  }
+
+  .print-metrics > div {
+    min-width: 72px;
+
+    dt {
+      color: #86909c;
+    }
+
+    dd {
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  .print-metas > div {
+    display: flex;
+    gap: 6px;
+
+    dt {
+      color: #86909c;
+    }
+  }
+
+  .print-table--fixed {
+    table-layout: fixed;
+  }
+
+  .print-table-wide {
+    width: 34%;
+  }
+
+  .print-note {
+    margin: 6px 0;
+    color: #86909c;
+  }
+
+  .print-texts {
+    padding-left: 24px;
+
+    li {
+      word-break: break-word;
+      white-space: pre-wrap;
+      break-inside: avoid;
+    }
+  }
+
+  .print-score {
+    padding: 16px;
+    margin-bottom: 20px;
+    text-align: center;
+    background: #f5f7fa;
+    break-inside: avoid;
+
+    strong {
+      font-size: 34px;
+      color: #409eff;
+    }
+  }
+
+  .print-score-level {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .print-form th {
+    width: 34%;
+    vertical-align: top;
+  }
+
+  .print-answer {
+    white-space: pre-line;
+  }
+
+  .print-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    img {
+      max-width: 180px;
+      max-height: 180px;
+      object-fit: contain;
+    }
+  }
+}
+
+@media print {
+  .survey-print {
+    width: auto;
+  }
+}
