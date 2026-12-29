@@ -49,6 +49,7 @@ const optionEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>
 async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
+  formData.value.id = id
   await nextTick()
   formLoading.value = true
   try {
@@ -62,7 +63,6 @@ async function open(id?: number) {
 
     // 2. 修改时加载工资条模板
     if (id) {
-      formData.value.id = id
       formData.value = await getSalarySlipTemplate(id)
       formData.value.options = (formData.value.options || []).map((item) => ({
         ...item,
