@@ -12,12 +12,11 @@ import {
   getCertificateTemplatePage,
   updateCertificateTemplateStatus
 } from '@/api/exam/certificate/template'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, ExamCertificateExampleTexts } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamCertificateView } from '@/views/exam/certificate/components'
 
-import { exampleTexts } from './data'
 import TemplateForm from './modules/form.vue'
 
 defineOptions({ name: 'ExamCertificateTemplate' })
@@ -160,7 +159,7 @@ onMounted(handleQuery)
             :background-key="scope.row.backgroundKey"
             :seal-url="scope.row.sealUrl"
             :texts="{
-              ...exampleTexts,
+              ...ExamCertificateExampleTexts,
               certificateNo: `证书编号：${scope.row.noPrefix}20261224000001`,
               organizationName: scope.row.organizationName
             }"

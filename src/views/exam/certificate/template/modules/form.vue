@@ -16,11 +16,10 @@ import { ImageUpload } from '@/components/upload'
 import {
   CommonStatusEnum,
   ExamCertificateBackgroundEnum,
-  ExamCertificateBackgroundOptions
+  ExamCertificateBackgroundOptions,
+  ExamCertificateExampleTexts
 } from '@/utils/constants'
 import { ExamCertificateView } from '@/views/exam/certificate/components'
-
-import { exampleTexts } from '../data'
 
 defineOptions({ name: 'ExamCertificateTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -36,22 +35,18 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}证书模板`)
 const formLoading = ref(false)
 
-/** 默认的表单数据 */
-// TODO @AI：是不是不用方法。这个 agents md 里强调下噢；代码风格的一致性；
-function getDefaultData(): ExamCertificateTemplateSaveReqVO {
-  return {
-    name: '',
-    organizationName: '',
-    backgroundKey: ExamCertificateBackgroundEnum.CLASSIC,
-    sealUrl: '',
-    noPrefix: '',
-    validDays: 0,
-    status: CommonStatusEnum.ENABLE,
-    remark: ''
-  }
+// TODO DONE @AI：是不是不用方法。这个 agents md 里强调下噢；代码风格的一致性；已去掉 getDefaultData()，对齐 DeptForm 与 codegen form.vue.vm 改为 defaultData 常量，规则写入 AGENTS.md
+const defaultData: ExamCertificateTemplateSaveReqVO = {
+  name: '',
+  organizationName: '',
+  backgroundKey: ExamCertificateBackgroundEnum.CLASSIC,
+  sealUrl: '',
+  noPrefix: '',
+  validDays: 0,
+  status: CommonStatusEnum.ENABLE,
+  remark: ''
 }
-
-const formData = ref<ExamCertificateTemplateSaveReqVO>(getDefaultData())
+const formData = ref<ExamCertificateTemplateSaveReqVO>({ ...defaultData })
 const formRules = reactive<FormRules>({
   name: [
     { required: true, whitespace: true, message: '模板名称不能为空', trigger: 'blur' },
@@ -98,11 +93,10 @@ async function open(id?: number, copy = false) {
       return
     }
     formData.value = {
-      ...getDefaultData(),
       ...data,
       id: copy ? undefined : id,
       name: copy ? `${data.name} 副本` : data.name,
-      status: copy ? CommonStatusEnum.ENABLE : (data.status ?? CommonStatusEnum.ENABLE)
+      status: copy ? CommonStatusEnum.ENABLE : data.status
     }
   } catch (error) {
     dialogVisible.value = false
@@ -135,8 +129,8 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = getDefaultData()
-  formRef.value?.clearValidate()
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */
@@ -166,8 +160,12 @@ defineExpose({ open })
                 v-for="item in ExamCertificateBackgroundOptions"
                 :key="item.value"
                 :aria-pressed="formData.backgroundKey === item.value"
-                :class="{ 'is-active': formData.backgroundKey === item.value }"
-                class="background-item"
+                :class="
+                  formData.backgroundKey === item.value
+                    ? 'border-[var(--el-color-primary)] text-[var(--el-color-primary)]'
+                    : 'border-[var(--el-border-color-lighter)] text-[var(--el-text-color-regular)]'
+                "
+                class="w-130px cursor-pointer rounded-4px border-2 border-solid bg-[var(--el-bg-color)] p-4px text-12px leading-22px"
                 type="button"
                 @click="formData.backgroundKey = item.value"
               >
@@ -186,11 +184,13 @@ defineExpose({ open })
                 height="90px"
                 width="90px"
               />
+              <!-- TODO @AI：tips 都检查下，agents md； -->
               <div class="text-12px leading-20px text-[var(--el-text-color-secondary)]">
                 仅为视觉装饰，不具备电子签章法律效力；PNG 格式，不超过 200KB
               </div>
             </div>
           </ElFormItem>
+          <!-- TODO @AI：宽度，批量都检查下 -->
           <ElFormItem label="编号前缀" prop="noPrefix">
             <ElInput
               v-model="formData.noPrefix"
@@ -207,6 +207,8 @@ defineExpose({ open })
               :precision="0"
               controls-position="right"
             />
+            <!-- TODO @AI：tips 都检查下，agents md； -->
+            <!-- TODO @AI：宽度，批量都检查下 -->
             <span class="ml-10px">天，0 表示永久有效</span>
           </ElFormItem>
           <ElFormItem label="备注" prop="remark">
@@ -220,10 +222,10 @@ defineExpose({ open })
               :background-key="formData.backgroundKey"
               :seal-url="formData.sealUrl"
               :texts="{
-                ...exampleTexts,
+                ...ExamCertificateExampleTexts,
                 certificateNo: `证书编号：${formData.noPrefix || 'SAFE'}20261224000001`,
                 issueDate: previewIssueDate,
-                organizationName: formData.organizationName || exampleTexts.organizationName
+                organizationName: formData.organizationName || ExamCertificateExampleTexts.organizationName
               }"
             />
           </div>
@@ -238,24 +240,5 @@ defineExpose({ open })
       <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
-  <!-- TODO @AI：unocss 简化掉？ -->
+  <!-- TODO DONE @AI：unocss 简化掉？；已改用 UnoCSS 原子类（选中态按条件切换边框与文字颜色），删除整个 <style> 块 -->
 </template>
-
-<style lang="scss" scoped>
-.background-item {
-  width: 130px;
-  padding: 4px;
-  font-size: 12px;
-  line-height: 22px;
-  color: var(--el-text-color-regular);
-  cursor: pointer;
-  background-color: var(--el-bg-color);
-  border: 2px solid var(--el-border-color-lighter);
-  border-radius: 4px;
-
-  &.is-active {
-    color: var(--el-color-primary);
-    border-color: var(--el-color-primary);
-  }
-}
-</style>

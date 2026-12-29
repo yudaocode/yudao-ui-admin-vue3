@@ -1,11 +1,11 @@
 <!-- 证书大图弹窗 -->
 <script lang="ts" setup>
-// TODO @AI：是不是不用前缀噢？
+// TODO DONE @AI：是不是不用前缀噢？；已按目录去冗余前缀重命名为 detail.vue，导出名 ExamCertificateDetail 不变
 import type { ExamCertificateRespVO } from '@/api/exam/certificate/record'
 
 import { formatDate } from '@/utils/date'
 
-import ExamCertificateView from './certificate-view.vue'
+import ExamCertificateView from './view.vue'
 
 defineOptions({ name: 'ExamCertificateDetail' })
 

@@ -58,7 +58,12 @@ const { copy } = useClipboard({ legacy: true })
 const dialogVisible = ref(false)
 const parseLoading = ref(false)
 const submitLoading = ref(false)
-const formData = ref<{ bankId?: number; text: string; skipDuplicate: boolean }>(getDefaultData())
+const defaultData: { bankId?: number; text: string; skipDuplicate: boolean } = {
+  bankId: undefined,
+  text: '',
+  skipDuplicate: true
+}
+const formData = ref({ ...defaultData })
 const result = ref<ExamQuestionImportRespVO>()
 const inputRef = ref<InputInstance>()
 
@@ -75,18 +80,9 @@ const submitCount = computed(() => {
   ).length
 })
 
-/** 默认数据 */
-function getDefaultData() {
-  return {
-    bankId: undefined as number | undefined,
-    text: '',
-    skipDuplicate: true
-  }
-}
-
 /** 打开弹窗 */
 function open(bankId?: number) {
-  formData.value = { ...getDefaultData(), bankId }
+  formData.value = { ...defaultData, bankId }
   result.value = undefined
   dialogVisible.value = true
 }

@@ -229,6 +229,17 @@ export const ExamCertificateBackgroundOptions = [
   { label: '极简科技认证', value: ExamCertificateBackgroundEnum.TECHNOLOGY }
 ] // 证书底图选项
 
+// TODO DONE @AI：这个是不是不用。。。单独一个类噢？搞到枚举去？；已从 certificate/template/data.ts 迁入本文件并改名 ExamCertificateExampleTexts，删除 data.ts
+/** 证书模板预览使用的示例文字 */
+export const ExamCertificateExampleTexts: Record<string, string> = {
+  userName: '王小明',
+  examName: '年度安全生产考核',
+  score: '成绩：92 分',
+  certificateNo: '证书编号：SAFE20261224000001',
+  issueDate: '颁发日期：2026-12-24',
+  organizationName: '芋道科技'
+}
+
 /** 证书状态枚举 */
 export const ExamCertificateStatusEnum = {
   VALID: 1, // 生效
