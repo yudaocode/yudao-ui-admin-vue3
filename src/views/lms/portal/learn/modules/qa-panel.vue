@@ -8,6 +8,7 @@ import type { LmsCourseQaRespVO } from '@/api/lms/teaching/qa'
 import { createQa, deleteQa, getPortalQaPage } from '@/api/lms/portal/qa'
 import { ImageUpload } from '@/components/upload'
 import { useUserStore } from '@/store/modules/user'
+import { cloneDeep } from '@/utils'
 import { QaContent } from '@/views/lms/teaching/components'
 
 defineOptions({ name: 'LmsPortalQaPanel' })
@@ -33,11 +34,12 @@ const queryParams = reactive<LmsPortalQaPageReqVO>({
 const formLoading = ref(false)
 const parent = ref<LmsCourseQaRespVO>() // 追问的提问，为空表示新提问
 const defaultData: Partial<LmsPortalQaCreateReqVO> = {
-  content: ''
+  content: '',
+  picUrls: []
 }
-const formData = ref<Partial<LmsPortalQaCreateReqVO>>({ ...defaultData, picUrls: [] })
+const formData = ref<Partial<LmsPortalQaCreateReqVO>>(cloneDeep(defaultData))
 const formRules = reactive<FormRules>({
-  content: [{ required: true, whitespace: true, message: '提问内容不能为空', trigger: 'change' }]
+  content: [{ required: true, whitespace: true, message: '提问内容不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
@@ -97,7 +99,7 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   parent.value = undefined
-  formData.value = { ...defaultData, picUrls: [] }
+  formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
 }
 

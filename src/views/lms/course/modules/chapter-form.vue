@@ -46,11 +46,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as LmsCourseChapterSaveReqVO
-    if (data.id) {
-      await updateChapter(data)
+    if (formData.value.id) {
+      await updateChapter(formData.value as LmsCourseChapterSaveReqVO)
     } else {
-      await createChapter(data)
+      await createChapter(formData.value as LmsCourseChapterSaveReqVO)
     }
     message.success('操作成功')
     dialogVisible.value = false

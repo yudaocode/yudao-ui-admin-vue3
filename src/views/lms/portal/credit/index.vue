@@ -14,8 +14,8 @@ const YEAR_COUNT = 5 // 可查询的最近年数
 
 const loading = ref(false)
 const currentYear = new Date().getFullYear()
-const queryParams = reactive({
-  creditYear: currentYear
+const queryParams = reactive<{ creditYear: number }>({
+  creditYear: currentYear // 学分年度
 })
 const queryFormRef = ref<FormInstance>()
 const summary = ref<LmsPortalCreditSummaryRespVO>()

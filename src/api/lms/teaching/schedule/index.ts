@@ -14,11 +14,11 @@ export interface LmsTeachingScheduleRespVO {
   id: number // 排课编号
   planId: number // 计划编号
   planName?: string // 计划名称
-  planStatus?: number // 计划状态
+  planStatus?: number // 计划状态，参见 LmsPlanStatusEnum 枚举
   courseId?: number // 关联课程编号
   courseName?: string // 关联课程名称
   title: string // 日程标题
-  type: number // 排课类型
+  type: number // 排课类型，参见 LmsPlanScheduleTypeEnum 枚举
   required: boolean // 是否必到场次
   startTime: Date // 开始时间
   endTime: Date // 结束时间
@@ -30,7 +30,7 @@ export interface LmsTeachingScheduleRespVO {
   replayUrl?: string // 回放地址
   signInStartTime?: Date // 签到开放时间
   signInEndTime?: Date // 签到关闭时间
-  status: number // 排课状态
+  status: number // 排课状态，参见 LmsPlanScheduleStatusEnum 枚举
 }
 
 /** LMS 签到口令 Response VO */
@@ -44,7 +44,7 @@ export interface LmsTeachingSignTokenRespVO {
 /** LMS 场次考勤分页 Request VO */
 export interface LmsTeachingAttendancePageReqVO extends PageParam {
   scheduleId: number // 排课编号
-  status?: number // 考勤状态，0 表示未签到
+  status?: number // 考勤状态，参见 LmsAttendanceStatusEnum 枚举，0 表示未签到
 }
 
 /** LMS 场次考勤 Response VO */
@@ -52,12 +52,12 @@ export interface LmsTeachingAttendanceRespVO {
   userId: number // 学员用户编号
   nickname?: string // 学员昵称
   deptName?: string // 部门名称
-  planUserStatus: number // 学员状态
-  status?: number // 考勤状态，为空表示未签到
+  planUserStatus: number // 学员状态，参见 LmsPlanUserStatusEnum 枚举
+  status?: number // 考勤状态，参见 LmsAttendanceStatusEnum 枚举，为空表示未签到
   signInTime?: Date // 签到时间
   signOutTime?: Date // 签退时间
   duration?: number // 参与时长，单位：秒
-  signType?: number // 签到方式
+  signType?: number // 签到方式，参见 LmsSignTypeEnum 枚举
   remark?: string // 修正说明
 }
 
@@ -99,7 +99,7 @@ export const getAttendancePage = async (params: LmsTeachingAttendancePageReqVO) 
   })
 }
 
-/** 更新场次考勤 */
+/** 更新考勤 */
 export const updateAttendance = async (data: LmsTeachingAttendanceUpdateReqVO) => {
   return await request.put<boolean>({ url: '/lms/teaching/schedule/update-attendance', data })
 }

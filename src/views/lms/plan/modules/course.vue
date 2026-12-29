@@ -65,6 +65,11 @@ function handleMove(index: number, offset: number) {
   list.value.splice(index + offset, 0, row)
 }
 
+/** 移除课程 */
+function handleRemove(index: number) {
+  list.value.splice(index, 1)
+}
+
 /** 保存课程 */
 async function handleSave() {
   if (props.plan.status === LmsPlanStatusEnum.PUBLISHED) {
@@ -83,7 +88,7 @@ async function handleSave() {
       courses: list.value.map((item) => ({
         courseId: item.courseId,
         required: item.required,
-        deadlineTime: item.deadlineTime || undefined
+        deadlineTime: item.deadlineTime
       }))
     })
     message.success('保存成功')
@@ -150,7 +155,7 @@ onMounted(getList)
         >
           下移
         </ElButton>
-        <ElButton link type="danger" @click="list.splice($index, 1)">移除</ElButton>
+        <ElButton link type="danger" @click="handleRemove($index)">移除</ElButton>
       </template>
     </ElTableColumn>
   </ElTable>

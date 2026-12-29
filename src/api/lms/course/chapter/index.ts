@@ -20,24 +20,24 @@ export interface LmsCourseChapterRespVO {
   lessons: LmsCourseLessonRespVO[] // 课时列表
 }
 
-/** 查询课程章节列表 */
+/** 查询课程大纲 */
 export const getChapterList = async (courseId: number) => {
   return await request.get<LmsCourseChapterRespVO[]>({
     url: '/lms/course-chapter/list?courseId=' + courseId
   })
 }
 
-/** 新增章节 */
+/** 新增课程章节 */
 export const createChapter = async (data: LmsCourseChapterSaveReqVO) => {
   return await request.post<number>({ url: '/lms/course-chapter/create', data })
 }
 
-/** 更新章节 */
+/** 更新课程章节 */
 export const updateChapter = async (data: LmsCourseChapterSaveReqVO) => {
   return await request.put<boolean>({ url: '/lms/course-chapter/update', data })
 }
 
-/** 删除章节 */
+/** 删除课程章节 */
 export const deleteChapter = async (id: number) => {
   return await request.delete<boolean>({ url: '/lms/course-chapter/delete?id=' + id })
 }

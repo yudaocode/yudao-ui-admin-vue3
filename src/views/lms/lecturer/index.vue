@@ -87,6 +87,11 @@ async function handleStatusChange(row: LmsLecturerRespVO) {
   await handleRefresh()
 }
 
+/** 讲师类型的显示文本 */
+function getLecturerTypeLabel(row: LmsLecturerRespVO) {
+  return LmsLecturerTypeOptions.find((item) => item.value === !row.userId)?.label ?? ''
+}
+
 /** 初始化 */
 onMounted(handleQuery)
 </script>
@@ -117,7 +122,6 @@ onMounted(handleQuery)
           clearable
           placeholder="请选择讲师类型"
         >
-          <!-- TODO DONE @AI：应该要枚举起来吧。；已提取为 LmsLecturerTypeOptions，列表与表单共用 -->
           <ElOption
             v-for="item in LmsLecturerTypeOptions"
             :key="item.label"
@@ -164,10 +168,10 @@ onMounted(handleQuery)
           </div>
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="类型" width="76">
+      <ElTableColumn align="center" label="类型" width="100">
         <template #default="{ row }">
           <ElTag :type="row.userId ? 'primary' : 'warning'">
-            {{ row.userId ? '内部' : '外聘' }}
+            {{ getLecturerTypeLabel(row) }}
           </ElTag>
         </template>
       </ElTableColumn>

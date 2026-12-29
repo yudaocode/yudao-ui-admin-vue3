@@ -39,6 +39,11 @@ async function getList() {
   }
 }
 
+/** 新增或编辑排课 */
+function handleForm(row?: LmsPlanScheduleRespVO) {
+  formRef.value?.open(props.plan, row)
+}
+
 /** 排课变更后刷新 */
 async function handleSuccess() {
   await getList()
@@ -80,7 +85,7 @@ onMounted(getList)
     class="mb-12px"
     plain
     type="primary"
-    @click="formRef?.open(plan)"
+    @click="handleForm()"
   >
     <Icon class="mr-5px" icon="ep:plus" />
     新增排课
@@ -114,12 +119,7 @@ onMounted(getList)
     <ElTableColumn v-if="editable" align="center" fixed="right" label="操作" width="160">
       <template #default="{ row }">
         <template v-if="row.status === LmsPlanScheduleStatusEnum.NORMAL">
-          <ElButton
-            v-hasPermi="['lms:plan:update']"
-            link
-            type="primary"
-            @click="formRef?.open(plan, row)"
-          >
+          <ElButton v-hasPermi="['lms:plan:update']" link type="primary" @click="handleForm(row)">
             编辑
           </ElButton>
           <ElButton v-hasPermi="['lms:plan:update']" link type="warning" @click="handleCancel(row)">

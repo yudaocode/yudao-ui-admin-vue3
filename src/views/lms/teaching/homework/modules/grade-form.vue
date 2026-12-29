@@ -17,8 +17,9 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const gradable = ref(false) // 是否可以批改，否则仅查看
+const title = computed(() => (gradable.value ? '批改作业' : '作业详情'))
+const formLoading = ref(false)
 const commentRequired = ref(false) // 评语是否必填，仅退回重交时必填
 const detailData = ref<LmsTeachingHomeworkDetailRespVO>()
 const defaultData: Partial<LmsTeachingHomeworkApproveReqVO> = {
@@ -72,8 +73,7 @@ async function submitForm(approve: boolean) {
     if (approve) {
       await approveHomework(formData.value as LmsTeachingHomeworkApproveReqVO)
     } else {
-      const { id, comment } = formData.value
-      await rejectHomework({ id, comment } as LmsTeachingHomeworkRejectReqVO)
+      await rejectHomework(formData.value as LmsTeachingHomeworkRejectReqVO)
     }
     message.success(approve ? '批改通过' : '已退回重交')
     dialogVisible.value = false
@@ -95,13 +95,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog
-    v-model="dialogVisible"
-    :title="gradable ? '批改作业' : '作业详情'"
-    max-height="65vh"
-    scroll
-    width="800"
-  >
+  <Dialog v-model="dialogVisible" :title="title" max-height="65vh" scroll width="800">
     <div v-loading="formLoading" class="min-h-200px" data-testid="lms-thw-grade-dialog">
       <template v-if="detailData">
         <ElDescriptions :column="2" border class="mb-16px">

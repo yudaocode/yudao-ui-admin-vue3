@@ -27,7 +27,7 @@ export interface LmsHomeworkRespVO {
   content?: string // 学员提交正文
   attachments?: LmsFileRespVO[] // 提交附件
   submitTime: Date // 提交时间
-  status: number // 作业状态
+  status: number // 作业状态，参见 LmsHomeworkStatusEnum 枚举
   score?: number // 得分
   comment?: string // 批改评语
   graderUserId?: number // 批改人用户编号

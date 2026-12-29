@@ -43,16 +43,16 @@ export interface LmsPlanRespVO {
   content?: string // 计划图文详情
   notice?: string // 班务公告
   noticeTime?: Date // 班务公告发布时间
-  trainMode: number // 培训方式
+  trainMode: number // 培训方式，参见 LmsPlanTrainModeEnum 枚举
   startTime: Date // 开始时间
   endTime: Date // 结束时间
-  status: number // 计划状态
+  status: number // 计划状态，参见 LmsPlanStatusEnum 枚举
   publishTime?: Date // 发布时间
-  joinMode: number // 入班方式
+  joinMode: number // 入班方式，参见 LmsPlanJoinModeEnum 枚举
   enrollEndTime?: Date // 报名截止时间
   maxCount: number // 名额上限
   enrolledCount: number // 已占名额人数
-  scopeType: number // 人群范围
+  scopeType: number // 人群范围，参见 LmsPlanScopeTypeEnum 枚举
   scopeIds?: number[] // 部门或岗位编号列表
   enforceCourseOrder: boolean // 是否必修课按序解锁
   certificateTemplateId: number // 结业证书模板编号

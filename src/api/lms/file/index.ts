@@ -11,5 +11,5 @@ export interface LmsFileRespVO {
   name: string // 文件名
   fileSize?: number // 文件大小，单位：字节
   extension?: string // 文件扩展名
-  url?: string // 文件访问地址
+  url: string // 文件访问地址
 }

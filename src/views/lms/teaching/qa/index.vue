@@ -1,6 +1,5 @@
 <!-- 学员答疑列表页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；已改为 teaching/qa/index.vue，回复弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type { LmsCourseQaRespVO, LmsTeachingQaPageReqVO } from '@/api/lms/teaching/qa'
@@ -178,9 +177,15 @@ onMounted(handleQuery)
         <template #default="{ row }">
           <ElTag v-if="row.top" class="mr-4px" size="small" type="danger">置顶</ElTag>
           <ElTag v-if="row.hidden" class="mr-4px" size="small" type="info">已隐藏</ElTag>
-          <ElLink type="primary" underline="never" @click="handleView(row)">
+          <ElLink
+            v-if="checkPermi(['lms:teaching-qa:query'])"
+            type="primary"
+            underline="never"
+            @click="handleView(row)"
+          >
             <span class="break-all">{{ row.content }}</span>
           </ElLink>
+          <span v-else class="break-all">{{ row.content }}</span>
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="提问人" prop="nickname" width="100" />

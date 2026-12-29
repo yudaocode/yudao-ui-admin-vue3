@@ -17,7 +17,7 @@ defineOptions({ name: 'LmsCoursePreview' })
 const message = useMessage()
 const { push, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
-const courseId = parseId(useRoute().query.id)!
+const courseId = parseId(useRoute().query.id)
 
 const loading = ref(false)
 const course = ref<LmsCourseRespVO>()

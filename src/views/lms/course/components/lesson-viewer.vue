@@ -1,6 +1,7 @@
 <!-- 课时内容查看器：视频、音频、PDF、图文、外链与作业要求 -->
 <script lang="ts" setup>
 import { FilePreview } from '@/components/file-preview'
+import { HTTP_URL_REGEX } from '@/utils'
 import { LmsLessonTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'LmsLessonViewer' })
@@ -40,17 +41,7 @@ const mediaError = ref(false)
 const isMedia = computed(
   () => props.type === LmsLessonTypeEnum.VIDEO || props.type === LmsLessonTypeEnum.AUDIO
 )
-const safeLinkUrl = computed(() => {
-  if (!props.url) {
-    return ''
-  }
-  try {
-    const { protocol, href } = new URL(props.url)
-    return ['http:', 'https:'].includes(protocol) ? href : ''
-  } catch {
-    return ''
-  }
-}) // 外链地址，仅放行 http、https 协议
+const safeLinkUrl = computed(() => (props.url && HTTP_URL_REGEX.test(props.url) ? props.url : '')) // 外链地址，仅放行 http、https 协议
 let currentSeconds = 0 // 最近一次正常播放到的秒数
 let reachedSeconds = 0 // 本次允许跳转到的最远秒数
 

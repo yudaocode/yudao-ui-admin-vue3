@@ -1,6 +1,5 @@
 <!-- 课时学习明细弹窗 -->
 <script lang="ts" setup>
-// TODO DONE @AI：想了下，要不抽屉都想改成 model 把。；已改为 Dialog 弹窗，LMS 其余 3 个抽屉同步改造
 import type { LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
 import type { LmsLessonRecordRespVO } from '@/api/lms/study/lesson-record'
 

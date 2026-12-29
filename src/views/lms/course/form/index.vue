@@ -31,7 +31,8 @@ interface OutlineNode {
 const message = useMessage()
 const { push, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
-const courseId = parseId(useRoute().query.id)!
+const courseId = parseId(useRoute().query.id)
+const defaultProps = { label: 'name', children: 'children' } // 大纲树的字段映射
 
 const loading = ref(false)
 const course = ref<LmsCourseRespVO>()
@@ -44,6 +45,9 @@ const chapterFormRef = ref<InstanceType<typeof ChapterForm>>()
 
 /** 加载课程大纲 */
 async function getOutline() {
+  if (!courseId) {
+    return
+  }
   loading.value = true
   try {
     chapters.value = await getChapterList(courseId)
@@ -92,6 +96,9 @@ function checkSortSaved() {
 
 /** 保存大纲排序 */
 async function handleSaveSort() {
+  if (!courseId) {
+    return
+  }
   loading.value = true
   try {
     await updateCourseOutlineSort({
@@ -110,7 +117,7 @@ async function handleSaveSort() {
 
 /** 新增或编辑章节 */
 function handleChapterForm(id?: number) {
-  if (checkSortSaved()) {
+  if (courseId && checkSortSaved()) {
     chapterFormRef.value?.open(
       courseId,
       chapters.value.find((item) => item.id === id)
@@ -239,7 +246,7 @@ onMounted(async () => {
             :allow-drop="allowDrop"
             :data="outline"
             :expand-on-click-node="false"
-            :props="{ label: 'name', children: 'children' }"
+            :props="defaultProps"
             default-expand-all
             draggable
             empty-text="暂无章节，请先新增章节"
@@ -281,7 +288,7 @@ onMounted(async () => {
     <ElCol :md="15" :xs="24">
       <ContentWrap data-testid="lms-lesson-form">
         <LessonForm
-          v-if="currentLesson"
+          v-if="currentLesson && courseId"
           :id="currentLesson.id"
           :key="`${currentLesson.chapterId}-${currentLesson.id ?? 'new'}`"
           :chapter-id="currentLesson.chapterId"
@@ -293,7 +300,7 @@ onMounted(async () => {
       </ContentWrap>
     </ElCol>
   </ElRow>
-  <!-- TODO DONE @AI：这里是不是缺了一个弹窗之类的注释噢？如果没有，补充下；agents md 漏了么？；已补充注释，AGENTS.md 已有该约束 -->
+
   <!-- 表单弹窗：新增/修改章节 -->
   <ChapterForm ref="chapterFormRef" @success="getOutline" />
 </template>

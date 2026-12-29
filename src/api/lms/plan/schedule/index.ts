@@ -26,7 +26,7 @@ export interface LmsPlanScheduleRespVO {
   courseId?: number // 关联课程编号
   courseName?: string // 关联课程名称
   title: string // 日程标题
-  type: number // 排课类型
+  type: number // 排课类型，参见 LmsPlanScheduleTypeEnum 枚举
   required: boolean // 是否必到场次
   startTime: Date // 开始时间
   endTime: Date // 结束时间
@@ -39,7 +39,7 @@ export interface LmsPlanScheduleRespVO {
   signInStartTime?: Date // 签到开放时间
   signInEndTime?: Date // 签到关闭时间
   lateMinutes?: number // 迟到宽限，单位：分钟
-  status: number // 排课状态
+  status: number // 排课状态，参见 LmsPlanScheduleStatusEnum 枚举
 }
 
 /** 查询排课列表 */

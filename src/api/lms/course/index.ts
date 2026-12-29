@@ -41,7 +41,7 @@ export interface LmsCourseRespVO {
   coverUrl?: string // 封面图地址
   introduction?: string // 课程短简介
   description?: string // 课程详情，富文本
-  status: number // 课程状态
+  status: number // 课程状态，参见 LmsCourseStatusEnum 枚举
   publishTime?: Date // 最近发布时间
   disableSelfLearning: boolean // 是否禁止自主选课
   sequential: boolean // 是否按顺序解锁课时
@@ -108,7 +108,7 @@ export const deleteCourse = async (id: number) => {
   return await request.delete<boolean>({ url: '/lms/course/delete?id=' + id })
 }
 
-/** 保存课程大纲排序 */
+/** 更新课程大纲排序 */
 export const updateCourseOutlineSort = async (data: LmsCourseOutlineSortReqVO) => {
   return await request.put<boolean>({ url: '/lms/course/update-outline-sort', data })
 }

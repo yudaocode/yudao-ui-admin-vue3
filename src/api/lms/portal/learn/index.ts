@@ -9,7 +9,7 @@ export interface LmsPortalLearnRespVO {
   courseName: string // 课程名称
   planId: number // 计划编号，0 表示自主选课
   status: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
-  progress: number // 进度百分比
+  progress: number // 课程进度，单位：%
   allowDrag: boolean // 是否允许拖动进度
   allowSpeed: boolean // 是否允许倍速播放
   lastLessonId?: number // 最近学习课时编号
@@ -22,7 +22,7 @@ export interface LmsPortalLearnRespVO {
       name: string // 课时名称
       type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
       duration?: number // 音视频时长，单位：秒
-      progress: number // 学习进度百分比
+      progress: number // 学习进度，单位：%
       finished: boolean // 是否完成
       locked: boolean // 是否未解锁
     }[] // 课时列表
@@ -39,7 +39,7 @@ export interface LmsPortalLessonRespVO {
   duration?: number // 音视频时长，单位：秒
   maxWatchedPosition?: number // 最远观看位置，单位：秒
   lastPosition?: number // 续播位置，单位：秒
-  progress: number // 学习进度百分比
+  progress: number // 学习进度，单位：%
   finished: boolean // 是否完成
 }
 
@@ -54,9 +54,9 @@ export interface LmsPortalHeartbeatReqVO {
 /** LMS 学习心跳 Response VO */
 export interface LmsPortalHeartbeatRespVO {
   maxWatchedPosition: number // 最远观看位置，单位：秒
-  progress: number // 课时学习进度百分比
+  progress: number // 课时学习进度，单位：%
   finished: boolean // 课时是否完成
-  enrollmentProgress: number // 课程进度百分比
+  enrollmentProgress: number // 课程进度，单位：%
   enrollmentStatus: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
 }
 
@@ -66,7 +66,7 @@ export interface LmsPortalLessonCompleteReqVO {
   lessonId: number // 课时编号
 }
 
-/** 查询学习信息与大纲 */
+/** 查询选课的学习信息 */
 export const getLearn = async (enrollmentId: number) => {
   return await request.get<LmsPortalLearnRespVO>({
     url: '/lms/portal/learn/get?id=' + enrollmentId

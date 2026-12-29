@@ -24,12 +24,12 @@ export interface LmsPlanCourseRespVO {
   deadlineTime?: Date // 课程截止时间
 }
 
-/** 查询计划课程列表 */
+/** 查询培训计划课程列表 */
 export const getPlanCourseList = async (planId: number) => {
   return await request.get<LmsPlanCourseRespVO[]>({ url: '/lms/plan-course/list?planId=' + planId })
 }
 
-/** 更新计划课程列表 */
+/** 更新培训计划课程列表 */
 export const updatePlanCourseList = async (data: LmsPlanCourseSaveReqVO) => {
   return await request.put<boolean>({ url: '/lms/plan-course/update', data })
 }

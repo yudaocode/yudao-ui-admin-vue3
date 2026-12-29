@@ -1,6 +1,5 @@
 <!-- 作业批改列表页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；已改为 teaching/homework/index.vue，批改弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type { LmsHomeworkRespVO, LmsTeachingHomeworkPageReqVO } from '@/api/lms/teaching/homework'
@@ -163,9 +162,15 @@ onMounted(handleQuery)
       <ElTableColumn label="课程" min-width="160" prop="courseName" show-overflow-tooltip />
       <ElTableColumn label="作业" min-width="160" show-overflow-tooltip>
         <template #default="{ row }">
-          <ElLink type="primary" underline="never" @click="handleView(row)">
+          <ElLink
+            v-if="checkPermi(['lms:teaching-homework:query'])"
+            type="primary"
+            underline="never"
+            @click="handleView(row)"
+          >
             {{ row.lessonName }}
           </ElLink>
+          <span v-else>{{ row.lessonName }}</span>
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="轮次" width="90">

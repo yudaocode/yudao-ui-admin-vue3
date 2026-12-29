@@ -4,14 +4,15 @@ import type { LmsPlanCourseRespVO } from '@/api/lms/plan/course'
 
 import { getPlanCourseList } from '@/api/lms/plan/course'
 
-defineOptions({ name: 'LmsPlanCourseSelect' })
+defineOptions({ name: 'LmsPlanCourseSelect', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
+    clearable?: boolean // 是否可清空
     placeholder?: string // 占位文字
     planId?: number // 计划编号，为空时没有选项
   }>(),
-  { placeholder: '请选择课程', planId: undefined }
+  { clearable: true, placeholder: '请选择课程', planId: undefined }
 )
 const modelValue = defineModel<number>() // 课程编号
 
@@ -32,12 +33,27 @@ async function getList() {
   }
 }
 
+/** 获取课程名称 */
+function format(value?: number) {
+  return list.value.find((item) => item.courseId === value)?.courseName ?? ''
+}
+
 /** 计划变化时，重新加载课程 */
 watch(() => props.planId, getList, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
-  <ElSelect v-model="modelValue" :loading="loading" :placeholder="placeholder" clearable filterable>
+  <ElSelect
+    v-model="modelValue"
+    :clearable="clearable"
+    :loading="loading"
+    :placeholder="placeholder"
+    filterable
+    v-bind="$attrs"
+  >
     <ElOption
       v-for="item in list"
       :key="item.courseId"

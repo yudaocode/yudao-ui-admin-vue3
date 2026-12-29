@@ -10,9 +10,9 @@ defineOptions({ name: 'LmsCategorySelect', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
-    clearable?: boolean
+    clearable?: boolean // 是否可清空
     disableInactive?: boolean // 是否将停用分类置底并禁用
-    placeholder?: string
+    placeholder?: string // 占位文字
     showRoot?: boolean // 是否展示「顶级分类」根节点，用于选择上级分类
     status?: number // 只查询指定状态的分类，不传时查询全部
   }>(),

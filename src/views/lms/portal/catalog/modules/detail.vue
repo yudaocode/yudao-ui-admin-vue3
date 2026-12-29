@@ -1,6 +1,5 @@
 <!-- 选课报名详情弹窗：课程选课与计划报名 -->
 <script lang="ts" setup>
-// TODO DONE @AI：是不是弹窗先；已改为 Dialog 弹窗，文件改名为 detail.vue
 import type { LmsPortalCourseRespVO, LmsPortalPlanCatalogRespVO } from '@/api/lms/portal/catalog'
 
 import {

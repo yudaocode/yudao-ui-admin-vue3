@@ -8,6 +8,7 @@ import type {
 } from '@/api/lms/teaching/schedule'
 
 import { updateAttendance } from '@/api/lms/teaching/schedule'
+import { cloneDeep } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -21,10 +22,11 @@ const formLoading = ref(false)
 const nicknames = ref('') // 被修改的学员昵称，多人时使用顿号分隔
 const defaultData: Partial<LmsTeachingAttendanceUpdateReqVO> = {
   scheduleId: undefined,
+  userIds: [],
   status: undefined,
   remark: ''
 }
-const formData = ref<Partial<LmsTeachingAttendanceUpdateReqVO>>({ ...defaultData, userIds: [] })
+const formData = ref<Partial<LmsTeachingAttendanceUpdateReqVO>>(cloneDeep(defaultData))
 const formRules = reactive<FormRules>({
   status: [{ required: true, message: '考勤状态不能为空', trigger: 'change' }]
 })
@@ -63,7 +65,7 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = { ...defaultData, userIds: [] }
+  formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
 }
 

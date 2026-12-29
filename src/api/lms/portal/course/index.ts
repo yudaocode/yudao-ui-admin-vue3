@@ -17,7 +17,7 @@ export interface LmsPortalMyCourseRespVO {
   planId: number // 计划编号，0 表示自主选课
   planName?: string // 计划名称
   status: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
-  progress: number // 进度百分比
+  progress: number // 学习进度，单位：%
   finishedLessonCount: number // 完成课时数
   lastLessonId?: number // 最近学习课时编号
   deadline?: Date // 截止时间

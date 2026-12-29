@@ -70,7 +70,6 @@ defineExpose({ handleRefresh })
 <template>
   <div v-loading="loading" class="min-h-300px" data-testid="lms-catalog-courses">
     <!-- 搜索 -->
-    <!-- TODO DONE @AI：应该回到 label 里；保持搜索的风格一致性；其它 portal 也是类似噢；已改为带 label 的标准搜索表单，培训报名、我的课程、我的计划、我的学分与课程答疑同步调整 -->
     <ElForm ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
       <ElFormItem label="课程名称" prop="name">
         <ElInput

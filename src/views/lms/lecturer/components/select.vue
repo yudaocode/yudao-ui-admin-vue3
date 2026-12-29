@@ -9,9 +9,9 @@ defineOptions({ name: 'LmsLecturerSelect', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
-    clearable?: boolean
+    clearable?: boolean // 是否可清空
     disableInactive?: boolean // 是否将停用讲师置底并禁用
-    placeholder?: string
+    placeholder?: string // 占位文字
     status?: number // 只查询指定状态的讲师，不传时查询全部
   }>(),
   {
@@ -25,7 +25,7 @@ const modelValue = defineModel<number | number[]>() // 讲师编号，多选时�
 
 const lecturerList = ref<(LmsLecturerRespVO & { disabled?: boolean })[]>([])
 
-/** 获得讲师的显示文本 */
+/** 获取讲师的显示文本 */
 function getLabel(lecturer: LmsLecturerRespVO) {
   return lecturer.position ? `${lecturer.name}（${lecturer.position}）` : lecturer.name
 }

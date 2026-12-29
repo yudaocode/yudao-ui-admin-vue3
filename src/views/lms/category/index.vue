@@ -134,7 +134,6 @@ onMounted(handleQuery)
   </ContentWrap>
 
   <!-- 列表 -->
-  <!-- TODO DONE @AI：按照列来？检查下；已按要求改为独立「课程分类」树表菜单页，各字段按列展示，课程页左侧筛选树拆分为 components/tree-select.vue -->
   <ContentWrap data-testid="lms-category-table">
     <ElTable
       ref="tableRef"

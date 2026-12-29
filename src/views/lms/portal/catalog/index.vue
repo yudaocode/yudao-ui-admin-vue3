@@ -1,6 +1,5 @@
 <!-- 选课报名页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：两个 tabs 需要分开噢；这样更好维护噢；已拆为 modules/course-tab.vue 与 modules/plan-tab.vue，本页只负责切换与详情弹窗
 import CourseTab from './modules/course-tab.vue'
 import CatalogDetail from './modules/detail.vue'
 import PlanTab from './modules/plan-tab.vue'

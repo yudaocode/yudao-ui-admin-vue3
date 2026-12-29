@@ -17,7 +17,7 @@ const status = computed(() =>
   certificate.value ? LMS_CERTIFICATE_VERIFY_STATUS_MAP[certificate.value.status] : undefined
 )
 
-/** 查询证书；验真码不存在或请求过于频繁时，由请求层提示原因 */
+/** 查询证书 */
 async function getCertificate() {
   loading.value = true
   certificate.value = undefined

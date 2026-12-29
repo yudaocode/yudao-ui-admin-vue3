@@ -1,6 +1,5 @@
 import request from '@/config/axios'
 
-// TODO DONE @AI：VO 字段统一补充尾注释，对齐 System User API 风格。
 /** OA 考勤 Response VO */
 export interface OaAttendanceRespVO {
   id: number // 考勤记录编号

@@ -6,6 +6,7 @@ import type { LmsPlanSaveReqVO } from '@/api/lms/plan'
 
 import { createPlan, getPlan, updatePlan } from '@/api/lms/plan'
 import { ImageUpload } from '@/components/upload'
+import { cloneDeep } from '@/utils'
 import {
   DICT_TYPE,
   LmsPlanJoinModeEnum,
@@ -43,12 +44,13 @@ const defaultData: Partial<LmsPlanSaveReqVO> = {
   enrollEndTime: undefined,
   maxCount: 0,
   scopeType: LmsPlanScopeTypeEnum.ALL,
+  scopeIds: [],
   enforceCourseOrder: false,
   certificateTemplateId: 0,
   certificateValidDays: 0,
   ownerUserId: undefined
 }
-const formData = ref<Partial<LmsPlanSaveReqVO>>({ ...defaultData, scopeIds: [] })
+const formData = ref<Partial<LmsPlanSaveReqVO>>(cloneDeep(defaultData))
 const isScoped = computed(
   () =>
     formData.value.scopeType === LmsPlanScopeTypeEnum.DEPT ||
@@ -71,11 +73,24 @@ const formRules = reactive<FormRules>({
     }
   ],
   joinMode: [{ required: true, message: '入班方式不能为空', trigger: 'change' }],
+  enrollEndTime: [
+    {
+      validator: (_rule, value, callback) => {
+        const endTime = formData.value.endTime
+        callback(
+          value && endTime && value > endTime ? new Error('报名截止不能晚于结束时间') : undefined
+        )
+      },
+      trigger: 'change'
+    }
+  ],
   scopeType: [{ required: true, message: '人群范围不能为空', trigger: 'change' }],
   scopeIds: [
     { required: true, type: 'array', min: 1, message: '请选择部门或岗位', trigger: 'change' }
   ],
-  maxCount: [{ required: true, message: '名额上限不能为空', trigger: 'blur' }]
+  maxCount: [{ required: true, message: '名额上限不能为空', trigger: 'blur' }],
+  certificateTemplateId: [{ required: true, message: '结业证书不能为空', trigger: 'change' }],
+  certificateValidDays: [{ required: true, message: '证书有效天数不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
@@ -96,9 +111,8 @@ async function open(id?: number) {
       return
     }
     locked.value = plan.status !== LmsPlanStatusEnum.DRAFT
-    formData.value = plan
     // 分类为 0 表示未分类，回显时置空
-    formData.value.categoryId = plan.categoryId || undefined
+    formData.value = { ...plan, categoryId: plan.categoryId === 0 ? undefined : plan.categoryId }
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -143,7 +157,7 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   locked.value = false
-  formData.value = { ...defaultData, scopeIds: [] }
+  formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
 }
 
@@ -321,7 +335,7 @@ defineExpose({ open })
         <ElCol :span="12">
           <ElFormItem label="证书有效天数" prop="certificateValidDays">
             <template #label>
-              <Tooltip message="0 表示永久" title="证书有效天数" />
+              <Tooltip message="单位：天，0 表示永久有效" title="证书有效天数" />
             </template>
             <ElInputNumber
               v-model="formData.certificateValidDays"

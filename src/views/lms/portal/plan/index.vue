@@ -5,9 +5,14 @@ import type { FormInstance } from 'element-plus'
 import type { LmsPortalPlanPageReqVO, LmsPortalPlanRespVO } from '@/api/lms/portal/plan'
 
 import { getMyPlanPage } from '@/api/lms/portal/plan'
-import { DICT_TYPE, LmsPlanScheduleStatusEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  LMS_ATTENDANCE_UNSIGNED_OPTION,
+  LmsPlanScheduleStatusEnum
+} from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+import { isOpenableUrl } from '@/utils/url'
 
 import SignInDialog from './modules/sign-in-dialog.vue'
 
@@ -25,6 +30,7 @@ const queryParams = reactive<LmsPortalPlanPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const signInRef = ref<InstanceType<typeof SignInDialog>>()
+let activated = false // 是否已首次激活；首次进入由 onMounted 加载，避免重复请求
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -52,7 +58,15 @@ async function handleReset() {
 
 /** 初始化 */
 onMounted(handleQuery)
-onActivated(handleRefresh)
+
+/** 从缓存页面返回时刷新列表 */
+onActivated(() => {
+  if (!activated) {
+    activated = true
+    return
+  }
+  handleRefresh()
+})
 </script>
 
 <template>
@@ -164,11 +178,11 @@ onActivated(handleRefresh)
         <ElTableColumn align="center" label="考勤" width="100">
           <template #default="{ row }">
             <DictTag
-              v-if="row.attendanceStatus"
+              v-if="row.attendanceStatus != null"
               :type="DICT_TYPE.LMS_ATTENDANCE_STATUS"
               :value="row.attendanceStatus"
             />
-            <span v-else>{{ row.required ? '未签到' : '选到' }}</span>
+            <span v-else>{{ LMS_ATTENDANCE_UNSIGNED_OPTION.label }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn align="center" label="操作" width="170">
@@ -179,7 +193,7 @@ onActivated(handleRefresh)
                 签到
               </ElButton>
               <ElLink
-                v-if="row.joinUrl"
+                v-if="isOpenableUrl(row.joinUrl)"
                 :href="row.joinUrl"
                 rel="noopener noreferrer"
                 target="_blank"
@@ -189,7 +203,7 @@ onActivated(handleRefresh)
                 进入直播
               </ElLink>
               <ElLink
-                v-if="row.replayUrl"
+                v-if="isOpenableUrl(row.replayUrl)"
                 :href="row.replayUrl"
                 class="ml-8px"
                 rel="noopener noreferrer"

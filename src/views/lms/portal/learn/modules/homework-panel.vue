@@ -6,24 +6,32 @@ import type { LmsPortalHomeworkRespVO } from '@/api/lms/portal/homework'
 
 import { getMyHomework, submitHomework } from '@/api/lms/portal/homework'
 import { FileUpload } from '@/components/upload'
+import { cloneDeep } from '@/utils'
 import { HomeworkHistory } from '@/views/lms/teaching/components'
 import { buildAttachment } from '@/views/lms/utils'
 
 defineOptions({ name: 'LmsPortalHomeworkPanel' })
 
-const props = defineProps<{ enrollmentId: number; lessonId: number }>()
+const props = defineProps<{
+  enrollmentId: number // 选课编号
+  lessonId: number // 作业课时编号
+}>()
 
 const message = useMessage()
 
 const loading = ref(false)
 const homework = ref<LmsPortalHomeworkRespVO>()
-const formData = ref<{ content: string; urls: string[] }>({ content: '', urls: [] })
+const defaultData = {
+  content: '', // 作业内容
+  urls: [] as string[] // 附件地址
+}
+const formData = ref(cloneDeep(defaultData))
 const formRules = reactive<FormRules>({
   content: [
     {
       validator: (_rule, value, callback) =>
         callback(
-          /\S/.test(value) || formData.value.urls.length > 0
+          Boolean(value && /\S/.test(value)) || formData.value.urls.length > 0
             ? undefined
             : new Error('请填写作业内容或上传附件')
         ),
@@ -72,11 +80,17 @@ async function submitForm() {
       }))
     })
     message.success('提交成功，请等待讲师批改')
-    formData.value = { content: '', urls: [] }
+    resetForm()
     await getDetail()
   } finally {
     loading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = cloneDeep(defaultData)
+  formRef.value?.resetFields()
 }
 
 /** 初始化 */

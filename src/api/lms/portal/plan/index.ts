@@ -19,7 +19,7 @@ export interface LmsPortalPlanRespVO {
   planStatus: number // 计划状态，参见 LmsPlanStatusEnum 枚举
   status: number // 学员状态，参见 LmsPlanUserStatusEnum 枚举
   source: number // 入班来源，参见 LmsPlanUserSourceEnum 枚举
-  progress: number // 必修进度
+  progress: number // 必修进度，单位：%
   finishTime?: Date // 结业时间
   courses: {
     courseId: number // 课程编号
@@ -27,7 +27,7 @@ export interface LmsPortalPlanRespVO {
     required: boolean // 是否必修
     enrollmentId?: number // 选课编号
     status?: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
-    progress?: number // 进度百分比
+    progress?: number // 学习进度，单位：%
   }[] // 课程清单
   schedules: {
     id: number // 排课编号

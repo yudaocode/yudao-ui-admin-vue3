@@ -16,13 +16,13 @@ export interface LmsPlanUserRespVO {
   nickname?: string // 学员昵称
   deptId?: number // 入班时部门编号
   deptName?: string // 部门名称
-  source: number // 来源
-  status: number // 学员状态
+  source: number // 来源，参见 LmsPlanUserSourceEnum 枚举
+  status: number // 学员状态，参见 LmsPlanUserStatusEnum 枚举
   enrollTime: Date // 最近入班时间
   quitTime?: Date // 退班时间
   quitReason?: string // 退班原因
   lastRemindTime?: Date // 最近催学时间
-  progress: number // 必修进度
+  progress: number // 必修进度，单位：%
   finishTime?: Date // 结业时间
 }
 
@@ -44,7 +44,7 @@ export interface LmsPlanUserUrgeReqVO {
   userIds?: number[] // 学员用户编号列表，为空时催学全部在训学员
 }
 
-/** 查询计划学员分页 */
+/** 查询培训计划学员分页 */
 export const getPlanUserPage = async (params: LmsPlanUserPageReqVO) => {
   return await request.get<PageResult<LmsPlanUserRespVO>>({ url: '/lms/plan-user/page', params })
 }

@@ -1,6 +1,5 @@
 <!-- 场次考勤弹窗 -->
 <script lang="ts" setup>
-// TODO DONE @AI：我们项目里，一般使用弹窗；不过这个可以保留下，后续我们总结下，哪些适合抽屉，哪些适合弹窗；按 2026-12-28 新规统一使用弹窗，已改为 Dialog
 import type {
   LmsTeachingAttendancePageReqVO,
   LmsTeachingAttendanceRespVO,
@@ -9,7 +8,7 @@ import type {
 
 import { getAttendancePage } from '@/api/lms/teaching/schedule'
 import { DICT_TYPE, LMS_ATTENDANCE_UNSIGNED_OPTION } from '@/utils/constants'
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatSeconds } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 
@@ -153,7 +152,7 @@ defineExpose({ open })
         </ElTableColumn>
         <ElTableColumn align="center" label="参与时长" width="100">
           <template #default="{ row }">
-            {{ row.duration ? `${Math.floor(row.duration / 60)} 分钟` : '' }}
+            {{ row.duration != null ? formatSeconds(row.duration) : '' }}
           </template>
         </ElTableColumn>
         <ElTableColumn label="修正说明" min-width="120" prop="remark" show-overflow-tooltip />

@@ -1,6 +1,5 @@
 <!-- 课时学习页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：搜索要调整噢。其它类似也是噢；本页答疑面板的课时筛选已放入带 label 的搜索表单，选课报名、我的课程、我的计划、我的学分同步调整
 import type {
   LmsPortalHeartbeatRespVO,
   LmsPortalLearnRespVO,
@@ -27,7 +26,7 @@ const HEARTBEAT_INTERVAL = 30_000 // 心跳间隔，单位：毫秒
 const message = useMessage()
 const { back, push, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
-const enrollmentId = parseId(useRoute().query.id)! // 选课编号
+const enrollmentId = parseId(useRoute().query.id) // 选课编号，参数无效时为空
 
 const loading = ref(false)
 const lessonLoading = ref(false)
@@ -48,6 +47,9 @@ const canViewCourse = computed(() => checkPermi(['lms:portal-course:query'])) //
 
 /** 加载学习信息 */
 async function getDetail() {
+  if (!enrollmentId) {
+    return
+  }
   loading.value = true
   try {
     learn.value = await getLearn(enrollmentId)
@@ -64,7 +66,7 @@ async function getDetail() {
 /** 选择课时 */
 async function handleSelect(id: number) {
   const target = lessons.value.find((item) => item.id === id)
-  if (!target || id === lessonId.value) {
+  if (!enrollmentId || !target || id === lessonId.value) {
     return
   }
   if (target.locked) {
@@ -79,15 +81,9 @@ async function handleSelect(id: number) {
   lesson.value = undefined
   lessonLoading.value = true
   try {
-    const data = await getLearnLesson(enrollmentId, id)
-    // 加载期间已切换课时的，丢弃旧结果
-    if (lessonId.value === id) {
-      lesson.value = data
-    }
+    lesson.value = await getLearnLesson(enrollmentId, id)
   } finally {
-    if (lessonId.value === id) {
-      lessonLoading.value = false
-    }
+    lessonLoading.value = false
   }
 }
 
@@ -105,7 +101,7 @@ function handlePlay(seconds: number, watchedSeconds: number) {
 async function flushProgress() {
   const id = lesson.value?.id
   const watchedSeconds = Math.round(pending.watchedSeconds)
-  if (!id || watchedSeconds <= 0) {
+  if (!enrollmentId || !id || watchedSeconds <= 0) {
     return
   }
   // 发送前先扣减，请求期间新增的时长留到下次上报
@@ -158,7 +154,10 @@ useIntervalFn(flushProgress, HEARTBEAT_INTERVAL)
 
 /** 完成 PDF、图文或外链课时 */
 async function handleComplete() {
-  const id = lesson.value!.id
+  const id = lesson.value?.id
+  if (!enrollmentId || !id) {
+    return
+  }
   lessonLoading.value = true
   try {
     await completeLesson({ enrollmentId, lessonId: id })
@@ -221,7 +220,7 @@ onBeforeUnmount(flushProgress)
       </template>
     </ElResult>
   </ContentWrap>
-  <ElRow v-else :gutter="16">
+  <ElRow v-else-if="enrollmentId" :gutter="16">
     <ElCol :md="17" :xs="24">
       <!-- 课时内容 -->
       <ContentWrap>
@@ -248,7 +247,7 @@ onBeforeUnmount(flushProgress)
               @play="handlePlay"
             />
             <p v-if="isMedia" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
-              学习进度每 30 秒同步一次，观看达到 90% 自动完成
+              学习进度每 {{ HEARTBEAT_INTERVAL / 1000 }} 秒同步一次，观看达到 90% 自动完成
             </p>
             <HomeworkPanel
               v-else-if="lesson.type === LmsLessonTypeEnum.HOMEWORK"

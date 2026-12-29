@@ -4,7 +4,7 @@ import type { LmsCertificateRespVO } from '@/api/lms/certificate/record'
 
 import { getMyCertificatePage } from '@/api/lms/portal/certificate'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
+import { dateColumnFormatter, formatDate } from '@/utils/date'
 import { CertificateCard } from '@/views/lms/certificate/components'
 
 defineOptions({ name: 'LmsPortalCertificate' })
@@ -56,9 +56,13 @@ onMounted(handleRefresh)
       <ElTableColumn label="培训内容" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">{{ row.courseTitle || row.planTitle }}</template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="发证日期" width="120">
-        <template #default="{ row }">{{ formatDate(row.issueTime) }}</template>
-      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateColumnFormatter"
+        align="center"
+        label="发证日期"
+        prop="issueTime"
+        width="120"
+      />
       <ElTableColumn align="center" label="有效期至" width="120">
         <template #default="{ row }">
           {{ formatDate(row.expireTime, 'YYYY-MM-DD', '永久有效') }}

@@ -82,12 +82,12 @@ export const revokeCertificate = async (data: LmsCertificateRevokeReqVO) => {
   return await request.put<boolean>({ url: '/lms/certificate/revoke', data })
 }
 
-/** 恢复已撤销的证书 */
+/** 恢复证书 */
 export const restoreCertificate = async (id: number) => {
   return await request.put<boolean>({ url: '/lms/certificate/restore?id=' + id })
 }
 
-/** 公开验真证书 */
+/** 证书验真 */
 export const verifyCertificate = async (verifyCode: string) => {
   return await request.get<LmsCertificateVerifyRespVO>({
     url: '/lms/certificate/verify',

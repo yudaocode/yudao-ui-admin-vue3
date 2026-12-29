@@ -1,6 +1,5 @@
 <!-- 授课安排列表页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；已改为 teaching/schedule/index.vue，考勤与签到码弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type {
@@ -11,6 +10,7 @@ import type {
 import { ElMessageBox } from 'element-plus'
 
 import { getTeachingSchedulePage, updateReplay } from '@/api/lms/teaching/schedule'
+import { HTTP_URL_REGEX } from '@/utils'
 import {
   DICT_TYPE,
   LmsPlanScheduleStatusEnum,
@@ -94,7 +94,7 @@ async function handleReplay(row: LmsTeachingScheduleRespVO) {
         inputValue: row.replayUrl ?? '',
         inputPlaceholder: '请输入 http:// 或 https:// 开头的地址',
         inputValidator: (url: string) => {
-          if (url && !/^https?:\/\//i.test(url)) {
+          if (url && !HTTP_URL_REGEX.test(url)) {
             return '回放地址需以 http:// 或 https:// 开头'
           }
           return !url || url.length <= 1024 || '回放地址不能超过 1024 个字符'

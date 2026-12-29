@@ -6,6 +6,7 @@ import type { LmsCourseQaRespVO, LmsTeachingQaReplyReqVO } from '@/api/lms/teach
 
 import { replyQa } from '@/api/lms/teaching/qa'
 import { ImageUpload } from '@/components/upload'
+import { cloneDeep } from '@/utils'
 import { QaContent } from '@/views/lms/teaching/components'
 
 defineOptions({ name: 'LmsTeachingQaReplyForm' })
@@ -14,14 +15,16 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const qa = ref<LmsCourseQaRespVO>()
 const replyable = ref(false) // 是否可以回复，否则仅查看
+const title = computed(() => (replyable.value ? '回复提问' : '查看提问'))
+const formLoading = ref(false)
 const defaultData: Partial<LmsTeachingQaReplyReqVO> = {
   id: undefined,
-  content: ''
+  content: '',
+  picUrls: []
 }
-const formData = ref<Partial<LmsTeachingQaReplyReqVO>>({ ...defaultData, picUrls: [] })
+const formData = ref<Partial<LmsTeachingQaReplyReqVO>>(cloneDeep(defaultData))
 const formRules = reactive<FormRules>({
   content: [{ required: true, whitespace: true, message: '回复内容不能为空', trigger: 'blur' }]
 })
@@ -57,7 +60,7 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = { ...defaultData, picUrls: [] }
+  formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
 }
 
@@ -66,13 +69,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog
-    v-model="dialogVisible"
-    :title="replyable ? '回复提问' : '查看提问'"
-    max-height="65vh"
-    scroll
-    width="720"
-  >
+  <Dialog v-model="dialogVisible" :title="title" max-height="65vh" scroll width="720">
     <div v-loading="formLoading" data-testid="lms-tqa-reply-dialog">
       <template v-if="qa">
         <QaContent :qa="qa" />

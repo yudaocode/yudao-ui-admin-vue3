@@ -17,7 +17,7 @@ const formLoading = ref(false)
 const defaultData: Partial<LmsCreditRecordCreateReqVO> = {
   userId: undefined,
   credit: undefined,
-  creditYear: undefined,
+  creditYear: new Date().getFullYear(), // 默认为当前年度
   remark: ''
 }
 const formData = ref<Partial<LmsCreditRecordCreateReqVO>>({ ...defaultData })
@@ -61,9 +61,9 @@ async function submitForm() {
   }
 }
 
-/** 重置表单，归属年度默认为当前年度 */
+/** 重置表单 */
 function resetForm() {
-  formData.value = { ...defaultData, creditYear: new Date().getFullYear() }
+  formData.value = { ...defaultData }
   formRef.value?.resetFields()
 }
 

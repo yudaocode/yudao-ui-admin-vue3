@@ -31,14 +31,14 @@ const defaultData: Partial<LmsLecturerSaveReqVO> = {
   status: CommonStatusEnum.ENABLE
 }
 const formData = ref<Partial<LmsLecturerSaveReqVO>>({ ...defaultData })
-const formRules = reactive<FormRules>({
-  userId: [{ required: true, message: '关联账号不能为空', trigger: 'change' }],
+const external = ref(false) // 是否外聘讲师，外聘讲师不关联后台用户；新增或清空关联账号时，靠此状态维持单选框
+const formRules = computed<FormRules>(() => ({
+  userId: [{ required: !external.value, message: '关联账号不能为空', trigger: 'change' }],
   name: [{ required: true, whitespace: true, message: '讲师姓名不能为空', trigger: 'blur' }],
   mobile: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
-})
-const external = ref(false) // 是否外聘讲师，外聘讲师不关联后台用户；新增或清空关联账号时，靠此状态维持单选框
+}))
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
@@ -90,11 +90,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as LmsLecturerSaveReqVO
-    if (data.id) {
-      await updateLecturer(data)
+    if (formData.value.id) {
+      await updateLecturer(formData.value as LmsLecturerSaveReqVO)
     } else {
-      await createLecturer(data)
+      await createLecturer(formData.value as LmsLecturerSaveReqVO)
     }
     message.success('操作成功')
     dialogVisible.value = false

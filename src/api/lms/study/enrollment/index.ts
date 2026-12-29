@@ -21,8 +21,8 @@ export interface LmsEnrollmentRespVO {
   courseName?: string // 课程名称
   planId: number // 计划编号
   planName?: string // 计划名称
-  status: number // 选课状态
-  progress: number // 进度百分比
+  status: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
+  progress: number // 学习进度，单位：%
   finishedLessonCount: number // 完成课时数
   lessonCount?: number // 课时总数
   effectiveDuration: number // 有效学习时长，单位：秒

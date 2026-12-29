@@ -6,6 +6,7 @@ import type { LmsCourseSaveReqVO } from '@/api/lms/course'
 
 import { createCourse, getCourse, updateCourse } from '@/api/lms/course'
 import { FileUpload, ImageUpload } from '@/components/upload'
+import { cloneDeep } from '@/utils'
 import { CategorySelect } from '@/views/lms/category/components'
 import { CertificateTemplateSelect } from '@/views/lms/certificate/template/components'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
@@ -32,14 +33,11 @@ const defaultData: Partial<LmsCourseSaveReqVO> = {
   credit: 0,
   certificateTemplateId: 0,
   certificateValidDays: 0,
-  sort: 0
-}
-// TODO DONE @AI：按道理说，defaultData 就够了把。看看为什么要单独在弄个？；已删除 createDefaultData，数组字段在拷贝处新建，避免多次打开互相影响
-const formData = ref<Partial<LmsCourseSaveReqVO>>({
-  ...defaultData,
+  sort: 0,
   attachments: [],
   lecturerIds: []
-})
+}
+const formData = ref<Partial<LmsCourseSaveReqVO>>(cloneDeep(defaultData))
 const attachmentUrls = computed({
   get: () => formData.value.attachments?.map((item) => item.url) ?? [],
   set: (urls: string[]) => {
@@ -75,8 +73,7 @@ async function open(id?: number, categoryId?: number) {
       dialogVisible.value = false
       return
     }
-    // TODO DONE @AI：按道理说，后端已经保证了，没必要再这么搞哇。；已改为直接回填，并补充课程为空的判断
-    formData.value = course as LmsCourseSaveReqVO
+    formData.value = course
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -103,11 +100,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as LmsCourseSaveReqVO
-    if (data.id) {
-      await updateCourse(data)
+    if (formData.value.id) {
+      await updateCourse(formData.value as LmsCourseSaveReqVO)
     } else {
-      await createCourse(data)
+      await createCourse(formData.value as LmsCourseSaveReqVO)
     }
     message.success('操作成功')
     dialogVisible.value = false
@@ -119,7 +115,7 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  formData.value = { ...defaultData, attachments: [], lecturerIds: [] }
+  formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
 }
 

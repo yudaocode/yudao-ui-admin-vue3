@@ -1,9 +1,9 @@
 <!-- 学分记录页：个人年度汇总与学分流水 -->
 <script lang="ts" setup>
-// TODO DONE @AI：缺少 index.vue？；已改为 study/credit/index.vue，学分调整表单迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type {
+  LmsCreditRecordPageReqVO,
   LmsCreditRecordRespVO,
   LmsCreditSummaryPageReqVO,
   LmsCreditSummaryRespVO
@@ -46,7 +46,14 @@ async function handleRefresh() {
   loading.value = true
   try {
     if (viewMode.value === 'record') {
-      const data = await getCreditRecordPage(queryParams)
+      const params: LmsCreditRecordPageReqVO = {
+        pageNo: queryParams.pageNo,
+        pageSize: queryParams.pageSize,
+        creditYear: queryParams.creditYear,
+        nickname: queryParams.nickname,
+        deptId: queryParams.deptId
+      }
+      const data = await getCreditRecordPage(params)
       recordList.value = data.list
       total.value = data.total
     } else {

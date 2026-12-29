@@ -1,6 +1,5 @@
 <!-- 学习档案页 -->
 <script lang="ts" setup>
-// TODO DONE @AI：缺少 index.vue？；已改为 study/archive/index.vue，课时明细与人工核销弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type { LmsEnrollmentPageReqVO, LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
@@ -8,7 +7,7 @@ import type { LmsEnrollmentPageReqVO, LmsEnrollmentRespVO } from '@/api/lms/stud
 import { issueCertificate } from '@/api/lms/certificate/record'
 import { exportEnrollment, getEnrollmentPage, withdrawEnrollment } from '@/api/lms/study/enrollment'
 import { DICT_TYPE, LmsCertificateSourceTypeEnum, LmsEnrollmentStatusEnum } from '@/utils/constants'
-import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE } from '@/utils/date'
+import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE, formatSeconds } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
@@ -190,9 +189,15 @@ onMounted(handleQuery)
       <ElTableColumn align="center" label="部门" min-width="110" prop="deptName" />
       <ElTableColumn label="课程" min-width="160" show-overflow-tooltip>
         <template #default="{ row }">
-          <ElLink type="primary" underline="never" @click="handleDetail(row)">
+          <ElLink
+            v-if="checkPermi(['lms:study-archive:query'])"
+            type="primary"
+            underline="never"
+            @click="handleDetail(row)"
+          >
             {{ row.courseName }}
           </ElLink>
+          <span v-else>{{ row.courseName }}</span>
         </template>
       </ElTableColumn>
       <ElTableColumn label="来源" min-width="140" show-overflow-tooltip>
@@ -216,7 +221,9 @@ onMounted(handleQuery)
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="有效时长" width="100">
-        <template #default="{ row }">{{ Math.floor(row.effectiveDuration / 60) }} 分钟</template>
+        <template #default="{ row }">
+          {{ row.effectiveDuration != null ? formatSeconds(row.effectiveDuration) : '' }}
+        </template>
       </ElTableColumn>
       <ElTableColumn
         :formatter="dateTimeColumnFormatter"

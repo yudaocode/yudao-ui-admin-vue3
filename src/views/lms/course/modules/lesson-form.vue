@@ -6,6 +6,7 @@ import type { LmsCourseLessonSaveReqVO } from '@/api/lms/course/lesson'
 
 import { createLesson, getLesson, updateLesson } from '@/api/lms/course/lesson'
 import { FileUpload } from '@/components/upload'
+import { HTTP_URL_REGEX } from '@/utils'
 import { DICT_TYPE, LmsLessonTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -54,12 +55,16 @@ const formRules = computed<FormRules>(() => ({
   name: [{ required: true, whitespace: true, message: '课时名称不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '课时类型不能为空', trigger: 'change' }],
   url: [
-    { required: true, message: isFile.value ? '请上传课时文件' : '外链地址不能为空' },
+    {
+      required: true,
+      whitespace: true,
+      message: isFile.value ? '请上传课时文件' : '外链地址不能为空'
+    },
     ...(formData.value.type === LmsLessonTypeEnum.LINK
-      ? [{ pattern: /^https?:\/\//i, message: '外链地址需以 http:// 或 https:// 开头' }]
+      ? [{ pattern: HTTP_URL_REGEX, message: '外链地址需以 http:// 或 https:// 开头' }]
       : [])
   ],
-  content: [{ required: true, message: '正文不能为空', trigger: 'blur' }],
+  content: [{ required: true, whitespace: true, message: '正文不能为空', trigger: 'blur' }],
   duration: [
     { required: true, message: '音视频时长不能为空', trigger: 'blur' },
     { type: 'number', min: 1, message: '音视频时长需大于 0 秒', trigger: 'blur' }
@@ -78,7 +83,6 @@ async function getDetail() {
   formLoading.value = true
   try {
     const data = await getLesson(id)
-    // TODO DONE @AI：这种算竞态吧。；已改由父组件按章节与课时加 :key 重建组件，并移除手工 props.id 比对
     if (unmounted) {
       return
     }
@@ -137,12 +141,11 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as LmsCourseLessonSaveReqVO
-    let id = data.id
+    let id = formData.value.id
     if (id) {
-      await updateLesson(data)
+      await updateLesson(formData.value as LmsCourseLessonSaveReqVO)
     } else {
-      id = await createLesson(data)
+      id = await createLesson(formData.value as LmsCourseLessonSaveReqVO)
     }
     message.success('操作成功')
     emit('success', id)
@@ -154,7 +157,6 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   formData.value = { ...defaultData, courseId: props.courseId, chapterId: props.chapterId }
-  // 表单常驻页面，按类型显示的表单项会以上个课时的内容作为初始值，因此不用 resetFields
   formRef.value?.clearValidate()
 }
 
@@ -199,7 +201,10 @@ onUnmounted(() => {
     <ElFormItem v-if="formData.type === LmsLessonTypeEnum.LINK" label="外链地址" prop="url">
       <ElInput v-model="formData.url" maxlength="1024" placeholder="请输入 https:// 开头的地址" />
     </ElFormItem>
-    <ElFormItem v-if="isMedia" label="时长（秒）" prop="duration">
+    <ElFormItem v-if="isMedia" label="时长" prop="duration">
+      <template #label>
+        <Tooltip message="单位：秒" title="时长" />
+      </template>
       <ElInputNumber
         v-model="formData.duration"
         :min="1"

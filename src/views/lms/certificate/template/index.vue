@@ -2,13 +2,16 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { LmsCertificateTemplateRespVO } from '@/api/lms/certificate/template'
+import type {
+  LmsCertificateTemplateListReqVO,
+  LmsCertificateTemplateRespVO
+} from '@/api/lms/certificate/template'
 
 import {
   deleteCertificateTemplate,
   getCertificateTemplateList
 } from '@/api/lms/certificate/template'
-import { formatDateTime } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { CertificateCard } from '@/views/lms/certificate/components'
 
@@ -20,25 +23,30 @@ const message = useMessage()
 
 const loading = ref(true)
 const list = ref<LmsCertificateTemplateRespVO[]>([])
-const queryParams = reactive<{ name?: string }>({ name: undefined })
+const queryParams = reactive<LmsCertificateTemplateListReqVO>({ name: undefined })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof TemplateForm>>()
 const certificateCardRef = ref<InstanceType<typeof CertificateCard>>()
 
-/** 查询模板列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
-    list.value = await getCertificateTemplateList(queryParams.name)
+    list.value = await getCertificateTemplateList(queryParams)
   } finally {
     loading.value = false
   }
 }
 
+/** 搜索列表 */
+async function handleQuery() {
+  await handleRefresh()
+}
+
 /** 重置搜索条件 */
 async function handleReset() {
   queryFormRef.value?.resetFields()
-  await getList()
+  await handleQuery()
 }
 
 /** 新增或编辑模板 */
@@ -60,11 +68,11 @@ async function handleDelete(id: number) {
   }
   await deleteCertificateTemplate(id)
   message.success('删除成功')
-  await getList()
+  await handleRefresh()
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleQuery)
 </script>
 
 <template>
@@ -84,11 +92,11 @@ onMounted(getList)
           class="!w-240px"
           clearable
           placeholder="请输入模板名称"
-          @keyup.enter="getList"
+          @keyup.enter="handleQuery"
         />
       </ElFormItem>
       <ElFormItem>
-        <ElButton @click="getList">
+        <ElButton @click="handleQuery">
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </ElButton>
@@ -128,9 +136,13 @@ onMounted(getList)
       <ElTableColumn label="证书主标题" min-width="160" prop="title" show-overflow-tooltip />
       <ElTableColumn label="颁发机构" min-width="160" prop="issuerName" show-overflow-tooltip />
       <ElTableColumn label="签发人" min-width="140" prop="signerName" show-overflow-tooltip />
-      <ElTableColumn align="center" label="创建时间" width="170">
-        <template #default="{ row }">{{ formatDateTime(row.createTime) }}</template>
-      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="创建时间"
+        prop="createTime"
+        width="170"
+      />
       <ElTableColumn align="center" fixed="right" label="操作" width="120">
         <template #default="{ row }">
           <ElButton
@@ -155,7 +167,7 @@ onMounted(getList)
   </ContentWrap>
 
   <!-- 表单弹窗：新增或编辑证书模板 -->
-  <TemplateForm ref="formRef" @success="getList" />
+  <TemplateForm ref="formRef" @success="handleRefresh" />
   <!-- 预览弹窗 -->
   <CertificateCard ref="certificateCardRef" />
 </template>

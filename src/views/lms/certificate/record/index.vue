@@ -6,7 +6,7 @@ import type { LmsCertificatePageReqVO, LmsCertificateRespVO } from '@/api/lms/ce
 
 import { getCertificatePage, restoreCertificate } from '@/api/lms/certificate/record'
 import { DICT_TYPE } from '@/utils/constants'
-import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
+import { DEFAULT_TIME_RANGE, dateTimeColumnFormatter, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 import { CertificateCard } from '@/views/lms/certificate/components'
@@ -163,9 +163,13 @@ onMounted(handleQuery)
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="验真码" min-width="260" prop="verifyCode" />
-      <ElTableColumn align="center" label="发证时间" width="170">
-        <template #default="{ row }">{{ formatDateTime(row.issueTime) }}</template>
-      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="发证时间"
+        prop="issueTime"
+        width="170"
+      />
       <ElTableColumn align="center" label="到期时间" width="170">
         <template #default="{ row }">{{ formatDateTime(row.expireTime, '永久有效') }}</template>
       </ElTableColumn>

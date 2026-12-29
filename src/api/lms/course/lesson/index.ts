@@ -19,7 +19,7 @@ export interface LmsCourseLessonRespVO {
   courseId: number // 课程编号
   chapterId: number // 章节编号
   name: string // 课时名称
-  type: number // 课时类型
+  type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
   url?: string // 文件地址或外链地址
   content?: string // 图文正文或作业要求
   duration?: number // 音视频时长，单位：秒
@@ -32,7 +32,7 @@ export const getLesson = async (id: number) => {
   return await request.get<LmsCourseLessonRespVO | null>({ url: '/lms/course-lesson/get?id=' + id })
 }
 
-/** 查询课时预览 */
+/** 预览课时 */
 export const getLessonPreview = async (id: number) => {
   return await request.get<LmsCourseLessonRespVO | null>({
     url: '/lms/course-lesson/get-preview?id=' + id

@@ -32,7 +32,7 @@ export interface LmsCreditRecordRespVO {
   nickname?: string // 学员昵称
   deptId?: number // 部门编号
   deptName?: string // 部门名称
-  bizType: number // 流水类型
+  bizType: number // 流水类型，参见 LmsCreditBizTypeEnum 枚举
   courseId?: number // 课程编号
   courseName?: string // 课程名称
   credit: number // 学分，扣减为负

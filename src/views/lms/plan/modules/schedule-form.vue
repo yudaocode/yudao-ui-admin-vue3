@@ -6,6 +6,7 @@ import type { LmsPlanRespVO } from '@/api/lms/plan'
 import type { LmsPlanScheduleRespVO, LmsPlanScheduleSaveReqVO } from '@/api/lms/plan/schedule'
 
 import { createPlanSchedule, updatePlanSchedule } from '@/api/lms/plan/schedule'
+import { HTTP_URL_REGEX } from '@/utils'
 import { DICT_TYPE, LmsPlanScheduleTypeEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
@@ -55,6 +56,7 @@ const formRules = computed<FormRules>(() => ({
   location: [
     {
       required: formData.value.type === LmsPlanScheduleTypeEnum.OFFLINE,
+      whitespace: true,
       message: '线下地点不能为空',
       trigger: 'blur'
     }
@@ -62,10 +64,24 @@ const formRules = computed<FormRules>(() => ({
   joinUrl: [
     {
       required: formData.value.type === LmsPlanScheduleTypeEnum.LIVE,
+      whitespace: true,
       message: '参会链接不能为空',
       trigger: 'blur'
     },
-    { pattern: /^https?:\/\//i, message: '参会链接需以 http:// 或 https:// 开头', trigger: 'blur' }
+    { pattern: HTTP_URL_REGEX, message: '参会链接需以 http:// 或 https:// 开头', trigger: 'blur' }
+  ],
+  signInEndTime: [
+    {
+      validator: (_rule, value, callback) => {
+        const signInStartTime = formData.value.signInStartTime
+        callback(
+          value && signInStartTime && value <= signInStartTime
+            ? new Error('签到关闭时间需晚于签到开放时间')
+            : undefined
+        )
+      },
+      trigger: 'change'
+    }
   ]
 }))
 const formRef = ref<FormInstance>()
@@ -77,8 +93,8 @@ function open(plan: LmsPlanRespVO, schedule?: LmsPlanScheduleRespVO) {
     // 关联课程、讲师为 0 表示无，回显时置空
     formData.value = {
       ...schedule,
-      courseId: schedule.courseId || undefined,
-      lecturerId: schedule.lecturerId || undefined
+      courseId: schedule.courseId === 0 ? undefined : schedule.courseId,
+      lecturerId: schedule.lecturerId === 0 ? undefined : schedule.lecturerId
     }
   } else {
     formData.value.planId = plan.id
@@ -253,7 +269,10 @@ defineExpose({ open })
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
-          <ElFormItem label="迟到宽限（分钟）" prop="lateMinutes">
+          <ElFormItem label="迟到宽限" prop="lateMinutes">
+            <template #label>
+              <Tooltip message="单位：分钟" title="迟到宽限" />
+            </template>
             <ElInputNumber
               v-model="formData.lateMinutes"
               :min="0"

@@ -4,12 +4,12 @@ import request from '@/config/axios'
 export interface LmsLessonRecordRespVO {
   lessonId: number // 课时编号
   lessonName: string // 课时名称
-  type: number // 课时类型
+  type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
   duration: number // 课时时长，单位：秒
   effectiveDuration: number // 有效学习时长，单位：秒
   maxWatchedPosition: number // 最远观看位置，单位：秒
   lastPosition: number // 续播位置，单位：秒
-  progress: number // 学习进度百分比
+  progress: number // 学习进度，单位：%
   finished: boolean // 是否完成
   finishTime?: Date // 完成时间
   lastHeartbeatTime?: Date // 最近有效心跳时间
@@ -26,7 +26,7 @@ export interface LmsLessonRecordVerifyReqVO {
   reason: string // 核销原因
 }
 
-/** 查询课时学习明细 */
+/** 查询选课的课时学习明细 */
 export const getLessonRecordList = async (enrollmentId: number) => {
   return await request.get<LmsLessonRecordRespVO[]>({
     url: '/lms/lesson-record/list?enrollmentId=' + enrollmentId

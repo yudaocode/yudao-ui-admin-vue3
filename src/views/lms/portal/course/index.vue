@@ -26,6 +26,7 @@ const queryParams = reactive<LmsPortalMyCoursePageReqVO>({
   onlyFavorite: false
 })
 const queryFormRef = ref<FormInstance>()
+let activated = false // 是否已首次激活；首次进入由 onMounted 加载，避免重复请求
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -73,7 +74,15 @@ function getLearnText(row: LmsPortalMyCourseRespVO) {
 
 /** 初始化 */
 onMounted(handleQuery)
-onActivated(handleRefresh)
+
+/** 从缓存页面返回时刷新列表 */
+onActivated(() => {
+  if (!activated) {
+    activated = true
+    return
+  }
+  handleRefresh()
+})
 </script>
 
 <template>

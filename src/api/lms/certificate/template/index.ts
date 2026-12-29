@@ -29,11 +29,16 @@ export interface LmsCertificateTemplateRespVO {
   createTime: Date // 创建时间
 }
 
+/** LMS 证书模板列表 Request VO */
+export interface LmsCertificateTemplateListReqVO {
+  name?: string // 模板名称，模糊匹配
+}
+
 /** 查询证书模板列表 */
-export const getCertificateTemplateList = async (name?: string) => {
+export const getCertificateTemplateList = async (params: LmsCertificateTemplateListReqVO) => {
   return await request.get<LmsCertificateTemplateRespVO[]>({
     url: '/lms/certificate-template/list',
-    params: { name }
+    params
   })
 }
 

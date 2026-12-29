@@ -211,7 +211,6 @@ onMounted(handleQuery)
                   class="h-45px w-80px shrink-0 rounded-4px"
                   fit="cover"
                 />
-                <!-- TODO DONE @AI：是不是得抽方法的噢？；已抽取 handlePreview 方法 -->
                 <ElLink
                   v-if="checkPermi(['lms:course:query'])"
                   type="primary"
