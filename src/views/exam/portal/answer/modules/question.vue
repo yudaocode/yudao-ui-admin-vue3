@@ -5,7 +5,7 @@ import type { AnswerDraft } from './use-answer-queue'
 import type { ExamPortalAnswerEnterQuestionRespVO } from '@/api/exam/portal/answer'
 
 import { DICT_TYPE } from '@/utils/constants'
-import { ExamAnswerForm } from '@/views/exam/question/components'
+import { ExamAnswerForm, ExamRichText } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamAnswerQuestion' })
 
@@ -44,10 +44,7 @@ const emit = defineEmits<{
         {{ answer.flagged ? '取消标记' : '标记' }}
       </ElButton>
     </div>
-    <div
-      v-dompurify-html="question.stem"
-      class="question-stem my-16px leading-[1.8] [overflow-wrap:anywhere]"
-    ></div>
+    <ExamRichText :content="question.stem" class="my-16px leading-[1.8] [overflow-wrap:anywhere]" />
     <ExamAnswerForm
       :allow-attachment="question.allowAttachment"
       :attachment-disabled="offline"
@@ -60,15 +57,3 @@ const emit = defineEmits<{
     />
   </div>
 </template>
-
-<style lang="scss" scoped>
-.question-stem {
-  :deep(p) {
-    margin: 0;
-  }
-
-  :deep(img) {
-    max-width: 100%;
-  }
-}
-</style>

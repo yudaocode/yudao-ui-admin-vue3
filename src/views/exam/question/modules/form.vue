@@ -19,6 +19,8 @@ import {
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamBankSelect } from '@/views/exam/bank/components'
 import { ExamCategorySelect } from '@/views/exam/category/components'
+import { ExamFormulaDialog, ExamRichText } from '@/views/exam/question/components'
+import { appendFormulaToHtml, hasFormula } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamQuestionForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -69,6 +71,8 @@ const singleAnswer = computed({
   get: () => formData.value.standardAnswer?.values?.[0],
   set: (value) => (formData.value.standardAnswer!.values = value ? [value] : [])
 }) // 单选、判断的答案
+const formulaDialogRef = ref<InstanceType<typeof ExamFormulaDialog>>()
+const formulaTarget = ref<'analysis' | 'stem' | number>('stem') // 公式插入的位置；数字为选项的下标
 
 /** 打开表单 */
 async function open(id?: number, bankId?: number) {
@@ -129,6 +133,23 @@ function handleOptionDelete(index: number) {
   selected.splice(index, 1)
   options.forEach((option, i) => (option.key = OPTION_KEYS[i]))
   standardAnswer.values = options.filter((_, i) => selected[i]).map((option) => option.key!)
+}
+
+/** 打开公式弹窗 */
+function handleFormula(target: 'analysis' | 'stem' | number) {
+  formulaTarget.value = target
+  formulaDialogRef.value?.open()
+}
+
+/** 插入公式：选项为纯文本，题干与答案解析为富文本 */
+function handleFormulaConfirm(formula: string) {
+  const target = formulaTarget.value
+  if (typeof target === 'number') {
+    const option = formData.value.options![target]
+    option.content = `${option.content ?? ''}${formula}`
+    return
+  }
+  formData.value[target] = appendFormulaToHtml(formData.value[target] ?? '', formula)
 }
 
 /** 校验题型相关的内容，返回错误提示 */
@@ -315,7 +336,21 @@ defineExpose({ open })
         </ElCol>
       </ElRow>
       <ElFormItem label="题干" prop="stem">
+        <div class="w-full">
+          <ElButton link size="small" type="primary" @click="handleFormula('stem')">
+            插入公式
+          </ElButton>
+        </div>
         <Editor v-if="dialogVisible" v-model="formData.stem" :height="240" />
+        <div
+          v-if="hasFormula(formData.stem)"
+          class="mt-8px w-full border border-[var(--el-border-color-lighter)] rounded-4px border-solid bg-[var(--el-fill-color-lighter)] px-12px py-8px"
+        >
+          <div class="mb-4px text-12px text-[var(--el-text-color-secondary)] leading-20px">
+            公式实时预览
+          </div>
+          <ExamRichText :content="formData.stem" class="leading-[1.7] [overflow-wrap:anywhere]" />
+        </div>
       </ElFormItem>
 
       <!-- 单选、多选 -->
@@ -352,9 +387,11 @@ defineExpose({ open })
               autosize
               type="textarea"
             />
+            <ElButton link type="primary" @click="handleFormula(index)">插入公式</ElButton>
             <ElButton
               link
               type="danger"
+              class="!ml-0"
               :disabled="formData.options!.length <= OPTION_MIN_COUNT"
               @click="handleOptionDelete(index)"
             >
@@ -464,7 +501,24 @@ defineExpose({ open })
       </template>
 
       <ElFormItem label="答案解析" prop="analysis">
+        <div class="w-full">
+          <ElButton link size="small" type="primary" @click="handleFormula('analysis')">
+            插入公式
+          </ElButton>
+        </div>
         <Editor v-if="dialogVisible" v-model="formData.analysis" :height="200" />
+        <div
+          v-if="hasFormula(formData.analysis)"
+          class="mt-8px w-full border border-[var(--el-border-color-lighter)] rounded-4px border-solid bg-[var(--el-fill-color-lighter)] px-12px py-8px"
+        >
+          <div class="mb-4px text-12px text-[var(--el-text-color-secondary)] leading-20px">
+            公式实时预览
+          </div>
+          <ExamRichText
+            :content="formData.analysis"
+            class="leading-[1.7] [overflow-wrap:anywhere]"
+          />
+        </div>
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
         <ElRadioGroup v-model="formData.status">
@@ -483,4 +537,7 @@ defineExpose({ open })
       <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
+
+  <!-- TODO @AI：注释么？ -->
+  <ExamFormulaDialog ref="formulaDialogRef" @confirm="handleFormulaConfirm" />
 </template>

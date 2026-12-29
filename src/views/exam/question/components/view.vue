@@ -7,6 +7,8 @@ import { getFileNameFromUrl } from '@/utils/file'
 import { isOpenableUrl } from '@/utils/url'
 import { formatOptionKeys, formatUserAnswer, getOptionLetter } from '@/views/exam/utils'
 
+import ExamRichText from './rich-text.vue'
+
 defineOptions({ name: 'ExamQuestionView' })
 
 const props = withDefaults(
@@ -79,10 +81,7 @@ function getOptionClass(key?: string) {
         :type="DICT_TYPE.EXAM_QUESTION_TYPE"
         :value="type"
       />
-      <div
-        v-dompurify-html="stem"
-        class="question-view__html min-w-0 flex-1 [overflow-wrap:anywhere]"
-      ></div>
+      <ExamRichText :content="stem" class="min-w-0 flex-1 [overflow-wrap:anywhere]" />
       <span v-if="score !== undefined" class="flex-none text-[var(--el-text-color-secondary)]">
         {{ score }} 分
       </span>
@@ -96,9 +95,11 @@ function getOptionClass(key?: string) {
         :class="getOptionClass(option.key)"
       >
         <span class="flex-none font-bold">{{ getOptionLetter(optionIndex) }}.</span>
-        <div class="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{{
-          option.content
-        }}</div>
+        <ExamRichText
+          :content="option.content"
+          class="min-w-0 flex-1 [overflow-wrap:anywhere]"
+          plain
+        />
       </div>
     </div>
     <!-- 作答与答案 -->
@@ -137,23 +138,7 @@ function getOptionClass(key?: string) {
     </div>
     <div v-if="analysis" class="mt-10px flex">
       <span class="flex-none text-[var(--el-text-color-secondary)]">答案解析：</span>
-      <div
-        v-dompurify-html="analysis"
-        class="question-view__html min-w-0 flex-1 [overflow-wrap:anywhere]"
-      ></div>
+      <ExamRichText :content="analysis" class="min-w-0 flex-1 [overflow-wrap:anywhere]" />
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-/* 富文本内的段落与图片无法用原子类控制 */
-.question-view__html {
-  :deep(p) {
-    margin: 0;
-  }
-
-  :deep(img) {
-    max-width: 100%;
-  }
-}
-</style>

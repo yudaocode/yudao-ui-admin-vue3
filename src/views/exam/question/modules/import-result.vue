@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { ExamQuestionImportItemRespVO, ExamQuestionImportRespVO } from '@/api/exam/question'
 
-import { ExamQuestionView } from '@/views/exam/question/components'
+import { ExamQuestionView, ExamRichText } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamQuestionImportResult' })
 
@@ -60,11 +60,11 @@ function getLineText(item: ExamQuestionImportItemRespVO) {
           :score="item.question.defaultScore"
         />
         <!-- 无法识别题型时，仍展示题干，方便定位错误行 -->
-        <div
+        <ExamRichText
           v-else-if="item.question.stem"
-          v-dompurify-html="item.question.stem"
+          :content="item.question.stem"
           class="break-words leading-22px"
-        ></div>
+        />
         <div v-for="error in item.errors" :key="error" class="mt-6px text-[var(--el-color-danger)]">
           {{ error }}
         </div>

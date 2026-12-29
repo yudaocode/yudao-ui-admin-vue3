@@ -9,6 +9,7 @@ import {
   ExamQuestionTypeEnum
 } from '@/utils/constants'
 import { ExamQuestionView } from '@/views/exam/question/components'
+import { renderFormulasInElement } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamPaperPrintForm' })
 
@@ -33,9 +34,10 @@ function open(row: ExamPaperRespVO) {
   dialogVisible.value = true
 }
 
-/** 等待图片加载完成，避免打印出空白图 */
-async function waitForImages() {
+/** 等待公式渲染、图片加载完成，避免打印出公式源码或空白图 */
+async function waitForContent() {
   await nextTick()
+  await renderFormulasInElement(document.querySelector<HTMLElement>('#examPaperPrint')!)
   const images = document.querySelectorAll<HTMLImageElement>('#examPaperPrint img')
   await Promise.all(
     [...images]
@@ -60,7 +62,7 @@ async function handlePrint() {
   loading.value = true
   try {
     printData.value = await getPaperPreview(paper.value!.id)
-    await waitForImages()
+    await waitForContent()
     printButtonRef.value?.click()
   } finally {
     loading.value = false

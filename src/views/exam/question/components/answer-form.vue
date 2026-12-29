@@ -7,6 +7,8 @@ import { ExamJudgeAnswerOptions, ExamQuestionTypeEnum } from '@/utils/constants'
 
 import { getOptionLetter } from '@/views/exam/utils'
 
+import ExamRichText from './rich-text.vue'
+
 defineOptions({ name: 'ExamAnswerForm' })
 
 const props = withDefaults(
@@ -99,9 +101,11 @@ function handleEssay(value: string) {
       <!-- 选项可能打乱，字母按展示位置编排，提交的仍是选项标识 -->
       <span v-if="!isJudge" class="flex-none font-bold">{{ getOptionLetter(index) }}.</span>
       <!-- 选项为纯文本 -->
-      <span class="min-w-0 flex-1 whitespace-pre-wrap text-left [overflow-wrap:anywhere]">{{
-        option.content
-      }}</span>
+      <ExamRichText
+        :content="option.content"
+        class="min-w-0 flex-1 text-left [overflow-wrap:anywhere]"
+        plain
+      />
       <Icon v-if="modelValue.includes(option.key!)" class="flex-none" icon="ep:check" />
     </button>
   </div>

@@ -11,7 +11,7 @@ import {
   ExamPracticeModeEnum,
   ExamQuestionTypeEnum
 } from '@/utils/constants'
-import { ExamAnswerForm, ExamQuestionView } from '@/views/exam/question/components'
+import { ExamAnswerForm, ExamQuestionView, ExamRichText } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamPracticeQuestion' })
 
@@ -98,10 +98,10 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
   </template>
   <!-- 未作答 -->
   <template v-else>
-    <div
-      v-dompurify-html="question.stem"
-      class="question-stem mb-16px text-16px leading-[1.8] [overflow-wrap:anywhere]"
-    ></div>
+    <ExamRichText
+      :content="question.stem"
+      class="mb-16px text-16px leading-[1.8] [overflow-wrap:anywhere]"
+    />
     <ExamAnswerForm
       v-model="userAnswer"
       :blank-count="question.blankCount"
@@ -121,15 +121,3 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
     </ElButton>
   </template>
 </template>
-
-<style lang="scss" scoped>
-.question-stem {
-  :deep(p) {
-    margin: 0;
-  }
-
-  :deep(img) {
-    max-width: 100%;
-  }
-}
-</style>
