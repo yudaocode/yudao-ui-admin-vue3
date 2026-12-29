@@ -24,6 +24,8 @@ interface OutlineNode {
   id: number // 章节或课时编号
   name: string // 名称
   type?: number // 课时类型，章节为空
+  published?: boolean // 课时是否发布，章节为空
+  preview?: boolean // 课时是否允许试看，章节为空
   children?: OutlineNode[] // 课时列表，课时为空
 }
 
@@ -48,6 +50,7 @@ async function getOutline() {
   }
   loading.value = true
   try {
+    // TODO @AI：是不是可以尽量 ... 减少这种赋值呢？agents md 加下噢；
     const chapters = await getChapterList(courseId)
     outline.value = chapters.map((chapter) => ({
       key: `chapter-${chapter.id}`,
@@ -57,7 +60,9 @@ async function getOutline() {
         key: `lesson-${lesson.id}`,
         id: lesson.id,
         name: lesson.name,
-        type: lesson.type
+        type: lesson.type,
+        published: lesson.published,
+        preview: lesson.preview
       }))
     }))
     sortChanged.value = false
@@ -269,6 +274,24 @@ onMounted(async () => {
                   <span :class="{ 'font-bold': data.children }" :title="data.name" class="truncate">
                     {{ data.name }}
                   </span>
+                  <ElTag
+                    v-if="data.published === false"
+                    class="shrink-0"
+                    data-testid="lms-outline-draft-tag"
+                    size="small"
+                    type="info"
+                  >
+                    草稿
+                  </ElTag>
+                  <ElTag
+                    v-if="data.preview"
+                    class="shrink-0"
+                    data-testid="lms-outline-preview-tag"
+                    size="small"
+                    type="success"
+                  >
+                    试看
+                  </ElTag>
                 </span>
                 <span v-hasPermi="['lms:course:update']" class="shrink-0" @click.stop>
                   <template v-if="data.children">

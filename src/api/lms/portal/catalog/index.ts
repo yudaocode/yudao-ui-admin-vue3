@@ -1,4 +1,5 @@
 import type { LmsCourseChapterRespVO } from '@/api/lms/course/chapter'
+import type { LmsCourseLessonRespVO } from '@/api/lms/course/lesson'
 import type { LmsLecturerRespVO } from '@/api/lms/lecturer'
 
 import request from '@/config/axios'
@@ -80,6 +81,14 @@ export const getCatalogCoursePage = async (params: LmsPortalCoursePageReqVO) => 
 export const getCatalogCourse = async (id: number) => {
   return await request.get<LmsPortalCourseRespVO>({
     url: '/lms/portal/catalog/get-course?id=' + id
+  })
+}
+
+/** 未选课试看课时 */
+export const getCatalogLessonPreview = async (courseId: number, lessonId: number) => {
+  return await request.get<LmsCourseLessonRespVO>({
+    url: '/lms/portal/catalog/get-lesson-preview',
+    params: { courseId, lessonId }
   })
 }
 

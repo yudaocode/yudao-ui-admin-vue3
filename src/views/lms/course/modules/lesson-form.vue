@@ -43,7 +43,9 @@ const defaultData: Partial<LmsCourseLessonSaveReqVO> = {
   url: '',
   content: '',
   duration: undefined,
-  instructorNotes: ''
+  instructorNotes: '',
+  published: true,
+  preview: false
 }
 const formData = ref<Partial<LmsCourseLessonSaveReqVO>>({ ...defaultData })
 const isMedia = computed(
@@ -104,7 +106,7 @@ async function getDetail() {
       emit('close')
       return
     }
-    formData.value = data
+    formData.value = { ...data, published: data.published ?? true, preview: data.preview ?? false }
     isDirty.value = false
   } catch (error) {
     // 关闭表单，避免停留在新增状态，保存时误建课时
@@ -122,6 +124,10 @@ function handleTypeChange() {
   formData.value.url = ''
   formData.value.content = ''
   formData.value.duration = undefined
+  // 作业需选课后提交，不支持试看
+  if (formData.value.type === LmsLessonTypeEnum.HOMEWORK) {
+    formData.value.preview = false
+  }
   formRef.value?.clearValidate()
 }
 
@@ -274,6 +280,32 @@ onUnmounted(() => {
       prop="content"
     >
       <Editor v-model="formData.content" :height="400" :options="editorOptions" />
+    </ElFormItem>
+    <ElFormItem label="发布状态" prop="published">
+      <ElSwitch
+        v-model="formData.published"
+        active-text="已发布"
+        data-testid="lms-lesson-published-switch"
+        inactive-text="草稿"
+      />
+      <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
+        草稿仅管理端可见，不影响已选学员进度
+      </span>
+    </ElFormItem>
+    <ElFormItem
+      v-if="formData.type !== LmsLessonTypeEnum.HOMEWORK"
+      label="未选课试看"
+      prop="preview"
+    >
+      <ElSwitch
+        v-model="formData.preview"
+        active-text="允许"
+        data-testid="lms-lesson-preview-switch"
+        inactive-text="关闭"
+      />
+      <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
+        开启后，未选课学员可在选课中心免费试看本节
+      </span>
     </ElFormItem>
     <ElFormItem label="讲师备注" prop="instructorNotes">
       <ElInput

@@ -11,6 +11,8 @@ export interface LmsCourseLessonSaveReqVO {
   content?: string // 图文正文或作业要求，类型为 LmsLessonTypeEnum.ARTICLE / HOMEWORK 时必填
   duration?: number // 音视频时长，单位：秒，类型为 LmsLessonTypeEnum.VIDEO / AUDIO 时必填
   instructorNotes?: string // 讲师备注，仅管理端可见
+  published?: boolean // 是否发布：true 已发布（学员可见），false 草稿（仅管理端可见）
+  preview?: boolean // 是否允许未选课试看
 }
 
 /** LMS 课时 Response VO */
@@ -24,6 +26,8 @@ export interface LmsCourseLessonRespVO {
   content?: string // 图文正文或作业要求
   duration?: number // 音视频时长，单位：秒
   instructorNotes?: string // 讲师备注，预览时不返回
+  published?: boolean // 是否发布：true 已发布（学员可见），false 草稿（仅管理端可见）
+  preview?: boolean // 是否允许未选课试看
   sort: number // 章内显示顺序
 }
 

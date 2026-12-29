@@ -1,16 +1,19 @@
 <!-- 选课报名详情弹窗：课程选课与计划报名 -->
 <script lang="ts" setup>
+import type { LmsCourseLessonRespVO } from '@/api/lms/course/lesson'
 import type { LmsPortalCourseRespVO, LmsPortalPlanCatalogRespVO } from '@/api/lms/portal/catalog'
 
 import {
   enrollPlan,
   getCatalogCourse,
+  getCatalogLessonPreview,
   getCatalogPlan,
   joinCourse,
   quitPlan
 } from '@/api/lms/portal/catalog'
 import { DICT_TYPE, LmsPlanUserSourceEnum, LmsPlanUserStatusEnum } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
+import { LessonViewer } from '@/views/lms/course/components'
 
 defineOptions({ name: 'LmsPortalCatalogDetail' })
 const emit = defineEmits<{ 'course-change': []; 'plan-change': [] }>()
@@ -119,6 +122,41 @@ async function handleQuit() {
   }
 }
 
+// ========== 课时试看 ==========
+
+const previewVisible = ref(false)
+const previewLoading = ref(false)
+const previewLesson = ref<LmsCourseLessonRespVO>()
+
+/** 打开课时试看弹窗，加载失败时关闭 */
+async function handlePreviewLesson(lessonId: number) {
+  previewLesson.value = undefined
+  previewVisible.value = true
+  previewLoading.value = true
+  try {
+    previewLesson.value = await getCatalogLessonPreview(course.value!.id, lessonId)
+  } catch (error) {
+    previewVisible.value = false
+    throw error
+  } finally {
+    previewLoading.value = false
+  }
+}
+
+/** 试看后加入学习 */
+async function handlePreviewJoin() {
+  previewVisible.value = false
+  await handleLearn()
+}
+
+/** 关闭详情弹窗时，一并关闭试看弹窗 */
+watch(dialogVisible, (visible) => {
+  if (!visible) {
+    previewVisible.value = false
+    previewLesson.value = undefined
+  }
+})
+
 /** 供父组件打开选课报名详情弹窗 */
 defineExpose({ openCourse, openPlan })
 </script>
@@ -176,6 +214,16 @@ defineExpose({ openCourse, openPlan })
             <span v-if="lesson.duration" class="text-12px text-[var(--el-text-color-secondary)]">
               {{ formatSeconds(lesson.duration) }}
             </span>
+            <ElButton
+              v-if="lesson.preview"
+              data-testid="lms-catalog-preview-btn"
+              plain
+              size="small"
+              type="success"
+              @click="handlePreviewLesson(lesson.id)"
+            >
+              试看
+            </ElButton>
           </div>
         </div>
         <template v-if="course.description">
@@ -249,6 +297,35 @@ defineExpose({ openCourse, openPlan })
         </ElButton>
       </template>
       <ElButton @click="dialogVisible = false">关 闭</ElButton>
+    </template>
+  </Dialog>
+
+  <!-- 课时试看弹窗 -->
+  <Dialog
+    v-model="previewVisible"
+    :loading="previewLoading"
+    :title="`试看：${previewLesson?.name || ''}`"
+    data-testid="lms-catalog-preview-dialog"
+    destroy-on-close
+    width="860"
+  >
+    <LessonViewer
+      v-if="previewLesson"
+      :content="previewLesson.content"
+      :name="previewLesson.name"
+      :type="previewLesson.type"
+      :url="previewLesson.url"
+    />
+    <template #footer>
+      <ElButton
+        v-if="course && !course.enrollmentId"
+        :disabled="loading || previewLoading"
+        type="primary"
+        @click="handlePreviewJoin"
+      >
+        加入学习
+      </ElButton>
+      <ElButton @click="previewVisible = false">关 闭</ElButton>
     </template>
   </Dialog>
 </template>
