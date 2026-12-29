@@ -161,9 +161,7 @@ async function loadCompose() {
     }
     savedContent.value = getContent()
   } finally {
-    if (id === paperId.value) {
-      loading.value = false
-    }
+    loading.value = false
   }
 }
 

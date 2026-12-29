@@ -56,9 +56,7 @@ async function loadExam() {
     }
     exam.value = data
   } finally {
-    if (id === examinationId.value) {
-      loading.value = false
-    }
+    loading.value = false
   }
 }
 

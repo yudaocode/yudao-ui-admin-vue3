@@ -36,16 +36,9 @@ async function loadDetail() {
   }
   loading.value = true
   try {
-    const data = await getAnswerDetail(id)
-    // 加载期间可能已切换答卷
-    if (id === answerId.value) {
-      detail.value = data
-    }
+    detail.value = await getAnswerDetail(id)
   } finally {
-    // TODO @AI：这个需要做么？会不会有点过度噢？
-    if (id === answerId.value) {
-      loading.value = false
-    }
+    loading.value = false
   }
 }
 
