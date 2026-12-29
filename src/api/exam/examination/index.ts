@@ -83,6 +83,8 @@ export interface ExamAntiCheatConfig {
   shuffleOption?: boolean // 是否打乱选项顺序
   maxSwitchCount?: number // 最多切屏次数，超过后自动收卷；0 表示不限制
   singleSession?: boolean // 是否只允许一个设备作答
+  watermarkEnabled?: boolean // 是否开启考场防拍屏水印
+  forbidCopy?: boolean // 是否禁止复制、右键与快捷键
 }
 
 /** 新增考试 */

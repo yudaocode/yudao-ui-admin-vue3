@@ -55,6 +55,8 @@ export interface ExamPortalAnswerEnterRespVO extends ExamPortalAnswerStateRespVO
   deptName?: string // 考生部门
   fullScore?: number // 满分
   minSubmitTime?: Date // 最早交卷时间
+  watermarkEnabled?: boolean // 是否开启考场防拍屏水印
+  forbidCopy?: boolean // 是否禁止复制、右键与快捷键
   sections?: ExamPortalAnswerEnterSectionRespVO[] // 大题列表
   questions?: ExamPortalAnswerEnterQuestionRespVO[] // 试题列表
 }

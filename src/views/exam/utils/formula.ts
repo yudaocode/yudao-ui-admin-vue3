@@ -53,7 +53,7 @@ function loadKatex() {
 }
 
 /** 查找文本中的公式 */
-function matchFormulas(text: string) {
+export function matchFormulas(text: string) {
   return [...text.matchAll(FORMULA_REGEX)].filter((match) => match[1] || match[2])
 }
 

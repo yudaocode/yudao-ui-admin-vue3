@@ -58,7 +58,9 @@ const defaultData: Partial<ExamExaminationSaveReqVO> = {
     shuffleQuestion: true,
     shuffleOption: true,
     maxSwitchCount: 5,
-    singleSession: true
+    singleSession: true,
+    watermarkEnabled: false,
+    forbidCopy: false
   },
   scoreVisibleType: ExamScoreVisibleTypeEnum.IMMEDIATE,
   standardAnswerVisibleType: ExamStandardAnswerVisibleTypeEnum.AFTER_EXAM
@@ -147,7 +149,16 @@ async function open(id?: number) {
       (published.value && data.scoreVisibleType === ExamScoreVisibleTypeEnum.IMMEDIATE) ||
       !!data.scorePublishTime
     hasPassword.value = data.passwordRequired
-    formData.value = { ...data, accessPassword: '' }
+    formData.value = {
+      ...data,
+      accessPassword: '',
+      // 旧考试没有水印、禁止复制的配置，视为关闭
+      antiCheatConfig: {
+        ...data.antiCheatConfig,
+        watermarkEnabled: data.antiCheatConfig.watermarkEnabled ?? false,
+        forbidCopy: data.antiCheatConfig.forbidCopy ?? false
+      }
+    }
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -464,11 +475,19 @@ defineExpose({ open })
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
-          <ElFormItem label="证书模板" prop="certificateTemplateId">
-            <ExamCertificateTemplateSelect
-              v-model="formData.certificateTemplateId"
-              class="!w-full"
-            />
+          <ElFormItem label="考场保护">
+            <template #label>
+              <Tooltip
+                message="防拍屏水印：平铺考生姓名、考试名称与当前时间；禁止复制：同时禁用右键菜单与相关快捷键，输入框内不受影响"
+                title="考场保护"
+              />
+            </template>
+            <ElCheckbox v-model="formData.antiCheatConfig!.watermarkEnabled" :disabled="published">
+              防拍屏水印
+            </ElCheckbox>
+            <ElCheckbox v-model="formData.antiCheatConfig!.forbidCopy" :disabled="published">
+              禁止复制
+            </ElCheckbox>
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
@@ -483,6 +502,14 @@ defineExpose({ open })
               :placeholder="hasPassword ? '不填写表示不修改' : '请输入考场口令'"
               autocomplete="new-password"
               show-password
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="证书模板" prop="certificateTemplateId">
+            <ExamCertificateTemplateSelect
+              v-model="formData.certificateTemplateId"
+              class="!w-full"
             />
           </ElFormItem>
         </ElCol>

@@ -29,7 +29,9 @@ import { parseId } from '@/utils'
 import AnswerCard from './modules/card.vue'
 import AnswerQuestion from './modules/question.vue'
 import { useAnswerQueue } from './modules/use-answer-queue'
+import { useAntiCopy } from './modules/use-anti-copy'
 import { useSwitchMonitor } from './modules/use-switch-monitor'
+import AnswerWatermark from './modules/watermark.vue'
 
 defineOptions({ name: 'ExamPortalAnswer' })
 
@@ -102,6 +104,10 @@ const {
 const { flush: flushSwitch } = useSwitchMonitor(
   () => phase.value === 'answering' && !submitting.value,
   handleSwitch
+)
+useAntiCopy(
+  () => phase.value === 'answering' && !!paper.value?.forbidCopy,
+  () => message.warning('本场考试禁止复制、右键与相关快捷键')
 )
 
 const questions = computed(() => paper.value?.questions ?? [])
@@ -604,7 +610,13 @@ onBeforeUnmount(() => {
         title="考试时间已到，正在自动交卷，请不要关闭页面。"
         type="warning"
       />
-      <div class="min-h-0 flex flex-1 gap-16px px-20px py-16px max-[900px]:p-10px">
+      <!-- 禁止复制时，题面不能选中；输入框内仍可以选中与编辑 -->
+      <div
+        class="min-h-0 flex flex-1 gap-16px px-20px py-16px max-[900px]:p-10px"
+        :class="{
+          'select-none [&_input]:select-text [&_textarea]:select-text': paper.forbidCopy
+        }"
+      >
         <aside
           class="w-260px flex-none overflow-auto rounded-6px bg-[var(--el-bg-color)] p-16px max-[900px]:hidden"
         >
@@ -669,6 +681,13 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
+    <!-- 防拍屏水印 -->
+    <AnswerWatermark
+      v-if="phase === 'answering' && paper?.watermarkEnabled"
+      :exam-name="paper.examName"
+      :nickname="paper.nickname"
+      :time="formatDateTime(now)"
+    />
     <!-- 小屏幕的答题卡 -->
     <Dialog v-model="cardVisible" :fullscreen="false" title="答题卡" width="90%">
       <ElScrollbar max-height="65vh">

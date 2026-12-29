@@ -11,7 +11,12 @@ import {
   ExamPracticeModeEnum,
   ExamQuestionTypeEnum
 } from '@/utils/constants'
-import { ExamAnswerForm, ExamQuestionView, ExamRichText } from '@/views/exam/question/components'
+import {
+  ExamAnswerForm,
+  ExamBlankStem,
+  ExamQuestionView,
+  ExamRichText
+} from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamPracticeQuestion' })
 
@@ -98,18 +103,30 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
   </template>
   <!-- 未作答 -->
   <template v-else>
-    <ExamRichText
-      :content="question.stem"
-      class="mb-16px text-16px leading-[1.8] [overflow-wrap:anywhere]"
-    />
-    <ExamAnswerForm
+    <!-- 填空题：在题干的空位处填写 -->
+    <ExamBlankStem
+      v-if="question.type === ExamQuestionTypeEnum.BLANK && question.blankCount"
       v-model="userAnswer"
       :blank-count="question.blankCount"
       :disabled="submitting"
-      :options="question.options"
-      :type="question.type"
+      :stem="question.stem"
+      class="text-16px"
       @change="emit('change')"
     />
+    <template v-else>
+      <ExamRichText
+        :content="question.stem"
+        class="mb-16px text-16px leading-[1.8] [overflow-wrap:anywhere]"
+      />
+      <ExamAnswerForm
+        v-model="userAnswer"
+        :blank-count="question.blankCount"
+        :disabled="submitting"
+        :options="question.options"
+        :type="question.type"
+        @change="emit('change')"
+      />
+    </template>
     <ElButton
       :disabled="userAnswer.length === 0 && !isEssay"
       :loading="submitting"

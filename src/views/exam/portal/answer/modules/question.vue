@@ -4,8 +4,8 @@ import type { AnswerDraft } from './use-answer-queue'
 
 import type { ExamPortalAnswerEnterQuestionRespVO } from '@/api/exam/portal/answer'
 
-import { DICT_TYPE } from '@/utils/constants'
-import { ExamAnswerForm, ExamRichText } from '@/views/exam/question/components'
+import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
+import { ExamAnswerForm, ExamBlankStem, ExamRichText } from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamAnswerQuestion' })
 
@@ -44,16 +44,31 @@ const emit = defineEmits<{
         {{ answer.flagged ? '取消标记' : '标记' }}
       </ElButton>
     </div>
-    <ExamRichText :content="question.stem" class="my-16px leading-[1.8] [overflow-wrap:anywhere]" />
-    <ExamAnswerForm
-      :allow-attachment="question.allowAttachment"
-      :attachment-disabled="offline"
+    <!-- 填空题：在题干的空位处填写 -->
+    <ExamBlankStem
+      v-if="question.type === ExamQuestionTypeEnum.BLANK && question.blankCount"
       :blank-count="question.blankCount"
       :disabled="disabled"
       :model-value="answer.userAnswer"
-      :options="question.options"
-      :type="question.type"
+      :stem="question.stem"
+      class="mt-16px"
       @update:model-value="emit('change', $event)"
     />
+    <template v-else>
+      <ExamRichText
+        :content="question.stem"
+        class="my-16px leading-[1.8] [overflow-wrap:anywhere]"
+      />
+      <ExamAnswerForm
+        :allow-attachment="question.allowAttachment"
+        :attachment-disabled="offline"
+        :blank-count="question.blankCount"
+        :disabled="disabled"
+        :model-value="answer.userAnswer"
+        :options="question.options"
+        :type="question.type"
+        @update:model-value="emit('change', $event)"
+      />
+    </template>
   </div>
 </template>
