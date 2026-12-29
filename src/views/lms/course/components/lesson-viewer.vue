@@ -1,5 +1,7 @@
 <!-- 课时内容查看器：视频、音频、PDF、图文、外链与作业要求 -->
 <script lang="ts" setup>
+import { useEventListener } from '@vueuse/core'
+
 import { FilePreview } from '@/components/file-preview'
 import { HTTP_URL_REGEX } from '@/utils'
 import { LmsLessonTypeEnum } from '@/utils/constants'
@@ -17,6 +19,8 @@ const props = withDefaults(
     startPosition?: number // 起播秒数
     reachedPosition?: number // 最远观看到的秒数，禁止拖动时只能在此范围内跳转
     autoplay?: boolean // 是否自动播放，由自动连播进入时开启
+    watermarkText?: string // 动态水印文字，仅视频课时展示，为空时不展示
+    singlePlay?: boolean // 是否同一浏览器多标签页互斥播放，仅挂载时读取
   }>(),
   {
     url: undefined,
@@ -25,7 +29,9 @@ const props = withDefaults(
     allowSpeed: true,
     startPosition: 0,
     reachedPosition: 0,
-    autoplay: false
+    autoplay: false,
+    watermarkText: '',
+    singlePlay: false
   }
 )
 const emit = defineEmits<{
@@ -109,46 +115,144 @@ function handleRateChange() {
   }
 }
 
-/** 切换媒体时清除错误状态 */
+// ========== 动态水印 ==========
+
+const watermarkTop = ref('28%') // 水印距视频顶部的位置
+
+/** 水印每飘过一轮，随机调整高度，避免被固定区域裁剪 */
+function handleWatermarkIteration() {
+  watermarkTop.value = `${15 + Math.round(Math.random() * 60)}%`
+}
+
+// ========== 多标签页互斥播放 ==========
+
+/** 播放广播内容 */
+interface PlayMutexMessage {
+  id: string // 发起播放的播放器实例编号
+  ts: number // 播放时间戳，保证每次写入 localStorage 的值不同
+}
+
+const MUTEX_KEY = 'lms-lesson-play-mutex' // 广播通道名称，也是降级使用的 localStorage 键
+
+const instanceId = `${Date.now()}-${Math.random().toString(36).slice(2)}` // 当前播放器实例编号
+const mutexPausedByOther = ref(false) // 是否因其他标签页播放而被暂停
+let channel: BroadcastChannel | undefined
+
+/** 开始播放时，通知其他标签页暂停 */
+function handleMediaPlay() {
+  mutexPausedByOther.value = false
+  if (!props.singlePlay) {
+    return
+  }
+  const data: PlayMutexMessage = { id: instanceId, ts: Date.now() }
+  channel?.postMessage(data)
+  localStorage.setItem(MUTEX_KEY, JSON.stringify(data))
+}
+
+/** 其他标签页开始播放时，暂停当前播放；两个通道可能各收到一次，已暂停时忽略 */
+function handleOtherPlay(data?: PlayMutexMessage) {
+  const media = mediaRef.value
+  if (!data || data.id === instanceId || !media || media.paused || media.ended) {
+    return
+  }
+  media.pause()
+  mutexPausedByOther.value = true
+  message.warning('检测到您在其他标签页正在学习，已自动暂停当前播放')
+}
+
+/** 不支持 BroadcastChannel 的浏览器，通过 localStorage 变更事件接收广播 */
+useEventListener(window, 'storage', (event: StorageEvent) => {
+  if (!props.singlePlay || event.key !== MUTEX_KEY || !event.newValue) {
+    return
+  }
+  let data: PlayMutexMessage
+  try {
+    data = JSON.parse(event.newValue) as PlayMutexMessage
+  } catch {
+    // 忽略非法内容
+    return
+  }
+  handleOtherPlay(data)
+})
+
+/** 切换媒体时清除错误状态与互斥提示 */
 watch(
   () => props.url,
-  () => (mediaError.value = false)
+  () => {
+    mediaError.value = false
+    mutexPausedByOther.value = false
+  }
 )
+
+/** 开启互斥播放时，监听广播通道 */
+onMounted(() => {
+  if (!props.singlePlay || typeof BroadcastChannel === 'undefined') {
+    return
+  }
+  channel = new BroadcastChannel(MUTEX_KEY)
+  channel.onmessage = (event: MessageEvent<PlayMutexMessage>) => handleOtherPlay(event.data)
+})
 
 /** 页面被缓存时，暂停播放 */
 onDeactivated(() => {
   mediaRef.value?.pause()
 })
 
-/** 组件卸载前，暂停播放 */
+/** 组件卸载前，暂停播放并关闭广播通道 */
 onBeforeUnmount(() => {
   mediaRef.value?.pause()
+  channel?.close()
 })
 </script>
 
 <template>
   <div>
     <template v-if="isMedia">
-      <ElResult v-if="!url || mediaError" icon="error" title="媒体加载失败，请刷新后重试" />
-      <component
-        :is="type === LmsLessonTypeEnum.VIDEO ? 'video' : 'audio'"
-        v-else
-        ref="mediaRef"
-        :key="url"
-        :class="type === LmsLessonTypeEnum.VIDEO ? 'max-h-560px bg-black' : 'my-40px'"
-        :controlslist="allowSpeed ? 'nodownload' : 'nodownload noplaybackrate'"
-        :src="url"
-        class="block w-full"
-        controls
-        preload="metadata"
-        @ended="emit('ended')"
-        @error="mediaError = true"
-        @loadedmetadata="handleLoadedMetadata"
-        @pause="emit('pause')"
-        @ratechange="handleRateChange"
-        @seeking="handleSeeking"
-        @timeupdate="handleTimeUpdate"
+      <ElAlert
+        v-if="mutexPausedByOther"
+        class="mb-8px"
+        data-testid="lms-lesson-mutex-alert"
+        show-icon
+        title="检测到您在其他标签页正在学习课程，已自动暂停当前播放"
+        type="warning"
+        @close="mutexPausedByOther = false"
       />
+      <ElResult v-if="!url || mediaError" icon="error" title="媒体加载失败，请刷新后重试" />
+      <div v-else class="relative overflow-hidden">
+        <component
+          :is="type === LmsLessonTypeEnum.VIDEO ? 'video' : 'audio'"
+          ref="mediaRef"
+          :key="url"
+          :class="type === LmsLessonTypeEnum.VIDEO ? 'max-h-560px bg-black' : 'my-40px'"
+          :controlslist="allowSpeed ? 'nodownload' : 'nodownload noplaybackrate'"
+          :src="url"
+          class="block w-full"
+          controls
+          preload="metadata"
+          @ended="emit('ended')"
+          @error="mediaError = true"
+          @loadedmetadata="handleLoadedMetadata"
+          @pause="emit('pause')"
+          @play="handleMediaPlay"
+          @ratechange="handleRateChange"
+          @seeking="handleSeeking"
+          @timeupdate="handleTimeUpdate"
+        />
+        <!-- 动态水印：仅视频展示，避开底部播放控制条，不拦截点击 -->
+        <div
+          v-if="type === LmsLessonTypeEnum.VIDEO && watermarkText"
+          class="pointer-events-none absolute inset-x-0 bottom-56px top-0 select-none overflow-hidden"
+        >
+          <span
+            :style="{ top: watermarkTop }"
+            class="lesson-watermark"
+            data-testid="lms-lesson-watermark"
+            @animationiteration="handleWatermarkIteration"
+          >
+            {{ watermarkText }}
+          </span>
+        </div>
+      </div>
     </template>
     <FilePreview
       v-else-if="type === LmsLessonTypeEnum.PDF && url"
@@ -173,3 +277,27 @@ onBeforeUnmount(() => {
     <ElEmpty v-else description="暂无内容" />
   </div>
 </template>
+
+<style scoped>
+/* 视频水印：半透明白字加暗色阴影，深浅画面都可辨认；从右向左循环飘过 */
+.lesson-watermark {
+  position: absolute;
+  font-size: 14px;
+  color: rgb(255 255 255 / 55%);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 65%);
+  white-space: nowrap;
+  animation: lesson-watermark-marquee 14s linear infinite;
+}
+
+@keyframes lesson-watermark-marquee {
+  from {
+    left: 100%;
+    transform: translateX(0);
+  }
+
+  to {
+    left: 0;
+    transform: translateX(-100%);
+  }
+}
+</style>

@@ -10,6 +10,7 @@ import { useIntervalFn } from '@vueuse/core'
 
 import { completeLesson, getLearn, getLearnLesson, sendHeartbeat } from '@/api/lms/portal/learn'
 import { useTagsViewStore } from '@/store/modules/tagsView'
+import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE, LmsLessonTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
@@ -27,6 +28,7 @@ const AUTO_NEXT_SECONDS = 5 // 播完后自动连播下一节的倒计时，单�
 const message = useMessage()
 const { back, push, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
+const userStore = useUserStore()
 const enrollmentId = parseId(useRoute().query.id) // 选课编号，参数无效时为空
 
 const loading = ref(false)
@@ -49,6 +51,11 @@ const isMedia = computed(
 )
 const canViewPlan = computed(() => checkPermi(['lms:portal-plan:query'])) // 是否有“我的计划”菜单
 const canViewCourse = computed(() => checkPermi(['lms:portal-course:query'])) // 是否有“我的课程”菜单
+const watermarkText = computed(() => {
+  const { id, nickname } = userStore.getUser
+  const userNo = id ? `#${id}` : ''
+  return nickname && userNo ? `${nickname}（${userNo}）` : nickname || userNo
+}) // 视频水印：学员昵称与用户编号，防止录屏外传
 
 /** 加载学习信息 */
 async function getDetail() {
@@ -327,6 +334,8 @@ onBeforeUnmount(() => {
               :start-position="lesson.lastPosition"
               :type="lesson.type"
               :url="lesson.url"
+              :watermark-text="watermarkText"
+              single-play
               @ended="handleMediaEnded"
               @pause="flushProgress"
               @play="handlePlay"
