@@ -37,11 +37,11 @@ function isLocatable({ questionKey, ruleId }: SurveyCheckItem) {
 }
 
 /** 定位问题 */
-function handleLocate(item: SurveyCheckItem) {
-  if (hasRule(item.ruleId)) {
-    locateRule(item.ruleId!)
-  } else if (questionMap.value.has(item.questionKey ?? '')) {
-    select(item.questionKey, true)
+function handleLocate({ questionKey, ruleId }: SurveyCheckItem) {
+  if (ruleId && hasRule(ruleId)) {
+    locateRule(ruleId)
+  } else if (questionKey && questionMap.value.has(questionKey)) {
+    select(questionKey, true)
   }
 }
 </script>
@@ -67,7 +67,7 @@ function handleLocate(item: SurveyCheckItem) {
       v-for="(item, index) in items"
       :key="`${item.code}-${item.questionKey ?? item.ruleId ?? ''}-${index}`"
       type="button"
-      class="check-item"
+      class="w-full flex gap-6px border-0 border-b border-[var(--el-border-color-lighter)] border-solid bg-transparent p-8px text-left text-13px text-[var(--el-text-color-regular)] leading-20px enabled:cursor-pointer enabled:hover:bg-[var(--el-fill-color-light)]"
       :disabled="!isLocatable(item)"
       @click="handleLocate(item)"
     >
@@ -89,27 +89,3 @@ function handleLocate(item: SurveyCheckItem) {
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.check-item {
-  display: flex;
-  width: 100%;
-  padding: 8px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--el-text-color-regular);
-  text-align: left;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-  gap: 6px;
-
-  &:not(:disabled) {
-    cursor: pointer;
-
-    &:hover {
-      background: var(--el-fill-color-light);
-    }
-  }
-}
-</style>

@@ -1,6 +1,6 @@
 import type { SurveyAreaNode } from '@/views/survey/components/widgets'
 
-import { getPublicAreaTree } from '@/api/survey/public'
+import { getAreaTree } from '@/api/system/area'
 
 const areaTree = shallowRef<SurveyAreaNode[]>([]) // 设计器内共用
 
@@ -20,10 +20,13 @@ const areaNames = computed(() => {
 
 /** 省市区数据，用于省市区题的逻辑条件 */
 export function useAreas() {
-  /** 加载省市区；接口已缓存结果，失败后下次调用时重试 */
+  /** 加载省市区，已加载时跳过；失败后下次调用时重试 */
   async function loadAreas() {
+    if (areaTree.value.length > 0) {
+      return
+    }
     try {
-      areaTree.value = await getPublicAreaTree()
+      areaTree.value = await getAreaTree()
     } catch {
       // 加载失败时没有地区选项，再次打开条件时重试
     }

@@ -12,6 +12,7 @@ import {
 } from '@/views/survey/components/schema'
 
 import PlainInput from '../common/plain-input.vue'
+import { useDesigner } from '../composables/use-designer'
 import { convertQuestion, mapList, patchObject } from '../utils'
 import PropFields from './prop-fields.vue'
 import QuestionOptions from './question-options.vue'
@@ -22,41 +23,43 @@ const props = defineProps<{
   question: SurveyQuestion // 子表单
 }>()
 
-const emit = defineEmits<{ change: [question: SurveyQuestion, input?: boolean] }>()
+const { editQuestion } = useDesigner()
 
 const expandedKey = ref<string>() // 展开设置的子题
 
 const children = computed(() => props.question.children ?? [])
 
-/** 提交子题 */
-function change(list: SurveyQuestion[], input = false) {
-  emit('change', patchObject(props.question, { children: list }), input)
+/** 提交子题，返回是否已应用；子题被引用时需要用户确认 */
+function change(list: SurveyQuestion[], input = false): Promise<boolean> {
+  return editQuestion(patchObject(props.question, { children: list }), input)
 }
 
 /** 替换子题；切换为答案形状不同的题型时 Key 会变化，因此按原 Key 查找 */
-function handleReplace(key: string, child: SurveyQuestion, input = false) {
-  change(
+function handleReplace(key: string, child: SurveyQuestion, input = false): Promise<boolean> {
+  return change(
     mapList(children.value, (item) => (item.key === key ? child : item)),
     input
   )
 }
 
 /** 添加子题 */
-function handleAdd(type: string) {
+async function handleAdd(type: string) {
   const child = createQuestion(type)
-  change([...children.value, child])
-  expandedKey.value = child.key
+  if (await change([...children.value, child])) {
+    expandedKey.value = child.key
+  }
 }
 
 /** 切换子题题型 */
-function handleTypeChange(child: SurveyQuestion, type: string) {
+async function handleTypeChange(child: SurveyQuestion, type: string) {
   const next = convertQuestion(child, type)
-  handleReplace(child.key, next)
-  expandedKey.value = next.key
+  if (await handleReplace(child.key, next)) {
+    expandedKey.value = next.key
+  }
 }
 
-/** 删除子题，至少保留 1 个 */
-function handleDelete(key: string) {
+/** 移除子题，至少保留 1 个 */
+function handleRemove(key: string) {
   if (children.value.length > 1) {
     change(children.value.filter((child) => child.key !== key))
   }
@@ -73,9 +76,14 @@ function handleDelete(key: string) {
       @update:model-value="(value: SurveyQuestion[]) => change(value)"
     >
       <template #item="{ element }: { element: SurveyQuestion }">
-        <div class="child-list__item">
+        <div
+          class="mb-6px border border-[var(--el-border-color-lighter)] rounded-4px border-solid p-8px"
+        >
           <div class="flex items-center gap-6px">
-            <span class="child-list__handle" title="拖动排序">
+            <span
+              class="child-list__handle inline-flex cursor-grab text-[var(--el-text-color-placeholder)]"
+              title="拖动排序"
+            >
               <Icon icon="ic:round-drag-indicator" :size="16" />
             </span>
             <PlainInput
@@ -101,7 +109,7 @@ function handleDelete(key: string) {
               aria-label="删除子题"
               class="!ml-0"
               :disabled="children.length <= 1"
-              @click="handleDelete(element.key)"
+              @click="handleRemove(element.key)"
             >
               <Icon icon="ep:close" />
             </ElButton>
@@ -168,20 +176,3 @@ function handleDelete(key: string) {
     </ElDropdown>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.child-list {
-  &__item {
-    padding: 8px;
-    margin-bottom: 6px;
-    border: 1px solid var(--el-border-color-lighter);
-    border-radius: 4px;
-  }
-
-  &__handle {
-    display: inline-flex;
-    color: var(--el-text-color-placeholder);
-    cursor: grab;
-  }
-}
-</style>

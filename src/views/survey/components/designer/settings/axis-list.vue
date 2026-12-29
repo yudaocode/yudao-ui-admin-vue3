@@ -101,27 +101,46 @@ function handleTypeChange(axis: SurveyAxis, cellType: string) {
   const options = axis.options?.length
     ? axis.options
     : ['选项 1', '选项 2'].map((label) => createSurveyOption(label))
-  handleUpdate(axis.key, { type: cellType, options: needOptions ? options : undefined })
+  handleUpdate(axis.key, {
+    type: cellType,
+    options: needOptions ? options : undefined,
+    placeholder: PLACEHOLDER_CELL_TYPES.includes(cellType) ? axis.placeholder : undefined
+  })
   expandedKey.value = needOptions ? axis.key : expandedKey.value
 }
 
-/** 在指定位置之后插入 */
-function handleInsert(index: number, labels?: string[]) {
-  if (fixed.value) {
-    return
-  }
-  const names = labels ?? [`${meta.value.name} ${list.value.length + 1}`]
-  if (list.value.length + names.length > MAX_AXES) {
+/** 校验增加后的数量是否超过上限 */
+function validateCount(added: number): boolean {
+  if (list.value.length + added > MAX_AXES) {
     message.warning(`最多 ${MAX_AXES} 个${meta.value.name}`)
+    return false
+  }
+  return true
+}
+
+/** 在指定位置之后插入 */
+function handleInsert(index: number) {
+  if (fixed.value || !validateCount(1)) {
     return
   }
   const next = [...list.value]
-  next.splice(index + 1, 0, ...names.map((label) => createAxis(toRichText(label))))
+  next.splice(index + 1, 0, createAxis(`${meta.value.name} ${list.value.length + 1}`))
   change(next)
 }
 
-/** 删除，至少保留 1 个 */
-function handleDelete(index: number) {
+/** 粘贴多行：第一行已并入当前项的文案，其余逐行新增 */
+function handlePasteLines(index: number, lines: string[]) {
+  const [first, ...rest] = lines.map(toRichText)
+  if (!validateCount(rest.length)) {
+    return
+  }
+  const next = [...list.value]
+  next.splice(index, 1, { ...next[index], label: first }, ...rest.map(createAxis))
+  change(next)
+}
+
+/** 移除一项，至少保留 1 个 */
+function handleRemove(index: number) {
   if (!fixed.value && list.value.length > 1) {
     change(list.value.filter((_, itemIndex) => itemIndex !== index))
   }
@@ -133,7 +152,7 @@ function handleBatch() {
   linesRef.value?.open({
     title: `批量编辑${name}`,
     text: list.value.map((axis) => toPlainText(axis.label)).join('\n'),
-    tip: `每行一个${name}。只修改名称的${name}保留原有的逻辑与名额设置。`,
+    tip: `每行一个${name}。只修改名称的${name}保留原有的逻辑设置。`,
     onConfirm: (text) => {
       const next = applyAxisLines(list.value, text, createAxis)
       if (next.length === 0 || next.length > MAX_AXES) {
@@ -164,13 +183,18 @@ function isExpandable(axis: SurveyAxis) {
       :model-value="list"
       item-key="key"
       handle=".axis-list__handle"
+      :disabled="fixed"
       :animation="150"
       @update:model-value="(value: SurveyAxis[]) => change(value)"
     >
       <template #item="{ element, index }: { element: SurveyAxis; index: number }">
         <div class="mb-6px">
           <div class="flex items-center gap-6px">
-            <span class="axis-list__handle" title="拖动排序">
+            <span
+              v-if="!fixed"
+              class="axis-list__handle inline-flex cursor-grab text-[var(--el-text-color-placeholder)]"
+              title="拖动排序"
+            >
               <Icon icon="ic:round-drag-indicator" :size="16" />
             </span>
             <PlainInput
@@ -179,8 +203,10 @@ function isExpandable(axis: SurveyAxis) {
               class="min-w-0 flex-1"
               @update:model-value="(label) => handleUpdate(element.key, { label }, true)"
               @enter="handleInsert(index)"
-              @remove="handleDelete(index)"
-              v-on="fixed ? {} : { pasteLines: (lines: string[]) => handleInsert(index, lines) }"
+              @remove="handleRemove(index)"
+              v-on="
+                fixed ? {} : { pasteLines: (lines: string[]) => handlePasteLines(index, lines) }
+              "
             />
             <ElSelect
               v-if="cellTypes.length > 0"
@@ -221,13 +247,16 @@ function isExpandable(axis: SurveyAxis) {
               :aria-label="`删除${meta.name}`"
               class="!ml-0"
               :disabled="list.length <= 1"
-              @click="handleDelete(index)"
+              @click="handleRemove(index)"
             >
               <Icon icon="ep:close" />
             </ElButton>
           </div>
           <!-- 占位提示与列选项 -->
-          <div v-if="expandedKey === element.key && isExpandable(element)" class="axis-list__more">
+          <div
+            v-if="expandedKey === element.key && isExpandable(element)"
+            class="ml-22px mt-6px rounded-4px bg-[var(--el-fill-color-light)] p-8px"
+          >
             <ElInput
               v-if="hasPlaceholder(element)"
               :model-value="element.placeholder"
@@ -257,20 +286,3 @@ function isExpandable(axis: SurveyAxis) {
     <LinesDialog ref="linesRef" />
   </div>
 </template>
-
-<style lang="scss" scoped>
-.axis-list {
-  &__handle {
-    display: inline-flex;
-    color: var(--el-text-color-placeholder);
-    cursor: grab;
-  }
-
-  &__more {
-    padding: 8px;
-    margin: 6px 0 0 22px;
-    background: var(--el-fill-color-light);
-    border-radius: 4px;
-  }
-}
-</style>

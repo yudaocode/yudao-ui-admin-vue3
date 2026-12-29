@@ -20,7 +20,7 @@ import {
 import PlainInput from '../common/plain-input.vue'
 import { useAreas } from '../composables/use-areas'
 import { useDesigner } from '../composables/use-designer'
-import { useRichText } from '../composables/use-rich-text'
+import { useContentEditor, useRichText } from '../composables/use-rich-text'
 import {
   describeRule,
   getCheckItemTip,
@@ -44,6 +44,9 @@ const props = defineProps<{
   question: SurveyQuestion // 选中的题目
 }>()
 
+const TEXT_BUTTON_CLASS =
+  'block w-full cursor-pointer border border-transparent rounded-4px border-solid bg-[var(--el-fill-color-light)] px-10px py-5px text-left text-13px text-[var(--el-text-color-regular)] leading-20px [overflow-wrap:anywhere] hover:border-[var(--el-color-primary)]' // 点击后编辑或定位的文本块
+
 const {
   changeType,
   checkItems,
@@ -58,6 +61,7 @@ const {
   updateQuestion
 } = useDesigner()
 const openRichText = useRichText()
+const openContentEditor = useContentEditor()
 const { areaNames, loadAreas } = useAreas()
 
 const sentenceRef = ref<InstanceType<typeof BlankSentence>>()
@@ -101,18 +105,6 @@ function handleRichText(field: 'description' | 'title', title: string) {
     questionKey: key.value,
     onConfirm: (html) =>
       updateQuestion(key.value, { [field]: field === 'title' ? html : html || undefined })
-  })
-}
-
-/** 编辑图文内容 */
-function handleContent() {
-  const { question } = props
-  openRichText({
-    title: '图文内容',
-    value: question.props?.content,
-    questionKey: question.key,
-    onConfirm: (html) =>
-      editQuestion({ ...question, props: { ...question.props, content: html } }, true)
   })
 }
 
@@ -174,12 +166,12 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
       class="!mb-8px"
     />
 
-    <div
+    <ElAlert
       v-if="question.type === SurveyQuestionTypeEnum.PAGE_BREAK"
-      class="text-[var(--el-text-color-secondary)]"
-    >
-      分页符把问卷分为多页，仅在外观的分页方式为「按分页符」时生效。首尾或连续的分页符会自动跳过。
-    </div>
+      title="分页符把问卷分为多页，仅在外观的分页方式为「按分页符」时生效。首尾或连续的分页符会自动跳过。"
+      type="info"
+      :closable="false"
+    />
     <template v-else>
       <!-- 标题与说明 -->
       <ElFormItem>
@@ -194,7 +186,7 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
         <button
           v-if="isRichText(question.title)"
           type="button"
-          class="question-panel__rich"
+          :class="TEXT_BUTTON_CLASS"
           @click="handleRichText('title', '编辑标题')"
         >
           {{ toPlainText(question.title) || '（图片标题）' }}
@@ -211,10 +203,10 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
         <template #label>
           <span class="flex items-center justify-between">
             内容
-            <ElButton link type="primary" @click="handleContent">编辑</ElButton>
+            <ElButton link type="primary" @click="openContentEditor(question)">编辑</ElButton>
           </span>
         </template>
-        <button type="button" class="question-panel__rich" @click="handleContent">
+        <button type="button" :class="TEXT_BUTTON_CLASS" @click="openContentEditor(question)">
           {{ toPlainText(question.props?.content) || '点击编辑图文内容' }}
         </button>
       </ElFormItem>
@@ -230,7 +222,7 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
           </template>
           <button
             type="button"
-            class="question-panel__rich"
+            :class="TEXT_BUTTON_CLASS"
             @click="handleRichText('description', '编辑说明')"
           >
             {{ toPlainText(question.description) || '选填，显示在标题下方' }}
@@ -273,13 +265,16 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
         <QuestionOptions :question="question" @change="editQuestion" />
       </ElFormItem>
       <ElFormItem v-if="question.type === SurveyQuestionTypeEnum.HORZ_BLANK" label="句子">
+        <template #label>
+          <Tooltip title="句子" message="3 个下划线表示一个空位，按顺序对应下方填空项" />
+        </template>
         <BlankSentence ref="sentenceRef" :question="question" @change="handleSentence" />
       </ElFormItem>
       <ElFormItem v-if="question.blanks" label="填空项">
         <AxisList :question="question" field="blanks" @change="editQuestion" />
       </ElFormItem>
       <ElFormItem v-if="question.type === SurveyQuestionTypeEnum.SUBFORM" label="子题">
-        <ChildList :question="question" @change="editQuestion" />
+        <ChildList :question="question" />
       </ElFormItem>
       <ElFormItem v-if="question.type === SurveyQuestionTypeEnum.FORMULA" label="公式">
         <FormulaEditor :key="question.key" :question="question" @change="editQuestion" />
@@ -287,12 +282,13 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
 
       <!-- 题型属性 -->
       <PropFields :question="question" @change="editQuestion" />
-      <div
+      <ElAlert
         v-if="question.type === SurveyQuestionTypeEnum.BOOKING"
-        class="mb-16px text-12px leading-20px text-[var(--el-text-color-secondary)]"
-      >
-        预约日期、时段和名额在「设置 - 名额与预约」中维护。
-      </div>
+        title="预约日期、时段和名额在「设置 - 名额与预约」中维护。"
+        type="info"
+        :closable="false"
+        class="!mb-16px"
+      />
 
       <!-- 相关逻辑 -->
       <ElFormItem v-if="rules.length > 0" label="相关逻辑">
@@ -300,7 +296,8 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
           v-for="rule in rules"
           :key="rule.id"
           type="button"
-          class="question-panel__rule"
+          class="mb-6px"
+          :class="TEXT_BUTTON_CLASS"
           @click="locateRule(rule.id)"
         >
           {{ describeRule(rule, questionMap, labels, areaNames) }}
@@ -321,30 +318,6 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
     display: block;
     width: 100%;
     padding-right: 0;
-  }
-
-  &__rich,
-  &__rule {
-    display: block;
-    width: 100%;
-    padding: 5px 10px;
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--el-text-color-regular);
-    text-align: left;
-    cursor: pointer;
-    background: var(--el-fill-color-light);
-    border: 1px solid transparent;
-    border-radius: 4px;
-    overflow-wrap: anywhere;
-
-    &:hover {
-      border-color: var(--el-color-primary);
-    }
-  }
-
-  &__rule {
-    margin-bottom: 6px;
   }
 }
 </style>

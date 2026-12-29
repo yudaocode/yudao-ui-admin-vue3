@@ -1,6 +1,7 @@
 <!-- 公式编辑：插入引用与函数、实时校验、试算 -->
 <script lang="ts" setup>
 import type { InputInstance } from 'element-plus'
+
 import type { SurveyQuestion } from '@/api/survey/types'
 
 import { SURVEY_FORMULA_FUNCTIONS } from '@/views/survey/components/schema'
@@ -92,7 +93,14 @@ function handleConfirm() {
 
 <template>
   <div class="w-full">
-    <div class="formula-editor__preview" :class="{ 'is-error': savedExpression && savedError }">
+    <div
+      class="border rounded-4px border-solid bg-[var(--el-fill-color-light)] px-10px py-6px text-13px leading-20px [overflow-wrap:anywhere]"
+      :class="
+        savedExpression && savedError
+          ? 'border-[var(--el-color-danger-light-5)]'
+          : 'border-transparent'
+      "
+    >
       {{
         savedExpression ? translateFormula(savedExpression, questionMap, labels) : '还没有设置公式'
       }}
@@ -113,7 +121,7 @@ function handleConfirm() {
               v-for="reference in filteredReferences"
               :key="reference.token"
               type="button"
-              class="formula-editor__reference"
+              class="w-full flex cursor-pointer gap-6px border-0 rounded-4px bg-transparent px-8px py-5px text-left text-13px text-[var(--el-text-color-regular)] focus-visible:bg-[var(--el-fill-color-light)] hover:bg-[var(--el-fill-color-light)] focus-visible:text-[var(--el-color-primary)] hover:text-[var(--el-color-primary)]"
               :title="reference.label"
               @click="handleInsert(reference.token)"
             >
@@ -196,41 +204,3 @@ function handleConfirm() {
     </Dialog>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.formula-editor {
-  &__preview {
-    padding: 6px 10px;
-    font-size: 13px;
-    line-height: 20px;
-    background: var(--el-fill-color-light);
-    border: 1px solid transparent;
-    border-radius: 4px;
-    overflow-wrap: anywhere;
-
-    &.is-error {
-      border-color: var(--el-color-danger-light-5);
-    }
-  }
-
-  &__reference {
-    display: flex;
-    width: 100%;
-    padding: 5px 8px;
-    font-size: 13px;
-    color: var(--el-text-color-regular);
-    text-align: left;
-    cursor: pointer;
-    background: none;
-    border: 0;
-    border-radius: 4px;
-    gap: 6px;
-
-    &:hover,
-    &:focus-visible {
-      color: var(--el-color-primary);
-      background: var(--el-fill-color-light);
-    }
-  }
-}
-</style>

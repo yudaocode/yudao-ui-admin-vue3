@@ -1,7 +1,8 @@
 <!-- 富文本编辑：标题、说明与图文内容，可插入前面题目的答案 -->
 <script lang="ts" setup>
-import type { RichTextRequest } from '../composables/use-rich-text'
 import type { Editor } from 'tinymce'
+
+import type { RichTextRequest } from '../composables/use-rich-text'
 
 import { toPlainText } from '@/utils'
 import { hasAttributeToken } from '@/views/survey/components/schema'
@@ -14,9 +15,8 @@ defineOptions({ name: 'SurveyDesignerRichTextDialog' })
 const Tinymce = defineAsyncComponent(async () => (await import('@/components/tinymce')).Tinymce)
 
 const PLUGINS = 'autolink image link lists table'
-// 保存时会清除行内样式，不提供颜色、字号、对齐与下划线
 const TOOLBAR =
-  'undo redo | bold italic strikethrough | bullist numlist | link image table | removeformat'
+  'undo redo | bold italic strikethrough | bullist numlist | link image table | removeformat' // 保存时会清除行内样式，不提供颜色、字号、对齐与下划线
 
 const message = useMessage()
 
@@ -28,11 +28,19 @@ const options = {
   menubar: false,
   setup: (editor: Editor) => {
     editorRef.value = editor
+    editor.on('remove', () => {
+      if (editorRef.value === editor) {
+        editorRef.value = undefined
+      }
+    })
   }
 }
 
 /** 打开弹窗 */
 function open(value: RichTextRequest) {
+  if (!dialogVisible.value) {
+    editorRef.value = undefined
+  }
   request.value = value
   content.value = value.value ?? ''
   dialogVisible.value = true
@@ -40,7 +48,9 @@ function open(value: RichTextRequest) {
 
 /** 在光标处插入引用 */
 function handleInsert(token: string) {
-  editorRef.value?.insertContent(token)
+  if (editorRef.value?.initialized) {
+    editorRef.value.insertContent(token)
+  }
 }
 
 /** 确定 */
@@ -61,12 +71,12 @@ function handleConfirm() {
   request.value?.onConfirm(html)
 }
 
-/** 供父组件打开弹窗 */
+/** 供父组件打开富文本编辑弹窗 */
 defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="request?.title" width="760" destroy-on-close>
+  <Dialog v-model="dialogVisible" :title="request?.title" width="760">
     <div v-if="request?.questionKey" class="mb-8px">
       <PipingPicker :question-key="request.questionKey" @select="handleInsert" />
     </div>

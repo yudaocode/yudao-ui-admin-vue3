@@ -1,3 +1,5 @@
+import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
+
 /** 选项 */
 export interface SurveyOption {
   key: string // 全卷唯一，仅「从源题同步」时共用
@@ -163,3 +165,72 @@ export type SurveyAnswerValue = any
 
 /** 答卷答案，题目 Key → 答案；未答的题不出现 */
 export type SurveyAnswers = Record<string, SurveyAnswerValue>
+
+/** 单项名额余量 Response VO */
+export interface SurveyQuotaRespVO {
+  questionKey: string // 题目标识
+  type: number // 名额类型，参见 SurveyOptionQuotaTypeEnum 枚举
+  itemKey: string // 名额项标识：选项为选项标识，矩阵为 rowKey:colKey，预约为 yyyyMMdd:HHmm-HHmm
+  remain: number | null // 余量，关闭余量显示时为空
+  full: boolean // 是否已满
+  expired: boolean // 预约时段是否已截止
+}
+
+/** 填报表单 Response VO */
+export interface SurveyFormRespVO {
+  surveyId?: number // 问卷编号，仅内部填报返回
+  code: string // 公开短码
+  version: number // 版本号，提交时传回
+  title: string // 问卷标题
+  description: string // 问卷说明
+  anonymous: boolean // 是否匿名
+  schema: SurveySchema // 问卷内容，不含计分规则
+  quotas: SurveyQuotaRespVO[] // 名额余量
+  serverTime: number // 服务端时间，毫秒时间戳
+  maxUploadMb: number // 单文件上传上限，单位 MB
+}
+
+/** 名额余量 Response VO */
+export interface SurveyFormQuotaRespVO {
+  version: number // 线上版本号，与已打开的表单不同时需重新加载
+  serverTime: number // 服务端时间，毫秒时间戳
+  quotas: SurveyQuotaRespVO[] // 名额余量
+}
+
+/** 上传文件 Response VO */
+export interface SurveyUploadRespVO {
+  name: string // 文件名
+  url: string // 文件地址
+  size: number // 文件大小，单位字节
+}
+
+/** 测评结果 */
+export interface SurveyScoreResultVO {
+  total: number // 总分
+  min: number // 理论最低分
+  max: number // 理论最高分
+  levelKey: string | null // 总分等级标识
+  levelName: string | null // 总分等级
+  levelDescription: string | null // 总分评语
+  dimensions: {
+    key: string // 维度标识
+    name: string // 维度名称
+    score: number // 得分
+    min: number // 理论最低分
+    max: number // 理论最高分
+    rate: number | null // 得分率，0 至 100；理论最高分不大于 0 时为空
+    levelKey: string | null // 维度等级标识
+    levelName: string | null // 维度等级
+    levelDescription: string | null // 维度评语
+  }[] // 维度得分
+}
+
+/** 答卷提交 Response VO */
+export interface SurveySubmitRespVO {
+  outcome: number // 提交结果，参见 SurveySubmitOutcomeEnum 枚举
+  resultType: number | null // 结果页类型，参见 SurveyResultTypeEnum 枚举；重复提交时为空
+  message: string | null // 结果提示，重复提交时为空
+  redirectUrl?: string // 跳转地址
+  votes?: SurveyQuestionStatRespVO[] // 投票结果
+  evaluation?: SurveyScoreResultVO // 测评结果
+}

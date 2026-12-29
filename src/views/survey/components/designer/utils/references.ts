@@ -13,11 +13,14 @@ import {
   createSurveyKey,
   getAnchorIndex,
   getConditionValueKeys,
+  getKeys,
+  getNestedKeys,
   getQuestionMap,
   getQuestionOrderMap,
   isFlowAction,
   parseFormulaReferences,
-  parsePipingReferences
+  parsePipingReferences,
+  remapFormula
 } from '../../schema'
 import { mapList, mapQuestionTexts, patchObject } from './question'
 
@@ -60,7 +63,7 @@ function getPipingKeys(question: SurveyQuestion): string[] {
 }
 
 /** 收集逻辑、公式、文案与测评中的全部引用 */
-export function collectReferences(schema: SurveySchema): SurveyReference[] {
+function collectReferences(schema: SurveySchema): SurveyReference[] {
   const result: SurveyReference[] = []
   const questionMap = getQuestionMap(schema)
   for (const rule of schema.logicRules) {
@@ -210,10 +213,10 @@ export function getMoveConflicts(
       result.push(conflict)
       continue
     }
-    const order = orderMap.get(conflict.questionKey)!
+    const order = orderMap.get(conflict.questionKey) ?? -1
     for (const target of rule?.targets ?? []) {
       if (movedKeys.includes(target) && order >= (orderMap.get(target) ?? Infinity)) {
-        result.push({ kind: 'target', questionKey: target, subKeys: [], ruleId: rule!.id })
+        result.push({ kind: 'target', questionKey: target, subKeys: [], ruleId: conflict.ruleId })
       }
     }
   }
@@ -360,22 +363,13 @@ export function clearReferences(
   return result
 }
 
-/** 替换公式中指定题目的子 Key */
-function remapExpression(expression: string, questionKey: string, keyMap: Map<string, string>) {
-  return expression.replace(/\{([a-zA-Z0-9_.]+)\}/g, (match, text: string) => {
-    const [key, ...subKeys] = text.split('.')
-    return key === questionKey
-      ? `{${[key, ...subKeys.map((subKey) => keyMap.get(subKey) ?? subKey)].join('.')}}`
-      : match
-  })
-}
-
 /** 替换题目的选项与矩阵行 Key，并同步逻辑、公式与测评中的引用 */
 function remapOptionKeys(
   schema: SurveySchema,
   question: SurveyQuestion,
   keyMap: Map<string, string>
 ): SurveySchema {
+  const questionKeys = new Map([[question.key, question.key]]) // 题目 Key 不变，只替换该题的引用
   const mapKey = (key: string) => keyMap.get(key) ?? key
   const mapOption = (option: SurveyOption): SurveyOption =>
     patchObject(option, {
@@ -413,7 +407,7 @@ function remapOptionKeys(
       return item.type === SurveyQuestionTypeEnum.FORMULA && item.props
         ? patchObject(item, {
             props: patchObject(item.props, {
-              expression: remapExpression(getExpression(item), question.key, keyMap)
+              expression: remapFormula(getExpression(item), questionKeys, keyMap)
             })
           })
         : item
@@ -442,23 +436,27 @@ function remapOptionKeys(
 
 /** 获取题目、矩阵列与子题的全部选项 Key */
 function getOptionKeys(question: SurveyQuestion): string[] {
-  const getKeys = (options?: SurveyOption[]): string[] =>
-    (options ?? []).flatMap((option) => [option.key, ...getKeys(option.children)])
   return [
-    ...getKeys(question.options),
-    ...(question.cols ?? []).flatMap((col) => getKeys(col.options)),
-    ...(question.children ?? []).flatMap((child) => getKeys(child.options))
+    ...getNestedKeys(question.options),
+    ...(question.cols ?? []).flatMap((col) => getNestedKeys(col.options)),
+    ...(question.children ?? []).flatMap((child) => getNestedKeys(child.options))
   ]
 }
 
-/** 选项 Key 只有在选项关联连接的题目之间才能共用；关联解除后，为靠后的题目重新生成 */
+/**
+ * 选项 Key 只有在选项关联连接的题目之间才能共用；关联解除后，为靠后的题目重新生成
+ *
+ * 从源题同步的矩阵行沿用选项 Key，也需要检查；行 Key 只要求题内唯一，两题的行之间相同时不处理
+ */
 export function separateOptionKeys(schema: SurveySchema): SurveySchema {
   // 1. 按选项关联归组
   const groups = new Map<string, string>()
   const findGroup = (key: string) => {
     let group = key
-    while (groups.has(group)) {
-      group = groups.get(group)!
+    let parent = groups.get(group)
+    while (parent) {
+      group = parent
+      parent = groups.get(group)
     }
     return group
   }
@@ -472,24 +470,31 @@ export function separateOptionKeys(schema: SurveySchema): SurveySchema {
     }
   }
   // 2. 与其它组重复的 Key 换新；同组题目共用一份映射，仍然有效的选项关联不会断开
-  const owners = new Map<string, string>()
+  const owners = new Map<string, { group: string; isOption: boolean }>()
   const keyMaps = new Map<string, Map<string, string>>()
   for (const question of schema.questions) {
     const group = findGroup(question.key)
-    for (const key of getOptionKeys(question)) {
+    const items = [
+      ...getOptionKeys(question).map((key) => ({ key, isOption: true })),
+      ...getKeys(question.rows).map((key) => ({ key, isOption: false }))
+    ]
+    for (const { key, isOption } of items) {
       const owner = owners.get(key)
-      if (owner === undefined || owner === group) {
-        owners.set(key, group)
+      if (!owner || owner.group === group) {
+        owners.set(key, { group, isOption: isOption || !!owner?.isOption })
+        continue
+      }
+      if (!isOption && !owner.isOption) {
         continue
       }
       const keyMap = keyMaps.get(group) ?? new Map<string, string>()
       if (!keyMap.has(key)) {
-        keyMap.set(key, createSurveyKey('o_'))
+        keyMap.set(key, createSurveyKey(isOption ? 'o_' : 'r_'))
       }
       keyMaps.set(group, keyMap)
     }
   }
-  // 3. 替换组内全部题目，包括只有矩阵行共用 Key 的题目
+  // 3. 替换组内全部题目，选项与矩阵行共用一份映射
   let result = schema
   for (const question of schema.questions) {
     const keyMap = keyMaps.get(findGroup(question.key))

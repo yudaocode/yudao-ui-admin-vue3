@@ -93,8 +93,7 @@ async function handleSave() {
   try {
     await draft.save()
   } catch {
-    // 接口错误已由请求层提示
-    return
+    // 保存失败时仍为未保存，由调用方按 dirty 判断
   }
 }
 
@@ -107,7 +106,10 @@ async function handleSaveTemplate(type: number) {
   try {
     await handleSave()
     if (dirty.value) {
-      message.warning('当前修改还没有保存，保存后才能存为模板')
+      // 标题不合法时，保存已经提示过原因
+      if (!titleError.value) {
+        message.warning('当前修改还没有保存，保存后才能存为模板')
+      }
       return
     }
     templateType = type
@@ -121,9 +123,10 @@ async function handleSaveTemplate(type: number) {
 /** 模板保存成功后刷新列表 */
 function handleTemplateSaved() {
   if (templateType === SurveyTemplateTypeEnum.QUESTION) {
-    groupRef.value?.reload()
-  } else if (templateType === SurveyTemplateTypeEnum.THEME) {
-    styleRef.value?.reload()
+    return groupRef.value?.reload()
+  }
+  if (templateType === SurveyTemplateTypeEnum.THEME) {
+    return styleRef.value?.reload()
   }
 }
 
@@ -184,7 +187,9 @@ defineExpose({
       />
       <div class="min-h-0 flex flex-1">
         <!-- 题型、大纲与题组 -->
-        <aside class="designer-side w-248px border-r">
+        <aside
+          class="designer-side w-248px flex flex-none flex-col border-r border-[var(--el-border-color-lighter)] bg-[var(--el-bg-color)]"
+        >
           <ElTabs v-model="sidebar" stretch class="flex-none">
             <ElTabPane label="题型" name="palette" />
             <ElTabPane label="大纲" name="outline" />
@@ -204,7 +209,9 @@ defineExpose({
           <Canvas :mobile="mobile" />
         </main>
         <!-- 属性、逻辑、外观与检查 -->
-        <aside class="designer-side w-340px border-l">
+        <aside
+          class="designer-side w-340px flex flex-none flex-col border-l border-[var(--el-border-color-lighter)] bg-[var(--el-bg-color)]"
+        >
           <ElTabs v-model="panel" stretch class="flex-none">
             <ElTabPane
               v-for="item in PANELS"
@@ -254,12 +261,6 @@ defineExpose({
 
 <style lang="scss" scoped>
 .designer-side {
-  display: flex;
-  background: var(--el-bg-color);
-  border-color: var(--el-border-color-lighter);
-  flex: none;
-  flex-direction: column;
-
   :deep(.el-tabs__header) {
     margin: 0;
   }

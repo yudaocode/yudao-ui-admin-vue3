@@ -15,7 +15,7 @@ import { SurveyQuestionView, vSurveyHtml } from '@/views/survey/components/widge
 
 import PlainInput from '../common/plain-input.vue'
 import { useDesigner } from '../composables/use-designer'
-import { useRichText } from '../composables/use-rich-text'
+import { useContentEditor, useRichText } from '../composables/use-rich-text'
 import QuestionOptions from '../settings/question-options.vue'
 import { isRichText } from '../utils'
 
@@ -36,6 +36,7 @@ const WIDGET_SCHEMA = createSchema() // 题型组件只读取题目，固定的�
 
 const { copyQuestion, editQuestion, removeQuestions, select, updateQuestion } = useDesigner()
 const openRichText = useRichText()
+const openContentEditor = useContentEditor()
 
 const titleRef = ref<InstanceType<typeof PlainInput>>()
 const answerable = computed(() => isAnswerable(props.question.type))
@@ -75,18 +76,6 @@ function handleRichTitle() {
     onConfirm: (html) => updateQuestion(key, { title: html })
   })
 }
-
-/** 编辑图文内容 */
-function handleContent() {
-  const { question } = props
-  openRichText({
-    title: '图文内容',
-    value: question.props?.content,
-    questionKey: question.key,
-    onConfirm: (html) =>
-      editQuestion({ ...question, props: { ...question.props, content: html } }, true)
-  })
-}
 </script>
 
 <template>
@@ -118,7 +107,7 @@ function handleContent() {
             class="canvas-question__input"
             @update:model-value="(title) => updateQuestion(question.key, { title }, true)"
           />
-          <div v-else class="canvas-question__title" @click.stop="handleTitle">
+          <div v-else class="canvas-question__title" @click.stop.prevent="handleTitle">
             <span v-survey-html="question.title || '（没有标题）'"></span>
             <span v-if="question.required" class="ml-4px text-[var(--el-color-danger)]">*</span>
             <span v-if="showTypeLabel" class="canvas-question__type">{{ meta?.name }}</span>
@@ -127,6 +116,7 @@ function handleContent() {
             v-if="question.description && showDescription"
             v-survey-html="question.description"
             class="canvas-question__description"
+            @click.prevent
           ></div>
         </div>
       </div>
@@ -147,7 +137,12 @@ function handleContent() {
         />
       </div>
       <!-- 第一次点击选中，再次点击才打开编辑 -->
-      <div v-else class="min-h-24px" title="选中后点击编辑" @click="selected && handleContent()">
+      <div
+        v-else
+        class="min-h-24px"
+        title="选中后点击编辑"
+        @click="selected && openContentEditor(question)"
+      >
         <SurveyQuestionView
           class="pointer-events-none"
           :question="question"
@@ -262,9 +257,15 @@ function handleContent() {
     margin-top: 4px;
     font-size: 14px;
     color: var(--survey-text-secondary);
+    overflow-wrap: anywhere;
 
     :deep(p) {
       margin: 0;
+    }
+
+    :deep(img) {
+      height: auto;
+      max-width: 100%;
     }
   }
 

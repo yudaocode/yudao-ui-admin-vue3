@@ -1,5 +1,7 @@
 import type { SurveySchema } from '@/api/survey/types'
 
+import { isNumber, isString } from '@/utils'
+
 /** 可比较、可备份的问卷内容 */
 interface DraftContent {
   title: string // 问卷标题
@@ -30,7 +32,13 @@ export function parseLocalDraft(text: string | null): LocalDraft | null {
   }
   try {
     const { document, time } = JSON.parse(text) as LocalDraft
-    const valid = typeof document?.title === 'string' && Array.isArray(document.schema?.questions)
+    const questions: unknown = document?.schema?.questions
+    const valid =
+      isNumber(time) &&
+      isString(document?.title) &&
+      isString(document.description) &&
+      Array.isArray(questions) &&
+      questions.every((question) => isString(question?.key) && isString(question.type))
     return valid ? { document, time } : null
   } catch {
     return null

@@ -1,12 +1,13 @@
 <!-- Excel 导入：下载模板、上传解析、错误行提示，预览后追加 -->
 <script lang="ts" setup>
 import type { UploadFile, UploadInstance } from 'element-plus'
+
 import type { SurveyImportExcelQuestionsRespVO } from '@/api/survey/survey'
 import type { SurveyQuestion } from '@/api/survey/types'
 
 import { getSurveyImportTemplate, importSurveyExcelQuestions } from '@/api/survey/survey'
 import download from '@/utils/download'
-import { checkFileType } from '@/utils/file'
+import { checkFileSize, checkFileType } from '@/utils/file'
 
 import { useDesigner } from '../composables/use-designer'
 import QuestionPreview from './question-preview.vue'
@@ -16,6 +17,8 @@ defineOptions({ name: 'SurveyDesignerExcelImportDialog' })
 const props = defineProps<{
   surveyId: number // 问卷编号
 }>()
+
+const MAX_FILE_SIZE = 5 // 文件大小上限，单位 MB
 
 const message = useMessage()
 const { insertQuestions } = useDesigner()
@@ -63,7 +66,12 @@ async function handleFile(file: UploadFile) {
     message.warning('请选择 .xlsx 文件')
     return
   }
+  if (!checkFileSize(file.raw, MAX_FILE_SIZE)) {
+    message.warning(`文件不能超过 ${MAX_FILE_SIZE} MB`)
+    return
+  }
   handleReset()
+  controller?.abort()
   controller = new AbortController()
   const { signal } = controller
   loading.value = true
@@ -73,13 +81,10 @@ async function handleFile(file: UploadFile) {
       return
     }
     fileName.value = file.name
-    questions.value = data.questions ?? []
-    errors.value = data.errors ?? []
-  } catch (error) {
-    // 主动取消不算失败
-    if (!signal.aborted) {
-      throw error
-    }
+    questions.value = data?.questions ?? []
+    errors.value = data?.errors ?? []
+  } catch {
+    // 解析失败或主动取消时，保持未选择文件的状态
   } finally {
     if (!signal.aborted) {
       loading.value = false
@@ -101,9 +106,10 @@ function handleConfirm() {
   }
 }
 
+/** 卸载 */
 onBeforeUnmount(handleCancel)
 
-/** 供父组件打开弹窗 */
+/** 供父组件打开 Excel 导入弹窗 */
 defineExpose({ open })
 </script>
 

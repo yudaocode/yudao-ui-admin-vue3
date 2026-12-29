@@ -36,6 +36,10 @@ export function useShortcuts(
       return
     }
     event.preventDefault()
+    // 按住不放时只连续撤销、重做
+    if (event.repeat && (action === 'remove' || action === 'save')) {
+      return
+    }
     actions[action]()
   }
 
@@ -48,7 +52,10 @@ export function useShortcuts(
   }
 
   useEventListener(window, 'keydown', (event: KeyboardEvent) => {
-    const target = event.target as HTMLElement
+    const { target } = event
+    if (!(target instanceof HTMLElement)) {
+      return
+    }
     const action = getAction(event)
     // 弹窗挂在 body 下，打开时焦点不在设计器内
     if (target !== document.body && !root.value?.contains(target)) {
@@ -68,7 +75,7 @@ export function useShortcuts(
 
 /** 获取按键对应的操作 */
 function getAction(event: KeyboardEvent): keyof ShortcutActions | undefined {
-  const key = event.key.toLowerCase()
+  const key = event.key?.toLowerCase() // 浏览器自动填充触发的事件没有 key
   if (event.altKey) {
     return undefined
   }

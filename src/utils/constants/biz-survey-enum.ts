@@ -188,7 +188,7 @@ export const SurveyCheckTargetEnum = {
 } as const
 
 /** 公开填报链接的查询参数 */
-export const SurveyShareQueryKeyEnum = {
+export const SurveyShareParamEnum = {
   CHANNEL: 'ch', // 渠道码，与后端邮件邀请链接一致
   LEGACY_CHANNEL: 'c', // 旧链接的渠道码，只解析不生成
   CREDENTIAL: 'k', // 专属凭证码
@@ -210,8 +210,8 @@ export const SurveyResultTypeEnum = {
   EVALUATION: 3 // 测评结果
 } as const
 
-/** 公开问卷的收集状态 */
-export const SurveyPublicStateEnum = {
+/** 问卷对外收集状态 */
+export const SurveyCollectStateEnum = {
   NOT_STARTED: 0, // 未开始
   OPEN: 1, // 收集中
   PAUSED: 2, // 已暂停
@@ -234,8 +234,8 @@ export const SurveyPublicQueryFieldPermissionEnum = {
   WRITE: 2 // 可修改
 } as const
 
-/** 问卷公开页需要单独处理的错误码 */
-export const SurveyPublicErrorCodeEnum = {
+/** 问卷分享页需要单独处理的错误码 */
+export const SurveyShareErrorCodeEnum = {
   QUOTA_FULL: 1061006004, // 名额已满
   BOOKING_SLOT_EXPIRED: 1061006008, // 预约时段已截止
   NOT_OPEN: 1061013001, // 当前不可填写

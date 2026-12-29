@@ -44,7 +44,7 @@ const groups = computed(() => {
             <template #item="{ element }: { element: SurveyQuestionTypeMeta }">
               <button
                 type="button"
-                class="palette-item"
+                class="palette-item h-32px min-w-0 flex cursor-pointer items-center gap-6px border border-transparent rounded-4px border-solid bg-[var(--el-fill-color-light)] px-8px text-13px text-[var(--el-text-color-regular)] focus-visible:border-[var(--el-color-primary)] hover:border-[var(--el-color-primary)] focus-visible:text-[var(--el-color-primary)] hover:text-[var(--el-color-primary)]"
                 :title="`点击或拖入画布，添加${element.name}`"
                 @click="addQuestion(element.type)"
               >
@@ -59,26 +59,3 @@ const groups = computed(() => {
     </ElScrollbar>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.palette-item {
-  display: flex;
-  height: 32px;
-  min-width: 0;
-  padding: 0 8px;
-  font-size: 13px;
-  color: var(--el-text-color-regular);
-  cursor: pointer;
-  background: var(--el-fill-color-light);
-  border: 1px solid transparent;
-  border-radius: 4px;
-  align-items: center;
-  gap: 6px;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--el-color-primary);
-    border-color: var(--el-color-primary);
-  }
-}
-</style>

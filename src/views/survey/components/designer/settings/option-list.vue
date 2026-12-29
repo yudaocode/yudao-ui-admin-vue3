@@ -75,7 +75,7 @@ function handleInsert(index: number, labels?: string[]) {
   focusOption(items[items.length - 1].key)
 }
 
-/** 粘贴多行：第一行写入当前选项，其余逐行新增 */
+/** 粘贴多行：第一行已并入当前选项的文案，其余逐行新增 */
 function handlePasteLines(index: number, lines: string[]) {
   const [first, ...rest] = lines
   const items = rest.map((label) => createSurveyOption(toRichText(label)))
@@ -84,21 +84,18 @@ function handlePasteLines(index: number, lines: string[]) {
     return
   }
   const next = [...list.value]
-  const current = toPlainText(next[index].label)
-  next.splice(index, 1, { ...next[index], label: toRichText(current + first) }, ...items)
+  next.splice(index, 1, { ...next[index], label: toRichText(first) }, ...items)
   emit('change', next)
 }
 
-/** 删除选项，至少保留 1 个 */
-function handleDelete(index: number) {
+/** 移除选项，至少保留 1 个 */
+function handleRemove(index: number) {
   if (props.fixed || list.value.length <= 1) {
     return
   }
-  emit(
-    'change',
-    list.value.filter((_, itemIndex) => itemIndex !== index)
-  )
-  focusOption(list.value[Math.max(0, index - 1)]?.key)
+  const next = list.value.filter((_, itemIndex) => itemIndex !== index)
+  emit('change', next)
+  focusOption(next[Math.max(0, index - 1)]?.key)
 }
 
 /** 批量编辑 */
@@ -123,6 +120,13 @@ function handleInsertPiping(token: string) {
   const key = inputRefs.has(focusedKey.value ?? '') ? focusedKey.value : list.value[0]?.key
   inputRefs.get(key ?? '')?.insert(token)
 }
+
+/** 获取「填写」「互斥」按钮的颜色 */
+function getFlagClass(active?: boolean) {
+  return active
+    ? 'border-[var(--el-color-primary)] text-[var(--el-color-primary)]'
+    : 'border-[var(--el-border-color)] text-[var(--el-text-color-secondary)]'
+}
 </script>
 
 <template>
@@ -135,8 +139,11 @@ function handleInsertPiping(token: string) {
       @update:model-value="(value: SurveyOption[]) => emit('change', value)"
     >
       <template #item="{ element, index }: { element: SurveyOption; index: number }">
-        <div class="option-list__item">
-          <span class="option-list__handle" title="拖动排序">
+        <div class="mb-6px flex items-center gap-6px">
+          <span
+            class="option-list__handle inline-flex cursor-grab text-[var(--el-text-color-placeholder)]"
+            title="拖动排序"
+          >
             <Icon icon="ic:round-drag-indicator" :size="16" />
           </span>
           <ImageUpload
@@ -145,7 +152,6 @@ function handleInsertPiping(token: string) {
             height="44px"
             width="44px"
             directory="survey-design"
-            :max-number="1"
             :show-btn-text="false"
             @update:model-value="
               (value) => handleUpdate(element.key, { image: (value as string) || undefined })
@@ -159,14 +165,14 @@ function handleInsertPiping(token: string) {
             @focusin="focusedKey = element.key"
             @update:model-value="(label) => handleUpdate(element.key, { label }, true)"
             @enter="handleInsert(index)"
-            @remove="handleDelete(index)"
+            @remove="handleRemove(index)"
             v-on="fixed ? {} : { pasteLines: (lines: string[]) => handlePasteLines(index, lines) }"
           />
           <button
             v-if="other"
             type="button"
-            class="option-list__flag"
-            :class="{ 'is-active': element.other }"
+            class="h-22px cursor-pointer whitespace-nowrap border rounded-3px border-solid bg-transparent px-5px text-12px"
+            :class="getFlagClass(element.other)"
             :aria-pressed="!!element.other"
             title="选中后可以填写补充内容"
             @click="handleUpdate(element.key, { other: element.other ? undefined : true })"
@@ -176,8 +182,8 @@ function handleInsertPiping(token: string) {
           <button
             v-if="exclusive"
             type="button"
-            class="option-list__flag"
-            :class="{ 'is-active': element.exclusive }"
+            class="h-22px cursor-pointer whitespace-nowrap border rounded-3px border-solid bg-transparent px-5px text-12px"
+            :class="getFlagClass(element.exclusive)"
             :aria-pressed="!!element.exclusive"
             title="选中后自动取消其它选项"
             @click="handleUpdate(element.key, { exclusive: element.exclusive ? undefined : true })"
@@ -191,7 +197,7 @@ function handleInsertPiping(token: string) {
             aria-label="删除选项"
             class="!ml-0"
             :disabled="list.length <= 1"
-            @click="handleDelete(index)"
+            @click="handleRemove(index)"
           >
             <Icon icon="ep:close" />
           </ElButton>
@@ -215,37 +221,3 @@ function handleInsertPiping(token: string) {
     <LinesDialog ref="linesRef" />
   </div>
 </template>
-
-<style lang="scss" scoped>
-.option-list {
-  &__item {
-    display: flex;
-    margin-bottom: 6px;
-    align-items: center;
-    gap: 6px;
-  }
-
-  &__handle {
-    display: inline-flex;
-    color: var(--el-text-color-placeholder);
-    cursor: grab;
-  }
-
-  &__flag {
-    height: 22px;
-    padding: 0 5px;
-    font-size: 12px;
-    color: var(--el-text-color-secondary);
-    white-space: nowrap;
-    cursor: pointer;
-    background: none;
-    border: 1px solid var(--el-border-color);
-    border-radius: 3px;
-
-    &.is-active {
-      color: var(--el-color-primary);
-      border-color: var(--el-color-primary);
-    }
-  }
-}
-</style>

@@ -1,8 +1,7 @@
-import type { SurveyQuestion } from '@/api/survey/types'
-
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import {
+  SURVEY_DENIED_EXTENSIONS,
   SURVEY_MAX_DYNAMIC_ROWS,
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_NUMBER_MAX_SCALE
@@ -15,13 +14,11 @@ export interface PropField {
   control: 'date' | 'extensions' | 'number' | 'radio' | 'switch' | 'text' | 'time' // 控件
   min?: number // 数值下限
   max?: number // 数值上限
-  step?: number // 数值步长
   precision?: number // 数值小数位数
-  defaultValue?: any // 未设置时的生效值
+  defaultValue?: boolean | number | string // 未设置时的生效值
   placeholder?: string // 占位提示
-  options?: { value: any; label: string }[] // 单选项；value 为 undefined 表示移除该属性
+  options?: { value: number | string | undefined; label: string }[] // 单选项；value 为 undefined 表示移除该属性
   tip?: string // 补充说明
-  visible?: (question: SurveyQuestion) => boolean // 是否显示
 }
 
 const placeholder: PropField = {
@@ -48,7 +45,7 @@ const numberPrecision: PropField = { ...precision, defaultValue: SURVEY_NUMBER_M
 /** 最小值与最大值 */
 function range(
   options: Pick<PropField, 'control' | 'max' | 'min' | 'precision'>,
-  defaults: [any?, any?] = []
+  defaults: [number?, number?] = []
 ): PropField[] {
   return [
     { ...options, name: 'min', label: '最小值', defaultValue: defaults[0] },
@@ -248,14 +245,10 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
 
 export const FILE_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'zip']
 
-export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']
-
-const DENIED_EXTENSIONS = ['html', 'htm', 'svg', 'js', 'jsp'] // 服务端始终拒绝的类型
-
 /** 规范化扩展名，去掉前导点与不允许的类型 */
 export function normalizeExtensions(values: string[]): string[] {
   const extensions = values.map((value) => value.trim().toLowerCase().replace(/^\./, ''))
   return [...new Set(extensions)].filter(
-    (value) => /^[a-z0-9]{1,10}$/.test(value) && !DENIED_EXTENSIONS.includes(value)
+    (value) => /^[a-z0-9]{1,10}$/.test(value) && !SURVEY_DENIED_EXTENSIONS.includes(value)
   )
 }

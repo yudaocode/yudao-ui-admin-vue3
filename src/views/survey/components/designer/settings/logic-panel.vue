@@ -20,7 +20,6 @@ const {
   questionMap,
   removeRule,
   ruleRequest,
-  selectedKey,
   selectedQuestion
 } = useDesigner()
 const { areaNames, loadAreas } = useAreas()
@@ -29,11 +28,13 @@ const dialogRef = ref<InstanceType<typeof LogicRuleDialog>>()
 const listRef = ref<HTMLElement>()
 const onlySelected = ref(false) // 是否只看选中题目的规则
 
-const rules = computed(() =>
-  onlySelected.value && selectedKey.value
-    ? logicRules.value.filter((rule) => getRuleQuestionKeys(rule).includes(selectedKey.value!))
+const filtering = computed(() => onlySelected.value && !!selectedQuestion.value) // 取消选中题目后，恢复展示全部规则
+const rules = computed(() => {
+  const question = selectedQuestion.value
+  return onlySelected.value && question
+    ? logicRules.value.filter((rule) => getRuleQuestionKeys(rule).includes(question.key))
     : logicRules.value
-)
+})
 const problemMap = computed(() => {
   const map = new Map<string, SurveyCheckItem[]>()
   for (const item of checkItems.value) {
@@ -83,21 +84,29 @@ watch(
         :model-value="rules"
         item-key="id"
         handle=".logic-panel__handle"
-        :disabled="onlySelected"
+        :disabled="filtering"
         :animation="150"
         @update:model-value="moveRules"
       >
         <template #item="{ element, index }: { element: SurveyLogicRule; index: number }">
           <div
-            class="logic-panel__item"
-            :class="{ 'is-active': element.id === ruleRequest?.id }"
+            class="mb-8px border rounded-4px border-solid px-10px py-8px"
+            :class="
+              element.id === ruleRequest?.id
+                ? 'border-[var(--el-color-primary)]'
+                : 'border-[var(--el-border-color-lighter)]'
+            "
             :data-rule="element.id"
           >
             <div class="mb-4px flex items-center gap-6px">
-              <span v-if="!onlySelected" class="logic-panel__handle" title="拖动调整顺序">
+              <span
+                v-if="!filtering"
+                class="logic-panel__handle inline-flex cursor-grab text-[var(--el-text-color-placeholder)]"
+                title="拖动调整顺序"
+              >
                 <Icon icon="ic:round-drag-indicator" :size="16" />
               </span>
-              <span v-if="!onlySelected" class="tabular-nums">{{ index + 1 }}.</span>
+              <span v-if="!filtering" class="tabular-nums">{{ index + 1 }}.</span>
               <ElTag size="small">{{ getActionLabel(element) }}</ElTag>
               <ElButton
                 link
@@ -140,29 +149,8 @@ watch(
     <ElEmpty
       v-if="rules.length === 0"
       :image-size="80"
-      :description="onlySelected ? '选中的题目没有逻辑' : '没有逻辑，所有题目依次显示'"
+      :description="filtering ? '选中的题目没有逻辑' : '没有逻辑，所有题目依次显示'"
     />
     <LogicRuleDialog ref="dialogRef" />
   </div>
 </template>
-
-<style lang="scss" scoped>
-.logic-panel {
-  &__item {
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    border: 1px solid var(--el-border-color-lighter);
-    border-radius: 4px;
-
-    &.is-active {
-      border-color: var(--el-color-primary);
-    }
-  }
-
-  &__handle {
-    display: inline-flex;
-    color: var(--el-text-color-placeholder);
-    cursor: grab;
-  }
-}
-</style>

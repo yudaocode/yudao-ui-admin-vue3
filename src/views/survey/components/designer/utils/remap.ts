@@ -126,11 +126,10 @@ export function remapSchemaKeys(
     if (typeof props?.expression === 'string') {
       props.expression = remapFormula(props.expression, questionKeys, subKeys)
     }
-    if (typeof props?.content === 'string') {
-      props.content = remapText(props.content)
-    }
-    if (typeof props?.template === 'string') {
-      props.template = remapText(props.template)
+    for (const name of ['content', 'template', 'lowText', 'highText']) {
+      if (typeof props?.[name] === 'string') {
+        props[name] = remapText(props[name])
+      }
     }
   }
 
@@ -146,7 +145,7 @@ export function remapSchemaKeys(
     const question = questionMap.get(questionKey)
     return !!question && getConditionValueKeys(question, colKey) !== null
   }
-  const mapValue = (value: any): any =>
+  const mapValue = (value: unknown): unknown =>
     Array.isArray(value)
       ? value.map(mapValue)
       : typeof value === 'string'
@@ -187,7 +186,7 @@ export function remapSchemaKeys(
     const dimensionKeys = new Map<string, string>()
     evaluation.dimensions?.forEach((dimension) => {
       collectKey(dimensionKeys, dimension.key, 'd_')
-      dimension.key = dimensionKeys.get(dimension.key)!
+      dimension.key = dimensionKeys.get(dimension.key) ?? dimension.key
       remapLevels(dimension.levels)
     })
     remapLevels(evaluation.levels)

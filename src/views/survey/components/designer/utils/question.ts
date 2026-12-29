@@ -14,6 +14,7 @@ import {
   createQuestion,
   createSurveyKey,
   createSurveyOption,
+  getNestedKeys,
   getQuestionTypeMeta,
   isAnswerable,
   isChoiceType,
@@ -26,6 +27,7 @@ import {
   SURVEY_NUMBER_TYPES,
   SURVEY_TEXT_TYPES
 } from '../../schema'
+import { QUESTION_PROP_FIELDS } from './prop-fields'
 import { remapSchemaKeys } from './remap'
 
 const LABEL_LENGTH = 24 // 题目简称的标题长度
@@ -77,7 +79,10 @@ export function mapQuestionTexts(
       label: mapText(axis.label),
       options: mapList(axis.options, mapOption)
     })
-  const { content, template } = question.props ?? {}
+  const mapProp = (name: string) => {
+    const value = question.props?.[name]
+    return typeof value === 'string' ? mapText(value) : value
+  }
   return patchObject(question, {
     title: mapText(question.title),
     description: mapText(question.description),
@@ -91,8 +96,10 @@ export function mapQuestionTexts(
     props:
       question.props &&
       patchObject(question.props, {
-        content: typeof content === 'string' ? mapText(content) : content,
-        template: typeof template === 'string' ? mapText(template) : template
+        content: mapProp('content'),
+        template: mapProp('template'),
+        lowText: mapProp('lowText'),
+        highText: mapProp('highText')
       })
   })
 }
@@ -110,7 +117,7 @@ export function isRichText(html?: string): boolean {
   return /<[a-zA-Z][^>]*>/.test(html ?? '')
 }
 
-/** 获取题号：可答题从 1 开始连续编号，与填报页一致 */
+/** 获取题号：可答题从 1 开始连续编号 */
 export function getQuestionNumbers(questions: SurveyQuestion[]): Map<string, number> {
   const result = new Map<string, number>()
   for (const question of questions) {
@@ -122,7 +129,7 @@ export function getQuestionNumbers(questions: SurveyQuestion[]): Map<string, num
 }
 
 /** 获取题目简称：题号加截断的标题；版式节点用题型名称 */
-export function getQuestionLabel(question: SurveyQuestion, number?: number): string {
+function getQuestionLabel(question: SurveyQuestion, number?: number): string {
   const name = getQuestionTypeMeta(question.type)?.name ?? question.type
   const title = toPlainText(question.title) || name
   return number ? `${number}. ${truncateText(title, LABEL_LENGTH)}` : `「${name}」`
@@ -170,16 +177,14 @@ export function getRuleQuestionKeys(rule: SurveyLogicRule): string[] {
 
 /** 获取题目内部的全部子 Key：选项、行、列、填空项与子题 */
 export function getSubKeys(question: SurveyQuestion): string[] {
-  const getOptionKeys = (options?: SurveyOption[]): string[] =>
-    (options ?? []).flatMap((option) => [option.key, ...getOptionKeys(option.children)])
   const getAxisKeys = (axes?: SurveyAxis[]) =>
-    (axes ?? []).flatMap((axis) => [axis.key, ...getOptionKeys(axis.options)])
+    (axes ?? []).flatMap((axis) => [axis.key, ...getNestedKeys(axis.options)])
   return [
-    ...getOptionKeys(question.options),
+    ...getNestedKeys(question.options),
     ...getAxisKeys(question.rows),
     ...getAxisKeys(question.cols),
     ...getAxisKeys(question.blanks),
-    ...(question.children ?? []).flatMap((child) => [child.key, ...getOptionKeys(child.options)])
+    ...(question.children ?? []).flatMap((child) => [child.key, ...getNestedKeys(child.options)])
   ]
 }
 
@@ -221,10 +226,33 @@ function isSameAnswerShape(a: string, b: string): boolean {
   return a === b || SAME_SHAPE_GROUPS.some((types) => types.includes(a) && types.includes(b))
 }
 
+/** 重新生成选项及其全部下级的 Key */
+function renewOptionKeys(options: SurveyOption[]): SurveyOption[]
+function renewOptionKeys(options?: SurveyOption[]): SurveyOption[] | undefined
+function renewOptionKeys(options?: SurveyOption[]): SurveyOption[] | undefined {
+  return mapList(options, (option) =>
+    patchObject(option, {
+      key: createSurveyKey('o_'),
+      children: renewOptionKeys(option.children)
+    })
+  )
+}
+
+/** 清除题型不支持的选项设置 */
+function cleanOption(option: SurveyOption, type: string): SurveyOption {
+  const hasImage =
+    type === SurveyQuestionTypeEnum.IMAGE_RADIO || type === SurveyQuestionTypeEnum.IMAGE_CHECKBOX
+  return patchObject(option, {
+    other: CHOICE_TYPES.includes(type) ? option.other : undefined,
+    exclusive: SURVEY_MULTI_CHOICE_TYPES.includes(type) ? option.exclusive : undefined,
+    image: hasImage ? option.image : undefined
+  })
+}
+
 /**
  * 切换题型，保留标题、说明、必填与能沿用的选项、行列和属性
  *
- * 答案形状不同时使用新 Key，原题的引用按删除题目处理
+ * 答案形状不同时，题目与选项使用新 Key，原题的引用按删除题目处理
  */
 export function convertQuestion(question: SurveyQuestion, type: string): SurveyQuestion {
   const base = createQuestion(type)
@@ -236,11 +264,13 @@ export function convertQuestion(question: SurveyQuestion, type: string): SurveyQ
   if (question.description) {
     result.description = question.description
   }
-  if (isSameAnswerShape(question.type, type)) {
+  const sameShape = isSameAnswerShape(question.type, type)
+  if (sameShape) {
     result.key = question.key
   }
   if (base.options && question.options?.length) {
-    result.options = question.options
+    const options = mapList(question.options, (option) => cleanOption(option, type))
+    result.options = sameShape ? options : renewOptionKeys(options)
   }
   if (base.rows && question.rows?.length) {
     result.rows = question.rows
@@ -252,20 +282,27 @@ export function convertQuestion(question: SurveyQuestion, type: string): SurveyQ
     // 只有组合矩阵的列有自己的类型与选项
     result.cols =
       type === SurveyQuestionTypeEnum.MATRIX_MIXED
-        ? question.cols.map((col) => ({ ...col, type: col.type ?? SurveyCellTypeEnum.TEXT }))
+        ? question.cols.map((col) =>
+            patchObject(col, {
+              type: col.type ?? SurveyCellTypeEnum.TEXT,
+              options: sameShape ? col.options : renewOptionKeys(col.options)
+            })
+          )
         : question.cols.map(({ type: _type, options: _options, ...col }) => col)
   }
   if (type === SurveyQuestionTypeEnum.HORZ_BLANK) {
-    result.props = {
-      template: result.blanks!.map((blank) => `${toPlainText(blank.label)} ___`).join('，')
-    }
+    // 名称中的连续下划线会被当作空位，使空位数与填空项不一致
+    const names = (result.blanks ?? []).map((blank) =>
+      toPlainText(blank.label).replace(/_{3,}/g, '')
+    )
+    result.props = { template: names.map((name) => `${name} ___`).join('，') }
   }
-  // 选择数、排列方式等同名属性沿用，其余用新题型的默认值
-  const keptProps = isChoiceType(question.type) && isChoiceType(type) ? question.props : undefined
-  if (keptProps) {
-    const { minSelect, maxSelect, ...others } = keptProps
-    const multiple = SURVEY_MULTI_CHOICE_TYPES.includes(type)
-    result.props = multiple ? { ...others, minSelect, maxSelect } : others
+  // 选择数、排列方式等新题型支持的同名属性沿用，其余用新题型的默认值
+  if (question.props && isChoiceType(question.type) && isChoiceType(type)) {
+    const names = (QUESTION_PROP_FIELDS[type] ?? []).map((field) => field.name)
+    result.props = Object.fromEntries(
+      Object.entries(question.props).filter(([name]) => names.includes(name))
+    )
   } else if (SURVEY_TEXT_TYPES.includes(question.type) && SURVEY_TEXT_TYPES.includes(type)) {
     const { placeholder } = question.props ?? {}
     result.props = placeholder ? { placeholder } : undefined
@@ -391,7 +428,7 @@ export function parseCascader(
     if (!label) {
       continue
     }
-    const indent = /^\s*/.exec(line)![0].replace(/\t/g, '  ').length
+    const indent = line.slice(0, line.search(/\S/)).replace(/\t/g, '  ').length
     const depth = Math.min(Math.floor(indent / 2), levels.length - 1, maxDepth - 1)
     const level = levels[depth]
     const same = level.previous?.find(
@@ -405,7 +442,7 @@ export function parseCascader(
     const children: SurveyOption[] = []
     levels.length = depth + 1
     levels.push({ list: children, previous: same?.children })
-    // 有下级时才挂上 children，叶子节点不留空数组
+    // 先挂上下级列表，解析结束后由 pruneChildren 去掉空数组
     option.children = children
   }
   return pruneChildren(root)

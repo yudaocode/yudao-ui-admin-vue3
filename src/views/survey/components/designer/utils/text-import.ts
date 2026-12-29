@@ -1,6 +1,6 @@
 import type { SurveyAxis, SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
-import { toPlainText } from '@/utils'
+import { getDecimalPlaces, toPlainText } from '@/utils'
 import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import {
@@ -10,7 +10,10 @@ import {
   createSurveyOption,
   isChoiceType,
   isFixedMatrixType,
+  isStorableNumber,
   SURVEY_MAX_CASCADER_DEPTH,
+  SURVEY_MULTI_CHOICE_TYPES,
+  SURVEY_NUMBER_MAX_SCALE,
   SURVEY_QUESTION_TYPES
 } from '../../schema'
 import { patchObject, toRichText } from './question'
@@ -115,6 +118,10 @@ const RANGE_TYPES: string[] = [
   SurveyQuestionTypeEnum.SCALE,
   SurveyQuestionTypeEnum.SLIDER
 ] // 可以设置取值范围的题型
+const PRECISION_TYPES: string[] = [
+  SurveyQuestionTypeEnum.INPUT_NUMBER,
+  SurveyQuestionTypeEnum.MATRIX_NUMBER
+] // 可以设置小数位数的题型
 const STAR_TYPES: string[] = [SurveyQuestionTypeEnum.MATRIX_RATE, SurveyQuestionTypeEnum.RATE] // 范围只取最大值作为星数的题型
 const SCALE_TYPES: string[] = [SurveyQuestionTypeEnum.MATRIX_SCALE, SurveyQuestionTypeEnum.SCALE]
 const MAX_STARS = 10 // 星数上限
@@ -122,14 +129,23 @@ const MAX_SCALE = 20 // 量表最大值上限
 
 const TITLE_PATTERN = /^(?:Q\s*)?\d{1,3}\s*[.、．](?!\d)\s*(.+)$/i // 1. / 1、 / Q1.
 const OPTION_PATTERN = /^(?:[A-Za-z]\s*[.、．)）:：]|[（(]?\d{1,2}[)）]|[①-⑳]|[-*•●○□☐])\s*(.+)$/
-const TAG_PATTERN = /[[【（(]\s*([^[\]【】（）()]+?)\s*[\]】）)]/g
+const TAG_PATTERN = /[[【（(]([^[\]【】（）()]+)[\]】）)]/g
 const FIELD_PATTERN = /^(说明|行|列|范围|单位|提示|句子)\s*[:：]\s*(.+)$/
 const PAGE_PATTERN = /^(?:[[【]\s*分页符?\s*[\]】]|[-=]{3,}\s*分页符?\s*[-=]{3,})$/
 const REQUIRED_TAGS = ['必填', '必答']
-const OTHER_PATTERN = /\s*(?:[[【（(]\s*(?:可填写|填空|请填写|请注明)\s*[\]】）)]|_{3,})\s*$/
-const EXCLUSIVE_PATTERN = /\s*[[【（(]\s*(?:互斥|排他)\s*[\]】）)]\s*$/
+const OTHER_PATTERN = /(?:[[【（(]\s*(?:可填写|填空|请填写|请注明)\s*[\]】）)]|(?<!_)_{3,})$/
+const EXCLUSIVE_PATTERN = /[[【（(]\s*(?:互斥|排他)\s*[\]】）)]$/
 
-/** 按题号切分；全文没有题号时，以空行分隔题目 */
+/** 是否为以 [说明] 开头或结尾的段落；选项文案中的「（说明）」不算 */
+function isDescriptionLine(content: string): boolean {
+  return (
+    /^[[【]|[\]】]$/.test(content) &&
+    !OPTION_PATTERN.test(content) &&
+    parseTitle(content).type === SurveyQuestionTypeEnum.DESCRIPTION
+  )
+}
+
+/** 按题号切分，没有题号的说明段落独立成块；全文没有题号时，以空行分隔题目 */
 function splitBlocks(text: string, errors: TextImportError[]): QuestionBlock[] {
   const lines = text.split(/\r?\n/).map((line) => line.trim())
   const numbered = lines.some((line) => TITLE_PATTERN.test(line))
@@ -154,7 +170,7 @@ function splitBlocks(text: string, errors: TextImportError[]): QuestionBlock[] {
       errors.push({ line, message: '这一行没有题号，已忽略' })
       return
     }
-    if (title || !current) {
+    if (title || !current || (numbered && isDescriptionLine(content))) {
       current = { line, title: title ?? content, lines: [] }
       blocks.push(current)
     } else {
@@ -168,7 +184,8 @@ function splitBlocks(text: string, errors: TextImportError[]): QuestionBlock[] {
 function parseTitle(text: string) {
   let type: string | undefined
   let required = false
-  let title = text.replace(TAG_PATTERN, (match, tag: string) => {
+  let title = text.replace(TAG_PATTERN, (match, content: string) => {
+    const tag = content.trim()
     if (REQUIRED_TAGS.includes(tag)) {
       required = true
       return ''
@@ -183,7 +200,7 @@ function parseTitle(text: string) {
   title = title.trim()
   if (/^\*|\*$/.test(title)) {
     required = true
-    title = title.replace(/^\*+|\*+$/g, '').trim()
+    title = title.replace(/^\*+|(?<!\*)\*+$/g, '').trim()
   }
   return {
     title,
@@ -195,16 +212,33 @@ function parseTitle(text: string) {
 /** 拆分用竖线、逗号或顿号分隔的名称 */
 function splitNames(text: string): string[] {
   return text
-    .split(/\s*(?:[|｜]|[,，、;；])\s*/)
+    .split(/[|｜,，、;；]/)
     .map((item) => item.trim())
     .filter((item) => !!item)
 }
 
-/** 解析选项，末尾可标注可填写、互斥 */
-function parseOption(text: string): SurveyOption {
-  const other = OTHER_PATTERN.test(text)
-  const exclusive = EXCLUSIVE_PATTERN.test(text)
-  const label = text.replace(OTHER_PATTERN, '').replace(EXCLUSIVE_PATTERN, '').trim()
+/** 解析选项，末尾可标注可填写、互斥，顺序不限；题型不支持的标注保留在文案中 */
+function parseOption(
+  text: string,
+  { allowExclusive, allowOther }: { allowExclusive: boolean; allowOther: boolean }
+): SurveyOption {
+  let label = text.trim()
+  let other = false
+  let exclusive = false
+  let stripped = true
+  while (stripped) {
+    stripped = false
+    if (allowOther && !other && OTHER_PATTERN.test(label)) {
+      other = true
+      stripped = true
+      label = label.replace(OTHER_PATTERN, '').trim()
+    }
+    if (allowExclusive && !exclusive && EXCLUSIVE_PATTERN.test(label)) {
+      exclusive = true
+      stripped = true
+      label = label.replace(EXCLUSIVE_PATTERN, '').trim()
+    }
+  }
   const option = createSurveyOption(toRichText(label || text))
   if (other) {
     option.other = true
@@ -220,7 +254,10 @@ function parsePaths(lines: string[]): SurveyOption[] {
   const root: SurveyOption[] = []
   for (const line of lines) {
     let list = root
-    const names = line.split(/\s*[/／>]\s*/).filter((name) => !!name)
+    const names = line
+      .split(/[/／>]/)
+      .map((name) => name.trim())
+      .filter((name) => !!name)
     names.slice(0, SURVEY_MAX_CASCADER_DEPTH).forEach((name, index, path) => {
       let option = list.find((item) => toPlainText(item.label) === name)
       if (!option) {
@@ -248,6 +285,12 @@ function getRangeError(type: string, min: number, max: number): string {
   if (SCALE_TYPES.includes(type)) {
     const valid = Number.isInteger(min) && Number.isInteger(max) && min >= 0 && max <= MAX_SCALE
     return valid ? '' : `量表范围须为 0 到 ${MAX_SCALE} 的整数`
+  }
+  if (!isStorableNumber(min) || !isStorableNumber(max)) {
+    return '范围超出可以保存的数值'
+  }
+  if (Math.max(getDecimalPlaces(min), getDecimalPlaces(max)) > SURVEY_NUMBER_MAX_SCALE) {
+    return `范围最多 ${SURVEY_NUMBER_MAX_SCALE} 位小数`
   }
   return ''
 }
@@ -286,7 +329,9 @@ function parseBlock(block: QuestionBlock, errors: TextImportError[]): SurveyQues
     return question
   }
   if (type === SurveyQuestionTypeEnum.DESCRIPTION) {
-    const content = [parsed.title, ...optionTexts].filter((item) => !!item).join('\n')
+    // 正文按原样保留，不去掉编号，也不识别字段
+    const lines = block.lines.map((item) => item.text)
+    const content = [parsed.title, ...lines].filter((item) => !!item).join('\n')
     question.props = { ...question.props, content: toRichText(content) }
     return question
   }
@@ -312,6 +357,13 @@ function applyContent(
   const { type } = question
   const props: Record<string, any> = { ...question.props }
   const result: SurveyQuestion = { ...question }
+  const parseOptions = () =>
+    optionTexts.map((text) =>
+      parseOption(text, {
+        allowExclusive: SURVEY_MULTI_CHOICE_TYPES.includes(type),
+        allowOther: isChoiceType(type) && type !== SurveyQuestionTypeEnum.BOOLEAN
+      })
+    )
   // 1. 选项
   if (type === SurveyQuestionTypeEnum.CASCADER) {
     const options = parsePaths(optionTexts)
@@ -322,7 +374,7 @@ function applyContent(
     }
   } else if (type === SurveyQuestionTypeEnum.BOOLEAN) {
     if (optionTexts.length === 2) {
-      result.options = optionTexts.map(parseOption)
+      result.options = parseOptions()
     } else if (optionTexts.length > 0) {
       addError('判断题只能有 2 个选项，已使用默认选项')
     }
@@ -332,7 +384,7 @@ function applyContent(
     type === SurveyQuestionTypeEnum.PROPORTION
   ) {
     if (optionTexts.length > 0) {
-      result.options = optionTexts.map(parseOption)
+      result.options = parseOptions()
       const names = result.options.map((option) => option.label)
       if (new Set(names).size < names.length) {
         addError('存在重复的选项，请核对')
@@ -378,7 +430,7 @@ function applyContent(
       addError('没有识别到矩阵列，已使用默认列')
     }
     if (type === SurveyQuestionTypeEnum.MATRIX_SELECT && fields['行'] && optionTexts.length > 0) {
-      result.options = optionTexts.map(parseOption)
+      result.options = parseOptions()
     }
   } else if (optionTexts.length > 0) {
     addError('该题型没有选项，多余的内容已忽略')
@@ -399,6 +451,11 @@ function applyContent(
       props.max = max
       if (!STAR_TYPES.includes(type)) {
         props.min = min
+      }
+      // 范围写到几位小数，就允许填写几位小数
+      const places = Math.max(getDecimalPlaces(min), getDecimalPlaces(max))
+      if (places > 0 && PRECISION_TYPES.includes(type)) {
+        props.precision = places
       }
     }
   }

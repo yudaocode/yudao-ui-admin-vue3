@@ -12,7 +12,7 @@ defineOptions({ name: 'SurveyDesignerToolbar' })
 
 const props = defineProps<{
   status: DraftStatus // 保存状态
-  savedTime?: Date | number // 最近保存时间，接口返回毫秒数
+  savedTime?: Date | number // 最近保存时间
   titleError?: string // 标题不合法的原因，此时不能保存
 }>()
 
@@ -73,9 +73,18 @@ const checkResult = computed(() => {
     }
   }
   const warnCount = checkItems.value.length
-  return warnCount > 0
-    ? { text: `${warnCount} 个提醒`, icon: 'ep:warning', color: 'var(--el-color-warning)' }
-    : { text: '检查通过', icon: 'ep:circle-check', color: 'var(--el-color-success)' }
+  if (warnCount > 0) {
+    return {
+      text: `${warnCount} 个提醒`,
+      icon: 'ep:warning',
+      color: 'var(--el-color-warning)'
+    }
+  }
+  return {
+    text: '检查通过',
+    icon: 'ep:circle-check',
+    color: 'var(--el-color-success)'
+  }
 }) // 检查状态与结果，错误优先于提醒
 const statusText = computed(() => {
   switch (props.status) {

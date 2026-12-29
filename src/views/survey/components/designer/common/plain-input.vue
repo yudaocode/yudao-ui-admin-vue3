@@ -34,8 +34,9 @@ function handleInput(value: string) {
 
 /** 回车新增下一项，空内容退格删除本项；输入法选词时不处理 */
 function handleKeydown(event: Event | KeyboardEvent) {
-  const { key, isComposing } = event as KeyboardEvent
-  if (isComposing) {
+  const { key, isComposing, keyCode } = event as KeyboardEvent
+  // Safari 选词的回车在组合结束后触发，此时 keyCode 为 229
+  if (isComposing || keyCode === 229) {
     return
   }
   if (key === 'Enter') {
@@ -47,7 +48,7 @@ function handleKeydown(event: Event | KeyboardEvent) {
   }
 }
 
-/** 粘贴多行时交给父组件拆分为多项；父组件不支持拆分时合并为一行 */
+/** 粘贴多行时交给父组件拆分为多项，第一行已并入光标处的文本；父组件不支持拆分时合并为一行 */
 function handlePaste(event: ClipboardEvent) {
   const lines = parseLines(event.clipboardData?.getData('text/plain') ?? '')
   if (props.multiline || lines.length < 2) {
@@ -55,18 +56,24 @@ function handlePaste(event: ClipboardEvent) {
   }
   event.preventDefault()
   if (instance?.vnode.props?.onPasteLines) {
-    emit('pasteLines', lines)
+    const [first, ...rest] = lines
+    emit('pasteLines', [replaceSelection(first), ...rest])
   } else {
     insert(lines.join(' '))
   }
 }
 
-/** 在光标处插入内容 */
-function insert(content: string) {
+/** 获取用内容替换选中部分后的文本，没有选中时插入到光标处 */
+function replaceSelection(content: string): string {
   const element = inputRef.value?.input ?? inputRef.value?.textarea
   const start = element?.selectionStart ?? text.value.length
   const end = element?.selectionEnd ?? start
-  handleInput(text.value.slice(0, start) + content + text.value.slice(end))
+  return text.value.slice(0, start) + content + text.value.slice(end)
+}
+
+/** 在光标处插入内容 */
+function insert(content: string) {
+  handleInput(replaceSelection(content))
 }
 
 /** 聚焦输入框 */
@@ -74,7 +81,7 @@ function focus() {
   inputRef.value?.focus()
 }
 
-// 撤销、批量编辑等外部修改同步到输入框；自身输入不覆盖，避免吃掉末尾空格
+/** 撤销、批量编辑等外部修改同步到输入框；自身输入不覆盖，避免吃掉末尾空格 */
 watch(
   () => props.modelValue,
   (value) => {

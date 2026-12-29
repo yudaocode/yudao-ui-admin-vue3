@@ -37,12 +37,12 @@ import {
   remapQuestions,
   removeDetachedItems,
   separateOptionKeys,
-  syncFromSource,
-  useDocumentHistory
+  syncFromSource
 } from '../utils'
 import { useCheck } from './use-check'
+import { useDocumentHistory } from './use-history'
 
-export const SURVEY_MAX_QUESTIONS = 500 // 单卷题目与版式节点上限，子表单的子题也计入
+const SURVEY_MAX_QUESTIONS = 500 // 单卷题目与版式节点上限，子表单的子题也计入
 
 export const QUESTION_DRAG_GROUP = 'survey-question' // 题型面板与画布共用的拖拽分组
 
@@ -171,6 +171,9 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
 
   /** 插入已生成 Key 的题目 */
   function insert(items: SurveyQuestion[], rules: SurveyLogicRule[], index = getInsertIndex()) {
+    if (items.length === 0) {
+      return false
+    }
     const next = [...questions.value]
     next.splice(index, 0, ...items)
     if (!validateCount(next)) {
@@ -246,7 +249,7 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
    * @param next 已清除引用的内容
    * @param references 已清除的引用
    * @param detached 失去同步来源的项
-   * @returns 是否已应用
+   * @returns 是否已应用；确认期间内容又有变化时不应用，避免覆盖
    */
   async function commitChange(
     action: string,
@@ -254,11 +257,16 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     references: SurveyReference[] = [],
     detached: DetachedCarry[] = getDetachedCarries(schema.value, next)
   ): Promise<boolean> {
-    const impacts = mergeDetachedReferences(references, detached, schema.value, next)
+    const base = schema.value
+    const impacts = mergeDetachedReferences(references, detached, base, next)
     if (impacts.length > 0 && !(await confirmImpact(action, impacts))) {
       return false
     }
     if (detached.length > 0 && !(await confirmDetached(detached))) {
+      return false
+    }
+    if (schema.value !== base) {
+      message.warning('问卷内容已变化，请重新操作')
       return false
     }
     updateSchema(separateOptionKeys(removeDetachedItems(next, detached)))
@@ -455,8 +463,6 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     return result
   }) // 题目 Key → 最高的问题级别
 
-  onScopeDispose(history.dispose)
-
   return {
     document,
     savedDocument,
@@ -507,5 +513,9 @@ export const DESIGNER_KEY: InjectionKey<Designer> = Symbol('survey-designer')
 
 /** 获取设计器状态，仅用于设计器内部组件 */
 export function useDesigner(): Designer {
-  return inject(DESIGNER_KEY)!
+  const designer = inject(DESIGNER_KEY)
+  if (!designer) {
+    throw new Error('只能在问卷设计器内使用')
+  }
+  return designer
 }

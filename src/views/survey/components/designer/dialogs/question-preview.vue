@@ -20,7 +20,7 @@ const numbers = computed(() => getQuestionNumbers(questions.value))
 
 /** 获取题目文案；图文说明取正文，其余取标题 */
 function getText({ type, title, props: questionProps }: SurveyQuestion): string {
-  return type === SurveyQuestionTypeEnum.DESCRIPTION ? questionProps?.content : title
+  return type === SurveyQuestionTypeEnum.DESCRIPTION ? (questionProps?.content ?? '') : title
 }
 
 /** 修改题目文案 */
@@ -38,11 +38,16 @@ function handleText(question: SurveyQuestion, value: string) {
 function getSummary(question: SurveyQuestion): string {
   const { options, rows, cols, blanks, children } = question
   const names = (items?: { label: string }[]) =>
-    items?.map((item) => toPlainText(item.label)).join(' / ')
+    items
+      ?.map((item) => toPlainText(item.label))
+      .filter((name) => !!name)
+      .join(' / ')
+  const rowText = names(rows)
+  const colText = names(cols)
   const parts = [
     names(options),
-    rows && `行：${names(rows)}`,
-    cols && `列：${names(cols)}`,
+    rowText && `行：${rowText}`,
+    colText && `列：${colText}`,
     names(blanks),
     children?.map((child) => toPlainText(child.title)).join(' / ')
   ]

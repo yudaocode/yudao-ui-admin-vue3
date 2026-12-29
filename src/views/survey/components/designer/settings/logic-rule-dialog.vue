@@ -43,6 +43,7 @@ const { labels, logicRules, questionMap, questions, removeRule, saveRule, syncOp
   useDesigner()
 
 const dialogVisible = ref(false)
+const title = computed(() => `${ruleId.value ? '编辑' : '新增'}逻辑`)
 const ruleId = ref<string>() // 正在修改的规则，新增时为空
 const targetLocked = ref(false) // 从题目属性打开时，目标题固定
 const action = ref<string>(SurveyLogicActionEnum.SHOW)
@@ -56,6 +57,9 @@ const mode = ref<string>(SurveyLogicModeEnum.SELECTED)
 const keepOthers = ref(true)
 const errors = ref<string[]>([])
 
+const actionDescription = computed(
+  () => LOGIC_ACTIONS.find((item) => item.value === action.value)?.description ?? ''
+)
 const orderMap = computed(() => getQuestionOrderMap(questions.value))
 const conditionQuestions = computed(() =>
   questions.value.filter((question) => getQuestionTypeMeta(question.type)?.logicable)
@@ -99,6 +103,12 @@ function getIndex(key?: string): number {
 
 /** 打开弹窗 */
 function open(rule: Partial<SurveyLogicRule> = {}, lockTarget = false) {
+  resetForm(rule, lockTarget)
+  dialogVisible.value = true
+}
+
+/** 按规则重置表单；新增条件类规则时，默认带一个空条件 */
+function resetForm(rule: Partial<SurveyLogicRule>, lockTarget: boolean) {
   ruleId.value = rule.id
   targetLocked.value = lockTarget
   action.value = rule.action ?? SurveyLogicActionEnum.SHOW
@@ -114,7 +124,6 @@ function open(rule: Partial<SurveyLogicRule> = {}, lockTarget = false) {
   if (!rule.id && action.value !== SurveyLogicActionEnum.SHOW_OPTIONS) {
     handleAddCondition()
   }
-  dialogVisible.value = true
 }
 
 /** 条件附加编号，用作列表标识 */
@@ -165,6 +174,11 @@ function isConditionComplete({ op, value }: SurveyLogicCondition): boolean {
   return values.length >= count && !values.some(isEmptyValue)
 }
 
+/** 校验区间的起始值不大于结束值；日期与时间的格式固定，可以按文本比较 */
+function isRangeOrdered({ op, value }: SurveyLogicCondition): boolean {
+  return op !== SurveyLogicOperatorEnum.BETWEEN || value[0] <= value[1]
+}
+
 /** 校验规则；只允许向后显示、跳转，避免自引用与环路，其余问题由保存后的问卷检查提示 */
 function validateRule(rule: SurveyLogicRule): string[] {
   const { conditions = [], targets: targetKeys = [] } = rule
@@ -175,6 +189,8 @@ function validateRule(rule: SurveyLogicRule): string[] {
   }
   if (!conditions.every(isConditionComplete)) {
     messages.push('条件缺少比较值')
+  } else if (!conditions.every(isRangeOrdered)) {
+    messages.push('区间的起始值不能大于结束值')
   }
   // 2. 触发题
   const isShow = rule.action === SurveyLogicActionEnum.SHOW
@@ -253,14 +269,17 @@ async function handleDelete() {
   dialogVisible.value = false
 }
 
-/** 供父组件打开弹窗 */
+/** 供父组件打开逻辑规则弹窗 */
 defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="ruleId ? '修改逻辑' : '添加逻辑'" width="820">
+  <Dialog v-model="dialogVisible" :title="title" width="820">
     <ElForm label-width="80px" @submit.prevent>
       <ElFormItem v-if="!targetLocked" label="动作">
+        <template #label>
+          <Tooltip title="动作" :message="actionDescription" />
+        </template>
         <ElRadioGroup
           v-model="action"
           :disabled="!!ruleId && action === SurveyLogicActionEnum.SHOW_OPTIONS"
@@ -275,9 +294,6 @@ defineExpose({ open })
             {{ item.label }}
           </ElRadioButton>
         </ElRadioGroup>
-        <div class="w-full text-12px leading-24px text-[var(--el-text-color-secondary)]">
-          {{ LOGIC_ACTIONS.find((item) => item.value === action)?.description }}
-        </div>
       </ElFormItem>
 
       <!-- 选项关联 -->
@@ -324,10 +340,11 @@ defineExpose({ open })
             </ElRadio>
           </ElRadioGroup>
         </ElFormItem>
-        <div class="pl-80px text-12px leading-20px text-[var(--el-text-color-secondary)]">
-          确定后把源题的选项同步为目标题的{{ targetName }}，已同步的项保留目标题中的文案与设置。
-          之后修改源题选项时，需要重新同步。
-        </div>
+        <ElAlert
+          :title="`确定后把源题的选项同步为目标题的${targetName}，已同步的项保留目标题中的文案与设置。之后修改源题选项时，需要重新同步。`"
+          type="info"
+          :closable="false"
+        />
       </template>
 
       <!-- 条件 -->
@@ -426,16 +443,17 @@ defineExpose({ open })
         :closable="false"
         class="!mt-8px"
       />
-      <div
+      <ElAlert
         v-if="
           action !== SurveyLogicActionEnum.SHOW &&
           action !== SurveyLogicActionEnum.SHOW_OPTIONS &&
           logicRules.length > 1
         "
-        class="mt-8px text-12px text-[var(--el-text-color-secondary)]"
-      >
-        同一触发题有多条跳转或结束逻辑时，按列表顺序执行第一条成立的。
-      </div>
+        title="同一触发题有多条跳转或结束逻辑时，按列表顺序执行第一条成立的。"
+        type="info"
+        :closable="false"
+        class="!mt-8px"
+      />
     </ElForm>
     <template #footer>
       <ElButton v-if="ruleId" type="danger" plain class="float-left" @click="handleDelete">

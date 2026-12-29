@@ -9,6 +9,7 @@ import type { SurveyReference } from './references'
 
 import { toPlainText } from '@/utils'
 import {
+  SurveyCellTypeEnum,
   SurveyLogicActionEnum,
   SurveyLogicApplyToEnum,
   SurveyLogicMatchEnum,
@@ -21,6 +22,7 @@ import {
   asKeys,
   findByKey,
   getCellOptions,
+  getCellType,
   getConditionValueKeys,
   isChoiceType,
   isFixedMatrixType,
@@ -58,7 +60,7 @@ export const LOGIC_ACTIONS: { value: string; label: string; description: string 
   }
 ]
 
-const COMPARE_LABELS: Record<string, string> = {
+const COMPARE_LABELS: Partial<Record<string, string>> = {
   [SurveyLogicOperatorEnum.EQ]: '等于',
   [SurveyLogicOperatorEnum.NE]: '不等于',
   [SurveyLogicOperatorEnum.IN]: '等于其中任一项',
@@ -95,6 +97,14 @@ const DATE_LABELS: Partial<Record<string, string>> = {
   [SurveyLogicOperatorEnum.LTE]: '不晚于'
 }
 
+const SINGLE_TYPES: string[] = [
+  ...SURVEY_SINGLE_CHOICE_TYPES,
+  SurveyQuestionTypeEnum.CASCADER,
+  SurveyQuestionTypeEnum.MATRIX_RADIO
+] // 只能选择一项的题型
+
+const SINGLE_CELL_TYPES: string[] = [SurveyCellTypeEnum.RADIO, SurveyCellTypeEnum.SELECT] // 只能选择一项的单元格类型
+
 const MULTIPLE_OPERATORS: string[] = [
   SurveyLogicOperatorEnum.IN,
   SurveyLogicOperatorEnum.NOT_IN,
@@ -129,18 +139,22 @@ export function isAnswerOperator(op: string): boolean {
   return op === SurveyLogicOperatorEnum.ANSWERED || op === SurveyLogicOperatorEnum.NOT_ANSWERED
 }
 
-/** 获取操作符名称 */
+/** 获取操作符名称；条件限定到列时，按该列的单元格类型区分 */
 export function getOperatorLabel(op: string, question?: SurveyQuestion, colKey?: string): string {
-  if (question && isKeyCondition(question, colKey)) {
-    const single =
-      SURVEY_SINGLE_CHOICE_TYPES.includes(question.type) ||
-      question.type === SurveyQuestionTypeEnum.MATRIX_RADIO
-    return (single && SINGLE_LABELS[op]) || CHOICE_LABELS[op] || COMPARE_LABELS[op]
+  const label = COMPARE_LABELS[op] ?? op
+  if (!question) {
+    return label
   }
-  if (question && SURVEY_DATE_TYPES.includes(question.type)) {
-    return DATE_LABELS[op] ?? COMPARE_LABELS[op]
+  const col = findByKey(question.cols, colKey)
+  const cellType = col ? getCellType(question, col) : ''
+  if (isKeyCondition(question, colKey)) {
+    const single = SINGLE_TYPES.includes(question.type) || SINGLE_CELL_TYPES.includes(cellType)
+    return (single && SINGLE_LABELS[op]) || CHOICE_LABELS[op] || label
   }
-  return COMPARE_LABELS[op]
+  if (SURVEY_DATE_TYPES.includes(question.type) || cellType === SurveyCellTypeEnum.DATE) {
+    return DATE_LABELS[op] ?? label
+  }
+  return label
 }
 
 /** 查找选项文案，含级联下级 */

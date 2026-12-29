@@ -5,7 +5,7 @@ function resolveUrl(
   router: Router,
   name: string,
   params: Record<string, number | string>,
-  query?: Record<string, string>
+  query?: Record<string, number | string>
 ): string {
   return new URL(router.resolve({ name, params, query }).href, window.location.href).href
 }
@@ -13,7 +13,7 @@ function resolveUrl(
 /**
  * 获取公开填报链接
  *
- * @param query 附加参数，参数名参见 SurveyShareQueryKeyEnum 枚举
+ * @param query 附加参数，参数名参见 SurveyShareParamEnum 枚举
  */
 export function getSurveyShareUrl(
   router: Router,
@@ -30,7 +30,7 @@ export function getSurveyQueryUrl(router: Router, queryCode: string): string {
 
 /** 获取内部员工填报链接 */
 export function getSurveyFillUrl(router: Router, id: number): string {
-  return resolveUrl(router, 'SurveyMyAnswer', { id })
+  return resolveUrl(router, 'SurveyPortalAnswer', {}, { id })
 }
 
 /**

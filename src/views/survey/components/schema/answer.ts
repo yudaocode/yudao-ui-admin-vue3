@@ -5,6 +5,7 @@ import type {
   SurveyQuestion,
   SurveySchema
 } from '@/api/survey/types'
+
 import type { SurveyNumberRule } from './question'
 import type {
   SurveyAnswerError,
@@ -66,8 +67,9 @@ const BOOKING_SLOT_PATTERN = /^([01]\d|2[0-3])[0-5]\d-([01]\d|2[0-3])[0-5]\d$/
 
 const URL_ORIGIN_PATTERN = /^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i // 地址开头的协议与域名
 
-const DENIED_EXTENSIONS = ['html', 'htm', 'svg', 'js', 'jsp'] // 可在浏览器中执行脚本，不受题目配置影响，一律拒绝
-const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']
+export const SURVEY_DENIED_EXTENSIONS = ['html', 'htm', 'svg', 'js', 'jsp'] // 可在浏览器中执行脚本，不受题目配置影响，一律拒绝
+
+export const SURVEY_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'] // 图片题默认允许的扩展名
 
 const INVALID_FORMAT = '格式不正确'
 
@@ -506,14 +508,14 @@ export function isBookingSlot(text: string): boolean {
  */
 export function isAcceptedFile(url: string, image: boolean, accept: string[]): boolean {
   const extension = getExtension(url)
-  if (DENIED_EXTENSIONS.includes(extension)) {
+  if (SURVEY_DENIED_EXTENSIONS.includes(extension)) {
     return false
   }
   const acceptExtensions = accept
     .map((item) => trimBlank(item).toLowerCase().replace(/^\./, ''))
     .filter(Boolean)
   if (acceptExtensions.length === 0) {
-    return !image || IMAGE_EXTENSIONS.includes(extension)
+    return !image || SURVEY_IMAGE_EXTENSIONS.includes(extension)
   }
   return acceptExtensions.includes(extension)
 }

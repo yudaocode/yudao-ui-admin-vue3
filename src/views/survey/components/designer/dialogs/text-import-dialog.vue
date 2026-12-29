@@ -58,7 +58,7 @@ function handleConfirm() {
 
 watchDebounced(text, syncPreview, { debounce: 300 })
 
-/** 供父组件打开弹窗 */
+/** 供父组件打开文本导入弹窗 */
 defineExpose({ open })
 </script>
 

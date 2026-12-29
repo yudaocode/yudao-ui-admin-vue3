@@ -151,7 +151,7 @@ function handleOpen(row: SurveyRespVO) {
 
 /** 进入问卷详情 */
 function handleDetail(id: number, tab: string) {
-  return push({ name: 'SurveyDetail', params: { id }, query: { tab } })
+  return push({ name: 'SurveyDetail', query: { id, tab } })
 }
 
 /** 确认后执行问卷操作，完成后刷新 */
@@ -229,7 +229,7 @@ function handleCommand(command: SurveyCommand, row: SurveyRespVO) {
 
 /** 体检项定位：进入详情页对应页签 */
 function handleLocate(id: number, query: Record<string, string>) {
-  return push({ name: 'SurveyDetail', params: { id }, query })
+  return push({ name: 'SurveyDetail', query: { id, ...query } })
 }
 
 /** 初始化 */

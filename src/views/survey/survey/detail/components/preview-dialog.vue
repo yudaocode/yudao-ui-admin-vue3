@@ -1,12 +1,12 @@
 <!-- 问卷预览：答案只保留在当前弹窗，不提交 -->
 <script lang="ts" setup>
-import type { SurveyPublicQuotaRespVO } from '@/api/survey/public'
+import type { SurveyQuotaRespVO } from '@/api/survey/types'
 import type { SurveyAnswers } from '@/api/survey/types'
 
 import type { SurveyPreviewOptions } from './types'
 
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
-import { getPublicAreaTree } from '@/api/survey/public'
+import { getAreaTree } from '@/api/system/area'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 defineOptions({ name: 'SurveyPreviewDialog' })
@@ -24,7 +24,7 @@ const loading = ref(false)
 const device = ref<'mobile' | 'pc'>('pc')
 const options = shallowRef<SurveyPreviewOptions>()
 const answers = ref<SurveyAnswers>({})
-const quotas = ref<SurveyPublicQuotaRespVO[]>([])
+const quotas = ref<SurveyQuotaRespVO[]>([])
 const serverTime = ref(Date.now())
 const rendererKey = ref(0) // 重新作答时重建填报组件，回到第一页
 
@@ -114,7 +114,7 @@ defineExpose({ open })
           :anonymous="options.anonymous ?? false"
           :quotas="quotas"
           :server-time="serverTime"
-          :load-area-tree="getPublicAreaTree"
+          :load-area-tree="getAreaTree"
           @submit="handleSubmit"
         />
       </div>

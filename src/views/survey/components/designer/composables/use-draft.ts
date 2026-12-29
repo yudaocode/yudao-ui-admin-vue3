@@ -1,8 +1,8 @@
 import type { InjectionKey } from 'vue'
 
-import type { Designer, DesignerDocument } from './use-designer'
-
 import type { SurveyDraftRespVO } from '@/api/survey/survey'
+
+import type { Designer, DesignerDocument } from './use-designer'
 
 import { useEventListener } from '@vueuse/core'
 
@@ -49,7 +49,7 @@ export function useDraft(surveyId: number, designer: Designer, onSaved: (title: 
   const loadFailed = ref(false)
   const saving = ref(false)
   const failed = ref(false)
-  const savedTime = ref<Date>()
+  const savedTime = ref<Date | number>() // 最近保存时间
   const recovery = shallowRef<DraftRecovery>()
   const revoked = ref(false) // 编辑权限已被取消，不再保存
   let disposed = false // 设计器已卸载或已放弃修改，不再保存与备份
@@ -98,7 +98,11 @@ export function useDraft(surveyId: number, designer: Designer, onSaved: (title: 
     loading.value = true
     loadFailed.value = false
     try {
-      applyDraft(await getSurveyDraft(surveyId))
+      const data = await getSurveyDraft(surveyId)
+      if (disposed) {
+        return
+      }
+      applyDraft(data)
       const backup = parseLocalDraft(readStorage())
       if (!backup) {
         return
@@ -129,8 +133,11 @@ export function useDraft(surveyId: number, designer: Designer, onSaved: (title: 
       description: sent.description,
       content: sent.schema
     })
-    designer.savedDocument.value = sent
-    savedTime.value = new Date()
+    designer.savedDocument.value = sent // 卸载后也要更新，据此判断本地备份能否删除
+    if (disposed) {
+      return
+    }
+    savedTime.value = Date.now()
     onSaved(sent.title)
   }
 
@@ -252,7 +259,6 @@ export function useDraft(surveyId: number, designer: Designer, onSaved: (title: 
       localStorage.removeItem(storageKey)
     } catch {
       // 浏览器禁用存储时没有可删除的备份
-      clearTimeout(backupTimer)
     }
   }
 

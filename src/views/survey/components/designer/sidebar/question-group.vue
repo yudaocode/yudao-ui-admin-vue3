@@ -11,28 +11,79 @@ import { SurveyTemplateTypeEnum } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
 
 import { useDesigner } from '../composables/use-designer'
-import { useQuestionGroup } from '../composables/use-question-group'
 
 defineOptions({ name: 'SurveyDesignerQuestionGroup' })
 
 const emit = defineEmits<{ save: [] }>()
 
+const PAGE_SIZE = 20
+
 const message = useMessage()
 const { getInsertIndex, insertQuestions } = useDesigner()
 
-const { loading, failed, total, list, queryParams, getList, handleQuery } = useQuestionGroup(
-  SurveyTemplateTypeEnum.QUESTION,
-  getSimpleSurveyTemplatePage
-)
+let unmounted = false // 组件是否已经卸载
+const loading = ref(false)
+const failed = ref(false)
+const actionLoading = ref(false) // 是否正在插入或删除
+const total = ref(0)
+const list = ref<SurveyTemplateRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: PAGE_SIZE,
+  type: SurveyTemplateTypeEnum.QUESTION,
+  name: ''
+})
+
+/** 按当前条件查询一页 */
+function queryPage() {
+  return getSimpleSurveyTemplatePage({
+    ...queryParams,
+    name: queryParams.name.trim() || undefined
+  })
+}
+
+/** 查询题组列表 */
+async function getList() {
+  loading.value = true
+  failed.value = false
+  try {
+    let data = await queryPage()
+    // 末页的题组删完后，回到仍有数据的最后一页
+    const lastPageNo = Math.max(1, Math.ceil(data.total / PAGE_SIZE))
+    if (!unmounted && queryParams.pageNo > lastPageNo) {
+      queryParams.pageNo = lastPageNo
+      data = await queryPage()
+    }
+    if (unmounted) {
+      return
+    }
+    list.value = data.list
+    total.value = data.total
+  } catch {
+    // 由列表区域展示重试入口
+    failed.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await getList()
+}
 
 /** 插入题组，题目与选项重新生成标识 */
 async function handleInsert(item: SurveyTemplateRespVO) {
-  if (loading.value) {
+  if (actionLoading.value) {
     return
   }
-  loading.value = true
+  actionLoading.value = true
   try {
     const template = await getSurveyTemplate(item.id)
+    if (unmounted) {
+      return
+    }
     if (!template?.content) {
       message.warning('题组不存在或已删除')
       await getList()
@@ -48,13 +99,13 @@ async function handleInsert(item: SurveyTemplateRespVO) {
       message.success(`已添加 ${questions.length} 项，可以按撤销恢复`)
     }
   } finally {
-    loading.value = false
+    actionLoading.value = false
   }
 }
 
 /** 删除题组 */
 async function handleDelete(item: SurveyTemplateRespVO) {
-  if (loading.value) {
+  if (actionLoading.value) {
     return
   }
   try {
@@ -62,24 +113,33 @@ async function handleDelete(item: SurveyTemplateRespVO) {
   } catch {
     return
   }
-  loading.value = true
+  actionLoading.value = true
   try {
     await deleteSurveyTemplate(item.id)
+    if (unmounted) {
+      return
+    }
     message.success('删除成功')
     await getList()
   } finally {
-    loading.value = false
+    actionLoading.value = false
   }
 }
 
+/** 初始化 */
 onMounted(getList)
+
+/** 组件卸载后，不再插入题组与刷新列表 */
+onBeforeUnmount(() => {
+  unmounted = true
+})
 
 /** 供父组件在新增题组后刷新 */
 defineExpose({ reload: handleQuery })
 </script>
 
 <template>
-  <div v-loading="loading" class="h-full flex flex-col">
+  <div v-loading="loading || actionLoading" class="h-full flex flex-col">
     <div class="flex flex-none gap-8px p-12px">
       <ElInput
         v-model="queryParams.name"
@@ -108,10 +168,14 @@ defineExpose({ reload: handleQuery })
           <template #extra><ElButton @click="getList">重试</ElButton></template>
         </ElResult>
         <template v-else>
-          <div v-for="item in list" :key="item.id" class="group-item">
+          <div
+            v-for="item in list"
+            :key="item.id"
+            class="mb-8px flex items-center gap-6px border border-[var(--el-border-color-lighter)] rounded-4px border-solid px-10px py-8px text-[var(--el-text-color-regular)] hover:border-[var(--el-color-primary)]"
+          >
             <button
               type="button"
-              class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left"
+              class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left text-inherit"
               :title="item.description || item.name"
               @click="handleInsert(item)"
             >
@@ -139,10 +203,10 @@ defineExpose({ reload: handleQuery })
       </div>
     </ElScrollbar>
     <ElPagination
-      v-if="total > queryParams.pageSize!"
+      v-if="total > PAGE_SIZE"
       v-model:current-page="queryParams.pageNo"
       class="flex-none justify-center py-8px"
-      :page-size="queryParams.pageSize"
+      :page-size="PAGE_SIZE"
       :pager-count="5"
       :total="total"
       size="small"
@@ -151,24 +215,3 @@ defineExpose({ reload: handleQuery })
     />
   </div>
 </template>
-
-<style lang="scss" scoped>
-.group-item {
-  display: flex;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-  color: var(--el-text-color-regular);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 4px;
-  align-items: center;
-  gap: 6px;
-
-  &:hover {
-    border-color: var(--el-color-primary);
-  }
-
-  button {
-    color: inherit;
-  }
-}
-</style>

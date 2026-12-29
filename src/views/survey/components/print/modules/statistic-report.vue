@@ -1,28 +1,38 @@
 <!-- 打印模板：统计报告 -->
 <script lang="ts" setup>
-import type { StatisticPrintData } from '../types'
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
+import type { QuestionStatView, QuestionTable } from '@/views/survey/utils'
 
+import type { StatisticPrintData } from '../types'
+
+import { isNumber } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { getQuestionTypeMeta } from '@/views/survey/components/schema'
-
-import { renderChartImage } from '../chart-image'
 import {
   buildDimensionOption,
   buildHistogramOption,
   buildQuestionChart,
   buildQuestionTable,
   buildTrendOption,
+  formatAnswerDuration,
   formatRate,
   formatScoreRate,
-  formatSeconds,
   formatStatNumber,
   getQuestionMetrics
-} from '../utils'
+} from '@/views/survey/utils'
+import { renderChartImage } from '@/views/survey/utils/chart-image'
+
+/** 题目的一组图表与表格，级联题每级一组 */
+interface QuestionSection {
+  empty?: boolean // 是否没有可以展示的选项
+  image?: string // 统计图
+  table?: QuestionTable // 统计表
+  title?: string // 层级名称，只有一组时为空
+}
 
 defineOptions({ name: 'SurveyStatisticReport' })
 const props = defineProps<{
-  data: StatisticPrintData
+  data: StatisticPrintData // 打印数据
 }>()
 
 const CHART_WIDTH = 680 // A4 版心宽度
@@ -36,8 +46,8 @@ const overviewItems = computed(() => {
     { label: '有效答卷', value: String(overview.answerCount) },
     { label: '今日新增', value: String(overview.todayCount) },
     { label: '浏览量', value: String(overview.viewCount) },
-    { label: '回收率', value: formatRate(overview.recoveryRate) || '-' },
-    { label: '平均用时', value: formatSeconds(overview.avgDuration) || '-' },
+    { label: '回收率', value: formatRate(overview.recoveryRate) },
+    { label: '平均用时', value: formatAnswerDuration(overview.avgDuration) },
     { label: '作废', value: String(overview.invalidCount) },
     { label: '甄别', value: String(overview.screenedCount) }
   ]
@@ -49,21 +59,24 @@ const distributions = computed(() => {
     { title: '设备分布', items: devices ?? [] }
   ].filter((item) => item.items.length > 0)
 })
-const trendImage = computed(() =>
-  renderChartImage(
+const trendImage = computed(() => {
+  const { trend } = props.data
+  if (!trend.length) {
+    return ''
+  }
+  return renderChartImage(
     buildTrendOption(
-      props.data.trend.map((item) => item.name),
-      props.data.trend.map((item) => item.count)
+      trend.map((item) => item.name),
+      trend.map((item) => item.count)
     ),
     CHART_WIDTH,
     240
   )
-)
+})
 const questions = computed(() =>
   props.data.questions.map((stat) => ({
     stat,
-    image: stat.answerCount > 0 ? getChartImage(stat) : '',
-    table: stat.answerCount > 0 ? buildQuestionTable(stat) : undefined,
+    sections: getSections(stat),
     metrics: stat.answerCount > 0 ? getQuestionMetrics(stat) : []
   }))
 )
@@ -73,6 +86,7 @@ const evaluation = computed(() => {
     return undefined
   }
   const dimensions = data.dimensions
+  const chartDimensions = dimensions.filter((item) => isNumber(item.avgRate))
   return {
     metrics: [
       { label: '参评人数', value: String(data.count) },
@@ -83,12 +97,14 @@ const evaluation = computed(() => {
     ],
     levels: data.levels,
     dimensions,
-    histogram: renderChartImage(buildHistogramOption(data.histograms), CHART_WIDTH, 260),
-    radar: dimensions.length
+    histogram: data.histograms?.length
+      ? renderChartImage(buildHistogramOption(data.histograms), CHART_WIDTH, 260)
+      : '',
+    radar: chartDimensions.length
       ? renderChartImage(
           buildDimensionOption(
-            dimensions.map((item) => item.name),
-            [{ name: '平均得分率', values: dimensions.map((item) => item.avgRate) }]
+            chartDimensions.map((item) => item.name),
+            [{ name: '平均得分率', values: chartDimensions.map((item) => item.avgRate) }]
           ),
           CHART_WIDTH,
           300
@@ -97,12 +113,41 @@ const evaluation = computed(() => {
   }
 })
 
+/** 获取题目的图表与表格，级联题逐级输出；没有人作答时只有一组空内容，用于展示标题 */
+function getSections(stat: SurveyQuestionStatRespVO): QuestionSection[] {
+  if (stat.answerCount === 0) {
+    return [{}]
+  }
+  const levelCount = stat.levels?.length ?? 0
+  return Array.from({ length: Math.max(1, levelCount) }, (_, level) => {
+    const view = { hideEmpty: props.data.hideEmpty, level }
+    const title = levelCount > 1 ? `第 ${level + 1} 级` : ''
+    const table = buildQuestionTable(stat, view)
+    if (table?.rows.length === 0) {
+      return {
+        empty: true,
+        title
+      }
+    }
+    return {
+      image: getChartImage(stat, view),
+      table,
+      title
+    }
+  })
+}
+
 /** 题目统计图转图片 */
-function getChartImage(stat: SurveyQuestionStatRespVO) {
-  const chart = buildQuestionChart(stat)
+function getChartImage(stat: SurveyQuestionStatRespVO, view: QuestionStatView) {
+  const chart = buildQuestionChart(stat, view)
   return chart
     ? renderChartImage(chart.option, CHART_WIDTH, Math.min(chart.height, MAX_CHART_HEIGHT))
     : ''
+}
+
+/** 获取名称列的宽度，列数较多时让出空间，其余列平分 */
+function getNameColumnWidth(table: QuestionTable) {
+  return table.columns.length > 4 ? '22%' : '46%'
 }
 
 /** 计算分项占比 */
@@ -129,7 +174,7 @@ function getItemRate(count: number, items: { count: number }[]) {
         </div>
       </dl>
     </section>
-    <section class="print-section print-block">
+    <section v-if="trendImage" class="print-section print-block">
       <h2>{{ data.trendTitle }}</h2>
       <img :src="trendImage" alt="回收趋势" />
     </section>
@@ -158,7 +203,7 @@ function getItemRate(count: number, items: { count: number }[]) {
           <dd>{{ item.value }}</dd>
         </div>
       </dl>
-      <div class="print-block">
+      <div v-if="evaluation.histogram" class="print-block">
         <h3>得分分布</h3>
         <img :src="evaluation.histogram" alt="得分分布" />
       </div>
@@ -177,9 +222,11 @@ function getItemRate(count: number, items: { count: number }[]) {
           </tbody>
         </table>
       </div>
-      <div v-if="evaluation.dimensions.length" class="print-block">
-        <h3>维度得分</h3>
-        <img :src="evaluation.radar" alt="维度得分率" />
+      <template v-if="evaluation.dimensions.length">
+        <div class="print-block">
+          <h3>维度得分</h3>
+          <img v-if="evaluation.radar" :src="evaluation.radar" alt="维度得分率" />
+        </div>
         <table>
           <thead>
             <tr><th>维度</th><th>平均得分</th><th>平均得分率</th></tr>
@@ -192,45 +239,56 @@ function getItemRate(count: number, items: { count: number }[]) {
             </tr>
           </tbody>
         </table>
-      </div>
+      </template>
     </section>
 
     <!-- 分题统计 -->
     <section class="print-section">
       <h2>分题统计</h2>
       <div v-for="(item, index) in questions" :key="item.stat.questionKey" class="print-question">
-        <div class="print-block">
-          <h3>
-            {{ index + 1 }}. {{ item.stat.title }}
-            <small>
-              {{ getQuestionTypeMeta(item.stat.type)?.name }} · {{ item.stat.answerCount }} 人作答
-              <template v-if="item.stat.removed"> · 题目已删除</template>
-            </small>
-          </h3>
-          <dl v-if="item.metrics.length" class="print-metrics">
-            <div v-for="metric in item.metrics" :key="metric.label">
-              <dt>{{ metric.label }}</dt>
-              <dd>{{ metric.value }}</dd>
-            </div>
-          </dl>
-          <img v-if="item.image" :src="item.image" :alt="item.stat.title" />
-        </div>
-        <table v-if="item.table" class="print-table--fixed">
-          <thead>
-            <tr>
-              <th v-for="(column, columnIndex) in item.table.columns" :key="columnIndex">
-                {{ column }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, rowIndex) in item.table.rows" :key="rowIndex">
-              <td v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
-                {{ cell }}<template v-if="cellIndex === 0 && row.removed">（已删除）</template>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <template v-for="(section, sectionIndex) in item.sections" :key="sectionIndex">
+          <div class="print-block">
+            <template v-if="sectionIndex === 0">
+              <h3>
+                {{ index + 1 }}. {{ item.stat.title }}
+                <small>
+                  {{ getQuestionTypeMeta(item.stat.type)?.name }} ·
+                  {{ item.stat.answerCount }} 人作答
+                  <template v-if="item.stat.removed"> · 题目已删除</template>
+                </small>
+              </h3>
+              <dl v-if="item.metrics.length" class="print-metrics">
+                <div v-for="metric in item.metrics" :key="metric.label">
+                  <dt>{{ metric.label }}</dt>
+                  <dd>{{ metric.value }}</dd>
+                </div>
+              </dl>
+            </template>
+            <h4 v-if="section.title">{{ section.title }}</h4>
+            <img v-if="section.image" :src="section.image" :alt="item.stat.title" />
+            <p v-if="section.empty" class="print-note">没有人选择</p>
+          </div>
+          <table v-if="section.table" class="print-table--fixed">
+            <colgroup>
+              <col :style="{ width: getNameColumnWidth(section.table) }" />
+              <col v-for="columnIndex in section.table.columns.length - 1" :key="columnIndex" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th v-for="(column, columnIndex) in section.table.columns" :key="columnIndex">
+                  {{ column }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
+                <td v-for="(cell, cellIndex) in row.cells" :key="cellIndex">
+                  {{ cell }}<template v-if="cellIndex === 0 && row.removed">（已删除）</template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </template>
         <template v-if="item.stat.texts?.length">
           <p class="print-note">最近 {{ item.stat.texts.length }} 条作答</p>
           <ol class="print-texts">

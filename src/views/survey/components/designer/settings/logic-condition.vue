@@ -1,9 +1,10 @@
 <!-- 逻辑条件：题目、行列、操作符与比较值 -->
 <script lang="ts" setup>
 import type { CascaderOption } from 'element-plus'
+
 import type { SurveyLogicCondition, SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
-import { toPlainText } from '@/utils'
+import { isNumber, parseNumber, toPlainText } from '@/utils'
 import {
   SurveyCellTypeEnum,
   SurveyLogicOperatorEnum,
@@ -45,6 +46,13 @@ const { labels, questionMap } = useDesigner()
 const { areaTree, loadAreas } = useAreas()
 
 const areaOptions = computed(() => areaTree.value as CascaderOption[])
+const areaProps = computed(() => ({ ...cascaderProps.value, value: 'id', label: 'name' }))
+const cascaderOptions = computed(() => toCascaderOptions(question.value?.options))
+const cascaderProps = computed(() => ({
+  multiple: multiple.value,
+  checkStrictly: true,
+  emitPath: false
+}))
 const question = computed(() => questionMap.value.get(props.condition.questionKey))
 const rows = computed(() =>
   question.value && isFixedMatrixType(question.value.type) ? (question.value.rows ?? []) : []
@@ -84,10 +92,12 @@ const control = computed(() => {
   }
   return operators.value.includes(SurveyLogicOperatorEnum.GT) ? 'number' : 'text'
 }) // 比较值的输入控件
-const values = computed<any[]>(() => {
+const values = computed<unknown[]>(() => {
   const { value } = props.condition
   return Array.isArray(value) ? value : [value]
 })
+const numberValues = computed(() => values.value as (number | undefined)[]) // 数字题的比较值
+const textValues = computed(() => values.value as (string | undefined)[]) // 日期、时间题的比较值
 const optionItems = computed(() =>
   question.value ? getConditionOptions(question.value, props.condition.colKey) : []
 )
@@ -187,20 +197,21 @@ function handleOperatorChange(op: string) {
 }
 
 /** 修改比较值 */
-function handleValue(value: any) {
+function handleValue(value: unknown) {
   emit('change', { ...props.condition, value })
 }
 
 /** 修改区间的一端 */
-function handleRange(index: number, value: any) {
+function handleRange(index: number, value?: number | string) {
   handleValue(index === 0 ? [value, values.value[1]] : [values.value[0], value])
 }
 
 /** 修改多个手动输入的值，忽略格式不符的内容 */
-function handleTexts(items: any[]) {
+function handleTexts(items: unknown[]) {
   const texts = asKeys(items).map((item) => item.trim())
   if (control.value === 'number') {
-    handleValue(texts.filter((item) => /^-?\d+(\.\d+)?$/.test(item)).map(Number))
+    // 转为数字后再去重，如 1 与 1.0
+    handleValue([...new Set(texts.map(parseNumber).filter(isNumber))])
   } else if (control.value === 'time') {
     handleValue(texts.filter((item) => /^([01]\d|2[0-3]):[0-5]\d$/.test(item)))
   } else {
@@ -209,7 +220,7 @@ function handleTexts(items: any[]) {
 }
 
 /** 级联选项转为选择器数据，文案去掉排版 */
-function toCascaderOptions(options?: SurveyOption[]): any[] {
+function toCascaderOptions(options?: SurveyOption[]): CascaderOption[] {
   return (options ?? []).map(({ key, label, children }) => ({
     value: key,
     label: toPlainText(label),
@@ -218,10 +229,11 @@ function toCascaderOptions(options?: SurveyOption[]): any[] {
 }
 
 /** 行政码在数据中为数字，在答案与条件中为文本 */
-function handleAddress(value: any) {
+function handleAddress(value: unknown) {
   handleValue(Array.isArray(value) ? value.map(String) : value ? String(value) : undefined)
 }
 
+/** 条件题为省市区时，加载地区 */
 watch(
   () => question.value?.type,
   (type) => {
@@ -234,7 +246,7 @@ watch(
 </script>
 
 <template>
-  <div class="logic-condition">
+  <div class="mb-8px flex items-start gap-8px rounded-4px bg-[var(--el-fill-color-light)] p-8px">
     <div class="min-w-0 flex flex-1 flex-wrap gap-8px">
       <ElSelect
         :model-value="condition.questionKey || undefined"
@@ -259,7 +271,7 @@ watch(
         class="!w-140px"
         @change="handleRowChange"
       >
-        <ElOption label="任意一行" value="" />
+        <ElOption label="整题（不限行）" value="" />
         <ElOption
           v-for="row in rows"
           :key="row.key"
@@ -319,8 +331,8 @@ watch(
         v-else-if="control === 'cascader'"
         :key="`cascader-${multiple}`"
         :model-value="multiple ? asKeys(values) : condition.value"
-        :options="toCascaderOptions(question?.options)"
-        :props="{ multiple, checkStrictly: true, emitPath: false }"
+        :options="cascaderOptions"
+        :props="cascaderProps"
         filterable
         placeholder="选择选项"
         class="!w-240px"
@@ -331,7 +343,7 @@ watch(
         :key="`address-${multiple}`"
         :model-value="multiple ? asKeys(values).map(Number) : Number(condition.value) || undefined"
         :options="areaOptions"
-        :props="{ multiple, checkStrictly: true, emitPath: false, value: 'id', label: 'name' }"
+        :props="areaProps"
         filterable
         placeholder="选择地区"
         class="!w-240px"
@@ -342,7 +354,7 @@ watch(
           <span v-if="index === 1">至</span>
           <ElInputNumber
             v-if="control === 'number'"
-            :model-value="values[index] ?? null"
+            :model-value="numberValues[index] ?? null"
             :value-on-clear="null"
             controls-position="right"
             class="!w-120px"
@@ -350,7 +362,7 @@ watch(
           />
           <ElTimePicker
             v-else-if="control === 'time'"
-            :model-value="values[index]"
+            :model-value="textValues[index]"
             format="HH:mm"
             value-format="HH:mm"
             class="!w-120px"
@@ -358,7 +370,7 @@ watch(
           />
           <ElDatePicker
             v-else
-            :model-value="values[index]"
+            :model-value="textValues[index]"
             type="date"
             value-format="YYYY-MM-DD"
             class="!w-140px"
@@ -420,15 +432,3 @@ watch(
     </ElButton>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.logic-condition {
-  display: flex;
-  padding: 8px;
-  margin-bottom: 8px;
-  background: var(--el-fill-color-light);
-  border-radius: 4px;
-  align-items: flex-start;
-  gap: 8px;
-}
-</style>

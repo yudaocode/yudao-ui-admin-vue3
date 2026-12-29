@@ -1,26 +1,29 @@
 <!-- 打印模板：报名表 -->
 <script lang="ts" setup>
 import type { SurveyAnswerDetailRespVO } from '@/api/survey/answer'
+import type { SurveyQuestion } from '@/api/survey/types'
 
 import { toPlainText } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, SurveyQuestionTypeEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getDictLabel } from '@/utils/dict'
+import { getFileNameFromUrl, isImageFile } from '@/utils/file'
 import {
   evaluateLogic,
   getAnswerableQuestions,
   parseSchema,
   readKey,
-  renderPiping
+  renderPiping,
+  SURVEY_IMAGE_EXTENSIONS,
+  toText
 } from '@/views/survey/components/schema'
-
-import { formatAnswer, getAnswerImages } from '../utils'
+import { formatAnswer, getAnswerFiles } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyRegistrationForm' })
 const props = defineProps<{
-  resolveArea?: (code: string) => string | undefined
-  answer: SurveyAnswerDetailRespVO
-  title: string
+  resolveArea?: (code: string) => string | undefined // 行政码转地区名
+  answer: SurveyAnswerDetailRespVO // 答卷
+  title: string // 问卷标题
 }>()
 
 const metas = computed(() => {
@@ -59,6 +62,23 @@ const items = computed(() => {
       }
     })
 })
+
+/** 获取可以直接展示的图片：手写签名与图片附件 */
+function getAnswerImages(question: SurveyQuestion, value: unknown): string[] {
+  if (question.type === SurveyQuestionTypeEnum.SIGNATURE) {
+    return [toText(value)].filter(Boolean)
+  }
+  if (question.type !== SurveyQuestionTypeEnum.UPLOAD) {
+    return []
+  }
+  return getAnswerFiles(value)
+    .filter(({ name, url }) =>
+      [toText(name), getFileNameFromUrl(url)].some((item) =>
+        isImageFile(item, SURVEY_IMAGE_EXTENSIONS)
+      )
+    )
+    .map((file) => file.url)
+}
 </script>
 
 <template>
@@ -79,7 +99,12 @@ const items = computed(() => {
           <td>
             <div v-if="item.text" class="print-answer">{{ item.text }}</div>
             <div v-if="item.images.length" class="print-images">
-              <img v-for="url in item.images" :key="url" :src="url" alt="" />
+              <img
+                v-for="(url, imgIndex) in item.images"
+                :key="`${url}-${imgIndex}`"
+                :src="url"
+                alt=""
+              />
             </div>
           </td>
         </tr>

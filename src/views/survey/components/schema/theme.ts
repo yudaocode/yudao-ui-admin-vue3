@@ -12,11 +12,25 @@ export interface SurveyTheme {
   backgroundColor: string // 背景色
 }
 
+/** 随主题套用的字段；LOGO、页脚、显示项与分页方式属于问卷自身 */
+type SurveyThemeFields = Pick<
+  SurveyStyleConfig,
+  | 'backgroundColor'
+  | 'backgroundImage'
+  | 'backgroundMode'
+  | 'headerHeight'
+  | 'headerImage'
+  | 'primaryColor'
+  | 'progressColor'
+>
+
 export const SURVEY_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/
 
 export const SURVEY_HEADER_HEIGHT_MIN = 80 // 页眉最小高度，像素
 
 export const SURVEY_HEADER_HEIGHT_MAX = 400 // 页眉最大高度，像素
+
+export const SURVEY_HEADER_HEIGHT_DEFAULT = 160 // 页眉默认高度，像素
 
 export const SURVEY_THEMES: SurveyTheme[] = [
   {
@@ -98,21 +112,43 @@ function getTheme(key?: string): SurveyTheme {
   return SURVEY_THEMES.find((theme) => theme.key === key) ?? SURVEY_THEMES[0]
 }
 
-/** 外观是否与主题一致：比较配色、背景图与页眉图，颜色不区分大小写 */
-export function isSameTheme(
-  style: SurveyStyleConfig,
-  theme: Pick<
-    SurveyStyleConfig,
-    'backgroundColor' | 'backgroundImage' | 'headerImage' | 'primaryColor' | 'progressColor'
-  >
-): boolean {
+/** 外观是否与主题一致：比较配色、图片与图片的展示方式，颜色不区分大小写 */
+export function isSameTheme(style: SurveyStyleConfig, theme: SurveyThemeFields): boolean {
   return (
     (['primaryColor', 'progressColor', 'backgroundColor'] as const).every(
       (key) => style[key]?.toLowerCase() === theme[key]?.toLowerCase()
     ) &&
     (style.backgroundImage || '') === (theme.backgroundImage || '') &&
-    (style.headerImage || '') === (theme.headerImage || '')
+    (!style.backgroundImage || getBackgroundMode(style) === getBackgroundMode(theme)) &&
+    (style.headerImage || '') === (theme.headerImage || '') &&
+    (!style.headerImage || getHeaderHeight(style) === getHeaderHeight(theme))
   )
+}
+
+/** 获取背景图的铺放方式，未设置时为铺满 */
+function getBackgroundMode(style: SurveyThemeFields): string {
+  return style.backgroundMode || SurveyBackgroundModeEnum.COVER
+}
+
+/** 获取页眉高度，未设置时取默认值，并限制在允许的范围内 */
+function getHeaderHeight(style: SurveyThemeFields): number {
+  return Math.min(
+    SURVEY_HEADER_HEIGHT_MAX,
+    Math.max(SURVEY_HEADER_HEIGHT_MIN, Number(style.headerHeight) || SURVEY_HEADER_HEIGHT_DEFAULT)
+  )
+}
+
+/** 取随主题套用的配色与图片；没有的图片显式置空，用于清除原有设置 */
+export function pickThemeFields(theme: SurveyThemeFields): SurveyThemeFields {
+  return {
+    primaryColor: theme.primaryColor,
+    progressColor: theme.progressColor,
+    backgroundColor: theme.backgroundColor,
+    backgroundImage: theme.backgroundImage || undefined,
+    backgroundMode: theme.backgroundMode || undefined,
+    headerImage: theme.headerImage || undefined,
+    headerHeight: theme.headerHeight || undefined
+  }
 }
 
 /** 套用内置主题，替换配色并清除背景图与页眉图，保留 LOGO 与显示开关 */
@@ -121,13 +157,7 @@ export function applyTheme(style: SurveyStyleConfig, key: string): SurveyStyleCo
   return {
     ...style,
     theme: theme.key,
-    primaryColor: theme.primaryColor,
-    progressColor: theme.progressColor,
-    backgroundColor: theme.backgroundColor,
-    backgroundImage: undefined,
-    backgroundMode: undefined,
-    headerImage: undefined,
-    headerHeight: undefined
+    ...pickThemeFields(theme)
   }
 }
 
@@ -136,9 +166,9 @@ function safeColor(color: string | undefined, fallback: string): string {
   return color && SURVEY_COLOR_PATTERN.test(color) ? color : fallback
 }
 
-/** 图片地址转 CSS url()，只接受 http(s) 与站内绝对路径；需支持站内相对路径并防 CSS url() 引号/括号注入，故不复用全局 isUrl */
+/** 图片地址转 CSS url()，只接受 http(s) 与站内绝对路径；地址包在双引号内，拒绝可以跳出引号的字符，故不复用全局 isUrl */
 function toCssUrl(url?: string): string {
-  if (!url || !/^(https?:\/\/|\/(?!\/))[^\s"'()\\<>]+$/i.test(url)) {
+  if (!url || !/^(https?:\/\/|\/(?!\/))[^\s"\\<>]+$/i.test(url)) {
     return 'none'
   }
   return `url("${url}")`
@@ -156,10 +186,6 @@ export function getThemeCssVars(style: SurveyStyleConfig): Record<string, string
   const background = safeColor(style.backgroundColor, theme.backgroundColor)
   const dark = isDarkColor(background)
   const surface = dark ? mix('#FFFFFF', background, 0.08) : '#ffffff'
-  const headerHeight = Math.min(
-    SURVEY_HEADER_HEIGHT_MAX,
-    Math.max(SURVEY_HEADER_HEIGHT_MIN, Number(style.headerHeight) || 160)
-  )
   const vars: Record<string, string> = {
     '--survey-primary': primary,
     '--survey-on-primary': isDarkColor(primary) ? '#ffffff' : '#1f2937',
@@ -172,7 +198,7 @@ export function getThemeCssVars(style: SurveyStyleConfig): Record<string, string
     '--survey-bg-attachment':
       style.backgroundMode === SurveyBackgroundModeEnum.FIXED ? 'fixed' : 'scroll',
     '--survey-header-image': toCssUrl(style.headerImage),
-    '--survey-header-height': `${headerHeight}px`,
+    '--survey-header-height': `${getHeaderHeight(style)}px`,
     '--survey-surface': surface,
     '--survey-text': dark ? '#f3f4f6' : '#1f2937',
     '--survey-text-secondary': dark ? '#9ca3af' : '#6b7280',

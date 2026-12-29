@@ -16,6 +16,7 @@ export interface StatisticPrintData {
   trend: { name: string; count: number }[] // 回收趋势
   questions: SurveyQuestionStatRespVO[] // 分题统计
   evaluation?: SurveyStatisticsEvaluationRespVO // 测评统计，未启用测评时为空
+  hideEmpty?: boolean // 是否隐藏没有人选的选项
 }
 
 /** 逐份打印的数据 */

@@ -10,7 +10,7 @@ const routes: AppRouteRecordRaw[] = [
     },
     children: [
       {
-        path: 'survey/detail/:id(\\d+)',
+        path: 'survey/detail',
         component: () => import('@/views/survey/survey/detail/index.vue'),
         name: 'SurveyDetail',
         meta: {
@@ -24,16 +24,16 @@ const routes: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'my/answer/:id(\\d+)',
-        component: () => import('@/views/survey/my/answer/index.vue'),
-        name: 'SurveyMyAnswer',
+        path: 'portal/answer',
+        component: () => import('@/views/survey/portal/answer/index.vue'),
+        name: 'SurveyPortalAnswer',
         meta: {
           title: '填写问卷',
           noCache: true,
           hidden: true,
           canTo: true,
           icon: '',
-          activeMenu: '/survey/my'
+          activeMenu: '/survey/portal/survey'
         }
       }
     ]

@@ -53,14 +53,17 @@ function handleLocate() {
   }
 }
 
-// 点击遮罩、右上角关闭按钮时按取消处理
+/** 点击遮罩、右上角关闭按钮时按取消处理 */
 watch(dialogVisible, (visible) => {
   if (!visible) {
     handleFinish(false)
   }
 })
 
-/** 供父组件打开弹窗 */
+/** 组件卸载时按取消处理，避免调用方一直等待 */
+onBeforeUnmount(() => handleFinish(false))
+
+/** 供父组件打开影响确认弹窗 */
 defineExpose({ open })
 </script>
 

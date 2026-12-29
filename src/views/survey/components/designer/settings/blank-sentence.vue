@@ -1,6 +1,7 @@
 <!-- 横向填空的句子：空位数量决定填空项 -->
 <script lang="ts" setup>
 import type { InputInstance } from 'element-plus'
+
 import type { SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyCellTypeEnum } from '@/utils/constants'
@@ -57,6 +58,7 @@ function handleInsert() {
   handleSubmit()
 }
 
+/** 外部修改句子后同步 */
 watch(() => props.question.props?.template, reset, { immediate: true })
 
 /** 供父组件在取消修改时恢复句子 */
@@ -74,8 +76,7 @@ defineExpose({ reset })
       placeholder="例如：我叫 ___ ，今年 ___ 岁"
       @change="handleSubmit"
     />
-    <div class="flex items-center justify-between text-12px text-[var(--el-text-color-secondary)]">
-      <span>3 个下划线表示一个空位，按顺序对应下方填空项</span>
+    <div class="flex justify-end">
       <ElButton link type="primary" @mousedown.prevent @click="handleInsert">插入空位</ElButton>
     </div>
   </div>

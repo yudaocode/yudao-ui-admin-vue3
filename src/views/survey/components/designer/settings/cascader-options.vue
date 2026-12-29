@@ -86,8 +86,8 @@ function handleAddChild(key: string) {
   )
 }
 
-/** 删除选项及其下级，至少保留 1 个 */
-function handleDelete(key: string) {
+/** 移除选项及其下级，至少保留 1 个 */
+function handleRemove(key: string) {
   const next = replaceOption(props.question.options ?? [], key, () => [])
   if (next.length > 0) {
     change(next)
@@ -147,7 +147,7 @@ function handleBatch() {
           class="min-w-0 flex-1"
           @update:model-value="(label) => handleLabel(option.key, label)"
           @enter="handleInsert(option.key)"
-          @remove="handleDelete(option.key)"
+          @remove="handleRemove(option.key)"
         />
         <ElButton
           v-if="depth < SURVEY_MAX_CASCADER_DEPTH - 1"
@@ -163,7 +163,7 @@ function handleBatch() {
           title="删除选项"
           aria-label="删除选项"
           class="!ml-0"
-          @click="handleDelete(option.key)"
+          @click="handleRemove(option.key)"
         >
           <Icon icon="ep:close" />
         </ElButton>

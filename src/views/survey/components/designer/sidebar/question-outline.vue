@@ -29,6 +29,22 @@ function getText(question: SurveyQuestion) {
     getQuestionTypeMeta(question.type)?.name
   )
 }
+
+/** 获取条目的颜色；分页符始终用次要文字颜色 */
+function getItemClass(question: SurveyQuestion) {
+  const active = question.key === selectedKey.value
+  const activeColor = active
+    ? 'text-[var(--el-color-primary)]'
+    : 'text-[var(--el-text-color-regular)]'
+  return [
+    question.type === SurveyQuestionTypeEnum.PAGE_BREAK
+      ? 'text-[var(--el-text-color-secondary)]'
+      : activeColor,
+    active
+      ? 'bg-[var(--el-color-primary-light-9)]'
+      : 'bg-transparent hover:bg-[var(--el-fill-color-light)]'
+  ]
+}
 </script>
 
 <template>
@@ -43,11 +59,8 @@ function getText(question: SurveyQuestion) {
       <template #item="{ element }: { element: SurveyQuestion }">
         <button
           type="button"
-          class="outline-item"
-          :class="{
-            'is-active': element.key === selectedKey,
-            'is-break': element.type === SurveyQuestionTypeEnum.PAGE_BREAK
-          }"
+          class="h-32px w-full flex cursor-pointer items-center gap-6px border-0 rounded-4px px-8px text-left text-13px"
+          :class="getItemClass(element)"
           :title="getText(element)"
           @click="select(element.key, true)"
         >
@@ -58,8 +71,12 @@ function getText(question: SurveyQuestion) {
           <span class="min-w-0 flex-1 truncate">{{ getText(element) }}</span>
           <span
             v-if="checkLevels.has(element.key)"
-            class="outline-item__level"
-            :class="{ 'is-error': checkLevels.get(element.key) === 'ERROR' }"
+            class="h-6px w-6px flex-none rounded-full"
+            :class="
+              checkLevels.get(element.key) === 'ERROR'
+                ? 'bg-[var(--el-color-danger)]'
+                : 'bg-[var(--el-color-warning)]'
+            "
             :title="checkLevels.get(element.key) === 'ERROR' ? '有错误' : '有提醒'"
           ></span>
         </button>
@@ -68,46 +85,3 @@ function getText(question: SurveyQuestion) {
     <ElEmpty v-if="questions.length === 0" :image-size="60" description="还没有题目" />
   </ElScrollbar>
 </template>
-
-<style lang="scss" scoped>
-.outline-item {
-  display: flex;
-  width: 100%;
-  height: 32px;
-  padding: 0 8px;
-  font-size: 13px;
-  color: var(--el-text-color-regular);
-  text-align: left;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: 4px;
-  align-items: center;
-  gap: 6px;
-
-  &:hover {
-    background: var(--el-fill-color-light);
-  }
-
-  &.is-active {
-    color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
-  }
-
-  &.is-break {
-    color: var(--el-text-color-secondary);
-  }
-
-  &__level {
-    width: 6px;
-    height: 6px;
-    background: var(--el-color-warning);
-    border-radius: 50%;
-    flex: none;
-
-    &.is-error {
-      background: var(--el-color-danger);
-    }
-  }
-}
-</style>

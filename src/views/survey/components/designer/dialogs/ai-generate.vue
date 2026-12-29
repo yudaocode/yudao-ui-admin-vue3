@@ -27,16 +27,16 @@ const promptValid = computed(() => formData.value.prompt.trim().length >= PROMPT
 
 /** 生成题目，覆盖上次的结果；失败时保留已输入的需求与已有题目 */
 async function handleGenerate() {
+  controller?.abort()
   controller = new AbortController()
   const { signal } = controller
   loading.value = true
   try {
     const data = await aiGenerateSurvey({ ...formData.value, id: props.surveyId }, signal)
     if (!signal.aborted) {
-      questions.value = data.questions
+      questions.value = data?.questions ?? []
     }
   } catch (error) {
-    // 主动取消不算失败
     if (!signal.aborted) {
       throw error
     }
@@ -53,6 +53,7 @@ function cancel() {
   loading.value = false
 }
 
+/** 卸载 */
 onBeforeUnmount(cancel)
 
 /** 供父组件在关闭弹窗时取消生成 */

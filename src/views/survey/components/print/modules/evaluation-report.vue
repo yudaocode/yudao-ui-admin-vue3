@@ -3,19 +3,25 @@
 import type { SurveyAnswerDetailRespVO } from '@/api/survey/answer'
 import type { SurveyEvaluationLevel } from '@/api/survey/types'
 
+import { isNumber } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
-
-import { renderChartImage } from '../chart-image'
-import { buildDimensionOption, formatScoreRate, formatSeconds, formatStatNumber } from '../utils'
+import { parseSchema } from '@/views/survey/components/schema'
+import {
+  buildDimensionOption,
+  formatAnswerDuration,
+  formatScoreRate,
+  formatStatNumber
+} from '@/views/survey/utils'
+import { renderChartImage } from '@/views/survey/utils/chart-image'
 
 defineOptions({ name: 'SurveyEvaluationReport' })
 const props = defineProps<{
-  answer: SurveyAnswerDetailRespVO
-  title: string
+  answer: SurveyAnswerDetailRespVO // 答卷
+  title: string // 问卷标题
 }>()
 
 const evaluation = computed(() => props.answer.evaluation)
-const config = computed(() => props.answer.schema.evaluation)
+const config = computed(() => parseSchema(props.answer.schema).evaluation)
 const metas = computed(() => {
   const { anonymous, deptName, duration, endTime, id, userName } = props.answer
   if (anonymous) {
@@ -26,7 +32,7 @@ const metas = computed(() => {
     { label: '姓名', value: userName },
     { label: '部门', value: deptName },
     { label: '提交时间', value: formatDateTime(endTime) },
-    { label: '作答用时', value: formatSeconds(duration) }
+    { label: '作答用时', value: formatAnswerDuration(duration) }
   ].filter((item) => item.value)
 })
 const levelDescription = computed(() =>
@@ -36,19 +42,20 @@ const dimensions = computed(() =>
   (evaluation.value?.dimensions ?? []).map((item) => ({
     ...item,
     description: getLevelDescription(
-      config.value?.dimensions.find((dimension) => dimension.key === item.key)?.levels,
+      config.value?.dimensions?.find((dimension) => dimension.key === item.key)?.levels,
       item.levelName
     )
   }))
 )
 const chartImage = computed(() => {
-  if (!dimensions.value.length) {
+  const items = dimensions.value.filter((item) => isNumber(item.rate))
+  if (!items.length) {
     return ''
   }
   return renderChartImage(
     buildDimensionOption(
-      dimensions.value.map((item) => item.name),
-      [{ name: '得分率', values: dimensions.value.map((item) => item.rate) }]
+      items.map((item) => item.name),
+      [{ name: '得分率', values: items.map((item) => item.rate) }]
     ),
     680,
     360
@@ -85,7 +92,7 @@ function getLevelDescription(levels?: SurveyEvaluationLevel[], name?: string | n
       </section>
       <section v-if="dimensions.length" class="print-section print-block">
         <h2>维度得分</h2>
-        <img :src="chartImage" alt="维度得分率" />
+        <img v-if="chartImage" :src="chartImage" alt="维度得分率" />
       </section>
       <section v-if="dimensions.length" class="print-section">
         <table>

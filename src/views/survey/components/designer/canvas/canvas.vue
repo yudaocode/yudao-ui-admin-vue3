@@ -10,12 +10,13 @@ import {
   SurveyPaginationModeEnum,
   SurveyQuestionTypeEnum
 } from '@/utils/constants'
-import { getSurveyRootStyle, vSurveyHtml } from '@/views/survey/components/widgets'
 import {
   createRenderContext,
-  SURVEY_RENDER_CONTEXT
-} from '@/views/survey/components/widgets/context'
-import SurveyHeader from '@/views/survey/components/widgets/survey-header.vue'
+  getSurveyRootStyle,
+  SURVEY_RENDER_CONTEXT,
+  SurveyHeader,
+  vSurveyHtml
+} from '@/views/survey/components/widgets'
 
 import { QUESTION_DRAG_GROUP, useDesigner } from '../composables/use-designer'
 import { useRichText } from '../composables/use-rich-text'
@@ -85,6 +86,14 @@ function handleChange(event: {
   }
 }
 
+/** 标题不能换行；输入法选词时放行回车 */
+function handleTitleEnter(event: Event | KeyboardEvent) {
+  const { isComposing, keyCode } = event as KeyboardEvent
+  if (!isComposing && keyCode !== 229) {
+    event.preventDefault()
+  }
+}
+
 /** 编辑问卷说明 */
 function handleDescription() {
   openRichText({
@@ -147,7 +156,7 @@ watch(
           placeholder="请输入问卷标题"
           aria-label="问卷标题"
           class="survey-canvas__title"
-          @keydown.enter.prevent
+          @keydown.enter="handleTitleEnter"
           @update:model-value="(title) => updateDocument({ title: title.replace(/[\r\n]+/g, ' ') })"
         />
         <!-- 富文本含段落、列表与表格，不能放在 button 内 -->
@@ -220,6 +229,7 @@ watch(
   padding: 24px 16px 40px;
   overflow-y: auto;
   color: var(--survey-text);
+  background-attachment: var(--survey-bg-attachment);
   background-color: var(--survey-bg);
   background-image: var(--survey-bg-image);
   background-position: center top;
@@ -317,6 +327,11 @@ watch(
     font-size: 12px;
     color: var(--survey-text-secondary);
     text-align: center;
+  }
+
+  // 手机上不支持固定背景，改为随内容滚动
+  &.is-mobile {
+    background-attachment: scroll;
   }
 
   &.is-mobile &__paper {

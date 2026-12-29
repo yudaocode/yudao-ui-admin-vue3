@@ -33,7 +33,7 @@ function handleConfirm() {
   }
 }
 
-/** 供父组件打开弹窗 */
+/** 供父组件打开 AI 生成弹窗 */
 defineExpose({ open })
 </script>
 

@@ -36,6 +36,12 @@
     break-after: avoid;
   }
 
+  h4 {
+    margin: 8px 0;
+    font-size: 12px;
+    break-after: avoid;
+  }
+
   small {
     margin-left: 6px;
     font-weight: 400;
@@ -90,11 +96,6 @@
 
     p {
       color: #86909c;
-    }
-
-    .print-warning {
-      font-weight: 600;
-      color: #d46b08;
     }
   }
 

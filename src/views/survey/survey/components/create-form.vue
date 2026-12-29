@@ -50,7 +50,7 @@ async function submitForm() {
     formLoading.value = false
   }
   // 进入设计页
-  await push({ name: 'SurveyDetail', params: { id }, query: { tab: 'design' } })
+  await push({ name: 'SurveyDetail', query: { id, tab: 'design' } })
 }
 
 /** 重置表单 */
