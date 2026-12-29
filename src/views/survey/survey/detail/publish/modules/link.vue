@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { SurveySettingChannelVO } from '@/api/survey/survey'
 
+import { getSurveySetting, updateSurveyChannelsSetting } from '@/api/survey/survey'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { DICT_TYPE, SurveyAccessModeEnum, SurveyShareParamEnum } from '@/utils/constants'
 import { downloadFileFromUrl } from '@/utils/download'
@@ -10,7 +11,6 @@ import { getSurveyFillUrl, getSurveyShareUrl } from '@/views/survey/utils'
 import SurveySettingPanel from '../../modules/setting-panel.vue'
 import { useSettingContext } from '../../use-setting-context'
 import SurveyChannelForm from './channel-form.vue'
-import { useChannelsSetting } from './use-channels-setting'
 
 defineOptions({ name: 'SurveyPublishLink' })
 
@@ -19,8 +19,7 @@ const MAX_CHANNELS = 50
 const message = useMessage()
 const router = useRouter()
 const { copy } = useClipboard()
-const { survey, readonly, setting } = useSettingContext()
-const { saveChannelList } = useChannelsSetting()
+const { survey, readonly, save, setting } = useSettingContext()
 
 const formRef = ref<InstanceType<typeof SurveyChannelForm>>()
 const qrcodeVisible = ref(false)
@@ -61,6 +60,20 @@ async function handleDownload() {
   await downloadFileFromUrl({
     source: qrcodeImage.value,
     fileName: `${survey.value.title}-${current.value?.name}.png`
+  })
+}
+
+/** 在最新的渠道列表上修改后保存，避免覆盖他人新增的渠道 */
+async function saveChannelList(
+  update: (channels: SurveySettingChannelVO[]) => SurveySettingChannelVO[]
+) {
+  await save(async () => {
+    const { surveyId } = setting.value
+    const latest = await getSurveySetting(surveyId)
+    await updateSurveyChannelsSetting({
+      surveyId,
+      channels: update(latest.channels)
+    })
   })
 }
 

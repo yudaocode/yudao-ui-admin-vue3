@@ -237,9 +237,6 @@ defineExpose({ open })
       <ElDescriptionsItem v-if="detail.errorMessage" label="错误信息" :span="2">
         {{ detail.errorMessage }}
       </ElDescriptionsItem>
-      <ElDescriptionsItem label="推送内容" :span="2">
-        <pre class="log-content">{{ formatPayload(detail.requestBody) }}</pre>
-      </ElDescriptionsItem>
       <ElDescriptionsItem label="响应内容" :span="2">
         <pre class="log-content">{{ formatPayload(detail.responseBody) }}</pre>
       </ElDescriptionsItem>

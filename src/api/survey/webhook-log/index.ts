@@ -34,7 +34,6 @@ export interface SurveyWebhookLogRespVO {
   eventType: number // 事件类型，参见 SurveyWebhookEventEnum 枚举
   answerId: number // 答卷编号
   requestUrl: string // 推送地址，已打码
-  requestBody: string // 请求内容
   status: number // 状态，参见 SurveyWebhookLogStatusEnum 枚举
   httpStatus: number | null // HTTP 状态码
   sendCount: number // 已发送次数

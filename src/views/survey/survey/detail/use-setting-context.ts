@@ -1,5 +1,4 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
-// TODO @AI：可以没有这个么？先讨论，因为 yudao 貌似一般没这个。有没类似的模块，采用了这个方式呀。
 
 import type { SurveyRespVO, SurveySettingRespVO } from '@/api/survey/survey'
 import type { SurveySchema } from '@/api/survey/types'
@@ -15,12 +14,11 @@ import { canWriteSurvey, getQuestionOptions } from '@/views/survey/utils'
 export interface SurveySettingContext {
   dirty: Ref<boolean> // 当前面板是否有未保存的修改
   survey: ComputedRef<SurveyRespVO>
-  questions: ComputedRef<SurveyQuestionOption[]> // 草稿中的可答题
+  questions: ComputedRef<SurveyQuestionOption[]> // 草稿中的可答题，投放页不加载草稿，始终为空
   readonly: ComputedRef<boolean>
-  reload: () => Promise<void>
   save: (action: () => Promise<unknown>, draftChanged?: boolean) => Promise<void>
   saving: Ref<boolean>
-  schema: ComputedRef<SurveySchema>
+  schema: ComputedRef<SurveySchema> // 草稿内容，仅设置页可用
   setting: ComputedRef<SurveySettingRespVO>
   writable: ComputedRef<boolean> // 是否有问卷的读写权限，不含菜单权限
 }
@@ -28,14 +26,16 @@ export interface SurveySettingContext {
 const contextKey: InjectionKey<SurveySettingContext> = Symbol('survey-setting-context')
 
 /**
- * 提供设置上下文，加载投放设置与草稿题目
+ * 提供设置上下文，加载投放设置，按需加载草稿题目
  *
  * @param getSurvey 当前问卷
  * @param onSaved 保存成功后的处理，draftChanged 表示草稿内容是否一并修改
+ * @param options 选项，loadDraft 表示是否加载草稿
  */
 export function useSettingProvider(
   getSurvey: () => SurveyRespVO,
-  onSaved: (draftChanged: boolean) => void
+  onSaved: (draftChanged: boolean) => void,
+  options: { loadDraft?: boolean } = {}
 ) {
   const message = useMessage()
 
@@ -49,11 +49,13 @@ export function useSettingProvider(
   const writable = computed(() => canWriteSurvey(survey.value.permissionLevel))
   const readonly = computed(() => !writable.value || !checkPermi(['survey:survey:update']))
 
-  /** 重新加载设置与草稿 */
+  /** 重新加载设置，按需加载草稿 */
   async function reload() {
     const data = await getSurveySetting(survey.value.id)
-    const draft = await getSurveyDraft(survey.value.id)
-    schema.value = parseSchema(draft.content)
+    if (options.loadDraft) {
+      const draft = await getSurveyDraft(survey.value.id)
+      schema.value = parseSchema(draft.content)
+    }
     setting.value = data
   }
 
@@ -92,7 +94,6 @@ export function useSettingProvider(
     survey,
     questions: computed(() => (schema.value ? getQuestionOptions(schema.value) : [])),
     readonly,
-    reload,
     save,
     saving,
     schema: computed(() => schema.value as SurveySchema),

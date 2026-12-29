@@ -1,5 +1,4 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
-// TODO @AI：可以没有这个么？先讨论，因为 yudao 貌似一般没这个。有没类似的模块，采用了这个方式呀。
 
 import type { SurveyRespVO } from '@/api/survey/survey'
 import type { SurveyAnswerColumnRespVO } from '@/api/survey/answer'

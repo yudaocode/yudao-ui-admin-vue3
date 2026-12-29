@@ -1,5 +1,6 @@
 <!-- 问卷详情：设计、设置、投放与数据 -->
 <script lang="ts" setup>
+// TODO @yunai：这块的代码风格，和别的不太一样，可能要思考下；
 import type { RouteLocationNormalized } from 'vue-router'
 
 import type { SurveyRespVO, SurveyPublishCheckRespVO } from '@/api/survey/survey'
@@ -23,6 +24,7 @@ import SurveyDetailSetting from './setting/index.vue'
 
 defineOptions({ name: 'SurveyDetail' })
 
+const TABS = ['design', 'setting', 'publish', 'data'] as const // 合法的页签
 const DEFAULT_VIEWS: Record<string, string> = { setting: 'collect', publish: 'link' } // 页签默认展示的设置项
 
 const message = useMessage()
@@ -39,25 +41,24 @@ const query = ref<Record<string, string | undefined>>({}) // 详情页内的定�
 const designerKey = ref(0) // 草稿在设计器外被修改后，重建设计器
 const panelKey = ref(0) // 放弃修改后重建设置、投放面板
 const designerRef = ref<InstanceType<typeof SurveyDesigner>>()
-const settingRef = ref<InstanceType<typeof SurveyDetailSetting>>()
-const publishPanelRef = ref<InstanceType<typeof SurveyDetailPublish>>()
+const settingPanelRef = ref<InstanceType<typeof SurveyDetailSetting>>()
 const previewRef = ref<InstanceType<typeof SurveyPreviewDialog>>()
 const publishRef = ref<InstanceType<typeof SurveyPublishDialog>>()
 const versionRef = ref<InstanceType<typeof SurveyVersionDrawer>>()
 
 const writable = computed(() => canWriteSurvey(survey.value?.permissionLevel))
 const editable = computed(() => writable.value && checkPermi(['survey:survey:update']))
-// TODO @AI：我们现在的模块，一般是使用 tabs 还是写死噢？看看别的模块噢；
-const tabs = computed(() => [
-  { key: 'design', label: '设计', visible: true },
-  { key: 'setting', label: '设置', visible: true },
-  { key: 'publish', label: '投放', visible: writable.value },
-  { key: 'data', label: '数据', visible: checkPermi(['survey:answer:query']) }
-])
-const activeTab = computed(
-  () => tabs.value.find((item) => item.key === query.value.tab)?.key ?? 'design'
-)
-const tabAllowed = computed(() => tabs.value.some((t) => t.key === activeTab.value && t.visible))
+const activeTab = computed(() => TABS.find((item) => item === query.value.tab) ?? 'design')
+const tabAllowed = computed(() => {
+  switch (activeTab.value) {
+    case 'publish':
+      return writable.value
+    case 'data':
+      return checkPermi(['survey:answer:query'])
+    default:
+      return true
+  }
+})
 const designerDirty = computed(() => designerRef.value?.isDirty() ?? false)
 const canPublish = computed(() => writable.value && checkPermi(['survey:survey:publish']))
 
@@ -147,9 +148,9 @@ async function handleSaveDesign(): Promise<boolean> {
   return !designerRef.value.isDirty()
 }
 
-/** 设置、投放面板是否有未保存的修改 */
+/** 设置面板是否有未保存的修改 */
 function isPanelDirty() {
-  return !!settingRef.value?.isDirty() || !!publishPanelRef.value?.isDirty()
+  return !!settingPanelRef.value?.isDirty()
 }
 
 /** 离开当前内容：设计自动保存，未能保存的修改需要确认放弃 */
@@ -221,7 +222,7 @@ async function handlePreview() {
   }
 }
 
-/** 校验设置、投放面板已保存；发布不包含未保存的修改，恢复版本会重建面板 */
+/** 校验设置面板已保存；发布不包含未保存的修改，恢复版本会重建面板 */
 function validatePanelSaved(): boolean {
   if (isPanelDirty()) {
     message.warning('当前设置还没有保存，请先保存或放弃修改')
@@ -397,22 +398,57 @@ useEventListener(window, 'beforeunload', handleBeforeUnload)
         <!-- 页签 -->
         <nav class="h-full flex flex-none gap-4px">
           <!-- 点击设计页签后焦点留在按钮上，快捷键转交设计器 -->
-          <template v-for="item in tabs" :key="item.key">
-            <button
-              v-if="item.visible"
-              type="button"
-              class="h-full cursor-pointer border-0 border-b-2 border-solid bg-transparent px-18px text-14px hover:text-[var(--el-color-primary)]"
-              :class="
-                activeTab === item.key
-                  ? 'border-[var(--el-color-primary)] text-[var(--el-color-primary)] font-600'
-                  : 'border-transparent text-[var(--el-text-color-regular)]'
-              "
-              @click="handleNavigate({ tab: item.key })"
-              @keydown="item.key === 'design' && designerRef?.handleShortcut($event)"
-            >
-              {{ item.label }}
-            </button>
-          </template>
+          <button
+            type="button"
+            class="h-full cursor-pointer border-0 border-b-2 border-solid bg-transparent px-18px text-14px hover:text-[var(--el-color-primary)]"
+            :class="
+              activeTab === 'design'
+                ? 'border-[var(--el-color-primary)] text-[var(--el-color-primary)] font-600'
+                : 'border-transparent text-[var(--el-text-color-regular)]'
+            "
+            @click="handleNavigate({ tab: 'design' })"
+            @keydown="designerRef?.handleShortcut($event)"
+          >
+            设计
+          </button>
+          <button
+            type="button"
+            class="h-full cursor-pointer border-0 border-b-2 border-solid bg-transparent px-18px text-14px hover:text-[var(--el-color-primary)]"
+            :class="
+              activeTab === 'setting'
+                ? 'border-[var(--el-color-primary)] text-[var(--el-color-primary)] font-600'
+                : 'border-transparent text-[var(--el-text-color-regular)]'
+            "
+            @click="handleNavigate({ tab: 'setting' })"
+          >
+            设置
+          </button>
+          <button
+            v-if="writable"
+            type="button"
+            class="h-full cursor-pointer border-0 border-b-2 border-solid bg-transparent px-18px text-14px hover:text-[var(--el-color-primary)]"
+            :class="
+              activeTab === 'publish'
+                ? 'border-[var(--el-color-primary)] text-[var(--el-color-primary)] font-600'
+                : 'border-transparent text-[var(--el-text-color-regular)]'
+            "
+            @click="handleNavigate({ tab: 'publish' })"
+          >
+            投放
+          </button>
+          <button
+            v-if="checkPermi(['survey:answer:query'])"
+            type="button"
+            class="h-full cursor-pointer border-0 border-b-2 border-solid bg-transparent px-18px text-14px hover:text-[var(--el-color-primary)]"
+            :class="
+              activeTab === 'data'
+                ? 'border-[var(--el-color-primary)] text-[var(--el-color-primary)] font-600'
+                : 'border-transparent text-[var(--el-text-color-regular)]'
+            "
+            @click="handleNavigate({ tab: 'data' })"
+          >
+            数据
+          </button>
         </nav>
         <!-- 操作 -->
         <div class="min-w-0 flex flex-1 items-center justify-end gap-8px">
@@ -478,7 +514,7 @@ useEventListener(window, 'beforeunload', handleBeforeUnload)
         />
         <SurveyDetailSetting
           v-else-if="activeTab === 'setting'"
-          ref="settingRef"
+          ref="settingPanelRef"
           :key="`setting-${surveyId}-${panelKey}`"
           :survey="survey"
           :view="query.view"
@@ -488,7 +524,6 @@ useEventListener(window, 'beforeunload', handleBeforeUnload)
         />
         <SurveyDetailPublish
           v-else-if="activeTab === 'publish'"
-          ref="publishPanelRef"
           :key="`publish-${surveyId}-${panelKey}`"
           :survey="survey"
           :view="query.view"
@@ -499,15 +534,23 @@ useEventListener(window, 'beforeunload', handleBeforeUnload)
         />
         <template v-else-if="activeTab === 'data'">
           <ElEmpty v-if="!survey.version" description="问卷发布后可以查看数据" />
-          <SurveyDetailData v-else :key="surveyId" :survey-id="surveyId" :survey="survey" />
+          <SurveyDetailData
+            v-else
+            :key="surveyId"
+            :survey-id="surveyId"
+            :survey="survey"
+            :view="query.view"
+            @select="(view) => handleNavigate({ tab: 'data', view })"
+          />
         </template>
       </main>
     </template>
 
-    <!-- 弹窗与抽屉 -->
-    <!-- TODO @AI：多个？！注释； -->
+    <!-- 预览弹窗 -->
     <SurveyPreviewDialog ref="previewRef" />
+    <!-- 发布弹窗 -->
     <SurveyPublishDialog ref="publishRef" @success="loadSurvey" @locate="handleLocate" />
+    <!-- 版本抽屉 -->
     <SurveyVersionDrawer ref="versionRef" @restored="handleRestored" />
   </div>
 </template>

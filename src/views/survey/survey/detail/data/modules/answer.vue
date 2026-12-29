@@ -25,8 +25,7 @@ import {
 } from '@/views/survey/utils'
 
 import { useDataContext } from '../use-data-context'
-import { isQuestionFilterSupported, useAnswerQuery } from '../use-answer-query'
-import { isFilterComplete, toAnswerFilter } from '../utils'
+import { isFilterComplete, isQuestionFilterSupported, toAnswerFilter } from '../utils'
 import DataAnswerDetail from './answer-detail.vue'
 import DataAnswerExport from './answer-export.vue'
 import DataAnswerFilter from './answer-filter.vue'
@@ -65,14 +64,11 @@ const {
   surveyId
 } = useDataContext()
 
-const { appliedParams, changePage, failed, list, loading, query, reload, total } = useAnswerQuery(
-  async (params) => {
-    const data = await getSurveyAnswerPage(params)
-    await loadSchemas(data.list.map((item) => item.version))
-    return data
-  }
-)
+const loading = ref(false)
 const actionLoading = ref(false)
+const failed = ref(false)
+const total = ref(0)
+const list = ref<SurveyAnswerRespVO[]>([])
 const selection = ref<SurveyAnswerRespVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
@@ -81,6 +77,8 @@ const queryParams = reactive({
   channelCode: undefined as string | undefined,
   endTime: [] as string[]
 })
+const appliedParams = shallowRef<SurveyAnswerPageReqVO>() // 已生效的条件，即当前列表对应的条件，用于翻页与导出
+let submittedParams: SurveyAnswerPageReqVO | undefined // 最近一次提交的条件，查询失败时用于重试
 const filterForms = ref<FilterForm[]>([])
 const focusKey = ref(preset.value?.questionKey) // 从统计跳转时固定展示的题目
 const tableRef = ref<{ clearSelection: () => void }>()
@@ -139,22 +137,40 @@ function buildParams(filters?: string): SurveyAnswerPageReqVO {
   return {
     ...queryParams,
     surveyId: surveyId.value,
-    endTime: queryParams.endTime?.length ? queryParams.endTime : undefined,
+    endTime: queryParams.endTime?.length ? [...queryParams.endTime] : undefined,
     filters
   }
 }
 
-/** 刷新列表，沿用最近一次提交的条件 */
-function getList() {
-  return reload({
+/** 查询列表，使用最近一次提交的条件；查询成功后条件才生效 */
+async function getList() {
+  if (!submittedParams) {
+    return
+  }
+  const params: SurveyAnswerPageReqVO = {
+    ...submittedParams,
     pageNo: queryParams.pageNo,
     pageSize: queryParams.pageSize
-  })
+  }
+  loading.value = true
+  failed.value = false
+  try {
+    const data = await getSurveyAnswerPage(params)
+    await loadSchemas(data.list.map((item) => item.version))
+    list.value = data.list
+    total.value = data.total
+    appliedParams.value = params
+  } catch {
+    failed.value = true
+  } finally {
+    loading.value = false
+  }
 }
 
-/** 翻页，沿用已生效的条件 */
+/** 翻页，沿用已生效的条件，不带入表单里还没有查询的修改 */
 function handlePageChange() {
-  return changePage({ pageNo: queryParams.pageNo, pageSize: queryParams.pageSize })
+  submittedParams = appliedParams.value
+  return getList()
 }
 
 /** 搜索按钮操作 */
@@ -170,13 +186,12 @@ function handleQuery() {
   }
   queryParams.pageNo = 1
   clearSelection()
-  return query(
-    buildParams(
-      filters.length
-        ? JSON.stringify(filters.map(({ form, question }) => toAnswerFilter(form, question!)))
-        : undefined
-    )
+  submittedParams = buildParams(
+    filters.length
+      ? JSON.stringify(filters.map(({ form, question }) => toAnswerFilter(form, question!)))
+      : undefined
   )
+  return getList()
 }
 
 /** 重置按钮操作 */

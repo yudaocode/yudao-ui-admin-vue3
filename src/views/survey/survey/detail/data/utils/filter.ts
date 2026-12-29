@@ -2,7 +2,11 @@ import type { SurveyAnswerFilterVO } from '@/api/survey/answer'
 import type { SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
 import { toPlainText } from '@/utils'
-import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  SurveyAnswerStatusEnum,
+  SurveyCellTypeEnum,
+  SurveyQuestionTypeEnum
+} from '@/utils/constants'
 import {
   findByKey,
   getCellOptions,
@@ -46,6 +50,11 @@ const OPTION_OPS = ['eq']
 const NUMBER_OPS = ['eq', 'gte', 'lte']
 const DATE_OPS = ['eq', 'gte', 'lte']
 const TEXT_OPS = ['like', 'eq']
+
+/** 所选状态是否支持题目条件；只有有效答卷写入题目投影，其它状态按题目筛选总是没有结果 */
+export function isQuestionFilterSupported(status?: number): boolean {
+  return !status || status === SurveyAnswerStatusEnum.VALID
+}
 
 /** 获取操作符名称 */
 export function getFilterOpLabel(op: string, control: FilterControl): string {

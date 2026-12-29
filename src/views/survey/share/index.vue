@@ -359,7 +359,13 @@ onMounted(initialize)
 
 <template>
   <SurveyPageShell :survey-style="pageStyle">
-    <div v-if="stage === 'loading'" class="share-loading" role="status">问卷加载中</div>
+    <div
+      v-if="stage === 'loading'"
+      class="h-full flex items-center justify-center text-[var(--survey-text-secondary)]"
+      role="status"
+    >
+      问卷加载中
+    </div>
     <SurveyPanel
       v-else-if="stage === 'failed'"
       icon="ep:warning-filled"
@@ -412,15 +418,4 @@ onMounted(initialize)
     </template>
     <Captcha v-if="info?.captcha" ref="captchaRef" @success="submit" />
   </SurveyPageShell>
-  <!-- TODO @AI：unocss 简化？ -->
 </template>
-
-<style lang="scss" scoped>
-.share-loading {
-  display: flex;
-  height: 100%;
-  color: var(--survey-text-secondary);
-  align-items: center;
-  justify-content: center;
-}
-</style>
