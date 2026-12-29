@@ -11,7 +11,7 @@ const props = defineProps<{
   survey?: HrmHrHomeTodoSurveyVO
 }>()
 
-const router = useRouter() // 路由
+const router = useRouter()
 const canQueryEmployee = checkPermi(['hrm:employee:query']) // 是否拥有员工查询权限
 const canQuerySalary = checkPermi(['hrm:salary:month-record:query']) // 是否拥有薪资查询权限
 

@@ -1,10 +1,12 @@
 <script lang="tsx">
-import { computed, defineComponent, PropType } from 'vue'
+import type { PropType } from 'vue'
+import type { DictDataType } from '@/utils/dict'
+import { computed, defineComponent } from 'vue'
 
 import { ElTag } from 'element-plus'
 
 import { isHexColor } from '@/utils/color'
-import { DictDataType, getStringDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { isBoolean, isNumber, isString } from '@/utils'
 
 export default defineComponent({

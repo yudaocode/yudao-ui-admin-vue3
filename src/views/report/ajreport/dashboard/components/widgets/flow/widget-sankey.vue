@@ -1,5 +1,5 @@
 <!--
-  桑基图：静态数据、动态数据都是「源节点、目标节点、数值」的行，整形规则见 core/charts/flowChartData.ts
+  桑基图：静态数据、动态数据都是「源节点、目标节点、数值」的行，整形规则见 core/charts/flow-chart-data.ts
   （重复边合并；自环、成环的边跳过并在控制台提示，ECharts 桑基图要求无环）
 -->
 <script lang="ts" setup>

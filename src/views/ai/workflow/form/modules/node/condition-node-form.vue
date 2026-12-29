@@ -26,8 +26,7 @@ const config = defineModel<Record<string, any>>('config', { required: true }) //
 
 const cases = computed<WorkflowConditionCase[]>(() => config.value.cases || []) // 分支列表；配置缺失时按空列表展示
 
-/** 最近聚焦的条件输入框，用于插入变量；非响应式，只在点击变量时读取 */
-let focused: { condition: WorkflowCondition; side: 'left' | 'right' } | undefined
+let focused: { condition: WorkflowCondition; side: 'left' | 'right' } | undefined // 最近聚焦的条件输入框，用于插入变量；非响应式，只在点击变量时读取
 
 /** 记录聚焦的条件及左值、右值 */
 function focusOn(condition: WorkflowCondition, side: 'left' | 'right') {

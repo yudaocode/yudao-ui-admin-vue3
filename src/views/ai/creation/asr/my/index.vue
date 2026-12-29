@@ -5,6 +5,7 @@ import type { UploadFile } from 'element-plus'
 import type { AiAsrRespVO } from '@/api/ai/creation/asr'
 import type { AiModelRespVO } from '@/api/ai/model'
 
+import type { WavRecorder } from '@/views/ai/utils'
 import { useClipboard } from '@vueuse/core'
 
 import { recognizeAsr } from '@/api/ai/creation/asr'
@@ -14,7 +15,7 @@ import { AiAsrStatusEnum, AiModelTypeEnum } from '@/utils/constants'
 import { formatDate, formatMsDuration } from '@/utils/date'
 import { downloadFileFromBlobPart } from '@/utils/download'
 import { ModelSelect } from '@/views/ai/model/components'
-import { convertToWav, getAsrMaxSeconds, startWavRecorder, WavRecorder } from '@/views/ai/utils'
+import { convertToWav, getAsrMaxSeconds, startWavRecorder } from '@/views/ai/utils'
 
 import AsrHistoryDrawer from './modules/history-drawer.vue'
 

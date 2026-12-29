@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 轮播图属性 */
 export interface CarouselProperty {
@@ -18,7 +21,6 @@ export interface CarouselItemProperty {
   url: string // 跳转链接
 }
 
-// 定义组件
 export const component = {
   id: 'Carousel',
   name: '轮播图',
@@ -39,4 +41,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<CarouselProperty>
+} as DiyComponent<CarouselProperty> // 轮播图组件配置

@@ -3,7 +3,6 @@ import type { HrmSalaryOptionValueVO } from '../config/option'
 
 import request from '@/config/axios'
 
-// 员工薪资信息 VO
 /** HRM 员工薪资信息 Response VO */
 export interface HrmSalaryEmployeeInfoRespVO {
   id?: number // 员工薪资编号
@@ -29,7 +28,6 @@ export interface HrmSalaryEmployeeInfoRespVO {
   createTime?: Date // 创建时间
 }
 
-// 员工薪资信息修改 Request VO
 /** HRM 员工薪资信息修改 Request VO */
 export interface HrmSalaryEmployeeInfoUpdateReqVO {
   id?: number // 定薪/调薪记录编号；编辑待生效或已取消记录时传入
@@ -42,7 +40,6 @@ export interface HrmSalaryEmployeeInfoUpdateReqVO {
   probationSalaryOptions?: HrmSalaryOptionValueVO[] // 试用期薪资项列表
 }
 
-// 员工薪资信息批量更新 Request VO
 /** HRM 批量调薪 Request VO */
 export interface HrmSalaryEmployeeInfoUpdateListReqVO {
   employeeIds: number[] // 员工编号列表
@@ -54,14 +51,12 @@ export interface HrmSalaryEmployeeInfoUpdateListReqVO {
   salaryOptions: HrmSalaryOptionValueVO[] // 薪资项列表
 }
 
-// 员工薪资信息批量更新响应 VO
 /** HRM 批量调薪 Response VO */
 export interface HrmSalaryEmployeeInfoUpdateListRespVO {
   successEmployeeIds: number[] // 成功员工编号列表
   failureEmployeeReasons: Record<number, string> // 失败员工及原因
 }
 
-// 员工薪资导入结果 VO
 /** HRM 员工薪资信息导入 Response VO */
 export interface SalaryEmployeeInfoImportRespVO {
   successJobNumbers: string[] // 导入成功的工号数组
@@ -75,7 +70,6 @@ export interface SalaryEmployeeInfoImportResponse {
   data: SalaryEmployeeInfoImportRespVO // 导入结果
 }
 
-// 员工状态数量 VO
 /** HRM 员工状态数量 Response VO */
 export interface HrmEmployeeStatusCountRespVO {
   status: number // 状态页签

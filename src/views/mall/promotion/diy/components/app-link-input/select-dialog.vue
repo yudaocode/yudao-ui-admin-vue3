@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import { ButtonInstance, ScrollbarInstance } from 'element-plus'
+import type { AppLink } from './data'
+import type { ButtonInstance, ScrollbarInstance } from 'element-plus'
 import { split } from 'lodash-es'
 
 import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { getQueryParam, parseId } from '@/utils'
 
-import { APP_LINK_GROUP_LIST, APP_LINK_TYPE_ENUM, AppLink } from './data'
+import { APP_LINK_GROUP_LIST, APP_LINK_TYPE_ENUM } from './data'
 
 // APP 链接选择弹框
 defineOptions({ name: 'AppLinkSelectDialog' })

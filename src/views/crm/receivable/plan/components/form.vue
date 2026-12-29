@@ -41,7 +41,6 @@ const contractList = ref<CrmContractRespVO[]>([])
 /**
  * 打开表单
  *
- * @param type 表单类型：create - 新增；update - 修改
  * @param id 回款计划编号，修改时加载详情
  * @param customerId 预填的客户编号
  * @param contractId 预填的合同编号

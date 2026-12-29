@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { cloneDeep, generateUUID } from '@/utils'
 
 import NodeHandler from '../node-handler.vue'
 import ProcessNodeTree from '../process-node-tree.vue'
-import { SimpleFlowNode, DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_TEXT } from '../consts'
+import { DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_TEXT } from '../consts'
 import { getDefaultConditionNodeName } from '../utils'
 import { useTaskStatusClass } from '../node'
 import ConditionNodeConfig from '../nodes-config/condition-node-config.vue'
@@ -25,8 +26,7 @@ const emits = defineEmits<{
     nodeType: number
   ]
 }>()
-// 是否只读
-const readonly = inject<Boolean>('readonly')
+const readonly = inject<Boolean>('readonly') // 是否只读
 const currentNode = ref<SimpleFlowNode>(props.flowNode)
 watch(
   () => props.flowNode,

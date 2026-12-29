@@ -1,5 +1,5 @@
 <!--
- * Excel 报表的查看设置（上游跟进 UP-F01、UP-F03、UP-F04）：查询参数的中文标签、控件类型、字典或固定选项、默认值，
+ * Excel 报表的查看设置：查询参数的中文标签、控件类型、字典或固定选项、默认值，
  * 导出与打印的 A4 纸张方向，查看器隐藏行号列标、空白区域。确定后只改设计器里的设置，随“保存”写入报表。
  !-->
 <script lang="ts" setup>
@@ -53,7 +53,7 @@ const dictTypes = ref<DictTypeSimpleRespVO[]>([])
 
 /**
  * 展示分页可选的工作表：去掉已隐藏的。查看器只分页可见的工作表，选了隐藏的会落到第一个可见的工作表上，
- * 见 sheetPagination#resolvePagedSheetId
+ * 见 sheet-pagination.ts 的 resolvePagedSheetId
  */
 const visibleSheets = computed(() => props.sheets.filter((sheet) => !sheet.hidden))
 

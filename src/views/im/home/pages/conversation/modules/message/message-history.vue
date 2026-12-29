@@ -426,8 +426,8 @@ function locateMessage(messageId: number) {
   visible.value = false
 }
 
+/** 供父组件打开历史消息弹窗 */
 defineExpose({
-  /** 打开历史消息抽屉 */
   open() {
     visible.value = true
   }

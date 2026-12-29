@@ -100,7 +100,7 @@ function setOptionsData() {
     dynamicValue.value = null
     return
   }
-  // 文本取数结果为 [{ value }]（见 chartData.ts 的 textChartFn）；没有行、未映射字段时为空值
+  // 文本取数结果为 [{ value }]（见 chart-data.ts 的 textChartFn）；没有行、未映射字段时为空值
   loadDynamicData(data.dynamicData, Number(data.refreshTime) || 0, (res) => {
     dynamicValue.value = Array.isArray(res) && res.length > 0 ? res[0]?.value : null
   })

@@ -32,7 +32,7 @@ const EMPTY_STATISTICS: EmployeeStatistics = {
 
 const router = useRouter()
 
-const loading = ref(true) // 组织树加载中
+const loading = ref(true)
 const deptTree = ref<DeptTreeNode[]>([])
 const queryParams = reactive({
   name: undefined as string | undefined

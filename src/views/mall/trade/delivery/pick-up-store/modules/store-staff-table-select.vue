@@ -84,12 +84,7 @@ function handleCheckAll(checked: boolean) {
   list.value.forEach((user) => handleCheckOne(checked, user, false))
 }
 
-/**
- * 选中一行
- * @param checked 是否选中
- * @param user 用户
- * @param isCalcCheckAll 是否计算全选
- */
+/** 选中一行 */
 function handleCheckOne(checked: boolean, user: UserRespVO, isCalcCheckAll: boolean) {
   if (checked) {
     checkedUsers.value.push(user)

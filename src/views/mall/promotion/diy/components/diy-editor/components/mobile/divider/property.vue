@@ -1,10 +1,10 @@
+<!-- 分割线属性面板 -->
 <script setup lang="ts">
+import type { DividerProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { DividerProperty } from './config'
-// 导航栏属性面板
 defineOptions({ name: 'DividerProperty' })
 const props = defineProps<{ modelValue: DividerProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: DividerProperty] }>()

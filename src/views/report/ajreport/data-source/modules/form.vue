@@ -21,7 +21,8 @@ import {
   DICT_TYPE
 } from '@/utils/constants'
 
-type TypeField = AjDataSourceTypeRespVO['fields'][number] // 连接表单的字段
+/** 连接表单的字段 */
+type TypeField = AjDataSourceTypeRespVO['fields'][number]
 
 defineOptions({ name: 'ReportAjDataSourceForm' })
 const emit = defineEmits<{ success: [] }>()

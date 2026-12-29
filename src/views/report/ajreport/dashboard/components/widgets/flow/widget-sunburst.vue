@@ -1,5 +1,5 @@
 <!--
-  旭日图：与矩形树图同为「路径、数值」的行（路径用 / 分隔各级），直接复用 core/charts/flowChartData.ts 的 buildTreemapData
+  旭日图：与矩形树图同为「路径、数值」的行（路径用 / 分隔各级），直接复用 core/charts/flow-chart-data.ts 的 buildTreemapData
   （同一路径相加，父级为自身数值与子级之和；空段忽略）。数值为 0 的分支保留在数据里，扇区角度为 0
 -->
 <script lang="ts" setup>

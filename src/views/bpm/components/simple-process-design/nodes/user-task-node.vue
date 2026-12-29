@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
+import { NODE_DEFAULT_TEXT } from '../consts'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
 import NodeHandler from '../node-handler.vue'
 import UserTaskNodeConfig from '../nodes-config/user-task-node-config.vue'
@@ -17,8 +18,7 @@ const emits = defineEmits<{
   'find:parentNode': [nodeList: SimpleFlowNode[], nodeType: BpmNodeTypeEnum]
 }>()
 
-// 是否只读
-const readonly = inject<Boolean>('readonly')
+const readonly = inject<Boolean>('readonly') // 是否只读
 const tasks = inject<Ref<any[]>>('tasks', ref([]))
 // 监控节点变化
 const currentNode = useWatchNode(props)
@@ -61,7 +61,7 @@ function findReturnTaskNodes(
 }
 
 // 任务的弹窗显示，用于只读模式
-const dialogVisible = ref(false) // 弹窗可见性
+const dialogVisible = ref(false)
 const title = ref<string | undefined>(undefined) // 弹窗标题
 const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
 </script>

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import type { NavigationBarCellProperty } from '../config'
 import { useVModel } from '@vueuse/core'
 
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 import MagicCubeEditor from '@/views/mall/promotion/diy/components/magic-cube-editor/index.vue'
 
-import { NavigationBarCellProperty } from '../config'
 // 导航栏属性面板
 defineOptions({ name: 'NavigationBarCellProperty' })
 
@@ -24,8 +24,7 @@ const cellList = useVModel(props, 'modelValue', emit)
 
 const cellCount = computed(() => (props.isMp ? 6 : 8)) // 单元格数量：小程序6个（右侧胶囊按钮占了2个），其它平台8个
 
-// 选中的热区
-const selectedHotAreaIndex = ref(0)
+const selectedHotAreaIndex = ref(0) // 选中的热区
 
 /** 选中热区，未设置类型时默认为文字 */
 function handleHotAreaSelected(cellValue: NavigationBarCellProperty, index: number) {

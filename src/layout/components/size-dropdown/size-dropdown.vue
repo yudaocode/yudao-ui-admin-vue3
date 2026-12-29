@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import type { ElementPlusSize } from '@/types/elementPlus'
 import { useAppStore } from '@/store/modules/app'
 
 import { useDesign } from '@/hooks/web/useDesign'
-import { ElementPlusSize } from '@/types/elementPlus'
 
 defineOptions({ name: 'SizeDropdown' })
 

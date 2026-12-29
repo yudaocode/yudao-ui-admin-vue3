@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { PropType } from 'vue'
+import type { PropType } from 'vue'
 
 import { isNumber } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
@@ -10,7 +10,7 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('count-to')
 
-// 原生运行时 props 声明（上游已移除 propTypes），默认值不变，保留 decimals >= 0 的运行时校验
+// 使用运行时声明，以校验 decimals >= 0
 const props = defineProps({
   startVal: { type: Number, default: 0 }, // 开始播放值
   endVal: { type: Number, default: 2021 }, // 最终值

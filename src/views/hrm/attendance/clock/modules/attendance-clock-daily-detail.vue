@@ -7,7 +7,7 @@ import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
 
 defineOptions({ name: 'HrmAttendanceClockDailyDetail' })
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false)
 const loading = ref(false) // 详情的加载中
 const detailData = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
 const title = computed(() => {

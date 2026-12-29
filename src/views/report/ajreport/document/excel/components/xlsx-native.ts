@@ -1,5 +1,5 @@
 /**
- * AJ Excel 快照与资源包通用 XLSX 编解码（io.encodeXlsxWithReport、decodeXlsx）之间的公式、图表转换；纯函数，不碰表格引擎、不请求后台，用法见 xlsxIo.ts。
+ * AJ Excel 快照与资源包通用 XLSX 编解码（io.encodeXlsxWithReport、decodeXlsx）之间的公式、图表转换；纯函数，不碰表格引擎、不请求后台，用法见 xlsx-io.ts。
  *
  * 通用编解码认两样：单元格的 f（写成 <f> 与缓存值 <v>）；快照顶层 __templateMetadata.charts 里的通用图表描述（同 yudao-univer 的
  * ISheetFloatingChart：分类区域、数值区域，可带逐个系列的 series（系列名、分类、数值引用，可跨工作表），平滑、图例显隐与位置），
@@ -56,8 +56,7 @@ const CELL_TYPE_BOOLEAN = 3 // 布尔值的单元格类型，同 Univer 的 Cell
 /** 绘图项缓存位置里的行号栏宽、列标栏高（像素），同后端 AjUniverSnapshotWriter#headerSize 的缺省值；Univer 载入时按锚点重新摆放 */
 const ROW_HEADER_WIDTH = 46
 const COLUMN_HEADER_HEIGHT = 20
-/** 通用编解码换算像素位置时的缺省列宽、行高，同 yudao-univer 的 xlsx-chart-ooxml */
-const CODEC_COLUMN_WIDTH = 88
+const CODEC_COLUMN_WIDTH = 88 // 通用编解码换算像素位置时的缺省列宽
 const CODEC_ROW_HEIGHT = 24
 
 /**

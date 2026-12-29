@@ -25,9 +25,8 @@ const state = reactive({
   mapContainerReady: false // 地图容器是否准备好
 })
 
-// 初始经纬度（打开弹窗时传入）
-const initLongitude = ref<number | undefined>()
-const initLatitude = ref<number | undefined>()
+const initLongitude = ref<number | undefined>() // 初始经度，打开弹窗时传入
+const initLatitude = ref<number | undefined>() // 初始纬度，打开弹窗时传入
 
 /** 打开弹窗 */
 function open(longitude?: number, latitude?: number) {

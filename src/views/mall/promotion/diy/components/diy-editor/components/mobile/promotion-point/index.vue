@@ -3,11 +3,10 @@
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { PointActivityRespVO } from '@/api/mall/promotion/point'
 
+import type { PromotionPointProperty } from './config'
 import { getSpuList } from '@/api/mall/product/spu'
 import { getPointActivityListByIds } from '@/api/mall/promotion/point'
 import { formatFenToYuan } from '@/utils'
-
-import { PromotionPointProperty } from './config'
 
 /** 带积分商城活动信息的商品 SPU */
 interface SpuExtensionWithPoint extends ProductSpuRespVO {

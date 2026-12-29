@@ -286,7 +286,7 @@ function closeDialog() {
 <style lang="scss">
 /* 弹窗挂在 body 下（append-to-body），样式限定在弹窗自己的类名下 */
 .image-select-dialog {
-  /* 与原版一致：深色弹窗、蓝色标题栏 */
+  /* 深色弹窗、蓝色标题栏 */
   --el-dialog-padding-primary: 0px;
   --el-bg-color: #1b1e25;
   --el-fill-color-blank: #1b1e25;

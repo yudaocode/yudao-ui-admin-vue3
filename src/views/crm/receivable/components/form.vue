@@ -47,7 +47,6 @@ const contractOptions = computed(() =>
 /**
  * 打开表单
  *
- * @param type 表单类型：create - 新增；update - 修改
  * @param id 回款编号，修改时加载详情
  * @param receivablePlan 预填的客户、合同或回款计划
  */

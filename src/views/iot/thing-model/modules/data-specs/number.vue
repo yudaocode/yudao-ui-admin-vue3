@@ -22,7 +22,7 @@ function unitChange(UnitSpecs: string) {
 }
 
 /** 校验最小值 */
-const validateMin: any = (_: any, __: any) => {
+function validateMin(_: any, __: any): any {
   const min = Number(dataSpecs.value.min)
   const max = Number(dataSpecs.value.max)
   if (isNaN(min)) {
@@ -36,7 +36,7 @@ const validateMin: any = (_: any, __: any) => {
 }
 
 /** 校验最大值 */
-const validateMax: any = (_: any, __: any) => {
+function validateMax(_: any, __: any): any {
   const min = Number(dataSpecs.value.min)
   const max = Number(dataSpecs.value.max)
   if (isNaN(max)) {
@@ -50,7 +50,7 @@ const validateMax: any = (_: any, __: any) => {
 }
 
 /** 校验步长 */
-const validateStep: any = (_: any, __: any) => {
+function validateStep(_: any, __: any): any {
   const step = Number(dataSpecs.value.step)
   if (isNaN(step)) {
     return Promise.reject(new Error('请输入有效的数值'))

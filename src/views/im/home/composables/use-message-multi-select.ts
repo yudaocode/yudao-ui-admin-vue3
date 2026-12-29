@@ -13,8 +13,7 @@ import { computed } from 'vue'
  */
 const state = reactive({
   active: false,
-  /** 已选 clientMessageId 列表，按选中顺序保序 */
-  selectedClientMessageIds: [] as string[]
+  selectedClientMessageIds: [] as string[] // 已选 clientMessageId 列表，按选中顺序保序
 })
 
 const selectedIdSet = computed(() => new Set(state.selectedClientMessageIds)) // 已选 clientMessageId 集合；MessageItem 大量 has 查询走它，避免 array.includes O(N²)

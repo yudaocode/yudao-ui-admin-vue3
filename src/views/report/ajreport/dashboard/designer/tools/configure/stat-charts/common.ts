@@ -1,7 +1,7 @@
 /**
  * 统计图族（瀑布、关系、箱线、K 线、日历热力、平行坐标、主题河流、极坐标柱）共用的配置分组。
- * 标题、标签、提示语、配色、数据、坐标沿用桑基图的 flowCharts/common.ts；这里补边距（缺省值按图型给）和坐标轴分组。
- * 渲染侧对应 components/widgets/stat/statOptions.ts
+ * 标题、标签、提示语、配色、数据、坐标沿用桑基图的 flow-charts/common.ts；这里补边距（缺省值按图型给）和坐标轴分组。
+ * 渲染侧对应 components/widgets/stat/stat-options.ts
  */
 import type {
   WidgetOptionGroup,

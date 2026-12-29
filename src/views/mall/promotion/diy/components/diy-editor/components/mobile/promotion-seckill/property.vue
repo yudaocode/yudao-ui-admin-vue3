@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
 
+import type { PromotionSeckillProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckill-activity'
@@ -8,7 +9,6 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { SeckillShowcase } from '@/views/mall/promotion/seckill/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { PromotionSeckillProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 秒杀属性面板

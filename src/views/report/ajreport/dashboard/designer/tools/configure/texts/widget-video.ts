@@ -29,7 +29,7 @@ export const widgetVideo = {
         label: '地址',
         name: 'videoAdress',
         required: false,
-        // .m3u8 按 HLS 直播流播放（见 hlsPlayer.ts）；RTSP 需先由流媒体服务转成 HLS 等浏览器可播放的地址
+        // .m3u8 按 HLS 直播流播放（见 hls-player.ts）；RTSP 需先由流媒体服务转成 HLS 等浏览器可播放的地址
         placeholder: 'mp4、webm 或 HLS 直播 .m3u8 地址',
         value: 'https://www.w3school.com.cn//i/movie.ogg'
       },

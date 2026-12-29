@@ -79,7 +79,6 @@ watch(
 /**
  * 打开表单
  *
- * @param type 表单类型：create - 新增；update - 修改
  * @param id 商机编号，修改时加载详情
  * @param customerId 新增时预填且锁定的客户编号
  * @param contactId 新增时关联的联系人编号

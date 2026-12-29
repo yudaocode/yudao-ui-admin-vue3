@@ -105,7 +105,6 @@ async function handleCanvasToggle() {
   }
 }
 
-/** 返回项目列表 */
 const { delView } = useTagsViewStore()
 const { push, replace, currentRoute } = useRouter()
 let leaveConfirmed = false // 已在「返回」时确认离开画布，路由守卫不再重复确认

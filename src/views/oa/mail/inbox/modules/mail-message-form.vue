@@ -58,7 +58,6 @@ async function submitForm() {
     message.warning('请填写收件人')
     return
   }
-  // 发送的二次确认
   try {
     await message.confirm('确认发送这封邮件？')
   } catch {

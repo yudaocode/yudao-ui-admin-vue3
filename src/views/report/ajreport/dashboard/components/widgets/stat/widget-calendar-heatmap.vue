@@ -1,6 +1,6 @@
 <!--
   日历热力图：每行是「日期、数值」，按日期和色阶填充日历（与日期选择组件 widget-calendar 无关、互不影响），
-  整形规则见 core/charts/statChartData.ts 的 buildCalendarHeatmapData：不存在的日期（如 2023-02-29）跳过、闰日保留，
+  整形规则见 core/charts/stat-chart-data.ts 的 buildCalendarHeatmapData：不存在的日期（如 2023-02-29）跳过、闰日保留，
   没有数据的日子按「无观测」显示底色，不补 0。范围可配置为年份（YYYY）或月份（YYYY-MM），留空时按数据自动
 -->
 <script lang="ts" setup>

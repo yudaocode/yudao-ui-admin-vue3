@@ -507,9 +507,7 @@ const mentionSearchText = ref('')
  *  上方放不下时退化为 top 锚定（picker 上沿贴 @ 下方） */
 const mentionPosition = ref<{ x: number; top?: number; bottom?: number }>({ x: 0, bottom: 0 })
 
-/** MentionPicker 的容器宽度（与组件里的 w-50 对齐），用于视口右沿回弹；
- *  高度不再用常量算位置——bottom 锚定后 picker 内容多寡都不影响下沿位置，自然贴 @ */
-const MENTION_WIDTH = 200
+const MENTION_WIDTH = 200 // MentionPicker 的容器宽度（对应组件里的 w-50），用于视口右沿回弹
 const MENTION_MIN_FIT_ABOVE = 120 // 上方剩余空间至少这么多才放上方，否则翻到下方，避免 picker 被切掉
 
 let mentionRange: Range | null = null // 当前 @ 关键词在 editor 里的范围，onMentionSelect 用它删除关键词并插入 token

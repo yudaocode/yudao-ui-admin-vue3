@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 热区属性 */
 export interface HotZoneProperty {
@@ -17,7 +20,6 @@ export interface HotZoneItemProperty {
   left: number // 左
 }
 
-// 定义组件
 export const component = {
   id: 'HotZone',
   name: '热区',
@@ -31,4 +33,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<HotZoneProperty>
+} as DiyComponent<HotZoneProperty> // 热区组件配置

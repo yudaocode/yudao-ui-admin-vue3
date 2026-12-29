@@ -1,12 +1,12 @@
 <!-- 通知栏属性面板 -->
 <script setup lang="ts">
+import type { NoticeBarProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'
 
-import { NoticeBarProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 defineOptions({ name: 'NoticeBarProperty' })
 

@@ -45,7 +45,7 @@ async function handleFormDetail(row: any) {
   fApi.value?.disabled(true)
 }
 
-/** 只有 loading 完成时，才去加载流程列表 */
+/** 详情开始加载时，同步加载任务列表 */
 watch(
   () => props.loading,
   async (value) => {

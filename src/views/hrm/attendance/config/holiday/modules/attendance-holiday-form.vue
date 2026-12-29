@@ -16,7 +16,7 @@ const emit = defineEmits<{
   success: []
 }>() // 定义组件事件
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}节假日`) // 弹窗的标题

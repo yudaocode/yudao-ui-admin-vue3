@@ -41,8 +41,7 @@ export function crc32(bytes: Uint8Array) {
 
 // ---------- XML 工具 ----------
 
-// XML 1.0 不允许的控制字符，直接剔除
-const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g // XML 1.0 不允许的控制字符，直接剔除
 
 /** 转义 XML 文本，并剔除 XML 1.0 不允许的控制字符 */
 function escapeXml(value: unknown) {

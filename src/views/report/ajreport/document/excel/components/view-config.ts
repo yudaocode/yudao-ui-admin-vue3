@@ -1,7 +1,7 @@
 /**
  * Excel 查看设置（工作簿快照 custom 里的 ajViewConfig）的读写，以及查看器收起空白区域时的有内容范围计算
  */
-/** 查询参数的显示设置（上游跟进 UP-F01）；没有设置的参数按文本框显示，标签为参数名 */
+/** 查询参数的显示设置；没有设置的参数按文本框显示，标签为参数名 */
 export interface AjExcelParamConfig {
   label?: string // 中文显示名
   type?: string // 控件类型，取值见 utils/constants.ts 的 AJ_EXCEL_PARAM_TYPE
@@ -71,7 +71,7 @@ export const RESOURCE_CONDITIONAL_FORMATTING = 'SHEET_CONDITIONAL_FORMATTING_PLU
 
 /**
  * 快照里的工作表（按 sheetOrder），查看设置的展示分页选择用（上游跟进 AF.23）。
- * 含已隐藏的工作表，hidden 标记出来，由使用方决定是否列出（展示分页只在可见的工作表里选，见 sheetPagination#resolvePagedSheetId）
+ * 含已隐藏的工作表，hidden 标记出来，由使用方决定是否列出（展示分页只在可见的工作表里选，见 sheet-pagination.ts 的 resolvePagedSheetId）
  */
 export const listSheets = (
   snapshot?: Record<string, any> | null

@@ -9,14 +9,20 @@ import {
 /** AI 知识库的文档状态判断、默认配置与分段预设；选项文案走字典 ai_knowledge_* */
 
 /** 文档是否处理中（解析中、处理中）：不能重新处理、重新分段、删除 */
-export const isKnowledgeDocumentProcessing = (document: { processStatus?: number }) =>
-  document.processStatus === KnowledgeDocumentProcessStatusEnum.PARSING ||
-  document.processStatus === KnowledgeDocumentProcessStatusEnum.PROCESSING
+export function isKnowledgeDocumentProcessing(document: { processStatus?: number }) {
+  return (
+    document.processStatus === KnowledgeDocumentProcessStatusEnum.PARSING ||
+    document.processStatus === KnowledgeDocumentProcessStatusEnum.PROCESSING
+  )
+}
 
 /** 文档是否未结束（待处理、解析中、处理中）：列表据此轮询状态 */
-export const isKnowledgeDocumentUnfinished = (document: { processStatus?: number }) =>
-  document.processStatus === KnowledgeDocumentProcessStatusEnum.PENDING ||
-  isKnowledgeDocumentProcessing(document)
+export function isKnowledgeDocumentUnfinished(document: { processStatus?: number }) {
+  return (
+    document.processStatus === KnowledgeDocumentProcessStatusEnum.PENDING ||
+    isKnowledgeDocumentProcessing(document)
+  )
+}
 
 export const KnowledgeImportResultOptions: Record<number, { label: string; type: string }> = {
   0: { label: '正常导入', type: 'success' },
@@ -42,28 +48,34 @@ export const KnowledgeRegexPresets = [
 ] // 正则预设（RE2 语法，不含反向引用和前后断言）
 
 /** 默认的知识库配置 */
-export const getDefaultSearchConfig = () => ({
-  topK: 5,
-  similarityThreshold: 0,
-  neighborChunkCount: 0,
-  recallCandidateCount: 50,
-  fusionStrategy: KnowledgeFusionStrategyEnum.RRF,
-  rrfK: 60,
-  denseWeight: 0.5,
-  rerankCandidateCount: 20
-})
+export function getDefaultSearchConfig() {
+  return {
+    topK: 5,
+    similarityThreshold: 0,
+    neighborChunkCount: 0,
+    recallCandidateCount: 50,
+    fusionStrategy: KnowledgeFusionStrategyEnum.RRF,
+    rrfK: 60,
+    denseWeight: 0.5,
+    rerankCandidateCount: 20
+  }
+}
 
 /** 默认解析配置 */
-export const getDefaultParseConfig = () => ({
-  engine: KnowledgeParseEngineEnum.BUILTIN,
-  ocrEnabled: false,
-  tableStructureEnabled: false,
-  imageExtractEnabled: true,
-  imageOcrEnabled: false
-})
+export function getDefaultParseConfig() {
+  return {
+    engine: KnowledgeParseEngineEnum.BUILTIN,
+    ocrEnabled: false,
+    tableStructureEnabled: false,
+    imageExtractEnabled: true,
+    imageOcrEnabled: false
+  }
+}
 
 /** 默认去重配置 */
-export const getDefaultDedupConfig = () => ({
-  strategy: KnowledgeDedupStrategyEnum.CONTENT,
-  action: KnowledgeDedupActionEnum.REJECT
-})
+export function getDefaultDedupConfig() {
+  return {
+    strategy: KnowledgeDedupStrategyEnum.CONTENT,
+    action: KnowledgeDedupActionEnum.REJECT
+  }
+}

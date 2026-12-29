@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 
+import type { ComponentSize } from 'element-plus'
 import { provide, computed, watch, onMounted } from 'vue'
 
-import { ComponentSize, ElConfigProvider } from 'element-plus'
+import { ElConfigProvider } from 'element-plus'
 import { useWindowSize } from '@vueuse/core'
 
 import { useLocaleStore } from '@/store/modules/locale'

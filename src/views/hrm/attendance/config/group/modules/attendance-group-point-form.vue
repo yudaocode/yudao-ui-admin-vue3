@@ -9,7 +9,7 @@ defineOptions({ name: 'HrmAttendanceGroupPointForm' })
 
 const emit = defineEmits<{ confirm: [point: HrmAttendancePoint] }>() // 定义组件事件
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false)
 const title = ref('') // 弹窗的标题
 const formData = ref<HrmAttendancePoint>(createDefaultPoint()) // 表单数据
 const formRules = reactive<FormRules>({

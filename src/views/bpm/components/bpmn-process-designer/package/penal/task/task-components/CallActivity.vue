@@ -145,13 +145,8 @@ watch(
   { immediate: true }
 )
 
-/**
- * 加载已部署的流程，按流程标识去重
- *
- * 原因：simple-list 返回所有激活的流程定义，同一流程标识会有多个部署版本；而调用活动按流程标识调用，选项的 key、value 都是流程标识
- */
 type ProcessDefinitionOption = { id: string; key: string; name: string }
-const processDefinitionOptions = ref<ProcessDefinitionOption[]>([])
+const processDefinitionOptions = ref<ProcessDefinitionOption[]>([]) // 已部署的流程：同一流程标识有多个部署版本，按标识去重
 
 /** 初始化 */
 onMounted(async () => {

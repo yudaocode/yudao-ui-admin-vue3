@@ -133,7 +133,7 @@ function closedHandler() {
 </script>
 
 <template>
-  <!-- 顺序即合并优先级：v-bind 之前是可被调用方 attrs 覆盖的默认值（与原自动透传后合并的效果一致），之后是组件自身决定的值 -->
+  <!-- 顺序即合并优先级：v-bind 之前是可被调用方 attrs 覆盖的默认值，之后是组件自身决定的值 -->
   <ElDialog
     destroy-on-close
     lock-scroll

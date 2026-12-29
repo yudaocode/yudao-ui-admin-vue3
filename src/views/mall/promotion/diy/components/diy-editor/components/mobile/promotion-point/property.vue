@@ -1,13 +1,13 @@
+<!-- 积分商城属性面板 -->
 <script lang="ts" setup>
+import type { PromotionPointProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import { PointShowcase } from '@/views/mall/promotion/point/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { PromotionPointProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
-// 秒杀属性面板
 defineOptions({ name: 'PromotionPointProperty' })
 
 const props = defineProps<{ modelValue: PromotionPointProperty }>()

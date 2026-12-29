@@ -31,9 +31,9 @@ const isConfirm = computed(() => formType.value === 'confirm') // 是否为到�
 const isStock = computed(() => formType.value === 'stock') // 是否为上架模式
 const isFinish = computed(() => formType.value === 'finish') // 是否为执行转移模式
 const isDetail = computed(() => ['detail', 'confirm', 'finish'].includes(formType.value))
-const isHeaderReadonly = computed(
-  () => ['stock', 'confirm', 'finish', 'detail'].includes(formType.value) // 表头是否只读
-)
+const isHeaderReadonly = computed(() =>
+  ['stock', 'confirm', 'finish', 'detail'].includes(formType.value)
+) // 表头是否只读
 const isOuterType = computed(() => !!formData.value.type && Number(formData.value.type) === 2)
 const showDeliveryFields = computed(() => isOuterType.value && !!formData.value.deliveryFlag)
 const title = computed(() => {

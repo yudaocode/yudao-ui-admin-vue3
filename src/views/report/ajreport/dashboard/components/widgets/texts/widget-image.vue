@@ -19,7 +19,7 @@ const {
   queryEchartsData
 } = useWidget(props, { setOptionsData })
 
-// 样式只取配置（setup）和坐标（position），同原来展平后的取值；不含数据（data），数据集参数、字段名不会混进样式
+// 样式只取配置（setup）和坐标（position）；不含数据（data），数据集参数、字段名不会混进样式
 const transStyle = computed(() =>
   objToOne({ setup: props.value!.setup, position: props.value!.position })
 )
@@ -31,7 +31,7 @@ const dynamicFailed = ref(false) // 动态地址加载失败
 const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData')
 const dynamicUrl = computed(() =>
   isDynamicData.value && !dynamicFailed.value ? toTrustedImageUrl(dynamicValue.value) : ''
-) // 生效的动态地址：只用可信地址（见 imageUrl.ts）；为空、不可信、加载失败时为空串
+) // 生效的动态地址：只用可信地址（见 image-url.ts）；为空、不可信、加载失败时为空串
 const imageUrl = computed(() => dynamicUrl.value || transStyle.value.imageAdress) // 显示的图片：动态地址可用时用它，否则退回「图片地址」配置的默认图（静态数据、旧大屏同原来）
 /** 动态地址加载失败：退回默认图；默认图本身失败时同原来，不处理 */
 function handleImageError() {
@@ -100,8 +100,7 @@ const imgStyle = computed(() => ({
     : 'none'
 }))
 
-// 联动收到的取数参数，只保存在本组件运行时（同文本组件）：不写回 props，之后定时刷新继续叠加
-const linkageContextData: Record<string, any> = {}
+const linkageContextData: Record<string, any> = {} // 联动收到的取数参数：不写回 props，之后定时刷新继续叠加
 
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键）；没有选数据集时为 undefined，不取数 */
 function getDynamicData() {

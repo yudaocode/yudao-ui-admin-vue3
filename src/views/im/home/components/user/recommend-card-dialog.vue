@@ -201,8 +201,8 @@ async function handleCreateGroupAndSend() {
   }
 }
 
+/** 供父组件打开推荐名片弹窗 */
 defineExpose({
-  /** 打开推荐弹窗：reset → 灌参 → visible=true */
   open(opts: { target: CardTarget }) {
     target.value = opts.target
     view.value = 'conversation'

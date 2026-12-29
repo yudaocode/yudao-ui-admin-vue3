@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import type { UserTaskFormType } from '../node'
 import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 import type { FormInstance } from 'element-plus'
 
+import type { SimpleFlowNode, ButtonSetting } from '../consts'
 import {
   BpmCandidateStrategyEnum,
   BpmFieldPermissionType,
@@ -19,7 +21,6 @@ import { cloneDeep } from '@/utils'
 import ProcessExpressionDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/task/task-components/ProcessExpressionDialog.vue'
 
 import {
-  SimpleFlowNode,
   APPROVE_TYPE,
   APPROVE_METHODS,
   TimeUnitType,
@@ -30,7 +31,6 @@ import {
   RETURN_APPROVE_MODES,
   DEFAULT_BUTTON_SETTING,
   OPERATION_BUTTON_NAME,
-  ButtonSetting,
   MULTI_LEVEL_DEPT,
   CANDIDATE_STRATEGY,
   ASSIGN_START_USER_HANDLER_TYPES,
@@ -38,14 +38,7 @@ import {
   NODE_AUTO_APPROVAL_TYPES,
   TRANSACTOR_DEFAULT_BUTTON_SETTING
 } from '../consts'
-import {
-  useWatchNode,
-  useNodeName,
-  useFormFieldsPermission,
-  useNodeForm,
-  UserTaskFormType,
-  useDrawer
-} from '../node'
+import { useWatchNode, useNodeName, useFormFieldsPermission, useNodeForm, useDrawer } from '../node'
 import { convertTimeUnit, getApproveTypeText } from '../utils'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import UserTaskListener from './components/user-task-listener.vue'
@@ -98,7 +91,6 @@ const deptFieldOnFormOptions = computed(() =>
 const { buttonsSetting, btnDisplayNameEdit, changeBtnDisplayName, btnDisplayNameBlurEvent } =
   useButtonsSetting()
 const approveType = ref(BpmUserTaskApproveTypeEnum.USER)
-// 审批人表单设置
 const formRef = ref<FormInstance>()
 const formRules = reactive({
   candidateStrategy: [{ required: true, message: '审批人设置不能为空', trigger: 'change' }],
@@ -393,7 +385,7 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>()
   const btnDisplayNameEdit = ref<boolean[]>([])
-  const changeBtnDisplayName = (index: number) => {
+  function changeBtnDisplayName(index: number) {
     btnDisplayNameEdit.value[index] = true
   }
   const btnDisplayNameBlurEvent = (index: number) => {

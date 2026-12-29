@@ -1,11 +1,9 @@
 <!-- 菜单导航属性面板 -->
 <script setup lang="ts">
+import type { MenuSwiperProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-swiper/config'
 import { useVModel } from '@vueuse/core'
 
-import {
-  EMPTY_MENU_SWIPER_ITEM_PROPERTY,
-  MenuSwiperProperty
-} from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-swiper/config'
+import { EMPTY_MENU_SWIPER_ITEM_PROPERTY } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-swiper/config'
 import { cloneDeep } from '@/utils'
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'

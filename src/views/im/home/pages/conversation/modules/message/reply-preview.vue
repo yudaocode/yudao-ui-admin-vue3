@@ -75,7 +75,7 @@ const senderName = computed(() => {
   return getSenderDisplayName(props.quote.senderId, conversation.type, conversation.targetId)
 }) // 渲染时实时算,与气泡上方显示名走同一套规则,避免备注变更后引用块陈旧
 
-/** quote.content 解析一次缓存，让多个 computed 复用，长会话每条引用气泡少一次 JSON.parse */
+/** 引用消息的各类型内容合集 */
 type AnyQuotePayload = Partial<
   TextMessage &
     ImageMessage &
@@ -86,7 +86,7 @@ type AnyQuotePayload = Partial<
     FaceMessage &
     MaterialMessage
 >
-const parsedPayload = computed(() => parseMessage<AnyQuotePayload>(props.quote.content))
+const parsedPayload = computed(() => parseMessage<AnyQuotePayload>(props.quote.content)) // quote.content 只解析一次，供多个 computed 复用
 
 const isText = computed(() => props.quote.type === ImContentType.TEXT)
 const isFile = computed(() => props.quote.type === ImContentType.FILE)

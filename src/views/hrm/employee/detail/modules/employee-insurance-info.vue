@@ -11,7 +11,7 @@ const props = defineProps<{
   employeeId: number
 }>()
 
-const loading = ref(true) // 社保资料的加载中
+const loading = ref(true)
 const insuranceInfo = ref<HrmInsuranceEmployeeInfoRespVO>() // 社保资料
 
 /** 获取社保资料 */

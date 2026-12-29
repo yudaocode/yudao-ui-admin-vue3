@@ -94,10 +94,9 @@ export interface UniverWorkbenchRuntime {
 
 const AJ_FORMAT_KEY = 'ajFormat' // 快照格式版本标记，同后端 AjUniverSnapshotUtil
 const AJ_FORMAT = { type: 'univer', version: 1 }
-/** 绘图资源的名称；浮动 DOM 的绘图类型；图表的组件键，同后端 AjUniverSnapshotUtil */
-const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN'
-const DRAWING_TYPE_DOM = 8
-export const AJ_CHART_COMPONENT_KEY = 'AjExcelChart'
+const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN' // 绘图资源的名称
+const DRAWING_TYPE_DOM = 8 // 浮动 DOM 的绘图类型
+export const AJ_CHART_COMPONENT_KEY = 'AjExcelChart' // 图表的组件键，见后端 AjUniverSnapshotUtil
 
 /** 挂载前：快照没有格式标记时补上 ajFormat */
 const ajPrepareSnapshot: NonNullable<UniverMountOptions['prepareSnapshot']> = (snapshot) => {

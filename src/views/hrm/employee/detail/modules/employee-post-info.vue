@@ -15,7 +15,7 @@ defineProps<{
 const emit = defineEmits<{
   'edit-quit': []
   refresh: []
-}>() // 定义离职编辑与刷新事件
+}>()
 
 const changeRecordListRef = ref<InstanceType<typeof EmployeeChangeRecordList>>() // 员工异动列表 Ref
 const quitInfoRef = ref<InstanceType<typeof EmployeeQuitInfo>>() // 员工离职信息 Ref

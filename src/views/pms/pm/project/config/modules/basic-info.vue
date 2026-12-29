@@ -101,9 +101,9 @@ async function handleRecycle() {
             项目进入回收站后不可访问；只有项目拥有者可以在回收站彻底删除。
           </div>
         </div>
-        <ElButton v-hasPermi="['pms:pm:project:update']" type="danger" @click="handleRecycle"
-          >移入回收站</ElButton
-        >
+        <ElButton v-hasPermi="['pms:pm:project:update']" type="danger" @click="handleRecycle">
+          移入回收站
+        </ElButton>
       </div>
     </template>
 

@@ -23,7 +23,6 @@ import {
  * 2. 位置尺寸、表格列、新增与删除元素、纸张与面板属性：改模板 JSON 后整体 update（与引擎自己的撤销同一路径），再手动记一条历史
  */
 
-/** 首批开放的元素（不含 html） */
 export const DESIGN_ELEMENT_TYPES = [
   {
     type: 'text',
@@ -75,7 +74,7 @@ export const DESIGN_ELEMENT_TYPES = [
   { type: 'vline', title: '竖线', icon: 'ep:more', options: { width: 9, height: 90 } },
   { type: 'rect', title: '矩形', icon: 'ep:crop', options: { width: 100, height: 50 } },
   { type: 'oval', title: '椭圆', icon: 'ep:circle-check', options: { width: 60, height: 60 } }
-] as const
+] as const // 开放的元素（不含 html）
 
 export type DesignElementType = (typeof DESIGN_ELEMENT_TYPES)[number]['type']
 
@@ -496,7 +495,7 @@ export class PrintDesigner {
     this.selected.updateOption(key, engineValue)
   }
 
-  /** 改模板 JSON 后整体刷新画布，并记一条撤销历史；changeElement 返回 false 时不改 */
+  /** 改模板 JSON 后整体刷新画布，并记一条撤销历史；change 返回更新后要选中的元素下标，不返回则取消选中 */
   private updateJson(type: string, change: (template: { panels: any[] }) => number | void) {
     const json = this.readJson()
     const keepIndex = change(json)

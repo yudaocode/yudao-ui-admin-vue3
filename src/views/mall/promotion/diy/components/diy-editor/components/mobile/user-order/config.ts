@@ -1,11 +1,13 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 用户订单属性 */
 export interface UserOrderProperty {
   style: ComponentStyle // 组件样式
 }
 
-// 定义组件
 export const component = {
   id: 'UserOrder',
   name: '用户订单',
@@ -19,4 +21,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<UserOrderProperty>
+} as DiyComponent<UserOrderProperty> // 用户订单组件配置

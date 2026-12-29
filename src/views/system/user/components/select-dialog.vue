@@ -1,17 +1,4 @@
-<!--
-  系统用户选择弹窗（支持单选/多选）
-
-  对齐 MdVendorSelectDialog 架构模式 + userSelect 左侧部门树
-  搜索字段 & 展示字段：用户名称、用户昵称、部门、手机号码
-
-  Props:
-    multiple — true 多选（checkbox），false 单选（radio）；默认 true
-    deptId   — 部门 ID
-  Events:
-    selected(rows: UserRespVO[]) — 确认选择后触发，单选时数组长度为 1
-  Expose:
-    open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
--->
+<!-- 系统用户选择弹窗，支持单选和多选 -->
 <script lang="ts" setup>
 import type { TableInstance } from 'element-plus'
 

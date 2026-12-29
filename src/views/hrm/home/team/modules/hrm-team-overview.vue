@@ -14,7 +14,7 @@ const props = defineProps<{
   overview?: HrmTeamHomeOverviewVO
 }>()
 
-const router = useRouter() // 路由
+const router = useRouter()
 const canOpenEmployeeList = computed(
   () => !!props.leaderEmployeeId && checkPermi(['hrm:employee:query'])
 )

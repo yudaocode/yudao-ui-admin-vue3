@@ -1,8 +1,8 @@
 <!-- 广告魔方属性面板 -->
 <script setup lang="ts">
+import type { MagicCubeProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/magic-cube/config'
 import { useVModel } from '@vueuse/core'
 
-import { MagicCubeProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/magic-cube/config'
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import MagicCubeEditor from '@/views/mall/promotion/diy/components/magic-cube-editor/index.vue'
 
@@ -14,8 +14,7 @@ const props = defineProps<{ modelValue: MagicCubeProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: MagicCubeProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
 
-// 选中的热区
-const selectedHotAreaIndex = ref(-1)
+const selectedHotAreaIndex = ref(-1) // 选中的热区
 
 /** 选中热区 */
 function handleHotAreaSelected(_: any, index: number) {

@@ -130,7 +130,7 @@ const rollOptions = computed(() => ({
   idleEnd: rollEndAction.value === 'nextPage' && pageEnabled.value
 })) // 传给滚动列表的参数：自动翻页时，当前页行数少、不滚动也按滚动间隔翻页
 
-// ========== 树形行（setup.treeIdKey、setup.treeParentKey，见 tableTree.ts） ==========
+// ========== 树形行（setup.treeIdKey、setup.treeParentKey，见 table-tree.ts） ==========
 
 const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value)) // 树形配置：两个字段都填了才开启
 const treeActive = computed(() => !!treeConfig.value && !isDynamicPage.value) // 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint）
@@ -493,7 +493,6 @@ const exportButtonContainerStyle = computed(() => {
     top: `-${buttonHeight + 5}px`
   }
 })
-// 对话框宽度
 const dialogWidth = computed(() => {
   if (isMobile.value) {
     return '100%'
@@ -720,7 +719,6 @@ function confirmExport() {
     return
   }
 
-  // 设置导出中状态
   exporting.value = true
 
   // 根据选择的格式执行不同的导出方法

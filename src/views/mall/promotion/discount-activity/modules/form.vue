@@ -183,7 +183,7 @@ async function open(id?: number) {
           'load'
         )
       }
-      // 合并接口返回的全部字段（与原表单 setValues 一致：隔离接口对象）
+      // 深拷贝后回填，隔离接口对象
       Object.assign(formData.value, cloneDeep(data))
     } catch (error) {
       dialogVisible.value = false

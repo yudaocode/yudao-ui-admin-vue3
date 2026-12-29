@@ -2,9 +2,9 @@
 <script setup lang="ts">
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 
+import type { ProductCardProperty } from './config'
 import { getSpuList } from '@/api/mall/product/spu'
 
-import { ProductCardProperty } from './config'
 import { formatFenToYuan } from '../../../../../../../../../utils'
 
 defineOptions({ name: 'ProductCard' })

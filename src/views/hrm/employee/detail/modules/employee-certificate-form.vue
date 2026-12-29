@@ -12,7 +12,7 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于操作成功后的回调
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示

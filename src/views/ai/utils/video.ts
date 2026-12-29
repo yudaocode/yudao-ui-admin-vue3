@@ -26,8 +26,7 @@ function range(start: number, end: number) {
 
 const RATIOS_COMMON = ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']
 
-/** 万相 2.6 及更早文生视频的尺寸 */
-const WAN_SIZES_480P = ['832*480', '480*832', '624*624']
+const WAN_SIZES_480P = ['832*480', '480*832', '624*624'] // 万相 2.6 及更早文生视频的 480P 尺寸
 const WAN_SIZES_720P = ['1280*720', '720*1280', '960*960', '1088*832', '832*1088']
 const WAN_SIZES_1080P = ['1920*1080', '1080*1920', '1440*1440', '1632*1248', '1248*1632']
 const WAN_LEGACY_T2V_SIZES: Record<string, string[]> = {

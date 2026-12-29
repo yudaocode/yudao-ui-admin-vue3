@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
-
-import { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'

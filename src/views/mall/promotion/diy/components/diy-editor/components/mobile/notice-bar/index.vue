@@ -1,6 +1,6 @@
 <!-- 公告栏 -->
 <script setup lang="ts">
-import { NoticeBarProperty } from './config'
+import type { NoticeBarProperty } from './config'
 
 defineOptions({ name: 'NoticeBar' })
 

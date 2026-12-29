@@ -147,12 +147,14 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetPolarBar
 ] // 全部组件定义，顺序即工具栏分组与组内的顺序
 
+/** 是否已有「入场动画」分组 */
+const hasEntranceGroup = (groups: unknown[]) =>
+  groups.some((group) => (group as { name?: string })?.name === '入场动画')
+
 /**
  * 每个组件都追加「入场动画」分组（见 core/widgets/entrance.ts）：放进配置末尾的折叠分组里，没有折叠分组的组件新建一个。
  * 缺省为无动画，旧大屏加载、保存后仍与原来相同
  */
-const hasEntranceGroup = (groups: unknown[]) =>
-  groups.some((group) => (group as { name?: string })?.name === '入场动画')
 widgetDefinitions.forEach((tool) => {
   const setup = tool.options.setup
   // 多个组件定义共用同一份配置数组时只加一次

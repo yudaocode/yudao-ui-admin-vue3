@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { cloneDeep } from '@/utils'
 
-import { SimpleFlowNode } from '../consts'
 import { getDefaultConditionNodeName } from '../utils'
 import { useFormFieldsAndStartUser, getConditionShowText } from '../node'
 import Condition from './components/condition.vue'
@@ -72,8 +72,7 @@ watch(
     currentNode.value = newValue
   }
 )
-// 显示名称输入框
-const showInput = ref(false)
+const showInput = ref(false) // 是否显示名称输入框
 
 /** 进入条件名称编辑 */
 function clickIcon() {

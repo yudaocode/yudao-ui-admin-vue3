@@ -271,7 +271,7 @@ function setOptionsMargin() {
     top: optionsSetup.marginTop,
     containLabel: true
   }
-  // 配置了 Y 轴标签宽度时，绘图区按固定宽度定位（见 axisLabelWidth.ts）；没配置时同原来
+  // 配置了 Y 轴标签宽度时，绘图区按固定宽度定位（见 core/charts/axis.ts）；没配置时同原来
   applyYAxisLabelWidth(grid, options.value.yAxis, optionsSetup.labelWidthY)
   options.value.grid = grid
 }

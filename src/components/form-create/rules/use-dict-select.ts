@@ -5,9 +5,7 @@ import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 
 import { selectRule } from './data'
 
-/**
- * 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule
- */
+/** 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule */
 export const useDictSelectRule = () => {
   const label = '字典选择器'
   const name = 'DictSelect'

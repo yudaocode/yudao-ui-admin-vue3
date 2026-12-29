@@ -9,18 +9,14 @@
 import type { HistoryItem, ShortcutAction } from './utils'
 
 import { resetLinkage } from '@/views/report/ajreport/dashboard/components/core/linkage/linkage-state'
+import RulerTool from '@/views/report/ajreport/dashboard/designer/modules/ruler-tool.vue' // 大屏设计页面的标尺
+import { checkPermi } from '@/utils/permission'
+import { cloneDeep, isEmpty, isPlainObject } from '@/utils'
 
 import { widgetTools, getToolByCode } from './tools/index'
 import Widget from './modules/widget-shell.vue'
 import DynamicForm from './modules/setting/dynamic-form.vue'
-
-import RulerTool from '@/views/report/ajreport/dashboard/designer/modules/ruler-tool.vue' // 大屏设计页面的标尺
-
 import ContentMenu from './modules/content-menu.vue'
-
-import { checkPermi } from '@/utils/permission'
-import { cloneDeep, isEmpty, isPlainObject } from '@/utils'
-
 import DesignerToolbar from './modules/designer-toolbar.vue'
 import DesignerSidebar from './modules/designer-sidebar.vue'
 import ShortcutHelp from './modules/shortcut-help.vue'
@@ -66,12 +62,11 @@ const dataPanelOwner = computed(() => {
   const widget = widgets.value[widgetIndex.value]
   return widget ? widget.value.widgetId || 'index-' + widgetIndex.value : ''
 })
-// 当前激活组件右侧配置属性
 const widgetOptions = ref<Record<string, any>>({
   setup: [], // 配置
   data: [], // 数据
   position: [] // 坐标
-})
+}) // 当前激活组件右侧配置属性
 // 大屏根配置项（右侧「大屏设置」）：本设计器自己的一份，打开、导入大屏时由 usePersist 从默认配置深拷贝重建；
 // 不直接用 tools 里的 screenConfig，那是模块级共享对象，改写后会带到下一个打开的大屏
 const screenOptions = ref<Record<string, any>>(cloneDeep(getToolByCode('screen')!.options))
@@ -860,11 +855,11 @@ onBeforeUnmount(() => {
                   'background-clip': 'initial'
                 }"
                 @click.self="setOptionsOnClickScreen"
-                @drop="widgetOnDragged($event)"
-                @dragover="dragOver($event)"
-                @mousedown.self="handleCanvasMouseDown($event)"
-                @mouseup="handleCanvasMouseUp($event)"
-                @mousemove="handleCanvasMouseMove($event)"
+                @drop="widgetOnDragged"
+                @dragover="dragOver"
+                @mousedown.self="handleCanvasMouseDown"
+                @mouseup="handleCanvasMouseUp"
+                @mousemove="handleCanvasMouseMove"
               >
                 <div v-if="grade" class="bg-grid"></div>
                 <Widget

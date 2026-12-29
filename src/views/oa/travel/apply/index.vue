@@ -95,7 +95,6 @@ async function handleDelete(id: number) {
 /** 提交按钮操作 */
 async function handleSubmit(id: number) {
   try {
-    // 提交的二次确认
     await message.confirm('确认提交出差申请？')
   } catch {
     return
@@ -110,7 +109,6 @@ async function handleSubmit(id: number) {
 /** 撤回按钮操作 */
 async function handleCancel(id: number) {
   try {
-    // 撤回的二次确认
     await message.confirm('确认撤回当前单据？')
   } catch {
     return

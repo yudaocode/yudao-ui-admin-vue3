@@ -27,7 +27,7 @@ interface SummaryParam {
 
 const emit = defineEmits<{
   edit: [detail: HrmInsuranceMonthEmployeeRecordRespVO]
-}>() // 定义 edit 事件，用于打开编辑
+}>()
 
 const drawerVisible = ref(false) // 抽屉的是否展示
 const loading = ref(false) // 详情的加载中

@@ -75,10 +75,7 @@ export const DANGEROUS_FILE_EXTENSIONS = [
 
 export const MESSAGE_TIME_TIP_GAP_MS = 10 * 60 * 1000 // 消息之间渲染「时间分隔条」的阈值：10 分钟
 
-/**
- * 撤回菜单可见的时间窗：自己发送的消息超过这个时长就不能再撤回，菜单回退为「删除」
- */
-export const MESSAGE_RECALL_WINDOW_MS = 5 * 60 * 1000
+export const MESSAGE_RECALL_WINDOW_MS = 5 * 60 * 1000 // 消息可撤回的时长，超过后菜单回退为「删除」
 
 export const MESSAGE_MERGE_PREVIEW_LINES = 3 // 合并转发消息（MERGE 类型）气泡内预览的最大行数（对齐微信「聊天记录」气泡）
 

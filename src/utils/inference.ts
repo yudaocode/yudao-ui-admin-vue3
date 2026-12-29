@@ -1,4 +1,4 @@
-// copy to vben-admin
+/** 类型判断工具 */
 
 const toString = Object.prototype.toString
 
@@ -29,7 +29,7 @@ export const isEmpty = <T = unknown>(value?: T): boolean => {
     return value.size === 0
   }
 
-  // 比 Vben 窄：只把普通对象按键数判空，Date、RegExp 等不算空
+  // 只把普通对象按键数判空，Date、RegExp 等不算空
   if (isPlainObject(value)) {
     return Object.keys(value).length === 0
   }

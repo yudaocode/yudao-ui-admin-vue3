@@ -1,5 +1,5 @@
 <!--
-  极坐标柱：每行是「名称、数值」，整形见 core/charts/statChartData.ts 的 buildPolarBarData（数值不是数字的保留位置、柱子为空）。
+  极坐标柱：每行是「名称、数值」，整形见 core/charts/stat-chart-data.ts 的 buildPolarBarData（数值不是数字的保留位置、柱子为空）。
   方向：径向（每个名称占一个角度扇区，柱子从内向外）或环形（每个名称一圈，柱子沿圆周）。
   径向刻度默认放在 0° 方向并隐藏与柱子重叠的分隔线，避免刻度文字压在柱子上
 -->

@@ -1,4 +1,5 @@
-import { RouteLocationNormalizedLoaded, useRouter } from 'vue-router'
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { computed, nextTick, unref } from 'vue'
 
 import { useTagsViewStoreWithOut } from '@/store/modules/tagsView'

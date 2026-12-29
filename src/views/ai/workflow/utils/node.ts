@@ -114,7 +114,7 @@ function parseWorkflowStructuredSchema(schema?: string): Record<string, any> | u
   }
 }
 
-/** 校验结构化输出的 JSON Schema（规则同后端 AiWorkflowStructuredOutputUtils#validateSchema）；通过时返回 undefined */
+/** 校验结构化输出的 JSON Schema；通过时返回 undefined */
 export function validateWorkflowStructuredSchema(schema?: string): string | undefined {
   if (!schema?.trim()) {
     return 'JSON Schema 不能为空'

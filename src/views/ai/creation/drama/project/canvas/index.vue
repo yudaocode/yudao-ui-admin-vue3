@@ -10,6 +10,7 @@ import type {
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
 import type { AiModelRespVO } from '@/api/ai/model'
 
+import type { DramaCanvasDocument, DramaCanvasKind, DramaCanvasNode } from './canvas'
 import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { MiniMap } from '@vue-flow/minimap'
@@ -28,9 +29,6 @@ import {
   DRAMA_CANVAS_ADD_KINDS,
   DRAMA_CANVAS_ICONS,
   DRAMA_CANVAS_LABELS,
-  DramaCanvasDocument,
-  DramaCanvasKind,
-  DramaCanvasNode,
   cloneDramaCanvasNodes,
   emptyDramaCanvas,
   getDramaCanvasDownstreamKinds,

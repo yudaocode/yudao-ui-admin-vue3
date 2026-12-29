@@ -3,10 +3,9 @@ import type { ConfigEnv, UserConfig } from 'vite'
 import { loadEnv, normalizePath } from 'vite'
 import { createVitePlugins } from './build/vite'
 import { exclude, include } from './build/vite/optimize'
-// 当前执行node命令时文件夹的地址(工作目录)
-const root = process.cwd()
+const root = process.cwd() // 执行 node 命令时的工作目录
 
-// 路径查找
+/** 路径查找 */
 function pathResolve(dir: string) {
   return resolve(root, '.', dir)
 }

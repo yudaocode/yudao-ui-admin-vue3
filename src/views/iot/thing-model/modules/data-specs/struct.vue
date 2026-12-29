@@ -105,7 +105,7 @@ function resetForm() {
 }
 
 /** 校验 struct 不能为空 */
-const validateList: any = (_: any, __: any) => {
+function validateList(_: any, __: any): any {
   if (isEmpty(dataSpecsList.value)) {
     return Promise.reject(new Error('struct 不能为空'))
   }

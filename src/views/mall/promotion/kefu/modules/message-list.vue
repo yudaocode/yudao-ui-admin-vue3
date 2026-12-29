@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { ElScrollbar as ElScrollbarType } from 'element-plus'
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 import type {
   KeFuMessageListReqVO,
@@ -10,8 +11,6 @@ import type { Emoji } from './tools/emoji'
 
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import { ElScrollbar as ElScrollbarType } from 'element-plus'
-
 import {
   getKeFuMessageList,
   sendKeFuMessage,

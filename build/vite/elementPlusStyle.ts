@@ -20,7 +20,9 @@ export const createElementPlusStylePlugin = (env: Record<string, string> = {}): 
       return id === VIRTUAL_ID ? RESOLVED_VIRTUAL_ID : undefined
     },
     load(id) {
-      if (id !== RESOLVED_VIRTUAL_ID) return
+      if (id !== RESOLVED_VIRTUAL_ID) {
+        return
+      }
       return enabled ? "import 'element-plus/dist/index.css'\n" : 'export {}\n'
     }
   }

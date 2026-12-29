@@ -1,4 +1,4 @@
-import { FormItemRule } from 'element-plus'
+import type { FormItemRule } from 'element-plus'
 
 import { useI18n } from '@/hooks/web/useI18n'
 import { isEmail, isMobile } from '@/utils'
@@ -57,7 +57,7 @@ export const useValidator = () => {
   // 空值（''、null、undefined）不校验格式，是否必填交给 required
   const isEmptyValue = (val: unknown) => val === '' || val === null || val === undefined
 
-  // 手机号：空值通过
+  /** 手机号：空值通过 */
   const phone = (message?: string): FormItemRule => {
     return {
       validator: ((_, val) => {

@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 
 import NodeHandler from '../node-handler.vue'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
+import { NODE_DEFAULT_TEXT } from '../consts'
 import StartUserNodeConfig from '../nodes-config/start-user-node-config.vue'
 defineOptions({
   name: 'StartEventNode'
@@ -17,7 +18,6 @@ const props = defineProps({
 })
 const readonly = inject<Boolean>('readonly') // 是否只读
 const tasks = inject<Ref<any[]>>('tasks', ref([]))
-// 监控节点变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑
 const { showInput, blurEvent, clickTitle } = useNodeName2(
@@ -45,7 +45,7 @@ function nodeClick() {
 }
 
 // 任务的弹窗显示，用于只读模式
-const dialogVisible = ref(false) // 弹窗可见性
+const dialogVisible = ref(false)
 const title = ref<string | undefined>(undefined) // 弹窗标题
 const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
 </script>

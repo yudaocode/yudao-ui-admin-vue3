@@ -30,8 +30,7 @@ export function useScrollTo({
   callback
 }: ScrollToParams) {
   const isActiveRef = ref(false)
-  // 每帧推进 20ms，节奏与缓动不变
-  const increment = 20
+  const increment = 20 // 每帧推进 20ms
   let start = 0
   let change = 0
   let currentTime = 0
@@ -45,7 +44,7 @@ export function useScrollTo({
     }
   }
 
-  // 完成：精确落在 to，先结束状态再回调，回调内可再次 start
+  /** 完成：精确落在 to，先结束状态再回调，回调内可再次 start */
   function finish() {
     move(el, position, to)
     isActiveRef.value = false

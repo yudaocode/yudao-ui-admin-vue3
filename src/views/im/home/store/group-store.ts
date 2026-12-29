@@ -687,7 +687,7 @@ export const useGroupStore = defineStore('imGroupStore', {
         },
         db
       )
-      // 持久化到 IDB（fire-and-forget）
+      // 持久化到 IDB
       await this.saveGroupRecord(merged, db)
     },
 
@@ -1140,7 +1140,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       void this.fetchGroupMemberList(groupId, true, db).catch(() => undefined)
     },
 
-    /** 成员退群：退群者本人先把 self.status 置 DISABLE 再 removeGroup（保留状态语义 + 维持 groups 列表干净）；其他成员从本地列表移除 quitter */
+    /** 成员退群：退群者本人移除本地群关系；其他成员从本地列表移除退群者 */
     async applyGroupMemberQuitNotificationNow(
       groupId: number,
       payload: GroupNotificationPayload,
@@ -1155,7 +1155,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       }
     },
 
-    /** 成员被移出：被踢者本人先把 self.status 置 DISABLE 再 removeGroup；其他成员从本地列表移除被踢者 */
+    /** 成员被移出：被踢者本人移除本地群关系；其他成员从本地列表移除被踢者 */
     async applyGroupMemberKickNotificationNow(
       groupId: number,
       payload: GroupNotificationPayload,

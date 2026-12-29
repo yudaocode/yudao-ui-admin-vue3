@@ -3,8 +3,7 @@ import { getCurrentScope, onScopeDispose, watch } from 'vue'
 import { useAppStore } from '@/store/modules/app'
 
 const domSymbol = Symbol('watermark-dom')
-// 局部水印的实例序号，用于生成互不冲突的节点 id
-let localWatermarkSeed = 0
+let localWatermarkSeed = 0 // 局部水印的实例序号，用于生成互不冲突的节点 id
 
 /**
  * 水印
@@ -20,7 +19,7 @@ export function useWatermark(appendEl: HTMLElement | null = document.body) {
   const appStore = useAppStore()
   let watermarkStr = ''
 
-  // 移除水印节点：只移除 appendEl 下的节点，避免误删其它容器中的同 id 节点
+  /** 移除水印节点：只移除 appendEl 下的节点，避免误删其它容器中的同 id 节点 */
   const removeWatermark = () => {
     const domId = document.getElementById(id)
     if (domId && appendEl && domId.parentNode === appendEl) {

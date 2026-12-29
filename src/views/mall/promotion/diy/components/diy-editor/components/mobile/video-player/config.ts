@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 视频播放属性 */
 export interface VideoPlayerProperty {
@@ -13,7 +16,6 @@ export interface VideoPlayerStyle extends ComponentStyle {
   height: number // 视频高度
 }
 
-// 定义组件
 export const component = {
   id: 'VideoPlayer',
   name: '视频播放',
@@ -29,4 +31,4 @@ export const component = {
       height: 300
     } as VideoPlayerStyle
   }
-} as DiyComponent<VideoPlayerProperty>
+} as DiyComponent<VideoPlayerProperty> // 视频播放组件配置

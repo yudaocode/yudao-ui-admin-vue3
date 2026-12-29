@@ -14,8 +14,7 @@ export const isEmptyImageValue = (value: unknown) =>
   value === null || value === undefined || (typeof value === 'string' && !value.trim())
 
 const ABSOLUTE_URL_PATTERN = /^https?:\/\//i // http、https 完整地址
-/** 本站路径：单个 / 开头；// 或 /\ 开头是协议相对地址，不算 */
-const SITE_PATH_PATTERN = /^\/(?![/\\])/
+const SITE_PATH_PATTERN = /^\/(?![/\\])/ // 本站路径：单个 / 开头；// 或 /\ 开头是协议相对地址，不算
 
 /**
  * 转成可用于 img src 的地址：可信时返回解析后的完整地址，否则返回空串（规则见文件头）

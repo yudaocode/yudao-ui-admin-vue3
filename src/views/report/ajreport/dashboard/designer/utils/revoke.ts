@@ -130,8 +130,7 @@ export const describeChange = (before: WidgetSummary[] | null, after: WidgetSumm
 }
 
 export class Revoke {
-  // 历史记录
-  recordList: HistoryEntry[] = []
+  recordList: HistoryEntry[] = [] // 历史记录
 
   // 撤销记录，用于重做
   redoList: HistoryEntry[] = []

@@ -140,12 +140,7 @@ function handleCheckAll(checked: boolean) {
   list.value.forEach((seckillActivity) => handleCheckOne(checked, seckillActivity, false))
 }
 
-/**
- * 选中一行
- * @param checked 是否选中
- * @param seckillActivity 活动
- * @param isCalcCheckAll 是否计算全选
- */
+/** 选中一行 */
 function handleCheckOne(
   checked: boolean,
   seckillActivity: SeckillActivityVO,

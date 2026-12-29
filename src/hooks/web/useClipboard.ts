@@ -1,6 +1,6 @@
 import { getCurrentScope, onScopeDispose, ref } from 'vue'
 
-// 与上游 @/hooks/web/useClipboard 同名同返回结构：copy / text / copied / isSupported
+// 剪贴板复制，返回 copy / text / copied / isSupported
 // 只有真正写入成功才更新 text、copied；业务页面原有的 @vueuse/core useClipboard 不受影响
 
 interface UseClipboardOptions {
@@ -79,8 +79,7 @@ const useClipboard = (options: UseClipboardOptions = {}) => {
   const isSupported = ref(hasClipboardApi() || hasLegacyCopy())
 
   let timer: ReturnType<typeof setTimeout> | undefined
-  // 连续复制时，只让最后一次调用更新状态
-  let copyId = 0
+  let copyId = 0 // 连续复制时，只让最后一次调用更新状态
 
   const clearTimer = () => {
     if (timer !== undefined) {

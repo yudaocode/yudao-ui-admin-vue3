@@ -17,8 +17,7 @@ const props = withDefaults(
 )
 const emit = defineEmits(['change']) // 用户修改权限后触发
 
-// 字段权限配置：field、title、permission；子表单还有 children 子字段权限，permission 为空表示继承子表单
-const fieldsPermission = defineModel<Array<Record<string, any>>>({ required: true })
+const fieldsPermission = defineModel<Array<Record<string, any>>>({ required: true }) // 字段权限配置：field、title、permission；子表单还有 children 子字段权限，permission 为空表示继承子表单
 
 const PERMISSION_OPTIONS = [
   { label: '只读', value: BpmFieldPermissionType.READ },

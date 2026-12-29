@@ -1,11 +1,10 @@
 <!-- 页面顶部导航栏 -->
 <script setup lang="ts">
-import { StyleValue } from 'vue'
+import type { SearchProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/config'
+import type { StyleValue } from 'vue'
+import type { NavigationBarCellProperty, NavigationBarProperty } from './config'
 
 import SearchBar from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/index.vue'
-import { SearchProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/config'
-
-import { NavigationBarCellProperty, NavigationBarProperty } from './config'
 
 defineOptions({ name: 'NavigationBar' })
 
@@ -21,10 +20,9 @@ const bgStyle = computed(() => {
     background
   }
 })
-// 单元格列表
 const cellList = computed(() =>
   props.property._local?.previewMp ? props.property.mpCells : props.property.otherCells
-)
+) // 单元格列表
 // 单元格宽度
 const cellWidth = computed(() =>
   props.property._local?.previewMp ? (375 - 80 - 86) / 6 : (375 - 90) / 8

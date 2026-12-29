@@ -5,6 +5,7 @@ import type { PostSimpleRespVO } from '@/api/system/post'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 
+import type { SimpleFlowNode } from './consts'
 import { getForm } from '@/api/bpm/form'
 import { handleTree } from '@/utils/tree'
 import { getSimpleRoleList } from '@/api/system/role'
@@ -16,7 +17,7 @@ import { buildStatusOptions } from '@/utils/format'
 import { BpmModelFormType, BpmNodeIdEnum, BpmNodeTypeEnum } from '@/utils/constants'
 
 import SimpleProcessModel from './simple-process-model.vue'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
+import { NODE_DEFAULT_TEXT } from './consts'
 
 defineOptions({
   name: 'SimpleProcessDesigner'

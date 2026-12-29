@@ -3,11 +3,10 @@
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combination-activity'
 
+import type { PromotionCombinationProperty } from './config'
 import { getSpuList } from '@/api/mall/product/spu'
 import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combination-activity'
 import { formatFenToYuan, parseId, isIdType } from '@/utils'
-
-import { PromotionCombinationProperty } from './config'
 
 defineOptions({ name: 'PromotionCombination' })
 const props = defineProps<{ property: PromotionCombinationProperty }>()

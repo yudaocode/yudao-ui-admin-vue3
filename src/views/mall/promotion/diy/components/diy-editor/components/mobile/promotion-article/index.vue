@@ -2,9 +2,8 @@
 <script setup lang="ts">
 import type { ArticleRespVO } from '@/api/mall/promotion/article'
 
+import type { PromotionArticleProperty } from './config'
 import { getArticle } from '@/api/mall/promotion/article'
-
-import { PromotionArticleProperty } from './config'
 
 defineOptions({ name: 'PromotionArticle' })
 const props = defineProps<{ property: PromotionArticleProperty }>()

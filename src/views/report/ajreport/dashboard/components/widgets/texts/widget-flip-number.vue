@@ -1,8 +1,7 @@
 <!--
  * 数字翻牌器：显示一个数值，数值变化时变化的那几位做一次翻牌动画（CSS 3D 旋转，首次显示不翻）。
- * 参考竞品 DataReport 的 FlipNumber（数值变化触发翻牌，千分位和前后缀），按 AJ 现有组件结构自行实现：
  * 静态数据为一个数值；动态数据沿用文本组件的取数约定（chartType widget-text，字段用途「文本数字」），取第一行。
- * 格式化见 flipNumber.ts：支持小数位数、千分位、前后缀；空值、非数字显示 --
+ * 格式化见 flip-number.ts：支持小数位数、千分位、前后缀；空值、非数字显示 --
  !-->
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'

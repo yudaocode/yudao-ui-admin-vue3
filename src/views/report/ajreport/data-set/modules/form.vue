@@ -52,7 +52,7 @@ const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
 
-/** 参数行：key 仅用于前端，nameLocked 表示分页参数名不可改 */
+/** 参数行：nameLocked 表示分页参数名不可改 */
 type ParamRow = AjDataSetParam & { nameLocked?: boolean }
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
 type TransformRow = AjDataSetTransform & { key: number }

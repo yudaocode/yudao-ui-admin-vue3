@@ -271,7 +271,6 @@ function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
   const optionsData = props.value!.data // 数据类型 静态 or 动态
-  // 联动接收者逻辑结束
   optionsData.dataType === 'staticData'
     ? staticDataFn(optionsData.staticData)
     : dynamicDataFn(optionsData.refreshTime)

@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 营销文章属性 */
 export interface PromotionArticleProperty {
@@ -6,7 +9,6 @@ export interface PromotionArticleProperty {
   style: ComponentStyle // 组件样式
 }
 
-// 定义组件
 export const component = {
   id: 'PromotionArticle',
   name: '营销文章',
@@ -20,4 +22,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<PromotionArticleProperty>
+} as DiyComponent<PromotionArticleProperty> // 营销文章组件配置

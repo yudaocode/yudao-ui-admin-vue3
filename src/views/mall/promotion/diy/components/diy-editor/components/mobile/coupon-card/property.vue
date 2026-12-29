@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 
+import type { CouponCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
@@ -9,7 +10,6 @@ import { CouponTemplateTakeTypeEnum, PromotionDiscountTypeEnum } from '@/utils/c
 import { CouponSelect } from '@/views/mall/promotion/coupon/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { CouponCardProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 优惠券卡片属性面板

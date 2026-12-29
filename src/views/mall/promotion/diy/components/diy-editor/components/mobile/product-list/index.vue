@@ -3,10 +3,9 @@
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { ScrollbarInstance } from 'element-plus'
 
+import type { ProductListProperty } from './config'
 import { getSpuList } from '@/api/mall/product/spu'
 import { formatFenToYuan } from '@/utils'
-
-import { ProductListProperty } from './config'
 
 defineOptions({ name: 'ProductList' })
 const props = defineProps<{ property: ProductListProperty }>()

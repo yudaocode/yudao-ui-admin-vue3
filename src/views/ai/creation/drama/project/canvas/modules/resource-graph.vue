@@ -4,18 +4,14 @@ import type { Connection } from '@vue-flow/core'
 
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
 
+import type { DramaResourceKind } from '../canvas'
 import { Handle, MarkerType, Position, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 
 import { updateDramaStoryboard } from '@/api/ai/creation/drama/storyboard'
 import { isAiDramaRunning } from '@/utils/constants'
 
-import {
-  DRAMA_RESOURCE_LABELS,
-  DramaResourceKind,
-  bindDramaResource,
-  buildDramaResourceGraph
-} from '../canvas'
+import { DRAMA_RESOURCE_LABELS, bindDramaResource, buildDramaResourceGraph } from '../canvas'
 
 defineOptions({ name: 'AiDramaResourceGraph' })
 

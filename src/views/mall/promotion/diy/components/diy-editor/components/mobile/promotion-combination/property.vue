@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combination-activity'
 
+import type { PromotionCombinationProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import { getCombinationActivityPage } from '@/api/mall/promotion/combination/combination-activity'
@@ -8,7 +9,6 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { CombinationShowcase } from '@/views/mall/promotion/combination/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { PromotionCombinationProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 拼团属性面板

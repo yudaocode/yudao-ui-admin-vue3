@@ -36,7 +36,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
   change: [value: HrmEmployeeRespVO | HrmEmployeeRespVO[] | undefined]
-}>() // 定义 modelValue 更新和 change 事件
+}>()
 
 const dialogRef = ref<InstanceType<typeof HrmEmployeeSelectDialog>>() // 员工选择弹窗 Ref
 const hovering = ref(false) // 鼠标是否悬停

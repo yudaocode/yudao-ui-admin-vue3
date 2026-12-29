@@ -117,8 +117,7 @@ export interface MentionCandidate {
 /** URL 锚定正则；终止于空白、中文、@（避免吞掉下一个 mention）、< > " '（防 HTML / 引号串入）；y 标志走 sticky 匹配，省 text.slice */
 const URL_STICKY_REGEX = /(https?:\/\/[^\s一-龥@<>"']+|www\.[^\s一-龥@<>"']+)/iy
 
-/** URL 末尾常见标点剔除，避免吞掉句末中英文标点 */
-const URL_TRAILING_PUNCTUATION = /[.,!?;:)\]、，。！？；：）】]+$/
+const URL_TRAILING_PUNCTUATION = /[.,!?;:)\]、，。！？；：）】]+$/ // URL 末尾要剔除的标点，避免吞掉句末标点
 
 const URL_MIN_LENGTH = 6 // 最短 URL：`www.ab` / `http:/` 这种孤段不算链接
 

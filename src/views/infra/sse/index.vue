@@ -27,8 +27,7 @@ const reconnectCount = ref(0)
 const now = ref(Date.now()) // 当前时间，用于计算连接时长
 let timer: ReturnType<typeof setInterval> | undefined
 
-/** 客户端编号：每个标签页一个，保存在 sessionStorage，同一标签页重连时服务端替换旧连接 */
-const CLIENT_ID_KEY = 'yudao.sse.client-id'
+const CLIENT_ID_KEY = 'yudao.sse.client-id' // 客户端编号的缓存键：每个标签页一个，重连时服务端替换旧连接
 
 /** 获取当前标签页的客户端编号 */
 function getClientId() {

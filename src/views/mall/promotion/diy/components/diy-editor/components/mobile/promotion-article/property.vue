@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import type { PromotionArticleProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import { ArticleSelect } from '@/views/mall/promotion/article/components'
 
-import { PromotionArticleProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 营销文章属性面板

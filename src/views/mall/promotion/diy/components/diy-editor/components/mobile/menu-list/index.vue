@@ -1,6 +1,6 @@
 <!-- 列表导航 -->
 <script setup lang="ts">
-import { MenuListProperty } from './config'
+import type { MenuListProperty } from './config'
 defineOptions({ name: 'MenuList' })
 defineProps<{ property: MenuListProperty }>()
 </script>

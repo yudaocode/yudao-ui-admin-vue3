@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { DescriptionsSchema } from './types'
 
-import { FunctionalComponent, VNodeChild } from 'vue'
+import type { FunctionalComponent, VNodeChild } from 'vue'
 
 import { get } from '@/utils'
 import { formatDate } from '@/utils/date'

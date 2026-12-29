@@ -8,7 +8,7 @@ defineOptions({ name: 'FilePreviewDialog' })
 
 const messages = useFilePreviewMessages()
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false)
 const previewOptions = ref<FilePreviewOptions>() // 当前预览的文件
 
 const title = computed(() => previewOptions.value?.fileName || messages.value.dialogTitle)

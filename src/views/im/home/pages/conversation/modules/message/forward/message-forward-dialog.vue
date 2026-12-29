@@ -280,8 +280,8 @@ async function handleCreateGroupAndSend() {
   }
 }
 
+/** 供父组件打开转发弹窗 */
 defineExpose({
-  /** 打开转发弹窗：reset → 灌参 → visible=true */
   open(opts: { mode: ImForwardModeValue; messages: Message[]; sourceConversation: Conversation }) {
     state.mode = opts.mode
     state.messages = opts.messages

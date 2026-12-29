@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 商品栏属性 */
 export interface ProductListProperty {
@@ -23,7 +26,6 @@ export interface ProductListFieldProperty {
   color: string // 颜色
 }
 
-// 定义组件
 export const component = {
   id: 'ProductList',
   name: '商品栏',
@@ -47,4 +49,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<ProductListProperty>
+} as DiyComponent<ProductListProperty> // 商品栏组件配置

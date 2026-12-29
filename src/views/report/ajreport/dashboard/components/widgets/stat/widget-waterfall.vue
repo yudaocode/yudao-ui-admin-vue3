@@ -1,5 +1,5 @@
 <!--
-  瀑布图：静态数据、动态数据都是「名称、数值、类型（可选）」的行，累计规则见 core/charts/statChartData.ts 的 buildWaterfallData
+  瀑布图：静态数据、动态数据都是「名称、数值、类型（可选）」的行，累计规则见 core/charts/stat-chart-data.ts 的 buildWaterfallData
   （首行期初、增减累计、合计柱、自动追加期末）。透明垫底系列 + 正、负两段堆叠，累计跨过 0 时也画在正确位置
 -->
 <script lang="ts" setup>

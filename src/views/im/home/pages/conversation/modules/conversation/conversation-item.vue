@@ -66,7 +66,6 @@ const lastSenderDisplayName = computed(() => {
   )
 }) // 实时计算，算不出时用会话里的快照兜底
 
-/** 群聊 + 有最后发送者 + 最后一条是普通消息时，显示发送者前缀（FRIEND_* / GROUP_* / RECALL / 草稿态不带前缀） */
 const showSendName = computed(() => {
   if (draft.value) {
     return false
@@ -79,7 +78,7 @@ const showSendName = computed(() => {
   }
   const lastType = props.conversation.lastMessageType
   return lastType != null && isNormalMessage(lastType)
-})
+}) // 是否显示发送者前缀：群聊里最后一条是普通消息时显示，草稿态不显示
 
 const lastContentDisplay = computed(() => {
   if (draft.value) {

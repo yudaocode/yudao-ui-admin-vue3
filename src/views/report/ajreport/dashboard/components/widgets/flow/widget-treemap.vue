@@ -1,5 +1,5 @@
 <!--
-  矩形树图：静态数据、动态数据都是「路径、数值」的行，路径用 / 分隔各级，整形规则见 core/charts/flowChartData.ts
+  矩形树图：静态数据、动态数据都是「路径、数值」的行，路径用 / 分隔各级，整形规则见 core/charts/flow-chart-data.ts
   （同一路径相加，父级为自身数值与子级之和）。排序交给 ECharts 的 sort
 -->
 <script lang="ts" setup>

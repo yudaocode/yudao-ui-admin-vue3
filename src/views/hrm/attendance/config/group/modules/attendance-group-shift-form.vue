@@ -9,7 +9,7 @@ defineOptions({ name: 'HrmAttendanceGroupShiftForm' })
 
 const emit = defineEmits<{ confirm: [shift: HrmAttendanceShift] }>() // 定义组件事件
 
-const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogVisible = ref(false)
 const title = ref('') // 弹窗的标题
 const formData = ref<HrmAttendanceShift>(createDefaultShift()) // 表单数据
 const formRef = ref<FormInstance>() // 表单 Ref
