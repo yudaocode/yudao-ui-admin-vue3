@@ -65,8 +65,8 @@ function openPreview(data: LmsCertificateTemplateSaveReqVO) {
     userName: '张三',
     courseTitle: '示例课程',
     templateSnapshot: data,
-    issueTime: now.getTime(),
-    expireTime: new Date(now).setFullYear(now.getFullYear() + 1)
+    issueTime: now,
+    expireTime: new Date(now.getFullYear() + 1, now.getMonth(), now.getDate())
   }
   dialogVisible.value = true
 }

@@ -6,7 +6,7 @@ import type { LmsCourseLessonRespVO } from '@/api/lms/course/lesson'
 
 import { getCourse } from '@/api/lms/course'
 import { getChapterList } from '@/api/lms/course/chapter'
-import { previewLesson } from '@/api/lms/course/lesson'
+import { getLessonPreview } from '@/api/lms/course/lesson'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { LMS_DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils'
@@ -31,15 +31,14 @@ async function handleSelect(id: number) {
   lesson.value = undefined
   loading.value = true
   try {
-    const data = await previewLesson(id)
-    // 加载期间已切换课时的，丢弃旧结果
-    if (lessonId.value === id) {
-      lesson.value = data
+    const data = await getLessonPreview(id)
+    if (!data) {
+      message.warning('课时不存在或已删除')
+      return
     }
+    lesson.value = data
   } finally {
-    if (lessonId.value === id) {
-      loading.value = false
-    }
+    loading.value = false
   }
 }
 
@@ -56,8 +55,19 @@ onMounted(async () => {
     handleClose()
     return
   }
-  course.value = await getCourse(courseId)
-  chapters.value = await getChapterList(courseId)
+  loading.value = true
+  try {
+    const data = await getCourse(courseId)
+    if (!data) {
+      message.error('课程不存在或已删除')
+      handleClose()
+      return
+    }
+    course.value = data
+    chapters.value = await getChapterList(courseId)
+  } finally {
+    loading.value = false
+  }
   const firstLesson = chapters.value.flatMap((chapter) => chapter.lessons)[0]
   if (firstLesson) {
     await handleSelect(firstLesson.id)

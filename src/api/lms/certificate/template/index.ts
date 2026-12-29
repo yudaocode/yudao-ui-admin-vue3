@@ -26,7 +26,7 @@ export interface LmsCertificateTemplateRespVO {
   sealUrl?: string // 公章地址
   signatureUrl?: string // 签名地址
   signerName?: string // 签发人姓名及职务
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询证书模板列表 */
@@ -39,7 +39,7 @@ export const getCertificateTemplateList = async (name?: string) => {
 
 /** 查询证书模板 */
 export const getCertificateTemplate = async (id: number) => {
-  return await request.get<LmsCertificateTemplateRespVO>({
+  return await request.get<LmsCertificateTemplateRespVO | null>({
     url: '/lms/certificate-template/get?id=' + id
   })
 }

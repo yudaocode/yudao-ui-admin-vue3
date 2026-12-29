@@ -1,8 +1,10 @@
 <!-- 学员作业提交面板 -->
 <script lang="ts" setup>
-import type { LmsPortalHomeworkRespVO } from '@/api/lms/portal/learn'
+import type { FormInstance, FormRules } from 'element-plus'
 
-import { getMyHomework, submitHomework } from '@/api/lms/portal/learn'
+import type { LmsPortalHomeworkRespVO } from '@/api/lms/portal/homework'
+
+import { getMyHomework, submitHomework } from '@/api/lms/portal/homework'
 import { FileUpload } from '@/components/upload'
 import { HomeworkHistory } from '@/views/lms/teaching/components'
 import { buildAttachment } from '@/views/lms/utils'
@@ -16,6 +18,20 @@ const message = useMessage()
 const loading = ref(false)
 const homework = ref<LmsPortalHomeworkRespVO>()
 const formData = ref<{ content: string; urls: string[] }>({ content: '', urls: [] })
+const formRules = reactive<FormRules>({
+  content: [
+    {
+      validator: (_rule, value, callback) =>
+        callback(
+          /\S/.test(value) || formData.value.urls.length > 0
+            ? undefined
+            : new Error('请填写作业内容或上传附件')
+        ),
+      trigger: 'blur'
+    }
+  ]
+})
+const formRef = ref<FormInstance>()
 const fileSizeMap = new Map<string, number>() // 附件大小，键为文件访问地址
 
 /** 加载作业 */
@@ -38,9 +54,9 @@ function handleFileSizeChange(fileSize?: number) {
 
 /** 提交作业 */
 async function submitForm() {
-  const content = formData.value.content.trim()
-  if (!content && !formData.value.urls.length) {
-    message.warning('请填写作业内容或上传附件')
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
   loading.value = true
@@ -49,7 +65,7 @@ async function submitForm() {
     await submitHomework({
       enrollmentId: props.enrollmentId,
       lessonId: props.lessonId,
-      content,
+      content: formData.value.content,
       attachments: formData.value.urls.map((url) => ({
         ...buildAttachment(url),
         fileSize: fileSizeMap.get(url)
@@ -77,26 +93,42 @@ onMounted(getDetail)
       <ElDivider content-position="left">
         {{ homework.latest ? '重新提交' : '提交作业' }}
       </ElDivider>
-      <ElInput
-        v-model="formData.content"
-        :rows="6"
-        class="mb-12px"
-        maxlength="20000"
-        placeholder="请输入作业内容"
-        show-word-limit
-        type="textarea"
-      />
-      <FileUpload
-        :accept="['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'jpg', 'jpeg', 'png']"
-        :max-number="10"
-        :max-size="50"
-        :model-value="formData.urls"
-        @update:file-size="handleFileSizeChange"
-        @update:model-value="(value) => (formData.urls = value as string[])"
-      />
-      <ElButton :disabled="loading" class="mt-12px" type="primary" @click="submitForm">
-        提交作业
-      </ElButton>
+      <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+        <ElFormItem label="作业内容" prop="content">
+          <ElInput
+            v-model="formData.content"
+            :rows="6"
+            maxlength="20000"
+            placeholder="请输入作业内容"
+            show-word-limit
+            type="textarea"
+          />
+        </ElFormItem>
+        <ElFormItem label="作业附件" prop="urls">
+          <FileUpload
+            v-model="formData.urls"
+            :accept="[
+              'pdf',
+              'doc',
+              'docx',
+              'xls',
+              'xlsx',
+              'ppt',
+              'pptx',
+              'zip',
+              'jpg',
+              'jpeg',
+              'png'
+            ]"
+            :max-number="10"
+            :max-size="50"
+            @update:file-size="handleFileSizeChange"
+          />
+        </ElFormItem>
+        <ElFormItem>
+          <ElButton :disabled="loading" type="primary" @click="submitForm">提交作业</ElButton>
+        </ElFormItem>
+      </ElForm>
     </template>
   </div>
 </template>

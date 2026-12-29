@@ -1,13 +1,13 @@
 <!-- 作业批改列表页 -->
 <script lang="ts" setup>
-// TODO @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；
+// TODO DONE @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；已改为 teaching/homework/index.vue，批改弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type { LmsHomeworkRespVO, LmsTeachingHomeworkPageReqVO } from '@/api/lms/teaching/homework'
 
 import { getTeachingHomeworkPage } from '@/api/lms/teaching/homework'
-import { LMS_DICT_TYPE, LmsHomeworkStatus } from '@/utils/constants'
-import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
+import { LMS_DICT_TYPE, LmsHomeworkLatestOptions, LmsHomeworkStatus } from '@/utils/constants'
+import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
@@ -114,8 +114,12 @@ onMounted(handleQuery)
       </ElFormItem>
       <ElFormItem label="提交轮次" prop="latest">
         <ElSelect v-model="queryParams.latest" class="!w-240px" placeholder="请选择提交轮次">
-          <ElOption :value="true" label="仅最新一轮" />
-          <ElOption :value="false" label="历史轮次" />
+          <ElOption
+            v-for="item in LmsHomeworkLatestOptions"
+            :key="item.label"
+            :label="item.label"
+            :value="item.value"
+          />
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="提交时间" prop="submitTime">
@@ -167,17 +171,19 @@ onMounted(handleQuery)
       <ElTableColumn align="center" label="轮次" width="90">
         <template #default="{ row }">第 {{ row.attemptIndex }} 次</template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="提交时间" width="170">
-        <template #default="{ row }">{{ formatDateTime(row.submitTime) }}</template>
-      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="提交时间"
+        prop="submitTime"
+        width="170"
+      />
       <ElTableColumn align="center" label="状态" width="90">
         <template #default="{ row }">
           <DictTag :type="LMS_DICT_TYPE.HOMEWORK_STATUS" :value="row.status" />
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="得分" width="70">
-        <template #default="{ row }">{{ row.score ?? '-' }}</template>
-      </ElTableColumn>
+      <ElTableColumn align="center" label="得分" prop="score" width="70" />
       <ElTableColumn align="center" label="批改人" prop="graderNickname" width="100" />
       <ElTableColumn align="center" fixed="right" label="操作" width="90">
         <template #default="{ row }">

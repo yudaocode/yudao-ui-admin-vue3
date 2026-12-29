@@ -5,7 +5,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { LmsPlanSaveReqVO } from '@/api/lms/plan'
 
 import { createPlan, getPlan, updatePlan } from '@/api/lms/plan'
-import { Tinymce } from '@/components/tinymce'
 import { ImageUpload } from '@/components/upload'
 import {
   LMS_DICT_TYPE,
@@ -91,12 +90,15 @@ async function open(id?: number) {
   formLoading.value = true
   try {
     const plan = await getPlan(id)
-    locked.value = plan.status !== LmsPlanStatus.DRAFT
-    formData.value = {
-      ...plan,
-      categoryId: plan.categoryId || undefined,
-      scopeIds: plan.scopeIds ?? []
+    if (!plan) {
+      message.error('培训计划不存在或已删除')
+      dialogVisible.value = false
+      return
     }
+    locked.value = plan.status !== LmsPlanStatus.DRAFT
+    formData.value = plan
+    // 分类为 0 表示未分类，回显时置空
+    formData.value.categoryId = plan.categoryId || undefined
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -132,7 +134,6 @@ async function submitForm() {
     }
     message.success('操作成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
@@ -363,7 +364,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="24">
           <ElFormItem label="图文详情" prop="content">
-            <Tinymce v-model="formData.content" :height="300" />
+            <Editor v-model="formData.content" :height="300" />
           </ElFormItem>
         </ElCol>
       </ElRow>

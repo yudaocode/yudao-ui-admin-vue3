@@ -4,7 +4,7 @@ import type { LmsCourseRespVO } from '@/api/lms/course'
 import type { LmsPlanRespVO } from '@/api/lms/plan'
 import type { LmsPlanCourseRespVO } from '@/api/lms/plan/course'
 
-import { getPlanCourseList, savePlanCourseList } from '@/api/lms/plan/course'
+import { getPlanCourseList, updatePlanCourseList } from '@/api/lms/plan/course'
 import { LMS_DICT_TYPE, LmsCourseStatus, LmsPlanStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
@@ -77,7 +77,7 @@ async function handleSave() {
   }
   loading.value = true
   try {
-    await savePlanCourseList({
+    await updatePlanCourseList({
       planId: props.plan.id,
       courses: list.value.map((item) => ({
         courseId: item.courseId,
@@ -133,7 +133,7 @@ onMounted(getList)
           type="datetime"
           value-format="x"
         />
-        <span v-else>{{ formatDateTime(row.deadlineTime, '-') }}</span>
+        <span v-else>{{ formatDateTime(row.deadlineTime) }}</span>
       </template>
     </ElTableColumn>
     <ElTableColumn v-if="editable" align="center" label="操作" width="160">

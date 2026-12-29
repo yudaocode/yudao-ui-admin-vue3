@@ -1,4 +1,4 @@
-<!-- 培训计划详情抽屉 -->
+<!-- 培训计划详情弹窗 -->
 <script lang="ts" setup>
 import type { LmsPlanRespVO } from '@/api/lms/plan'
 
@@ -13,16 +13,18 @@ import PlanUser from './plan-user.vue'
 defineOptions({ name: 'LmsPlanDetail' })
 const emit = defineEmits<{ change: [] }>()
 
-const drawerVisible = ref(false)
+const message = useMessage()
+
+const dialogVisible = ref(false)
 const loading = ref(false)
 const activeTab = ref('info')
-const plan = ref<LmsPlanRespVO>()
+const detailData = ref<LmsPlanRespVO>()
 
 /** 打开详情 */
 async function open(id: number) {
-  drawerVisible.value = true
+  dialogVisible.value = true
   activeTab.value = 'info'
-  plan.value = undefined
+  detailData.value = undefined
   await getDetail(id)
 }
 
@@ -30,7 +32,16 @@ async function open(id: number) {
 async function getDetail(id: number) {
   loading.value = true
   try {
-    plan.value = await getPlan(id)
+    const data = await getPlan(id)
+    if (!data) {
+      message.error('培训计划不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
+    detailData.value = data
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     loading.value = false
   }
@@ -38,66 +49,77 @@ async function getDetail(id: number) {
 
 /** 课程、学员或排课变更后，刷新计划与列表 */
 async function handleChange() {
-  await getDetail(plan.value!.id)
   emit('change')
+  await getDetail(detailData.value!.id)
 }
 
-/** 供父组件打开详情 */
+/** 供父组件打开培训计划详情弹窗 */
 defineExpose({ open })
 </script>
 
 <template>
-  <ElDrawer v-model="drawerVisible" :title="plan?.name || '培训计划'" destroy-on-close size="75%">
+  <Dialog
+    v-model="dialogVisible"
+    :title="detailData?.name || '培训计划'"
+    max-height="72vh"
+    scroll
+    width="80%"
+  >
     <div v-loading="loading" class="min-h-200px" data-testid="lms-plan-detail-tabs">
-      <ElTabs v-if="plan" v-model="activeTab">
+      <ElTabs v-if="detailData" v-model="activeTab">
         <ElTabPane label="基本信息" name="info">
           <ElDescriptions :column="2" border>
             <ElDescriptionsItem label="计划状态">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_STATUS" :value="plan.status" />
+              <DictTag :type="LMS_DICT_TYPE.PLAN_STATUS" :value="detailData.status" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="培训方式">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="plan.trainMode" />
+              <DictTag :type="LMS_DICT_TYPE.PLAN_TRAIN_MODE" :value="detailData.trainMode" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="培训时间">
-              {{ formatDateTime(plan.startTime) }} 至 {{ formatDateTime(plan.endTime) }}
+              {{ formatDateTime(detailData.startTime) }} 至 {{ formatDateTime(detailData.endTime) }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="报名截止">
-              {{ formatDateTime(plan.enrollEndTime, '-') }}
+              {{ formatDateTime(detailData.enrollEndTime) }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="入班方式">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_JOIN_MODE" :value="plan.joinMode" />
+              <DictTag :type="LMS_DICT_TYPE.PLAN_JOIN_MODE" :value="detailData.joinMode" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="人群范围">
-              <DictTag :type="LMS_DICT_TYPE.PLAN_SCOPE_TYPE" :value="plan.scopeType" />
+              <DictTag :type="LMS_DICT_TYPE.PLAN_SCOPE_TYPE" :value="detailData.scopeType" />
             </ElDescriptionsItem>
             <ElDescriptionsItem label="人数 / 名额">
-              {{ plan.enrolledCount }} / {{ plan.maxCount || '不限' }}
+              {{ detailData.enrolledCount }} / {{ detailData.maxCount || '不限' }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="负责人">
-              {{ plan.ownerUserNickname }}（{{ plan.deptName || '无部门' }}）
+              {{ detailData.ownerUserNickname }}
+              <template v-if="detailData.deptName">（{{ detailData.deptName }}）</template>
             </ElDescriptionsItem>
             <ElDescriptionsItem :span="2" label="必修课按序">
-              {{ plan.enforceCourseOrder ? '是' : '否' }}
+              {{ detailData.enforceCourseOrder ? '是' : '否' }}
             </ElDescriptionsItem>
             <ElDescriptionsItem :span="2" label="简介">
-              {{ plan.description || '-' }}
+              {{ detailData.description }}
             </ElDescriptionsItem>
             <ElDescriptionsItem :span="2" label="班务公告">
-              <span class="whitespace-pre-wrap">{{ plan.notice || '-' }}</span>
+              <span class="whitespace-pre-wrap">{{ detailData.notice }}</span>
             </ElDescriptionsItem>
           </ElDescriptions>
-          <div v-if="plan.content" v-dompurify-html="plan.content" class="mt-16px"></div>
+          <div
+            v-if="detailData.content"
+            v-dompurify-html="detailData.content"
+            class="mt-16px"
+          ></div>
         </ElTabPane>
         <ElTabPane label="课程" lazy name="course">
-          <PlanCourse :plan="plan" @change="handleChange" />
+          <PlanCourse :plan="detailData" @change="handleChange" />
         </ElTabPane>
         <ElTabPane label="学员" lazy name="user">
-          <PlanUser :plan="plan" @change="handleChange" />
+          <PlanUser :plan="detailData" @change="handleChange" />
         </ElTabPane>
         <ElTabPane label="排课" lazy name="schedule">
-          <PlanSchedule :plan="plan" @change="handleChange" />
+          <PlanSchedule :plan="detailData" @change="handleChange" />
         </ElTabPane>
       </ElTabs>
     </div>
-  </ElDrawer>
+  </Dialog>
 </template>

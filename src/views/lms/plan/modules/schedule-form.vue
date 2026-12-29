@@ -3,14 +3,13 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { LmsPlanRespVO } from '@/api/lms/plan'
-import type { LmsPlanCourseRespVO } from '@/api/lms/plan/course'
 import type { LmsPlanScheduleRespVO, LmsPlanScheduleSaveReqVO } from '@/api/lms/plan/schedule'
 
-import { getPlanCourseList } from '@/api/lms/plan/course'
 import { createPlanSchedule, updatePlanSchedule } from '@/api/lms/plan/schedule'
 import { LMS_DICT_TYPE, LmsPlanScheduleType } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
+import { PlanCourseSelect } from '@/views/lms/plan/components'
 
 defineOptions({ name: 'LmsPlanScheduleForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -20,8 +19,23 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}排课`)
 const formLoading = ref(false)
-const courseList = ref<LmsPlanCourseRespVO[]>([])
-const formData = ref<Partial<LmsPlanScheduleSaveReqVO>>({})
+const defaultData: Partial<LmsPlanScheduleSaveReqVO> = {
+  planId: undefined,
+  courseId: undefined,
+  title: '',
+  type: LmsPlanScheduleType.OFFLINE,
+  required: true,
+  startTime: undefined,
+  endTime: undefined,
+  lecturerId: undefined,
+  location: '',
+  livePlatform: '',
+  joinUrl: '',
+  signInStartTime: undefined,
+  signInEndTime: undefined,
+  lateMinutes: 0
+}
+const formData = ref<Partial<LmsPlanScheduleSaveReqVO>>({ ...defaultData })
 const formRules = computed<FormRules>(() => ({
   title: [{ required: true, whitespace: true, message: '日程标题不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '排课类型不能为空', trigger: 'change' }],
@@ -57,32 +71,19 @@ const formRules = computed<FormRules>(() => ({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(plan: LmsPlanRespVO, schedule?: LmsPlanScheduleRespVO) {
-  formData.value = schedule
-    ? {
-        ...schedule,
-        courseId: schedule.courseId || undefined,
-        lecturerId: schedule.lecturerId || undefined
-      }
-    : {
-        planId: plan.id,
-        courseId: undefined,
-        title: '',
-        type: LmsPlanScheduleType.OFFLINE,
-        required: true,
-        startTime: undefined,
-        endTime: undefined,
-        lecturerId: undefined,
-        location: '',
-        livePlatform: '',
-        joinUrl: '',
-        signInStartTime: undefined,
-        signInEndTime: undefined,
-        lateMinutes: 0
-      }
-  formRef.value?.clearValidate()
+function open(plan: LmsPlanRespVO, schedule?: LmsPlanScheduleRespVO) {
+  resetForm()
+  if (schedule) {
+    // 关联课程、讲师为 0 表示无，回显时置空
+    formData.value = {
+      ...schedule,
+      courseId: schedule.courseId || undefined,
+      lecturerId: schedule.lecturerId || undefined
+    }
+  } else {
+    formData.value.planId = plan.id
+  }
   dialogVisible.value = true
-  courseList.value = await getPlanCourseList(plan.id)
 }
 
 /** 提交表单 */
@@ -111,11 +112,16 @@ async function submitForm() {
     }
     message.success('操作成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */
@@ -123,13 +129,13 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="title" width="800">
+  <Dialog v-model="dialogVisible" :title="title" append-to-body width="800">
     <ElForm
       ref="formRef"
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="100px"
+      label-width="130px"
     >
       <ElRow :gutter="16">
         <ElCol :span="24">
@@ -186,14 +192,12 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="关联课程" prop="courseId">
-            <ElSelect v-model="formData.courseId" clearable placeholder="请选择关联课程">
-              <ElOption
-                v-for="item in courseList"
-                :key="item.courseId"
-                :label="item.courseName"
-                :value="item.courseId"
-              />
-            </ElSelect>
+            <PlanCourseSelect
+              v-model="formData.courseId"
+              :plan-id="formData.planId"
+              class="!w-full"
+              placeholder="请选择关联课程"
+            />
           </ElFormItem>
         </ElCol>
         <template v-if="formData.type === LmsPlanScheduleType.LIVE">
@@ -222,10 +226,13 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="签到开放" prop="signInStartTime">
+            <template #label>
+              <Tooltip message="为空时，使用开始前 30 分钟" title="签到开放" />
+            </template>
             <ElDatePicker
               v-model="formData.signInStartTime"
               class="!w-full"
-              placeholder="默认开始前 30 分钟"
+              placeholder="请选择签到开放时间"
               type="datetime"
               value-format="x"
             />
@@ -233,24 +240,27 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="签到关闭" prop="signInEndTime">
+            <template #label>
+              <Tooltip message="为空时，使用结束时间" title="签到关闭" />
+            </template>
             <ElDatePicker
               v-model="formData.signInEndTime"
               class="!w-full"
-              placeholder="默认结束时间"
+              placeholder="请选择签到关闭时间"
               type="datetime"
               value-format="x"
             />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
-          <ElFormItem label="迟到宽限" prop="lateMinutes">
+          <ElFormItem label="迟到宽限（分钟）" prop="lateMinutes">
             <ElInputNumber
               v-model="formData.lateMinutes"
               :min="0"
               :precision="0"
+              class="!w-full"
               controls-position="right"
             />
-            <span class="ml-8px">分钟</span>
           </ElFormItem>
         </ElCol>
       </ElRow>

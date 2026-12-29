@@ -154,7 +154,7 @@ onMounted(handleQuery)
           <ElFormItem label="课程名称" prop="name">
             <ElInput
               v-model="queryParams.name"
-              class="!w-200px"
+              class="!w-240px"
               clearable
               placeholder="请输入课程名称"
               @keyup.enter="handleQuery"
@@ -164,13 +164,13 @@ onMounted(handleQuery)
             <LecturerSelect
               v-model="queryParams.lecturerId"
               :disable-inactive="false"
-              class="!w-200px"
+              class="!w-240px"
             />
           </ElFormItem>
           <ElFormItem label="课程状态" prop="status">
             <ElSelect
               v-model="queryParams.status"
-              class="!w-200px"
+              class="!w-240px"
               clearable
               placeholder="请选择课程状态"
             >
@@ -226,7 +226,7 @@ onMounted(handleQuery)
           </ElTableColumn>
           <ElTableColumn align="center" label="分类" min-width="110" prop="categoryName" />
           <ElTableColumn align="center" label="讲师" min-width="120">
-            <template #default="{ row }">{{ row.lecturerNames?.join('、') || '-' }}</template>
+            <template #default="{ row }">{{ row.lecturerNames?.join('、') }}</template>
           </ElTableColumn>
           <ElTableColumn align="center" label="课时" prop="lessonCount" width="70" />
           <ElTableColumn align="center" label="学分" prop="credit" width="70" />

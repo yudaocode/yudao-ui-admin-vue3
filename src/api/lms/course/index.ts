@@ -64,16 +64,13 @@ export interface LmsCourseUpdateStatusReqVO {
   status: number // 课程状态，参见 LmsCourseStatus 枚举
 }
 
-/** LMS 课程大纲排序 - 章节 */
-export interface LmsCourseOutlineSortReqVOChapter {
-  id: number // 章节编号
-  lessonIds: number[] // 课时编号列表，按显示顺序排列
-}
-
 /** LMS 课程大纲排序 Request VO */
 export interface LmsCourseOutlineSortReqVO {
   courseId: number // 课程编号
-  chapters: LmsCourseOutlineSortReqVOChapter[] // 章节列表，按显示顺序排列
+  chapters: {
+    id: number // 章节编号
+    lessonIds: number[] // 课时编号列表，按显示顺序排列
+  }[] // 章节列表，按显示顺序排列
 }
 
 /** 查询课程分页 */
@@ -83,7 +80,7 @@ export const getCoursePage = async (params: LmsCoursePageReqVO) => {
 
 /** 查询课程 */
 export const getCourse = async (id: number) => {
-  return await request.get<LmsCourseRespVO>({ url: '/lms/course/get?id=' + id })
+  return await request.get<LmsCourseRespVO | null>({ url: '/lms/course/get?id=' + id })
 }
 
 /** 新增课程 */

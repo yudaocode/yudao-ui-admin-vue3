@@ -15,7 +15,7 @@ import {
   LmsPlanStatus,
   LmsPlanUserStatus
 } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelectModal } from '@/views/system/user/components'
@@ -211,12 +211,20 @@ onMounted(handleQuery)
     <ElTableColumn label="必修进度" min-width="140">
       <template #default="{ row }"><ElProgress :percentage="row.progress" /></template>
     </ElTableColumn>
-    <ElTableColumn align="center" label="最近催学" width="170">
-      <template #default="{ row }">{{ formatDateTime(row.lastRemindTime, '-') }}</template>
-    </ElTableColumn>
-    <ElTableColumn align="center" label="结业时间" width="170">
-      <template #default="{ row }">{{ formatDateTime(row.finishTime, '-') }}</template>
-    </ElTableColumn>
+    <ElTableColumn
+      :formatter="dateTimeColumnFormatter"
+      align="center"
+      label="最近催学"
+      prop="lastRemindTime"
+      width="170"
+    />
+    <ElTableColumn
+      :formatter="dateTimeColumnFormatter"
+      align="center"
+      label="结业时间"
+      prop="finishTime"
+      width="170"
+    />
     <ElTableColumn align="center" fixed="right" label="操作" width="130">
       <template #default="{ row }">
         <ElButton
@@ -248,7 +256,7 @@ onMounted(handleQuery)
   />
 
   <!-- 表单弹窗：指派学员 -->
-  <UserSelectModal ref="userSelectRef" @confirm="handleAssign" />
+  <UserSelectModal ref="userSelectRef" append-to-body @confirm="handleAssign" />
   <!-- 表单弹窗：学员退班 -->
   <UserQuitForm ref="quitFormRef" @success="handleQuitSuccess" />
 </template>

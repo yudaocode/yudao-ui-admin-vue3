@@ -1,6 +1,6 @@
 <!-- 课时学习页 -->
 <script lang="ts" setup>
-// TODO @AI：搜索要调整噢。其它类似也是噢；
+// TODO DONE @AI：搜索要调整噢。其它类似也是噢；本页答疑面板的课时筛选已放入带 label 的搜索表单，选课报名、我的课程、我的计划、我的学分同步调整
 import type {
   LmsPortalHeartbeatRespVO,
   LmsPortalLearnRespVO,

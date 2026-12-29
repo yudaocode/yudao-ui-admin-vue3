@@ -101,7 +101,7 @@ onMounted(getList)
     </ElTableColumn>
     <ElTableColumn align="center" label="讲师" prop="lecturerName" width="100" />
     <ElTableColumn label="地点 / 参会链接" min-width="160" show-overflow-tooltip>
-      <template #default="{ row }">{{ row.location || row.joinUrl || '-' }}</template>
+      <template #default="{ row }">{{ row.location || row.joinUrl }}</template>
     </ElTableColumn>
     <ElTableColumn align="center" label="关联课程" min-width="130" prop="courseName" />
     <ElTableColumn align="center" label="状态" width="90">
@@ -131,6 +131,6 @@ onMounted(getList)
     </ElTableColumn>
   </ElTable>
 
-  <!-- 表单弹窗 -->
+  <!-- 表单弹窗：新增/修改排课 -->
   <ScheduleForm ref="formRef" @success="handleSuccess" />
 </template>

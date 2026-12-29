@@ -26,13 +26,13 @@ export interface LmsHomeworkRespVO {
   question?: string // 作业要求快照
   content?: string // 学员提交正文
   attachments?: LmsFileRespVO[] // 提交附件
-  submitTime: number // 提交时间
+  submitTime: Date // 提交时间
   status: number // 作业状态
   score?: number // 得分
   comment?: string // 批改评语
   graderUserId?: number // 批改人用户编号
   graderNickname?: string // 批改人昵称
-  gradeTime?: number // 批改时间
+  gradeTime?: Date // 批改时间
 }
 
 /** LMS 作业详情 Response VO */

@@ -1,6 +1,6 @@
-<!-- 选课报名详情抽屉：课程选课与计划报名 -->
+<!-- 选课报名详情弹窗：课程选课与计划报名 -->
 <script lang="ts" setup>
-// TODO @AI：是不是弹窗先；
+// TODO DONE @AI：是不是弹窗先；已改为 Dialog 弹窗，文件改名为 detail.vue
 import type { LmsPortalCourseRespVO, LmsPortalPlanCatalogRespVO } from '@/api/lms/portal/catalog'
 
 import {
@@ -13,20 +13,20 @@ import {
 import { LMS_DICT_TYPE, LmsPlanUserSource, LmsPlanUserStatus } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
 
-defineOptions({ name: 'LmsPortalCatalogDrawer' })
+defineOptions({ name: 'LmsPortalCatalogDetail' })
 const emit = defineEmits<{ 'course-change': []; 'plan-change': [] }>()
 
 const message = useMessage()
 const { push } = useRouter()
 
-const drawerVisible = ref(false)
+const dialogVisible = ref(false)
 const loading = ref(false)
 const course = ref<LmsPortalCourseRespVO>()
 const plan = ref<LmsPortalPlanCatalogRespVO>()
 
 const canEnroll = computed(() => {
   const data = plan.value
-  if (!data || Date.now() > data.enrollEndTime) {
+  if (!data || Date.now() > Number(data.enrollEndTime)) {
     return false
   }
   return data.planUserStatus == null || data.planUserStatus === LmsPlanUserStatus.QUIT
@@ -43,8 +43,6 @@ const isFull = computed(() => {
 
 /** 打开课程详情 */
 async function openCourse(id: number) {
-  plan.value = undefined
-  course.value = undefined
   await load(async () => {
     course.value = await getCatalogCourse(id)
   })
@@ -52,21 +50,21 @@ async function openCourse(id: number) {
 
 /** 打开计划详情 */
 async function openPlan(id: number) {
-  plan.value = undefined
-  course.value = undefined
   await load(async () => {
     plan.value = await getCatalogPlan(id)
   })
 }
 
-/** 打开抽屉并加载详情，失败时关闭 */
+/** 打开弹窗并加载详情，失败时关闭 */
 async function load(api: () => Promise<void>) {
-  drawerVisible.value = true
+  course.value = undefined
+  plan.value = undefined
+  dialogVisible.value = true
   loading.value = true
   try {
     await api()
   } catch (error) {
-    drawerVisible.value = false
+    dialogVisible.value = false
     throw error
   } finally {
     loading.value = false
@@ -86,7 +84,7 @@ async function handleLearn() {
       loading.value = false
     }
   }
-  drawerVisible.value = false
+  dialogVisible.value = false
   await push({ name: 'LmsPortalLearn', query: { id: enrollmentId } })
 }
 
@@ -115,25 +113,26 @@ async function handleQuit() {
   try {
     await quitPlan(plan.value!.id)
     message.success('已退出')
-    drawerVisible.value = false
+    dialogVisible.value = false
     emit('plan-change')
   } finally {
     loading.value = false
   }
 }
 
-/** 供父组件打开详情 */
+/** 供父组件打开选课报名详情弹窗 */
 defineExpose({ openCourse, openPlan })
 </script>
 
 <template>
-  <ElDrawer
-    v-model="drawerVisible"
+  <Dialog
+    v-model="dialogVisible"
     :title="course?.name || plan?.name || '详情'"
-    destroy-on-close
-    size="560px"
+    max-height="65vh"
+    scroll
+    width="800"
   >
-    <div v-loading="loading" class="min-h-200px" data-testid="lms-catalog-drawer">
+    <div v-loading="loading" class="min-h-200px" data-testid="lms-catalog-detail">
       <!-- 课程 -->
       <template v-if="course">
         <ElImage
@@ -200,7 +199,7 @@ defineExpose({ openCourse, openPlan })
           <ElDescriptionsItem label="已报名">
             {{ plan.enrolledCount }} / {{ plan.maxCount || '不限' }}
           </ElDescriptionsItem>
-          <ElDescriptionsItem label="简介">{{ plan.description || '-' }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="简介">{{ plan.description }}</ElDescriptionsItem>
         </ElDescriptions>
         <ElDivider content-position="left">课程清单</ElDivider>
         <div v-for="item in plan.courses" :key="item.courseId" class="mb-8px flex gap-8px">
@@ -250,7 +249,7 @@ defineExpose({ openCourse, openPlan })
           退出计划
         </ElButton>
       </template>
-      <ElButton @click="drawerVisible = false">关 闭</ElButton>
+      <ElButton @click="dialogVisible = false">关 闭</ElButton>
     </template>
-  </ElDrawer>
+  </Dialog>
 </template>

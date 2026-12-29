@@ -2,13 +2,15 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { LmsPortalPlanRespVOSchedule, LmsPortalSignInReqVO } from '@/api/lms/portal/study'
+import type { LmsPortalPlanRespVO, LmsPortalSignInReqVO } from '@/api/lms/portal/plan'
 
-import { signIn } from '@/api/lms/portal/study'
+import { signIn } from '@/api/lms/portal/plan'
 import { parseId } from '@/utils'
 
 defineOptions({ name: 'LmsPortalSignInDialog' })
 const emit = defineEmits<{ success: [] }>()
+
+type PlanSchedule = LmsPortalPlanRespVO['schedules'][number]
 
 const message = useMessage()
 
@@ -17,11 +19,15 @@ const QR_PATTERN = /^LMS_SIGN:(\d+):(\d{6})$/ // 二维码内容，依次为排�
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const schedule = ref<LmsPortalPlanRespVOSchedule>()
-const formData = reactive({ code: '' })
+const schedule = ref<PlanSchedule>()
+const defaultData: Partial<LmsPortalSignInReqVO> = {
+  scheduleId: undefined,
+  code: ''
+}
+const formData = ref<Partial<LmsPortalSignInReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
   code: [
-    { required: true, message: '签到口令不能为空', trigger: 'blur' },
+    { required: true, whitespace: true, message: '签到口令不能为空', trigger: 'blur' },
     {
       validator: (_rule, value, callback) => {
         const valid = !value || CODE_PATTERN.test(value) || QR_PATTERN.test(value)
@@ -34,30 +40,28 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-function open(row: LmsPortalPlanRespVOSchedule) {
+function open(row: PlanSchedule) {
+  resetForm()
+  formData.value.scheduleId = row.id
   schedule.value = row
-  formData.code = ''
-  formRef.value?.clearValidate()
   dialogVisible.value = true
 }
 
 /** 构建签到请求，二维码不属于当前场次时返回空 */
 function buildSignInReqVO(): LmsPortalSignInReqVO | undefined {
-  const scheduleId = schedule.value!.id
-  const matched = QR_PATTERN.exec(formData.code)
+  const data = formData.value as LmsPortalSignInReqVO
+  const matched = QR_PATTERN.exec(data.code)
   if (!matched) {
-    return {
-      scheduleId,
-      code: formData.code
-    }
+    return data
   }
-  return parseId(matched[1]) === scheduleId ? { scheduleId, code: matched[2] } : undefined
+  return parseId(matched[1]) === data.scheduleId
+    ? { scheduleId: data.scheduleId, code: matched[2] }
+    : undefined
 }
 
 /** 提交签到 */
 async function submitForm() {
   // 校验表单
-  formData.code = formData.code.trim()
   const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
@@ -73,14 +77,19 @@ async function submitForm() {
     await signIn(data)
     message.success('签到成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
   }
 }
 
-/** 供父组件打开弹窗 */
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开签到弹窗 */
 defineExpose({ open })
 </script>
 

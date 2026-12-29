@@ -19,7 +19,12 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const nicknames = ref('') // 被修改的学员昵称，多人时使用顿号分隔
-const formData = ref<Partial<LmsTeachingAttendanceUpdateReqVO>>({})
+const defaultData: Partial<LmsTeachingAttendanceUpdateReqVO> = {
+  scheduleId: undefined,
+  status: undefined,
+  remark: ''
+}
+const formData = ref<Partial<LmsTeachingAttendanceUpdateReqVO>>({ ...defaultData, userIds: [] })
 const formRules = reactive<FormRules>({
   status: [{ required: true, message: '考勤状态不能为空', trigger: 'change' }]
 })
@@ -27,15 +32,13 @@ const formRef = ref<FormInstance>()
 
 /** 打开表单；只修改一人时，回显原考勤 */
 function open(scheduleId: number, rows: LmsTeachingAttendanceRespVO[]) {
+  resetForm()
   const attendance = rows.length === 1 ? rows[0] : undefined
   nicknames.value = rows.map((row) => row.nickname ?? row.userId).join('、')
-  formData.value = {
-    scheduleId,
-    userIds: rows.map((row) => row.userId),
-    status: attendance?.status || undefined,
-    remark: attendance?.remark ?? ''
-  }
-  formRef.value?.clearValidate()
+  formData.value.scheduleId = scheduleId
+  formData.value.userIds = rows.map((row) => row.userId)
+  formData.value.status = attendance?.status ?? undefined
+  formData.value.remark = attendance?.remark ?? ''
   dialogVisible.value = true
 }
 
@@ -52,11 +55,16 @@ async function submitForm() {
     await updateAttendance(formData.value as LmsTeachingAttendanceUpdateReqVO)
     message.success('操作成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData, userIds: [] }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */
@@ -64,7 +72,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" append-to-body title="修改考勤" width="480">
+  <Dialog v-model="dialogVisible" title="修改考勤" width="480">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

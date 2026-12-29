@@ -31,7 +31,7 @@ const kpiList = computed(() => {
     },
     {
       title: '计划结业率',
-      value: data.planFinishRate == null ? '-' : `${data.planFinishRate}%`,
+      value: data.planFinishRate == null ? '' : `${data.planFinishRate}%`,
       tip: '进行中与已结束的计划'
     },
     {
@@ -81,7 +81,7 @@ onMounted(getSummary)
   <div v-loading="loading">
     <ContentWrap>
       <div class="mb-16px text-[var(--el-text-color-secondary)]">
-        统计时间：{{ formatDateTime(summary?.statTime, '-') }}
+        统计时间：{{ formatDateTime(summary?.statTime) }}
       </div>
       <ElRow :gutter="16" data-testid="lms-home-kpi">
         <ElCol v-for="item in kpiList" :key="item.title" :md="6" :sm="12" :xs="12">

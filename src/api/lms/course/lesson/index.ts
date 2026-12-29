@@ -27,9 +27,16 @@ export interface LmsCourseLessonRespVO {
   sort: number // 章内显示顺序
 }
 
-/** 查询课时，用于编辑回显 */
+/** 查询课时 */
 export const getLesson = async (id: number) => {
-  return await request.get<LmsCourseLessonRespVO>({ url: '/lms/course-lesson/get?id=' + id })
+  return await request.get<LmsCourseLessonRespVO | null>({ url: '/lms/course-lesson/get?id=' + id })
+}
+
+/** 查询课时预览 */
+export const getLessonPreview = async (id: number) => {
+  return await request.get<LmsCourseLessonRespVO | null>({
+    url: '/lms/course-lesson/get-preview?id=' + id
+  })
 }
 
 /** 新增课时 */
@@ -45,9 +52,4 @@ export const updateLesson = async (data: LmsCourseLessonSaveReqVO) => {
 /** 删除课时 */
 export const deleteLesson = async (id: number) => {
   return await request.delete<boolean>({ url: '/lms/course-lesson/delete?id=' + id })
-}
-
-/** 预览课时，不产生学习记录 */
-export const previewLesson = async (id: number) => {
-  return await request.get<LmsCourseLessonRespVO>({ url: '/lms/course-lesson/preview?id=' + id })
 }

@@ -26,11 +26,11 @@ export interface LmsEnrollmentRespVO {
   finishedLessonCount: number // 完成课时数
   lessonCount?: number // 课时总数
   effectiveDuration: number // 有效学习时长，单位：秒
-  deadline?: number // 截止时间
-  startTime?: number // 首次学习时间
-  lastStudyTime?: number // 最近学习时间
-  finishTime?: number // 完成时间
-  createTime: number // 选课时间
+  deadline?: Date // 截止时间
+  startTime?: Date // 首次学习时间
+  lastStudyTime?: Date // 最近学习时间
+  finishTime?: Date // 完成时间
+  createTime: Date // 选课时间
 }
 
 /** 查询选课分页 */
@@ -43,7 +43,7 @@ export const withdrawEnrollment = async (id: number) => {
   return await request.put<boolean>({ url: '/lms/enrollment/withdraw', data: { id } })
 }
 
-/** 导出学习档案 */
-export const exportEnrollmentExcel = async (params: LmsEnrollmentPageReqVO) => {
+/** 导出学习档案 Excel */
+export const exportEnrollment = async (params: LmsEnrollmentPageReqVO) => {
   return await request.download<Blob>({ url: '/lms/enrollment/export-excel', params })
 }

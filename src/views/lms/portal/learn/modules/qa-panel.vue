@@ -1,9 +1,11 @@
 <!-- 学员课程答疑面板 -->
 <script lang="ts" setup>
-import type { LmsPortalQaPageReqVO } from '@/api/lms/portal/learn'
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { LmsPortalQaCreateReqVO, LmsPortalQaPageReqVO } from '@/api/lms/portal/qa'
 import type { LmsCourseQaRespVO } from '@/api/lms/teaching/qa'
 
-import { createQa, deleteQa, getPortalQaPage } from '@/api/lms/portal/learn'
+import { createQa, deleteQa, getPortalQaPage } from '@/api/lms/portal/qa'
 import { ImageUpload } from '@/components/upload'
 import { useUserStore } from '@/store/modules/user'
 import { QaContent } from '@/views/lms/teaching/components'
@@ -28,9 +30,16 @@ const queryParams = reactive<LmsPortalQaPageReqVO>({
   enrollmentId: props.enrollmentId,
   lessonId: undefined
 })
-const submitLoading = ref(false)
+const formLoading = ref(false)
 const parent = ref<LmsCourseQaRespVO>() // 追问的提问，为空表示新提问
-const formData = ref<{ content: string; picUrls: string[] }>({ content: '', picUrls: [] })
+const defaultData: Partial<LmsPortalQaCreateReqVO> = {
+  content: ''
+}
+const formData = ref<Partial<LmsPortalQaCreateReqVO>>({ ...defaultData, picUrls: [] })
+const formRules = reactive<FormRules>({
+  content: [{ required: true, whitespace: true, message: '提问内容不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -51,30 +60,45 @@ async function handleQuery() {
   await handleRefresh()
 }
 
+/** 追问 */
+function handleAsk(row: LmsCourseQaRespVO) {
+  parent.value = row
+}
+
+/** 取消追问 */
+function handleAskCancel() {
+  parent.value = undefined
+}
+
 /** 提交提问或追问 */
 async function submitForm() {
-  const content = formData.value.content.trim()
-  if (!content) {
-    message.warning('请输入提问内容')
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  submitLoading.value = true
+  formLoading.value = true
   try {
     // 提交请求
     await createQa({
+      ...formData.value,
       enrollmentId: props.enrollmentId,
       lessonId: parent.value ? parent.value.lessonId : props.lessonId,
-      parentId: parent.value?.id,
-      content,
-      picUrls: formData.value.picUrls
-    })
+      parentId: parent.value?.id
+    } as LmsPortalQaCreateReqVO)
     message.success('提交成功')
-    formData.value = { content: '', picUrls: [] }
-    parent.value = undefined
+    resetForm()
     await handleQuery()
   } finally {
-    submitLoading.value = false
+    formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  parent.value = undefined
+  formData.value = { ...defaultData, picUrls: [] }
+  formRef.value?.resetFields()
 }
 
 /** 删除本人未被回复的提问 */
@@ -108,29 +132,41 @@ onMounted(handleQuery)
 
 <template>
   <div>
-    <ElTag v-if="parent" class="mb-8px" closable @close="parent = undefined">
+    <!-- 提问 -->
+    <ElTag v-if="parent" class="mb-8px" closable @close="handleAskCancel">
       追问：{{ parent.content.slice(0, 30) }}
     </ElTag>
-    <ElInput
-      v-model="formData.content"
-      :placeholder="parent ? '请输入追问内容' : '请输入提问内容'"
-      :rows="3"
-      maxlength="2000"
-      show-word-limit
-      type="textarea"
-    />
-    <div class="my-12px flex items-end justify-between gap-12px">
-      <ImageUpload
-        :max-number="9"
-        :model-value="formData.picUrls"
-        height="80px"
-        multiple
-        width="80px"
-        @update:model-value="(value) => (formData.picUrls = value as string[])"
-      />
-      <ElButton :loading="submitLoading" type="primary" @click="submitForm">提 交</ElButton>
-    </div>
-    <ElCheckbox v-model="onlyCurrentLesson" @change="handleQuery">只看当前课时</ElCheckbox>
+    <ElForm ref="formRef" v-loading="formLoading" :model="formData" :rules="formRules">
+      <ElFormItem prop="content">
+        <ElInput
+          v-model="formData.content"
+          :placeholder="parent ? '请输入追问内容' : '请输入提问内容'"
+          :rows="3"
+          maxlength="2000"
+          show-word-limit
+          type="textarea"
+        />
+      </ElFormItem>
+      <ElFormItem prop="picUrls">
+        <div class="w-full flex items-end justify-between gap-12px">
+          <ImageUpload
+            v-model="formData.picUrls"
+            :max-number="9"
+            height="80px"
+            multiple
+            width="80px"
+          />
+          <ElButton :disabled="formLoading" type="primary" @click="submitForm">提 交</ElButton>
+        </div>
+      </ElFormItem>
+    </ElForm>
+    <!-- 搜索 -->
+    <ElForm :inline="true" label-width="68px">
+      <ElFormItem label="课时范围">
+        <ElCheckbox v-model="onlyCurrentLesson" @change="handleQuery">只看当前课时</ElCheckbox>
+      </ElFormItem>
+    </ElForm>
+    <!-- 列表 -->
     <div v-loading="loading" class="min-h-100px">
       <ElEmpty v-if="!loading && !list.length" :image-size="60" description="暂无提问" />
       <div
@@ -147,12 +183,13 @@ onMounted(handleQuery)
           <QaContent v-for="reply in item.replies" :key="reply.id" :qa="reply" class="mb-8px" />
         </div>
         <div v-if="item.userId === userId" class="mt-4px">
-          <ElButton link type="primary" @click="parent = item">追问</ElButton>
+          <ElButton link type="primary" @click="handleAsk(item)">追问</ElButton>
           <ElButton v-if="!item.replies?.length" link type="danger" @click="handleDelete(item.id)">
             删除
           </ElButton>
         </div>
       </div>
+      <!-- 分页 -->
       <Pagination
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"

@@ -2,29 +2,29 @@
 
 /** LMS 字典类型 */
 export const LMS_DICT_TYPE = {
-  COURSE_STATUS: 'lms_course_status',
-  LESSON_TYPE: 'lms_lesson_type',
-  PLAN_STATUS: 'lms_plan_status',
-  PLAN_TRAIN_MODE: 'lms_plan_train_mode',
-  PLAN_JOIN_MODE: 'lms_plan_join_mode',
-  PLAN_SCOPE_TYPE: 'lms_plan_scope_type',
-  PLAN_USER_SOURCE: 'lms_plan_user_source',
-  PLAN_USER_STATUS: 'lms_plan_user_status',
-  PLAN_SCHEDULE_TYPE: 'lms_plan_schedule_type',
-  PLAN_SCHEDULE_STATUS: 'lms_plan_schedule_status',
-  LIVE_PLATFORM: 'lms_live_platform',
-  ATTENDANCE_STATUS: 'lms_attendance_status',
-  SIGN_TYPE: 'lms_sign_type',
-  HOMEWORK_STATUS: 'lms_homework_status',
-  CERTIFICATE_SOURCE_TYPE: 'lms_certificate_source_type',
-  CERTIFICATE_STATUS: 'lms_certificate_status',
-  ENROLLMENT_STATUS: 'lms_enrollment_status',
-  CREDIT_BIZ_TYPE: 'lms_credit_biz_type'
+  COURSE_STATUS: 'lms_course_status', // 课程状态
+  LESSON_TYPE: 'lms_lesson_type', // 课时类型
+  PLAN_STATUS: 'lms_plan_status', // 培训计划状态
+  PLAN_TRAIN_MODE: 'lms_plan_train_mode', // 培训方式
+  PLAN_JOIN_MODE: 'lms_plan_join_mode', // 入班方式
+  PLAN_SCOPE_TYPE: 'lms_plan_scope_type', // 人群范围
+  PLAN_USER_SOURCE: 'lms_plan_user_source', // 学员来源
+  PLAN_USER_STATUS: 'lms_plan_user_status', // 计划学员状态
+  PLAN_SCHEDULE_TYPE: 'lms_plan_schedule_type', // 排课类型
+  PLAN_SCHEDULE_STATUS: 'lms_plan_schedule_status', // 排课状态
+  LIVE_PLATFORM: 'lms_live_platform', // 直播平台
+  ATTENDANCE_STATUS: 'lms_attendance_status', // 考勤状态
+  SIGN_TYPE: 'lms_sign_type', // 签到方式
+  HOMEWORK_STATUS: 'lms_homework_status', // 作业状态
+  CERTIFICATE_SOURCE_TYPE: 'lms_certificate_source_type', // 证书来源类型
+  CERTIFICATE_STATUS: 'lms_certificate_status', // 证书状态
+  ENROLLMENT_STATUS: 'lms_enrollment_status', // 选课状态
+  CREDIT_BIZ_TYPE: 'lms_credit_biz_type' // 学分流水类型
 } as const
 
 export const LmsLecturerTypeOptions = [
-  { label: '内部讲师', value: false },
-  { label: '外聘讲师', value: true }
+  { label: '内部讲师', value: false }, // 非外聘
+  { label: '外聘讲师', value: true } // 外聘
 ] // LMS 讲师类型的选项，取值为是否外聘
 
 /** LMS 课程状态 */
@@ -110,6 +110,8 @@ export const LmsAttendanceStatus = {
   ABSENT: 5 // 缺勤
 } as const
 
+export const LMS_ATTENDANCE_UNSIGNED_OPTION = { label: '未签到', value: 0 } // LMS 考勤状态筛选的「未签到」选项，不属于考勤状态字典
+
 /** LMS 签到方式 */
 export const LmsSignType = {
   SELF: 1, // 自助签到
@@ -122,6 +124,21 @@ export const LmsHomeworkStatus = {
   APPROVED: 20, // 已通过
   REJECTED: 30 // 已退回
 } as const
+
+export const LmsHomeworkLatestOptions = [
+  { label: '仅最新一轮', value: true }, // 每个课时只看最新一轮提交
+  { label: '历史轮次', value: false } // 已被重新提交取代的轮次
+] // LMS 作业提交轮次的选项，取值为是否最新一轮
+
+export const LmsCourseQaReplyOptions = [
+  { label: '待回复', value: false }, // 教学方未答复
+  { label: '已回复', value: true } // 教学方已答复
+] // LMS 答疑答复状态的选项，取值为是否已答复
+
+export const LmsCourseQaHiddenOptions = [
+  { label: '显示中', value: false }, // 学员端可见
+  { label: '已隐藏', value: true } // 学员端不可见
+] // LMS 答疑隐藏状态的选项，取值为是否隐藏
 
 /** LMS 证书来源类型 */
 export const LmsCertificateSourceType = {
@@ -137,16 +154,15 @@ export const LmsCertificateStatus = {
   REVOKED: 4 // 已撤销
 } as const
 
-/** LMS 证书验真状态的图标与标题；验真页免登录，不加载字典，所以在这里枚举 */
 export const LMS_CERTIFICATE_VERIFY_STATUS_MAP: Record<
   number,
   { icon: 'error' | 'success' | 'warning'; title: string }
 > = {
-  [LmsCertificateStatus.VALID]: { icon: 'success', title: '证书有效' },
-  [LmsCertificateStatus.EXPIRING]: { icon: 'success', title: '证书有效，即将到期' },
-  [LmsCertificateStatus.EXPIRED]: { icon: 'warning', title: '证书已过期' },
-  [LmsCertificateStatus.REVOKED]: { icon: 'error', title: '证书已撤销' }
-}
+  [LmsCertificateStatus.VALID]: { icon: 'success', title: '证书有效' }, // 有效
+  [LmsCertificateStatus.EXPIRING]: { icon: 'success', title: '证书有效，即将到期' }, // 临期
+  [LmsCertificateStatus.EXPIRED]: { icon: 'warning', title: '证书已过期' }, // 已过期
+  [LmsCertificateStatus.REVOKED]: { icon: 'error', title: '证书已撤销' } // 已撤销
+} // LMS 证书验真状态的图标与标题；验真页免登录，不加载字典，所以在这里枚举
 
 /** LMS 选课状态 */
 export const LmsEnrollmentStatus = {
@@ -161,3 +177,8 @@ export const LmsCreditBizType = {
   COURSE: 1, // 课程完课
   MANUAL: 2 // 人工调整
 } as const
+
+export const LmsCreditViewOptions = [
+  { label: '个人汇总', value: 'user' }, // 按学员汇总年度学分
+  { label: '学分流水', value: 'record' } // 逐条学分流水
+] as const // LMS 学分记录页的视图选项

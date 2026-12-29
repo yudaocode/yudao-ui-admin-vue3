@@ -1,6 +1,6 @@
-<!-- 课时学习明细抽屉 -->
+<!-- 课时学习明细弹窗 -->
 <script lang="ts" setup>
-// TODO @AI：想了下，要不抽屉都想改成 model 把。
+// TODO DONE @AI：想了下，要不抽屉都想改成 model 把。；已改为 Dialog 弹窗，LMS 其余 3 个抽屉同步改造
 import type { LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
 import type { LmsLessonRecordRespVO } from '@/api/lms/study/lesson-record'
 
@@ -10,10 +10,10 @@ import { formatDateTime, formatSeconds } from '@/utils/date'
 
 import LessonVerifyForm from './lesson-verify-form.vue'
 
-defineOptions({ name: 'LmsLessonRecordDrawer' })
+defineOptions({ name: 'LmsLessonRecordDialog' })
 const emit = defineEmits<{ success: [] }>()
 
-const drawerVisible = ref(false)
+const dialogVisible = ref(false)
 const loading = ref(false)
 const enrollment = ref<LmsEnrollmentRespVO>()
 const list = ref<LmsLessonRecordRespVO[]>([])
@@ -38,7 +38,7 @@ async function getList() {
 async function open(row: LmsEnrollmentRespVO) {
   enrollment.value = row
   list.value = []
-  drawerVisible.value = true
+  dialogVisible.value = true
   await getList()
 }
 
@@ -53,17 +53,19 @@ async function handleVerifySuccess() {
   emit('success')
 }
 
-/** 供父组件打开抽屉 */
+/** 供父组件打开课时学习明细弹窗 */
 defineExpose({ open })
 </script>
 
 <template>
-  <ElDrawer
-    v-model="drawerVisible"
+  <Dialog
+    v-model="dialogVisible"
     :title="`学习明细 - ${enrollment?.nickname ?? ''}《${enrollment?.courseName ?? ''}》`"
-    size="60%"
+    max-height="65vh"
+    scroll
+    width="960"
   >
-    <div v-loading="loading" class="min-h-200px" data-testid="lms-lesson-record-drawer">
+    <div v-loading="loading" class="min-h-200px" data-testid="lms-lesson-record-dialog">
       <ElEmpty v-if="!loading && !list.length" description="暂无课时" />
       <div
         v-for="item in list"
@@ -111,7 +113,8 @@ defineExpose({ open })
         </div>
       </div>
     </div>
-    <!-- 表单弹窗：人工核销 -->
-    <LessonVerifyForm ref="verifyFormRef" @success="handleVerifySuccess" />
-  </ElDrawer>
+  </Dialog>
+
+  <!-- 表单弹窗：人工核销 -->
+  <LessonVerifyForm ref="verifyFormRef" @success="handleVerifySuccess" />
 </template>

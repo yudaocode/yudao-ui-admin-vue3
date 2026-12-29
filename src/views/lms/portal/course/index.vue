@@ -1,9 +1,11 @@
 <!-- 我的课程页 -->
 <script lang="ts" setup>
-import type { LmsPortalMyCoursePageReqVO, LmsPortalMyCourseRespVO } from '@/api/lms/portal/study'
+import type { FormInstance } from 'element-plus'
 
-import { toggleFavorite } from '@/api/lms/portal/catalog'
-import { getMyCoursePage } from '@/api/lms/portal/study'
+import type { LmsPortalMyCoursePageReqVO, LmsPortalMyCourseRespVO } from '@/api/lms/portal/course'
+
+import { getMyCoursePage } from '@/api/lms/portal/course'
+import { createFavorite, deleteFavorite } from '@/api/lms/portal/favorite'
 import { LMS_DICT_TYPE, LmsEnrollmentStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
@@ -23,6 +25,7 @@ const queryParams = reactive<LmsPortalMyCoursePageReqVO>({
   status: undefined,
   onlyFavorite: false
 })
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -42,10 +45,21 @@ async function handleQuery() {
   await handleRefresh()
 }
 
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
 /** 收藏或取消收藏 */
 async function handleFavorite(row: LmsPortalMyCourseRespVO) {
-  const favorite = await toggleFavorite(row.courseId)
-  message.success(favorite ? '收藏成功' : '已取消收藏')
+  if (row.favorite) {
+    await deleteFavorite(row.courseId)
+    message.success('已取消收藏')
+  } else {
+    await createFavorite(row.courseId)
+    message.success('收藏成功')
+  }
   await handleRefresh()
 }
 
@@ -63,44 +77,62 @@ onActivated(handleRefresh)
 </script>
 
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <div class="flex flex-wrap items-center gap-12px">
-      <ElInput
-        v-model="queryParams.name"
-        class="!w-240px"
-        clearable
-        placeholder="请输入课程名称"
-        @clear="handleQuery"
-        @keyup.enter="handleQuery"
-      />
-      <ElSelect
-        v-model="queryParams.status"
-        class="!w-240px"
-        clearable
-        placeholder="请选择学习状态"
-        @change="handleQuery"
-      >
-        <ElOption
-          v-for="dict in getIntDictOptions(LMS_DICT_TYPE.ENROLLMENT_STATUS)"
-          :key="dict.value"
-          :label="dict.label"
-          :value="dict.value"
+    <ElForm
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="68px"
+    >
+      <ElFormItem label="课程名称" prop="name">
+        <ElInput
+          v-model="queryParams.name"
+          class="!w-240px"
+          clearable
+          placeholder="请输入课程名称"
+          @keyup.enter="handleQuery"
         />
-      </ElSelect>
-      <ElCheckbox
-        v-model="queryParams.onlyFavorite"
-        data-testid="lms-my-course-fav-toggle"
-        @change="handleQuery"
-      >
-        只看收藏
-      </ElCheckbox>
-      <ElButton @click="handleQuery">
-        <Icon class="mr-5px" icon="ep:search" />
-        搜索
-      </ElButton>
-    </div>
+      </ElFormItem>
+      <ElFormItem label="学习状态" prop="status">
+        <ElSelect
+          v-model="queryParams.status"
+          class="!w-240px"
+          clearable
+          placeholder="请选择学习状态"
+        >
+          <ElOption
+            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.ENROLLMENT_STATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem label="课程收藏" prop="onlyFavorite">
+        <ElCheckbox
+          v-model="queryParams.onlyFavorite"
+          data-testid="lms-my-course-fav-toggle"
+          @change="handleQuery"
+        >
+          只看收藏
+        </ElCheckbox>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
+          <Icon class="mr-5px" icon="ep:search" />
+          搜索
+        </ElButton>
+        <ElButton @click="handleReset">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          重置
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
+  <!-- 列表 -->
   <ContentWrap>
     <div v-loading="loading" class="min-h-300px" data-testid="lms-my-course-list">
       <ElEmpty v-if="!loading && !list.length" description="暂无课程，可到选课报名页选课" />

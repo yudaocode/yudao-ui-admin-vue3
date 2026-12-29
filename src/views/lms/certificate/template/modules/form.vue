@@ -53,7 +53,13 @@ async function open(id?: number) {
   formData.value.id = id
   formLoading.value = true
   try {
-    formData.value = await getCertificateTemplate(id)
+    const template = await getCertificateTemplate(id)
+    if (!template) {
+      message.error('证书模板不存在或已删除')
+      dialogVisible.value = false
+      return
+    }
+    formData.value = template
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -88,7 +94,6 @@ async function submitForm() {
     }
     message.success('操作成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false

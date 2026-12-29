@@ -17,7 +17,7 @@ const formLoading = ref(false)
 const defaultData: Partial<LmsCreditRecordCreateReqVO> = {
   userId: undefined,
   credit: undefined,
-  creditYear: new Date().getFullYear(),
+  creditYear: undefined,
   remark: ''
 }
 const formData = ref<Partial<LmsCreditRecordCreateReqVO>>({ ...defaultData })
@@ -55,16 +55,15 @@ async function submitForm() {
     await createCreditRecord(formData.value as LmsCreditRecordCreateReqVO)
     message.success('调整成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
   }
 }
 
-/** 重置表单 */
+/** 重置表单，归属年度默认为当前年度 */
 function resetForm() {
-  formData.value = { ...defaultData }
+  formData.value = { ...defaultData, creditYear: new Date().getFullYear() }
   formRef.value?.resetFields()
 }
 

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { LmsCertificateRespVO } from '@/api/lms/certificate'
 
-import { getMyCertificatePage } from '@/api/lms/portal/study'
+import { getMyCertificatePage } from '@/api/lms/portal/certificate'
 import { LMS_DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { CertificateCard } from '@/views/lms/certificate/components'
@@ -71,7 +71,15 @@ onMounted(handleRefresh)
       </ElTableColumn>
       <ElTableColumn align="center" label="操作" width="80">
         <template #default="{ row }">
-          <ElLink :href="getVerifyUrl(row)" target="_blank" type="primary">验真</ElLink>
+          <ElLink
+            :href="getVerifyUrl(row)"
+            rel="noopener noreferrer"
+            target="_blank"
+            type="primary"
+            underline="never"
+          >
+            验真
+          </ElLink>
         </template>
       </ElTableColumn>
     </ElTable>

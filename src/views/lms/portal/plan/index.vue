@@ -1,8 +1,10 @@
 <!-- 我的计划页 -->
 <script lang="ts" setup>
-import type { LmsPortalPlanPageReqVO, LmsPortalPlanRespVO } from '@/api/lms/portal/study'
+import type { FormInstance } from 'element-plus'
 
-import { getMyPlanPage } from '@/api/lms/portal/study'
+import type { LmsPortalPlanPageReqVO, LmsPortalPlanRespVO } from '@/api/lms/portal/plan'
+
+import { getMyPlanPage } from '@/api/lms/portal/plan'
 import { LMS_DICT_TYPE, LmsPlanScheduleStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
@@ -21,6 +23,7 @@ const queryParams = reactive<LmsPortalPlanPageReqVO>({
   pageSize: 10,
   status: undefined
 })
+const queryFormRef = ref<FormInstance>()
 const signInRef = ref<InstanceType<typeof SignInDialog>>()
 
 /** 刷新列表 */
@@ -41,29 +44,56 @@ async function handleQuery() {
   await handleRefresh()
 }
 
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
 /** 初始化 */
 onMounted(handleQuery)
 onActivated(handleRefresh)
 </script>
 
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <ElSelect
-      v-model="queryParams.status"
-      class="!w-240px"
-      clearable
-      placeholder="请选择参训状态"
-      @change="handleQuery"
+    <ElForm
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="68px"
     >
-      <ElOption
-        v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_USER_STATUS)"
-        :key="dict.value"
-        :label="dict.label"
-        :value="dict.value"
-      />
-    </ElSelect>
+      <ElFormItem label="参训状态" prop="status">
+        <ElSelect
+          v-model="queryParams.status"
+          class="!w-240px"
+          clearable
+          placeholder="请选择参训状态"
+        >
+          <ElOption
+            v-for="dict in getIntDictOptions(LMS_DICT_TYPE.PLAN_USER_STATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </ElSelect>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
+          <Icon class="mr-5px" icon="ep:search" />
+          搜索
+        </ElButton>
+        <ElButton @click="handleReset">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          重置
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
   </ContentWrap>
 
+  <!-- 列表 -->
   <div v-loading="loading" class="min-h-300px" data-testid="lms-my-plan-list">
     <ContentWrap v-if="!loading && !list.length">
       <ElEmpty description="暂无培训计划" />
@@ -148,15 +178,24 @@ onActivated(handleRefresh)
               <ElButton v-if="row.signInOpen" link type="primary" @click="signInRef?.open(row)">
                 签到
               </ElButton>
-              <ElLink v-if="row.joinUrl" :href="row.joinUrl" target="_blank" type="primary">
+              <ElLink
+                v-if="row.joinUrl"
+                :href="row.joinUrl"
+                rel="noopener noreferrer"
+                target="_blank"
+                type="primary"
+                underline="never"
+              >
                 进入直播
               </ElLink>
               <ElLink
                 v-if="row.replayUrl"
                 :href="row.replayUrl"
                 class="ml-8px"
+                rel="noopener noreferrer"
                 target="_blank"
                 type="primary"
+                underline="never"
               >
                 看回放
               </ElLink>

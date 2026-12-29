@@ -1,25 +1,21 @@
 <!-- 学习档案页 -->
 <script lang="ts" setup>
-// TODO @AI：缺少 index.vue？
+// TODO DONE @AI：缺少 index.vue？；已改为 study/archive/index.vue，课时明细与人工核销弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type { LmsEnrollmentPageReqVO, LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
 
 import { issueCertificate } from '@/api/lms/certificate'
-import {
-  exportEnrollmentExcel,
-  getEnrollmentPage,
-  withdrawEnrollment
-} from '@/api/lms/study/enrollment'
+import { exportEnrollment, getEnrollmentPage, withdrawEnrollment } from '@/api/lms/study/enrollment'
 import { LMS_DICT_TYPE, LmsCertificateSourceType, LmsEnrollmentStatus } from '@/utils/constants'
-import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
+import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
-import LessonRecordDrawer from './modules/lesson-record-drawer.vue'
+import LessonRecordDialog from './modules/lesson-record-dialog.vue'
 
 defineOptions({ name: 'LmsStudyArchive' })
 
@@ -39,7 +35,7 @@ const queryParams = reactive<LmsEnrollmentPageReqVO>({
   createTime: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const recordDrawerRef = ref<InstanceType<typeof LessonRecordDrawer>>()
+const recordDialogRef = ref<InstanceType<typeof LessonRecordDialog>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -67,7 +63,7 @@ async function handleReset() {
 
 /** 查看学习明细 */
 function handleDetail(row: LmsEnrollmentRespVO) {
-  recordDrawerRef.value?.open(row)
+  recordDialogRef.value?.open(row)
 }
 
 /** 退课，仅支持自主选课 */
@@ -91,7 +87,7 @@ async function handleExport() {
   }
   exportLoading.value = true
   try {
-    const data = await exportEnrollmentExcel(queryParams)
+    const data = await exportEnrollment(queryParams)
     download.excel(data, '学习档案.xls')
   } finally {
     exportLoading.value = false
@@ -114,8 +110,8 @@ onMounted(handleQuery)
 </script>
 
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索栏 -->
     <ElForm
       ref="queryFormRef"
       :inline="true"
@@ -187,8 +183,8 @@ onMounted(handleQuery)
     </ElForm>
   </ContentWrap>
 
+  <!-- 列表 -->
   <ContentWrap>
-    <!-- 列表 -->
     <ElTable v-loading="loading" :data="list">
       <ElTableColumn label="学员" min-width="100" prop="nickname" />
       <ElTableColumn align="center" label="部门" min-width="110" prop="deptName" />
@@ -214,15 +210,21 @@ onMounted(handleQuery)
       </ElTableColumn>
       <ElTableColumn align="center" label="完成课时" width="90">
         <template #default="{ row }">
-          {{ row.finishedLessonCount }} / {{ row.lessonCount ?? '-' }}
+          <span v-if="row.lessonCount != null">
+            {{ row.finishedLessonCount }} / {{ row.lessonCount }}
+          </span>
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="有效时长" width="100">
         <template #default="{ row }">{{ Math.floor(row.effectiveDuration / 60) }} 分钟</template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="最近学习" width="170">
-        <template #default="{ row }">{{ formatDateTime(row.lastStudyTime, '-') }}</template>
-      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="最近学习"
+        prop="lastStudyTime"
+        width="170"
+      />
       <ElTableColumn align="center" fixed="right" label="操作" width="130">
         <template #default="{ row }">
           <template v-if="row.status !== LmsEnrollmentStatus.WITHDRAWN">
@@ -257,6 +259,6 @@ onMounted(handleQuery)
     />
   </ContentWrap>
 
-  <!-- 学习明细抽屉 -->
-  <LessonRecordDrawer ref="recordDrawerRef" @success="handleRefresh" />
+  <!-- 详情弹窗：课时学习明细 -->
+  <LessonRecordDialog ref="recordDialogRef" @success="handleRefresh" />
 </template>

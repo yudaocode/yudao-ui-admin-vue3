@@ -20,25 +20,25 @@ export interface LmsTeachingScheduleRespVO {
   title: string // 日程标题
   type: number // 排课类型
   required: boolean // 是否必到场次
-  startTime: number // 开始时间
-  endTime: number // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
   lecturerId?: number // 讲师编号
   lecturerName?: string // 讲师姓名
   location?: string // 线下地点
   livePlatform?: string // 直播平台，字典 lms_live_platform
   joinUrl?: string // 参会链接
   replayUrl?: string // 回放地址
-  signInStartTime?: number // 签到开放时间
-  signInEndTime?: number // 签到关闭时间
+  signInStartTime?: Date // 签到开放时间
+  signInEndTime?: Date // 签到关闭时间
   status: number // 排课状态
 }
 
-/** LMS 签到令牌 Response VO */
+/** LMS 签到口令 Response VO */
 export interface LmsTeachingSignTokenRespVO {
   scheduleId: number // 排课编号
   code: string // 6 位数字口令
   qrContent: string // 二维码内容，包含排课编号与口令
-  expireTime: number // 过期时间
+  expireTime: Date // 过期时间
 }
 
 /** LMS 场次考勤分页 Request VO */
@@ -54,8 +54,8 @@ export interface LmsTeachingAttendanceRespVO {
   deptName?: string // 部门名称
   planUserStatus: number // 学员状态
   status?: number // 考勤状态，为空表示未签到
-  signInTime?: number // 签到时间
-  signOutTime?: number // 签退时间
+  signInTime?: Date // 签到时间
+  signOutTime?: Date // 签退时间
   duration?: number // 参与时长，单位：秒
   signType?: number // 签到方式
   remark?: string // 修正说明
@@ -83,10 +83,11 @@ export const getTeachingSchedulePage = async (params: LmsTeachingSchedulePageReq
   })
 }
 
-/** 生成签到令牌，旧令牌立即失效 */
-export const getSignToken = async (scheduleId: number) => {
-  return await request.get<LmsTeachingSignTokenRespVO>({
-    url: '/lms/teaching/schedule/sign-token?scheduleId=' + scheduleId
+/** 生成签到口令 */
+export const createSignToken = async (scheduleId: number) => {
+  return await request.post<LmsTeachingSignTokenRespVO>({
+    url: '/lms/teaching/schedule/create-sign-token',
+    params: { scheduleId }
   })
 }
 
@@ -98,12 +99,12 @@ export const getAttendancePage = async (params: LmsTeachingAttendancePageReqVO) 
   })
 }
 
-/** 修改考勤，支持批量 */
+/** 更新场次考勤 */
 export const updateAttendance = async (data: LmsTeachingAttendanceUpdateReqVO) => {
   return await request.put<boolean>({ url: '/lms/teaching/schedule/update-attendance', data })
 }
 
-/** 修改直播回放地址 */
+/** 更新直播回放地址 */
 export const updateReplay = async (data: LmsTeachingReplayUpdateReqVO) => {
   return await request.put<boolean>({ url: '/lms/teaching/schedule/update-replay', data })
 }

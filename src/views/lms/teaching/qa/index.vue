@@ -1,12 +1,13 @@
 <!-- 学员答疑列表页 -->
 <script lang="ts" setup>
-// TODO @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；
+// TODO DONE @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；已改为 teaching/qa/index.vue，回复弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type { LmsCourseQaRespVO, LmsTeachingQaPageReqVO } from '@/api/lms/teaching/qa'
 
-import { getTeachingQaPage, hideQa, updateQaTop } from '@/api/lms/teaching/qa'
-import { formatDateTime } from '@/utils/date'
+import { getTeachingQaPage, updateQaHidden, updateQaTop } from '@/api/lms/teaching/qa'
+import { LmsCourseQaHiddenOptions, LmsCourseQaReplyOptions } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
 
@@ -87,7 +88,7 @@ async function handleHide(row: LmsCourseQaRespVO) {
   } catch {
     return
   }
-  await hideQa({ id: row.id, hidden: !row.hidden })
+  await updateQaHidden({ id: row.id, hidden: !row.hidden })
   message.success('操作成功')
   await handleRefresh()
 }
@@ -125,8 +126,12 @@ onMounted(handleQuery)
           clearable
           placeholder="请选择答复状态"
         >
-          <ElOption :value="false" label="待回复" />
-          <ElOption :value="true" label="已回复" />
+          <ElOption
+            v-for="item in LmsCourseQaReplyOptions"
+            :key="item.label"
+            :label="item.label"
+            :value="item.value"
+          />
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="是否隐藏" prop="hidden">
@@ -136,8 +141,12 @@ onMounted(handleQuery)
           clearable
           placeholder="请选择是否隐藏"
         >
-          <ElOption :value="false" label="显示中" />
-          <ElOption :value="true" label="已隐藏" />
+          <ElOption
+            v-for="item in LmsCourseQaHiddenOptions"
+            :key="item.label"
+            :label="item.label"
+            :value="item.value"
+          />
         </ElSelect>
       </ElFormItem>
       <ElFormItem>
@@ -184,14 +193,18 @@ onMounted(handleQuery)
       <ElTableColumn align="center" label="答复状态" width="100">
         <template #default="{ row }">
           <ElTag :type="row.replied ? 'success' : 'warning'">
-            {{ row.replied ? '已回复' : '待回复' }}
+            {{ LmsCourseQaReplyOptions.find((item) => item.value === !!row.replied)?.label }}
           </ElTag>
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="回复数" prop="replyCount" width="80" />
-      <ElTableColumn align="center" label="最近提问" width="170">
-        <template #default="{ row }">{{ formatDateTime(row.lastAskTime) }}</template>
-      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="最近提问"
+        prop="lastAskTime"
+        width="170"
+      />
       <ElTableColumn align="center" fixed="right" label="操作" width="180">
         <template #default="{ row }">
           <ElButton
@@ -231,6 +244,6 @@ onMounted(handleQuery)
     />
   </ContentWrap>
 
-  <!-- 表单弹窗 -->
+  <!-- 表单弹窗：回复提问 -->
   <QaReplyForm ref="replyFormRef" @success="handleRefresh" />
 </template>

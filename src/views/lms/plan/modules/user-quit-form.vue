@@ -43,7 +43,6 @@ async function submitForm() {
     await quitPlanUser(formData.value as LmsPlanUserQuitReqVO)
     message.success('退班成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
@@ -61,7 +60,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" title="学员退班" width="520">
+  <Dialog v-model="dialogVisible" append-to-body title="学员退班" width="520">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

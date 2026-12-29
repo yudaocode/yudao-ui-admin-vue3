@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { LmsCourseQaRespVO } from '@/api/lms/teaching/qa'
+import type { LmsCourseQaRespVO, LmsTeachingQaReplyReqVO } from '@/api/lms/teaching/qa'
 
 import { replyQa } from '@/api/lms/teaching/qa'
 import { ImageUpload } from '@/components/upload'
@@ -17,7 +17,11 @@ const dialogVisible = ref(false)
 const formLoading = ref(false)
 const qa = ref<LmsCourseQaRespVO>()
 const replyable = ref(false) // 是否可以回复，否则仅查看
-const formData = ref<{ content: string; picUrls: string[] }>({ content: '', picUrls: [] })
+const defaultData: Partial<LmsTeachingQaReplyReqVO> = {
+  id: undefined,
+  content: ''
+}
+const formData = ref<Partial<LmsTeachingQaReplyReqVO>>({ ...defaultData, picUrls: [] })
 const formRules = reactive<FormRules>({
   content: [{ required: true, whitespace: true, message: '回复内容不能为空', trigger: 'blur' }]
 })
@@ -25,10 +29,10 @@ const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(row: LmsCourseQaRespVO, canReply: boolean) {
+  resetForm()
+  formData.value.id = row.id
   qa.value = row
   replyable.value = canReply
-  formData.value = { content: '', picUrls: [] }
-  formRef.value?.clearValidate()
   dialogVisible.value = true
 }
 
@@ -42,17 +46,22 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    await replyQa({ id: qa.value!.id, ...formData.value })
+    await replyQa(formData.value as LmsTeachingQaReplyReqVO)
     message.success('回复成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
   }
 }
 
-/** 供父组件打开弹窗 */
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData, picUrls: [] }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开答疑回复弹窗 */
 defineExpose({ open })
 </script>
 
@@ -93,12 +102,7 @@ defineExpose({ open })
           />
         </ElFormItem>
         <ElFormItem label="图片" prop="picUrls">
-          <ImageUpload
-            :max-number="9"
-            :model-value="formData.picUrls"
-            multiple
-            @update:model-value="(value) => (formData.picUrls = value as string[])"
-          />
+          <ImageUpload v-model="formData.picUrls" :max-number="9" multiple />
         </ElFormItem>
       </ElForm>
     </div>

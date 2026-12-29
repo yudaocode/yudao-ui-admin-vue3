@@ -16,7 +16,10 @@ const props = defineProps<{
   courseId: number // 课程编号
   chapterId: number // 章节编号
 }>()
-const emit = defineEmits<{ success: [id: number] }>()
+const emit = defineEmits<{
+  close: [] // 课时不存在或加载失败
+  success: [id: number] // 保存成功，返回课时编号
+}>()
 
 const message = useMessage()
 
@@ -72,9 +75,22 @@ async function getDetail() {
   try {
     const data = await getLesson(id)
     // 加载期间已切换课时的，丢弃旧结果
-    if (id === props.id) {
-      formData.value = data
+    // TODO @AI：这种算竞态吧。
+    if (id !== props.id) {
+      return
     }
+    if (!data) {
+      message.error('课时不存在或已删除')
+      emit('close')
+      return
+    }
+    formData.value = data
+  } catch (error) {
+    // 关闭表单，避免停留在新增状态，保存时误建课时
+    if (id === props.id) {
+      emit('close')
+    }
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -127,7 +143,6 @@ async function submitForm() {
       id = await createLesson(data)
     }
     message.success('操作成功')
-    // 发送操作成功的事件
     emit('success', id)
   } finally {
     formLoading.value = false
@@ -136,7 +151,6 @@ async function submitForm() {
 
 /** 重置表单 */
 function resetForm() {
-  // TODO DONE @AI：这个为什么不能用 default 去约束噢？保持代码风格的一致性噢；已提取 defaultData，这里只补充课程和章节编号
   formData.value = { ...defaultData, courseId: props.courseId, chapterId: props.chapterId }
   // 表单常驻页面，按类型显示的表单项会以上个课时的内容作为初始值，因此不用 resetFields
   formRef.value?.clearValidate()

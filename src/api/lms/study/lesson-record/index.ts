@@ -11,11 +11,11 @@ export interface LmsLessonRecordRespVO {
   lastPosition: number // 续播位置，单位：秒
   progress: number // 学习进度百分比
   finished: boolean // 是否完成
-  finishTime?: number // 完成时间
-  lastHeartbeatTime?: number // 最近有效心跳时间
+  finishTime?: Date // 完成时间
+  lastHeartbeatTime?: Date // 最近有效心跳时间
   verifyUserId?: number // 核销人用户编号
   verifyUserNickname?: string // 核销人昵称
-  verifyTime?: number // 核销时间
+  verifyTime?: Date // 核销时间
   verifyReason?: string // 核销原因
 }
 

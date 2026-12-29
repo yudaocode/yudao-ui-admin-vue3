@@ -1,6 +1,6 @@
 <!-- 学分记录页：个人年度汇总与学分流水 -->
 <script lang="ts" setup>
-// TODO @AI：缺少 index.vue？
+// TODO DONE @AI：缺少 index.vue？；已改为 study/credit/index.vue，学分调整表单迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type {
@@ -14,8 +14,8 @@ import {
   getCreditRecordPage,
   getCreditSummaryPage
 } from '@/api/lms/study/credit-record'
-import { LMS_DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { LMS_DICT_TYPE, LmsCreditViewOptions } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import download from '@/utils/download'
 import { DeptSelect } from '@/views/system/dept/components'
 
@@ -71,6 +71,11 @@ async function handleReset() {
   await handleQuery()
 }
 
+/** 调整学分 */
+function handleForm() {
+  formRef.value?.open()
+}
+
 /** 导出个人汇总 */
 async function handleExport() {
   try {
@@ -92,8 +97,8 @@ onMounted(handleQuery)
 </script>
 
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索栏 -->
     <ElForm
       ref="queryFormRef"
       :inline="true"
@@ -137,7 +142,7 @@ onMounted(handleQuery)
           v-hasPermi="['lms:credit-record:create']"
           plain
           type="primary"
-          @click="formRef?.open()"
+          @click="handleForm"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           调整学分
@@ -157,11 +162,12 @@ onMounted(handleQuery)
     </ElForm>
   </ContentWrap>
 
+  <!-- 列表 -->
   <ContentWrap>
-    <!-- 列表 -->
     <ElRadioGroup v-model="viewMode" class="mb-16px" @change="handleQuery">
-      <ElRadioButton value="user">个人汇总</ElRadioButton>
-      <ElRadioButton value="record">学分流水</ElRadioButton>
+      <ElRadioButton v-for="item in LmsCreditViewOptions" :key="item.value" :value="item.value">
+        {{ item.label }}
+      </ElRadioButton>
     </ElRadioGroup>
     <ElTable v-if="viewMode === 'user'" v-loading="loading" :data="summaryList">
       <ElTableColumn label="学员" min-width="100" prop="nickname" />
@@ -179,9 +185,13 @@ onMounted(handleQuery)
       <ElTableColumn label="课程" min-width="160" prop="courseName" show-overflow-tooltip />
       <ElTableColumn align="center" label="学分" prop="credit" width="80" />
       <ElTableColumn align="center" label="归属年度" prop="creditYear" width="90" />
-      <ElTableColumn align="center" label="获得时间" width="170">
-        <template #default="{ row }">{{ formatDateTime(row.gainTime) }}</template>
-      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="获得时间"
+        prop="gainTime"
+        width="170"
+      />
       <ElTableColumn label="说明" min-width="140" prop="remark" show-overflow-tooltip />
     </ElTable>
     <!-- 分页 -->
@@ -193,6 +203,6 @@ onMounted(handleQuery)
     />
   </ContentWrap>
 
-  <!-- 表单弹窗 -->
+  <!-- 表单弹窗：调整学分 -->
   <CreditForm ref="formRef" @success="handleRefresh" />
 </template>

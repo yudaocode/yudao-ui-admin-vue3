@@ -24,10 +24,10 @@ export interface LmsCourseQaRespVO {
   lecturerReply: boolean // 是否教学方回复
   replied?: boolean // 是否已答复
   replyCount?: number // 未隐藏回复数
-  lastAskTime?: number // 最近提问或追问时间
+  lastAskTime?: Date // 最近提问或追问时间
   top?: boolean // 是否置顶
   hidden?: boolean // 是否隐藏
-  createTime: number // 发布时间
+  createTime: Date // 发布时间
   replies?: LmsCourseQaRespVO[] // 回复列表，按发布时间升序
 }
 
@@ -66,6 +66,6 @@ export const updateQaTop = async (data: LmsTeachingQaTopReqVO) => {
 }
 
 /** 隐藏或恢复提问 */
-export const hideQa = async (data: LmsTeachingQaHideReqVO) => {
-  return await request.put<boolean>({ url: '/lms/teaching/qa/hide', data })
+export const updateQaHidden = async (data: LmsTeachingQaHideReqVO) => {
+  return await request.put<boolean>({ url: '/lms/teaching/qa/update-hidden', data })
 }

@@ -23,8 +23,6 @@ async function getCertificate() {
   certificate.value = undefined
   try {
     certificate.value = await verifyCertificate(verifyCode.value)
-  } catch (error) {
-    console.error(error)
   } finally {
     loading.value = false
   }

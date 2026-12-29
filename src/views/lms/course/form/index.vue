@@ -167,6 +167,11 @@ async function handleLessonSuccess(id: number) {
   treeRef.value?.setCurrentKey(`lesson-${id}`)
 }
 
+/** 课时加载失败，关闭右侧表单 */
+function handleLessonClose() {
+  currentLesson.value = undefined
+}
+
 /** 关闭当前标签页并返回课程列表 */
 function handleClose() {
   delView(unref(currentRoute))
@@ -180,7 +185,13 @@ onMounted(async () => {
     handleClose()
     return
   }
-  course.value = await getCourse(courseId)
+  const data = await getCourse(courseId)
+  if (!data) {
+    message.error('课程不存在或已删除')
+    handleClose()
+    return
+  }
+  course.value = data
   await getOutline()
 })
 </script>
@@ -274,6 +285,7 @@ onMounted(async () => {
           :id="currentLesson.id"
           :chapter-id="currentLesson.chapterId"
           :course-id="courseId"
+          @close="handleLessonClose"
           @success="handleLessonSuccess"
         />
         <ElEmpty v-else description="请在左侧选择课时，或在章节中新增课时" />

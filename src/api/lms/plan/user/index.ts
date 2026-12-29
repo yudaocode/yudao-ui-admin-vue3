@@ -18,12 +18,12 @@ export interface LmsPlanUserRespVO {
   deptName?: string // 部门名称
   source: number // 来源
   status: number // 学员状态
-  enrollTime: number // 最近入班时间
-  quitTime?: number // 退班时间
+  enrollTime: Date // 最近入班时间
+  quitTime?: Date // 退班时间
   quitReason?: string // 退班原因
-  lastRemindTime?: number // 最近催学时间
+  lastRemindTime?: Date // 最近催学时间
   progress: number // 必修进度
-  finishTime?: number // 结业时间
+  finishTime?: Date // 结业时间
 }
 
 /** LMS 培训计划指派学员 Request VO */
@@ -49,7 +49,7 @@ export const getPlanUserPage = async (params: LmsPlanUserPageReqVO) => {
   return await request.get<PageResult<LmsPlanUserRespVO>>({ url: '/lms/plan-user/page', params })
 }
 
-/** 指派学员，返回加入人数 */
+/** 指派学员 */
 export const assignPlanUser = async (data: LmsPlanUserAssignReqVO) => {
   return await request.post<number>({ url: '/lms/plan-user/assign', data })
 }
@@ -59,7 +59,7 @@ export const quitPlanUser = async (data: LmsPlanUserQuitReqVO) => {
   return await request.put<boolean>({ url: '/lms/plan-user/quit', data })
 }
 
-/** 站内信催学，返回发送人数 */
+/** 站内信催学 */
 export const urgePlanUser = async (data: LmsPlanUserUrgeReqVO) => {
   return await request.post<number>({ url: '/lms/plan-user/urge', data })
 }

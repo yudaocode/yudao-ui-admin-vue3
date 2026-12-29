@@ -45,7 +45,6 @@ async function submitForm() {
     await verifyLessonRecord(formData.value as LmsLessonRecordVerifyReqVO)
     message.success('核销成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false

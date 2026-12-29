@@ -1,6 +1,6 @@
 <!-- 授课安排列表页 -->
 <script lang="ts" setup>
-// TODO @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；
+// TODO DONE @AI：这个对应的 url 是多少噢？按道理说应该是 xxx/index.vue？是不是要分拆下？包括对应的 modules 啥的；已改为 teaching/schedule/index.vue，考勤与签到码弹窗迁到同级 modules
 import type { FormInstance } from 'element-plus'
 
 import type {
@@ -20,7 +20,7 @@ import {
 import { DEFAULT_TIME_RANGE, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 
-import AttendanceDrawer from './modules/attendance-drawer.vue'
+import AttendanceDialog from './modules/attendance-dialog.vue'
 import SignDialog from './modules/sign-dialog.vue'
 
 defineOptions({ name: 'LmsTeachingSchedule' })
@@ -41,7 +41,7 @@ const queryParams = reactive<LmsTeachingSchedulePageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const signDialogRef = ref<InstanceType<typeof SignDialog>>()
-const attendanceRef = ref<InstanceType<typeof AttendanceDrawer>>()
+const attendanceDialogRef = ref<InstanceType<typeof AttendanceDialog>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -71,6 +71,16 @@ async function handleReset() {
 async function handleToggleQueryAll() {
   queryParams.queryAll = !queryParams.queryAll
   await handleQuery()
+}
+
+/** 查看签到码 */
+function handleSign(row: LmsTeachingScheduleRespVO) {
+  signDialogRef.value?.open(row)
+}
+
+/** 查看考勤 */
+function handleAttendance(row: LmsTeachingScheduleRespVO) {
+  attendanceDialogRef.value?.open(row)
 }
 
 /** 维护直播回放地址，清空后学员不再显示回放 */
@@ -205,10 +215,17 @@ onMounted(handleQuery)
       </ElTableColumn>
       <ElTableColumn label="地点 / 参会链接" min-width="150" show-overflow-tooltip>
         <template #default="{ row }">
-          <ElLink v-if="row.joinUrl" :href="row.joinUrl" target="_blank" type="primary">
+          <ElLink
+            v-if="row.joinUrl"
+            :href="row.joinUrl"
+            rel="noopener noreferrer"
+            target="_blank"
+            type="primary"
+            underline="never"
+          >
             进入直播
           </ElLink>
-          <span v-else>{{ row.location || '-' }}</span>
+          <span v-else>{{ row.location }}</span>
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="必到" width="70">
@@ -231,7 +248,7 @@ onMounted(handleQuery)
               v-hasPermi="['lms:teaching-schedule:attendance']"
               link
               type="primary"
-              @click="signDialogRef?.open(row)"
+              @click="handleSign(row)"
             >
               签到码
             </ElButton>
@@ -239,7 +256,7 @@ onMounted(handleQuery)
               v-hasPermi="['lms:teaching-schedule:query']"
               link
               type="primary"
-              @click="attendanceRef?.open(row)"
+              @click="handleAttendance(row)"
             >
               考勤
             </ElButton>
@@ -267,6 +284,6 @@ onMounted(handleQuery)
 
   <!-- 签到码弹窗 -->
   <SignDialog ref="signDialogRef" />
-  <!-- 考勤抽屉 -->
-  <AttendanceDrawer ref="attendanceRef" />
+  <!-- 考勤弹窗 -->
+  <AttendanceDialog ref="attendanceDialogRef" />
 </template>

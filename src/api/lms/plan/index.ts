@@ -19,10 +19,10 @@ export interface LmsPlanSaveReqVO {
   content?: string // 计划图文详情
   notice?: string // 班务公告
   trainMode?: number // 培训方式，参见 LmsPlanTrainMode 枚举
-  startTime: number // 开始时间
-  endTime: number // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
   joinMode: number // 入班方式，参见 LmsPlanJoinMode 枚举
-  enrollEndTime?: number // 报名截止时间，为空时使用结束时间
+  enrollEndTime?: Date // 报名截止时间，为空时使用结束时间
   maxCount: number // 名额上限，0 表示不限
   scopeType: number // 人群范围，参见 LmsPlanScopeType 枚举
   scopeIds?: number[] // 部门或岗位编号列表
@@ -42,14 +42,14 @@ export interface LmsPlanRespVO {
   description?: string // 简介
   content?: string // 计划图文详情
   notice?: string // 班务公告
-  noticeTime?: number // 班务公告发布时间
+  noticeTime?: Date // 班务公告发布时间
   trainMode: number // 培训方式
-  startTime: number // 开始时间
-  endTime: number // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
   status: number // 计划状态
-  publishTime?: number // 发布时间
+  publishTime?: Date // 发布时间
   joinMode: number // 入班方式
-  enrollEndTime?: number // 报名截止时间
+  enrollEndTime?: Date // 报名截止时间
   maxCount: number // 名额上限
   enrolledCount: number // 已占名额人数
   scopeType: number // 人群范围
@@ -62,7 +62,7 @@ export interface LmsPlanRespVO {
   ownerUserNickname?: string // 负责人昵称
   deptId: number // 归属部门编号
   deptName?: string // 归属部门名称
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询培训计划分页 */
@@ -72,7 +72,7 @@ export const getPlanPage = async (params: LmsPlanPageReqVO) => {
 
 /** 查询培训计划 */
 export const getPlan = async (id: number) => {
-  return await request.get<LmsPlanRespVO>({ url: '/lms/plan/get?id=' + id })
+  return await request.get<LmsPlanRespVO | null>({ url: '/lms/plan/get?id=' + id })
 }
 
 /** 新增培训计划 */

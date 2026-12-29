@@ -325,6 +325,6 @@ onMounted(handleQuery)
 
   <!-- 表单弹窗 -->
   <PlanForm ref="formRef" @success="handleRefresh" />
-  <!-- 计划详情 -->
+  <!-- 详情弹窗 -->
   <PlanDetail ref="detailRef" @change="handleRefresh" />
 </template>

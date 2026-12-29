@@ -111,7 +111,6 @@ async function submitForm() {
     }
     message.success('操作成功')
     dialogVisible.value = false
-    // 发送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
@@ -201,12 +200,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="24">
           <ElFormItem label="课程封面" prop="coverUrl">
-            <ImageUpload
-              :model-value="formData.coverUrl"
-              height="90px"
-              width="160px"
-              @update:model-value="(value) => (formData.coverUrl = String(value ?? ''))"
-            />
+            <ImageUpload v-model="formData.coverUrl" height="90px" width="160px" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="24">
@@ -229,12 +223,11 @@ defineExpose({ open })
         <ElCol :span="24">
           <ElFormItem label="课程附件" prop="attachments">
             <FileUpload
+              v-model="attachmentUrls"
               :accept="['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'txt']"
               :max-number="20"
               :max-size="50"
-              :model-value="attachmentUrls"
               @update:file-size="handleFileSizeChange"
-              @update:model-value="(value) => (attachmentUrls = value as string[])"
             />
           </ElFormItem>
         </ElCol>

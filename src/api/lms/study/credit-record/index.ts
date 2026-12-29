@@ -37,7 +37,7 @@ export interface LmsCreditRecordRespVO {
   courseName?: string // 课程名称
   credit: number // 学分，扣减为负
   creditYear: number // 归属年度
-  gainTime: number // 获得时间
+  gainTime: Date // 获得时间
   remark?: string // 说明
 }
 
@@ -46,7 +46,7 @@ export interface LmsCreditRecordCreateReqVO {
   userId: number // 学员用户编号
   credit: number // 学分，正数为增加，负数为扣减，不允许为 0
   creditYear: number // 归属年度
-  gainTime?: number // 获得时间，为空时使用当前时间
+  gainTime?: Date // 获得时间，为空时使用当前时间
   remark: string // 调整说明
 }
 
@@ -71,7 +71,7 @@ export const createCreditRecord = async (data: LmsCreditRecordCreateReqVO) => {
   return await request.post<number>({ url: '/lms/credit-record/create', data })
 }
 
-/** 导出年度学分汇总 */
+/** 导出年度学分汇总 Excel */
 export const exportCreditSummary = async (params: LmsCreditSummaryPageReqVO) => {
   return await request.download<Blob>({ url: '/lms/credit-record/export-excel', params })
 }

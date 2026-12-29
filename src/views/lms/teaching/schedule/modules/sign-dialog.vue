@@ -5,7 +5,7 @@ import type {
   LmsTeachingSignTokenRespVO
 } from '@/api/lms/teaching/schedule'
 
-import { getSignToken } from '@/api/lms/teaching/schedule'
+import { createSignToken } from '@/api/lms/teaching/schedule'
 import { Qrcode } from '@/components/qrcode'
 import { formatDateTime } from '@/utils/date'
 
@@ -21,7 +21,7 @@ const signToken = ref<LmsTeachingSignTokenRespVO>()
 const SIGN_IN_ADVANCE = 30 * 60 * 1000 // 未设置签到开放时间时，默认提前 30 分钟开放
 const signInStartTime = computed(() => {
   const row = schedule.value
-  return row && (row.signInStartTime ?? row.startTime - SIGN_IN_ADVANCE)
+  return row && (row.signInStartTime ?? Number(row.startTime) - SIGN_IN_ADVANCE)
 })
 const signInEndTime = computed(() => schedule.value?.signInEndTime ?? schedule.value?.endTime)
 
@@ -43,13 +43,13 @@ async function handleGenerate() {
   }
   loading.value = true
   try {
-    signToken.value = await getSignToken(schedule.value!.id)
+    signToken.value = await createSignToken(schedule.value!.id)
   } finally {
     loading.value = false
   }
 }
 
-/** 供父组件打开弹窗 */
+/** 供父组件打开签到码弹窗 */
 defineExpose({ open })
 </script>
 
@@ -58,8 +58,7 @@ defineExpose({ open })
     <div v-loading="loading" class="text-center" data-testid="lms-sign-modal">
       <h3 class="mb-8px text-16px font-bold">{{ schedule?.title }}</h3>
       <p class="mb-16px text-[var(--el-text-color-secondary)]">
-        签到时间：{{ formatDateTime(signInStartTime, '-') }} 至
-        {{ formatDateTime(signInEndTime, '-') }}
+        签到时间：{{ formatDateTime(signInStartTime) }} 至 {{ formatDateTime(signInEndTime) }}
       </p>
       <template v-if="signToken">
         <Qrcode :text="signToken.qrContent" :width="220" class="mx-auto" />
