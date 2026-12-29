@@ -179,25 +179,27 @@ export interface SurveyPublicQueryReqVO {
   conditions: SurveyAnswers // 条件值，键为题目标识
 }
 
-/** 公开查询到的答卷 */
-export interface SurveyPublicQueryAnswerVO {
-  answerId: number // 答卷编号，修改时传回
+/** 公开查询答卷详情 Request VO */
+export interface SurveyPublicQueryAnswerReqVO extends SurveyPublicQueryReqVO {
+  answerId: number // 答卷编号
+}
+
+/** 公开查询答卷 Response VO */
+export interface SurveyPublicQueryAnswerRespVO {
+  answerId: number // 答卷编号，查询详情与修改时传回
   answers: SurveyAnswers // 答案，只含可见题目
   endTime: Date // 提交时间
   schema: SurveySchema // 答卷所属版本的问卷内容，只含可见题目
+}
+
+/** 公开查询答卷详情 Response VO */
+export interface SurveyPublicQueryAnswerDetailRespVO extends SurveyPublicQueryAnswerRespVO {
   fields: Record<string, number> // 字段权限，参见 SurveyPublicQueryFieldPermissionEnum 枚举
   quotas: SurveyPublicQuotaRespVO[] // 可修改题目的名额余量
 }
 
-/** 公开查询结果 Response VO */
-export interface SurveyPublicQueryResultRespVO {
-  schema: SurveySchema // 线上版本的问卷内容，只含可见题目；没有匹配的答卷时题目为空
-  answerList: SurveyPublicQueryAnswerVO[] // 匹配的答卷，最多 20 份
-}
-
 /** 公开查询修改答卷 Request VO */
-export interface SurveyPublicQueryUpdateReqVO extends SurveyPublicQueryReqVO {
-  answerId: number // 答卷编号
+export interface SurveyPublicQueryUpdateReqVO extends SurveyPublicQueryAnswerReqVO {
   answers: SurveyAnswers // 答案，仅含有变化的可改题目，值为 null 时清空
 }
 
@@ -255,22 +257,30 @@ export const submitPublicSurvey = async (data: SurveyPublicSubmitReqVO) => {
 /** 查询公开查询页 */
 export const getPublicSurveyQuery = async (queryCode: string) => {
   return await publicRequest.get<SurveyPublicQueryRespVO>({
-    url: '/survey/public-query/get',
+    url: '/survey/public/get-query',
     params: { queryCode }
   })
 }
 
-/** 按条件查询公开答卷 */
-export const queryPublicSurvey = async (data: SurveyPublicQueryReqVO) => {
-  return await publicRequest.post<SurveyPublicQueryResultRespVO>({
-    url: '/survey/public-query/query',
+/** 按条件查询答卷列表 */
+export const getPublicSurveyQueryAnswerList = async (data: SurveyPublicQueryReqVO) => {
+  return await publicRequest.post<SurveyPublicQueryAnswerRespVO[]>({
+    url: '/survey/public/get-query-answer-list',
     data
   })
 }
 
-/** 更新查询到的答卷 */
-export const updatePublicSurveyAnswer = async (data: SurveyPublicQueryUpdateReqVO) => {
-  return await publicRequest.put<boolean>({ url: '/survey/public-query/update', data })
+/** 查询待修改的答卷详情 */
+export const getPublicSurveyQueryAnswer = async (data: SurveyPublicQueryAnswerReqVO) => {
+  return await publicRequest.post<SurveyPublicQueryAnswerDetailRespVO>({
+    url: '/survey/public/get-query-answer',
+    data
+  })
+}
+
+/** 修改查询到的答卷 */
+export const updatePublicSurveyQueryAnswer = async (data: SurveyPublicQueryUpdateReqVO) => {
+  return await publicRequest.put<boolean>({ url: '/survey/public/update-query-answer', data })
 }
 
 let areaTreePromise: Promise<AreaNodeRespVO[]> | undefined // 地区树请求，全部页面共用一次结果
