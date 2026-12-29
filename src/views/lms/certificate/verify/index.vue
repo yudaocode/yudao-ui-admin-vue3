@@ -3,9 +3,8 @@
 import type { LmsCertificateVerifyRespVO } from '@/api/lms/certificate'
 
 import { verifyCertificate } from '@/api/lms/certificate'
+import { LMS_CERTIFICATE_VERIFY_STATUS_MAP } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-
-import { CERTIFICATE_VERIFY_STATUS_MAP } from './constants'
 
 defineOptions({ name: 'LmsCertificateVerify' })
 
@@ -15,7 +14,7 @@ const loading = ref(true)
 const certificate = ref<LmsCertificateVerifyRespVO>()
 const verifyCode = computed(() => String(route.params.verifyCode ?? ''))
 const status = computed(() =>
-  certificate.value ? CERTIFICATE_VERIFY_STATUS_MAP[certificate.value.status] : undefined
+  certificate.value ? LMS_CERTIFICATE_VERIFY_STATUS_MAP[certificate.value.status] : undefined
 )
 
 /** 查询证书；验真码不存在或请求过于频繁时，由请求层提示原因 */
