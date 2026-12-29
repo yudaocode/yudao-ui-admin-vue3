@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { TableInstance } from 'element-plus'
 
-import type { SurveyCommand } from './use-survey-actions'
+import type { SurveyCommand } from './survey-actions.vue'
 
 import type { SurveyRespVO } from '@/api/survey/survey'
 

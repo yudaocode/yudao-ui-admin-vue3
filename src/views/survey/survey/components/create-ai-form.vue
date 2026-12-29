@@ -1,6 +1,5 @@
 <!-- AI 生成问卷弹窗 -->
 <script lang="ts" setup>
-// TODO @AI：为什么这个是公用组件噢？
 import type { FormInstance } from 'element-plus'
 
 import type { SurveyCreateReqVO } from '@/api/survey/survey'

@@ -1,0 +1,201 @@
+<!-- 主题表单项：主题、颜色、背景与页眉 -->
+<script lang="ts" setup>
+import type { SurveyStyleConfig } from '@/api/survey/types'
+import type { SurveyThemeStyle } from '@/views/survey/components/schema'
+
+import { ImageUpload } from '@/components/upload'
+import { SurveyBackgroundModeEnum } from '@/utils/constants'
+import {
+  isSameTheme,
+  pickThemeFields,
+  SURVEY_COLOR_PATTERN,
+  SURVEY_HEADER_HEIGHT_DEFAULT,
+  SURVEY_HEADER_HEIGHT_MAX,
+  SURVEY_HEADER_HEIGHT_MIN,
+  SURVEY_THEMES
+} from '@/views/survey/components/schema'
+
+/** 自定义主题 */
+interface CustomTheme {
+  id: number // 主题编号
+  name: string // 名称
+  style: SurveyStyleConfig // 主题样式
+}
+
+/** 主题选项 */
+interface ThemeOption {
+  key: string // 选项标识，区分内置与自定义主题
+  name: string // 名称
+  theme?: string // 套用后的主题标识，为空时沿用当前值
+  style: SurveyThemeStyle // 配色与图片
+  custom?: CustomTheme // 自定义主题，内置主题为空
+}
+
+defineOptions({ name: 'SurveyThemeFields' })
+
+const props = defineProps<{
+  modelValue: SurveyStyleConfig // 外观
+  themes?: CustomTheme[] // 自定义主题，排在内置主题之后
+}>()
+
+const emit = defineEmits<{
+  change: [patch: Partial<SurveyStyleConfig>, input?: boolean] // input 表示连续输入，可合并为一次修改
+}>()
+
+const COLOR_FIELDS = [
+  { key: 'primaryColor', label: '主色' },
+  { key: 'progressColor', label: '进度条' },
+  { key: 'backgroundColor', label: '背景色' }
+] as const
+const BACKGROUND_MODES: { value: string; label: string; tip?: string }[] = [
+  { value: SurveyBackgroundModeEnum.COVER, label: '铺满' },
+  { value: SurveyBackgroundModeEnum.REPEAT, label: '平铺' },
+  {
+    value: SurveyBackgroundModeEnum.FIXED,
+    label: '固定',
+    tip: '手机上按铺满显示'
+  }
+]
+
+const themeOptions = computed<ThemeOption[]>(() => [
+  ...SURVEY_THEMES.map((item) => ({
+    key: `preset:${item.key}`,
+    name: item.name,
+    theme: item.key,
+    style: item
+  })),
+  ...(props.themes ?? []).map((item) => ({
+    key: `custom:${item.id}`,
+    name: item.name,
+    theme: item.style.theme,
+    style: item.style,
+    custom: item
+  }))
+])
+
+/** 套用主题，只替换随主题变化的字段 */
+function handleTheme(option: ThemeOption) {
+  emit('change', {
+    theme: option.theme || props.modelValue.theme,
+    ...pickThemeFields(option.style)
+  })
+}
+
+/** 修改颜色，只接受 6 位十六进制 */
+function handleColor(key: (typeof COLOR_FIELDS)[number]['key'], value: string | null) {
+  if (value && SURVEY_COLOR_PATTERN.test(value)) {
+    emit('change', { [key]: value })
+  }
+}
+
+/** 修改图片，删除后一并移除相关设置 */
+function handleImage(
+  key: 'backgroundImage' | 'headerImage',
+  relatedKey: 'backgroundMode' | 'headerHeight',
+  value: string | string[]
+) {
+  const url = typeof value === 'string' ? value : ''
+  emit('change', url ? { [key]: url } : { [key]: undefined, [relatedKey]: undefined })
+}
+</script>
+
+<template>
+  <ElFormItem label="主题">
+    <template #label>
+      <span class="flex items-center justify-between">
+        主题
+        <slot name="theme-action"></slot>
+      </span>
+    </template>
+    <div class="grid grid-cols-4 w-full gap-8px">
+      <div v-for="option in themeOptions" :key="option.key" class="group relative">
+        <button
+          type="button"
+          class="w-full flex flex-col cursor-pointer items-center gap-4px border rounded-4px border-solid bg-transparent p-4px text-12px text-[var(--el-text-color-regular)] leading-18px hover:border-[var(--el-color-primary)]"
+          :class="
+            isSameTheme(modelValue, option.style)
+              ? 'border-[var(--el-color-primary)]'
+              : 'border-[var(--el-border-color-lighter)]'
+          "
+          :aria-pressed="isSameTheme(modelValue, option.style)"
+          :title="option.name"
+          @click="handleTheme(option)"
+        >
+          <span
+            class="h-32px w-full flex items-center justify-center rounded-2px"
+            :style="{ background: option.style.backgroundColor }"
+          >
+            <span
+              class="h-8px w-1/2 rounded-4px"
+              :style="{ background: option.style.primaryColor }"
+            ></span>
+          </span>
+          <span class="w-full truncate text-center">{{ option.name }}</span>
+        </button>
+        <slot v-if="option.custom" name="theme-extra" :theme="option.custom"></slot>
+      </div>
+    </div>
+  </ElFormItem>
+  <ElFormItem label="颜色">
+    <div class="flex flex-wrap gap-16px">
+      <span v-for="item in COLOR_FIELDS" :key="item.key" class="flex items-center gap-6px">
+        <ElColorPicker
+          :model-value="modelValue[item.key]"
+          color-format="hex"
+          :clearable="false"
+          @change="(value) => handleColor(item.key, value)"
+        />
+        {{ item.label }}
+      </span>
+    </div>
+  </ElFormItem>
+  <ElFormItem label="背景图片">
+    <ImageUpload
+      :model-value="modelValue.backgroundImage"
+      height="80px"
+      width="140px"
+      directory="survey-design"
+      @update:model-value="(value) => handleImage('backgroundImage', 'backgroundMode', value)"
+    />
+    <ElRadioGroup
+      v-if="modelValue.backgroundImage"
+      :model-value="modelValue.backgroundMode ?? SurveyBackgroundModeEnum.COVER"
+      class="mt-6px w-full"
+      @change="(value) => emit('change', { backgroundMode: value as string })"
+    >
+      <ElRadio
+        v-for="item in BACKGROUND_MODES"
+        :key="item.value"
+        :value="item.value"
+        :title="item.tip"
+      >
+        {{ item.label }}
+      </ElRadio>
+    </ElRadioGroup>
+  </ElFormItem>
+  <ElFormItem label="页眉图片">
+    <template #label>
+      <Tooltip title="页眉图片" message="建议尺寸 1500 × 400" />
+    </template>
+    <ImageUpload
+      :model-value="modelValue.headerImage"
+      height="80px"
+      width="280px"
+      directory="survey-design"
+      @update:model-value="(value) => handleImage('headerImage', 'headerHeight', value)"
+    />
+    <div v-if="modelValue.headerImage" class="mt-6px w-full flex items-center gap-8px">
+      高度
+      <ElSlider
+        :model-value="modelValue.headerHeight ?? SURVEY_HEADER_HEIGHT_DEFAULT"
+        :min="SURVEY_HEADER_HEIGHT_MIN"
+        :max="SURVEY_HEADER_HEIGHT_MAX"
+        class="ml-8px flex-1"
+        @update:model-value="(value) => emit('change', { headerHeight: value as number }, true)"
+      />
+      <span class="w-48px tabular-nums"
+        >{{ modelValue.headerHeight ?? SURVEY_HEADER_HEIGHT_DEFAULT }}px</span
+      >
+    </div>
+  </ElFormItem>
+</template>

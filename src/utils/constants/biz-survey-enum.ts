@@ -254,6 +254,12 @@ export const SurveyTemplateTypeEnum = {
   QUESTION: 3 // 常用题组
 } as const
 
+export const SurveyTemplateTypeOptions = [
+  { label: '问卷模板', value: SurveyTemplateTypeEnum.SURVEY },
+  { label: '主题皮肤', value: SurveyTemplateTypeEnum.THEME },
+  { label: '常用题组', value: SurveyTemplateTypeEnum.QUESTION }
+] // 问卷模板类型选项
+
 /** 问卷名额类型 */
 export const SurveyOptionQuotaTypeEnum = {
   OPTION: 1, // 选项
@@ -292,6 +298,17 @@ export const SurveyDeviceEnum = {
   MOBILE: 2, // 手机
   TABLET: 3 // 平板
 } as const
+
+/** 问卷预览设备 */
+export const SurveyPreviewDeviceEnum = {
+  PC: 'pc', // 电脑
+  MOBILE: 'mobile' // 手机
+} as const
+
+export const SurveyPreviewDeviceOptions = [
+  { label: '电脑', value: SurveyPreviewDeviceEnum.PC },
+  { label: '手机', value: SurveyPreviewDeviceEnum.MOBILE }
+] // 问卷预览设备选项
 
 /** 问卷 Webhook 渠道预设 */
 export const SurveyWebhookPresetEnum = {

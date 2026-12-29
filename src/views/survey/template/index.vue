@@ -34,13 +34,6 @@ import SurveyTemplateCard from './modules/template-card.vue'
 
 defineOptions({ name: 'SurveyTemplate' })
 
-// TODO @AI：我们是不是不会创建这种变量，按照别的模块的经验？
-const TABS = [
-  { name: 'survey', label: '问卷模板', type: SurveyTemplateTypeEnum.SURVEY },
-  { name: 'theme', label: '主题皮肤', type: SurveyTemplateTypeEnum.THEME },
-  { name: 'question', label: '常用题组', type: SurveyTemplateTypeEnum.QUESTION }
-]
-
 const message = useMessage()
 const route = useRoute()
 const router = useRouter()
@@ -49,11 +42,10 @@ const loading = ref(false)
 const failed = ref(false)
 const total = ref(0)
 const list = ref<SurveyTemplateRespVO[]>([])
-const activeTab = ref(getRouteTab())
 const queryParams = reactive<SurveyTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 12,
-  type: getTabType(activeTab.value),
+  type: getRouteType(),
   name: undefined,
   category: undefined,
   status: undefined
@@ -63,14 +55,12 @@ const fromSurveyFormRef = ref<InstanceType<typeof SurveyTemplateFromSurveyForm>>
 const formRef = ref<InstanceType<typeof SurveyTemplateForm>>()
 const previewRef = ref<InstanceType<typeof SurveyPreviewDialog>>()
 
-/** 获取地址中的页签 */
-function getRouteTab() {
-  return TABS.find((item) => item.name === route.query.tab)?.name ?? TABS[0].name
-}
-
-/** 获取页签对应的模板类型 */
-function getTabType(name: string): number {
-  return TABS.find((item) => item.name === name)?.type ?? SurveyTemplateTypeEnum.SURVEY
+/** 获取地址中的模板类型，缺省或无效时为问卷模板 */
+function getRouteType(): number {
+  const type = Object.values(SurveyTemplateTypeEnum).find(
+    (item) => String(item) === route.query.tab
+  )
+  return type ?? SurveyTemplateTypeEnum.SURVEY
 }
 
 /** 查询列表 */
@@ -110,9 +100,8 @@ function resetQuery() {
 async function handleTabChange() {
   list.value = []
   total.value = 0
-  queryParams.type = getTabType(activeTab.value)
   // 页面按完整地址缓存，直接改地址栏可以保留页签，又不会重建页面和增加标签
-  const { href } = router.resolve({ query: { tab: activeTab.value } })
+  const { href } = router.resolve({ query: { tab: queryParams.type } })
   window.history.replaceState(window.history.state, '', href)
   await resetQuery()
 }
@@ -217,8 +206,10 @@ onMounted(getList)
 
 <template>
   <ContentWrap>
-    <ElTabs v-model="activeTab" @tab-change="handleTabChange">
-      <ElTabPane v-for="item in TABS" :key="item.name" :label="item.label" :name="item.name" />
+    <ElTabs v-model="queryParams.type" @tab-change="handleTabChange">
+      <ElTabPane label="问卷模板" :name="SurveyTemplateTypeEnum.SURVEY" />
+      <ElTabPane label="主题皮肤" :name="SurveyTemplateTypeEnum.THEME" />
+      <ElTabPane label="常用题组" :name="SurveyTemplateTypeEnum.QUESTION" />
     </ElTabs>
     <!-- 搜索 -->
     <ElForm :model="queryParams" :inline="true" class="-mb-15px">
@@ -291,10 +282,12 @@ onMounted(getList)
     />
   </ContentWrap>
 
-  <!-- 弹窗 -->
-  <!-- TODO @AI：每个弹窗是不是独立的噢？ -->
+  <!-- 表单弹窗：从模板创建问卷 -->
   <SurveyCreateTemplateForm ref="createTemplateFormRef" />
+  <!-- 表单弹窗：从问卷保存为模板 -->
   <SurveyTemplateFromSurveyForm ref="fromSurveyFormRef" @success="handleQuery" />
+  <!-- 表单弹窗：新增或编辑模板 -->
   <SurveyTemplateForm ref="formRef" @success="getList" />
+  <!-- 预览弹窗 -->
   <SurveyPreviewDialog ref="previewRef" />
 </template>

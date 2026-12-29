@@ -7,21 +7,16 @@ import type { SurveyPreviewOptions } from './types'
 
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
+import { SurveyPreviewDeviceEnum, SurveyPreviewDeviceOptions } from '@/utils/constants'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 defineOptions({ name: 'SurveyPreviewDialog' })
-
-// TODO @AI：constants 里搞下？
-const DEVICES = [
-  { label: '电脑', value: 'pc' },
-  { label: '手机', value: 'mobile' }
-]
 
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
-const device = ref<'mobile' | 'pc'>('pc')
+const device = ref<string>(SurveyPreviewDeviceEnum.PC)
 const options = shallowRef<SurveyPreviewOptions>()
 const answers = ref<SurveyAnswers>({})
 const quotas = ref<SurveyQuotaRespVO[]>([])
@@ -87,7 +82,11 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="问卷预览" width="1000" destroy-on-close>
     <div class="mb-12px flex items-center justify-between">
       <ElRadioGroup v-model="device" size="small">
-        <ElRadioButton v-for="item in DEVICES" :key="item.value" :value="item.value">
+        <ElRadioButton
+          v-for="item in SurveyPreviewDeviceOptions"
+          :key="item.value"
+          :value="item.value"
+        >
           {{ item.label }}
         </ElRadioButton>
       </ElRadioGroup>
@@ -102,7 +101,10 @@ defineExpose({ open })
       class="!mb-12px"
     />
     <div v-loading="loading" class="bg-[var(--el-fill-color-light)]">
-      <div class="mx-auto h-[65vh] overflow-auto" :class="device === 'mobile' ? 'w-375px' : ''">
+      <div
+        class="mx-auto h-[65vh] overflow-auto"
+        :class="device === SurveyPreviewDeviceEnum.MOBILE ? 'w-375px' : ''"
+      >
         <SurveyRenderer
           v-if="options && !loading"
           :key="rendererKey"

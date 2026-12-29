@@ -5,7 +5,7 @@ import type { SurveyPortalRespVO } from '@/api/survey/portal/survey'
 import { getPortalSurveyDonePage, getPortalSurveyTodoPage } from '@/api/survey/portal/survey'
 import { dateTimeColumnFormatter, formatDateTime } from '@/utils/date'
 
-import SurveyPortalAnswerDialog from './modules/answer-dialog.vue'
+import SurveyPortalAnswerDetail from './modules/answer-detail.vue'
 
 defineOptions({ name: 'SurveyPortalSurvey' })
 
@@ -20,7 +20,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
 })
-const answerRef = ref<InstanceType<typeof SurveyPortalAnswerDialog>>()
+const answerRef = ref<InstanceType<typeof SurveyPortalAnswerDetail>>()
 
 /** 查询列表 */
 async function getList() {
@@ -154,6 +154,6 @@ onActivated(async () => {
     </template>
   </ContentWrap>
 
-  <!-- 弹窗 -->
-  <SurveyPortalAnswerDialog ref="answerRef" />
+  <!-- 答卷详情弹窗 -->
+  <SurveyPortalAnswerDetail ref="answerRef" />
 </template>

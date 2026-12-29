@@ -1,6 +1,6 @@
 <!-- 问卷卡片列表 -->
 <script lang="ts" setup>
-import type { SurveyCommand } from './use-survey-actions'
+import type { SurveyCommand } from './survey-actions.vue'
 
 import type { SurveyRespVO } from '@/api/survey/survey'
 

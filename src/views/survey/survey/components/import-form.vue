@@ -1,6 +1,5 @@
 <!-- 导入问卷弹窗：从 JSON 文件创建 -->
 <script lang="ts" setup>
-// TODO @AI：为什么这个是公用组件噢？
 import type { FormInstance, UploadFile, UploadInstance, UploadRawFile } from 'element-plus'
 
 import { importSurveyJson } from '@/api/survey/survey'

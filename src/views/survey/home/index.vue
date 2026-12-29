@@ -8,11 +8,11 @@ import {
   SurveyImportForm
 } from '@/views/survey/survey/components'
 
-import SurveyHomeCreate from './modules/home-create.vue'
-import SurveyHomeRecent from './modules/home-recent.vue'
-import SurveyHomeSummary from './modules/home-summary.vue'
-import SurveyHomeTodo from './modules/home-todo.vue'
-import SurveyHomeTrend from './modules/home-trend.vue'
+import SurveyHomeCreate from './modules/create.vue'
+import SurveyHomeRecent from './modules/recent.vue'
+import SurveyHomeSummary from './modules/summary.vue'
+import SurveyHomeTodo from './modules/todo.vue'
+import SurveyHomeTrend from './modules/trend.vue'
 
 defineOptions({ name: 'SurveyHome' })
 
@@ -26,28 +26,33 @@ const importFormRef = ref<InstanceType<typeof SurveyImportForm>>()
   <div>
     <SurveyHomeSummary />
     <ElRow :gutter="16" class="mt-16px">
-      <ElCol :lg="16" :md="24" class="flex flex-col gap-16px">
-        <SurveyHomeTrend class="!h-auto" />
-        <SurveyHomeRecent class="!h-auto" @create="createFormRef?.open()" />
+      <ElCol :lg="16" :md="24">
+        <div class="flex flex-col gap-16px">
+          <SurveyHomeTrend />
+          <SurveyHomeRecent @create="createFormRef?.open()" />
+        </div>
       </ElCol>
-      <ElCol :lg="8" :md="24" class="flex flex-col gap-16px lt-lg:mt-16px">
-        <SurveyHomeCreate
-          v-if="checkPermi(['survey:survey:create'])"
-          class="!h-auto"
-          @create="createFormRef?.open()"
-          @create-template="(template) => createTemplateFormRef?.open({ template })"
-          @create-ai="createAiFormRef?.open()"
-          @import="importFormRef?.open()"
-        />
-        <SurveyHomeTodo class="!h-auto" />
+      <ElCol :lg="8" :md="24" class="lt-lg:mt-16px">
+        <div class="flex flex-col gap-16px">
+          <SurveyHomeCreate
+            v-if="checkPermi(['survey:survey:create'])"
+            @create="createFormRef?.open()"
+            @create-template="(template) => createTemplateFormRef?.open({ template })"
+            @create-ai="createAiFormRef?.open()"
+            @import="importFormRef?.open()"
+          />
+          <SurveyHomeTodo />
+        </div>
       </ElCol>
     </ElRow>
   </div>
 
-  <!-- 创建弹窗 -->
-  <!-- TODO @AI：按照代码规范，是不是每个一个噢？ -->
+  <!-- 表单弹窗：新增问卷 -->
   <SurveyCreateForm ref="createFormRef" />
+  <!-- 表单弹窗：从模板创建 -->
   <SurveyCreateTemplateForm ref="createTemplateFormRef" />
+  <!-- 表单弹窗：AI 生成问卷 -->
   <SurveyCreateAiForm ref="createAiFormRef" />
+  <!-- 导入弹窗 -->
   <SurveyImportForm ref="importFormRef" />
 </template>

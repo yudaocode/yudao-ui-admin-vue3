@@ -23,18 +23,6 @@ const usable = computed(
   () =>
     props.template.type === SurveyTemplateTypeEnum.SURVEY && checkPermi(['survey:survey:create'])
 )
-// TODO @AI：我们好像一般不会 menus 交给页面遍历，而是 html 写死。agents md 加下这个规则？！
-const menus = computed(() => {
-  const editable = checkPermi(['survey:template:update'])
-  const items: { command: SurveyTemplateCommand; label: string; visible: boolean }[] = [
-    { command: 'copy', label: '复制', visible: checkPermi(['survey:template:create']) },
-    { command: 'update', label: '编辑', visible: editable },
-    { command: 'disable', label: '停用', visible: editable && enabled.value },
-    { command: 'enable', label: '启用', visible: editable && !enabled.value },
-    { command: 'delete', label: '删除', visible: checkPermi(['survey:template:delete']) }
-  ]
-  return items.filter((item) => item.visible)
-})
 </script>
 
 <template>
@@ -94,7 +82,11 @@ const menus = computed(() => {
         </ElButton>
         <ElButton link type="primary" @click="emit('command', 'preview')">预览</ElButton>
         <ElDropdown
-          v-if="menus.length > 0"
+          v-hasPermi="[
+            'survey:template:create',
+            'survey:template:update',
+            'survey:template:delete'
+          ]"
           class="ml-auto"
           trigger="click"
           @command="(command: SurveyTemplateCommand) => emit('command', command)"
@@ -104,10 +96,26 @@ const menus = computed(() => {
           </ElButton>
           <template #dropdown>
             <ElDropdownMenu>
-              <ElDropdownItem v-for="item in menus" :key="item.command" :command="item.command">
-                <span :class="item.command === 'delete' ? 'text-[var(--el-color-danger)]' : ''">
-                  {{ item.label }}
-                </span>
+              <ElDropdownItem v-if="checkPermi(['survey:template:create'])" command="copy">
+                复制
+              </ElDropdownItem>
+              <ElDropdownItem v-if="checkPermi(['survey:template:update'])" command="update">
+                编辑
+              </ElDropdownItem>
+              <ElDropdownItem
+                v-if="enabled && checkPermi(['survey:template:update'])"
+                command="disable"
+              >
+                停用
+              </ElDropdownItem>
+              <ElDropdownItem
+                v-if="!enabled && checkPermi(['survey:template:update'])"
+                command="enable"
+              >
+                启用
+              </ElDropdownItem>
+              <ElDropdownItem v-if="checkPermi(['survey:template:delete'])" command="delete">
+                <span class="text-[var(--el-color-danger)]">删除</span>
               </ElDropdownItem>
             </ElDropdownMenu>
           </template>

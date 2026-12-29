@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { SurveyCommand } from './modules/use-survey-actions'
+import type { SurveyCommand } from './modules/survey-actions.vue'
 
 import type { SurveyPageReqVO, SurveyRespVO, SurveyStatusCountRespVO } from '@/api/survey/survey'
 

@@ -1,6 +1,5 @@
 <!-- 从问卷保存为模板、主题或常用题组 -->
 <script lang="ts" setup>
-// TODO @AI：为什么这个是公用组件噢？
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { SurveyTemplateFromSurveyOptions } from './types'

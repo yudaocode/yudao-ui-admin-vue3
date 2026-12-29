@@ -1,6 +1,5 @@
 <!-- 创建问卷弹窗的公共字段：标题、说明、匿名收集与所属分组 -->
 <script lang="ts" setup>
-// TODO @AI：为什么这个是公用组件噢？
 import type { FormItemRule } from 'element-plus'
 
 import type { SurveyCreateReqVO } from '@/api/survey/survey'

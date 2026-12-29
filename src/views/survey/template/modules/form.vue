@@ -12,7 +12,12 @@ import {
 } from '@/api/survey/template'
 import { ImageUpload } from '@/components/upload'
 import { cloneDeep } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE, SurveyTemplateTypeEnum } from '@/utils/constants'
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  SurveyTemplateTypeEnum,
+  SurveyTemplateTypeOptions
+} from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { createDefaultStyle } from '@/views/survey/components/schema'
 import { SurveyThemeFields } from '@/views/survey/components/theme-fields'
@@ -26,13 +31,8 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const title = computed(() => {
-  // TODO @AI：字典？！
-  const name = isTheme.value
-    ? '主题'
-    : formData.value.type === SurveyTemplateTypeEnum.SURVEY
-      ? '问卷模板'
-      : '常用题组'
-  return `${formData.value.id ? '编辑' : '新增'}${name}`
+  const type = SurveyTemplateTypeOptions.find((item) => item.value === formData.value.type)
+  return `${formData.value.id ? '编辑' : '新增'}${type?.label ?? ''}`
 })
 const formLoading = ref(false)
 const loaded = ref(false) // 编辑时须取得完整内容才能保存，避免覆盖

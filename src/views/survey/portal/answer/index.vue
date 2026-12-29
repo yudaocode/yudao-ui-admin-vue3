@@ -2,21 +2,21 @@
 <script lang="ts" setup>
 import type { SurveyAnswers, SurveySubmitRespVO } from '@/api/survey/types'
 
+import { updateFile } from '@/api/infra/file'
 import {
   getPortalAnswerForm,
   getPortalAnswerQuota,
-  submitPortalAnswer,
-  uploadPortalAnswerFile
+  submitPortalAnswer
 } from '@/api/survey/portal/answer'
 import { getAreaTree } from '@/api/system/area'
 import { useUserStore } from '@/store/modules/user'
-import { parseId } from '@/utils'
+import { generateUUID, parseId } from '@/utils'
 import {
   SurveyPageShell,
   SurveyRestoredTip,
   SurveySubmitResult,
   useFill
-} from '@/views/survey/components/fill'
+} from '@/views/survey/components/form'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 import { getDraftKey } from '@/views/survey/utils'
 
@@ -53,9 +53,15 @@ async function loadForm() {
 }
 
 /** 上传文件 */
-// TODO @AI：为什么上传不使用上传组件噢。
-function handleUpload(questionKey: string, file: File) {
-  return uploadPortalAnswerFile(id!, questionKey, file, form.value?.version)
+// TODO @AI：先不考虑这个，同名的我们自己会处理 噢。directory 也暂时不需要噢；
+async function handleUpload(_questionKey: string, file: File) {
+  // 通用上传按原文件名存储，同名文件会互相覆盖（签名固定为 signature.png），因此改用唯一文件名
+  const extension = file.name.match(/\.[^.]+$/)?.[0] ?? ''
+  const data = new FormData()
+  data.append('file', file, `${generateUUID()}${extension}`)
+  data.append('directory', 'survey-answer')
+  const { data: url } = await updateFile(data)
+  return { name: file.name, url, size: file.size }
 }
 
 /** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单，已填答案按题目保留 */
