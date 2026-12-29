@@ -23,8 +23,8 @@ export interface SurveyRespVO {
   ownerName: string // 负责人昵称
   status: number // 状态，参见 SurveyStatusEnum 枚举
   accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
-  targetScope: number | null // 内部投放范围，参见 SurveyTargetScopeEnum 枚举；非内部员工模式为空
-  perTargetLimit: number | null // 每人限填次数，空表示不限
+  respondentScope: number | null // 内部投放范围，参见 SurveyRespondentScopeEnum 枚举；非内部员工模式为空
+  perRespondentLimit: number | null // 每人限填次数，空表示不限
   startTime: Date | null // 收集开始时间
   endTime: Date | null // 收集截止时间
   maxAnswerCount: number // 回收总量上限，0 表示不限
@@ -203,8 +203,8 @@ export interface SurveySettingPublicQueryVO {
 export interface SurveySettingRespVO {
   surveyId: number // 问卷编号
   accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
-  targetScope: number | null // 内部投放范围，参见 SurveyTargetScopeEnum 枚举；非内部员工模式为空
-  perTargetLimit: number | null // 每人限填次数，空表示不限
+  respondentScope: number | null // 内部投放范围，参见 SurveyRespondentScopeEnum 枚举；非内部员工模式为空
+  perRespondentLimit: number | null // 每人限填次数，空表示不限
   startTime: Date | null // 收集开始时间
   endTime: Date | null // 收集截止时间
   maxAnswerCount: number // 回收总量上限，0 表示不限
@@ -221,8 +221,8 @@ export interface SurveySettingRespVO {
 export interface SurveySettingUpdateCollectReqVO {
   surveyId: number // 问卷编号
   accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
-  targetScope: number | null // 内部投放范围，参见 SurveyTargetScopeEnum 枚举；非内部员工模式为空
-  perTargetLimit: number | null // 每人限填次数，空表示不限
+  respondentScope: number | null // 内部投放范围，参见 SurveyRespondentScopeEnum 枚举；非内部员工模式为空
+  perRespondentLimit: number | null // 每人限填次数，空表示不限
   startTime: Date | null // 收集开始时间
   endTime: Date | null // 收集截止时间
   maxAnswerCount: number // 回收总量上限，0 表示不限

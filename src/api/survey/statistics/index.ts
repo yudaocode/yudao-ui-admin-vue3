@@ -19,7 +19,7 @@ export interface SurveyStatisticsOverviewRespVO {
   todayCount: number // 今日新增数
   viewCount: number // 浏览数
   recoveryRate: number | null // 回收率，名单问卷为已提交人数 ÷ 名单人数，其它为有效答卷 ÷ 浏览数，分母为 0 时为空
-  targetCount: number | null // 名单人数，非名单问卷为空
+  respondentCount: number | null // 名单人数，非名单问卷为空
   filledCount: number | null // 名单中已提交的人数，非名单问卷为空
   avgDuration: number | null // 平均用时，单位秒
   invalidCount: number // 作废数

@@ -23,7 +23,7 @@ export const SurveyAccessModeEnum = {
 } as const
 
 /** 问卷内部投放范围 */
-export const SurveyTargetScopeEnum = {
+export const SurveyRespondentScopeEnum = {
   ALL: 1, // 全员可填
   SPECIFIED: 2 // 指定员工
 } as const
@@ -183,7 +183,7 @@ export const SurveyCheckTargetEnum = {
   EVALUATION: 'evaluation', // 测评计分
   SETTING: 'setting', // 收集设置
   BOOKING: 'booking', // 预约时段
-  TARGET: 'target', // 填报对象
+  RESPONDENT: 'respondent', // 填报对象
   QUERY: 'query' // 公开查询
 } as const
 
@@ -268,13 +268,13 @@ export const SurveyQuotaFullStrategyEnum = {
 } as const
 
 /** 问卷填报对象类型 */
-export const SurveyTargetTypeEnum = {
+export const SurveyRespondentTypeEnum = {
   INTERNAL: 1, // 内部员工
   EXTERNAL: 2 // 外部白名单
 } as const
 
 /** 问卷填报对象来源 */
-export const SurveyTargetSourceEnum = {
+export const SurveyRespondentSourceEnum = {
   ASSIGNED: 1, // 管理员指定
   AUTO: 2 // 自动登记
 } as const
