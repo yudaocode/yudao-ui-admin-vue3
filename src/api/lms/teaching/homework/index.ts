@@ -39,6 +39,7 @@ export interface LmsHomeworkRespVO {
 export interface LmsTeachingHomeworkDetailRespVO {
   homework: LmsHomeworkRespVO // 作业
   histories: LmsHomeworkRespVO[] // 全部提交轮次，按轮次倒序
+  completeOnSubmit: boolean // 是否提交即完课，此时不支持退回重交
 }
 
 /** LMS 作业批改通过 Request VO */
@@ -46,12 +47,14 @@ export interface LmsTeachingHomeworkApproveReqVO {
   id: number // 作业记录编号
   score?: number // 得分
   comment?: string // 批改评语
+  submitTime?: Date // 讲师看到的提交时间，学员期间修改过作业时拒绝批改
 }
 
 /** LMS 作业退回重交 Request VO */
 export interface LmsTeachingHomeworkRejectReqVO {
   id: number // 作业记录编号
   comment: string // 批改评语
+  submitTime?: Date // 讲师看到的提交时间，学员期间修改过作业时拒绝退回
 }
 
 /** 查询作业批改分页 */

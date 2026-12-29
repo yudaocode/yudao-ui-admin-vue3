@@ -13,6 +13,7 @@ export interface LmsCourseLessonSaveReqVO {
   instructorNotes?: string // 讲师备注，仅管理端可见
   published?: boolean // 是否发布：true 已发布（学员可见），false 草稿（仅管理端可见）
   preview?: boolean // 是否允许未选课试看
+  completeOnSubmit?: boolean // 作业是否提交即完课
 }
 
 /** LMS 课时 Response VO */
@@ -28,6 +29,7 @@ export interface LmsCourseLessonRespVO {
   instructorNotes?: string // 讲师备注，预览时不返回
   published?: boolean // 是否发布：true 已发布（学员可见），false 草稿（仅管理端可见）
   preview?: boolean // 是否允许未选课试看
+  completeOnSubmit?: boolean // 作业是否提交即完课
   sort: number // 章内显示顺序
 }
 

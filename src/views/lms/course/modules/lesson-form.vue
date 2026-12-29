@@ -45,7 +45,8 @@ const defaultData: Partial<LmsCourseLessonSaveReqVO> = {
   duration: undefined,
   instructorNotes: '',
   published: true,
-  preview: false
+  preview: false,
+  completeOnSubmit: false
 }
 const formData = ref<Partial<LmsCourseLessonSaveReqVO>>({ ...defaultData })
 const isMedia = computed(
@@ -111,7 +112,12 @@ async function getDetail() {
       emit('close')
       return
     }
-    formData.value = { ...data, published: data.published ?? true, preview: data.preview ?? false }
+    formData.value = {
+      ...data,
+      published: data.published ?? true,
+      preview: data.preview ?? false,
+      completeOnSubmit: data.completeOnSubmit ?? false
+    }
     isDirty.value = false
   } catch (error) {
     // 关闭表单，避免停留在新增状态，保存时误建课时
@@ -129,9 +135,11 @@ function handleTypeChange() {
   formData.value.url = ''
   formData.value.content = ''
   formData.value.duration = undefined
-  // 作业需选课后提交，不支持试看
+  // 作业需选课后提交，不支持试看；提交即完课仅作业可用
   if (formData.value.type === LmsLessonTypeEnum.HOMEWORK) {
     formData.value.preview = false
+  } else {
+    formData.value.completeOnSubmit = false
   }
   formRef.value?.clearValidate()
 }
@@ -309,6 +317,21 @@ onUnmounted(() => {
       />
       <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
         草稿仅管理端可见，不影响已选学员进度
+      </span>
+    </ElFormItem>
+    <ElFormItem
+      v-if="formData.type === LmsLessonTypeEnum.HOMEWORK"
+      label="提交即完课"
+      prop="completeOnSubmit"
+    >
+      <ElSwitch
+        v-model="formData.completeOnSubmit"
+        active-text="提交即完课"
+        data-testid="lms-lesson-complete-on-submit-switch"
+        inactive-text="批改通过"
+      />
+      <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
+        开启后提交作业即算完课，讲师仅可评分评语不可退回；已有学习记录后不可修改
       </span>
     </ElFormItem>
     <ElFormItem

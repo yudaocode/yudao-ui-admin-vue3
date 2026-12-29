@@ -69,11 +69,12 @@ async function submitForm(approve: boolean) {
   }
   formLoading.value = true
   try {
-    // 提交请求
+    // 提交请求；带上看到的提交时间，学员期间修改过作业时由服务端拒绝，避免盲批
+    const data = { ...formData.value, submitTime: detailData.value?.homework.submitTime }
     if (approve) {
-      await approveHomework(formData.value as LmsTeachingHomeworkApproveReqVO)
+      await approveHomework(data as LmsTeachingHomeworkApproveReqVO)
     } else {
-      await rejectHomework(formData.value as LmsTeachingHomeworkRejectReqVO)
+      await rejectHomework(data as LmsTeachingHomeworkRejectReqVO)
     }
     message.success(approve ? '批改通过' : '已退回重交')
     dialogVisible.value = false
@@ -118,6 +119,15 @@ defineExpose({ open })
         ></div>
         <h4 class="mb-12px font-bold">提交记录</h4>
         <HomeworkHistory :list="detailData.histories" />
+        <ElAlert
+          v-if="gradable && detailData.completeOnSubmit"
+          :closable="false"
+          class="mb-16px"
+          data-testid="lms-thw-complete-on-submit-alert"
+          show-icon
+          title="本作业为提交即完课模式，学员提交即已完成本节，仅支持评分与评语反馈，不支持退回重交"
+          type="info"
+        />
         <ElForm
           v-if="gradable"
           ref="formRef"
@@ -155,7 +165,12 @@ defineExpose({ open })
         <ElButton :disabled="formLoading" type="primary" @click="submitForm(true)">
           通 过
         </ElButton>
-        <ElButton :disabled="formLoading" type="danger" @click="submitForm(false)">
+        <ElButton
+          v-if="!detailData?.completeOnSubmit"
+          :disabled="formLoading"
+          type="danger"
+          @click="submitForm(false)"
+        >
           退回重交
         </ElButton>
       </template>

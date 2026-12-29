@@ -6,7 +6,8 @@ import request from '@/config/axios'
 /** LMS 学员作业 Response VO */
 export interface LmsPortalHomeworkRespVO {
   question?: string // 当前作业要求
-  canSubmit: boolean // 是否允许提交
+  canSubmit: boolean // 是否允许提交；最新一轮待批改时为原地修改
+  completeOnSubmit: boolean // 是否提交即完课
   latest?: LmsHomeworkRespVO // 最新一轮提交，为空表示未提交
   histories: LmsHomeworkRespVO[] // 全部提交轮次，按轮次倒序
 }

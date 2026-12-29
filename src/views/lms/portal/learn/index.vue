@@ -212,6 +212,20 @@ async function handleComplete() {
   }
 }
 
+/** 提交即完课的作业提交后，刷新课时完成状态与大纲，解锁后面的课时 */
+async function handleHomeworkSubmitted() {
+  const id = lesson.value?.id
+  if (!enrollmentId || !id) {
+    return
+  }
+  const [data] = await Promise.all([getLearnLesson(enrollmentId, id), getDetail()])
+  // 仅刷新完成状态，避免覆盖期间切换的课时
+  if (lesson.value?.id === id) {
+    lesson.value.progress = data.progress
+    lesson.value.finished = data.finished
+  }
+}
+
 // ========== PDF、图文、外链停留计时 ==========
 
 const dwellSeconds = ref(0) // 已有效停留的秒数
@@ -434,6 +448,7 @@ onBeforeUnmount(() => {
               :enrollment-id="enrollmentId"
               :lesson-id="lesson.id"
               class="mt-16px"
+              @submitted="handleHomeworkSubmitted"
             />
             <div v-else-if="!lesson.finished" class="mt-16px text-center">
               <ElButton
