@@ -8,7 +8,8 @@ export interface ExamBankSaveReqVO {
   deptId?: number // 归属部门编号，仅用于归属与筛选
   status: number // 状态，参见 CommonStatusEnum 枚举
   practiceEnabled: boolean // 是否开放刷题
-  practiceDeptIds?: number[] // 开放刷题的部门编号列表，为空表示全员
+  practiceDeptIds?: number[] // 开放刷题的部门编号列表，与 practiceUserIds 都为空时表示全员
+  practiceUserIds?: number[] // 开放刷题的用户编号列表，与 practiceDeptIds 都为空时表示全员
   remark?: string // 备注
 }
 
@@ -22,7 +23,8 @@ export interface ExamBankRespVO {
   deptName?: string // 归属部门名称
   questionCount?: number // 启用试题数
   practiceEnabled: boolean // 是否开放刷题
-  practiceDeptIds?: number[] // 开放刷题的部门编号列表，为空表示全员
+  practiceDeptIds?: number[] // 开放刷题的部门编号列表，与 practiceUserIds 都为空时表示全员
+  practiceUserIds?: number[] // 开放刷题的用户编号列表，与 practiceDeptIds 都为空时表示全员
   status: number // 状态，参见 CommonStatusEnum 枚举
   remark?: string // 备注
   createTime: Date // 创建时间

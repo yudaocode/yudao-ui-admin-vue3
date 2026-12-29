@@ -89,7 +89,7 @@ onMounted(getList)
           <div class="flex items-start gap-8px">
             <div class="min-w-0 flex-1 break-words text-16px font-bold">{{ bank.name }}</div>
             <ElTag class="flex-none" :type="bank.allDept ? 'success' : 'info'">
-              {{ bank.allDept ? '全员' : '本部门' }}
+              {{ bank.allDept ? '全员' : '指定范围' }}
             </ElTag>
           </div>
           <div class="mt-8px flex flex-1 flex-wrap content-start gap-6px">

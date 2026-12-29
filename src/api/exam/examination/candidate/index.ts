@@ -48,6 +48,13 @@ export interface ExamCandidateAdjustReqVO {
   reason: string // 调整原因
 }
 
+/** 考试考生导入 Response VO */
+export interface ExamCandidateImportRespVO {
+  createNames: string[] // 新增或恢复的考生列表
+  skipNames: string[] // 跳过的考生列表，已在名单中或文件内重复
+  failureNames: Record<string, string> // 导入失败的集合，key 为行号与账号或手机号，value 为失败原因
+}
+
 /** 查询考生分页 */
 export const getCandidatePage = async (params: ExamCandidatePageReqVO) => {
   return await request.get<PageResult<ExamCandidateRespVO>>({ url: '/exam/candidate/page', params })
@@ -61,6 +68,20 @@ export const exportCandidate = async (params: ExamCandidatePageReqVO) => {
 /** 追加考生 */
 export const addCandidateList = async (data: ExamCandidateAddReqVO) => {
   return await request.post<number>({ url: '/exam/candidate/add', data })
+}
+
+/** 下载考生导入模板 */
+export const importCandidateTemplate = async () => {
+  return await request.download<Blob>({ url: '/exam/candidate/get-import-template' })
+}
+
+/** 导入考生 */
+export const importCandidate = async (data: { file: File; examinationId: number }) => {
+  return await request.post<ExamCandidateImportRespVO>({
+    url: '/exam/candidate/import',
+    data,
+    headersType: 'multipart/form-data'
+  })
 }
 
 /** 同步考生名单 */

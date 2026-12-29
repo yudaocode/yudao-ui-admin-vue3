@@ -2,19 +2,21 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ExamBankSaveReqVO } from '@/api/exam/bank'
+import type { ExamBankRespVO, ExamBankSaveReqVO } from '@/api/exam/bank'
 
 import { createBank, getBank, updateBank } from '@/api/exam/bank'
 import { cloneDeep } from '@/utils'
 import {
   CommonStatusEnum,
   DICT_TYPE,
-  ExamBankPracticeAllDeptOptions,
+  ExamBankPracticeScopeEnum,
+  ExamBankPracticeScopeOptions,
   ExamCategoryTypeEnum
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamCategorySelect } from '@/views/exam/category/components'
 import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'ExamBankForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -31,6 +33,7 @@ const defaultData: Partial<ExamBankSaveReqVO> = {
   status: CommonStatusEnum.ENABLE,
   practiceEnabled: false,
   practiceDeptIds: [],
+  practiceUserIds: [],
   remark: ''
 }
 const formData = ref<Partial<ExamBankSaveReqVO>>(cloneDeep(defaultData))
@@ -41,10 +44,40 @@ const formRules = reactive<FormRules<ExamBankSaveReqVO>>({
   ],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
   practiceDeptIds: [{ required: true, message: '开放部门不能为空', trigger: 'change' }],
+  practiceUserIds: [{ required: true, message: '开放人员不能为空', trigger: 'change' }],
   remark: [{ max: 500, message: '备注长度不能超过 500 个字符', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const practiceAllDept = ref(true) // 刷题是否对全员开放；否则只对指定部门开放
+const practiceScope = ref<number>(ExamBankPracticeScopeEnum.ALL) // 刷题的开放范围
+const practiceMixed = ref(false) // 打开的题库是否同时指定了部门和人员
+const practiceScopeOptions = computed(() =>
+  ExamBankPracticeScopeOptions.filter(
+    (item) => practiceMixed.value || item.value !== ExamBankPracticeScopeEnum.DEPT_AND_USER
+  )
+)
+const practiceDeptVisible = computed(
+  () =>
+    practiceScope.value === ExamBankPracticeScopeEnum.DEPT ||
+    practiceScope.value === ExamBankPracticeScopeEnum.DEPT_AND_USER
+) // 是否需要选择开放部门
+const practiceUserVisible = computed(
+  () =>
+    practiceScope.value === ExamBankPracticeScopeEnum.USER ||
+    practiceScope.value === ExamBankPracticeScopeEnum.DEPT_AND_USER
+) // 是否需要选择开放人员
+
+/** 根据已保存的部门和人员，计算刷题的开放范围 */
+function getPracticeScope(data: ExamBankRespVO) {
+  const hasDept = !!data.practiceDeptIds?.length
+  const hasUser = !!data.practiceUserIds?.length
+  if (hasDept && hasUser) {
+    return ExamBankPracticeScopeEnum.DEPT_AND_USER
+  }
+  if (hasDept) {
+    return ExamBankPracticeScopeEnum.DEPT
+  }
+  return hasUser ? ExamBankPracticeScopeEnum.USER : ExamBankPracticeScopeEnum.ALL
+}
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -63,7 +96,8 @@ async function open(id?: number) {
       return
     }
     formData.value = data
-    practiceAllDept.value = !data.practiceDeptIds?.length
+    practiceScope.value = getPracticeScope(data)
+    practiceMixed.value = practiceScope.value === ExamBankPracticeScopeEnum.DEPT_AND_USER
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -81,13 +115,12 @@ async function submitForm() {
   }
   formLoading.value = true
   try {
-    // 提交请求；不开放刷题或全员开放时，不保存开放部门
+    // 提交请求；只保留当前开放范围对应的部门或人员
+    const { practiceEnabled, practiceDeptIds, practiceUserIds } = formData.value
     const data = {
       ...formData.value,
-      practiceDeptIds:
-        formData.value.practiceEnabled && !practiceAllDept.value
-          ? formData.value.practiceDeptIds
-          : []
+      practiceDeptIds: practiceEnabled && practiceDeptVisible.value ? practiceDeptIds : [],
+      practiceUserIds: practiceEnabled && practiceUserVisible.value ? practiceUserIds : []
     } as ExamBankSaveReqVO
     if (data.id) {
       await updateBank(data)
@@ -106,7 +139,8 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   formData.value = cloneDeep(defaultData)
-  practiceAllDept.value = true
+  practiceScope.value = ExamBankPracticeScopeEnum.ALL
+  practiceMixed.value = false
   formRef.value?.resetFields()
 }
 
@@ -162,22 +196,26 @@ defineExpose({ open })
               title="开放范围"
             />
           </template>
-          <ElRadioGroup v-model="practiceAllDept">
-            <ElRadio
-              v-for="item in ExamBankPracticeAllDeptOptions"
-              :key="String(item.value)"
-              :value="item.value"
-            >
+          <ElRadioGroup v-model="practiceScope">
+            <ElRadio v-for="item in practiceScopeOptions" :key="item.value" :value="item.value">
               {{ item.label }}
             </ElRadio>
           </ElRadioGroup>
         </ElFormItem>
-        <ElFormItem v-if="!practiceAllDept" label="开放部门" prop="practiceDeptIds">
+        <ElFormItem v-if="practiceDeptVisible" label="开放部门" prop="practiceDeptIds">
           <DeptSelect
             v-model="formData.practiceDeptIds"
             class="!w-full"
             multiple
             placeholder="请选择部门，包含下级部门"
+          />
+        </ElFormItem>
+        <ElFormItem v-if="practiceUserVisible" label="开放人员" prop="practiceUserIds">
+          <UserSelect
+            v-model="formData.practiceUserIds"
+            class="!w-full"
+            multiple
+            placeholder="请选择人员"
           />
         </ElFormItem>
       </template>

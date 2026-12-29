@@ -27,6 +27,7 @@ import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelectModal } from '@/views/system/user/components'
 
 import CandidateAdjustForm from './candidate-adjust-form.vue'
+import CandidateImportForm from './candidate-import-form.vue'
 
 defineOptions({ name: 'ExamCandidateList' })
 
@@ -57,6 +58,7 @@ const queryParams = reactive<ExamCandidatePageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const adjustFormRef = ref<InstanceType<typeof CandidateAdjustForm>>()
 const userSelectRef = ref<InstanceType<typeof UserSelectModal>>()
+const importFormRef = ref<InstanceType<typeof CandidateImportForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -248,6 +250,15 @@ onMounted(handleQuery)
           <Icon class="mr-5px" icon="ep:plus" />
           追加考生
         </ElButton>
+        <ElButton
+          v-hasPermi="['exam:examination:update']"
+          plain
+          type="primary"
+          @click="importFormRef?.open()"
+        >
+          <Icon class="mr-5px" icon="ep:upload" />
+          导入考生
+        </ElButton>
         <ElButton v-hasPermi="['exam:examination:update']" plain type="primary" @click="handleSync">
           同步名单
         </ElButton>
@@ -378,4 +389,10 @@ onMounted(handleQuery)
   <CandidateAdjustForm ref="adjustFormRef" @success="handleRefresh" />
   <!-- 追加考生弹窗 -->
   <UserSelectModal ref="userSelectRef" @confirm="handleAdd" />
+  <!-- 导入考生弹窗 -->
+  <CandidateImportForm
+    ref="importFormRef"
+    :examination-id="examinationId"
+    @success="handleRefresh"
+  />
 </template>

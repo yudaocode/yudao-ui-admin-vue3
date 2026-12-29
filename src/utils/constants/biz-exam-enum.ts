@@ -187,9 +187,19 @@ export const ExamBankPracticeEnabledOptions = [
   { label: '未开放', value: false }
 ] // 题库是否开放刷题选项
 
-export const ExamBankPracticeAllDeptOptions = [
-  { label: '全员', value: true },
-  { label: '指定部门', value: false }
+/** 题库刷题开放范围枚举 */
+export const ExamBankPracticeScopeEnum = {
+  ALL: 1, // 全部人员
+  DEPT: 2, // 指定部门
+  USER: 3, // 指定人员
+  DEPT_AND_USER: 4 // 指定部门和人员，只用于回显同时配置两者的题库
+} as const
+
+export const ExamBankPracticeScopeOptions = [
+  { label: '全部人员', value: ExamBankPracticeScopeEnum.ALL },
+  { label: '指定部门', value: ExamBankPracticeScopeEnum.DEPT },
+  { label: '指定人员', value: ExamBankPracticeScopeEnum.USER },
+  { label: '指定部门和人员', value: ExamBankPracticeScopeEnum.DEPT_AND_USER }
 ] // 题库刷题开放范围选项
 
 export const ExamPaperPrintWithAnswerOptions = [

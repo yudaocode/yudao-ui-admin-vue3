@@ -230,12 +230,20 @@ onMounted(getList)
               <span v-else>{{ scope.row.questionCount }}</span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="开放刷题" align="center" width="110">
+          <ElTableColumn label="开放刷题" align="center" width="140">
             <template #default="scope">
               <ElTag v-if="!scope.row.practiceEnabled" type="info">未开放</ElTag>
-              <ElTag v-else-if="scope.row.practiceDeptIds?.length" type="warning">
-                {{ scope.row.practiceDeptIds.length }} 个部门
-              </ElTag>
+              <div
+                v-else-if="scope.row.practiceDeptIds?.length || scope.row.practiceUserIds?.length"
+                class="flex flex-col items-center gap-4px"
+              >
+                <ElTag v-if="scope.row.practiceDeptIds?.length" type="warning">
+                  指定部门（{{ scope.row.practiceDeptIds.length }}）
+                </ElTag>
+                <ElTag v-if="scope.row.practiceUserIds?.length" type="warning">
+                  指定人员（{{ scope.row.practiceUserIds.length }}）
+                </ElTag>
+              </div>
               <ElTag v-else type="success">全员</ElTag>
             </template>
           </ElTableColumn>
