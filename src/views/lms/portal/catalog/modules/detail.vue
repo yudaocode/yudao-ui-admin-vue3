@@ -16,7 +16,11 @@ import { formatDateTime, formatSeconds } from '@/utils/date'
 import { LessonViewer } from '@/views/lms/course/components'
 
 defineOptions({ name: 'LmsPortalCatalogDetail' })
-const emit = defineEmits<{ 'course-change': []; 'plan-change': [] }>()
+const emit = defineEmits<{
+  'course-change': [] // 选课成功
+  'lecturer-detail': [id: number] // 查看讲师主页
+  'plan-change': [] // 报名或退出计划
+}>()
 
 const message = useMessage()
 const { push } = useRouter()
@@ -88,6 +92,12 @@ async function handleLearn() {
   }
   dialogVisible.value = false
   await push({ name: 'LmsPortalLearn', query: { id: enrollmentId } })
+}
+
+/** 关闭课程详情，查看讲师主页 */
+function handleLecturerDetail(id: number) {
+  dialogVisible.value = false
+  emit('lecturer-detail', id)
 }
 
 /** 报名计划 */
@@ -188,10 +198,12 @@ defineExpose({ openCourse, openPlan })
         <div
           v-for="item in course.lecturers"
           :key="item.id"
-          class="mb-12px flex items-start gap-10px"
+          class="mb-6px flex cursor-pointer items-start gap-10px rounded-6px p-6px -mx-6px transition-colors hover:bg-[var(--el-fill-color-light)]"
+          data-testid="lms-catalog-detail-lecturer"
+          @click="handleLecturerDetail(item.id)"
         >
-          <ElAvatar :src="item.avatar">{{ item.name.slice(0, 1) }}</ElAvatar>
-          <div>
+          <ElAvatar :src="item.avatar" class="shrink-0">{{ item.name.slice(0, 1) }}</ElAvatar>
+          <div class="min-w-0 flex-1">
             <div>
               <span class="font-bold">{{ item.name }}</span>
               <span class="ml-8px text-13px text-[var(--el-text-color-secondary)]">
@@ -200,6 +212,9 @@ defineExpose({ openCourse, openPlan })
             </div>
             <p class="text-13px text-[var(--el-text-color-secondary)]">{{ item.introduction }}</p>
           </div>
+          <span class="shrink-0 text-12px text-[var(--el-text-color-placeholder)]">
+            查看主页 &gt;
+          </span>
         </div>
         <ElDivider content-position="left">课程大纲</ElDivider>
         <div v-for="chapter in course.chapters" :key="chapter.id" class="mb-12px">

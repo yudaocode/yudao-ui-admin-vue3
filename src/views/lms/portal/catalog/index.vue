@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import CourseTab from './modules/course-tab.vue'
 import CatalogDetail from './modules/detail.vue'
+import LecturerDetail from './modules/lecturer-detail.vue'
+import LecturerTab from './modules/lecturer-tab.vue'
 import PlanTab from './modules/plan-tab.vue'
 
 defineOptions({ name: 'LmsPortalCatalog' })
@@ -10,6 +12,7 @@ const activeTab = ref('course')
 const courseTabRef = ref<InstanceType<typeof CourseTab>>()
 const planTabRef = ref<InstanceType<typeof PlanTab>>()
 const detailRef = ref<InstanceType<typeof CatalogDetail>>()
+const lecturerDetailRef = ref<InstanceType<typeof LecturerDetail>>()
 
 /** 查看课程详情 */
 function handleCourseDetail(id: number) {
@@ -19,6 +22,11 @@ function handleCourseDetail(id: number) {
 /** 查看计划详情 */
 function handlePlanDetail(id: number) {
   detailRef.value?.openPlan(id)
+}
+
+/** 查看讲师主页 */
+function handleLecturerDetail(id: number) {
+  lecturerDetailRef.value?.open(id)
 }
 
 /** 选课后，刷新课程列表 */
@@ -41,6 +49,9 @@ function handlePlanChange() {
       <ElTabPane label="培训报名" name="plan">
         <PlanTab ref="planTabRef" @detail="handlePlanDetail" />
       </ElTabPane>
+      <ElTabPane label="讲师名录" name="lecturer">
+        <LecturerTab @detail="handleLecturerDetail" />
+      </ElTabPane>
     </ElTabs>
   </ContentWrap>
 
@@ -48,6 +59,9 @@ function handlePlanChange() {
   <CatalogDetail
     ref="detailRef"
     @course-change="handleCourseChange"
+    @lecturer-detail="handleLecturerDetail"
     @plan-change="handlePlanChange"
   />
+  <!-- 讲师主页弹窗 -->
+  <LecturerDetail ref="lecturerDetailRef" @course-detail="handleCourseDetail" />
 </template>

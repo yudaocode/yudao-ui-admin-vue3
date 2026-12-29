@@ -8,6 +8,7 @@ import request from '@/config/axios'
 export interface LmsPortalCoursePageReqVO extends PageParam {
   name?: string // 课程名称，模糊匹配
   categoryId?: number // 分类编号，包含子分类
+  lecturerId?: number // 讲师编号
 }
 
 /** LMS 课程中心课程 Response VO */
@@ -29,6 +30,11 @@ export interface LmsPortalCourseRespVO {
   hasCertificate?: boolean // 完课是否发证，仅详情返回
   lecturers?: LmsLecturerRespVO[] // 讲师列表，仅详情返回
   chapters?: LmsCourseChapterRespVO[] // 课程大纲，仅详情返回
+}
+
+/** LMS 课程中心讲师分页 Request VO */
+export interface LmsPortalLecturerPageReqVO extends PageParam {
+  name?: string // 讲师姓名，模糊匹配
 }
 
 /** LMS 开放报名计划分页 Request VO */
@@ -97,6 +103,21 @@ export const joinCourse = async (courseId: number) => {
   return await request.post<number>({
     url: '/lms/portal/catalog/join-course',
     params: { courseId }
+  })
+}
+
+/** 查询讲师名录分页 */
+export const getCatalogLecturerPage = async (params: LmsPortalLecturerPageReqVO) => {
+  return await request.get<PageResult<LmsLecturerRespVO>>({
+    url: '/lms/portal/catalog/lecturer-page',
+    params
+  })
+}
+
+/** 查询讲师主页 */
+export const getCatalogLecturer = async (id: number) => {
+  return await request.get<LmsLecturerRespVO>({
+    url: '/lms/portal/catalog/get-lecturer?id=' + id
   })
 }
 
