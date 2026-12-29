@@ -249,6 +249,7 @@ onMounted(async () => {
             <ExamCategorySelect
               v-model="queryParams.knowledgeId"
               :type="ExamCategoryTypeEnum.KNOWLEDGE"
+              :clear-to-zero="false"
               placeholder="请选择知识点"
               class="!w-240px"
             />

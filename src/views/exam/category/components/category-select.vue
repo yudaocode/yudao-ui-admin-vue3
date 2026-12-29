@@ -1,5 +1,6 @@
 <!-- 分类、知识点选择器 -->
 <script lang="ts" setup>
+// TODO @AI：是不是应该叫 select 组件噢？
 import type { ExamCategoryRespVO } from '@/api/exam/category'
 
 import { getSimpleCategoryList } from '@/api/exam/category'
@@ -21,12 +22,14 @@ const props = withDefaults(
     clearable?: boolean // 是否可以清空
     rootName?: string // 顶级节点名称；不传时，不展示顶级节点
     disabledId?: number // 禁用的分类编号，包含它的全部下级
+    clearToZero?: boolean // 清空时是否回写 0；表单用 0 表示未分类，搜索栏传 false，清空为 undefined 表示全部
   }>(),
   {
     placeholder: '请选择分类',
     clearable: true,
     rootName: undefined,
-    disabledId: undefined
+    disabledId: undefined,
+    clearToZero: true
   }
 )
 
@@ -36,7 +39,7 @@ const list = ref<ExamCategoryRespVO[]>([])
 const selectValue = computed({
   // 0 表示未分类；没有顶级节点时，不展示为数字
   get: () => (modelValue.value === 0 && !props.rootName ? undefined : modelValue.value),
-  set: (value) => (modelValue.value = value ?? 0)
+  set: (value) => (modelValue.value = value ?? (props.clearToZero ? 0 : undefined))
 })
 const treeData = computed(() => {
   const nodes = handleTree<CategoryTreeNode>(list.value.map((item) => ({ ...item })))

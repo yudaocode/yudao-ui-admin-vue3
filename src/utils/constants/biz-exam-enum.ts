@@ -177,6 +177,11 @@ export const ExamAnswerResultEnum = {
   WRONG: 3 // 错误
 } as const
 
+export const ExamCorrectionFullScoreOptions = [
+  { label: '修正答案', value: false },
+  { label: '全员满分', value: true }
+] // 试题勘误方式选项
+
 /** 考试事件类型枚举 */
 export const ExamEventTypeEnum = {
   SWITCH_SCREEN: 1, // 切屏

@@ -2,10 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type {
-  ExamCandidateAdjustReqVO,
-  ExamCandidateRespVO
-} from '@/api/exam/examination/candidate'
+import type { ExamCandidateRespVO } from '@/api/exam/examination/candidate'
 
 import { adjustCandidateList } from '@/api/exam/examination/candidate'
 
@@ -24,7 +21,7 @@ const formData = ref({
   ids: [] as number[],
   extraMinutes: 0,
   extraAttempts: 0,
-  customEndTime: undefined as number | undefined, // 时间戳
+  customEndTime: undefined as Date | undefined,
   reason: ''
 })
 const formRules = reactive<FormRules>({
@@ -39,17 +36,18 @@ const formRef = ref<FormInstance>()
 function open(examinationId: number, rows: ExamCandidateRespVO[]) {
   names.value = rows.map((row) => row.nickname).join('、')
   batch.value = rows.length > 1
-  const row = batch.value ? undefined : rows[0]
   checked.extraMinutes = !batch.value
   checked.extraAttempts = !batch.value
   checked.customEndTime = !batch.value
-  // TODO @AI：是不是后端已经可以保证？row 的值了呀。没必要这么防御性？
+  const { extraMinutes, extraAttempts, customEndTime } = batch.value
+    ? { extraMinutes: 0, extraAttempts: 0, customEndTime: undefined }
+    : rows[0]
   formData.value = {
     examinationId,
     ids: rows.map((item) => item.id),
-    extraMinutes: row?.extraMinutes ?? 0,
-    extraAttempts: row?.extraAttempts ?? 0,
-    customEndTime: row?.customEndTime ? Number(row.customEndTime) : undefined,
+    extraMinutes,
+    extraAttempts,
+    customEndTime,
     reason: ''
   }
   formRef.value?.clearValidate()
@@ -77,7 +75,7 @@ async function submitForm() {
       extraAttempts: checked.extraAttempts ? extraAttempts : undefined,
       updateCustomEndTime: checked.customEndTime,
       customEndTime: checked.customEndTime ? customEndTime : undefined
-    } as unknown as ExamCandidateAdjustReqVO)
+    })
     message.success('操作成功')
     dialogVisible.value = false
     // 发送操作成功的事件

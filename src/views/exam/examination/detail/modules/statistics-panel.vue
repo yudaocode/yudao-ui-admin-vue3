@@ -7,6 +7,7 @@ import type { ExamStatisticsRespVO } from '@/api/exam/examination/statistics'
 import { getExamStatistics } from '@/api/exam/examination/statistics'
 import { Echart } from '@/components/echart'
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
+import { formatRate } from '@/views/exam/utils'
 
 import CorrectionForm from './correction-form.vue'
 import OptionStat from './option-stat.vue'
@@ -58,12 +59,6 @@ const chartOptions = computed<EChartsOption>(() => ({
     }
   ]
 }))
-
-/** 格式化百分比；没有数据时为空 */
-// TODO @AI：format ts 里？！
-function formatRate(value?: number) {
-  return value === undefined || value === null ? '' : `${value}%`
-}
 
 /** 加载统计 */
 async function loadData() {

@@ -47,12 +47,12 @@ export interface ExamExaminationRespVO {
   maxAttempts: number // 最多考试次数，0 表示不限
   scoreStrategy: number // 取分策略，参见 ExamScoreStrategyEnum 枚举
   scopeType: number // 参考范围，参见 ExamScopeTypeEnum 枚举
-  scopeDeptIds?: number[] // 参考范围部门编号数组，包含下级部门
-  scopeUserIds?: number[] // 参考范围用户编号数组
+  scopeDeptIds: number[] // 参考范围部门编号数组，包含下级部门
+  scopeUserIds: number[] // 参考范围用户编号数组
   passwordRequired: boolean // 是否需要考场口令
-  markerUserIds?: number[] // 阅卷人编号列表
+  markerUserIds: number[] // 阅卷人编号列表
   anonymousMark: boolean // 是否匿名阅卷
-  antiCheatConfig?: ExamAntiCheatConfig // 防作弊与乱序配置
+  antiCheatConfig: ExamAntiCheatConfig // 防作弊与乱序配置
   scoreVisibleType: number // 成绩公布策略，参见 ExamScoreVisibleTypeEnum 枚举
   scorePublishTime?: Date // 成绩公布时间
   standardAnswerVisibleType: number // 答案公布策略，参见 ExamStandardAnswerVisibleTypeEnum 枚举

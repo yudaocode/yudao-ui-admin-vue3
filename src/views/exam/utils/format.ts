@@ -27,6 +27,11 @@ export function formatOptionKeys(
     .join('、')
 }
 
+/** 格式化百分比；没有数据时为空 */
+export function formatRate(value?: number | null) {
+  return value === undefined || value === null ? '' : `${value}%`
+}
+
 /** 格式化考生作答：填空题逐空展示，没有填写的空位也列出；简答题只返回正文 */
 export function formatUserAnswer(
   type: number,
