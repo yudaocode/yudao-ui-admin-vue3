@@ -261,6 +261,22 @@ export const ExamPracticeModeEnum = {
   WRONG: 3 // 错题重练
 } as const
 
+/** 收藏业务类型枚举 */
+export const ExamFavoriteBizTypeEnum = {
+  EXAM: 1, // 考试
+  BANK: 2 // 题库
+} as const
+
+export const ExamPortalExamSortOptions = [
+  { label: '按截止时间', value: false },
+  { label: '按热度', value: true }
+] // 我的考试排序选项
+
+export const ExamPortalPracticeSortOptions = [
+  { label: '默认排序', value: false },
+  { label: '按热度', value: true }
+] // 我的练习排序选项
+
 /** 证书底图枚举 */
 export const ExamCertificateBackgroundEnum = {
   CLASSIC: 'background-1', // 经典蓝金荣誉

@@ -39,6 +39,10 @@ export interface ExamPortalExamRespVO {
   deadlineTime?: Date // 答题中答卷的截止时间
   finalScore?: number // 最终成绩；成绩未公布时为空
   passStatus?: number // 考核结果，参见 ExamPassStatusEnum 枚举；成绩未公布时为空
+  rankVisible: boolean // 成绩排名是否可见
+  favorite?: boolean // 是否已收藏；考前确认信息不返回
+  attemptUserCount?: number // 参考人数；考前确认信息不返回
+  favoriteCount?: number // 收藏人数；考前确认信息不返回
 }
 
 /** 查询我的考试概览 */

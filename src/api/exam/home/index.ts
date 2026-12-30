@@ -13,6 +13,8 @@ export interface ExamHomeRespVO {
   expiringCertificateCount?: number // 30 天内到期的证书数
   trends?: ExamHomeTrend[] // 近 30 天的趋势
   ongoingExams?: ExamHomeOngoingExam[] // 进行中的考试列表，最多 5 场
+  hotExams?: ExamHomeHotExam[] // 热门考试列表，最多 5 场
+  hotBanks?: ExamHomeHotBank[] // 热门题库列表，最多 5 个
 }
 
 /** 考试首页趋势 */
@@ -39,6 +41,22 @@ export interface ExamHomeMarkingExam {
   name: string // 考试名称
   markingCount: number // 待阅卷的答卷数
   firstSubmitTime: Date // 最早的交卷时间
+}
+
+/** 考试首页热门考试 */
+export interface ExamHomeHotExam {
+  id: number // 考试编号
+  name: string // 考试名称
+  attemptUserCount: number // 参考人数
+  favoriteCount: number // 收藏人数
+}
+
+/** 考试首页热门题库 */
+export interface ExamHomeHotBank {
+  id: number // 题库编号
+  name: string // 题库名称
+  practiceUserCount: number // 刷题人数
+  favoriteCount: number // 收藏人数
 }
 
 /** 查询考试首页汇总 */

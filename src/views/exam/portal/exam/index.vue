@@ -1,13 +1,15 @@
 <!-- 我的考试 -->
 <script lang="ts" setup>
 import type { ExamPortalAnswerRespVO } from '@/api/exam/portal/answer'
-import type { ExamPortalExamOverviewRespVO, ExamPortalExamRespVO } from '@/api/exam/portal/exam'
+import type { ExamPortalExamOverviewRespVO } from '@/api/exam/portal/exam'
 
 import { getAnswerPage } from '@/api/exam/portal/answer'
 import { getExamOverview } from '@/api/exam/portal/exam'
-import { DICT_TYPE, ExamPortalExamStatusEnum } from '@/utils/constants'
-import { dateTimeColumnFormatter, formatDateTime } from '@/utils/date'
+import { DICT_TYPE, ExamFavoriteBizTypeEnum, ExamPortalExamSortOptions } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { ExamFavoriteButton } from '@/views/exam/portal/favorite/components'
 
+import { ExamPortalExamCard } from './components'
 import PreCheck from './modules/pre-check.vue'
 import RankDialog from './modules/rank-dialog.vue'
 
@@ -24,6 +26,8 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
 }) // 查询参数
+const sortByHeat = ref(false) // 是否按热度排序；否则按截止时间
+const onlyFavorite = ref(false) // 是否只看已收藏
 const now = ref(0) // 当前的服务器时间
 const preCheckRef = ref<InstanceType<typeof PreCheck>>()
 const rankDialogRef = ref<InstanceType<typeof RankDialog>>()
@@ -41,6 +45,20 @@ const countItems = computed(() => [
     color: 'var(--el-color-success)'
   }
 ])
+
+const exams = computed(() => {
+  const result = (overview.value?.exams ?? []).filter(
+    (exam) => !onlyFavorite.value || exam.favorite
+  )
+  if (!sortByHeat.value) {
+    return result
+  }
+  return result.sort(
+    (a, b) =>
+      (b.attemptUserCount ?? 0) - (a.attemptUserCount ?? 0) ||
+      (b.favoriteCount ?? 0) - (a.favoriteCount ?? 0)
+  )
+}) // 展示的考试列表；后端已按截止时间排序
 
 /** 查询考试概览 */
 async function getOverview() {
@@ -70,20 +88,6 @@ async function getList() {
 function handleRefresh() {
   void getOverview()
   void getList()
-}
-
-/** 格式化倒计时 */
-function formatCountdown(time?: Date) {
-  const seconds = Math.max(Math.ceil((Number(time ?? 0) - now.value) / 1000), 0)
-  const days = Math.floor(seconds / 86400)
-  const clock = [
-    Math.floor((seconds % 86400) / 3600),
-    Math.floor((seconds % 3600) / 60),
-    seconds % 60
-  ]
-    .map((value) => String(value).padStart(2, '0'))
-    .join(':')
-  return days > 0 ? `${days} 天 ${clock}` : clock
 }
 
 /** 更新时钟；有考试到达开考、截止时间时，重新查询 */
@@ -127,11 +131,6 @@ function handleDetail(answerId: number) {
   void router.push({ name: 'ExamPortalAnswerDetail', query: { id: answerId } })
 }
 
-/** 是否未开始 */
-function isNotStarted(exam: ExamPortalExamRespVO) {
-  return exam.displayStatus === ExamPortalExamStatusEnum.NOT_STARTED
-}
-
 /** 考试返回后，刷新列表 */
 onActivated(() => {
   if (deactivated) {
@@ -170,59 +169,36 @@ onBeforeUnmount(() => window.clearInterval(timer))
 
   <!-- 进行中与待考 -->
   <ContentWrap title="进行中与待考">
+    <template #header>
+      <div class="ml-auto flex flex-wrap items-center gap-16px">
+        <ElCheckbox v-model="onlyFavorite">只看已收藏</ElCheckbox>
+        <ElRadioGroup v-model="sortByHeat">
+          <ElRadioButton
+            v-for="item in ExamPortalExamSortOptions"
+            :key="item.label"
+            :value="item.value"
+          >
+            {{ item.label }}
+          </ElRadioButton>
+        </ElRadioGroup>
+      </div>
+    </template>
     <div v-loading="overviewLoading" class="min-h-120px">
       <ElEmpty
-        v-if="!overviewLoading && !overview?.exams.length"
+        v-if="!overviewLoading && exams.length === 0"
+        :description="onlyFavorite ? '暂无已收藏的考试' : '暂无需要参加的考试'"
         :image-size="80"
-        description="暂无需要参加的考试"
       />
       <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),420px))] gap-16px">
-        <div
-          v-for="exam in overview?.exams"
+        <ExamPortalExamCard
+          v-for="exam in exams"
           :key="exam.id"
-          class="flex flex-col border border-[var(--el-border-color-light)] rounded-6px border-solid p-16px"
-        >
-          <div class="flex items-start gap-8px">
-            <div class="min-w-0 flex-1 break-words text-16px font-bold">{{ exam.name }}</div>
-            <DictTag
-              :type="DICT_TYPE.EXAM_PORTAL_EXAM_STATUS"
-              :value="exam.displayStatus"
-              class="flex-none"
-            />
-          </div>
-          <dl
-            class="mx-0 mb-16px mt-12px grid flex-1 grid-cols-[80px_1fr] gap-x-8px gap-y-6px text-13px"
-          >
-            <dt class="text-[var(--el-text-color-secondary)]">考试时间</dt>
-            <dd class="m-0"
-              >{{ formatDateTime(exam.startTime) }} 至 {{ formatDateTime(exam.endTime) }}</dd
-            >
-            <dt class="text-[var(--el-text-color-secondary)]">作答限时</dt>
-            <dd class="m-0">{{
-              exam.durationMinutes > 0 ? `${exam.durationMinutes} 分钟` : '不限'
-            }}</dd>
-            <dt class="text-[var(--el-text-color-secondary)]">总分 / 及格</dt>
-            <dd class="m-0">{{ exam.fullScore }} / {{ exam.passScore }} 分</dd>
-            <dt class="text-[var(--el-text-color-secondary)]">剩余次数</dt>
-            <dd class="m-0">{{
-              exam.remainingCount == null ? '不限' : `${exam.remainingCount} 次`
-            }}</dd>
-          </dl>
-          <ElButton
-            v-if="exam.displayStatus === ExamPortalExamStatusEnum.ANSWERING"
-            class="w-full"
-            type="danger"
-            @click="handleContinue(exam.answeringAnswerId)"
-          >
-            继续考试（剩余 {{ formatCountdown(exam.deadlineTime) }}）
-          </ElButton>
-          <ElButton v-else-if="isNotStarted(exam)" class="w-full" disabled>
-            距开考 {{ formatCountdown(exam.startTime) }}
-          </ElButton>
-          <ElButton v-else class="w-full" type="primary" @click="handleOpenPreCheck(exam.id)">
-            {{ exam.displayStatus === ExamPortalExamStatusEnum.RETAKE ? '补考' : '开始考试' }}
-          </ElButton>
-        </div>
+          :exam="exam"
+          :now="now"
+          @continue="handleContinue"
+          @favorite="handleRefresh"
+          @start="handleOpenPreCheck"
+        />
       </div>
     </div>
   </ContentWrap>
@@ -265,7 +241,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
           </ElTag>
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="操作" width="170">
+      <ElTableColumn align="center" label="操作" width="200">
         <template #default="scope">
           <ElButton
             v-if="scope.row.scoreVisible && !scope.row.invalid"
@@ -283,6 +259,14 @@ onBeforeUnmount(() => window.clearInterval(timer))
           >
             排行榜
           </ElButton>
+          <!-- 考试已删除时，只允许取消收藏 -->
+          <ExamFavoriteButton
+            v-if="scope.row.examName || scope.row.favorite"
+            :biz-id="scope.row.examinationId"
+            :biz-type="ExamFavoriteBizTypeEnum.EXAM"
+            :favorite="scope.row.favorite"
+            @success="handleRefresh"
+          />
         </template>
       </ElTableColumn>
     </ElTable>

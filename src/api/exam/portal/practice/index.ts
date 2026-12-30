@@ -12,6 +12,9 @@ export interface ExamPortalPracticeBankRespVO {
   practicedCount: number // 练习过的试题数
   rightRate?: number // 正确率，单位：%；没有刷题时为空
   wrongCount: number // 错题数
+  favorite: boolean // 是否已收藏
+  practiceUserCount: number // 刷题人数
+  favoriteCount: number // 收藏人数
 }
 
 /** 考试中心的开始刷题 Request VO */

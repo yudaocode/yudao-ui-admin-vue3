@@ -22,6 +22,7 @@ export interface ExamPortalAnswerRespVO {
   fullScore?: number // 满分
   totalScore?: number // 成绩；未公布时为空
   passed?: boolean // 是否及格；未公布时为空
+  favorite: boolean // 是否已收藏该考试
 }
 
 /** 考试中心的答卷详情 Response VO */

@@ -4,6 +4,7 @@ import type { ExamHomeRespVO } from '@/api/exam/home'
 
 import { getHomeSummary } from '@/api/exam/home'
 
+import HotCard from './modules/hot-card.vue'
 import OverviewCard from './modules/overview-card.vue'
 import ShortcutCard from './modules/shortcut-card.vue'
 import TodoCard from './modules/todo-card.vue'
@@ -43,5 +44,10 @@ onMounted(getData)
     <ShortcutCard />
     <TrendChart v-if="home?.trends" :trends="home.trends" />
     <TodoCard :marking-exams="home?.markingExams ?? []" :ongoing-exams="home?.ongoingExams" />
+    <HotCard
+      v-if="home?.hotExams && home.hotBanks"
+      :hot-banks="home.hotBanks"
+      :hot-exams="home.hotExams"
+    />
   </div>
 </template>
