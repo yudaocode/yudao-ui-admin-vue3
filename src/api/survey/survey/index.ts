@@ -367,6 +367,11 @@ export const saveSurveyDraft = async (data: SurveyDraftSaveReqVO) => {
   return await request.put<boolean>({ url: '/survey/survey/save-draft', data })
 }
 
+/** 生成草稿预览令牌 */
+export const createSurveyPreviewToken = async (id: number) => {
+  return await request.post<string>({ url: '/survey/survey/create-preview-token?id=' + id })
+}
+
 /** 发布前体检；signal 用于丢弃过期的检查，取消不弹出错误提示 */
 export const publishCheckSurvey = async (id: number, signal?: AbortSignal) => {
   return await request.post<SurveyPublishCheckRespVO[]>({

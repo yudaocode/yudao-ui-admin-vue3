@@ -32,6 +32,10 @@ const props = defineProps<{
   queryCode: string // 查询码
 }>()
 
+const PASSWORD_PARAM = 'password' // 链接中的查询密码参数
+
+const route = useRoute()
+const router = useRouter()
 const message = useMessage()
 
 const loading = ref(false)
@@ -165,6 +169,46 @@ async function handleSaved() {
     await loadAnswerList(credential.value, answerId.value)
   }
 }
+
+/** 获取链接参数，重复的参数取第一个 */
+function getQueryParam(key: string): string {
+  const value = route.query[key]
+  return String((Array.isArray(value) ? value[0] : value) ?? '')
+}
+
+/** 按链接参数回填条件与密码，返回是否有回填；选择题可以传选项标识或选项文字 */
+function fillByQuery(): boolean {
+  let filled = false
+  for (const { options, questionKey } of props.info.conditions) {
+    const param = getQueryParam(questionKey)
+    const value = options?.length
+      ? options.find((item) => item.key === param || toPlainText(item.label) === param)?.key
+      : param
+    if (param && value) {
+      formData[questionKey] = value
+      filled = true
+    }
+  }
+  const passwordParam = getQueryParam(PASSWORD_PARAM)
+  if (props.info.hasPassword && passwordParam) {
+    password.value = passwordParam
+    filled = true
+  }
+  return filled
+}
+
+/** 初始化：链接参数齐备时直接查询，否则等待补全 */
+onMounted(async () => {
+  const filled = fillByQuery()
+  // 密码移出地址栏，避免留在历史记录或随链接转发
+  if (PASSWORD_PARAM in route.query) {
+    const { [PASSWORD_PARAM]: _, ...rest } = route.query
+    await router.replace({ query: rest })
+  }
+  if (filled && !getFormError()) {
+    await handleQuery()
+  }
+})
 </script>
 
 <template>

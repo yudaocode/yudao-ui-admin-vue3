@@ -5,7 +5,7 @@ import type { SurveySettingShareQuerySaveVO, SurveySettingShareQueryVO } from '@
 import { updateSurveyShareQueriesSetting } from '@/api/survey/survey'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { formatDateTime } from '@/utils/date'
-import { getSurveyQueryUrl } from '@/views/survey/utils'
+import { getSurveyQueryTemplateUrl, getSurveyQueryUrl } from '@/views/survey/utils'
 
 import SurveySettingPanel from '../../modules/setting-panel.vue'
 import { useSettingContext } from '../../use-setting-context'
@@ -87,6 +87,21 @@ async function handleCopy(row: SurveySettingShareQueryVO) {
   }
 }
 
+/** 复制带参查询链接；密码只放占位文字，不带出真实密码 */
+async function handleCopyTemplate(row: SurveySettingShareQueryVO) {
+  const url = getSurveyQueryTemplateUrl(
+    router,
+    row.queryCode,
+    row.conditionKeys,
+    row.hasPassword ?? false
+  )
+  if (await copy(url)) {
+    message.success('已复制带参查询链接，替换参数值即可直达结果')
+  } else {
+    message.error('复制失败，请手动复制')
+  }
+}
+
 /** 获取条件题名称 */
 function getConditionLabel(row: SurveySettingShareQueryVO) {
   return row.conditionKeys
@@ -161,9 +176,10 @@ function getPeriodLabel(row: SurveySettingShareQueryVO) {
             />
           </template>
         </ElTableColumn>
-        <ElTableColumn label="操作" width="200" fixed="right">
+        <ElTableColumn label="操作" width="260" fixed="right">
           <template #default="{ row }">
             <ElButton link type="primary" @click="handleCopy(row)">复制链接</ElButton>
+            <ElButton link type="primary" @click="handleCopyTemplate(row)">带参链接</ElButton>
             <template v-if="!readonly">
               <ElButton link type="primary" :disabled="!editable" @click="formRef?.open(row)">
                 编辑

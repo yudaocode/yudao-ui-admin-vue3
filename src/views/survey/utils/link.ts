@@ -28,6 +28,26 @@ export function getSurveyQueryUrl(router: Router, queryCode: string): string {
   return resolveUrl(router, 'SurveyShareQuery', { queryCode })
 }
 
+/** 获取带参查询链接的模板，参数值为占位文字，替换后打开即可直达查询结果 */
+export function getSurveyQueryTemplateUrl(
+  router: Router,
+  queryCode: string,
+  conditionKeys: string[],
+  hasPassword: boolean
+): string {
+  const params = conditionKeys.map((key) => `${key}=请输入值`)
+  if (hasPassword) {
+    params.push('password=查询密码')
+  }
+  // 直接拼接，避免占位文字被编码后难以辨认
+  return `${getSurveyQueryUrl(router, queryCode)}?${params.join('&')}`
+}
+
+/** 获取草稿预览链接 */
+export function getSurveyPreviewUrl(router: Router, token: string): string {
+  return resolveUrl(router, 'SurveySharePreview', { token })
+}
+
 /** 获取内部员工填报链接 */
 export function getSurveyFillUrl(router: Router, id: number): string {
   return resolveUrl(router, 'SurveyPortalAnswer', {}, { id })

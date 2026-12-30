@@ -112,6 +112,15 @@ export const submitSurveyShare = async (data: SurveyShareSubmitReqVO) => {
   })
 }
 
+/** 查询草稿预览表单 */
+export const getSurveySharePreview = async (token: string) => {
+  return await request.get<SurveyFormRespVO>({
+    ...SHARE_REQUEST_CONFIG,
+    url: '/survey/share/preview',
+    params: { token }
+  })
+}
+
 let areaTreePromise: Promise<AreaNodeRespVO[]> | undefined // 地区树请求，全部页面共用一次结果
 
 /** 查询地区树，无需登录；结果缓存在内存中，失败后可以重试 */

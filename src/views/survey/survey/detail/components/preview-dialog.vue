@@ -5,14 +5,19 @@ import type { SurveyAnswers } from '@/api/survey/types'
 
 import type { SurveyPreviewOptions } from './types'
 
+import { createSurveyPreviewToken } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
+import { useClipboard } from '@/hooks/web/useClipboard'
 import { SurveyPreviewDeviceEnum, SurveyPreviewDeviceOptions } from '@/utils/constants'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
+import { getSurveyPreviewUrl } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyPreviewDialog' })
 
 const message = useMessage()
+const router = useRouter()
+const { copy } = useClipboard()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -22,11 +27,14 @@ const answers = ref<SurveyAnswers>({})
 const quotas = ref<SurveyQuotaRespVO[]>([])
 const serverTime = ref(Date.now())
 const rendererKey = ref(0) // 重新作答时重建填报组件，回到第一页
+const previewUrl = ref('') // 手机预览链接，关闭弹窗后清空
+const previewLoading = ref(false)
 
 /** 打开预览 */
 async function open(data: SurveyPreviewOptions) {
   options.value = data
   quotas.value = []
+  previewLoading.value = false
   dialogVisible.value = true
   handleReset()
   loading.value = !!data.surveyId
@@ -74,6 +82,49 @@ function handleSubmit() {
   message.success('校验通过，预览不会提交答卷')
 }
 
+/** 生成手机预览链接 */
+async function loadPreviewUrl() {
+  const current = options.value
+  if (!current?.surveyId || previewLoading.value) {
+    return
+  }
+  previewLoading.value = true
+  try {
+    const token = await createSurveyPreviewToken(current.surveyId)
+    // 生成期间已关闭或打开其它问卷，不再更新
+    if (dialogVisible.value && options.value === current) {
+      previewUrl.value = getSurveyPreviewUrl(router, token)
+    }
+  } finally {
+    if (options.value === current) {
+      previewLoading.value = false
+    }
+  }
+}
+
+/** 展开二维码，本次打开弹窗期间复用同一个链接 */
+async function handleQrcodeShow() {
+  if (!previewUrl.value) {
+    await loadPreviewUrl()
+  }
+}
+
+/** 复制预览链接 */
+async function handleCopy() {
+  if (await copy(previewUrl.value)) {
+    message.success('复制成功')
+  } else {
+    message.error('复制失败，请手动复制')
+  }
+}
+
+/** 关闭弹窗后清空预览链接，避免再次打开时使用旧的二维码 */
+watch(dialogVisible, (visible) => {
+  if (!visible) {
+    previewUrl.value = ''
+  }
+})
+
 /** 供父组件打开预览弹窗 */
 defineExpose({ open })
 </script>
@@ -90,7 +141,43 @@ defineExpose({ open })
           {{ item.label }}
         </ElRadioButton>
       </ElRadioGroup>
-      <ElButton size="small" @click="handleReset">重新作答</ElButton>
+      <div class="flex items-center gap-8px">
+        <ElPopover
+          v-if="options?.surveyId"
+          trigger="click"
+          placement="bottom-end"
+          :width="240"
+          @show="handleQrcodeShow"
+        >
+          <template #reference>
+            <ElButton size="small">
+              <Icon icon="ep:iphone" class="mr-5px" />
+              手机扫码预览
+            </ElButton>
+          </template>
+          <div class="flex flex-col items-center">
+            <div
+              v-loading="previewLoading"
+              class="h-180px w-180px flex items-center justify-center text-12px text-[var(--el-text-color-secondary)]"
+            >
+              <Qrcode v-if="previewUrl" :text="previewUrl" :width="180" />
+              <span v-else-if="!previewLoading">二维码生成失败，请刷新</span>
+            </div>
+            <div class="my-8px text-center text-12px text-[var(--el-text-color-secondary)]">
+              微信/手机扫码可预览当前已保存草稿（30 分钟有效）
+            </div>
+            <div>
+              <ElButton link type="primary" :disabled="!previewUrl" @click="handleCopy">
+                复制链接
+              </ElButton>
+              <ElButton link type="primary" :disabled="previewLoading" @click="loadPreviewUrl">
+                刷新二维码
+              </ElButton>
+            </div>
+          </div>
+        </ElPopover>
+        <ElButton size="small" class="!ml-0" @click="handleReset">重新作答</ElButton>
+      </div>
     </div>
     <ElAlert
       v-if="quotas.length > 0"

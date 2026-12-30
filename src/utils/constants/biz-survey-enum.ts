@@ -238,6 +238,7 @@ export const SurveyShareQueryFieldPermissionEnum = {
 export const SurveyShareErrorCodeEnum = {
   QUOTA_FULL: 1061006004, // 名额已满
   BOOKING_SLOT_EXPIRED: 1061006008, // 预约时段已截止
+  CODE_INVALID: 1061013000, // 链接无效或已失效
   NOT_OPEN: 1061013001, // 当前不可填写
   PASSWORD_ERROR: 1061013002, // 访问密码错误
   PASSWORD_CHANGED: 1061013003, // 访问密码已变更

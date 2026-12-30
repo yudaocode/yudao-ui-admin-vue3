@@ -20,7 +20,18 @@ const routes: AppRouteRecordRaw[] = [
       noTagsView: true,
       noCache: true
     }
+  },
+  {
+    path: '/survey/share/preview/:token',
+    component: () => import('@/views/survey/share/preview/index.vue'),
+    name: 'SurveySharePreview',
+    meta: {
+      hidden: true,
+      title: '问卷预览',
+      noTagsView: true,
+      noCache: true
+    }
   }
-] // 问卷公开填写与查询页：不含布局、免登录访问
+] // 问卷公开填写、查询与草稿预览页：不含布局、免登录访问
 
 export default routes
