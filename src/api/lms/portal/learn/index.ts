@@ -68,6 +68,12 @@ export interface LmsPortalLessonCompleteReqVO {
   lessonId: number // 课时编号
 }
 
+/** LMS 课程附件下载记录 Request VO */
+export interface LmsPortalAttachmentDownloadReqVO {
+  enrollmentId: number // 选课编号
+  url: string // 附件地址
+}
+
 /** 查询选课的学习信息 */
 export const getLearn = async (enrollmentId: number) => {
   return await request.get<LmsPortalLearnRespVO>({
@@ -91,4 +97,9 @@ export const sendHeartbeat = async (data: LmsPortalHeartbeatReqVO) => {
 /** 申请课时完课 */
 export const completeLesson = async (data: LmsPortalLessonCompleteReqVO) => {
   return await request.post<boolean>({ url: '/lms/portal/learn/complete', data })
+}
+
+/** 记录课程附件下载，用于审计 */
+export const recordAttachmentDownload = async (data: LmsPortalAttachmentDownloadReqVO) => {
+  return await request.post<boolean>({ url: '/lms/portal/learn/record-attachment-download', data })
 }

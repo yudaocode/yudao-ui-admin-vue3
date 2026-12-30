@@ -11,6 +11,10 @@ defineProps<{
   files?: LmsFileRespVO[] // 附件列表
 }>()
 
+const emit = defineEmits<{
+  download: [file: LmsFileRespVO] // 点击下载附件，用于记录下载日志
+}>()
+
 /** 获得附件的展示名称，没有文件名时使用访问地址中的文件名 */
 function getFileName(file: LmsFileRespVO) {
   return file.name || getFileNameFromUrl(file.url)
@@ -18,6 +22,7 @@ function getFileName(file: LmsFileRespVO) {
 
 /** 下载附件 */
 async function handleDownload(file: LmsFileRespVO) {
+  emit('download', file)
   await downloadFileFromUrl({ source: file.url!, fileName: getFileName(file) })
 }
 </script>

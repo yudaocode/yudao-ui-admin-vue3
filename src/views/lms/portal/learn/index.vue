@@ -1,5 +1,6 @@
 <!-- 课时学习页 -->
 <script lang="ts" setup>
+import type { LmsFileRespVO } from '@/api/lms/file'
 import type {
   LmsPortalHeartbeatRespVO,
   LmsPortalLearnRespVO,
@@ -9,7 +10,13 @@ import type {
 import { useIntervalFn } from '@vueuse/core'
 
 import { resetCoursePreview } from '@/api/lms/course'
-import { completeLesson, getLearn, getLearnLesson, sendHeartbeat } from '@/api/lms/portal/learn'
+import {
+  completeLesson,
+  getLearn,
+  getLearnLesson,
+  recordAttachmentDownload,
+  sendHeartbeat
+} from '@/api/lms/portal/learn'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE, LmsLessonTypeEnum } from '@/utils/constants'
@@ -379,6 +386,14 @@ function handlePreviewExit() {
   push({ name: 'LmsCoursePreview', query: { id: courseId } })
 }
 
+/** 记录附件下载日志；试学不记录，记录失败不影响下载 */
+function handleDownloadAttachment(file: LmsFileRespVO) {
+  if (!enrollmentId || !file.url || learn.value?.preview) {
+    return
+  }
+  recordAttachmentDownload({ enrollmentId, url: file.url }).catch(() => undefined)
+}
+
 /** 关闭当前标签页并返回来源页；直接打开链接、没有来源页时，进入有权限的学习中心页面 */
 function handleClose() {
   delView(unref(currentRoute))
@@ -562,7 +577,11 @@ onBeforeUnmount(() => {
             <QaPanel v-else :enrollment-id="enrollmentId" :lesson-id="lessonId" />
           </ElTabPane>
           <ElTabPane :label="`课程附件（${learn.attachments?.length ?? 0}）`" name="attachment">
-            <AttachmentList v-if="learn.attachments?.length" :files="learn.attachments" />
+            <AttachmentList
+              v-if="learn.attachments?.length"
+              :files="learn.attachments"
+              @download="handleDownloadAttachment"
+            />
             <ElEmpty v-else :image-size="60" description="暂无附件" />
           </ElTabPane>
         </ElTabs>
