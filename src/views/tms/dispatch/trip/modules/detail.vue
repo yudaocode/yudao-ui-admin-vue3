@@ -24,7 +24,13 @@ const dialogVisible = ref(false)
 const loading = ref(false)
 const activeTab = ref('basic')
 const detailData = ref<TmsTripRespVO>()
+const logLoading = ref(false)
 const logList = ref<OperateLogRespVO[]>([])
+const logTotal = ref(0)
+const logQueryParams = reactive({
+  pageNo: 1,
+  pageSize: 10
+})
 const stopFormRef = ref<InstanceType<typeof StopOperateForm>>()
 const filePreviewRef = ref<InstanceType<typeof FilePreviewDialog>>()
 const costVisible = computed(() => checkPermi(['tms:trip:query-cost']))
@@ -36,7 +42,30 @@ async function open(id: number) {
   activeTab.value = 'basic'
   detailData.value = undefined
   logList.value = []
+  logTotal.value = 0
+  logQueryParams.pageNo = 1
   await loadDetail(id)
+}
+
+/** 加载操作日志分页 */
+async function loadLogs(bizId = detailData.value?.id) {
+  if (!logVisible.value || !bizId) {
+    return
+  }
+  logLoading.value = true
+  try {
+    const logs = await getOperateLogPage({
+      pageNo: logQueryParams.pageNo,
+      pageSize: logQueryParams.pageSize,
+      // TODO @AI：是不是一般 type 不使用中文噢？agents md 看看怎么弄下规范呢。
+      type: 'TMS 派车单',
+      bizId
+    })
+    logList.value = logs.list
+    logTotal.value = logs.total
+  } finally {
+    logLoading.value = false
+  }
 }
 
 /** 加载详情 */
@@ -50,15 +79,7 @@ async function loadDetail(id: number) {
       return
     }
     detailData.value = data
-    if (logVisible.value) {
-      const logs = await getOperateLogPage({
-        pageNo: 1,
-        pageSize: 100,
-        type: 'TMS 派车单',
-        bizId: id
-      })
-      logList.value = logs.list
-    }
+    await loadLogs(id)
   } finally {
     loading.value = false
   }
@@ -248,8 +269,8 @@ defineExpose({ open })
               </ElTableColumn>
             </ElTable>
           </ElTabPane>
-          <ElTabPane v-if="logVisible" :label="`操作日志（${logList.length}）`" name="log">
-            <ElTable :data="logList" border>
+          <ElTabPane v-if="logVisible" :label="`操作日志（${logTotal}）`" name="log">
+            <ElTable v-loading="logLoading" :data="logList" border>
               <ElTableColumn align="center" label="操作时间" prop="createTime" width="170">
                 <template #default="{ row }">
                   {{ formatDateTime(row.createTime) }}
@@ -259,6 +280,12 @@ defineExpose({ open })
               <ElTableColumn align="center" label="操作" prop="subType" width="120" />
               <ElTableColumn label="内容" min-width="300" prop="action" />
             </ElTable>
+            <Pagination
+              v-model:limit="logQueryParams.pageSize"
+              v-model:page="logQueryParams.pageNo"
+              :total="logTotal"
+              @pagination="loadLogs()"
+            />
           </ElTabPane>
         </ElTabs>
       </template>

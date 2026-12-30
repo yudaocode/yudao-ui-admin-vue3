@@ -5,8 +5,7 @@ import type { TmsTripStopCreateReqVO } from '@/api/tms/dispatch/workbench'
 import draggable from 'vuedraggable'
 
 import { DICT_TYPE } from '@/utils/constants'
-
-import { isStopOrderValid } from '../utils'
+import { isStopOrderValid } from '@/views/tms/utils'
 
 /** 经停站：预览和详情会带出地区名称 */
 type TripStop = TmsTripStopCreateReqVO & { areaName?: string }

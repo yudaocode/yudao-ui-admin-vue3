@@ -7,18 +7,21 @@ import type {
   TmsTripCreateReqVO,
   TmsTripStopCreateReqVO
 } from '@/api/tms/dispatch/workbench'
-import type { TripCapacity } from '../../components'
-import type { DispatchBasketItem } from '../types'
+import type { DispatchBasketItem, TripCapacity } from '@/views/tms/utils'
 
 import { createTrip } from '@/api/tms/dispatch/trip'
 import { calculateTripPrice, checkTrip, generateStops } from '@/api/tms/dispatch/workbench'
 import { formatCount, formatYuan, yuanToFen } from '@/utils/number'
 import { checkPermi } from '@/utils/permission'
-import { usePriceCalculate } from '@/views/tms/hooks/use-price-calculate'
-import { formatMeasure, getMeasurePrecision, getMeasureUnit } from '@/views/tms/utils'
+import {
+  buildLoaded,
+  formatMeasure,
+  getMeasurePrecision,
+  getMeasureUnit,
+  usePriceCalculate
+} from '@/views/tms/utils'
 
 import { CapacityFields, StopEditor } from '../../components'
-import { buildLoaded } from '../../utils'
 import CheckResult from './check-result.vue'
 
 defineOptions({ name: 'TmsDispatchCreateForm' })

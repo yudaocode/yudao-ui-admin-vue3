@@ -1,10 +1,10 @@
 <!-- 运力字段：新建派车单、改派共用，放在 ElRow 中使用 -->
 <script lang="ts" setup>
-import type { TripCapacity } from './types'
 import type {
   TmsDispatchDriverRespVO,
   TmsDispatchVehicleRespVO
 } from '@/api/tms/dispatch/workbench'
+import type { TripCapacity } from '@/views/tms/utils'
 
 import { TmsTripOutsourcedOptions, TmsVehicleCategoryEnum } from '@/utils/constants'
 import { CarrierSelect } from '@/views/tms/md/carrier/components'

@@ -13,8 +13,7 @@ import { calculatePrice } from '@/api/tms/order/price-agreement'
 import { DICT_TYPE, TmsFeeDirectionEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { formatFenToYuan, yuanToFen } from '@/utils/number'
-import { usePriceCalculate } from '@/views/tms/hooks/use-price-calculate'
-import { formatMeasure } from '@/views/tms/utils'
+import { formatMeasure, usePriceCalculate } from '@/views/tms/utils'
 
 defineOptions({ name: 'TmsOrderAcceptForm' })
 const emit = defineEmits<{ success: [] }>()

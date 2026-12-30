@@ -8,10 +8,9 @@ import type { TmsDispatchOrderRespVO, TmsTripStopCreateReqVO } from '@/api/tms/d
 import { getTrip, updateTrip } from '@/api/tms/dispatch/trip'
 import { generateStops } from '@/api/tms/dispatch/workbench'
 import { formatCount } from '@/utils/number'
-import { formatMeasure, getMeasurePrecision, getMeasureUnit } from '@/views/tms/utils'
+import { buildLoaded, formatMeasure, getMeasurePrecision, getMeasureUnit } from '@/views/tms/utils'
 
 import { DispatchOrderSelect, StopEditor } from '../../components'
-import { buildLoaded } from '../../utils'
 
 /** 配载行 */
 interface TripOrderRow {

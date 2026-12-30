@@ -24,8 +24,8 @@ import {
 import { formatDate } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuan, formatFenToYuan, yuanToFen } from '@/utils/number'
-import { usePriceCalculate } from '@/views/tms/hooks/use-price-calculate'
 import { CustomerSelect } from '@/views/tms/md/customer/components'
+import { usePriceCalculate } from '@/views/tms/utils'
 
 import { OrderAddressFields, OrderItemForm } from '../components'
 
@@ -277,15 +277,19 @@ defineExpose({ open })
           </ElCol>
           <ElCol :span="8">
             <ElFormItem label="业务模式" prop="transportMode">
-              <ElRadioGroup v-model="formData.transportMode" @change="handleTransportModeChange">
-                <ElRadio
+              <ElSelect
+                v-model="formData.transportMode"
+                class="!w-full"
+                placeholder="请选择业务模式"
+                @change="handleTransportModeChange"
+              >
+                <ElOption
                   v-for="dict in getIntDictOptions(DICT_TYPE.TMS_TRANSPORT_MODE)"
                   :key="dict.value"
+                  :label="dict.label"
                   :value="dict.value"
-                >
-                  {{ dict.label }}
-                </ElRadio>
-              </ElRadioGroup>
+                />
+              </ElSelect>
             </ElFormItem>
           </ElCol>
           <ElCol :span="8">

@@ -320,7 +320,7 @@ onMounted(handleRefresh)
           {{ formatFenToYuan(row.sharedCost) }}
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" fixed="right" label="操作" width="250">
+      <ElTableColumn align="center" fixed="right" label="操作" width="285">
         <template #default="{ row }">
           <ElButton
             v-if="isPending(row)"

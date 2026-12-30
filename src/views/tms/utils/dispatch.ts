@@ -1,6 +1,26 @@
-import type { TmsTripStopCreateReqVO } from '@/api/tms/dispatch/workbench'
+// TODO DONE @AI：为什么这里抽 utils 噢？按道理说，应该在 tms/utils 里？；已迁入 views/tms/utils/dispatch.ts 并删除二级目录 dispatch/utils/，AGENTS.md 方案 B 第 9 条已约束
+// TODO DONE @AI：为什么抽 types？每个模块自己可以抽么？需要讨论下？！；已统一收口至 views/tms/utils/dispatch.ts，并删除 dispatch/workbench/types.ts 与 dispatch/components/types.ts，AGENTS.md 方案 B 第 9 条已约束：跨文件复用的类型放 views/<模块>/utils/，不零散新建 types.ts
+import type { TmsDispatchOrderRespVO, TmsTripStopCreateReqVO } from '@/api/tms/dispatch/workbench'
 
 import { TmsMeasureTypeEnum, TmsTripStopTypeEnum } from '@/utils/constants'
+
+/** 配载篮中的订单 */
+export interface DispatchBasketItem {
+  order: TmsDispatchOrderRespVO // 订单
+  loadedMeasure: number // 本车实装主计量
+  loadedWeight?: number // 实装重量
+  loadedVolume?: number // 实装体积
+  loadedCount?: number // 实装件数
+}
+
+/** 派车的运力信息 */
+export interface TripCapacity {
+  outsourced?: boolean // 是否外协
+  carrierId?: number // 承运商编号
+  vehicleId?: number // 主车编号
+  trailerId?: number // 挂车编号
+  driverId?: number // 司机编号
+}
 
 /** 订单的计划量，用于换算辅助计量 */
 interface PlannedMeasure {

@@ -3,7 +3,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TmsTripReassignReqVO, TmsTripRespVO } from '@/api/tms/dispatch/trip'
-import type { TripCapacity } from '../../components'
+import type { TripCapacity } from '@/views/tms/utils'
 
 import { getTrip, reassignTrip } from '@/api/tms/dispatch/trip'
 

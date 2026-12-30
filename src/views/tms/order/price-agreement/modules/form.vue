@@ -350,7 +350,6 @@ defineExpose({ open })
                       :precision="2"
                       class="flex-1 !w-80px"
                     />
-                    <!-- TODO DONE @AI：折行，看看为什么 agents md 没拦截到，优化下；已精简 class 保持插值单行，FE-SFC-019 已升级并可拦截该写法 -->
                     <span class="shrink-0 text-12px">{{ getPriceUnit(row.priceType) }}</span>
                   </div>
                 </ElFormItem>

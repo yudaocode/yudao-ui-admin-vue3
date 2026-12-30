@@ -412,7 +412,7 @@ onMounted(handleRefresh)
           {{ formatDateTime(row.createTime) }}
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" fixed="right" label="操作" width="200">
+      <ElTableColumn align="center" fixed="right" label="操作" width="240">
         <template #default="{ row }">
           <ElButton
             v-if="row.status === TmsOrderStatusEnum.PENDING_ACCEPT"

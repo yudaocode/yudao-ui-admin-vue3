@@ -1,3 +1,4 @@
+// TODO DONE @AI：为什么抽这么个类？而不是 utils？；已取消单独的 views/tms/hooks/ 目录，统一迁入 views/tms/utils/price.ts 并由 views/tms/utils/index.ts 导出，AGENTS.md 方案 B 第 9 条已约束
 import type { Ref } from 'vue'
 
 import type { TmsPriceCalculateRespVO } from '@/api/tms/order/price-agreement'

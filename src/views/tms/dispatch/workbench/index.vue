@@ -2,11 +2,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { DispatchBasketItem } from './types'
 import type {
   TmsDispatchOrderPageReqVO,
   TmsDispatchOrderRespVO
 } from '@/api/tms/dispatch/workbench'
+import type { DispatchBasketItem } from '@/views/tms/utils'
 
 import { getDispatchOrderPage } from '@/api/tms/dispatch/workbench'
 import { DICT_TYPE, TmsOrderStatusEnum } from '@/utils/constants'
@@ -17,9 +17,8 @@ import { formatCount } from '@/utils/number'
 import { AreaCascader } from '@/views/system/area/components'
 import { CustomerSelect } from '@/views/tms/md/customer/components'
 import { OrderDetail } from '@/views/tms/order/order/components'
-import { formatMeasure, getMeasurePrecision, getMeasureUnit } from '@/views/tms/utils'
+import { buildLoaded, formatMeasure, getMeasurePrecision, getMeasureUnit } from '@/views/tms/utils'
 
-import { buildLoaded } from '../utils'
 import WorkbenchCreateForm from './modules/create-form.vue'
 
 defineOptions({ name: 'TmsDispatchWorkbench' })
@@ -135,7 +134,7 @@ async function loadRouteOrders() {
   }
   const data = await getDispatchOrderPage({
     pageNo: 1,
-    pageSize: 100,
+    pageSize: ids.length,
     ids
   })
   basket.value = []
