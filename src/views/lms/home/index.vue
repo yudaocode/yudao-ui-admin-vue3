@@ -6,7 +6,7 @@ import type { LmsHomeSummaryRespVO } from '@/api/lms/home'
 
 import { getHomeSummary } from '@/api/lms/home'
 import { Echart } from '@/components/echart'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 defineOptions({ name: 'LmsHome' })
 
@@ -124,5 +124,20 @@ onMounted(getSummary)
         </ContentWrap>
       </ElCol>
     </ElRow>
+    <ContentWrap data-testid="lms-home-top-learners" title="学员有效学习时长 Top10">
+      <ElTable :data="summary?.topLearners ?? []">
+        <ElTableColumn align="center" label="排名" type="index" width="60" />
+        <ElTableColumn label="学员" min-width="120" prop="nickname" show-overflow-tooltip />
+        <ElTableColumn label="部门" min-width="140" prop="deptName" show-overflow-tooltip />
+        <ElTableColumn align="center" label="累计有效时长" min-width="120">
+          <template #default="{ row }">{{ formatSeconds(row.effectiveDuration) }}</template>
+        </ElTableColumn>
+        <ElTableColumn align="center" label="完课 / 选课" width="110">
+          <template #default="{ row }">
+            {{ row.finishedCourseCount }} / {{ row.totalCourseCount }}
+          </template>
+        </ElTableColumn>
+      </ElTable>
+    </ContentWrap>
   </div>
 </template>

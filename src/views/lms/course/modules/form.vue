@@ -34,6 +34,9 @@ const defaultData: Partial<LmsCourseSaveReqVO> = {
   sequential: false,
   allowDrag: true,
   allowSpeed: true,
+  requireAcknowledgement: false,
+  acknowledgementText: '',
+  requireSignOff: false,
   credit: 0,
   certificateTemplateId: 0,
   certificateValidDays: 0,
@@ -243,6 +246,30 @@ defineExpose({ open })
             >
               即将上线预告
             </ElCheckbox>
+            <ElCheckbox
+              v-model="formData.requireAcknowledgement"
+              title="勾选后学员完课时需阅读并确认合规承诺"
+            >
+              需要合规承诺
+            </ElCheckbox>
+            <ElCheckbox
+              v-model="formData.requireSignOff"
+              title="勾选后学员完课后需由讲师或管理员当面核验并签字确认"
+            >
+              需要讲师签字核验
+            </ElCheckbox>
+          </ElFormItem>
+        </ElCol>
+        <ElCol v-if="formData.requireAcknowledgement" :span="24">
+          <ElFormItem label="合规承诺文案" prop="acknowledgementText">
+            <ElInput
+              v-model="formData.acknowledgementText"
+              :rows="3"
+              maxlength="500"
+              placeholder="留空则使用默认文案：我已认真学习本课程全部内容，理解并承诺在工作中严格遵守相关规范"
+              show-word-limit
+              type="textarea"
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="24">

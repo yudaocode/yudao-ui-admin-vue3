@@ -1,5 +1,15 @@
 import request from '@/config/axios'
 
+/** LMS 培训首页学员学习时长排行 VO */
+export interface LmsHomeTopLearnerVO {
+  userId: number // 学员用户编号
+  nickname?: string // 学员昵称
+  deptName?: string // 部门名称
+  effectiveDuration: number // 累计有效学习时长，单位：秒
+  finishedCourseCount: number // 已完课程数
+  totalCourseCount: number // 选课总数
+}
+
 /** LMS 培训首页汇总 Response VO */
 export interface LmsHomeSummaryRespVO {
   statTime: Date // 统计时间
@@ -26,6 +36,7 @@ export interface LmsHomeSummaryRespVO {
     finishCount: number // 完课人次
     finishRate: number // 完课率百分比
   }[] // 热门课程
+  topLearners: LmsHomeTopLearnerVO[] // 学员有效学习时长 Top10
 }
 
 /** 查询培训首页汇总 */

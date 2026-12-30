@@ -32,6 +32,12 @@ export interface LmsEnrollmentRespVO {
   startTime?: Date // 首次学习时间
   lastStudyTime?: Date // 最近学习时间
   finishTime?: Date // 完成时间
+  requireAcknowledgement?: boolean // 结课是否需要学员确认合规承诺
+  requireSignOff?: boolean // 结课是否需要讲师签字核验
+  acknowledgeTime?: Date // 学员确认合规承诺的时间
+  signOffUserId?: number // 签字核验人用户编号
+  signOffUserNickname?: string // 签字核验人昵称
+  signOffTime?: Date // 签字核验时间
   createTime: Date // 选课时间
 }
 
@@ -145,6 +151,11 @@ export const updateEnrollmentDeadline = async (data: LmsEnrollmentUpdateDeadline
 export const resetEnrollments = async (ids: number[]) => {
   const data: LmsEnrollmentResetReqVO = { ids }
   return await request.put<number>({ url: '/lms/enrollment/reset', data })
+}
+
+/** 讲师签字核验通过 */
+export const signOffEnrollment = async (id: number) => {
+  return await request.put<boolean>({ url: '/lms/enrollment/sign-off', data: { id } })
 }
 
 /** 自主选课退课 */

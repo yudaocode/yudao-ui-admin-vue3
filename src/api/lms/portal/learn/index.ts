@@ -14,6 +14,18 @@ export interface LmsPortalLearnRespVO {
   allowSpeed: boolean // 是否允许倍速播放
   preview: boolean // 是否为学员视角试学
   lastLessonId?: number // 最近学习课时编号
+  effectiveDuration?: number // 累计有效学习时长，单位：秒
+  finishedLessonCount?: number // 完成课时数
+  lessonCount?: number // 课时总数
+  credit?: number // 完课奖励学分
+  hasCertificate?: boolean // 是否已获得完课证书
+  requireAcknowledgement?: boolean // 结课是否需要确认合规承诺
+  acknowledgementText?: string // 合规承诺文案，为空时使用默认文案
+  acknowledgeTime?: Date // 确认合规承诺的时间，为空表示未确认
+  requireSignOff?: boolean // 结课是否需要讲师签字核验
+  signOffUserId?: number // 签字核验人用户编号
+  signOffUserNickname?: string // 签字核验人昵称
+  signOffTime?: Date // 签字核验时间，为空表示未核验
   attachments?: LmsFileRespVO[] // 课程附件
   chapters: {
     id: number // 章节编号
@@ -97,6 +109,11 @@ export const sendHeartbeat = async (data: LmsPortalHeartbeatReqVO) => {
 /** 申请课时完课 */
 export const completeLesson = async (data: LmsPortalLessonCompleteReqVO) => {
   return await request.post<boolean>({ url: '/lms/portal/learn/complete', data })
+}
+
+/** 确认结课合规承诺 */
+export const acknowledgeEnrollment = async (id: number) => {
+  return await request.put<boolean>({ url: '/lms/portal/learn/acknowledge', data: { id } })
 }
 
 /** 记录课程附件下载，用于审计 */

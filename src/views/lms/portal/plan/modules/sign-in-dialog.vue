@@ -10,7 +10,7 @@ import { parseId } from '@/utils'
 defineOptions({ name: 'LmsPortalSignInDialog' })
 const emit = defineEmits<{ success: [] }>()
 
-type PlanSchedule = LmsPortalPlanRespVO['schedules'][number]
+type SignInSchedule = Pick<LmsPortalPlanRespVO['schedules'][number], 'id' | 'title'> // 签到所需的排课信息
 
 const message = useMessage()
 
@@ -19,7 +19,7 @@ const QR_PATTERN = /^LMS_SIGN:(\d+):(\d{6})$/ // 二维码内容，依次为排�
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const schedule = ref<PlanSchedule>()
+const schedule = ref<SignInSchedule>()
 const defaultData: Partial<LmsPortalSignInReqVO> = {
   scheduleId: undefined,
   code: ''
@@ -40,7 +40,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-function open(row: PlanSchedule) {
+function open(row: SignInSchedule) {
   resetForm()
   formData.value.scheduleId = row.id
   schedule.value = row

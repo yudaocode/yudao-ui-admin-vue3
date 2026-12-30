@@ -27,6 +27,9 @@ export interface LmsCourseSaveReqVO {
   sequential: boolean // 是否按顺序解锁课时
   allowDrag: boolean // 是否允许拖动进度
   allowSpeed: boolean // 是否允许倍速播放
+  requireAcknowledgement?: boolean // 结课是否需要学员确认合规承诺
+  acknowledgementText?: string // 合规承诺文案，为空时使用默认文案
+  requireSignOff?: boolean // 结课是否需要讲师签字核验
   credit: number // 完课奖励学分，0 表示不奖励
   certificateTemplateId: number // 完课证书模板编号，0 表示不发证
   certificateValidDays: number // 证书有效天数，0 表示永久有效
@@ -53,6 +56,9 @@ export interface LmsCourseRespVO {
   sequential: boolean // 是否按顺序解锁课时
   allowDrag: boolean // 是否允许拖动进度
   allowSpeed: boolean // 是否允许倍速播放
+  requireAcknowledgement?: boolean // 结课是否需要学员确认合规承诺
+  acknowledgementText?: string // 合规承诺文案，为空时使用默认文案
+  requireSignOff?: boolean // 结课是否需要讲师签字核验
   credit: number // 完课奖励学分
   certificateTemplateId: number // 完课证书模板编号
   certificateValidDays: number // 证书有效天数

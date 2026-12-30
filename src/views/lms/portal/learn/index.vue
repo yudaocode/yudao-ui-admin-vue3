@@ -19,12 +19,13 @@ import {
 } from '@/api/lms/portal/learn'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
-import { DICT_TYPE, LmsLessonTypeEnum } from '@/utils/constants'
+import { DICT_TYPE, LmsEnrollmentStatusEnum, LmsLessonTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { AttachmentList } from '@/views/lms/components'
 import { LessonViewer } from '@/views/lms/course/components'
 
+import FinishCard from './modules/finish-card.vue'
 import HomeworkPanel from './modules/homework-panel.vue'
 import QaPanel from './modules/qa-panel.vue'
 
@@ -474,6 +475,12 @@ onBeforeUnmount(() => {
       </div>
     </ElCol>
     <ElCol :md="17" :xs="24">
+      <!-- 结课总览：已完课且非试学时展示 -->
+      <FinishCard
+        v-if="learn && !learn.preview && learn.status === LmsEnrollmentStatusEnum.FINISHED"
+        :learn="learn"
+        @acknowledged="getDetail"
+      />
       <!-- 课时内容 -->
       <ContentWrap>
         <div v-loading="lessonLoading" class="min-h-400px" data-testid="lms-learn-player">
