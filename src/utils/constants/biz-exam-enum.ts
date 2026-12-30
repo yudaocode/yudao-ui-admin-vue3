@@ -236,6 +236,12 @@ export const ExamEventTypeEnum = {
   VIOLATION: 14 // 违纪作废
 } as const
 
+export const ExamCheatEventTypeOptions = [
+  { label: '切屏', value: ExamEventTypeEnum.SWITCH_SCREEN },
+  { label: '监考警告', value: ExamEventTypeEnum.WARN },
+  { label: '违纪作废', value: ExamEventTypeEnum.VIOLATION }
+] // 作弊与违纪的事件类型选项
+
 /** 考试中心考试状态枚举 */
 export const ExamPortalExamStatusEnum = {
   ANSWERING: 1, // 进行中

@@ -2,14 +2,23 @@
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 
-import type { ExamRankRespVO, ExamStatisticsRespVO } from '@/api/exam/examination/statistics'
+import type {
+  ExamAnswerActivityRespVO,
+  ExamRankRespVO,
+  ExamStatisticsRespVO
+} from '@/api/exam/examination/statistics'
 
-import { getRankList, getStatisticsSummary } from '@/api/exam/examination/statistics'
+import {
+  getAnswerActivity,
+  getRankList,
+  getStatisticsSummary
+} from '@/api/exam/examination/statistics'
 import { Echart } from '@/components/echart'
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { ExamRankColors, formatRate, formatUsedTime } from '@/views/exam/utils'
 
+import CheatEventList from './cheat-event-list.vue'
 import CorrectionForm from './correction-form.vue'
 import OptionStat from './option-stat.vue'
 
@@ -24,6 +33,8 @@ const props = defineProps<{
 const loading = ref(true)
 const data = ref<ExamStatisticsRespVO>()
 const rankData = ref<ExamRankRespVO>() // 成绩排名
+const activity = ref<ExamAnswerActivityRespVO>() // 答题活跃度
+const cheatEventListRef = ref<InstanceType<typeof CheatEventList>>()
 const correctionFormRef = ref<InstanceType<typeof CorrectionForm>>()
 const optionStatRef = ref<InstanceType<typeof OptionStat>>()
 
@@ -39,7 +50,8 @@ const overviewItems = computed(() => {
     { label: '及格率', value: formatRate(overview?.passRate) },
     { label: '平均分', value: overview?.avgScore },
     { label: '最高分', value: overview?.maxScore },
-    { label: '最低分', value: overview?.minScore }
+    { label: '最低分', value: overview?.minScore },
+    { label: '标准差', value: overview?.sdScore }
   ]
 })
 const chartOptions = computed<EChartsOption>(() => ({
@@ -62,16 +74,40 @@ const chartOptions = computed<EChartsOption>(() => ({
   ]
 }))
 
+const activityChartOptions = computed<EChartsOption>(() => ({
+  grid: { left: 50, right: 50, top: 50, bottom: 40 },
+  legend: { top: 0, data: ['进场人数', '交卷人数', '答题活跃度'] },
+  tooltip: { trigger: 'axis' },
+  xAxis: { type: 'category', boundaryGap: false, data: activity.value?.timeLabels ?? [] },
+  yAxis: [
+    { type: 'value', name: '人数', minInterval: 1 },
+    { type: 'value', name: '作答题次', minInterval: 1, splitLine: { show: false } }
+  ],
+  series: [
+    { name: '进场人数', type: 'line', showSymbol: false, data: activity.value?.entryCounts ?? [] },
+    { name: '交卷人数', type: 'line', showSymbol: false, data: activity.value?.submitCounts ?? [] },
+    {
+      name: '答题活跃度',
+      type: 'line',
+      yAxisIndex: 1,
+      showSymbol: false,
+      data: activity.value?.answerCounts ?? []
+    }
+  ]
+}))
+
 /** 加载统计 */
 async function loadData() {
   loading.value = true
   try {
-    const [statistics, rank] = await Promise.all([
+    const [statistics, rank, answerActivity] = await Promise.all([
       getStatisticsSummary(props.examinationId),
-      getRankList(props.examinationId)
+      getRankList(props.examinationId),
+      getAnswerActivity(props.examinationId)
     ])
     data.value = statistics
     rankData.value = rank
+    activity.value = answerActivity
   } finally {
     loading.value = false
   }
@@ -80,7 +116,12 @@ async function loadData() {
 /** 切回当前页签时，刷新统计 */
 watch(
   () => props.active,
-  (active) => active && loadData()
+  (active) => {
+    if (active) {
+      loadData()
+      cheatEventListRef.value?.refresh()
+    }
+  }
 )
 
 /** 初始化 */
@@ -120,6 +161,20 @@ onMounted(loadData)
         </ElTable>
       </ElCol>
     </ElRow>
+
+    <h4 class="mb-10px mt-20px">
+      答题活跃度趋势
+      <span class="ml-8px text-13px text-[var(--el-text-color-secondary)] font-normal">
+        每 {{ activity?.intervalMinutes ?? 0 }} 分钟统计一次，作答题次按试题的最后保存时间计算
+      </span>
+    </h4>
+    <Echart v-if="activity" :options="activityChartOptions" height="300px" />
+
+    <CheatEventList
+      ref="cheatEventListRef"
+      :examination-id="examinationId"
+      :overview="data?.overview"
+    />
 
     <h4 class="mb-10px mt-20px">
       成绩排名
