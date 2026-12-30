@@ -18,7 +18,7 @@ export type SurveyAnswerErrorCode =
 export interface SurveyAnswerError {
   questionKey: string // 题目 Key
   rowKey: string // 矩阵行 Key 或动态行序号
-  colKey: string // 矩阵列、填空项、子题 Key
+  columnKey: string // 矩阵列、填空项、子题 Key
   code: SurveyAnswerErrorCode // 错误编码
   message: string // 带题号与标题的提示
 }

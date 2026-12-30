@@ -356,8 +356,8 @@ function normalizeMatrix(question: SurveyQuestion, value: unknown, rowKeys: stri
 function normalizeMatrixRow(question: SurveyQuestion, value: unknown): any {
   switch (question.type) {
     case SurveyQuestionTypeEnum.MATRIX_RADIO: {
-      const colKey = toText(value)
-      return getKeys(question.cols).includes(colKey) ? colKey : null
+      const columnKey = toText(value)
+      return getKeys(question.cols).includes(columnKey) ? columnKey : null
     }
     case SurveyQuestionTypeEnum.MATRIX_CHECKBOX:
       return emptyToNull(orderKeys(asKeys(value), getKeys(question.cols)))
@@ -561,13 +561,13 @@ function getExtension(url: string): string {
 /** 错误所在位置 */
 interface AnswerLocation {
   rowKey: string // 行 Key
-  colKey: string // 列 Key
+  columnKey: string // 列 Key
   label: string // 位置文案，拼在题目标题之后
 }
 
 type AddAnswerError = (code: SurveyAnswerErrorCode, text: string, location: AnswerLocation) => void
 
-const ROOT: AnswerLocation = { rowKey: '', colKey: '', label: '' }
+const ROOT: AnswerLocation = { rowKey: '', columnKey: '', label: '' }
 
 /**
  * 校验单题答案
@@ -588,8 +588,14 @@ export function validateQuestionAnswer(
   rowKeys?: string[]
 ): SurveyAnswerError[] {
   const errors: SurveyAnswerError[] = []
-  const addError: AddAnswerError = (code, text, { rowKey, colKey, label }) =>
-    errors.push({ questionKey: question.key, rowKey, colKey, code, message: prefix + label + text })
+  const addError: AddAnswerError = (code, text, { rowKey, columnKey, label }) =>
+    errors.push({
+      questionKey: question.key,
+      rowKey,
+      columnKey,
+      code,
+      message: prefix + label + text
+    })
   validateValue(addError, question, raw, ROOT, optionKeys, rowKeys)
   return errors
 }
@@ -1071,7 +1077,7 @@ function validateMatrix(
     const value = readKey(source, row.key)
     const required = question.required === true || row.required === true
     const label = getAxisLabel(row)
-    const location: AnswerLocation = { rowKey: row.key, colKey: '', label: `的「${label}」` }
+    const location: AnswerLocation = { rowKey: row.key, columnKey: '', label: `的「${label}」` }
     switch (question.type) {
       case SurveyQuestionTypeEnum.MATRIX_RADIO:
       case SurveyQuestionTypeEnum.MATRIX_CHECKBOX:
@@ -1137,7 +1143,7 @@ function validateCells(
 ) {
   const rowLocation: AnswerLocation = {
     rowKey,
-    colKey: '',
+    columnKey: '',
     label: rowLabel ? `的「${rowLabel}」` : ''
   }
   if (!isEmptyValue(raw) && !isPlainObject(raw)) {
@@ -1151,7 +1157,7 @@ function validateCells(
   for (const axis of axes ?? []) {
     validateCell(addError, question, axis, readKey(source, axis.key), required, {
       rowKey,
-      colKey: axis.key,
+      columnKey: axis.key,
       label: `的「${rowLabel ? `${rowLabel} / ` : ''}${getAxisLabel(axis)}」`
     })
   }
@@ -1244,7 +1250,7 @@ function validateSubformRow(
   rowKey: string,
   rowLabel: string
 ) {
-  const location: AnswerLocation = { rowKey, colKey: '', label: `的「${rowLabel}」` }
+  const location: AnswerLocation = { rowKey, columnKey: '', label: `的「${rowLabel}」` }
   if (!isPlainObject(raw)) {
     addError('FORMAT', INVALID_FORMAT, location)
     return
@@ -1252,7 +1258,7 @@ function validateSubformRow(
   for (const child of question.children ?? []) {
     validateValue(addError, child, readKey(raw, child.key), {
       rowKey,
-      colKey: child.key,
+      columnKey: child.key,
       label: `的「${rowLabel} / ${toPlainText(child.title) || child.key}」`
     })
   }
@@ -1298,12 +1304,12 @@ export function buildSlots(schema: SurveySchema, answers: SurveyAnswers): Survey
       case SurveyQuestionTypeEnum.MATRIX_RADIO:
       case SurveyQuestionTypeEnum.MATRIX_CHECKBOX:
         for (const [rowKey, cols] of Object.entries(answer)) {
-          const colKeys: string[] = Array.isArray(cols) ? cols : [cols]
+          const columnKeys: string[] = Array.isArray(cols) ? cols : [cols]
           slots.push(
-            ...colKeys.map((colKey) => ({
+            ...columnKeys.map((columnKey) => ({
               questionKey,
               type: SurveyOptionQuotaTypeEnum.MATRIX,
-              itemKey: buildSlotItemKey(rowKey, colKey)
+              itemKey: buildSlotItemKey(rowKey, columnKey)
             }))
           )
         }

@@ -5,6 +5,7 @@ export interface SurveyWebhookTestReqVO {
   surveyId: number // 问卷编号
   webhookId?: string // 订阅编号，未填写地址或密钥时使用已保存的配置
   preset: number // 渠道预设，参见 SurveyWebhookPresetEnum 枚举
+  method?: string // 请求方式，参见 SurveyWebhookMethodEnum 枚举；缺省时使用已保存的配置
   url?: string // 推送地址
   secret?: string // 密钥
 }

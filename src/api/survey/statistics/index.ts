@@ -124,7 +124,7 @@ export interface SurveyStatisticsTextRespVO {
 /** 交叉分析 Request VO */
 export interface SurveyStatisticsCrossReqVO extends SurveyStatisticsReqVO {
   rowKey: string // 行变量，格式为 questionKey、questionKey.rowKey 或 questionKey.L 层级，另有 $channel、$dept、$level
-  colKey: string // 列变量，格式同行变量，不能与行变量是同一道题
+  columnKey: string // 列变量，格式同行变量，不能与行变量是同一道题
 }
 
 /** 交叉分析 Response VO */
@@ -207,11 +207,11 @@ export const getSurveyStatisticsQuestionList = async (
 export const getSurveyStatisticsTextList = async (
   params: SurveyStatisticsReqVO,
   questionKey: string,
-  colKey?: string
+  columnKey?: string
 ) => {
   return await request.get<SurveyStatisticsTextRespVO[]>({
     url: '/survey/statistics/text-list',
-    params: { ...params, questionKey, colKey }
+    params: { ...params, questionKey, columnKey }
   })
 }
 

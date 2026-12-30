@@ -189,8 +189,15 @@ export interface SurveySettingWebhookVO {
   preset: number // 渠道预设，参见 SurveyWebhookPresetEnum 枚举
   enabled: boolean // 是否启用
   events: number[] // 订阅事件，参见 SurveyWebhookEventEnum 枚举
-  urlMask: string // 推送地址掩码
-  secretTail?: string // 密钥后 4 位
+  method?: string // 请求方式，参见 SurveyWebhookMethodEnum 枚举；群机器人固定为 POST
+  url: string // 推送地址
+  secret?: string | null // 签名密钥，未设置时为空
+}
+
+/** 开放数据同步 API */
+export interface SurveySettingSyncApiVO {
+  enabled: boolean // 是否开启
+  apiKey?: string | null // 密钥，尚未生成时为空
 }
 
 /** 公开查询页 */
@@ -220,6 +227,7 @@ export interface SurveySettingRespVO {
   channels: SurveySettingChannelVO[] // 投放渠道
   webhooks: SurveySettingWebhookVO[] | null // Webhook 订阅，只读权限时为空
   shareQueries: SurveySettingShareQueryVO[] | null // 公开查询页，只读权限时为空
+  syncApi?: SurveySettingSyncApiVO | null // 开放数据同步 API，只读权限时为空
   evaluation: SurveyEvaluationConfig | null // 测评设置
   permissionLevel: number // 当前用户的权限级别，参见 SurveyPermissionLevelEnum 枚举
 }
@@ -255,9 +263,10 @@ export interface SurveySettingWebhookSaveVO {
   preset: number // 渠道预设，参见 SurveyWebhookPresetEnum 枚举
   enabled: boolean // 是否启用
   events: number[] // 订阅事件，参见 SurveyWebhookEventEnum 枚举
-  url?: string // 推送地址，缺省表示不修改
-  secret?: string // 密钥，缺省表示不修改，空串表示清除
-  resetSecret?: boolean // 是否重置密钥
+  method?: string // 请求方式，参见 SurveyWebhookMethodEnum 枚举；缺省表示 POST
+  url: string // 推送地址
+  secret?: string // 签名密钥；通用 JSON 由系统生成，钉钉、飞书为空时不加签
+  resetSecret?: boolean // 是否重新生成密钥，仅通用 JSON 使用
 }
 
 /** Webhook 设置修改 Request VO */
@@ -266,12 +275,11 @@ export interface SurveySettingUpdateWebhooksReqVO {
   webhooks: SurveySettingWebhookSaveVO[] // Webhook 订阅
 }
 
-/** Webhook 设置修改 Response VO */
-export interface SurveySettingUpdateWebhooksRespVO {
-  secrets: {
-    id: string // 订阅编号
-    secret: string // 密钥明文，只返回一次
-  }[] // 本次生成的密钥
+/** 开放数据同步 API 设置修改 Request VO */
+export interface SurveySettingUpdateSyncApiReqVO {
+  surveyId: number // 问卷编号
+  enabled: boolean // 是否开启，首次开启时自动生成密钥
+  resetApiKey?: boolean // 是否重新生成密钥
 }
 
 /** 公开查询页保存项 */
@@ -490,10 +498,12 @@ export const updateSurveyChannelsSetting = async (data: SurveySettingUpdateChann
 
 /** 更新 Webhook 设置 */
 export const updateSurveyWebhooksSetting = async (data: SurveySettingUpdateWebhooksReqVO) => {
-  return await request.put<SurveySettingUpdateWebhooksRespVO>({
-    url: '/survey/survey/update-webhooks',
-    data
-  })
+  return await request.put<boolean>({ url: '/survey/survey/update-webhooks', data })
+}
+
+/** 更新开放数据同步 API 设置 */
+export const updateSurveySyncApiSetting = async (data: SurveySettingUpdateSyncApiReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/update-sync-api', data })
 }
 
 /** 更新公开查询设置 */

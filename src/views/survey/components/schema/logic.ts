@@ -146,7 +146,7 @@ function getOperand(
   question: SurveyQuestion,
   answer: any,
   rowKey?: string,
-  colKey?: string
+  columnKey?: string
 ): Operand | null {
   const type = question.type
   if (isChoiceType(type)) {
@@ -159,9 +159,9 @@ function getOperand(
     return toNumberOperand(getScoreAnswerValue(answer))
   }
   if (isFixedMatrixType(type)) {
-    return getMatrixOperand(question, answer, rowKey, colKey)
+    return getMatrixOperand(question, answer, rowKey, columnKey)
   }
-  const subKey = colKey || rowKey
+  const subKey = columnKey || rowKey
   switch (type) {
     case SurveyQuestionTypeEnum.INPUT_TEXT:
     case SurveyQuestionTypeEnum.INPUT_TEXTAREA:
@@ -217,7 +217,7 @@ function getMatrixOperand(
   question: SurveyQuestion,
   answer: any,
   rowKey?: string,
-  colKey?: string
+  columnKey?: string
 ): Operand | null {
   if (!rowKey) {
     return {
@@ -244,8 +244,12 @@ function getMatrixOperand(
     case SurveyQuestionTypeEnum.MATRIX_SLIDER:
       return toNumberOperand(row)
     default:
-      return colKey
-        ? getCellOperand(question, findByKey(question.cols, colKey), readKey(asMap(row), colKey))
+      return columnKey
+        ? getCellOperand(
+            question,
+            findByKey(question.cols, columnKey),
+            readKey(asMap(row), columnKey)
+          )
         : { kind: 'none' }
   }
 }
@@ -419,7 +423,10 @@ function comparePath(actual: string[], values: string[], op: string): boolean {
 }
 
 /** 获取条件值可取的选项或矩阵列 Key；条件值不是 Key 时返回 null */
-export function getConditionValueKeys(question: SurveyQuestion, colKey?: string): string[] | null {
+export function getConditionValueKeys(
+  question: SurveyQuestion,
+  columnKey?: string
+): string[] | null {
   if (isChoiceType(question.type)) {
     return getKeys(question.options)
   }
@@ -431,7 +438,7 @@ export function getConditionValueKeys(question: SurveyQuestion, colKey?: string)
       return getKeys(question.cols)
     case SurveyQuestionTypeEnum.MATRIX_SELECT:
     case SurveyQuestionTypeEnum.MATRIX_MIXED: {
-      const col = findByKey(question.cols, colKey)
+      const col = findByKey(question.cols, columnKey)
       return col && SURVEY_CHOICE_CELL_TYPES.includes(getCellType(question, col))
         ? getKeys(getCellOptions(question, col))
         : null

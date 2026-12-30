@@ -28,7 +28,7 @@ const { navigate, questions, surveyId } = useDataContext()
 const loading = ref(false)
 const viewMode = ref<string>(SurveyTextStatViewEnum.LIST)
 const expanded = ref(false)
-const colKey = ref('')
+const columnKey = ref('')
 const texts = ref<SurveyStatisticsTextRespVO[]>(props.stat.texts ?? [])
 
 const cols = computed(() => {
@@ -54,7 +54,7 @@ async function handleColChange() {
     texts.value = await getSurveyStatisticsTextList(
       { surveyId: surveyId.value },
       props.stat.questionKey,
-      colKey.value || undefined
+      columnKey.value || undefined
     )
   } finally {
     loading.value = false
@@ -80,7 +80,7 @@ async function handleColChange() {
         </span>
         <ElSelect
           v-else
-          v-model="colKey"
+          v-model="columnKey"
           size="small"
           aria-label="查看的列"
           :empty-values="[null, undefined]"

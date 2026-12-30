@@ -42,7 +42,7 @@ function getCheckedValue(
 
 /** 两个错误是否在同一位置 */
 function isSameLocation(left: SurveyAnswerError, right: SurveyAnswerError): boolean {
-  return left.rowKey === right.rowKey && left.colKey === right.colKey
+  return left.rowKey === right.rowKey && left.columnKey === right.columnKey
 }
 
 /** 检查无法准确保存的数字；清洗会把原文转成近似值，因此须检查清洗前的答案 */
@@ -52,11 +52,11 @@ function getInexactErrors(
   answers: SurveyAnswers
 ): SurveyAnswerError[] {
   const errors: SurveyAnswerError[] = []
-  const addError = (rowKey: string, colKey: string) => {
+  const addError = (rowKey: string, columnKey: string) => {
     const error: SurveyAnswerError = {
       questionKey: question.key,
       rowKey,
-      colKey,
+      columnKey,
       code: 'FORMAT',
       message: INEXACT_NUMBER
     }
@@ -64,9 +64,9 @@ function getInexactErrors(
       errors.push(error)
     }
   }
-  const check = (value: unknown, subKeys: string[], rowKey: string, colKey: string) => {
+  const check = (value: unknown, subKeys: string[], rowKey: string, columnKey: string) => {
     if (isNumberReference(question, subKeys) && isInexactNumber(value)) {
-      addError(rowKey, colKey)
+      addError(rowKey, columnKey)
     }
   }
   const raw: unknown = readKey(answers, question.key)
@@ -103,7 +103,9 @@ function getInexactErrors(
       continue
     }
     if (isPlainObject(value)) {
-      Object.entries(value).forEach(([colKey, cell]) => check(cell, [key, colKey], key, colKey))
+      Object.entries(value).forEach(([columnKey, cell]) =>
+        check(cell, [key, columnKey], key, columnKey)
+      )
     } else if (isProportion) {
       check(value, [key], '', '')
     } else if (isBlank) {
@@ -138,7 +140,7 @@ export function getQuestionErrors(
   )
     .filter((error) => !inexactErrors.some((item) => isSameLocation(item, error)))
     .map((error) => {
-      const root = !error.rowKey && !error.colKey
+      const root = !error.rowKey && !error.columnKey
       const message =
         root && error.code === 'REQUIRED' && !isReasonMissing
           ? '此题为必答题'
@@ -164,5 +166,5 @@ export function getQuestionErrors(
   const message = getQuota(context, question, slot.itemKey)?.expired
     ? '所选时段已截止，请重新选择'
     : '所选项名额已满，请重新选择'
-  return [{ questionKey: question.key, rowKey: '', colKey: '', code: 'OPTION', message }]
+  return [{ questionKey: question.key, rowKey: '', columnKey: '', code: 'OPTION', message }]
 }

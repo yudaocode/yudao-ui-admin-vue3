@@ -391,8 +391,28 @@ export const SurveyWebhookPresetEnum = {
 /** 问卷 Webhook 事件 */
 export const SurveyWebhookEventEnum = {
   ANSWER_SUBMIT: 0, // 答卷提交
-  ANSWER_STATUS_CHANGE: 1 // 答卷状态变更
+  ANSWER_STATUS_CHANGE: 1, // 答卷状态变更
+  ANSWER_UPDATE: 2, // 答卷修改
+  ANSWER_DELETE: 3 // 答卷删除
 } as const
+
+export const SurveyWebhookEventOptions = [
+  { label: '答卷提交', value: SurveyWebhookEventEnum.ANSWER_SUBMIT },
+  { label: '答卷修改', value: SurveyWebhookEventEnum.ANSWER_UPDATE },
+  { label: '答卷删除', value: SurveyWebhookEventEnum.ANSWER_DELETE },
+  { label: '答卷作废或恢复', value: SurveyWebhookEventEnum.ANSWER_STATUS_CHANGE }
+] // 问卷 Webhook 事件选项
+
+/** 问卷 Webhook 请求方式 */
+export const SurveyWebhookMethodEnum = {
+  POST: 'POST', // POST
+  GET: 'GET' // GET
+} as const
+
+export const SurveyWebhookMethodOptions = [
+  { label: 'POST', value: SurveyWebhookMethodEnum.POST },
+  { label: 'GET', value: SurveyWebhookMethodEnum.GET }
+] // 问卷 Webhook 请求方式选项
 
 /** 问卷 Webhook 投递状态 */
 export const SurveyWebhookLogStatusEnum = {

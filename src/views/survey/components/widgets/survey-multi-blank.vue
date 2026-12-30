@@ -36,7 +36,7 @@ function isRequired(blank: SurveyAxis): boolean {
 
 /** 填空项是否有错误 */
 function isInvalid(blank: SurveyAxis): boolean {
-  return !!props.errors?.some((error) => error.colKey === blank.key)
+  return !!props.errors?.some((error) => error.columnKey === blank.key)
 }
 
 /** 获取填空项的值 */

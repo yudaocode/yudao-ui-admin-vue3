@@ -53,7 +53,7 @@ function getRow(rowKey: string, index: number): Record<string, any> {
 /** 单元格是否有错误 */
 function isInvalid(rowKey: string, col: SurveyAxis): boolean {
   return !!props.errors?.some(
-    (error) => error.rowKey === rowKey && (!error.colKey || error.colKey === col.key)
+    (error) => error.rowKey === rowKey && (!error.columnKey || error.columnKey === col.key)
   )
 }
 

@@ -28,7 +28,7 @@ const children = computed(() => props.question.children ?? [])
 /** 获取子题的错误 */
 function getErrors(index: number, child: SurveyQuestion): SurveyAnswerError[] {
   return (props.errors ?? []).filter(
-    (error) => error.rowKey === `#${index + 1}` && error.colKey === child.key
+    (error) => error.rowKey === `#${index + 1}` && error.columnKey === child.key
   )
 }
 

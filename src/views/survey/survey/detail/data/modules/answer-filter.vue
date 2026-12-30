@@ -11,12 +11,12 @@ import { useDataContext } from '../use-data-context'
 import {
   createFilterForm,
   getFilterCols,
-  getFilterOpLabel,
+  getFilterOperatorLabel,
   getFilterRows,
   getFilterRule,
   getFilterValueTip,
-  isRangeFilterOp,
-  isUnaryFilterOp,
+  isRangeFilterOperator,
+  isUnaryFilterOperator,
   MAX_FILTER_COUNT,
   MAX_FILTER_VALUE_LENGTH
 } from '../utils'
@@ -35,8 +35,8 @@ const items = computed(() =>
     const question = questions.value.find((item) => item.key === form.questionKey)?.question
     const cols = question ? getFilterCols(question) : []
     const rule =
-      question && (cols.length === 0 || form.colKey)
-        ? getFilterRule(question, form.colKey)
+      question && (cols.length === 0 || form.columnKey)
+        ? getFilterRule(question, form.columnKey)
         : undefined
     return {
       form,
@@ -59,7 +59,7 @@ function handleAdd() {
 
 /** 按所选的题目与列重置操作符和取值 */
 function resetRule(form: FilterForm, rule?: FilterRule) {
-  form.op = rule?.ops[0] ?? ''
+  form.operator = rule?.operators[0] ?? ''
   resetValue(form)
 }
 
@@ -70,11 +70,14 @@ function resetValue(form: FilterForm) {
 }
 
 /** 切换操作符；单值与区间的含义不同，切换后清空取值 */
-function handleOpChange(form: FilterForm, op: string) {
-  if (isUnaryFilterOp(op) || isRangeFilterOp(op) !== isRangeFilterOp(form.op)) {
+function handleOperatorChange(form: FilterForm, operator: string) {
+  if (
+    isUnaryFilterOperator(operator) ||
+    isRangeFilterOperator(operator) !== isRangeFilterOperator(form.operator)
+  ) {
     resetValue(form)
   }
-  form.op = op
+  form.operator = operator
 }
 
 /** 选择日期区间 */
@@ -90,8 +93,8 @@ async function handleQuestionChange(form: FilterForm) {
     return
   }
   form.rowKey = ''
-  form.colKey = getFilterCols(question)[0]?.key ?? ''
-  resetRule(form, getFilterRule(question, form.colKey))
+  form.columnKey = getFilterCols(question)[0]?.key ?? ''
+  resetRule(form, getFilterRule(question, form.columnKey))
   if (question.type === SurveyQuestionTypeEnum.ADDRESS) {
     await loadAreas()
   }
@@ -153,29 +156,29 @@ function toPlainOptions(
       </ElSelect>
       <ElSelect
         v-if="item.cols.length && item.question"
-        v-model="item.form.colKey"
+        v-model="item.form.columnKey"
         aria-label="列"
         class="!w-150px"
-        @change="resetRule(item.form, getFilterRule(item.question, item.form.colKey))"
+        @change="resetRule(item.form, getFilterRule(item.question, item.form.columnKey))"
       >
         <ElOption v-for="col in item.cols" :key="col.key" :label="col.label" :value="col.key" />
       </ElSelect>
       <template v-if="item.rule">
         <ElSelect
-          :model-value="item.form.op"
+          :model-value="item.form.operator"
           aria-label="比较方式"
           class="!w-110px"
-          @update:model-value="(op) => handleOpChange(item.form, op)"
+          @update:model-value="(operator) => handleOperatorChange(item.form, operator)"
         >
           <ElOption
-            v-for="op in item.rule.ops"
-            :key="op"
-            :label="getFilterOpLabel(op, item.rule.control)"
-            :value="op"
+            v-for="operator in item.rule.operators"
+            :key="operator"
+            :label="getFilterOperatorLabel(operator, item.rule.control)"
+            :value="operator"
           />
         </ElSelect>
-        <template v-if="!isUnaryFilterOp(item.form.op)">
-          <template v-if="isRangeFilterOp(item.form.op)">
+        <template v-if="!isUnaryFilterOperator(item.form.operator)">
+          <template v-if="isRangeFilterOperator(item.form.operator)">
             <ElDatePicker
               v-if="item.rule.control === 'date'"
               :model-value="item.form.value ? [item.form.value, item.form.value2] : []"

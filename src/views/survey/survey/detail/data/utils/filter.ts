@@ -30,7 +30,7 @@ export interface FilterOption {
 /** 题目的筛选方式 */
 export interface FilterRule {
   control: FilterControl // 取值控件
-  ops: string[] // 可用的操作符
+  operators: string[] // 可用的操作符
   options?: SurveyOption[] // 可选值，选择类使用
 }
 
@@ -38,8 +38,8 @@ export interface FilterRule {
 export interface FilterForm {
   questionKey: string // 题目 Key
   rowKey: string // 矩阵行 Key，为空表示任意行
-  colKey: string // 列、填空项、子题或选项 Key
-  op: string // 操作符
+  columnKey: string // 列、填空项、子题或选项 Key
+  operator: string // 操作符
   value: string // 比较值，区间时为起始值
   value2: string // 区间的结束值
 }
@@ -48,13 +48,16 @@ export const MAX_FILTER_COUNT = 5
 
 export const MAX_FILTER_VALUE_LENGTH = 128 // 更长的文本不参与筛选
 
-const EMPTY_OPS = [SurveyAnswerFilterOperatorEnum.IS_NULL, SurveyAnswerFilterOperatorEnum.NOT_NULL]
-const OPTION_OPS = [
+const EMPTY_OPERATORS = [
+  SurveyAnswerFilterOperatorEnum.IS_NULL,
+  SurveyAnswerFilterOperatorEnum.NOT_NULL
+]
+const OPTION_OPERATORS = [
   SurveyAnswerFilterOperatorEnum.EQ,
   SurveyAnswerFilterOperatorEnum.NE,
-  ...EMPTY_OPS
+  ...EMPTY_OPERATORS
 ]
-const NUMBER_OPS = [
+const NUMBER_OPERATORS = [
   SurveyAnswerFilterOperatorEnum.EQ,
   SurveyAnswerFilterOperatorEnum.NE,
   SurveyAnswerFilterOperatorEnum.GT,
@@ -62,22 +65,22 @@ const NUMBER_OPS = [
   SurveyAnswerFilterOperatorEnum.LT,
   SurveyAnswerFilterOperatorEnum.LTE,
   SurveyAnswerFilterOperatorEnum.BETWEEN,
-  ...EMPTY_OPS
+  ...EMPTY_OPERATORS
 ]
-const DATE_OPS = [
+const DATE_OPERATORS = [
   SurveyAnswerFilterOperatorEnum.EQ,
   SurveyAnswerFilterOperatorEnum.NE,
   SurveyAnswerFilterOperatorEnum.GTE,
   SurveyAnswerFilterOperatorEnum.LTE,
   SurveyAnswerFilterOperatorEnum.BETWEEN,
-  ...EMPTY_OPS
+  ...EMPTY_OPERATORS
 ]
-const TEXT_OPS = [
+const TEXT_OPERATORS = [
   SurveyAnswerFilterOperatorEnum.LIKE,
   SurveyAnswerFilterOperatorEnum.NOT_LIKE,
   SurveyAnswerFilterOperatorEnum.EQ,
   SurveyAnswerFilterOperatorEnum.NE,
-  ...EMPTY_OPS
+  ...EMPTY_OPERATORS
 ]
 
 /** 所选状态是否支持题目条件；只有有效答卷写入题目投影，其它状态按题目筛选总是没有结果 */
@@ -86,18 +89,18 @@ export function isQuestionFilterSupported(status?: number): boolean {
 }
 
 /** 操作符是否不需要比较值 */
-export function isUnaryFilterOp(op: string): boolean {
-  return EMPTY_OPS.some((item) => item === op)
+export function isUnaryFilterOperator(operator: string): boolean {
+  return EMPTY_OPERATORS.some((item) => item === operator)
 }
 
 /** 操作符是否需要起止两个比较值 */
-export function isRangeFilterOp(op: string): boolean {
-  return op === SurveyAnswerFilterOperatorEnum.BETWEEN
+export function isRangeFilterOperator(operator: string): boolean {
+  return operator === SurveyAnswerFilterOperatorEnum.BETWEEN
 }
 
 /** 获取操作符名称 */
-export function getFilterOpLabel(op: string, control: FilterControl): string {
-  switch (op) {
+export function getFilterOperatorLabel(operator: string, control: FilterControl): string {
+  switch (operator) {
     case SurveyAnswerFilterOperatorEnum.NE:
       return control === 'number' ? '不等于' : '不是'
     case SurveyAnswerFilterOperatorEnum.GT:
@@ -169,62 +172,62 @@ function getCellRule(type: string, options: SurveyOption[]): FilterRule {
     case SurveyCellTypeEnum.NUMBER:
       return {
         control: 'number',
-        ops: NUMBER_OPS
+        operators: NUMBER_OPERATORS
       }
     case SurveyCellTypeEnum.DATE:
       return {
         control: 'date',
-        ops: DATE_OPS
+        operators: DATE_OPERATORS
       }
     case SurveyCellTypeEnum.SELECT:
     case SurveyCellTypeEnum.RADIO:
     case SurveyCellTypeEnum.CHECKBOX:
       return {
         control: 'select',
-        ops: OPTION_OPS,
+        operators: OPTION_OPERATORS,
         options
       }
     default:
       return {
         control: 'text',
-        ops: TEXT_OPS
+        operators: TEXT_OPERATORS
       }
   }
 }
 
 /** 获取题目的筛选方式；需要指定列的题，按所选的列决定 */
-export function getFilterRule(question: SurveyQuestion, colKey?: string): FilterRule {
+export function getFilterRule(question: SurveyQuestion, columnKey?: string): FilterRule {
   const { type } = question
   if (isChoiceType(type)) {
     return {
       control: 'select',
-      ops: OPTION_OPS,
+      operators: OPTION_OPERATORS,
       options: question.options
     }
   }
   if (SURVEY_NUMBER_TYPES.includes(type) || SURVEY_MATRIX_NUMBER_TYPES.includes(type)) {
     return {
       control: 'number',
-      ops: NUMBER_OPS
+      operators: NUMBER_OPERATORS
     }
   }
   switch (type) {
     case SurveyQuestionTypeEnum.CASCADER:
       return {
         control: 'cascader',
-        ops: OPTION_OPS,
+        operators: OPTION_OPERATORS,
         options: question.options
       }
     case SurveyQuestionTypeEnum.ADDRESS:
       return {
         control: 'area',
-        ops: OPTION_OPS
+        operators: OPTION_OPERATORS
       }
     case SurveyQuestionTypeEnum.MATRIX_RADIO:
     case SurveyQuestionTypeEnum.MATRIX_CHECKBOX:
       return {
         control: 'select',
-        ops: OPTION_OPS,
+        operators: OPTION_OPERATORS,
         options: question.cols
       }
     case SurveyQuestionTypeEnum.FORMULA:
@@ -234,27 +237,27 @@ export function getFilterRule(question: SurveyQuestion, colKey?: string): Filter
     case SurveyQuestionTypeEnum.SIGNATURE:
       return {
         control: 'number',
-        ops: NUMBER_OPS
+        operators: NUMBER_OPERATORS
       }
     case SurveyQuestionTypeEnum.DATE:
     case SurveyQuestionTypeEnum.DATE_RANGE:
       return {
         control: 'date',
-        ops: DATE_OPS
+        operators: DATE_OPERATORS
       }
     case SurveyQuestionTypeEnum.TIME:
       return {
         control: 'time',
-        ops: DATE_OPS
+        operators: DATE_OPERATORS
       }
     case SurveyQuestionTypeEnum.BOOKING:
       return {
         control: 'booking',
-        ops: OPTION_OPS
+        operators: OPTION_OPERATORS
       }
     case SurveyQuestionTypeEnum.MULTI_BLANK:
     case SurveyQuestionTypeEnum.HORZ_BLANK: {
-      const blank = findByKey(question.blanks, colKey)
+      const blank = findByKey(question.blanks, columnKey)
       return getCellRule(blank ? getCellType(question, blank) : SurveyCellTypeEnum.TEXT, [])
     }
     case SurveyQuestionTypeEnum.MATRIX_INPUT:
@@ -262,19 +265,19 @@ export function getFilterRule(question: SurveyQuestion, colKey?: string): Filter
     case SurveyQuestionTypeEnum.MATRIX_SELECT:
     case SurveyQuestionTypeEnum.MATRIX_MIXED:
     case SurveyQuestionTypeEnum.MATRIX_AUTO: {
-      const col = findByKey(question.cols, colKey)
+      const col = findByKey(question.cols, columnKey)
       return col
         ? getCellRule(getCellType(question, col), getCellOptions(question, col))
         : getCellRule(SurveyCellTypeEnum.TEXT, [])
     }
     case SurveyQuestionTypeEnum.SUBFORM: {
-      const child = findByKey(question.children, colKey)
+      const child = findByKey(question.children, columnKey)
       return child ? getFilterRule(child) : getCellRule(SurveyCellTypeEnum.TEXT, [])
     }
     default:
       return {
         control: 'text',
-        ops: TEXT_OPS
+        operators: TEXT_OPERATORS
       }
   }
 }
@@ -298,8 +301,8 @@ export function createFilterForm(): FilterForm {
   return {
     questionKey: '',
     rowKey: '',
-    colKey: '',
-    op: '',
+    columnKey: '',
+    operator: '',
     value: '',
     value2: ''
   }
@@ -307,45 +310,47 @@ export function createFilterForm(): FilterForm {
 
 /** 条件是否填写完整 */
 export function isFilterComplete(form: FilterForm, question?: SurveyQuestion): boolean {
-  if (!question || !form.op || (!form.colKey && getFilterCols(question).length > 0)) {
+  if (!question || !form.operator || (!form.columnKey && getFilterCols(question).length > 0)) {
     return false
   }
-  if (isUnaryFilterOp(form.op)) {
+  if (isUnaryFilterOperator(form.operator)) {
     return true
   }
-  return form.value.trim() !== '' && (!isRangeFilterOp(form.op) || form.value2.trim() !== '')
+  return (
+    form.value.trim() !== '' && (!isRangeFilterOperator(form.operator) || form.value2.trim() !== '')
+  )
 }
 
 /** 区间的起止是否倒置；日期、时间格式定长，按字符串比较 */
 export function isFilterRangeReversed(form: FilterForm, question: SurveyQuestion): boolean {
-  if (!isRangeFilterOp(form.op)) {
+  if (!isRangeFilterOperator(form.operator)) {
     return false
   }
-  return getFilterRule(question, form.colKey).control === 'number'
+  return getFilterRule(question, form.columnKey).control === 'number'
     ? Number(form.value) > Number(form.value2)
     : form.value > form.value2
 }
 
 /** 转为接口的预约筛选条件；预约日期在接口中作为列标识，时段都含连接符，「不是」等同于该日期没有预约 */
 function toBookingFilter(form: FilterForm): SurveyAnswerFilterVO {
-  const { op, questionKey, value } = form
-  if (isUnaryFilterOp(op)) {
+  const { operator, questionKey, value } = form
+  if (isUnaryFilterOperator(operator)) {
     return {
       questionKey,
-      op
+      operator
     }
   }
-  if (op === SurveyAnswerFilterOperatorEnum.NE) {
+  if (operator === SurveyAnswerFilterOperatorEnum.NE) {
     return {
       questionKey,
-      colKey: value,
-      op: SurveyAnswerFilterOperatorEnum.IS_NULL
+      columnKey: value,
+      operator: SurveyAnswerFilterOperatorEnum.IS_NULL
     }
   }
   return {
     questionKey,
-    colKey: value,
-    op: SurveyAnswerFilterOperatorEnum.LIKE,
+    columnKey: value,
+    operator: SurveyAnswerFilterOperatorEnum.LIKE,
     value: '-'
   }
 }
@@ -358,9 +363,9 @@ export function toAnswerFilter(form: FilterForm, question: SurveyQuestion): Surv
   return {
     questionKey: form.questionKey,
     rowKey: form.rowKey || undefined,
-    colKey: form.colKey || undefined,
-    op: form.op,
-    value: isUnaryFilterOp(form.op) ? undefined : form.value.trim(),
-    value2: isRangeFilterOp(form.op) ? form.value2.trim() : undefined
+    columnKey: form.columnKey || undefined,
+    operator: form.operator,
+    value: isUnaryFilterOperator(form.operator) ? undefined : form.value.trim(),
+    value2: isRangeFilterOperator(form.operator) ? form.value2.trim() : undefined
   }
 }

@@ -5,7 +5,15 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { SurveySettingWebhookSaveVO, SurveySettingWebhookVO } from '@/api/survey/survey'
 import type { SurveyWebhookTestReqVO } from '@/api/survey/webhook-log'
 
-import { DICT_TYPE, SurveyWebhookEventEnum, SurveyWebhookPresetEnum } from '@/utils/constants'
+import { useClipboard } from '@/hooks/web/useClipboard'
+import {
+  DICT_TYPE,
+  SurveyWebhookEventEnum,
+  SurveyWebhookEventOptions,
+  SurveyWebhookMethodEnum,
+  SurveyWebhookMethodOptions,
+  SurveyWebhookPresetEnum
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { isUrl } from '@/utils/validator'
 
@@ -17,18 +25,27 @@ const props = defineProps<{
   testWebhook: (data: Omit<SurveyWebhookTestReqVO, 'surveyId'>) => Promise<void>
 }>()
 
+const message = useMessage()
+const { copy } = useClipboard()
 const { saving, setting } = useSettingContext()
 
 const dialogVisible = ref(false)
 const testing = ref(false)
 const origin = ref<SurveySettingWebhookVO>() // 编辑前的订阅，新增时为空
-const clearSecret = ref(false)
 const formData = ref<SurveySettingWebhookSaveVO>(getDefaultData())
 const formRules: FormRules = {
   name: [{ required: true, whitespace: true, message: '名称不能为空', trigger: 'blur' }],
   preset: [{ required: true, message: '渠道不能为空', trigger: 'change' }],
-  url: [{ validator: validateUrl, trigger: 'blur' }],
-  secret: [{ validator: validateSecret, trigger: 'blur' }],
+  url: [
+    { required: true, message: '推送地址不能为空', trigger: 'blur' },
+    {
+      validator: (_rule, value, callback) => {
+        callback(!value || isUrl(value) ? undefined : new Error('请输入 http 或 https 地址'))
+      },
+      trigger: 'blur'
+    }
+  ],
+  secret: [{ whitespace: true, message: '加签密钥不能全为空格', trigger: 'blur' }],
   events: [{ required: true, type: 'array', message: '请至少选择一个事件', trigger: 'change' }]
 }
 const formRef = ref<FormInstance>()
@@ -46,54 +63,43 @@ function getDefaultData(): SurveySettingWebhookSaveVO {
     preset: SurveyWebhookPresetEnum.GENERIC,
     enabled: true,
     events: [SurveyWebhookEventEnum.ANSWER_SUBMIT],
+    method: SurveyWebhookMethodEnum.POST,
     url: '',
     secret: '',
     resetSecret: false
   }
 }
 
-/** 校验推送地址：编辑时留空表示不修改 */
-function validateUrl(_rule: unknown, value: string, callback: (error?: Error) => void) {
-  if (!value) {
-    callback(origin.value ? undefined : new Error('推送地址不能为空'))
-    return
-  }
-  callback(isUrl(value) ? undefined : new Error('请输入 http 或 https 地址'))
-}
-
-/** 校验加签密钥：留空表示不设置或不修改 */
-function validateSecret(_rule: unknown, value: string, callback: (error?: Error) => void) {
-  const blank = !clearSecret.value && value && !value.trim()
-  callback(blank ? new Error('加签密钥不能全为空格') : undefined)
-}
-
 /** 打开表单 */
 function open(row?: SurveySettingWebhookVO) {
   origin.value = row
-  clearSecret.value = false
   formData.value = getDefaultData()
   if (row) {
-    const { enabled, events, id, name, preset } = row
-    Object.assign(formData.value, { id, name, preset, enabled, events: [...events] })
+    const { enabled, events, id, method, name, preset, secret, url } = row
+    Object.assign(formData.value, {
+      id,
+      name,
+      preset,
+      enabled,
+      events: [...events],
+      method: method || SurveyWebhookMethodEnum.POST,
+      url,
+      secret: secret ?? ''
+    })
   }
   formRef.value?.clearValidate()
   dialogVisible.value = true
 }
 
-/** 获取提交数据，未修改的地址和密钥不提交 */
+/** 获取提交数据，只保留所选渠道支持的配置 */
 function getSubmitData(): SurveySettingWebhookSaveVO {
-  const { enabled, events, id, name, preset, resetSecret, secret, url } = formData.value
-  const data: SurveySettingWebhookSaveVO = { id, name, preset, enabled, events }
-  if (url) {
-    data.url = url
+  const { method, resetSecret, secret } = formData.value
+  return {
+    ...formData.value,
+    method: generic.value ? method : undefined,
+    secret: signable.value ? secret : undefined,
+    resetSecret: generic.value ? resetSecret : undefined
   }
-  if (signable.value && (secret || clearSecret.value)) {
-    data.secret = clearSecret.value ? '' : secret
-  }
-  if (generic.value && resetSecret) {
-    data.resetSecret = true
-  }
-  return data
 }
 
 /** 测试推送 */
@@ -102,12 +108,21 @@ async function handleTest() {
   if (!valid) {
     return
   }
-  const { id, preset, secret, url } = getSubmitData()
+  const { id, method, preset, secret, url } = getSubmitData()
   testing.value = true
   try {
-    await props.testWebhook({ webhookId: id, preset, url, secret })
+    await props.testWebhook({ webhookId: id, preset, method, url, secret })
   } finally {
     testing.value = false
+  }
+}
+
+/** 复制签名密钥 */
+async function handleCopySecret(secret: string) {
+  if (await copy(secret)) {
+    message.success('复制成功')
+  } else {
+    message.error('复制失败，请手动复制')
   }
 }
 
@@ -163,31 +178,40 @@ defineExpose({ open })
           渠道保存后不能修改，如需更换请新增订阅
         </div>
       </ElFormItem>
-      <ElFormItem label="推送地址" prop="url" :required="!origin">
+      <ElFormItem label="推送地址" prop="url">
         <ElInput
           v-model="formData.url"
           maxlength="500"
-          :placeholder="
-            origin
-              ? `${origin.urlMask}，留空表示不修改`
-              : generic
-                ? 'https://'
-                : '粘贴群机器人的 Webhook 地址'
-          "
+          :placeholder="generic ? 'https://' : '粘贴群机器人的 Webhook 地址'"
         />
+      </ElFormItem>
+      <ElFormItem v-if="generic" label="请求方式" prop="method">
+        <ElRadioGroup v-model="formData.method">
+          <ElRadio v-for="item in SurveyWebhookMethodOptions" :key="item.value" :value="item.value">
+            {{ item.label }}
+          </ElRadio>
+        </ElRadioGroup>
+        <div class="mt-4px w-full text-12px leading-18px text-[var(--el-text-color-secondary)]">
+          GET 会把核心参数拼接在地址的查询串中，并继续携带签名请求头；地址过长时不带完整内容
+        </div>
       </ElFormItem>
       <ElFormItem v-if="generic" label="签名密钥">
         <template v-if="origin">
-          <ElCheckbox v-model="formData.resetSecret">重新生成密钥（原密钥立即失效）</ElCheckbox>
-          <span
-            v-if="origin.secretTail"
-            class="ml-10px text-12px text-[var(--el-text-color-secondary)]"
+          <ElInput
+            v-if="formData.secret"
+            :model-value="formData.secret"
+            readonly
+            show-password
+            autocomplete="new-password"
           >
-            当前尾号 {{ origin.secretTail }}
-          </span>
+            <template #append>
+              <ElButton @click="handleCopySecret(formData.secret)">复制</ElButton>
+            </template>
+          </ElInput>
+          <ElCheckbox v-model="formData.resetSecret">重新生成密钥（原密钥立即失效）</ElCheckbox>
         </template>
         <span v-else class="text-12px text-[var(--el-text-color-secondary)]">
-          保存后由系统生成，只显示一次，用于校验推送来源
+          保存后自动生成，用于校验推送来源
         </span>
       </ElFormItem>
       <ElFormItem v-else-if="signable" label="加签密钥" prop="secret">
@@ -196,20 +220,17 @@ defineExpose({ open })
           show-password
           autocomplete="new-password"
           maxlength="128"
-          :disabled="clearSecret"
-          :placeholder="
-            origin?.secretTail
-              ? `已设置，尾号 ${origin.secretTail}，留空表示不修改`
-              : '机器人开启「加签」时填写'
-          "
+          placeholder="机器人开启「加签」时填写，留空表示不加签"
         />
-        <ElCheckbox v-if="origin?.secretTail" v-model="clearSecret">取消加签</ElCheckbox>
       </ElFormItem>
       <ElFormItem label="推送事件" prop="events">
         <ElCheckboxGroup v-model="formData.events">
-          <ElCheckbox :value="SurveyWebhookEventEnum.ANSWER_SUBMIT">答卷提交</ElCheckbox>
-          <ElCheckbox :value="SurveyWebhookEventEnum.ANSWER_STATUS_CHANGE">
-            答卷作废或恢复
+          <ElCheckbox
+            v-for="item in SurveyWebhookEventOptions"
+            :key="item.value"
+            :value="item.value"
+          >
+            {{ item.label }}
           </ElCheckbox>
         </ElCheckboxGroup>
       </ElFormItem>

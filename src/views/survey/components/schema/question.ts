@@ -766,22 +766,26 @@ function getCellOperators(question: SurveyQuestion, axis?: SurveyAxis): string[]
  *
  * @param question 条件题
  * @param rowKey 矩阵行 Key
- * @param colKey 矩阵列、填空项、比重或排序选项 Key
+ * @param columnKey 矩阵列、填空项、比重或排序选项 Key
  */
 export function getLogicOperators(
   question: SurveyQuestion,
   rowKey?: string,
-  colKey?: string
+  columnKey?: string
 ): string[] {
   if (!isAnswerable(question.type)) {
     return []
   }
-  const operators = getValueOperators(question, rowKey, colKey)
+  const operators = getValueOperators(question, rowKey, columnKey)
   return [...operators, ...ANSWER_OPERATORS]
 }
 
 /** 获取比较类操作符，不含是否已答 */
-function getValueOperators(question: SurveyQuestion, rowKey?: string, colKey?: string): string[] {
+function getValueOperators(
+  question: SurveyQuestion,
+  rowKey?: string,
+  columnKey?: string
+): string[] {
   const type = question.type
   if (
     isChoiceType(type) ||
@@ -806,10 +810,10 @@ function getValueOperators(question: SurveyQuestion, rowKey?: string, colKey?: s
       return NUMBER_OPERATORS
     case SurveyQuestionTypeEnum.MULTI_BLANK:
     case SurveyQuestionTypeEnum.HORZ_BLANK:
-      return getCellOperators(question, findByKey(question.blanks, colKey || rowKey))
+      return getCellOperators(question, findByKey(question.blanks, columnKey || rowKey))
     case SurveyQuestionTypeEnum.SORT:
     case SurveyQuestionTypeEnum.PROPORTION:
-      return colKey || rowKey ? NUMBER_OPERATORS : []
+      return columnKey || rowKey ? NUMBER_OPERATORS : []
     case SurveyQuestionTypeEnum.MATRIX_RADIO:
     case SurveyQuestionTypeEnum.MATRIX_CHECKBOX:
       return rowKey ? SET_OPERATORS : []
@@ -821,7 +825,7 @@ function getValueOperators(question: SurveyQuestion, rowKey?: string, colKey?: s
     case SurveyQuestionTypeEnum.MATRIX_NUMBER:
     case SurveyQuestionTypeEnum.MATRIX_SELECT:
     case SurveyQuestionTypeEnum.MATRIX_MIXED:
-      return rowKey ? getCellOperators(question, findByKey(question.cols, colKey)) : []
+      return rowKey ? getCellOperators(question, findByKey(question.cols, columnKey)) : []
     default:
       return []
   }

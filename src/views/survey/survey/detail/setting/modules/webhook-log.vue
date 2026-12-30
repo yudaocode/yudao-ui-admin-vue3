@@ -8,7 +8,7 @@ import {
   getSurveyWebhookLogPage,
   resendSurveyWebhookLog
 } from '@/api/survey/webhook-log'
-import { DICT_TYPE, SurveyWebhookEventEnum, SurveyWebhookLogStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, SurveyWebhookEventOptions, SurveyWebhookLogStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -73,6 +73,11 @@ function open(webhookId?: string) {
 /** 获取订阅 */
 function getWebhook(id: string) {
   return props.webhooks.find((item) => item.id === id)
+}
+
+/** 获取事件名称 */
+function getEventLabel(eventType: number) {
+  return SurveyWebhookEventOptions.find((item) => item.value === eventType)?.label ?? eventType
 }
 
 /** 不能重发的原因，为空表示可以重发；待发送、发送中的由补偿任务处理 */
@@ -175,9 +180,7 @@ defineExpose({ open })
         </ElTableColumn>
         <ElTableColumn label="事件" width="130">
           <template #default="{ row }">
-            {{
-              row.eventType === SurveyWebhookEventEnum.ANSWER_SUBMIT ? '答卷提交' : '答卷作废或恢复'
-            }}
+            {{ getEventLabel(row.eventType) }}
           </template>
         </ElTableColumn>
         <ElTableColumn label="状态" width="100">

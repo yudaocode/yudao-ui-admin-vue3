@@ -17,7 +17,7 @@ const { anonymous, evaluationEnabled, questions, surveyId } = useDataContext()
 const loading = ref(false)
 const failed = ref(false)
 const rowKey = ref<string>()
-const colKey = ref<string>()
+const columnKey = ref<string>()
 const mode = ref<CrossMetric>('rowRate')
 const chartType = ref<CrossChartType>('stack')
 const result = ref<SurveyStatisticsCrossRespVO>()
@@ -43,7 +43,7 @@ const optionGroups = computed(() =>
 
 /** 查询 */
 async function handleQuery() {
-  if (!rowKey.value || !colKey.value) {
+  if (!rowKey.value || !columnKey.value) {
     return
   }
   loading.value = true
@@ -52,7 +52,7 @@ async function handleQuery() {
     result.value = await getSurveyStatisticsCross({
       surveyId: surveyId.value,
       rowKey: rowKey.value,
-      colKey: colKey.value
+      columnKey: columnKey.value
     })
   } catch {
     failed.value = true
@@ -64,8 +64,8 @@ async function handleQuery() {
 /** 交换行变量与列变量 */
 function handleSwap() {
   const oldRowKey = rowKey.value
-  rowKey.value = colKey.value
-  colKey.value = oldRowKey
+  rowKey.value = columnKey.value
+  columnKey.value = oldRowKey
 }
 </script>
 
@@ -88,7 +88,7 @@ function handleSwap() {
               :key="item.value"
               :label="item.removed ? `${item.label}（已删除）` : item.label"
               :value="item.value"
-              :disabled="isCrossAxisDisabled(item.value, colKey)"
+              :disabled="isCrossAxisDisabled(item.value, columnKey)"
             />
           </ElOptionGroup>
         </ElSelect>
@@ -96,7 +96,7 @@ function handleSwap() {
       <ElButton
         title="交换行变量与列变量"
         aria-label="交换行变量与列变量"
-        :disabled="!rowKey && !colKey"
+        :disabled="!rowKey && !columnKey"
         @click="handleSwap"
       >
         <Icon icon="ep:switch" />
@@ -104,7 +104,7 @@ function handleSwap() {
       <div class="min-w-260px flex-1">
         <span class="mb-4px block text-13px">列变量</span>
         <ElSelect
-          v-model="colKey"
+          v-model="columnKey"
           clearable
           filterable
           placeholder="需要比较的题目"
@@ -124,7 +124,7 @@ function handleSwap() {
       <ElButton
         type="primary"
         :loading="loading"
-        :disabled="!rowKey || !colKey"
+        :disabled="!rowKey || !columnKey"
         @click="handleQuery"
       >
         开始分析

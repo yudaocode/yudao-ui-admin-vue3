@@ -26,8 +26,8 @@ export interface SurveyAnswerExportReqVO extends SurveyAnswerPageReqVO {
 export interface SurveyAnswerFilterVO {
   questionKey: string // 题目标识
   rowKey?: string // 矩阵行标识
-  colKey?: string // 矩阵列标识
-  op: string // 比较方式，参见 SurveyAnswerFilterOperatorEnum 枚举
+  columnKey?: string // 矩阵列标识
+  operator: string // 比较方式，参见 SurveyAnswerFilterOperatorEnum 枚举
   value?: string // 比较值，区间时为起始值；为空、不为空时不传
   value2?: string // 区间的结束值
 }
