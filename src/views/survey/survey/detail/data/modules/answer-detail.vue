@@ -179,8 +179,15 @@ defineExpose({ close, open, refresh })
           <ElDescriptionsItem label="版本">V{{ detail.version }}</ElDescriptionsItem>
           <template v-if="!detail.anonymous">
             <ElDescriptionsItem label="IP">{{ detail.userIp }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="透传参数">{{ detail.extValue }}</ElDescriptionsItem>
-            <ElDescriptionsItem label="浏览器" :span="2">{{ detail.userAgent }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="IP 归属地">{{ detail.ipRegion }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="操作系统">{{ detail.os }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="浏览器">{{ detail.browser }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="浏览器标识" :span="2">
+              {{ detail.userAgent }}
+            </ElDescriptionsItem>
+            <ElDescriptionsItem label="透传参数" :span="2">
+              {{ detail.extValue }}
+            </ElDescriptionsItem>
           </template>
           <ElDescriptionsItem v-if="detail.reviewRemark" label="处理备注" :span="2">
             {{ detail.reviewRemark }}

@@ -62,7 +62,10 @@ export interface SurveyAnswerRespVO {
   endTime: Date // 提交时间，匿名答卷只精确到日期
   duration: number | null // 作答用时，单位秒
   userIp: string | null // 提交 IP，匿名答卷为空
+  ipRegion: string | null // IP 归属地，匿名答卷为空
   userAgent: string | null // 浏览器标识
+  os: string | null // 操作系统，匿名答卷为空
+  browser: string | null // 浏览器，匿名答卷为空
   extValue: string | null // 外部透传参数
   anonymous: boolean // 是否匿名
 }

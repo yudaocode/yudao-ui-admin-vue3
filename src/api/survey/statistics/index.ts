@@ -26,6 +26,9 @@ export interface SurveyStatisticsOverviewRespVO {
   screenedCount: number // 甄别淘汰数
   channels: SurveyStatisticsItemVO[] // 渠道分布，匿名问卷为空数组
   devices: SurveyStatisticsItemVO[] // 设备分布，编码参见 SurveyDeviceEnum 枚举，匿名问卷为空数组
+  regions: SurveyStatisticsItemVO[] // 地域分布，按省份聚合，另含国家与内网，匿名问卷为空数组
+  oses: SurveyStatisticsItemVO[] // 操作系统分布，匿名问卷为空数组
+  browsers: SurveyStatisticsItemVO[] // 浏览器分布，匿名问卷为空数组
 }
 
 /** 问卷回收趋势 Request VO */

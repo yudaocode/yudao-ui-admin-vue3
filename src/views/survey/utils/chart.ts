@@ -2,7 +2,7 @@ import type { EChartsOption, LegendComponentOption } from 'echarts'
 
 import type { SurveyStatWordItem } from '@/api/survey/statistics'
 
-import { isNumber } from '@/utils'
+import { isNumber, stripAreaSuffix } from '@/utils'
 
 import { formatRate, formatScoreRate, formatStatNumber } from './number'
 
@@ -34,6 +34,42 @@ const COLORS = [
   '#b8860b',
   '#909399'
 ]
+const CHINA_PROVINCES = [
+  '北京',
+  '天津',
+  '河北',
+  '山西',
+  '内蒙古',
+  '辽宁',
+  '吉林',
+  '黑龙江',
+  '上海',
+  '江苏',
+  '浙江',
+  '安徽',
+  '福建',
+  '江西',
+  '山东',
+  '河南',
+  '湖北',
+  '湖南',
+  '广东',
+  '广西',
+  '海南',
+  '重庆',
+  '四川',
+  '贵州',
+  '云南',
+  '西藏',
+  '陕西',
+  '甘肃',
+  '青海',
+  '宁夏',
+  '新疆',
+  '台湾',
+  '香港',
+  '澳门'
+] // 省级行政区，名称同 china.json 地图
 const GRID = { left: 12, right: 24, top: 32, bottom: 12, containLabel: true }
 const MAX_LABEL_WIDTH = 160 // 类目名过长时截断，完整名称见提示与表格
 const LEGEND_FONT_SIZE = 12
@@ -169,6 +205,68 @@ export function buildDistributionOption(
           formatter: (params: any) =>
             `${params.value}（${formatRate(items[params.dataIndex]?.rate)}）`
         }
+      }
+    ]
+  }
+}
+
+/**
+ * 中国地图，按省份的数量着色；内网、海外等不属于省份的项不展示
+ *
+ * @param items 地域分布，名称为省份全称或简称
+ * @returns 图表配置，使用前需要以 china 为名注册地图
+ */
+export function buildChinaMapOption(items: DistributionItem[]): EChartsOption {
+  const provinces = new Map<string, DistributionItem>(
+    CHINA_PROVINCES.map((name) => [name, { name, count: 0, rate: 0 }])
+  )
+  for (const item of items) {
+    const province = provinces.get(stripAreaSuffix(item.name).replace(/(?:特别行政区|市)$/, ''))
+    if (province) {
+      province.count += item.count
+      province.rate += item.rate
+    }
+  }
+  const list = [...provinces.values()]
+  return {
+    tooltip: {
+      trigger: 'item',
+      confine: true,
+      formatter: (params: any) => {
+        const province = provinces.get(params.name)
+        if (!province) {
+          return ''
+        }
+        const rate = province.count > 0 ? `（${formatRate(province.rate)}）` : ''
+        return `${province.name}：${province.count} 份${rate}`
+      }
+    },
+    visualMap: {
+      type: 'continuous',
+      min: 0,
+      max: Math.max(1, ...list.map((item) => item.count)),
+      left: 0,
+      bottom: 0,
+      itemHeight: 80,
+      text: ['高', '低'],
+      inRange: { color: ['#dbeafe', '#409eff', '#1d4ed8'] }
+    },
+    series: [
+      {
+        name: '答卷数',
+        type: 'map',
+        map: 'china',
+        roam: false,
+        selectedMode: false,
+        // color 用于不参与着色的省份，缺省时会取默认色板
+        itemStyle: { areaColor: '#f3f5f8', color: '#f3f5f8', borderColor: '#c0c4cc' },
+        emphasis: { label: { color: '#303133' }, itemStyle: { areaColor: '#fde68a' } },
+        // 没有答卷的省份不参与着色，保留浅灰底色
+        data: list.map((item) => ({
+          name: item.name,
+          value: item.count,
+          visualMap: item.count > 0
+        }))
       }
     ]
   }

@@ -44,6 +44,9 @@ const FIXED_COLUMNS = [
   { prop: '$status', label: '状态' },
   { prop: '$duration', label: '用时' },
   { prop: '$score', label: '测评得分', exportKeys: ['$totalScore', '$levelName'] },
+  { prop: '$ipRegion', label: 'IP 归属地', visible: false },
+  { prop: '$os', label: '操作系统', visible: false },
+  { prop: '$browser', label: '浏览器', visible: false },
   { prop: '$version', label: '版本', visible: false },
   { prop: '$remark', label: '处理备注', visible: false, exportKeys: ['$reviewRemark'] }
 ] // exportKeys 为对应的导出列，与 prop 相同时省略
@@ -476,6 +479,15 @@ onMounted(async () => {
             {{ formatStatNumber(row.totalScore) }} {{ row.levelName }}
           </template>
         </ElTableColumn>
+        <ElTableColumn
+          v-if="isVisible('$ipRegion')"
+          label="IP 归属地"
+          prop="ipRegion"
+          width="150"
+          show-overflow-tooltip
+        />
+        <ElTableColumn v-if="isVisible('$os')" label="操作系统" prop="os" width="110" />
+        <ElTableColumn v-if="isVisible('$browser')" label="浏览器" prop="browser" width="110" />
         <ElTableColumn v-if="isVisible('$version')" label="版本" width="80">
           <template #default="{ row }">V{{ row.version }}</template>
         </ElTableColumn>
