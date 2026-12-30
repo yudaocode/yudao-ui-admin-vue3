@@ -5,7 +5,12 @@ import type { FormInstance } from 'element-plus'
 import type { LmsEnrollmentPageReqVO, LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
 
 import { issueCertificate } from '@/api/lms/certificate/record'
-import { exportEnrollment, getEnrollmentPage, withdrawEnrollment } from '@/api/lms/study/enrollment'
+import {
+  exportEnrollment,
+  getEnrollmentPage,
+  resetEnrollments,
+  withdrawEnrollment
+} from '@/api/lms/study/enrollment'
 import { DICT_TYPE, LmsCertificateSourceTypeEnum, LmsEnrollmentStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE, formatSeconds } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
@@ -13,8 +18,10 @@ import download from '@/utils/download'
 import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
+import { AssignCourseForm } from '@/views/lms/study/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
+import DeadlineForm from './modules/deadline-form.vue'
 import LessonRecordDialog from './modules/lesson-record-dialog.vue'
 import LessonRecordTab from './modules/lesson-record-tab.vue'
 import UserSummaryDialog from './modules/user-summary-dialog.vue'
@@ -29,6 +36,7 @@ const loading = ref(true)
 const exportLoading = ref(false)
 const total = ref(0)
 const list = ref<LmsEnrollmentRespVO[]>([])
+const checkedRows = ref<LmsEnrollmentRespVO[]>([]) // 勾选的选课记录，用于批量重置
 const queryParams = reactive<LmsEnrollmentPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -43,6 +51,8 @@ const queryFormRef = ref<FormInstance>()
 const recordDialogRef = ref<InstanceType<typeof LessonRecordDialog>>()
 const userSummaryRef = ref<InstanceType<typeof UserSummaryDialog>>()
 const lessonTabRef = ref<InstanceType<typeof LessonRecordTab>>()
+const assignFormRef = ref<InstanceType<typeof AssignCourseForm>>()
+const deadlineFormRef = ref<InstanceType<typeof DeadlineForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -81,6 +91,32 @@ function handleUserSummary(userId: number) {
 /** 学员总览中核销课时后，刷新两个标签页的列表 */
 async function handleSummarySuccess() {
   await Promise.all([handleRefresh(), lessonTabRef.value?.handleRefresh()])
+}
+
+/** 指派学员，默认带上当前筛选的课程 */
+function handleAssign() {
+  assignFormRef.value?.open(queryParams.courseId)
+}
+
+/** 修改学习截止时间 */
+function handleDeadline(row: LmsEnrollmentRespVO) {
+  deadlineFormRef.value?.open(row)
+}
+
+/** 重置学习记录；不传记录时重置勾选的记录 */
+async function handleRecordReset(row?: LmsEnrollmentRespVO) {
+  const ids = row ? [row.id] : checkedRows.value.map((item) => item.id)
+  const content = row
+    ? `确认重置“${row.nickname}”的课程“${row.courseName}”学习记录？`
+    : `确认重置选中的 ${ids.length} 条学习记录？`
+  try {
+    await message.confirm(`${content}重置后学习进度、课时记录与作业记录将被清空，学员可重新学习`)
+  } catch {
+    return
+  }
+  const count = await resetEnrollments(ids)
+  message.success(`已重置 ${count} 条学习记录`)
+  await handleRefresh()
 }
 
 /** 退课，仅支持自主选课 */
@@ -221,11 +257,41 @@ onMounted(async () => {
               <Icon class="mr-5px" icon="ep:download" />
               导出
             </ElButton>
+            <ElButton
+              v-hasPermi="['lms:study-archive:update']"
+              data-testid="lms-archive-assign-btn"
+              plain
+              type="primary"
+              @click="handleAssign"
+            >
+              <Icon class="mr-5px" icon="ep:user" />
+              指派学员
+            </ElButton>
+            <ElButton
+              v-hasPermi="['lms:study-archive:update']"
+              :disabled="!checkedRows.length"
+              data-testid="lms-archive-batch-reset-btn"
+              plain
+              type="warning"
+              @click="handleRecordReset()"
+            >
+              <Icon class="mr-5px" icon="ep:refresh-left" />
+              批量重置
+            </ElButton>
           </ElFormItem>
         </ElForm>
 
         <!-- 列表 -->
-        <ElTable v-loading="loading" :data="list">
+        <ElTable
+          v-loading="loading"
+          :data="list"
+          @selection-change="(rows) => (checkedRows = rows)"
+        >
+          <ElTableColumn
+            :selectable="(row) => row.status !== LmsEnrollmentStatusEnum.WITHDRAWN"
+            type="selection"
+            width="45"
+          />
           <ElTableColumn label="学员" min-width="100">
             <template #default="{ row }">
               <ElLink
@@ -292,17 +358,42 @@ onMounted(async () => {
             prop="finishTime"
             width="170"
           />
-          <ElTableColumn align="center" fixed="right" label="操作" width="130">
+          <ElTableColumn
+            :formatter="dateTimeColumnFormatter"
+            align="center"
+            label="截止时间"
+            prop="deadline"
+            width="170"
+          />
+          <ElTableColumn align="center" fixed="right" label="操作" width="190">
             <template #default="{ row }">
               <template v-if="row.status !== LmsEnrollmentStatusEnum.WITHDRAWN">
+                <template v-if="row.status !== LmsEnrollmentStatusEnum.FINISHED">
+                  <ElButton
+                    v-hasPermi="['lms:study-archive:update']"
+                    link
+                    type="primary"
+                    @click="handleDeadline(row)"
+                  >
+                    延期
+                  </ElButton>
+                  <ElButton
+                    v-if="!row.planId"
+                    v-hasPermi="['lms:study-archive:update']"
+                    link
+                    type="danger"
+                    @click="handleWithdraw(row)"
+                  >
+                    退课
+                  </ElButton>
+                </template>
                 <ElButton
-                  v-if="!row.planId && row.status !== LmsEnrollmentStatusEnum.FINISHED"
                   v-hasPermi="['lms:study-archive:update']"
                   link
-                  type="danger"
-                  @click="handleWithdraw(row)"
+                  type="warning"
+                  @click="handleRecordReset(row)"
                 >
-                  退课
+                  重置
                 </ElButton>
                 <ElButton
                   v-if="row.status === LmsEnrollmentStatusEnum.FINISHED"
@@ -336,4 +427,8 @@ onMounted(async () => {
   <LessonRecordDialog ref="recordDialogRef" @success="handleRefresh" />
   <!-- 详情弹窗：学员学习总览 -->
   <UserSummaryDialog ref="userSummaryRef" @success="handleSummarySuccess" />
+  <!-- 表单弹窗：指派学员 -->
+  <AssignCourseForm ref="assignFormRef" @success="handleRefresh" />
+  <!-- 表单弹窗：修改学习截止时间 -->
+  <DeadlineForm ref="deadlineFormRef" @success="handleRefresh" />
 </template>

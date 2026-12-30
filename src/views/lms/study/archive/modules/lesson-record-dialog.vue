@@ -3,7 +3,7 @@
 import type { LmsEnrollmentRespVO } from '@/api/lms/study/enrollment'
 import type { LmsLessonRecordRespVO } from '@/api/lms/study/lesson-record'
 
-import { getLessonRecordList } from '@/api/lms/study/lesson-record'
+import { getLessonRecordList, resetLessonRecord } from '@/api/lms/study/lesson-record'
 import { DICT_TYPE, LmsEnrollmentStatusEnum, LmsLessonTypeEnum } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
 
@@ -11,6 +11,8 @@ import LessonVerifyForm from './lesson-verify-form.vue'
 
 defineOptions({ name: 'LmsLessonRecordDialog' })
 const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -21,6 +23,13 @@ const verifyFormRef = ref<InstanceType<typeof LessonVerifyForm>>()
 /** 是否音视频课时 */
 function isMedia(type: number) {
   return type === LmsLessonTypeEnum.VIDEO || type === LmsLessonTypeEnum.AUDIO
+}
+
+/** 是否已有学习记录，可以重置 */
+function hasProgress(item: LmsLessonRecordRespVO) {
+  return (
+    item.finished || item.effectiveDuration > 0 || item.progress > 0 || !!item.lastHeartbeatTime
+  )
 }
 
 /** 加载课时明细 */
@@ -44,6 +53,19 @@ async function open(row: LmsEnrollmentRespVO) {
 /** 人工核销 */
 function handleVerify(row: LmsLessonRecordRespVO) {
   verifyFormRef.value?.open(enrollment.value!.id, row.lessonId)
+}
+
+/** 重置课时的学习记录 */
+async function handleReset(row: LmsLessonRecordRespVO) {
+  try {
+    await message.confirm('确认重置该课时的学习记录？关联作业记录将一并清除，课程进度将重新计算')
+  } catch {
+    return
+  }
+  await resetLessonRecord({ enrollmentId: enrollment.value!.id, lessonId: row.lessonId })
+  message.success('重置成功')
+  await getList()
+  emit('success')
 }
 
 /** 核销成功 */
@@ -79,15 +101,27 @@ defineExpose({ open })
               {{ item.finished ? '已完成' : '未完成' }}
             </ElTag>
           </div>
-          <ElButton
-            v-if="!item.finished && enrollment?.status !== LmsEnrollmentStatusEnum.WITHDRAWN"
-            v-hasPermi="['lms:study-archive:verify']"
-            link
-            type="primary"
-            @click="handleVerify(item)"
-          >
-            人工核销
-          </ElButton>
+          <div v-if="enrollment?.status !== LmsEnrollmentStatusEnum.WITHDRAWN" class="shrink-0">
+            <ElButton
+              v-if="!item.finished"
+              v-hasPermi="['lms:study-archive:verify']"
+              link
+              type="primary"
+              @click="handleVerify(item)"
+            >
+              人工核销
+            </ElButton>
+            <ElButton
+              v-if="hasProgress(item)"
+              v-hasPermi="['lms:study-archive:update']"
+              data-testid="lms-lesson-reset-btn"
+              link
+              type="warning"
+              @click="handleReset(item)"
+            >
+              重置
+            </ElButton>
+          </div>
         </div>
         <template v-if="isMedia(item.type)">
           <ElProgress :percentage="item.progress" class="my-8px" />

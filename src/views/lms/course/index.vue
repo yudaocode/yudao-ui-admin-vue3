@@ -11,6 +11,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 import { CategoryTreeSelect } from '@/views/lms/category/components'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
+import { AssignCourseForm } from '@/views/lms/study/components'
 
 import CourseForm from './modules/form.vue'
 
@@ -32,6 +33,7 @@ const queryParams = reactive<LmsCoursePageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof CourseForm>>()
+const assignFormRef = ref<InstanceType<typeof AssignCourseForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -114,6 +116,8 @@ function handleCommand(command: string, row: LmsCourseRespVO) {
       return handleDelete(row.id)
     case 'handleArchive':
       return handleArchive(row.id)
+    case 'handleAssign':
+      return assignFormRef.value?.open(row.id)
     default:
       break
   }
@@ -330,6 +334,8 @@ onMounted(handleQuery)
                   v-if="
                     checkPermi(['lms:course:create']) ||
                     checkPermi(['lms:study-archive:query']) ||
+                    (row.status === LmsCourseStatusEnum.PUBLISHED &&
+                      checkPermi(['lms:study-archive:update'])) ||
                     (row.status !== LmsCourseStatusEnum.PUBLISHED &&
                       checkPermi(['lms:course:delete']))
                   "
@@ -347,6 +353,15 @@ onMounted(handleQuery)
                         command="handleArchive"
                       >
                         <Icon icon="ep:data-analysis" />学习数据
+                      </ElDropdownItem>
+                      <ElDropdownItem
+                        v-if="
+                          row.status === LmsCourseStatusEnum.PUBLISHED &&
+                          checkPermi(['lms:study-archive:update'])
+                        "
+                        command="handleAssign"
+                      >
+                        <Icon icon="ep:user" />指派学员
                       </ElDropdownItem>
                       <ElDropdownItem
                         v-if="
@@ -377,4 +392,6 @@ onMounted(handleQuery)
 
   <!-- 表单弹窗 -->
   <CourseForm ref="formRef" @success="handleRefresh" />
+  <!-- 表单弹窗：指派学员 -->
+  <AssignCourseForm ref="assignFormRef" @success="handleRefresh" />
 </template>

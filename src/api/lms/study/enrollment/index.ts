@@ -35,6 +35,24 @@ export interface LmsEnrollmentRespVO {
   createTime: Date // 选课时间
 }
 
+/** LMS 单课程指派学员 Request VO */
+export interface LmsEnrollmentAssignReqVO {
+  courseId: number // 课程编号
+  userIds: number[] // 学员用户编号数组
+  deadline?: Date // 学习截止时间，为空表示不限
+}
+
+/** LMS 选课修改截止时间 Request VO */
+export interface LmsEnrollmentUpdateDeadlineReqVO {
+  id: number // 选课编号
+  deadline?: Date // 学习截止时间，为空表示取消截止限制
+}
+
+/** LMS 选课重置学习记录 Request VO */
+export interface LmsEnrollmentResetReqVO {
+  ids: number[] // 选课编号数组
+}
+
 /** LMS 学员学习总览 Response VO */
 export interface LmsEnrollmentUserSummaryRespVO {
   userId: number // 学员用户编号
@@ -57,6 +75,22 @@ export const getEnrollmentUserSummary = async (userId: number) => {
     url: '/lms/enrollment/user-summary',
     params: { userId }
   })
+}
+
+/** 单课程批量指派学员，返回新指派人数 */
+export const assignCourseUsers = async (data: LmsEnrollmentAssignReqVO) => {
+  return await request.post<number>({ url: '/lms/enrollment/assign', data })
+}
+
+/** 修改选课的学习截止时间 */
+export const updateEnrollmentDeadline = async (data: LmsEnrollmentUpdateDeadlineReqVO) => {
+  return await request.put<boolean>({ url: '/lms/enrollment/update-deadline', data })
+}
+
+/** 批量重置选课的学习记录，返回重置条数 */
+export const resetEnrollments = async (ids: number[]) => {
+  const data: LmsEnrollmentResetReqVO = { ids }
+  return await request.put<number>({ url: '/lms/enrollment/reset', data })
 }
 
 /** 自主选课退课 */

@@ -45,6 +45,12 @@ export interface LmsLessonRecordVerifyReqVO {
   reason: string // 核销原因
 }
 
+/** LMS 课时重置学习记录 Request VO */
+export interface LmsLessonRecordResetReqVO {
+  enrollmentId: number // 选课编号
+  lessonId: number // 课时编号
+}
+
 /** 查询选课的课时学习明细 */
 export const getLessonRecordList = async (enrollmentId: number) => {
   return await request.get<LmsLessonRecordRespVO[]>({
@@ -63,4 +69,9 @@ export const getLessonRecordPage = async (params: LmsLessonRecordPageReqVO) => {
 /** 人工核销课时 */
 export const verifyLessonRecord = async (data: LmsLessonRecordVerifyReqVO) => {
   return await request.put<boolean>({ url: '/lms/lesson-record/verify', data })
+}
+
+/** 重置课时的学习记录，关联作业记录一并清除 */
+export const resetLessonRecord = async (data: LmsLessonRecordResetReqVO) => {
+  return await request.put<boolean>({ url: '/lms/lesson-record/reset', data })
 }
