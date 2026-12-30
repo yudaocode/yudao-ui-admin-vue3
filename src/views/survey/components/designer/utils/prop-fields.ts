@@ -19,6 +19,7 @@ export interface PropField {
   placeholder?: string // 占位提示
   options?: { value: number | string | undefined; label: string }[] // 单选项；value 为 undefined 表示移除该属性
   tip?: string // 补充说明
+  topLevelOnly?: boolean // 是否仅顶层题目可用，子表单的子题不展示
 }
 
 const placeholder: PropField = {
@@ -26,6 +27,14 @@ const placeholder: PropField = {
   label: '占位提示',
   control: 'text',
   placeholder: '未作答时显示的提示'
+}
+
+const notRepeat: PropField = {
+  name: 'notRepeat',
+  label: '答案不可重复',
+  control: 'switch',
+  tip: '开启后，同一问卷的有效答卷中该题不能出现相同答案',
+  topLevelOnly: true
 }
 
 const unit: PropField = { name: 'unit', label: '单位', control: 'text', placeholder: '例如：元' }
@@ -174,12 +183,18 @@ const rowLimitFields: PropField[] = [
 const dateRange = range({ control: 'date' })
 
 export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
-  [SurveyQuestionTypeEnum.INPUT_TEXT]: textFields,
+  [SurveyQuestionTypeEnum.INPUT_TEXT]: [...textFields, notRepeat],
   [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: textFields,
-  [SurveyQuestionTypeEnum.INPUT_MOBILE]: [placeholder],
-  [SurveyQuestionTypeEnum.INPUT_EMAIL]: [placeholder],
-  [SurveyQuestionTypeEnum.INPUT_ID_CARD]: [placeholder],
-  [SurveyQuestionTypeEnum.INPUT_NUMBER]: [placeholder, ...numberRange, numberPrecision, unit],
+  [SurveyQuestionTypeEnum.INPUT_MOBILE]: [placeholder, notRepeat],
+  [SurveyQuestionTypeEnum.INPUT_EMAIL]: [placeholder, notRepeat],
+  [SurveyQuestionTypeEnum.INPUT_ID_CARD]: [placeholder, notRepeat],
+  [SurveyQuestionTypeEnum.INPUT_NUMBER]: [
+    placeholder,
+    ...numberRange,
+    numberPrecision,
+    unit,
+    notRepeat
+  ],
   [SurveyQuestionTypeEnum.RADIO]: [...layoutFields, shuffleOptions],
   [SurveyQuestionTypeEnum.CHECKBOX]: [...layoutFields, ...selectLimitFields, shuffleOptions],
   [SurveyQuestionTypeEnum.IMAGE_RADIO]: [...layoutFields, shuffleOptions],

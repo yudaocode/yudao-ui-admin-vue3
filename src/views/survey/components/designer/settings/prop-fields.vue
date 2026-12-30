@@ -13,11 +13,16 @@ defineOptions({ name: 'SurveyDesignerPropFields' })
 
 const props = defineProps<{
   question: SurveyQuestion // 题目或子题
+  child?: boolean // 是否为子题
 }>()
 
 const emit = defineEmits<{ change: [question: SurveyQuestion, input?: boolean] }>()
 
-const fields = computed(() => QUESTION_PROP_FIELDS[props.question.type] ?? [])
+const fields = computed(() =>
+  (QUESTION_PROP_FIELDS[props.question.type] ?? []).filter(
+    (field) => !props.child || !field.topLevelOnly
+  )
+)
 const extensions = computed(() =>
   props.question.props?.uploadKind === 'image' ? SURVEY_IMAGE_EXTENSIONS : FILE_EXTENSIONS
 )

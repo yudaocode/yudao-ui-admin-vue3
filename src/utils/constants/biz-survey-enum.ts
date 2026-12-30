@@ -28,13 +28,33 @@ export const SurveyRespondentScopeEnum = {
   SPECIFIED: 2 // 指定员工
 } as const
 
-/** 问卷 IP 限次周期 */
+/** 问卷 IP、设备限次周期 */
 export const SurveyIpLimitPeriodEnum = {
   TOTAL: 0, // 总共
   MINUTE: 1, // 每分钟
   HOUR: 2, // 每小时
-  DAY: 3 // 每天
+  DAY: 3, // 每天
+  WEEK: 4, // 每周
+  MONTH: 5, // 每月
+  QUARTER: 6, // 每季
+  YEAR: 7 // 每年
 } as const
+
+export const SurveyLimitPeriodOptions = [
+  { label: '总共', value: SurveyIpLimitPeriodEnum.TOTAL },
+  { label: '每分钟', value: SurveyIpLimitPeriodEnum.MINUTE },
+  { label: '每小时', value: SurveyIpLimitPeriodEnum.HOUR },
+  { label: '每天', value: SurveyIpLimitPeriodEnum.DAY },
+  { label: '每周', value: SurveyIpLimitPeriodEnum.WEEK },
+  { label: '每月', value: SurveyIpLimitPeriodEnum.MONTH },
+  { label: '每季', value: SurveyIpLimitPeriodEnum.QUARTER },
+  { label: '每年', value: SurveyIpLimitPeriodEnum.YEAR }
+] // 问卷 IP、设备限次周期选项
+
+export const SurveyCaptchaTriggerOptions = [
+  { label: '每次提交验证', value: false },
+  { label: '同一 IP 重复作答时触发', value: true }
+] // 问卷滑块验证触发条件选项
 
 /** 问卷权限级别 */
 export const SurveyPermissionLevelEnum = {
@@ -261,6 +281,7 @@ export const SurveyShareErrorCodeEnum = {
   PASSWORD_CHANGED: 1061013003, // 访问密码已变更
   IDENTITY_INVALID: 1061013004, // 身份核对失败
   VERSION_OUTDATED: 1061013005, // 问卷已发布新版本
+  CAPTCHA_ERROR: 1061013008, // 滑块验证未通过
   ANSWER_TOTAL_FULL: 1061013011, // 回收总量已满
   ANSWER_NOT_EXISTS: 1061009000 // 答卷不存在，修改时密码、条件不符也返回该错误
 } as const
@@ -406,11 +427,13 @@ export const SurveyWebhookEventOptions = [
 /** 问卷 Webhook 请求方式 */
 export const SurveyWebhookMethodEnum = {
   POST: 'POST', // POST
+  PUT: 'PUT', // PUT
   GET: 'GET' // GET
 } as const
 
 export const SurveyWebhookMethodOptions = [
   { label: 'POST', value: SurveyWebhookMethodEnum.POST },
+  { label: 'PUT', value: SurveyWebhookMethodEnum.PUT },
   { label: 'GET', value: SurveyWebhookMethodEnum.GET }
 ] // 问卷 Webhook 请求方式选项
 

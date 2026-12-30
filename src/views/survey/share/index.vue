@@ -29,7 +29,7 @@ import {
   useFill
 } from '@/views/survey/components/form'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
-import { getDraftKey, removeDraft } from '@/views/survey/utils'
+import { getDeviceId, getDraftKey, removeDraft } from '@/views/survey/utils'
 
 import Captcha from './modules/captcha.vue'
 import GateForm from './modules/gate-form.vue'
@@ -180,7 +180,7 @@ async function loadSurvey() {
   let data: SurveyShareRespVO
   stage.value = 'loading'
   try {
-    data = await getSurveyShare(currentGate.code)
+    data = await getSurveyShare(currentGate.code, getDeviceId())
   } catch (error) {
     if (gate.value === currentGate) {
       failure.value = getErrorMessage(error, '网络异常，请稍后重试')
@@ -201,6 +201,10 @@ async function loadSurvey() {
   }
   if (state !== SurveyCollectStateEnum.OPEN) {
     showClosed(STATE_TITLES[state] ?? '暂时无法填写', text)
+    return
+  }
+  if (data.deviceLimited) {
+    showClosed('暂时无法填写', '当前设备已达到填写次数上限，请稍后再试')
     return
   }
   gate.value = { code: code.value, k: ticket || undefined }
@@ -285,6 +289,7 @@ async function submit(captchaVerification?: string) {
       ...currentGate,
       ...fill.getSubmitData(pendingAnswers, pendingAutoSubmit),
       captchaVerification,
+      deviceId: getDeviceId(),
       channelCode:
         query.value[SurveyShareParamEnum.CHANNEL] ||
         query.value[SurveyShareParamEnum.LEGACY_CHANNEL] ||
@@ -329,6 +334,16 @@ async function handleSubmitError(error: unknown) {
     showGate(text)
   } else if (errorCode !== undefined && CLOSED_ERRORS.includes(errorCode)) {
     showClosed('暂时无法提交', text)
+  } else if (
+    errorCode === SurveyShareErrorCodeEnum.CAPTCHA_ERROR &&
+    info.value &&
+    !info.value.captcha
+  ) {
+    // 打开问卷后，同一 IP 的提交次数达到了触发条件，需要补做滑块验证
+    info.value = { ...info.value, captcha: true }
+    message.warning('请完成滑块验证后继续提交')
+    await nextTick()
+    captchaRef.value?.show()
   } else {
     message.error(text)
   }

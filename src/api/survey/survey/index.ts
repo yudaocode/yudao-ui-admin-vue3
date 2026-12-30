@@ -161,7 +161,10 @@ export interface SurveySettingCollectVO {
   password?: string // 访问密码，仅请求使用，缺省表示不修改，空串表示清除
   ipLimitPeriod: number | null // IP 限次周期，参见 SurveyIpLimitPeriodEnum 枚举；不限次时为空
   ipLimitCount: number | null // IP 限次次数，空表示不限次
+  deviceLimitPeriod: number | null // 设备限次周期，参见 SurveyIpLimitPeriodEnum 枚举；不限次时为空
+  deviceLimitCount: number | null // 设备限次次数，空表示不限次
   captchaEnabled: boolean // 是否开启滑块验证
+  captchaAfterCount?: number | null // 同一 IP 提交达到该次数后才触发滑块验证，空表示每次提交都验证
   closedMessage?: string // 停止收集时的提示
   resultType: number // 结果页类型，参见 SurveyResultTypeEnum 枚举
   resultMessage?: string // 提交成功提示

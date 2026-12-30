@@ -25,6 +25,7 @@ export interface SurveyShareRespVO {
   message: string // 状态提示
   accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
   captcha: boolean // 是否需要滑块验证
+  deviceLimited?: boolean // 当前设备是否已达到填写次数上限
   anonymous: boolean // 是否匿名
   style: SurveyStyleConfig // 外观
   surveyId?: number // 问卷编号，仅内部员工问卷返回
@@ -48,6 +49,7 @@ export interface SurveyShareSubmitReqVO extends SurveyShareGateReqVO {
   duration: number // 作答用时，单位秒
   autoSubmit?: boolean // 是否为答题限时结束后的自动提交
   captchaVerification?: string // 滑块验证凭证
+  deviceId?: string // 设备标识，浏览器没有携带设备 Cookie 时使用
 }
 
 /** 答卷草稿暂存 Request VO */
@@ -58,11 +60,11 @@ export interface SurveyShareDraftSaveReqVO extends SurveyShareGateReqVO {
 }
 
 /** 查询公开问卷 */
-export const getSurveyShare = async (code: string) => {
+export const getSurveyShare = async (code: string, deviceId?: string) => {
   return await request.get<SurveyShareRespVO>({
     ...SHARE_REQUEST_CONFIG,
     url: '/survey/share/get',
-    params: { code }
+    params: { code, deviceId }
   })
 }
 

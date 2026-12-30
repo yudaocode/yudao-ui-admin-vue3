@@ -2,6 +2,7 @@
 export * from './answer-format'
 export * from './answers'
 export * from './chart'
+export * from './device'
 export * from './draft'
 export * from './format'
 export * from './link'

@@ -7,7 +7,7 @@ import {
   SurveyRespondentScopeEnum
 } from '@/utils/constants'
 
-export const MAX_LIMIT_COUNT = 1000 // 每人次数、IP 次数的上限
+export const MAX_LIMIT_COUNT = 1000 // 每人次数、IP 次数、设备次数与滑块验证触发次数的上限
 export const MAX_ANSWER_TIME_LIMIT = 1440 // 答题限时的上限，单位分钟
 export const MAX_MIN_ANSWER_DURATION = 3600 // 最短答题时长的上限，单位秒
 
@@ -18,7 +18,14 @@ export interface SurveyCollectLinkageForm {
   perRespondentLimit: number | null // 每人限填次数，空表示不限
   collect: Pick<
     SurveySettingCollectVO,
-    'fillLastAnswer' | 'ipLimitCount' | 'ipLimitPeriod' | 'resultType' | 'tempSaveEnabled'
+    | 'captchaAfterCount'
+    | 'deviceLimitCount'
+    | 'deviceLimitPeriod'
+    | 'fillLastAnswer'
+    | 'ipLimitCount'
+    | 'ipLimitPeriod'
+    | 'resultType'
+    | 'tempSaveEnabled'
   > // 收集设置
 }
 
@@ -34,6 +41,15 @@ export function applyIpLimit(
 ) {
   collect.ipLimitPeriod = enabled ? SurveyIpLimitPeriodEnum.DAY : null
   collect.ipLimitCount = enabled ? 1 : null
+}
+
+/** 开启或关闭设备限制，开启时默认同一设备每天 1 次 */
+export function applyDeviceLimit(
+  collect: Pick<SurveySettingCollectVO, 'deviceLimitCount' | 'deviceLimitPeriod'>,
+  enabled: boolean
+) {
+  collect.deviceLimitPeriod = enabled ? SurveyIpLimitPeriodEnum.DAY : null
+  collect.deviceLimitCount = enabled ? 1 : null
 }
 
 /** 切换结果页后的默认值：外部投票开启 IP 限制，之后可手动关闭 */
@@ -60,8 +76,10 @@ export function applyAccessModeDefaults(form: SurveyCollectLinkageForm) {
     form.collect.fillLastAnswer = false
   }
   if (internal) {
-    // 同一出口 IP 会有多名员工
+    // 员工按账号识别，同一出口 IP、同一设备会有多名员工
     applyIpLimit(form.collect, false)
+    applyDeviceLimit(form.collect, false)
+    form.collect.captchaAfterCount = null
   } else if (oldInternal) {
     // 外部身份之间切换时，保留手动选择的 IP 限制
     applyResultTypeDefaults(form)

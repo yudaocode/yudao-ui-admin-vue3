@@ -145,6 +145,7 @@ function handleRemove(key: string) {
               />
             </ElFormItem>
             <PropFields
+              child
               :question="element"
               @change="(child, input) => handleReplace(element.key, child, input)"
             />

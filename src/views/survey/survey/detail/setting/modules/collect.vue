@@ -8,7 +8,8 @@ import { updateSurveyCollectSetting } from '@/api/survey/survey'
 import {
   DICT_TYPE,
   SurveyAccessModeEnum,
-  SurveyIpLimitPeriodEnum,
+  SurveyCaptchaTriggerOptions,
+  SurveyLimitPeriodOptions,
   SurveyStatusEnum,
   SurveyResultTypeEnum,
   SurveyRespondentScopeEnum,
@@ -21,6 +22,7 @@ import SurveySettingPanel from '../../modules/setting-panel.vue'
 import { useSettingContext, useSettingForm } from '../../use-setting-context'
 import {
   applyAccessModeDefaults,
+  applyDeviceLimit,
   applyIpLimit,
   applyResultTypeDefaults,
   isIdentifiedAccessMode,
@@ -37,12 +39,6 @@ const ACCESS_MODE_TIPS: Record<number, string> = {
   [SurveyAccessModeEnum.WHITELIST]: '仅名单内的外部人员可以填写，名单在「投放」中维护',
   [SurveyAccessModeEnum.PRIVATE]: '员工登录后台后，在「我的问卷」中填写'
 }
-const IP_PERIODS = [
-  { label: '总共', value: SurveyIpLimitPeriodEnum.TOTAL },
-  { label: '每分钟', value: SurveyIpLimitPeriodEnum.MINUTE },
-  { label: '每小时', value: SurveyIpLimitPeriodEnum.HOUR },
-  { label: '每天', value: SurveyIpLimitPeriodEnum.DAY }
-]
 const RESPONDENT_SCOPES = [
   { label: '全体员工', value: SurveyRespondentScopeEnum.ALL },
   { label: '指定员工', value: SurveyRespondentScopeEnum.SPECIFIED }
@@ -59,6 +55,14 @@ const ipLimited = computed({
   get: () => formData.value.collect.ipLimitCount !== null,
   set: (value) => applyIpLimit(formData.value.collect, value)
 }) // 是否限制同一 IP 的填写次数
+const deviceLimited = computed({
+  get: () => formData.value.collect.deviceLimitCount !== null,
+  set: (value) => applyDeviceLimit(formData.value.collect, value)
+}) // 是否限制同一设备的填写次数
+const captchaOnRepeat = computed({
+  get: () => formData.value.collect.captchaAfterCount !== null,
+  set: (value) => (formData.value.collect.captchaAfterCount = value ? 1 : null)
+}) // 是否仅在同一 IP 重复作答时触发滑块验证
 const resultTypes = computed(() => [
   {
     value: SurveyResultTypeEnum.THANKS,
@@ -128,7 +132,10 @@ function buildForm(data: SurveySettingRespVO) {
     maxAnswerCount: data.maxAnswerCount || null, // 0 表示不限，展示为空
     collect: {
       ...collect,
+      deviceLimitPeriod: collect.deviceLimitPeriod ?? null,
+      deviceLimitCount: collect.deviceLimitCount ?? null,
       captchaEnabled: Boolean(collect.captchaEnabled),
+      captchaAfterCount: collect.captchaAfterCount ?? null,
       ownerMailEnabled: Boolean(collect.ownerMailEnabled),
       tempSaveEnabled: Boolean(collect.tempSaveEnabled),
       fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
@@ -417,7 +424,7 @@ async function handleSave() {
           {{
             limitable
               ? `留空表示不限，最多 ${MAX_LIMIT_COUNT} 次`
-              : '公开和密码访问无法识别填写者，不能按人限制，可使用下方的 IP 限制'
+              : '公开和密码访问无法识别填写者，不能按人限制，可使用下方的 IP、设备限制'
           }}
         </span>
       </ElFormItem>
@@ -429,7 +436,7 @@ async function handleSave() {
             <span>同一 IP</span>
             <ElSelect v-model="formData.collect.ipLimitPeriod" class="!w-110px">
               <ElOption
-                v-for="item in IP_PERIODS"
+                v-for="item in SurveyLimitPeriodOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
@@ -450,11 +457,70 @@ async function handleSave() {
           </template>
         </div>
       </ElFormItem>
+      <ElFormItem v-if="!internal">
+        <template #label>
+          <Tooltip
+            title="设备限制"
+            message="按浏览器识别设备，更换浏览器或清除浏览器数据后会重新计数；需要严格限制时，请同时开启 IP 限制"
+          />
+        </template>
+        <div class="flex items-center gap-10px">
+          <ElSwitch v-model="deviceLimited" />
+          <template v-if="deviceLimited">
+            <span>同一设备</span>
+            <ElSelect v-model="formData.collect.deviceLimitPeriod" class="!w-110px">
+              <ElOption
+                v-for="item in SurveyLimitPeriodOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+            <span>最多</span>
+            <ElInputNumber
+              v-model="formData.collect.deviceLimitCount"
+              :min="1"
+              :max="MAX_LIMIT_COUNT"
+              :precision="0"
+              :value-on-clear="1"
+              controls-position="right"
+              class="!w-120px"
+            />
+            <span>次</span>
+            <span class="setting-tip">可填 1 至 {{ MAX_LIMIT_COUNT }}</span>
+          </template>
+        </div>
+      </ElFormItem>
       <ElFormItem label="滑块验证">
         <ElSwitch v-model="formData.collect.captchaEnabled" :disabled="internal" />
         <span class="setting-tip ml-10px">
           {{ internal ? '员工已登录，不需要滑块验证' : '提交前拖动滑块，减少机器填写' }}
         </span>
+      </ElFormItem>
+      <ElFormItem v-if="!internal && formData.collect.captchaEnabled" label="触发条件">
+        <ElRadioGroup v-model="captchaOnRepeat">
+          <ElRadio
+            v-for="item in SurveyCaptchaTriggerOptions"
+            :key="item.label"
+            :value="item.value"
+          >
+            {{ item.label }}
+          </ElRadio>
+        </ElRadioGroup>
+        <div v-if="captchaOnRepeat" class="w-full flex items-center gap-10px">
+          <span>提交达到</span>
+          <ElInputNumber
+            v-model="formData.collect.captchaAfterCount"
+            :min="1"
+            :max="MAX_LIMIT_COUNT"
+            :precision="0"
+            :value-on-clear="1"
+            controls-position="right"
+            class="!w-120px"
+          />
+          <span>次后触发</span>
+          <span class="setting-tip">可填 1 至 {{ MAX_LIMIT_COUNT }}</span>
+        </div>
       </ElFormItem>
 
       <!-- 暂存与回填 -->
