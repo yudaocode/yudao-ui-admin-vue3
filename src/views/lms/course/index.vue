@@ -4,16 +4,24 @@ import type { FormInstance } from 'element-plus'
 
 import type { LmsCoursePageReqVO, LmsCourseRespVO } from '@/api/lms/course'
 
-import { copyCourse, deleteCourse, getCoursePage, updateCourseStatus } from '@/api/lms/course'
+import {
+  copyCourse,
+  deleteCourse,
+  exportCoursePackage,
+  getCoursePage,
+  updateCourseStatus
+} from '@/api/lms/course'
 import { DICT_TYPE, LmsCourseStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, formatSeconds } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { CategoryTreeSelect } from '@/views/lms/category/components'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
 import { AssignCourseForm } from '@/views/lms/study/components'
 
 import CourseForm from './modules/form.vue'
+import ImportForm from './modules/import-form.vue'
 
 defineOptions({ name: 'LmsCourse' })
 
@@ -34,6 +42,7 @@ const queryParams = reactive<LmsCoursePageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof CourseForm>>()
 const assignFormRef = ref<InstanceType<typeof AssignCourseForm>>()
+const importFormRef = ref<InstanceType<typeof ImportForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -113,6 +122,8 @@ function handleCommand(command: string, row: LmsCourseRespVO) {
   switch (command) {
     case 'handleCopy':
       return handleCopy(row)
+    case 'handleExportPackage':
+      return handleExportPackage(row)
     case 'handleDelete':
       return handleDelete(row.id)
     case 'handleArchive':
@@ -136,6 +147,17 @@ async function handleCopy(row: LmsCourseRespVO) {
   await copyCourse(row.id)
   message.success('复制成功')
   await handleRefresh()
+}
+
+/** 导入课程包 */
+function handleImport() {
+  importFormRef.value?.open()
+}
+
+/** 导出课程包 ZIP */
+async function handleExportPackage(row: LmsCourseRespVO) {
+  const data = await exportCoursePackage(row.id)
+  download.zip(data, `${row.name}.zip`)
 }
 
 /** 查看课程的学习数据：跳转学习档案并按课程筛选 */
@@ -232,6 +254,15 @@ onMounted(handleQuery)
             <ElButton v-hasPermi="['lms:course:create']" plain type="primary" @click="handleForm()">
               <Icon class="mr-5px" icon="ep:plus" />
               新增
+            </ElButton>
+            <ElButton
+              v-hasPermi="['lms:course:create']"
+              data-testid="lms-course-import-btn"
+              plain
+              @click="handleImport"
+            >
+              <Icon class="mr-5px" icon="ep:upload" />
+              导入课程包
             </ElButton>
           </ElFormItem>
         </ElForm>
@@ -341,6 +372,7 @@ onMounted(handleQuery)
                 <ElDropdown
                   v-if="
                     checkPermi(['lms:course:create']) ||
+                    checkPermi(['lms:course:query']) ||
                     checkPermi(['lms:study-archive:query']) ||
                     (row.status === LmsCourseStatusEnum.PUBLISHED &&
                       checkPermi(['lms:study-archive:update'])) ||
@@ -355,6 +387,12 @@ onMounted(handleQuery)
                     <ElDropdownMenu>
                       <ElDropdownItem v-if="checkPermi(['lms:course:create'])" command="handleCopy">
                         <Icon icon="ep:copy-document" />复制
+                      </ElDropdownItem>
+                      <ElDropdownItem
+                        v-if="checkPermi(['lms:course:query'])"
+                        command="handleExportPackage"
+                      >
+                        <Icon icon="ep:download" />导出课程包
                       </ElDropdownItem>
                       <ElDropdownItem
                         v-if="checkPermi(['lms:study-archive:query'])"
@@ -408,4 +446,6 @@ onMounted(handleQuery)
   <CourseForm ref="formRef" @success="handleRefresh" />
   <!-- 表单弹窗：指派学员 -->
   <AssignCourseForm ref="assignFormRef" @success="handleRefresh" />
+  <!-- 表单弹窗：导入课程包 -->
+  <ImportForm ref="importFormRef" @success="handleRefresh" />
 </template>

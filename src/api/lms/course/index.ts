@@ -136,3 +136,16 @@ export const previewEnrollCourse = async (id: number) => {
 export const resetCoursePreview = async (id: number) => {
   return await request.post<boolean>({ url: '/lms/course/preview-reset?id=' + id })
 }
+
+/** 导出课程包 ZIP */
+export const exportCoursePackage = async (id: number) => {
+  return await request.download<Blob>({ url: '/lms/course/export-package', params: { id } })
+}
+
+/** 导入课程包 ZIP，生成草稿课程，返回新课程编号 */
+export const importCoursePackage = async (file: File) => {
+  const data = new FormData()
+  data.append('file', file)
+  const res = await request.upload<IResponse<number>>({ url: '/lms/course/import-package', data })
+  return res.data
+}

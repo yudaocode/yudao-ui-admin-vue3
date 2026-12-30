@@ -82,6 +82,64 @@ export interface LmsPortalPlanCatalogRespVO {
   }[] // 排课清单，不含参会链接，仅详情返回
 }
 
+/** LMS 学习中心统一检索 Request VO */
+export interface LmsPortalSearchReqVO {
+  keyword: string // 检索关键词
+  limit?: number // 每个分组最多返回的条数
+}
+
+/** LMS 学习中心检索课程项 VO */
+export interface LmsPortalSearchCourseItemVO {
+  id: number // 课程编号
+  name: string // 课程名称
+  coverUrl?: string // 封面图地址
+  introduction?: string // 课程短简介
+  lessonCount: number // 课时总数
+  credit: number // 完课奖励学分
+  studentCount: number // 学习人次
+  upcoming?: boolean // 当前是否处于即将上线预告中
+  enrollmentId?: number // 本人自主选课编号，为空表示未选课
+}
+
+/** LMS 学习中心检索课时项 VO */
+export interface LmsPortalSearchLessonItemVO {
+  lessonId: number // 课时编号
+  lessonName: string // 课时名称
+  lessonType: number // 课时类型，参见 LmsLessonTypeEnum 枚举
+  duration?: number // 时长，单位：秒
+  preview?: boolean // 是否允许试看
+  courseId: number // 课程编号
+  courseName?: string // 课程名称
+  chapterName?: string // 章节名称
+  snippet?: string // 正文纯文本摘要
+  enrollmentId?: number // 本人选课编号，为空表示未选课
+}
+
+/** LMS 学习中心检索培训计划项 VO */
+export interface LmsPortalSearchPlanItemVO {
+  id: number // 计划编号
+  name: string // 计划名称
+  description?: string // 简介
+  trainMode: number // 培训方式，参见 LmsPlanTrainModeEnum 枚举
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
+  enrolledCount: number // 已占名额人数
+  maxCount: number // 名额上限，0 表示不限
+  planUserStatus?: number // 本人学员状态，参见 LmsPlanUserStatusEnum 枚举，为空表示未报名
+}
+
+/** LMS 学习中心统一检索 Response VO */
+export interface LmsPortalSearchRespVO {
+  courses: LmsPortalSearchCourseItemVO[] // 课程
+  lessons: LmsPortalSearchLessonItemVO[] // 课时内容
+  plans: LmsPortalSearchPlanItemVO[] // 培训计划
+}
+
+/** 学习中心统一检索课程、课时正文与培训计划 */
+export const searchPortalCatalog = async (params: LmsPortalSearchReqVO) => {
+  return await request.get<LmsPortalSearchRespVO>({ url: '/lms/portal/catalog/search', params })
+}
+
 /** 查询开放选课的课程分页 */
 export const getCatalogCoursePage = async (params: LmsPortalCoursePageReqVO) => {
   return await request.get<PageResult<LmsPortalCourseRespVO>>({

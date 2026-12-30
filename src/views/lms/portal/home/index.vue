@@ -8,6 +8,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, formatSeconds } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { isOpenableUrl } from '@/utils/url'
+import { PortalSearchDialog } from '@/views/lms/portal/components'
 import SignInDialog from '@/views/lms/portal/plan/modules/sign-in-dialog.vue'
 
 import ActivityHeatmap from './modules/activity-heatmap.vue'
@@ -28,6 +29,8 @@ const userStore = useUserStore()
 const loading = ref(true)
 const summary = ref<LmsPortalHomeSummaryRespVO>()
 const signInRef = ref<InstanceType<typeof SignInDialog>>()
+const searchDialogRef = ref<InstanceType<typeof PortalSearchDialog>>()
+const keyword = ref('') // 快捷检索关键词
 let activated = false // 是否已首次激活；首次进入由 onMounted 加载，避免重复请求
 
 const resumeCourse = computed(() => summary.value?.resumeCourse) // 一键续学的课程
@@ -86,6 +89,21 @@ function handleKpiClick(item: KpiItem) {
   }
 }
 
+/** 打开学习中心检索弹窗 */
+function handleSearch() {
+  searchDialogRef.value?.open(keyword.value)
+}
+
+/** 检索结果查看课程详情：跳转选课中心并打开课程详情 */
+function handleCourseDetail(courseId: number) {
+  push({ name: 'LmsPortalCatalog', query: { courseId } })
+}
+
+/** 检索结果查看计划详情：跳转选课中心并打开计划详情 */
+function handlePlanDetail(planId: number) {
+  push({ name: 'LmsPortalCatalog', query: { planId } })
+}
+
 /** 初始化 */
 onMounted(getSummary)
 
@@ -115,6 +133,21 @@ onActivated(() => {
           <Icon class="mr-4px" icon="ep:sunny" />
           连续学习 {{ summary.streakDays }} 天
         </ElTag>
+        <ElInput
+          v-if="canViewCatalog"
+          v-model="keyword"
+          class="ml-auto !w-320px"
+          clearable
+          data-testid="lms-portal-home-search"
+          placeholder="搜索课程、课时正文、培训计划..."
+          @keyup.enter="handleSearch"
+        >
+          <template #append>
+            <ElButton @click="handleSearch">
+              <Icon icon="ep:search" />
+            </ElButton>
+          </template>
+        </ElInput>
       </div>
       <div class="grid grid-cols-2 gap-16px md:grid-cols-5" data-testid="lms-portal-home-kpi">
         <div
@@ -286,4 +319,11 @@ onActivated(() => {
 
   <!-- 表单弹窗：签到 -->
   <SignInDialog ref="signInRef" @success="getSummary" />
+  <!-- 学习中心检索弹窗 -->
+  <PortalSearchDialog
+    v-if="canViewCatalog"
+    ref="searchDialogRef"
+    @course-detail="handleCourseDetail"
+    @plan-detail="handlePlanDetail"
+  />
 </template>

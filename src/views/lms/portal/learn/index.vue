@@ -43,7 +43,9 @@ const message = useMessage()
 const { back, push, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 const userStore = useUserStore()
-const enrollmentId = parseId(useRoute().query.id) // 选课编号，参数无效时为空
+const route = useRoute()
+const enrollmentId = parseId(route.query.id) // 选课编号，参数无效时为空
+let targetLessonId = parseId(route.query.lessonId) // 检索直达的课时编号，首次进入时优先定位，使用后清空
 
 const loading = ref(false)
 const lessonLoading = ref(false)
@@ -335,13 +337,21 @@ async function handleMediaEnded() {
   resumeAutoNext()
 }
 
-/** 选择开始学习的课时：优先续学最近的课时，否则从第一个未完成的课时开始 */
+/** 选择开始学习的课时：优先定位检索直达的课时，其次续学最近的课时，否则从第一个未完成的课时开始 */
 async function selectStartLesson() {
   const available = lessons.value.filter((item) => !item.locked)
+  if (targetLessonId && !available.some((item) => item.id === targetLessonId)) {
+    if (lessons.value.some((item) => item.id === targetLessonId)) {
+      message.warning('该课时尚未解锁，请先完成前面的课时')
+    }
+    targetLessonId = undefined
+  }
   const target =
+    available.find((item) => item.id === targetLessonId) ??
     available.find((item) => item.id === learn.value?.lastLessonId) ??
     available.find((item) => !item.finished) ??
     available[0]
+  targetLessonId = undefined
   if (target) {
     await handleSelect(target.id)
   }
