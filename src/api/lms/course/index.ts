@@ -112,3 +112,13 @@ export const deleteCourse = async (id: number) => {
 export const updateCourseOutlineSort = async (data: LmsCourseOutlineSortReqVO) => {
   return await request.put<boolean>({ url: '/lms/course/update-outline-sort', data })
 }
+
+/** 学员视角试学：为本人创建或获取试学选课，返回试学选课编号 */
+export const previewEnrollCourse = async (id: number) => {
+  return await request.post<number>({ url: '/lms/course/preview-enroll?id=' + id })
+}
+
+/** 重置本人的试学进度与作业提交记录 */
+export const resetCoursePreview = async (id: number) => {
+  return await request.post<boolean>({ url: '/lms/course/preview-reset?id=' + id })
+}

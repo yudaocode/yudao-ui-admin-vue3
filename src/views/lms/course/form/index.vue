@@ -4,7 +4,7 @@ import type { AllowDropType, NodeDropType, RenderContentContext, TreeInstance } 
 
 import type { LmsCourseRespVO } from '@/api/lms/course'
 
-import { getCourse, updateCourseOutlineSort } from '@/api/lms/course'
+import { getCourse, previewEnrollCourse, updateCourseOutlineSort } from '@/api/lms/course'
 import { deleteChapter, getChapterList } from '@/api/lms/course/chapter'
 import { deleteLesson } from '@/api/lms/course/lesson'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -39,6 +39,7 @@ const loading = ref(false)
 const course = ref<LmsCourseRespVO>()
 const outline = ref<OutlineNode[]>([])
 const sortChanged = ref(false) // 是否有未保存的排序
+const studentViewLoading = ref(false)
 const currentLesson = ref<{ id?: number; chapterId: number }>() // 正在编辑的课时
 const treeRef = ref<TreeInstance>()
 const chapterFormRef = ref<InstanceType<typeof ChapterForm>>()
@@ -187,6 +188,20 @@ function handleLessonClose() {
   currentLesson.value = undefined
 }
 
+/** 进入学员视角试学；有未保存的排序时，先提示保存 */
+async function handleStudentView() {
+  if (!courseId || !checkSortSaved()) {
+    return
+  }
+  studentViewLoading.value = true
+  try {
+    const previewEnrollmentId = await previewEnrollCourse(courseId)
+    await push({ name: 'LmsPortalLearn', query: { id: previewEnrollmentId } })
+  } finally {
+    studentViewLoading.value = false
+  }
+}
+
 /** 关闭当前标签页并返回课程列表 */
 function handleClose() {
   delView(unref(currentRoute))
@@ -218,10 +233,22 @@ onMounted(async () => {
         <span class="text-16px font-bold">{{ course?.name }}</span>
         <DictTag v-if="course" :type="DICT_TYPE.LMS_COURSE_STATUS" :value="course.status" />
       </div>
-      <ElButton @click="push({ name: 'LmsCoursePreview', query: { id: courseId } })">
-        <Icon class="mr-5px" icon="ep:view" />
-        预览
-      </ElButton>
+      <div>
+        <ElButton @click="push({ name: 'LmsCoursePreview', query: { id: courseId } })">
+          <Icon class="mr-5px" icon="ep:view" />
+          预览
+        </ElButton>
+        <ElButton
+          :loading="studentViewLoading"
+          data-testid="lms-course-student-view-btn"
+          plain
+          type="primary"
+          @click="handleStudentView"
+        >
+          <Icon class="mr-5px" icon="ep:user" />
+          学员视角试学
+        </ElButton>
+      </div>
     </div>
   </ContentWrap>
   <ElRow :gutter="16">

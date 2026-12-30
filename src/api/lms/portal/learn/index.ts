@@ -12,6 +12,7 @@ export interface LmsPortalLearnRespVO {
   progress: number // 课程进度，单位：%
   allowDrag: boolean // 是否允许拖动进度
   allowSpeed: boolean // 是否允许倍速播放
+  preview: boolean // 是否为学员视角试学
   lastLessonId?: number // 最近学习课时编号
   attachments?: LmsFileRespVO[] // 课程附件
   chapters: {

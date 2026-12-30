@@ -8,6 +8,7 @@ import type {
 
 import { useIntervalFn } from '@vueuse/core'
 
+import { resetCoursePreview } from '@/api/lms/course'
 import { completeLesson, getLearn, getLearnLesson, sendHeartbeat } from '@/api/lms/portal/learn'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
@@ -323,6 +324,61 @@ async function handleMediaEnded() {
   resumeAutoNext()
 }
 
+/** 选择开始学习的课时：优先续学最近的课时，否则从第一个未完成的课时开始 */
+async function selectStartLesson() {
+  const available = lessons.value.filter((item) => !item.locked)
+  const target =
+    available.find((item) => item.id === learn.value?.lastLessonId) ??
+    available.find((item) => !item.finished) ??
+    available[0]
+  if (target) {
+    await handleSelect(target.id)
+  }
+}
+
+// ========== 学员视角试学 ==========
+
+const resetLoading = ref(false)
+
+/** 重置本人的试学进度与作业，重新从第一节开始体验 */
+async function handlePreviewReset() {
+  const courseId = learn.value?.courseId
+  if (!courseId) {
+    return
+  }
+  try {
+    await message.confirm(
+      '确认重置当前课程的试学进度与作业提交记录？仅清理本人试学数据，不影响真实学员。'
+    )
+  } catch {
+    return
+  }
+  resetLoading.value = true
+  try {
+    // 先上报并等待进行中的进度，避免重置后又写回旧进度
+    await flushProgress(cancelPdfPageTimer())
+    await resetCoursePreview(courseId)
+  } finally {
+    resetLoading.value = false
+  }
+  message.success('已重置体验进度')
+  // 清空当前课时与待上报进度，重新加载大纲后从首节开始
+  cancelAutoNext()
+  pending.position = 0
+  pending.watchedSeconds = 0
+  lessonId.value = undefined
+  lesson.value = undefined
+  await getDetail()
+  await selectStartLesson()
+}
+
+/** 退出学员视角，关闭当前标签页并返回课程预览页 */
+function handlePreviewExit() {
+  const courseId = learn.value?.courseId
+  delView(unref(currentRoute))
+  push({ name: 'LmsCoursePreview', query: { id: courseId } })
+}
+
 /** 关闭当前标签页并返回来源页；直接打开链接、没有来源页时，进入有权限的学习中心页面 */
 function handleClose() {
   delView(unref(currentRoute))
@@ -348,15 +404,7 @@ onMounted(async () => {
     return
   }
   await getDetail()
-  // 优先续学最近的课时，否则从第一个未完成的课时开始
-  const available = lessons.value.filter((item) => !item.locked)
-  const target =
-    available.find((item) => item.id === learn.value?.lastLessonId) ??
-    available.find((item) => !item.finished) ??
-    available[0]
-  if (target) {
-    await handleSelect(target.id)
-  }
+  await selectStartLesson()
 })
 onBeforeUnmount(() => {
   unmounted = true
@@ -381,6 +429,35 @@ onBeforeUnmount(() => {
     </ElResult>
   </ContentWrap>
   <ElRow v-else-if="enrollmentId" :gutter="16">
+    <!-- 学员视角试学控制条 -->
+    <ElCol v-if="learn?.preview" :span="24">
+      <div
+        class="mb-16px flex flex-wrap items-center justify-between gap-12px rounded-8px border border-[var(--el-color-warning-light-5)] bg-[var(--el-color-warning-light-9)] px-16px py-10px"
+        data-testid="lms-student-view-bar"
+      >
+        <div class="flex min-w-0 flex-1 items-center gap-8px">
+          <Icon class="shrink-0" color="var(--el-color-warning)" icon="ep:view" />
+          <span class="shrink-0 font-bold">学员视角仿真试学</span>
+          <span class="text-13px text-[var(--el-text-color-secondary)]">
+            体验真实学员的顺序解锁、进度上报与作业提交，数据完全隔离，不计入学分、证书与统计报表
+          </span>
+        </div>
+        <div class="shrink-0">
+          <ElButton
+            :loading="resetLoading"
+            data-testid="lms-student-view-reset-btn"
+            plain
+            type="warning"
+            @click="handlePreviewReset"
+          >
+            重置体验进度
+          </ElButton>
+          <ElButton data-testid="lms-student-view-exit-btn" @click="handlePreviewExit">
+            退出学员视角
+          </ElButton>
+        </div>
+      </div>
+    </ElCol>
     <ElCol :md="17" :xs="24">
       <!-- 课时内容 -->
       <ContentWrap>
@@ -476,7 +553,13 @@ onBeforeUnmount(() => {
       <ContentWrap v-if="learn">
         <ElTabs v-model="activeTab" data-testid="lms-learn-tabs">
           <ElTabPane label="课程答疑" name="qa">
-            <QaPanel :enrollment-id="enrollmentId" :lesson-id="lessonId" />
+            <!-- 试学不发布答疑，避免污染真实课程讨论区 -->
+            <ElEmpty
+              v-if="learn.preview"
+              :image-size="64"
+              description="学员视角试学模式不支持发布答疑，避免污染真实课程讨论区"
+            />
+            <QaPanel v-else :enrollment-id="enrollmentId" :lesson-id="lessonId" />
           </ElTabPane>
           <ElTabPane :label="`课程附件（${learn.attachments?.length ?? 0}）`" name="attachment">
             <AttachmentList v-if="learn.attachments?.length" :files="learn.attachments" />

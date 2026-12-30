@@ -4,7 +4,7 @@ import type { LmsCourseRespVO } from '@/api/lms/course'
 import type { LmsCourseChapterRespVO } from '@/api/lms/course/chapter'
 import type { LmsCourseLessonRespVO } from '@/api/lms/course/lesson'
 
-import { getCourse } from '@/api/lms/course'
+import { getCourse, previewEnrollCourse } from '@/api/lms/course'
 import { getChapterList } from '@/api/lms/course/chapter'
 import { getLessonPreview } from '@/api/lms/course/lesson'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -24,6 +24,7 @@ const course = ref<LmsCourseRespVO>()
 const chapters = ref<LmsCourseChapterRespVO[]>([])
 const lessonId = ref<number>()
 const lesson = ref<LmsCourseLessonRespVO>()
+const studentViewLoading = ref(false)
 
 /** 选择课时 */
 async function handleSelect(id: number) {
@@ -39,6 +40,20 @@ async function handleSelect(id: number) {
     lesson.value = data
   } finally {
     loading.value = false
+  }
+}
+
+/** 进入学员视角试学 */
+async function handleStudentView() {
+  if (!courseId) {
+    return
+  }
+  studentViewLoading.value = true
+  try {
+    const previewEnrollmentId = await previewEnrollCourse(courseId)
+    await push({ name: 'LmsPortalLearn', query: { id: previewEnrollmentId } })
+  } finally {
+    studentViewLoading.value = false
   }
 }
 
@@ -76,14 +91,26 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ElAlert
-    :closable="false"
-    :title="`正在预览课程“${course?.name ?? ''}”，不记录学时，不影响学习进度`"
-    class="!mb-16px"
-    data-testid="lms-preview-banner"
-    show-icon
-    type="warning"
-  />
+  <div class="mb-16px flex items-center gap-12px">
+    <ElAlert
+      :closable="false"
+      :title="`正在预览课程“${course?.name ?? ''}”，不记录学时，不影响学习进度`"
+      class="flex-1"
+      data-testid="lms-preview-banner"
+      show-icon
+      type="warning"
+    />
+    <ElButton
+      :loading="studentViewLoading"
+      class="shrink-0"
+      data-testid="lms-preview-enter-student-view-btn"
+      type="primary"
+      @click="handleStudentView"
+    >
+      <Icon class="mr-5px" icon="ep:view" />
+      进入学员视角试学
+    </ElButton>
+  </div>
   <ElRow :gutter="16">
     <ElCol :md="17" :xs="24">
       <ContentWrap>
