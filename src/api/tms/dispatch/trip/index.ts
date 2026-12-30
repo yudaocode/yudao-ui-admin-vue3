@@ -184,6 +184,20 @@ export interface TmsTripOrderRespVO {
   remark?: string // 备注
 }
 
+/** TMS 派车单操作日志分页 Request VO */
+export interface TmsTripOperateLogPageReqVO extends PageParam {
+  tripId: number // 派车单编号
+}
+
+/** TMS 派车单操作日志 Response VO */
+export interface TmsTripOperateLogRespVO {
+  id: number // 日志编号
+  userName: string // 操作人名称
+  subType: string // 操作名
+  action: string // 操作内容
+  createTime: Date // 操作时间
+}
+
 /** 新增派车单 */
 export const createTrip = async (data: TmsTripCreateReqVO) => {
   return await request.post<number>({ url: '/tms/trip/create', data })
@@ -232,6 +246,14 @@ export const getTrip = async (id: number) => {
 /** 查询派车单分页 */
 export const getTripPage = async (params: TmsTripPageReqVO) => {
   return await request.get<PageResult<TmsTripRespVO>>({ url: '/tms/trip/page', params })
+}
+
+/** 查询派车单操作日志分页 */
+export const getTripOperateLogPage = async (params: TmsTripOperateLogPageReqVO) => {
+  return await request.get<PageResult<TmsTripOperateLogRespVO>>({
+    url: '/tms/trip/operate-log-page',
+    params
+  })
 }
 
 /** 导出派车单 Excel */

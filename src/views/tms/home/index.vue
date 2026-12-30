@@ -133,18 +133,18 @@ onMounted(loadData)
         <ElCard shadow="never">
           <template #header>证照到期预警 Top 10</template>
           <ElTable :data="summary?.licenseWarnings || []" empty-text="没有即将到期的证照">
-            <ElTableColumn label="归属" min-width="110">
+            <ElTableColumn label="归属" min-width="100">
               <template #default="{ row }">
                 {{ formatCertOwner(row) }}
               </template>
             </ElTableColumn>
-            <ElTableColumn label="证照" min-width="95">
+            <ElTableColumn label="证照" width="84">
               <template #default="{ row }">
                 <DictTag :type="DICT_TYPE.TMS_CERT_TYPE" :value="row.licenseType" />
               </template>
             </ElTableColumn>
-            <ElTableColumn align="center" label="到期日期" prop="expireDate" width="110" />
-            <ElTableColumn align="center" label="状态" width="130">
+            <ElTableColumn align="center" label="到期日期" prop="expireDate" width="102" />
+            <ElTableColumn align="center" label="状态" width="100">
               <template #default="{ row }">
                 <ElTag :type="row.remainDays < 0 ? 'danger' : 'warning'">
                   {{ formatRemainDays(row.remainDays) }}

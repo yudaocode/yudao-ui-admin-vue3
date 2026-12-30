@@ -1,11 +1,13 @@
 <!-- 派车单详情弹窗：基本信息、经停站、配载订单、操作日志 -->
 <script lang="ts" setup>
-import type { TmsTripRespVO, TmsTripStopRespVO } from '@/api/tms/dispatch/trip'
-import type { OperateLogRespVO } from '@/api/system/operate-log'
+import type {
+  TmsTripOperateLogRespVO,
+  TmsTripRespVO,
+  TmsTripStopRespVO
+} from '@/api/tms/dispatch/trip'
 
 import { FilePreviewDialog } from '@/components/file-preview'
-import { getOperateLogPage } from '@/api/system/operate-log'
-import { getTrip } from '@/api/tms/dispatch/trip'
+import { getTrip, getTripOperateLogPage } from '@/api/tms/dispatch/trip'
 import { DICT_TYPE, TmsTripStatusEnum, TmsTripStopStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, isPdf } from '@/utils/file'
@@ -25,7 +27,7 @@ const loading = ref(false)
 const activeTab = ref('basic')
 const detailData = ref<TmsTripRespVO>()
 const logLoading = ref(false)
-const logList = ref<OperateLogRespVO[]>([])
+const logList = ref<TmsTripOperateLogRespVO[]>([])
 const logTotal = ref(0)
 const logQueryParams = reactive({
   pageNo: 1,
@@ -34,7 +36,6 @@ const logQueryParams = reactive({
 const stopFormRef = ref<InstanceType<typeof StopOperateForm>>()
 const filePreviewRef = ref<InstanceType<typeof FilePreviewDialog>>()
 const costVisible = computed(() => checkPermi(['tms:trip:query-cost']))
-const logVisible = computed(() => checkPermi(['system:operate-log:query']))
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -49,17 +50,15 @@ async function open(id: number) {
 
 /** 加载操作日志分页 */
 async function loadLogs(bizId = detailData.value?.id) {
-  if (!logVisible.value || !bizId) {
+  if (!bizId) {
     return
   }
   logLoading.value = true
   try {
-    const logs = await getOperateLogPage({
+    const logs = await getTripOperateLogPage({
       pageNo: logQueryParams.pageNo,
       pageSize: logQueryParams.pageSize,
-      // TODO @AI：是不是一般 type 不使用中文噢？agents md 看看怎么弄下规范呢。
-      type: 'TMS 派车单',
-      bizId
+      tripId: bizId
     })
     logList.value = logs.list
     logTotal.value = logs.total
@@ -269,7 +268,7 @@ defineExpose({ open })
               </ElTableColumn>
             </ElTable>
           </ElTabPane>
-          <ElTabPane v-if="logVisible" :label="`操作日志（${logTotal}）`" name="log">
+          <ElTabPane :label="`操作日志（${logTotal}）`" name="log">
             <ElTable v-loading="logLoading" :data="logList" border>
               <ElTableColumn align="center" label="操作时间" prop="createTime" width="170">
                 <template #default="{ row }">
