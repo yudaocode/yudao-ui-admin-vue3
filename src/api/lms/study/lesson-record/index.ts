@@ -1,7 +1,26 @@
 import request from '@/config/axios'
 
+/** LMS 课时学习记录分页 Request VO */
+export interface LmsLessonRecordPageReqVO extends PageParam {
+  courseId?: number // 课程编号
+  lessonId?: number // 课时编号
+  nickname?: string // 学员昵称，模糊匹配
+  deptId?: number // 部门编号，包含子部门
+  finished?: boolean // 是否完成
+  finishTime?: string[] // 完成时间
+}
+
 /** LMS 课时学习明细 Response VO */
 export interface LmsLessonRecordRespVO {
+  id?: number // 学习记录编号
+  enrollmentId?: number // 选课编号
+  userId?: number // 学员用户编号
+  nickname?: string // 学员昵称
+  deptName?: string // 部门名称
+  courseId?: number // 课程编号
+  courseName?: string // 课程名称
+  planId?: number // 计划编号，0 表示自主选课
+  planName?: string // 计划名称
   lessonId: number // 课时编号
   lessonName: string // 课时名称
   type: number // 课时类型，参见 LmsLessonTypeEnum 枚举
@@ -30,6 +49,14 @@ export interface LmsLessonRecordVerifyReqVO {
 export const getLessonRecordList = async (enrollmentId: number) => {
   return await request.get<LmsLessonRecordRespVO[]>({
     url: '/lms/lesson-record/list?enrollmentId=' + enrollmentId
+  })
+}
+
+/** 查询课时学习记录分页，用于按课时反查全员观看明细 */
+export const getLessonRecordPage = async (params: LmsLessonRecordPageReqVO) => {
+  return await request.get<PageResult<LmsLessonRecordRespVO>>({
+    url: '/lms/lesson-record/page',
+    params
   })
 }
 

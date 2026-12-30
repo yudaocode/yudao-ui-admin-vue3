@@ -29,6 +29,11 @@ export const LmsLessonTypeEnum = {
   HOMEWORK: 6 // 作业
 } as const
 
+export const LmsLessonFinishedOptions = [
+  { label: '已完成', value: true }, // 课时已完成，含人工核销
+  { label: '未完成', value: false } // 课时未完成
+] // LMS 课时完成状态的选项，取值为是否完成
+
 /** LMS 培训计划状态 */
 export const LmsPlanStatusEnum = {
   DRAFT: 0, // 草稿

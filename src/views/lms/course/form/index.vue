@@ -10,6 +10,8 @@ import { deleteLesson } from '@/api/lms/course/lesson'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils'
+import { checkPermi } from '@/utils/permission'
+import LessonWatchDialog from '@/views/lms/study/archive/modules/lesson-watch-dialog.vue'
 
 import ChapterForm from '../modules/chapter-form.vue'
 import LessonForm from '../modules/lesson-form.vue'
@@ -43,6 +45,7 @@ const studentViewLoading = ref(false)
 const currentLesson = ref<{ id?: number; chapterId: number }>() // 正在编辑的课时
 const treeRef = ref<TreeInstance>()
 const chapterFormRef = ref<InstanceType<typeof ChapterForm>>()
+const lessonWatchRef = ref<InstanceType<typeof LessonWatchDialog>>()
 
 /** 加载课程大纲 */
 async function getOutline() {
@@ -186,6 +189,17 @@ async function handleLessonSuccess(id: number) {
 /** 课时加载失败，关闭右侧表单 */
 function handleLessonClose() {
   currentLesson.value = undefined
+}
+
+/** 查看正在编辑课时的全员观看记录 */
+function handleLessonWatch() {
+  const lessonId = currentLesson.value?.id
+  if (!courseId || !lessonId) {
+    return
+  }
+  const lessons = outline.value.flatMap((chapter) => chapter.children ?? [])
+  const lessonName = lessons.find((item) => item.id === lessonId)?.name ?? ''
+  lessonWatchRef.value?.open({ courseId, lessonId, lessonName, courseName: course.value?.name })
 }
 
 /** 进入学员视角试学；有未保存的排序时，先提示保存 */
@@ -340,6 +354,20 @@ onMounted(async () => {
     <!-- 课时 -->
     <ElCol :md="15" :xs="24">
       <ContentWrap data-testid="lms-lesson-form">
+        <div
+          v-if="currentLesson?.id && checkPermi(['lms:study-archive:query'])"
+          class="mb-12px flex justify-end"
+        >
+          <ElButton
+            data-testid="lms-lesson-watch-btn"
+            link
+            type="primary"
+            @click="handleLessonWatch"
+          >
+            <Icon class="mr-5px" icon="ep:data-line" />
+            观看记录
+          </ElButton>
+        </div>
         <LessonForm
           v-if="currentLesson && courseId"
           :id="currentLesson.id"
@@ -357,4 +385,6 @@ onMounted(async () => {
 
   <!-- 表单弹窗：新增/修改章节 -->
   <ChapterForm ref="chapterFormRef" @success="getOutline" />
+  <!-- 详情弹窗：课时观看记录 -->
+  <LessonWatchDialog ref="lessonWatchRef" />
 </template>

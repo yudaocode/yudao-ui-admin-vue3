@@ -10,16 +10,21 @@ import { DICT_TYPE, LmsCertificateSourceTypeEnum, LmsEnrollmentStatusEnum } from
 import { dateTimeColumnFormatter, DEFAULT_TIME_RANGE, formatSeconds } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
+import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
 import LessonRecordDialog from './modules/lesson-record-dialog.vue'
+import LessonRecordTab from './modules/lesson-record-tab.vue'
+import UserSummaryDialog from './modules/user-summary-dialog.vue'
 
 defineOptions({ name: 'LmsStudyArchive' })
 
 const message = useMessage()
+const route = useRoute()
 
+const activeTab = ref('enrollment') // 当前标签页：enrollment 选课记录，lesson 课时观看明细
 const loading = ref(true)
 const exportLoading = ref(false)
 const total = ref(0)
@@ -31,10 +36,13 @@ const queryParams = reactive<LmsEnrollmentPageReqVO>({
   deptId: undefined,
   courseId: undefined,
   status: undefined,
-  createTime: undefined
+  createTime: undefined,
+  finishTime: undefined
 })
 const queryFormRef = ref<FormInstance>()
 const recordDialogRef = ref<InstanceType<typeof LessonRecordDialog>>()
+const userSummaryRef = ref<InstanceType<typeof UserSummaryDialog>>()
+const lessonTabRef = ref<InstanceType<typeof LessonRecordTab>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -63,6 +71,16 @@ async function handleReset() {
 /** 查看学习明细 */
 function handleDetail(row: LmsEnrollmentRespVO) {
   recordDialogRef.value?.open(row)
+}
+
+/** 查看学员学习总览 */
+function handleUserSummary(userId: number) {
+  userSummaryRef.value?.open(userId)
+}
+
+/** 学员总览中核销课时后，刷新两个标签页的列表 */
+async function handleSummarySuccess() {
+  await Promise.all([handleRefresh(), lessonTabRef.value?.handleRefresh()])
 }
 
 /** 退课，仅支持自主选课 */
@@ -104,168 +122,218 @@ async function handleIssue(row: LmsEnrollmentRespVO) {
   message.success('补发成功')
 }
 
+/** 从课程列表直达时，按路由中的课程筛选选课记录；缓存页面离开时路由变化不处理 */
+async function handleRouteCourse() {
+  const courseId = parseId(route.query.courseId)
+  if (route.name !== 'LmsStudyArchive' || !courseId) {
+    return
+  }
+  queryParams.courseId = courseId
+  activeTab.value = 'enrollment'
+  await handleQuery()
+}
+
+/** 路由中的课程变化时，重新筛选 */
+watch(() => route.query.courseId, handleRouteCourse)
+
 /** 初始化 */
-onMounted(handleQuery)
+onMounted(async () => {
+  queryParams.courseId = parseId(route.query.courseId)
+  await handleQuery()
+})
 </script>
 
 <template>
-  <!-- 搜索 -->
   <ContentWrap>
-    <ElForm
-      ref="queryFormRef"
-      :inline="true"
-      :model="queryParams"
-      class="-mb-15px"
-      label-width="68px"
-    >
-      <ElFormItem label="学员姓名" prop="nickname">
-        <ElInput
-          v-model="queryParams.nickname"
-          class="!w-240px"
-          clearable
-          placeholder="请输入学员姓名"
-          @keyup.enter="handleQuery"
-        />
-      </ElFormItem>
-      <ElFormItem label="部门" prop="deptId">
-        <DeptSelect v-model="queryParams.deptId" class="!w-240px" />
-      </ElFormItem>
-      <ElFormItem v-if="checkPermi(['lms:course:query'])" label="课程" prop="courseId">
-        <CourseSelect v-model="queryParams.courseId" class="!w-240px" />
-      </ElFormItem>
-      <ElFormItem label="学习状态" prop="status">
-        <ElSelect
-          v-model="queryParams.status"
-          class="!w-240px"
-          clearable
-          placeholder="请选择学习状态"
-        >
-          <ElOption
-            v-for="dict in getIntDictOptions(DICT_TYPE.LMS_ENROLLMENT_STATUS)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </ElSelect>
-      </ElFormItem>
-      <ElFormItem label="选课时间" prop="createTime">
-        <ElDatePicker
-          v-model="queryParams.createTime"
-          :default-time="DEFAULT_TIME_RANGE"
-          class="!w-240px"
-          end-placeholder="结束日期"
-          start-placeholder="开始日期"
-          type="daterange"
-          value-format="YYYY-MM-DD HH:mm:ss"
-        />
-      </ElFormItem>
-      <ElFormItem>
-        <ElButton @click="handleQuery">
-          <Icon class="mr-5px" icon="ep:search" />
-          搜索
-        </ElButton>
-        <ElButton @click="handleReset">
-          <Icon class="mr-5px" icon="ep:refresh" />
-          重置
-        </ElButton>
-        <ElButton
-          v-hasPermi="['lms:study-archive:export']"
-          :loading="exportLoading"
-          plain
-          type="success"
-          @click="handleExport"
-        >
-          <Icon class="mr-5px" icon="ep:download" />
-          导出
-        </ElButton>
-      </ElFormItem>
-    </ElForm>
-  </ContentWrap>
+    <ElTabs v-model="activeTab">
+      <!-- 选课记录 -->
+      <ElTabPane label="选课记录" name="enrollment">
+        <!-- 搜索 -->
+        <ElForm ref="queryFormRef" :inline="true" :model="queryParams" label-width="68px">
+          <ElFormItem label="学员姓名" prop="nickname">
+            <ElInput
+              v-model="queryParams.nickname"
+              class="!w-240px"
+              clearable
+              placeholder="请输入学员姓名"
+              @keyup.enter="handleQuery"
+            />
+          </ElFormItem>
+          <ElFormItem label="部门" prop="deptId">
+            <DeptSelect v-model="queryParams.deptId" class="!w-240px" />
+          </ElFormItem>
+          <ElFormItem v-if="checkPermi(['lms:course:query'])" label="课程" prop="courseId">
+            <CourseSelect v-model="queryParams.courseId" class="!w-240px" />
+          </ElFormItem>
+          <ElFormItem label="学习状态" prop="status">
+            <ElSelect
+              v-model="queryParams.status"
+              class="!w-240px"
+              clearable
+              placeholder="请选择学习状态"
+            >
+              <ElOption
+                v-for="dict in getIntDictOptions(DICT_TYPE.LMS_ENROLLMENT_STATUS)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem label="选课时间" prop="createTime">
+            <ElDatePicker
+              v-model="queryParams.createTime"
+              :default-time="DEFAULT_TIME_RANGE"
+              class="!w-240px"
+              end-placeholder="结束日期"
+              start-placeholder="开始日期"
+              type="daterange"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
+          </ElFormItem>
+          <ElFormItem label="完课时间" prop="finishTime">
+            <ElDatePicker
+              v-model="queryParams.finishTime"
+              :default-time="DEFAULT_TIME_RANGE"
+              class="!w-240px"
+              end-placeholder="结束日期"
+              start-placeholder="开始日期"
+              type="daterange"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton @click="handleQuery">
+              <Icon class="mr-5px" icon="ep:search" />
+              搜索
+            </ElButton>
+            <ElButton @click="handleReset">
+              <Icon class="mr-5px" icon="ep:refresh" />
+              重置
+            </ElButton>
+            <ElButton
+              v-hasPermi="['lms:study-archive:export']"
+              :loading="exportLoading"
+              plain
+              type="success"
+              @click="handleExport"
+            >
+              <Icon class="mr-5px" icon="ep:download" />
+              导出
+            </ElButton>
+          </ElFormItem>
+        </ElForm>
 
-  <!-- 列表 -->
-  <ContentWrap>
-    <ElTable v-loading="loading" :data="list">
-      <ElTableColumn label="学员" min-width="100" prop="nickname" />
-      <ElTableColumn align="center" label="部门" min-width="110" prop="deptName" />
-      <ElTableColumn label="课程" min-width="160" show-overflow-tooltip>
-        <template #default="{ row }">
-          <ElLink
-            v-if="checkPermi(['lms:study-archive:query'])"
-            type="primary"
-            underline="never"
-            @click="handleDetail(row)"
-          >
-            {{ row.courseName }}
-          </ElLink>
-          <span v-else>{{ row.courseName }}</span>
-        </template>
-      </ElTableColumn>
-      <ElTableColumn label="来源" min-width="140" show-overflow-tooltip>
-        <template #default="{ row }">
-          {{ row.planId ? row.planName || '培训计划' : '自主选课' }}
-        </template>
-      </ElTableColumn>
-      <ElTableColumn align="center" label="状态" width="90">
-        <template #default="{ row }">
-          <DictTag :type="DICT_TYPE.LMS_ENROLLMENT_STATUS" :value="row.status" />
-        </template>
-      </ElTableColumn>
-      <ElTableColumn label="进度" min-width="140">
-        <template #default="{ row }"><ElProgress :percentage="row.progress" /></template>
-      </ElTableColumn>
-      <ElTableColumn align="center" label="完成课时" width="90">
-        <template #default="{ row }">
-          <span v-if="row.lessonCount != null">
-            {{ row.finishedLessonCount }} / {{ row.lessonCount }}
-          </span>
-        </template>
-      </ElTableColumn>
-      <ElTableColumn align="center" label="有效时长" width="100">
-        <template #default="{ row }">
-          {{ row.effectiveDuration != null ? formatSeconds(row.effectiveDuration) : '' }}
-        </template>
-      </ElTableColumn>
-      <ElTableColumn
-        :formatter="dateTimeColumnFormatter"
-        align="center"
-        label="最近学习"
-        prop="lastStudyTime"
-        width="170"
-      />
-      <ElTableColumn align="center" fixed="right" label="操作" width="130">
-        <template #default="{ row }">
-          <template v-if="row.status !== LmsEnrollmentStatusEnum.WITHDRAWN">
-            <ElButton
-              v-if="!row.planId && row.status !== LmsEnrollmentStatusEnum.FINISHED"
-              v-hasPermi="['lms:study-archive:update']"
-              link
-              type="danger"
-              @click="handleWithdraw(row)"
-            >
-              退课
-            </ElButton>
-            <ElButton
-              v-if="row.status === LmsEnrollmentStatusEnum.FINISHED"
-              v-hasPermi="['lms:certificate:issue']"
-              link
-              type="primary"
-              @click="handleIssue(row)"
-            >
-              补发证书
-            </ElButton>
-          </template>
-        </template>
-      </ElTableColumn>
-    </ElTable>
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="queryParams.pageSize"
-      v-model:page="queryParams.pageNo"
-      :total="total"
-      @pagination="handleRefresh"
-    />
+        <!-- 列表 -->
+        <ElTable v-loading="loading" :data="list">
+          <ElTableColumn label="学员" min-width="100">
+            <template #default="{ row }">
+              <ElLink
+                v-if="row.userId"
+                type="primary"
+                underline="never"
+                @click="handleUserSummary(row.userId)"
+              >
+                {{ row.nickname }}
+              </ElLink>
+              <span v-else>{{ row.nickname }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn align="center" label="部门" min-width="110" prop="deptName" />
+          <ElTableColumn label="课程" min-width="160" show-overflow-tooltip>
+            <template #default="{ row }">
+              <ElLink
+                v-if="checkPermi(['lms:study-archive:query'])"
+                type="primary"
+                underline="never"
+                @click="handleDetail(row)"
+              >
+                {{ row.courseName }}
+              </ElLink>
+              <span v-else>{{ row.courseName }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="来源" min-width="140" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ row.planId ? row.planName || '培训计划' : '自主选课' }}
+            </template>
+          </ElTableColumn>
+          <ElTableColumn align="center" label="状态" width="90">
+            <template #default="{ row }">
+              <DictTag :type="DICT_TYPE.LMS_ENROLLMENT_STATUS" :value="row.status" />
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="进度" min-width="140">
+            <template #default="{ row }"><ElProgress :percentage="row.progress" /></template>
+          </ElTableColumn>
+          <ElTableColumn align="center" label="完成课时" width="90">
+            <template #default="{ row }">
+              <span v-if="row.lessonCount != null">
+                {{ row.finishedLessonCount }} / {{ row.lessonCount }}
+              </span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn align="center" label="有效时长" width="100">
+            <template #default="{ row }">
+              {{ row.effectiveDuration != null ? formatSeconds(row.effectiveDuration) : '' }}
+            </template>
+          </ElTableColumn>
+          <ElTableColumn
+            :formatter="dateTimeColumnFormatter"
+            align="center"
+            label="最近学习"
+            prop="lastStudyTime"
+            width="170"
+          />
+          <ElTableColumn
+            :formatter="dateTimeColumnFormatter"
+            align="center"
+            label="完课时间"
+            prop="finishTime"
+            width="170"
+          />
+          <ElTableColumn align="center" fixed="right" label="操作" width="130">
+            <template #default="{ row }">
+              <template v-if="row.status !== LmsEnrollmentStatusEnum.WITHDRAWN">
+                <ElButton
+                  v-if="!row.planId && row.status !== LmsEnrollmentStatusEnum.FINISHED"
+                  v-hasPermi="['lms:study-archive:update']"
+                  link
+                  type="danger"
+                  @click="handleWithdraw(row)"
+                >
+                  退课
+                </ElButton>
+                <ElButton
+                  v-if="row.status === LmsEnrollmentStatusEnum.FINISHED"
+                  v-hasPermi="['lms:certificate:issue']"
+                  link
+                  type="primary"
+                  @click="handleIssue(row)"
+                >
+                  补发证书
+                </ElButton>
+              </template>
+            </template>
+          </ElTableColumn>
+        </ElTable>
+        <!-- 分页 -->
+        <Pagination
+          v-model:limit="queryParams.pageSize"
+          v-model:page="queryParams.pageNo"
+          :total="total"
+          @pagination="handleRefresh"
+        />
+      </ElTabPane>
+      <!-- 课时观看明细 -->
+      <ElTabPane label="课时观看明细" lazy name="lesson">
+        <LessonRecordTab ref="lessonTabRef" @user-summary="handleUserSummary" />
+      </ElTabPane>
+    </ElTabs>
   </ContentWrap>
 
   <!-- 详情弹窗：课时学习明细 -->
   <LessonRecordDialog ref="recordDialogRef" @success="handleRefresh" />
+  <!-- 详情弹窗：学员学习总览 -->
+  <UserSummaryDialog ref="userSummaryRef" @success="handleSummarySuccess" />
 </template>

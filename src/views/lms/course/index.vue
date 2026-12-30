@@ -112,6 +112,8 @@ function handleCommand(command: string, row: LmsCourseRespVO) {
       return handleCopy(row)
     case 'handleDelete':
       return handleDelete(row.id)
+    case 'handleArchive':
+      return handleArchive(row.id)
     default:
       break
   }
@@ -127,6 +129,11 @@ async function handleCopy(row: LmsCourseRespVO) {
   await copyCourse(row.id)
   message.success('复制成功')
   await handleRefresh()
+}
+
+/** 查看课程的学习数据：跳转学习档案并按课程筛选 */
+function handleArchive(courseId: number) {
+  return push({ name: 'LmsStudyArchive', query: { courseId } })
 }
 
 /** 是否处于即将上线预告中：已发布、勾选预告，且未设置上架时间或未到上架时间 */
@@ -255,7 +262,19 @@ onMounted(handleQuery)
             </template>
           </ElTableColumn>
           <ElTableColumn align="center" label="学分" prop="credit" width="70" />
-          <ElTableColumn align="center" label="学习人次" prop="studentCount" width="90" />
+          <ElTableColumn align="center" label="学习人次" width="90">
+            <template #default="{ row }">
+              <ElLink
+                v-if="checkPermi(['lms:study-archive:query'])"
+                type="primary"
+                underline="never"
+                @click="handleArchive(row.id)"
+              >
+                {{ row.studentCount }}
+              </ElLink>
+              <span v-else>{{ row.studentCount }}</span>
+            </template>
+          </ElTableColumn>
           <ElTableColumn align="center" label="自主选课" width="90">
             <template #default="{ row }">{{ row.disableSelfLearning ? '禁止' : '允许' }}</template>
           </ElTableColumn>
@@ -310,6 +329,7 @@ onMounted(handleQuery)
                 <ElDropdown
                   v-if="
                     checkPermi(['lms:course:create']) ||
+                    checkPermi(['lms:study-archive:query']) ||
                     (row.status !== LmsCourseStatusEnum.PUBLISHED &&
                       checkPermi(['lms:course:delete']))
                   "
@@ -321,6 +341,12 @@ onMounted(handleQuery)
                     <ElDropdownMenu>
                       <ElDropdownItem v-if="checkPermi(['lms:course:create'])" command="handleCopy">
                         <Icon icon="ep:copy-document" />复制
+                      </ElDropdownItem>
+                      <ElDropdownItem
+                        v-if="checkPermi(['lms:study-archive:query'])"
+                        command="handleArchive"
+                      >
+                        <Icon icon="ep:data-analysis" />学习数据
                       </ElDropdownItem>
                       <ElDropdownItem
                         v-if="

@@ -2,12 +2,14 @@ import request from '@/config/axios'
 
 /** LMS 选课分页 Request VO */
 export interface LmsEnrollmentPageReqVO extends PageParam {
+  userId?: number // 学员用户编号
   nickname?: string // 学员昵称，模糊匹配
   deptId?: number // 部门编号，包含子部门
   courseId?: number // 课程编号
   planId?: number // 计划编号，0 表示自主选课
   status?: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
   createTime?: string[] // 选课时间
+  finishTime?: string[] // 完课时间
 }
 
 /** LMS 选课 Response VO */
@@ -33,9 +35,28 @@ export interface LmsEnrollmentRespVO {
   createTime: Date // 选课时间
 }
 
+/** LMS 学员学习总览 Response VO */
+export interface LmsEnrollmentUserSummaryRespVO {
+  userId: number // 学员用户编号
+  nickname?: string // 学员昵称
+  deptName?: string // 部门名称
+  totalCourseCount: number // 总选课数（不含退课）
+  finishedCourseCount: number // 已完课数
+  learningCourseCount: number // 学习中数
+  totalEffectiveDuration: number // 总有效学习时长，单位：秒
+}
+
 /** 查询选课分页 */
 export const getEnrollmentPage = async (params: LmsEnrollmentPageReqVO) => {
   return await request.get<PageResult<LmsEnrollmentRespVO>>({ url: '/lms/enrollment/page', params })
+}
+
+/** 查询学员学习总览 */
+export const getEnrollmentUserSummary = async (userId: number) => {
+  return await request.get<LmsEnrollmentUserSummaryRespVO>({
+    url: '/lms/enrollment/user-summary',
+    params: { userId }
+  })
 }
 
 /** 自主选课退课 */
