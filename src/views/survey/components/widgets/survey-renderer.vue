@@ -52,12 +52,15 @@ const props = withDefaults(
     maxUploadMb?: number // 单文件上限，单位 MB
     submitting?: boolean // 是否提交中
     submitText?: string // 提交按钮文案
+    showSaveDraft?: boolean // 是否展示「暂存草稿」
+    savingDraft?: boolean // 是否暂存中
   }>(),
   { mode: 'fill', submitText: '提交' }
 )
 
 const emit = defineEmits<{
   'page-change': [pageNo: number, pageCount: number]
+  'save-draft': [answers: SurveyAnswers]
   submit: [answers: SurveyAnswers]
   'update:modelValue': [answers: SurveyAnswers]
 }>()
@@ -262,10 +265,15 @@ async function handlePage(step: -1 | 1) {
 
 /** 提交 */
 function handleSubmit() {
-  if (props.submitting || !validate()) {
+  if (props.submitting || props.savingDraft || !validate()) {
     return
   }
   emit('submit', getAnswers())
+}
+
+/** 暂存草稿；允许未填完，不校验 */
+function handleSaveDraft() {
+  emit('save-draft', answers.value)
 }
 
 /** 外部更新答案 */
@@ -382,6 +390,16 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             {{ pageIndex + 1 }} / {{ pages.length }}
           </span>
           <button
+            v-if="showSaveDraft && editable"
+            type="button"
+            class="survey-button"
+            :disabled="savingDraft || submitting || uploading"
+            :aria-busy="savingDraft"
+            @click="handleSaveDraft"
+          >
+            {{ savingDraft ? '暂存中' : '暂存草稿' }}
+          </button>
+          <button
             v-if="!isLastPage"
             type="button"
             class="survey-button is-primary"
@@ -394,7 +412,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             v-else-if="editable"
             type="button"
             class="survey-button is-primary"
-            :disabled="submitting || uploading"
+            :disabled="submitting || uploading || savingDraft"
             :aria-busy="submitting || uploading"
             @click="handleSubmit"
           >
@@ -603,6 +621,8 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
   .survey-button {
     height: 44px;
     min-width: 0;
+    padding: 0 8px;
+    white-space: nowrap;
     flex: 1;
   }
 

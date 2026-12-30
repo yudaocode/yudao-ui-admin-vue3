@@ -100,6 +100,8 @@ function buildForm(data: SurveySettingRespVO) {
       ...collect,
       captchaEnabled: Boolean(collect.captchaEnabled),
       ownerMailEnabled: Boolean(collect.ownerMailEnabled),
+      tempSaveEnabled: Boolean(collect.tempSaveEnabled),
+      fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
       password: ''
     }
   }
@@ -200,7 +202,7 @@ async function handleSave() {
       :model="formData"
       :rules="formRules"
       :disabled="readonly"
-      label-width="110px"
+      label-width="150px"
       class="max-w-820px pb-72px"
     >
       <!-- 填写身份 -->
@@ -350,6 +352,27 @@ async function handleSave() {
         <span class="setting-tip ml-10px">
           {{ internal ? '员工已登录，不需要滑块验证' : '提交前拖动滑块，减少机器填写' }}
         </span>
+      </ElFormItem>
+
+      <!-- 暂存与回填 -->
+      <div class="mb-16px mt-26px text-14px font-600">暂存与回填</div>
+      <ElFormItem prop="collect.tempSaveEnabled">
+        <template #label>
+          <Tooltip
+            title="云端暂存续填"
+            message="填写者可以把未填完的内容暂存到云端，7 天内换设备继续填写；仅内部员工、外部白名单可开启"
+          />
+        </template>
+        <ElSwitch v-model="formData.collect.tempSaveEnabled" :disabled="!limitable" />
+      </ElFormItem>
+      <ElFormItem prop="collect.fillLastAnswer">
+        <template #label>
+          <Tooltip
+            title="自动回填上次答卷"
+            message="再次填写时，自动带出上次提交的有效答卷；仅内部员工、外部白名单的非匿名问卷可开启"
+          />
+        </template>
+        <ElSwitch v-model="formData.collect.fillLastAnswer" :disabled="!limitable || anonymous" />
       </ElFormItem>
 
       <!-- 提交之后 -->

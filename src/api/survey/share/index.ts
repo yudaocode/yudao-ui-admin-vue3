@@ -49,6 +49,13 @@ export interface SurveyShareSubmitReqVO extends SurveyShareGateReqVO {
   captchaVerification?: string // 滑块验证凭证
 }
 
+/** 答卷草稿暂存 Request VO */
+export interface SurveyShareDraftSaveReqVO extends SurveyShareGateReqVO {
+  version: number // 打开表单时的版本号
+  answers: SurveyAnswers // 答案，允许未填完
+  duration: number // 作答用时，单位秒
+}
+
 /** 查询公开问卷 */
 export const getSurveyShare = async (code: string) => {
   return await request.get<SurveyShareRespVO>({
@@ -108,6 +115,24 @@ export const submitSurveyShare = async (data: SurveyShareSubmitReqVO) => {
   return await request.post<SurveySubmitRespVO>({
     ...SHARE_REQUEST_CONFIG,
     url: '/survey/share/submit',
+    data
+  })
+}
+
+/** 云端暂存公开答卷草稿，仅外部白名单支持 */
+export const saveSurveyShareDraft = async (data: SurveyShareDraftSaveReqVO) => {
+  return await request.post<boolean>({
+    ...SHARE_REQUEST_CONFIG,
+    url: '/survey/share/save-draft',
+    data
+  })
+}
+
+/** 删除云端暂存的公开答卷草稿 */
+export const deleteSurveyShareDraft = async (data: SurveyShareGateReqVO) => {
+  return await request.post<boolean>({
+    ...SHARE_REQUEST_CONFIG,
+    url: '/survey/share/delete-draft',
     data
   })
 }

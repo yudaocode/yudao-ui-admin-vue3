@@ -1,7 +1,8 @@
-import type { SurveyAnswers, SurveyFormRespVO } from '@/api/survey/types'
+import type { SurveyAnswers, SurveyFormRespVO, SurveySchema } from '@/api/survey/types'
 
 import { useDebounceFn, useEventListener } from '@vueuse/core'
 
+import { SurveyDraftSourceEnum } from '@/utils/constants'
 import { isEmptyValue, parseSchema } from '@/views/survey/components/schema'
 import {
   createClientAnswerId,
@@ -14,11 +15,12 @@ import {
 
 const SAVE_DELAY = 500 // 停止输入后保存草稿的延迟，毫秒
 
-/** 填写过程：表单、答案、本地草稿与作答用时，公开填写与员工填写共用 */
+/** 填写过程：表单、答案、草稿恢复与作答用时，公开填写与员工填写共用 */
 export function useFill() {
   const form = shallowRef<SurveyFormRespVO>()
   const answers = shallowRef<SurveyAnswers>({})
-  const restored = ref(false) // 是否恢复了草稿
+  const restoredSource = ref<'' | 'cloud' | 'last_answer' | 'local'>('') // 已填内容的恢复来源，空表示没有恢复
+  const restored = computed(() => restoredSource.value !== '')
   const dirty = ref(false) // 是否有未提交的填写内容
 
   let draftKey = ''
@@ -31,7 +33,7 @@ export function useFill() {
     return baseDuration + Math.max(0, Math.round((Date.now() - startedAt) / 1000))
   }
 
-  /** 立即保存草稿 */
+  /** 立即保存草稿到本机 */
   function saveDraft() {
     if (!form.value || !dirty.value) {
       return
@@ -52,11 +54,43 @@ export function useFill() {
     clientAnswerId = createClientAnswerId()
     baseDuration = 0
     startedAt = Date.now()
-    restored.value = false
+    restoredSource.value = ''
     dirty.value = false
   }
 
-  /** 开始填写，有草稿时恢复 */
+  /** 恢复已填内容：依次取云端草稿、本机草稿、上次提交的答卷 */
+  function restore(data: SurveyFormRespVO, schema: SurveySchema) {
+    const prefill = restoreAnswers(schema, data.draftAnswers ?? {})
+    const prefilled = !isEmptyValue(prefill)
+    // 1. 云端草稿；同时覆盖本机草稿，避免两份内容不一致
+    if (prefilled && data.draftSource === SurveyDraftSourceEnum.DRAFT) {
+      answers.value = prefill
+      baseDuration = data.draftDuration || 0
+      restoredSource.value = 'cloud'
+      dirty.value = true
+      saveDraft()
+      return
+    }
+    // 2. 本机草稿
+    const draft = readDraft(draftKey)
+    if (draft) {
+      clientAnswerId = draft.clientAnswerId
+      baseDuration = draft.duration || 0
+      answers.value = restoreAnswers(schema, draft.answers)
+      if (!isEmptyValue(answers.value)) {
+        restoredSource.value = 'local'
+        dirty.value = true
+        return
+      }
+    }
+    // 3. 上次提交的答卷；修改前不算未提交的内容，离开时不提醒
+    if (prefilled && data.draftSource === SurveyDraftSourceEnum.LAST_ANSWER) {
+      answers.value = prefill
+      restoredSource.value = 'last_answer'
+    }
+  }
+
+  /** 开始填写，有草稿或上次答卷时恢复 */
   function start(data: SurveyFormRespVO, key: string) {
     // 更换填写身份时，先保存原身份的草稿
     saveDraft()
@@ -64,15 +98,8 @@ export function useFill() {
     const schema = parseSchema(data.schema)
     resetSession()
     form.value = { ...data, schema }
-    const draft = readDraft(key)
-    answers.value = draft ? restoreAnswers(schema, draft.answers) : {}
-    if (!draft) {
-      return
-    }
-    clientAnswerId = draft.clientAnswerId
-    baseDuration = draft.duration || 0
-    restored.value = !isEmptyValue(answers.value)
-    dirty.value = restored.value
+    answers.value = {}
+    restore(data, schema)
   }
 
   /** 保存草稿并清空当前填写，切换问卷时使用 */
@@ -112,13 +139,20 @@ export function useFill() {
     answers.value = {}
   }
 
+  /** 组装云端暂存内容 */
+  function getDraftData(data: SurveyAnswers) {
+    return {
+      version: form.value!.version,
+      answers: data,
+      duration: getDuration()
+    }
+  }
+
   /** 组装提交内容 */
   function getSubmitData(data: SurveyAnswers) {
     return {
       clientAnswerId,
-      version: form.value!.version,
-      answers: data,
-      duration: getDuration()
+      ...getDraftData(data)
     }
   }
 
@@ -148,6 +182,7 @@ export function useFill() {
     form,
     answers,
     restored,
+    restoredSource,
     dirty,
     start,
     replaceForm,
@@ -156,6 +191,7 @@ export function useFill() {
     restart,
     clear,
     saveDraft,
+    getDraftData,
     getSubmitData,
     finish
   }

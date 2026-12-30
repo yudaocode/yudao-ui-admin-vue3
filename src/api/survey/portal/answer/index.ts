@@ -19,6 +19,14 @@ export interface SurveyPortalSubmitReqVO {
   duration: number // 作答用时，单位秒
 }
 
+/** 我的问卷草稿暂存 Request VO */
+export interface SurveyPortalDraftSaveReqVO {
+  surveyId: number // 问卷编号
+  version: number // 打开表单时的版本号
+  answers: SurveyAnswers // 答案，允许未填完
+  duration: number // 作答用时，单位秒
+}
+
 /** 我的答卷 Response VO */
 export interface SurveyPortalAnswerRespVO {
   clientAnswerId: string // 提交标识
@@ -50,6 +58,19 @@ export const getPortalAnswerQuota = async (id: number) => {
 /** 提交内部答卷 */
 export const submitPortalAnswer = async (data: SurveyPortalSubmitReqVO) => {
   return await request.post<SurveySubmitRespVO>({ url: '/survey/portal/answer/submit', data })
+}
+
+/** 云端暂存内部问卷草稿 */
+export const savePortalAnswerDraft = async (data: SurveyPortalDraftSaveReqVO) => {
+  return await request.post<boolean>({ url: '/survey/portal/answer/save-draft', data })
+}
+
+/** 删除云端暂存的内部问卷草稿 */
+export const deletePortalAnswerDraft = async (surveyId: number) => {
+  return await request.delete<boolean>({
+    url: '/survey/portal/answer/delete-draft',
+    params: { surveyId }
+  })
 }
 
 /** 查询我的答卷列表 */

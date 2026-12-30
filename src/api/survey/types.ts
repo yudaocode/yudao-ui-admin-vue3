@@ -189,6 +189,10 @@ export interface SurveyFormRespVO {
   quotas: SurveyQuotaRespVO[] // 名额余量
   serverTime: number // 服务端时间，毫秒时间戳
   maxUploadMb: number // 单文件上传上限，单位 MB
+  tempSaveEnabled?: boolean // 是否支持云端暂存
+  draftAnswers?: SurveyAnswers | null // 预填答案，没有时为空
+  draftSource?: string | null // 预填答案的来源，参见 SurveyDraftSourceEnum 枚举
+  draftDuration?: number | null // 云端暂存时已累计的作答用时，单位秒
 }
 
 /** 名额余量 Response VO */

@@ -167,6 +167,8 @@ export interface SurveySettingCollectVO {
   resultMessage?: string // 提交成功提示
   redirectUrl?: string // 跳转地址
   ownerMailEnabled: boolean // 是否邮件通知负责人
+  tempSaveEnabled: boolean // 是否允许云端暂存续填
+  fillLastAnswer: boolean // 再次填写时，是否自动回填上次提交的答卷
 }
 
 /** 投放渠道 */

@@ -4,8 +4,10 @@ import type { SurveyAnswers, SurveySubmitRespVO } from '@/api/survey/types'
 
 import { updateFile } from '@/api/infra/file'
 import {
+  deletePortalAnswerDraft,
   getPortalAnswerForm,
   getPortalAnswerQuota,
+  savePortalAnswerDraft,
   submitPortalAnswer
 } from '@/api/survey/portal/answer'
 import { getAreaTree } from '@/api/system/area'
@@ -31,12 +33,23 @@ const id = parseId(route.query.id)
 
 const loading = ref(true)
 const submitting = ref(false)
+const savingDraft = ref(false)
 const result = shallowRef<SurveySubmitRespVO>()
 const rendererKey = ref(0) // 更换版本或重新填写时重建渲染器
 const rendererRef = ref<InstanceType<typeof SurveyRenderer>>()
 
-const { form, answers, dirty, restored, start, replaceForm, updateQuotas, updateAnswers, ...fill } =
-  useFill()
+const {
+  form,
+  answers,
+  dirty,
+  restored,
+  restoredSource,
+  start,
+  replaceForm,
+  updateQuotas,
+  updateAnswers,
+  ...fill
+} = useFill()
 
 /** 加载表单 */
 async function loadForm() {
@@ -92,8 +105,22 @@ async function handleSubmit(data: SurveyAnswers) {
   }
 }
 
-/** 重新填写 */
-function handleRestart() {
+/** 暂存草稿到云端 */
+async function handleSaveDraft(data: SurveyAnswers) {
+  savingDraft.value = true
+  try {
+    await savePortalAnswerDraft({ surveyId: id!, ...fill.getDraftData(data) })
+    message.success('草稿已暂存到云端，换设备登录可继续填写')
+  } finally {
+    savingDraft.value = false
+  }
+}
+
+/** 重新填写；云端草稿删除失败时保留已填内容，避免下次打开又恢复 */
+async function handleRestart() {
+  if (form.value?.tempSaveEnabled) {
+    await deletePortalAnswerDraft(id!)
+  }
   fill.restart()
   rendererKey.value++
 }
@@ -129,7 +156,12 @@ onMounted(loadForm)
       </SurveySubmitResult>
     </SurveyPageShell>
     <SurveyPageShell v-else-if="form" embedded :survey-style="form.schema.style">
-      <SurveyRestoredTip v-if="restored" @close="restored = false" @restart="handleRestart" />
+      <SurveyRestoredTip
+        v-if="restored"
+        :source="restoredSource"
+        @close="restoredSource = ''"
+        @restart="handleRestart"
+      />
       <SurveyRenderer
         ref="rendererRef"
         :key="rendererKey"
@@ -143,9 +175,12 @@ onMounted(loadForm)
         :server-time="form.serverTime"
         :max-upload-mb="form.maxUploadMb"
         :submitting="submitting"
+        :show-save-draft="Boolean(form.tempSaveEnabled)"
+        :saving-draft="savingDraft"
         :upload-file="handleUpload"
         :load-area-tree="getAreaTree"
         @update:model-value="updateAnswers"
+        @save-draft="handleSaveDraft"
         @submit="handleSubmit"
       />
     </SurveyPageShell>

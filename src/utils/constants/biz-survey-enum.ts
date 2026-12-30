@@ -227,6 +227,12 @@ export const SurveySubmitOutcomeEnum = {
   DUPLICATED: 3 // 重复提交
 } as const
 
+/** 填报表单的预填答案来源 */
+export const SurveyDraftSourceEnum = {
+  DRAFT: 'draft', // 云端暂存草稿
+  LAST_ANSWER: 'last_answer' // 上次已提交答卷
+} as const
+
 /** 公开查询的字段权限 */
 export const SurveyShareQueryFieldPermissionEnum = {
   HIDDEN: 0, // 隐藏

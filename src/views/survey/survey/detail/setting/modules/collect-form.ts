@@ -14,7 +14,10 @@ export interface SurveyCollectLinkageForm {
   accessMode: number // 访问模式，参见 SurveyAccessModeEnum 枚举
   respondentScope: number | null // 内部投放范围，参见 SurveyRespondentScopeEnum 枚举；非内部员工模式为空
   perRespondentLimit: number | null // 每人限填次数，空表示不限
-  collect: Pick<SurveySettingCollectVO, 'ipLimitCount' | 'ipLimitPeriod' | 'resultType'> // 收集设置
+  collect: Pick<
+    SurveySettingCollectVO,
+    'fillLastAnswer' | 'ipLimitCount' | 'ipLimitPeriod' | 'resultType' | 'tempSaveEnabled'
+  > // 收集设置
 }
 
 /** 访问模式能否识别填写者 */
@@ -47,7 +50,13 @@ export function applyAccessModeDefaults(form: SurveyCollectLinkageForm) {
   const internal = form.accessMode === SurveyAccessModeEnum.PRIVATE
   const oldInternal = form.respondentScope !== null // 只有内部问卷有投放范围
   form.respondentScope = internal ? SurveyRespondentScopeEnum.ALL : null
-  form.perRespondentLimit = isIdentifiedAccessMode(form.accessMode) ? 1 : null
+  const identified = isIdentifiedAccessMode(form.accessMode)
+  form.perRespondentLimit = identified ? 1 : null
+  if (!identified) {
+    // 无法识别填写者，不能暂存与回填
+    form.collect.tempSaveEnabled = false
+    form.collect.fillLastAnswer = false
+  }
   if (internal) {
     // 同一出口 IP 会有多名员工
     applyIpLimit(form.collect, false)

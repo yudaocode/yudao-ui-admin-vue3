@@ -4,10 +4,12 @@ import type { SurveyShareGateReqVO, SurveyShareRespVO } from '@/api/survey/share
 import type { SurveyAnswers, SurveySubmitRespVO } from '@/api/survey/types'
 
 import {
+  deleteSurveyShareDraft,
   getShareAreaTree,
   getSurveyShare,
   getSurveyShareForm,
   getSurveyShareQuota,
+  saveSurveyShareDraft,
   submitSurveyShare,
   uploadSurveyShareFile
 } from '@/api/survey/share'
@@ -75,6 +77,7 @@ const closed = reactive({
   description: ''
 })
 const submitting = ref(false)
+const savingDraft = ref(false)
 const result = shallowRef<SurveySubmitRespVO>()
 const rendererKey = ref(0) // 更换版本或重新填写时重建渲染器
 const rendererRef = ref<InstanceType<typeof SurveyRenderer>>()
@@ -85,8 +88,17 @@ let ticket = '' // 链接自带的专属凭证，无效时清空
 let formIdentity = '' // 当前表单所属的身份
 let formDraftKey = '' // 当前表单的草稿键
 
-const { form, answers, restored, start, replaceForm, updateQuotas, updateAnswers, ...fill } =
-  useFill()
+const {
+  form,
+  answers,
+  restored,
+  restoredSource,
+  start,
+  replaceForm,
+  updateQuotas,
+  updateAnswers,
+  ...fill
+} = useFill()
 
 const pageStyle = computed(() => form.value?.schema.style ?? info.value?.style)
 
@@ -278,7 +290,7 @@ async function submit(captchaVerification?: string) {
   }
 }
 
-/** 处理提交失败；已填内容始终保留 */
+/** 处理提交、暂存失败；已填内容始终保留 */
 async function handleSubmitError(error: unknown) {
   const currentGate = gate.value
   const text = getErrorMessage(error, '网络异常，已填内容保留在本页，请稍后重试')
@@ -302,8 +314,42 @@ async function handleSubmitError(error: unknown) {
   }
 }
 
-/** 重新填写 */
-function handleRestart() {
+/** 暂存草稿到云端 */
+async function handleSaveDraft(data: SurveyAnswers) {
+  const currentGate = gate.value
+  savingDraft.value = true
+  try {
+    await saveSurveyShareDraft({ ...currentGate, ...fill.getDraftData(data) })
+    if (gate.value === currentGate) {
+      message.success('草稿已暂存到云端，换设备登录可继续填写')
+    }
+  } catch (error) {
+    if (gate.value === currentGate) {
+      await handleSubmitError(error)
+    }
+  } finally {
+    if (gate.value === currentGate) {
+      savingDraft.value = false
+    }
+  }
+}
+
+/** 重新填写；云端草稿删除失败时保留已填内容，避免下次打开又恢复 */
+async function handleRestart() {
+  const currentGate = gate.value
+  if (form.value?.tempSaveEnabled) {
+    try {
+      await deleteSurveyShareDraft(currentGate)
+    } catch (error) {
+      if (gate.value === currentGate) {
+        await handleSubmitError(error)
+      }
+      return
+    }
+    if (gate.value !== currentGate) {
+      return
+    }
+  }
   fill.restart()
   rendererKey.value++
 }
@@ -332,6 +378,7 @@ async function initialize() {
   gateLoading.value = false
   failure.value = ''
   submitting.value = false
+  savingDraft.value = false
   stage.value = 'loading'
   // 专属凭证等同身份，移出地址栏，避免随截图或转发泄露；刷新页面时从历史状态读取
   if (query.value[SurveyShareParamEnum.CREDENTIAL]) {
@@ -395,7 +442,12 @@ onMounted(initialize)
       :color="pageStyle?.primaryColor ?? '#1677FF'"
     />
     <template v-else-if="form">
-      <SurveyRestoredTip v-if="restored" @close="restored = false" @restart="handleRestart" />
+      <SurveyRestoredTip
+        v-if="restored"
+        :source="restoredSource"
+        @close="restoredSource = ''"
+        @restart="handleRestart"
+      />
       <SurveyRenderer
         ref="rendererRef"
         :key="rendererKey"
@@ -409,10 +461,13 @@ onMounted(initialize)
         :server-time="form.serverTime"
         :max-upload-mb="form.maxUploadMb"
         :submitting="submitting"
+        :show-save-draft="Boolean(form.tempSaveEnabled)"
+        :saving-draft="savingDraft"
         :upload-file="handleUpload"
         :load-area-tree="getShareAreaTree"
         @update:model-value="updateAnswers"
         @page-change="handlePageChange"
+        @save-draft="handleSaveDraft"
         @submit="handleSubmit"
       />
     </template>
