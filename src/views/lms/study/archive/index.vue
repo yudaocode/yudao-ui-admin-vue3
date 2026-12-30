@@ -22,6 +22,7 @@ import { AssignCourseForm } from '@/views/lms/study/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
 import DeadlineForm from './modules/deadline-form.vue'
+import DeptMatrixTab from './modules/dept-matrix-tab.vue'
 import LessonRecordDialog from './modules/lesson-record-dialog.vue'
 import LessonRecordTab from './modules/lesson-record-tab.vue'
 import UserSummaryDialog from './modules/user-summary-dialog.vue'
@@ -31,7 +32,7 @@ defineOptions({ name: 'LmsStudyArchive' })
 const message = useMessage()
 const route = useRoute()
 
-const activeTab = ref('enrollment') // 当前标签页：enrollment 选课记录，lesson 课时观看明细
+const activeTab = ref('enrollment') // 当前标签页：enrollment 选课记录，lesson 观看明细，matrix 进度矩阵
 const loading = ref(true)
 const exportLoading = ref(false)
 const total = ref(0)
@@ -51,6 +52,7 @@ const queryFormRef = ref<FormInstance>()
 const recordDialogRef = ref<InstanceType<typeof LessonRecordDialog>>()
 const userSummaryRef = ref<InstanceType<typeof UserSummaryDialog>>()
 const lessonTabRef = ref<InstanceType<typeof LessonRecordTab>>()
+const matrixTabRef = ref<InstanceType<typeof DeptMatrixTab>>()
 const assignFormRef = ref<InstanceType<typeof AssignCourseForm>>()
 const deadlineFormRef = ref<InstanceType<typeof DeadlineForm>>()
 
@@ -88,9 +90,18 @@ function handleUserSummary(userId: number) {
   userSummaryRef.value?.open(userId)
 }
 
-/** 学员总览中核销课时后，刷新两个标签页的列表 */
+/** 学员总览中核销课时后，刷新各标签页的列表 */
 async function handleSummarySuccess() {
-  await Promise.all([handleRefresh(), lessonTabRef.value?.handleRefresh()])
+  await Promise.all([
+    handleRefresh(),
+    lessonTabRef.value?.handleRefresh(),
+    matrixTabRef.value?.handleRefresh()
+  ])
+}
+
+/** 课时学习明细中核销或重置后，刷新选课记录与进度矩阵 */
+async function handleRecordSuccess() {
+  await Promise.all([handleRefresh(), matrixTabRef.value?.handleRefresh()])
 }
 
 /** 指派学员，默认带上当前筛选的课程 */
@@ -420,11 +431,19 @@ onMounted(async () => {
       <ElTabPane label="课时观看明细" lazy name="lesson">
         <LessonRecordTab ref="lessonTabRef" @user-summary="handleUserSummary" />
       </ElTabPane>
+      <!-- 部门进度矩阵 -->
+      <ElTabPane label="部门进度矩阵" lazy name="matrix">
+        <DeptMatrixTab
+          ref="matrixTabRef"
+          @lesson-detail="handleDetail"
+          @user-summary="handleUserSummary"
+        />
+      </ElTabPane>
     </ElTabs>
   </ContentWrap>
 
   <!-- 详情弹窗：课时学习明细 -->
-  <LessonRecordDialog ref="recordDialogRef" @success="handleRefresh" />
+  <LessonRecordDialog ref="recordDialogRef" @success="handleRecordSuccess" />
   <!-- 详情弹窗：学员学习总览 -->
   <UserSummaryDialog ref="userSummaryRef" @success="handleSummarySuccess" />
   <!-- 表单弹窗：指派学员 -->

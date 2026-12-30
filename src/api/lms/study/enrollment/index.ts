@@ -53,6 +53,47 @@ export interface LmsEnrollmentResetReqVO {
   ids: number[] // 选课编号数组
 }
 
+/** LMS 部门学习进度矩阵分页 Request VO */
+export interface LmsEnrollmentMatrixPageReqVO extends PageParam {
+  deptId?: number // 部门编号，包含子部门
+  nickname?: string // 学员昵称，模糊匹配
+  courseIds?: number[] // 课程编号数组，为空时展示热门前 10 门已发布课程
+}
+
+/** LMS 部门学习进度矩阵课程列 VO */
+export interface LmsEnrollmentMatrixCourseVO {
+  id: number // 课程编号
+  name: string // 课程名称
+  lessonCount: number // 课时总数
+}
+
+/** LMS 部门学习进度矩阵单元格 VO */
+export interface LmsEnrollmentMatrixCellVO {
+  enrollmentId: number // 选课编号
+  status: number // 选课状态，参见 LmsEnrollmentStatusEnum 枚举
+  progress: number // 学习进度，单位：%
+  finishedLessonCount: number // 完成课时数
+  lessonCount: number // 课时总数
+}
+
+/** LMS 部门学习进度矩阵行 VO */
+export interface LmsEnrollmentMatrixRowVO {
+  userId: number // 学员用户编号
+  nickname: string // 学员昵称
+  deptName?: string // 部门名称
+  enrolledCourseCount: number // 已选课程数
+  finishedCourseCount: number // 已完课程数
+  avgProgress: number // 平均进度，单位：%
+  courseProgressMap: Record<number, LmsEnrollmentMatrixCellVO> // 课程编号与学习进度的映射，未选课时不存在
+}
+
+/** LMS 部门学习进度矩阵 Response VO */
+export interface LmsEnrollmentMatrixRespVO {
+  courses: LmsEnrollmentMatrixCourseVO[] // 课程列
+  list: LmsEnrollmentMatrixRowVO[] // 学员行
+  total: number // 学员总数
+}
+
 /** LMS 学员学习总览 Response VO */
 export interface LmsEnrollmentUserSummaryRespVO {
   userId: number // 学员用户编号
@@ -75,6 +116,19 @@ export const getEnrollmentUserSummary = async (userId: number) => {
     url: '/lms/enrollment/user-summary',
     params: { userId }
   })
+}
+
+/** 查询部门学习进度矩阵分页 */
+export const getEnrollmentMatrixPage = async (params: LmsEnrollmentMatrixPageReqVO) => {
+  return await request.get<LmsEnrollmentMatrixRespVO>({
+    url: '/lms/enrollment/matrix-page',
+    params
+  })
+}
+
+/** 导出部门学习进度矩阵 Excel */
+export const exportEnrollmentMatrix = async (params: LmsEnrollmentMatrixPageReqVO) => {
+  return await request.download<Blob>({ url: '/lms/enrollment/export-matrix-excel', params })
 }
 
 /** 单课程批量指派学员，返回新指派人数 */
