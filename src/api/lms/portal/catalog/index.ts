@@ -58,6 +58,7 @@ export interface LmsPortalPlanCatalogRespVO {
   startTime: Date // 开始时间
   endTime: Date // 结束时间
   enrollEndTime: Date // 报名截止时间
+  allowLateEnroll?: boolean // 开班后是否允许延迟报名
   maxCount: number // 名额上限，0 表示不限
   enrolledCount: number // 已占名额人数
   planUserStatus?: number // 本人学员状态，参见 LmsPlanUserStatusEnum 枚举，为空表示未报名

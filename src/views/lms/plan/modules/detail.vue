@@ -3,7 +3,7 @@
 import type { LmsPlanRespVO } from '@/api/lms/plan'
 
 import { getPlan } from '@/api/lms/plan'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, LmsPlanJoinModeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import PlanCourse from './course.vue'
@@ -94,8 +94,20 @@ defineExpose({ open })
               {{ detailData.ownerUserNickname }}
               <template v-if="detailData.deptName">（{{ detailData.deptName }}）</template>
             </ElDescriptionsItem>
-            <ElDescriptionsItem :span="2" label="必修课按序">
+            <ElDescriptionsItem :span="2" label="协作者/助教">
+              {{ detailData.assistantUserNicknames?.join('、') }}
+            </ElDescriptionsItem>
+            <ElDescriptionsItem
+              :span="detailData.joinMode === LmsPlanJoinModeEnum.ASSIGN ? 2 : 1"
+              label="必修课按序"
+            >
               {{ detailData.enforceCourseOrder ? '是' : '否' }}
+            </ElDescriptionsItem>
+            <ElDescriptionsItem
+              v-if="detailData.joinMode !== LmsPlanJoinModeEnum.ASSIGN"
+              label="开班后补报名"
+            >
+              {{ detailData.allowLateEnroll ? '允许' : '禁止' }}
             </ElDescriptionsItem>
             <ElDescriptionsItem :span="2" label="简介">
               {{ detailData.description }}

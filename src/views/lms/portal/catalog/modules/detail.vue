@@ -37,7 +37,15 @@ const plan = ref<LmsPortalPlanCatalogRespVO>()
 
 const canEnroll = computed(() => {
   const data = plan.value
-  if (!data || Date.now() > Number(data.enrollEndTime)) {
+  if (!data) {
+    return false
+  }
+  // 不允许开班后补报名时，报名截止取开始时间与报名截止时间中较早的一个
+  const startTime = Number(data.startTime)
+  const enrollEndTime = Number(data.enrollEndTime)
+  const enrollDeadline =
+    data.allowLateEnroll === false && startTime < enrollEndTime ? startTime : enrollEndTime
+  if (Date.now() > enrollDeadline) {
     return false
   }
   return data.planUserStatus == null || data.planUserStatus === LmsPlanUserStatusEnum.QUIT
@@ -281,6 +289,9 @@ defineExpose({ openCourse, openPlan })
           </ElDescriptionsItem>
           <ElDescriptionsItem label="报名截止">
             {{ formatDateTime(plan.enrollEndTime) }}
+            <ElTag v-if="plan.allowLateEnroll === false" class="ml-8px" size="small" type="warning">
+              开班后停止报名
+            </ElTag>
           </ElDescriptionsItem>
           <ElDescriptionsItem label="已报名">
             {{ plan.enrolledCount }} / {{ plan.maxCount || '不限' }}

@@ -23,6 +23,7 @@ export interface LmsPlanSaveReqVO {
   endTime: Date // 结束时间
   joinMode: number // 入班方式，参见 LmsPlanJoinModeEnum 枚举
   enrollEndTime?: Date // 报名截止时间，为空时使用结束时间
+  allowLateEnroll?: boolean // 开班后是否允许延迟报名
   maxCount: number // 名额上限，0 表示不限
   scopeType: number // 人群范围，参见 LmsPlanScopeTypeEnum 枚举
   scopeIds?: number[] // 部门或岗位编号列表
@@ -30,6 +31,7 @@ export interface LmsPlanSaveReqVO {
   certificateTemplateId: number // 结业证书模板编号，0 表示不发证
   certificateValidDays: number // 结业证书有效天数，0 表示永久有效
   ownerUserId?: number // 负责人用户编号，为空时使用当前用户
+  assistantUserIds?: number[] // 协作者/助教用户编号数组
 }
 
 /** LMS 培训计划 Response VO */
@@ -50,6 +52,7 @@ export interface LmsPlanRespVO {
   publishTime?: Date // 发布时间
   joinMode: number // 入班方式，参见 LmsPlanJoinModeEnum 枚举
   enrollEndTime?: Date // 报名截止时间
+  allowLateEnroll: boolean // 开班后是否允许延迟报名
   maxCount: number // 名额上限
   enrolledCount: number // 已占名额人数
   scopeType: number // 人群范围，参见 LmsPlanScopeTypeEnum 枚举
@@ -60,6 +63,8 @@ export interface LmsPlanRespVO {
   sourcePlanId?: number // 来源计划编号
   ownerUserId: number // 负责人用户编号
   ownerUserNickname?: string // 负责人昵称
+  assistantUserIds?: number[] // 协作者/助教用户编号数组
+  assistantUserNicknames?: string[] // 协作者/助教昵称数组
   deptId: number // 归属部门编号
   deptName?: string // 归属部门名称
   createTime: Date // 创建时间

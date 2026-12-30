@@ -42,13 +42,15 @@ const defaultData: Partial<LmsPlanSaveReqVO> = {
   endTime: undefined,
   joinMode: LmsPlanJoinModeEnum.ASSIGN,
   enrollEndTime: undefined,
+  allowLateEnroll: true,
   maxCount: 0,
   scopeType: LmsPlanScopeTypeEnum.ALL,
   scopeIds: [],
   enforceCourseOrder: false,
   certificateTemplateId: 0,
   certificateValidDays: 0,
-  ownerUserId: undefined
+  ownerUserId: undefined,
+  assistantUserIds: []
 }
 const formData = ref<Partial<LmsPlanSaveReqVO>>(cloneDeep(defaultData))
 const isScoped = computed(
@@ -112,7 +114,12 @@ async function open(id?: number) {
     }
     locked.value = plan.status !== LmsPlanStatusEnum.DRAFT
     // 分类为 0 表示未分类，回显时置空
-    formData.value = { ...plan, categoryId: plan.categoryId === 0 ? undefined : plan.categoryId }
+    formData.value = {
+      ...plan,
+      categoryId: plan.categoryId === 0 ? undefined : plan.categoryId,
+      allowLateEnroll: plan.allowLateEnroll ?? true,
+      assistantUserIds: plan.assistantUserIds ?? []
+    }
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -276,6 +283,22 @@ defineExpose({ open })
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
+          <ElFormItem label="协作者/助教" prop="assistantUserIds">
+            <template #label>
+              <Tooltip
+                message="协作者可协同管理该计划下的授课考勤、作业批改与课程问答"
+                title="协作者/助教"
+              />
+            </template>
+            <UserSelect
+              v-model="formData.assistantUserIds"
+              class="!w-full"
+              multiple
+              placeholder="请选择协作者/助教（支持多选）"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
           <ElFormItem label="人群范围" prop="scopeType">
             <template #label>
               <Tooltip message="选择指定学员时，计划发布后在学员名单中指派" title="人群范围" />
@@ -320,6 +343,13 @@ defineExpose({ open })
           <ElFormItem label="学习规则">
             <ElCheckbox v-model="formData.enforceCourseOrder" :disabled="locked">
               必修课按顺序解锁
+            </ElCheckbox>
+            <ElCheckbox
+              v-if="formData.joinMode !== LmsPlanJoinModeEnum.ASSIGN"
+              v-model="formData.allowLateEnroll"
+              title="开启后报名截止前均可报名；关闭后到开始时间即停止自主报名，已发布的计划也可调整"
+            >
+              开班后允许补报名
             </ElCheckbox>
           </ElFormItem>
         </ElCol>

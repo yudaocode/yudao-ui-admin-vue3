@@ -47,6 +47,15 @@ export interface LmsCertificateIssueReqVO {
   sourceId: number // 来源编号：课程证书为选课编号，计划证书为计划学员编号
 }
 
+/** LMS 计划批量发证 Response VO */
+export interface LmsCertificateBatchIssueRespVO {
+  totalCount: number // 结业学员总数
+  successCount: number // 本次新颁发成功数
+  skipCount: number // 已颁发跳过数
+  failureCount: number // 颁发失败数
+  failureReasons?: string[] // 失败明细
+}
+
 /** LMS 证书撤销 Request VO */
 export interface LmsCertificateRevokeReqVO {
   id: number // 证书编号
@@ -75,6 +84,14 @@ export const getCertificatePage = async (params: LmsCertificatePageReqVO) => {
 /** 补发证书 */
 export const issueCertificate = async (data: LmsCertificateIssueReqVO) => {
   return await request.post<number>({ url: '/lms/certificate/issue', data })
+}
+
+/** 为计划下全部已结业且未发证的学员批量颁发结业证书 */
+export const batchIssuePlanCertificates = async (planId: number) => {
+  return await request.post<LmsCertificateBatchIssueRespVO>({
+    url: '/lms/certificate/batch-issue-plan',
+    params: { planId }
+  })
 }
 
 /** 撤销证书 */

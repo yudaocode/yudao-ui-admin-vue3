@@ -6,7 +6,9 @@ import type { LmsPlanRespVO } from '@/api/lms/plan'
 import type { LmsPlanUserPageReqVO, LmsPlanUserRespVO } from '@/api/lms/plan/user'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { issueCertificate } from '@/api/lms/certificate/record'
+import { ElMessageBox } from 'element-plus'
+
+import { batchIssuePlanCertificates, issueCertificate } from '@/api/lms/certificate/record'
 import { assignPlanUser, getPlanUserPage, urgePlanUser } from '@/api/lms/plan/user'
 import {
   DICT_TYPE,
@@ -30,6 +32,7 @@ const emit = defineEmits<{ change: [] }>()
 const message = useMessage()
 
 const loading = ref(false)
+const batchIssueLoading = ref(false)
 const total = ref(0)
 const list = ref<LmsPlanUserRespVO[]>([])
 const checkedRows = ref<LmsPlanUserRespVO[]>([])
@@ -130,6 +133,32 @@ async function handleIssue(row: LmsPlanUserRespVO) {
   message.success('补发成功')
 }
 
+/** 批量颁发结业证书，并展示处理结果 */
+async function handleBatchIssue() {
+  try {
+    await message.confirm('确认为该计划下全部已结业且未发证的学员一键批量颁发结业证书？')
+  } catch {
+    return
+  }
+  batchIssueLoading.value = true
+  try {
+    const res = await batchIssuePlanCertificates(props.plan.id)
+    await handleRefresh()
+    const summary =
+      `共处理 ${res.totalCount} 名结业学员：本次新发 ${res.successCount} 张，` +
+      `已发跳过 ${res.skipCount} 张，失败 ${res.failureCount} 张`
+    const reasons = res.failureReasons ?? []
+    // 失败明细逐条换行展示；用 VNode 渲染文本，避免拼接 HTML
+    ElMessageBox.alert(
+      h('div', [h('div', summary), ...reasons.map((reason) => h('div', `· ${reason}`))]),
+      '批量发证结果',
+      { type: res.failureCount ? 'warning' : 'success' }
+    ).catch(() => undefined)
+  } finally {
+    batchIssueLoading.value = false
+  }
+}
+
 /** 初始化 */
 onMounted(handleQuery)
 </script>
@@ -186,6 +215,18 @@ onMounted(handleQuery)
       >
         <Icon class="mr-5px" icon="ep:bell" />
         催学
+      </ElButton>
+      <ElButton
+        v-if="plan.certificateTemplateId > 0"
+        v-hasPermi="['lms:certificate:issue']"
+        :loading="batchIssueLoading"
+        data-testid="lms-plan-batch-issue-btn"
+        plain
+        type="success"
+        @click="handleBatchIssue"
+      >
+        <Icon class="mr-5px" icon="ep:medal" />
+        批量发证
       </ElButton>
     </ElFormItem>
   </ElForm>
