@@ -117,6 +117,31 @@ export function isRichText(html?: string): boolean {
   return /<[a-zA-Z][^>]*>/.test(html ?? '')
 }
 
+/** 是否支持设置必填；公式自动计算，不需要填写 */
+export function isRequiredSupported(type: string): boolean {
+  return isAnswerable(type) && type !== SurveyQuestionTypeEnum.FORMULA
+}
+
+/** 批量设置必填，子表单的子题一并处理；全部未变化时返回原列表 */
+export function applyRequired(questions: SurveyQuestion[], required: boolean): SurveyQuestion[]
+export function applyRequired(
+  questions: SurveyQuestion[] | undefined,
+  required: boolean
+): SurveyQuestion[] | undefined
+export function applyRequired(
+  questions: SurveyQuestion[] | undefined,
+  required: boolean
+): SurveyQuestion[] | undefined {
+  return mapList(questions, (question) => {
+    // 没有设置过必填的题目视为非必填，不产生多余的修改
+    const changed = isRequiredSupported(question.type) && !!question.required !== required
+    return patchObject(question, {
+      required: changed ? required : question.required,
+      children: applyRequired(question.children, required)
+    })
+  })
+}
+
 /** 获取题号：可答题从 1 开始连续编号 */
 export function getQuestionNumbers(questions: SurveyQuestion[]): Map<string, number> {
   const result = new Map<string, number>()

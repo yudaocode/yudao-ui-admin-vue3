@@ -6,6 +6,7 @@ import { SurveyTemplateTypeEnum } from '@/utils/constants'
 import { SurveyTemplateFromSurveyForm } from '@/views/survey/template/components'
 
 import Canvas from './canvas/canvas.vue'
+import PageBar from './canvas/page-bar.vue'
 import RichTextDialog from './common/rich-text-dialog.vue'
 import { DESIGNER_KEY, useDesignerState } from './composables/use-designer'
 import { useDraft } from './composables/use-draft'
@@ -205,8 +206,9 @@ defineExpose({
             />
           </div>
         </aside>
-        <main class="min-w-0 flex-1">
-          <Canvas :mobile="mobile" />
+        <main class="min-w-0 flex flex-1 flex-col">
+          <PageBar />
+          <Canvas class="min-h-0 flex-1" :mobile="mobile" />
         </main>
         <!-- 属性、逻辑、外观与检查 -->
         <aside

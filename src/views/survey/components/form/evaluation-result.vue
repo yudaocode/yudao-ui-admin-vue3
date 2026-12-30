@@ -1,4 +1,4 @@
-<!-- 测评结果：总分、等级、评语与各维度得分 -->
+<!-- 测评结果：总分、等级、评语、各维度得分与逐题得分明细 -->
 <script lang="ts" setup>
 import type { SurveyScoreResultVO } from '@/api/survey/types'
 
@@ -13,6 +13,7 @@ const MIN_RADAR_AXES = 3 // 雷达图至少需要的维度数
 
 const EvaluationRadar = defineAsyncComponent(() => import('./evaluation-radar.vue'))
 
+const expanded = ref(true) // 是否展开逐题得分明细
 const radarDimensions = computed(() =>
   props.evaluation.dimensions.flatMap((item) =>
     item.rate === null || item.rate === undefined
@@ -59,6 +60,37 @@ const radarDimensions = computed(() =>
       </div>
       <div v-if="dimension.levelDescription" class="evaluation-result__description">
         {{ dimension.levelDescription }}
+      </div>
+    </div>
+    <!-- 逐题得分明细 -->
+    <div
+      v-if="evaluation.questions && evaluation.questions.length > 0"
+      class="evaluation-result__detail"
+    >
+      <div class="evaluation-result__header">
+        <span>逐题得分明细（共 {{ evaluation.questions.length }} 题）</span>
+        <ElButton link type="primary" :aria-expanded="expanded" @click="expanded = !expanded">
+          {{ expanded ? '收起' : '展开' }}
+        </ElButton>
+      </div>
+      <div v-show="expanded">
+        <div
+          v-for="question in evaluation.questions"
+          :key="question.questionKey"
+          class="evaluation-result__question"
+        >
+          <div class="evaluation-result__row">
+            <span class="evaluation-result__title"
+              >{{ question.number }}. {{ question.title }}</span
+            >
+            <ElTag :type="question.fullScore ? 'success' : 'info'" class="flex-none">
+              {{ question.score }} / {{ question.max }} 分
+            </ElTag>
+          </div>
+          <div class="evaluation-result__answer">
+            您的作答：{{ question.answerText || '未作答' }}
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -121,12 +153,49 @@ const radarDimensions = computed(() =>
     height: 100%;
     background: var(--survey-primary);
   }
+
+  &__detail {
+    margin-top: 24px;
+  }
+
+  &__header {
+    display: flex;
+    font-weight: 600;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__question {
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid var(--survey-border);
+    border-radius: 4px;
+  }
+
+  &__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__answer {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--survey-text-secondary);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 
 @media print {
   .evaluation-result {
-    &__dimension {
+    &__dimension,
+    &__question {
       break-inside: avoid;
+    }
+
+    // 标题不与首题分开
+    &__header {
+      break-after: avoid;
     }
 
     // 浏览器默认不打印背景色，得分条需要保留

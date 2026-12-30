@@ -1,4 +1,5 @@
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
+// TODO @AI：我们的项目规范，types 适合么？
 
 /** 选项 */
 export interface SurveyOption {
@@ -117,6 +118,7 @@ export interface SurveyEvaluationDimension {
 /** 轻测评配置 */
 export interface SurveyEvaluationConfig {
   enabled: boolean // 是否开启
+  showQuestionDetail?: boolean // 交卷后是否展示逐题得分明细
   items: SurveyEvaluationItem[] // 计分题
   dimensions: SurveyEvaluationDimension[] // 维度，最多 10 个
   levels: SurveyEvaluationLevel[] // 总分等级
@@ -219,6 +221,18 @@ export interface SurveyUploadRespVO {
   size: number // 文件大小，单位字节
 }
 
+/** 单题得分明细 */
+export interface SurveyScoreQuestionVO {
+  questionKey: string // 题目 Key
+  number: number // 题号，只数可见的可答题
+  title: string // 纯文本题干
+  score: number // 得分
+  min: number // 理论最低分
+  max: number // 理论最高分
+  answerText: string // 作答的可读文本，未作答为空串
+  fullScore: boolean // 是否得满分
+}
+
 /** 测评结果 */
 export interface SurveyScoreResultVO {
   total: number // 总分
@@ -238,6 +252,7 @@ export interface SurveyScoreResultVO {
     levelName: string | null // 维度等级
     levelDescription: string | null // 维度评语
   }[] // 维度得分
+  questions?: SurveyScoreQuestionVO[] // 逐题得分明细，仅开启后返回
 }
 
 /** 答卷提交 Response VO */

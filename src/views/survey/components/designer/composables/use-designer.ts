@@ -8,9 +8,14 @@ import type {
 } from '@/api/survey/types'
 import type { SurveyCheckItem } from '@/views/survey/components/schema'
 
-import type { DetachedCarry, SurveyReference } from '../utils'
+import type { DesignerPage, DetachedCarry, SurveyReference } from '../utils'
 
-import { SurveyLogicActionEnum, SurveyLogicApplyToEnum } from '@/utils/constants'
+import {
+  SurveyLogicActionEnum,
+  SurveyLogicApplyToEnum,
+  SurveyPaginationModeEnum,
+  SurveyQuestionTypeEnum
+} from '@/utils/constants'
 import {
   createQuestion,
   createSchema,
@@ -20,6 +25,8 @@ import {
 } from '@/views/survey/components/schema'
 
 import {
+  applyRequired,
+  buildDesignerPages,
   clearReferences,
   cloneQuestion,
   convertQuestion,
@@ -31,12 +38,14 @@ import {
   getRemovalReferences,
   getSubKeyReferences,
   getSubKeys,
+  isPageMovable,
   mapList,
   mergeDetachedReferences,
   patchObject,
   remapQuestions,
   removeDetachedItems,
   separateOptionKeys,
+  swapPages,
   syncFromSource
 } from '../utils'
 import { useCheck } from './use-check'
@@ -62,6 +71,11 @@ export type DesignerPanel = 'check' | 'logic' | 'question' | 'style'
  * @returns 用户是否同意清除并继续
  */
 export type ImpactConfirm = (action: string, references: SurveyReference[]) => Promise<boolean>
+
+/** 页内是否包含题目 */
+function hasQuestion(page: DesignerPage, key?: string): boolean {
+  return page.questions.some((question) => question.key === key)
+}
 
 /** 设计器的编辑状态与操作 */
 export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm) {
@@ -109,6 +123,7 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     history.load(value)
     savedDocument.value = value
     selectedKey.value = undefined
+    activePage.value = null
   }
 
   /** 修改标题、说明 */
@@ -134,11 +149,15 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
   const ruleRequest = shallowRef<{ id: string }>() // 逻辑面板中需要定位并高亮的规则，每次请求都是新对象
   const selectedQuestion = computed(() => questionMap.value.get(selectedKey.value ?? ''))
 
-  /** 选中题目 */
+  /** 选中题目；只看某一页时，切换到题目所在的页 */
   function select(key: string | undefined, scroll = false) {
     selectedKey.value = key
     if (key) {
       panel.value = 'question'
+      if (currentPage.value && !hasQuestion(currentPage.value, key)) {
+        // 分页符不属于任何一页，回到全部
+        activePage.value = pages.value.find((page) => hasQuestion(page, key))?.index ?? null
+      }
     }
     if (key && scroll) {
       scrollRequest.value = { key }
@@ -151,12 +170,136 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     panel.value = 'logic'
   }
 
+  // ========== 分页 ==========
+
+  const activePage = ref<number | null>(null) // 画布只展示的页下标，null 为全部
+  const pages = computed(() => buildDesignerPages(questions.value))
+  const currentPage = computed(() =>
+    activePage.value === null ? undefined : pages.value[activePage.value]
+  )
+
+  /** 切换画布展示的页；选中的题目不在该页时取消选中，避免误改看不见的题目 */
+  function selectPage(pageIndex: number | null) {
+    activePage.value = pageIndex
+    if (
+      currentPage.value &&
+      selectedKey.value &&
+      !hasQuestion(currentPage.value, selectedKey.value)
+    ) {
+      select(undefined)
+    }
+  }
+
+  /** 题目增删、撤销或重做后，页数可能减少，选中的题目也可能移到其它页 */
+  watch(pages, (value) => {
+    if (activePage.value !== null) {
+      selectPage(Math.min(activePage.value, value.length - 1))
+    }
+  })
+
+  /** 在末尾新增一页；分页方式不是「按分页符」时一并切换，否则分页符不生效 */
+  function addPage() {
+    const next = [...questions.value, createQuestion(SurveyQuestionTypeEnum.PAGE_BREAK)]
+    if (!validateCount(next)) {
+      return
+    }
+    const switched = style.value.paginationMode !== SurveyPaginationModeEnum.PAGE
+    updateSchema({
+      questions: next,
+      style: patchObject(style.value, { paginationMode: SurveyPaginationModeEnum.PAGE })
+    })
+    selectPage(pages.value.length - 1)
+    if (switched) {
+      message.info('已将分页方式切换为「按分页符」')
+    }
+  }
+
+  /** 复制整页到其后；页内题目之间的逻辑一并复制，涉及其它页的逻辑不复制 */
+  function copyPage(pageIndex: number) {
+    const page = pages.value[pageIndex]
+    if (!page?.questions.length) {
+      return
+    }
+    const content = remapQuestions(page.questions, logicRules.value)
+    const next = [...questions.value]
+    next.splice(
+      page.endIndex,
+      0,
+      createQuestion(SurveyQuestionTypeEnum.PAGE_BREAK),
+      ...content.questions
+    )
+    if (!validateCount(next)) {
+      return
+    }
+    // 源题在其它页的选项关联没有复制，同步自同一源题的题目不能再共用选项 Key
+    updateSchema(
+      separateOptionKeys({
+        ...schema.value,
+        questions: next,
+        logicRules: [...logicRules.value, ...content.logicRules]
+      })
+    )
+    activePage.value = pageIndex + 1
+    select(content.questions[0].key, true)
+  }
+
+  /** 与上一页或下一页互换位置 */
+  async function movePage(pageIndex: number, direction: -1 | 1) {
+    if (!isPageMovable(pages.value, pageIndex, direction)) {
+      return
+    }
+    const key = selectedKey.value
+    const targetIndex = pageIndex + direction
+    const next = swapPages(questions.value, pageIndex, targetIndex)
+    // 两页之间的分页符与两页的先后都变了，按被移动处理，指向它的逻辑才会一并检查
+    const movedKeys = pages.value[pageIndex].questions.map((question) => question.key)
+    const breakKey = pages.value[Math.min(pageIndex, targetIndex)].breakKey
+    if (breakKey) {
+      movedKeys.push(breakKey)
+    }
+    const references = getMoveConflicts(schema.value, next, movedKeys)
+    const cleared = clearReferences({ ...schema.value, questions: next }, references)
+    if (!(await commitChange('移动', cleared, references))) {
+      return
+    }
+    // 跟随移动后的页，并恢复页码变化时取消的选中
+    activePage.value = targetIndex
+    selectedKey.value = key
+  }
+
+  /** 删除整页及其分页符，至少保留 1 页 */
+  async function removePage(pageIndex: number) {
+    const page = pages.value[pageIndex]
+    if (!page || pages.value.length < 2) {
+      return
+    }
+    // 最后一页没有页尾的分页符，删除它与上一页之间的
+    const breakKey = page.breakKey ?? pages.value[pageIndex - 1].breakKey
+    const keys = [...page.questions.map((question) => question.key), breakKey]
+    const references = getRemovalReferences(
+      schema.value,
+      keys.filter((key): key is string => !!key)
+    )
+    const cleared = clearReferences(schema.value, references)
+    const rest = cleared.questions.filter((question) => !keys.includes(question.key))
+    if (!(await commitChange('删除', { ...cleared, questions: rest }, references))) {
+      return
+    }
+    selectPage(Math.min(pageIndex, pages.value.length - 1))
+    message.success(`已删除第 ${pageIndex + 1} 页，可以按撤销恢复`)
+  }
+
   // ========== 题目 ==========
+
+  /** 获取末尾的插入位置；只看某一页时为该页末尾 */
+  function getEndIndex(): number {
+    return currentPage.value?.endIndex ?? questions.value.length
+  }
 
   /** 获取插入位置：选中题之后，没有选中时追加到末尾 */
   function getInsertIndex(): number {
     const index = questions.value.findIndex((question) => question.key === selectedKey.value)
-    return index < 0 ? questions.value.length : index + 1
+    return index < 0 ? getEndIndex() : index + 1
   }
 
   /** 校验题目数量；已超出上限的旧问卷仍可修改和删减 */
@@ -187,8 +330,8 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     return true
   }
 
-  /** 添加题目 */
-  function addQuestion(type: string, index?: number) {
+  /** 添加题目；只看某一页时，缺省添加到该页末尾 */
+  function addQuestion(type: string, index = currentPage.value?.endIndex) {
     insert([createQuestion(type)], [], index)
   }
 
@@ -224,6 +367,18 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
       },
       input
     )
+  }
+
+  /** 批量设置全部题目是否必填；作为一步，可整体撤销 */
+  function setAllRequired(required: boolean) {
+    const text = required ? '必填' : '非必填'
+    const next = applyRequired(questions.value, required)
+    if (next === questions.value) {
+      message.info(`所有题目已是${text}`)
+      return
+    }
+    updateSchema({ questions: next })
+    message.success(`已将所有题目设为${text}`)
   }
 
   /** 确认删除失去来源的同步项；这些项留下会变成始终显示的固定项 */
@@ -324,7 +479,9 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     if (!(await commitChange('删除', { ...cleared, questions: rest }, references))) {
       return
     }
-    select(rest[Math.min(index, rest.length - 1)]?.key)
+    const nextKey = rest[Math.min(index, getEndIndex() - 1)]?.key
+    // 只看某一页且该页已删空时不选中，停留在当前页
+    select(!currentPage.value || hasQuestion(currentPage.value, nextKey) ? nextKey : undefined)
   }
 
   /** 移动题目 */
@@ -477,6 +634,9 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     labels,
     selectedKey,
     selectedQuestion,
+    activePage,
+    pages,
+    currentPage,
     panel,
     scrollRequest,
     ruleRequest,
@@ -491,11 +651,17 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
     updateStyle,
     select,
     locateRule,
+    selectPage,
+    addPage,
+    copyPage,
+    movePage,
+    removePage,
     addQuestion,
     getInsertIndex,
     insertQuestions,
     copyQuestion,
     updateQuestion,
+    setAllRequired,
     editQuestion,
     removeQuestions,
     moveQuestion,

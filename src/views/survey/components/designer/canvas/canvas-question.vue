@@ -17,7 +17,7 @@ import PlainInput from '../common/plain-input.vue'
 import { useDesigner } from '../composables/use-designer'
 import { useContentEditor, useRichText } from '../composables/use-rich-text'
 import QuestionOptions from '../settings/question-options.vue'
-import { isRichText } from '../utils'
+import { isRequiredSupported, isRichText } from '../utils'
 
 defineOptions({ name: 'SurveyDesignerCanvasQuestion' })
 
@@ -161,6 +161,18 @@ function handleRichTitle() {
 
     <!-- 操作 -->
     <div v-if="selected" class="canvas-question__actions" @click.stop>
+      <div
+        v-if="isRequiredSupported(question.type)"
+        class="mr-4px flex items-center gap-4px text-12px text-[var(--survey-text-secondary)]"
+      >
+        必填
+        <ElSwitch
+          size="small"
+          aria-label="必填"
+          :model-value="!!question.required"
+          @change="(value) => updateQuestion(question.key, { required: !!value })"
+        />
+      </div>
       <span class="canvas-question__handle" title="拖动排序">
         <Icon icon="ep:rank" />
       </span>

@@ -29,6 +29,7 @@ import {
   getRuleQuestionKeys,
   getScoreConfigCount,
   hasAddressCondition,
+  isRequiredSupported,
   isRichText
 } from '../utils'
 import AxisList from './axis-list.vue'
@@ -237,7 +238,7 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
             {{ toPlainText(question.description) || '选填，显示在标题下方' }}
           </button>
         </ElFormItem>
-        <ElFormItem v-if="question.type !== SurveyQuestionTypeEnum.FORMULA" label="必填">
+        <ElFormItem v-if="isRequiredSupported(question.type)" label="必填">
           <ElSwitch
             :model-value="!!question.required"
             @change="(value) => updateQuestion(question.key, { required: !!value })"

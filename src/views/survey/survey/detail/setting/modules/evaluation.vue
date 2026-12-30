@@ -50,6 +50,7 @@ const errors = computed(() => {
 function buildForm({ evaluation }: SurveySettingRespVO): SurveyEvaluationConfig {
   return {
     enabled: !!evaluation?.enabled,
+    showQuestionDetail: !!evaluation?.showQuestionDetail,
     items: evaluation?.items ?? [],
     dimensions: (evaluation?.dimensions ?? []).map((item) => ({
       ...item,
@@ -113,6 +114,13 @@ async function handleSave() {
       启用测评
       <ElSwitch v-model="formData.enabled" :disabled="readonly" />
       <span class="text-12px text-[var(--el-text-color-secondary)]">关闭后保留已有的计分设置</span>
+    </div>
+    <div v-if="formData.enabled" class="mb-16px flex items-center gap-10px text-14px">
+      <span class="flex-none">交卷展示逐题得分</span>
+      <ElSwitch v-model="formData.showQuestionDetail" :disabled="readonly" />
+      <span class="text-12px text-[var(--el-text-color-secondary)]">
+        开启后，提交答卷时向填写者展示每道计分题的作答与得分明细
+      </span>
     </div>
     <ElAlert
       v-if="errors.length > 0"

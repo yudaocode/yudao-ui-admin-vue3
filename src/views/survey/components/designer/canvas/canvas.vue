@@ -31,8 +31,10 @@ const props = defineProps<{
 const DESCRIPTION_MAX_LENGTH = 1000 // 问卷说明的最大长度，含排版标签
 
 const {
+  activePage,
   addQuestion,
   checkLevels,
+  currentPage,
   document: surveyDocument,
   moveQuestion,
   numbers,
@@ -57,6 +59,7 @@ provide(
   })
 )
 
+const canvasQuestions = computed(() => currentPage.value?.questions ?? questions.value) // 只看某一页时不含其它页与分页符
 const rootStyle = computed(() => getSurveyRootStyle(style.value))
 const logoPosition = computed(() => style.value.logoPosition ?? SurveyLogoPositionEnum.HEADER_LEFT)
 const pageTexts = computed(() => {
@@ -79,10 +82,11 @@ function handleChange(event: {
   added?: { element: SurveyQuestionTypeMeta; newIndex: number }
   moved?: { element: SurveyQuestion; newIndex: number }
 }) {
+  const startIndex = currentPage.value?.startIndex ?? 0 // 画布中的下标加上它，为全部题目中的下标
   if (event.added) {
-    addQuestion(event.added.element.type, event.added.newIndex)
+    addQuestion(event.added.element.type, startIndex + event.added.newIndex)
   } else if (event.moved) {
-    moveQuestion(event.moved.element.key, event.moved.newIndex)
+    moveQuestion(event.moved.element.key, startIndex + event.moved.newIndex)
   }
 }
 
@@ -113,6 +117,9 @@ function handleWelcome() {
   })
 }
 
+/** 切换页后回到顶部；需要定位题目时，随后再滚动到题目 */
+watch(activePage, () => rootRef.value?.scrollTo({ top: 0 }), { flush: 'post' })
+
 /** 滚动到题目 */
 watch(
   scrollRequest,
@@ -139,8 +146,8 @@ watch(
   >
     <div class="survey-canvas__paper">
       <SurveyHeader :schema="schema" />
-      <!-- 问卷标题、说明与欢迎语 -->
-      <div class="survey-canvas__intro" @click="select(undefined)">
+      <!-- 问卷标题、说明与欢迎语，填写时只在第 1 页显示 -->
+      <div v-if="!activePage" class="survey-canvas__intro" @click="select(undefined)">
         <img
           v-if="style.logoUrl && logoPosition === SurveyLogoPositionEnum.TITLE_TOP"
           :src="style.logoUrl"
@@ -185,13 +192,13 @@ watch(
       </div>
       <!-- 题目 -->
       <VueDraggable
-        :model-value="questions"
+        :model-value="canvasQuestions"
         item-key="key"
         :group="QUESTION_DRAG_GROUP"
         handle=".canvas-question__handle"
         :animation="150"
         class="survey-canvas__list"
-        :class="{ 'is-empty': questions.length === 0 }"
+        :class="{ 'is-empty': canvasQuestions.length === 0 }"
         @change="handleChange"
       >
         <template #item="{ element }: { element: SurveyQuestion }">

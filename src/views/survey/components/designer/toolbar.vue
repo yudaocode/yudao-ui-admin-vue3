@@ -1,4 +1,4 @@
-<!-- 顶部工具：撤销重做、导入、AI 生成、存为模板、保存状态、检查结果与画布宽度 -->
+<!-- 顶部工具：撤销重做、导入、AI 生成、存为模板、批量设置、保存状态、检查结果与画布宽度 -->
 <script lang="ts" setup>
 import type { DraftStatus } from './composables/use-draft'
 
@@ -40,7 +40,7 @@ const DEVICES = [
   { label: '手机', value: true }
 ]
 
-const { checkItems, checkStatus, history, panel } = useDesigner()
+const { checkItems, checkStatus, history, panel, setAllRequired } = useDesigner()
 const { canRedo, canUndo } = history
 
 const checkResult = computed(() => {
@@ -149,6 +149,15 @@ const statusText = computed(() => {
           >
             {{ item.label }}
           </ElDropdownItem>
+        </ElDropdownMenu>
+      </template>
+    </ElDropdown>
+    <ElDropdown trigger="click">
+      <ElButton text class="!px-8px">批量设置<Icon icon="ep:arrow-down" class="ml-4px" /></ElButton>
+      <template #dropdown>
+        <ElDropdownMenu>
+          <ElDropdownItem @click="setAllRequired(true)">全部设为必填</ElDropdownItem>
+          <ElDropdownItem @click="setAllRequired(false)">全部取消必填</ElDropdownItem>
         </ElDropdownMenu>
       </template>
     </ElDropdown>
