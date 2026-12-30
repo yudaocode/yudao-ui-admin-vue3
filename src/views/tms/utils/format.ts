@@ -1,6 +1,7 @@
 import type { TmsPriceAgreementItemRespVO } from '@/api/tms/order/price-agreement'
 
 import { TmsMeasureTypeEnum, TmsPriceTypeEnum } from '@/utils/constants'
+import { isPdf } from '@/utils/file'
 import { formatCount } from '@/utils/number'
 
 /** 证照剩余天数的说明，过期天数为负数 */
@@ -22,13 +23,22 @@ export function getMeasureUnit(measureType?: number): string {
   return measureType === TmsMeasureTypeEnum.COUNT ? '件' : ''
 }
 
+/** 主计量的小数位数 */
+export function getMeasurePrecision(measureType?: number): number {
+  return measureType === TmsMeasureTypeEnum.COUNT ? 0 : 3
+}
+
 /** 格式化主计量，例如说：32.500 吨 */
 export function formatMeasure(value: number | undefined | null, measureType?: number): string {
   if (value === undefined || value === null) {
     return ''
   }
-  const digits = measureType === TmsMeasureTypeEnum.COUNT ? 0 : 3
-  return `${formatCount(value, digits)} ${getMeasureUnit(measureType)}`
+  return `${formatCount(value, getMeasurePrecision(measureType))} ${getMeasureUnit(measureType)}`
+}
+
+/** 筛选可轮播的图片地址，PDF 另行预览 */
+export function getImageUrls(urls: string[] = []): string[] {
+  return urls.filter((url) => !isPdf(url))
 }
 
 /** 单价的单位 */

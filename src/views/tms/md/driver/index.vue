@@ -109,7 +109,9 @@ async function handleUnbindAccount(row: TmsDriverRespVO) {
   }
   const accountName = row.accountUserName || row.name
   try {
-    await message.confirm(`确认解绑「${accountName}」的登录账号吗？解绑后该账号立即无法访问司机端。`)
+    await message.confirm(
+      `确认解绑「${accountName}」的登录账号吗？解绑后该账号立即无法访问司机端。`
+    )
   } catch {
     return
   }
