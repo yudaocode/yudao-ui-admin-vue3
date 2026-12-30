@@ -261,7 +261,6 @@ export enum DICT_TYPE {
   TMS_TRIP_STATUS = 'tms_trip_status', // TMS 派车单状态
   TMS_TRIP_STOP_TYPE = 'tms_trip_stop_type', // TMS 经停站类型
   TMS_TRIP_STOP_STATUS = 'tms_trip_stop_status', // TMS 经停站状态
-  TMS_COST_ALLOCATE_RULE = 'tms_cost_allocate_rule', // TMS 成本分摊规则
   TMS_TRACK_EVENT_TYPE = 'tms_track_event_type', // TMS 在途节点类型
   TMS_RECEIPT_STATUS = 'tms_receipt_status', // TMS 回单状态
   TMS_EXCEPTION_TYPE = 'tms_exception_type', // TMS 异常类型

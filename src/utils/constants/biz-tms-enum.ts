@@ -25,8 +25,7 @@ export const TmsCertStateEnum = {
   NORMAL: 0, // 正常
   EXPIRING: 10, // 临期
   EXPIRED: 20, // 已过期
-  MISSING: 30, // 未录入
-  NOT_EFFECTIVE: 40 // 未生效
+  MISSING: 30 // 未录入
 } as const
 
 /** TMS 车辆类别枚举 */
@@ -40,6 +39,22 @@ export const TmsOwnershipTypeEnum = {
   SELF: 1, // 自有
   OUTSOURCE: 2 // 外协
 } as const
+
+/** TMS 司机账号状态枚举 */
+export const TmsDriverAccountStateEnum = {
+  UNBOUND: 0, // 未开通
+  ENABLED: 1, // 已开通
+  DISABLED: 2 // 已停用
+} as const
+
+export const TmsDriverAccountStateOptions = [
+  { label: '未开通', value: TmsDriverAccountStateEnum.UNBOUND, type: 'info' },
+  { label: '已开通', value: TmsDriverAccountStateEnum.ENABLED, type: 'success' },
+  { label: '已停用', value: TmsDriverAccountStateEnum.DISABLED, type: 'warning' }
+] as const // TMS 司机账号状态选项
+
+export const ADDRESS_TYPE_LOAD = 1 // 装货地址，字典 tms_customer_address_type
+export const ADDRESS_TYPE_UNLOAD = 2 // 卸货地址，字典 tms_customer_address_type
 
 /** TMS 运输订单状态枚举 */
 export const TmsOrderStatusEnum = {
@@ -94,6 +109,11 @@ export const TmsPriceTypeEnum = {
   COUNT: 4 // 按件
 } as const
 
+export const TmsTripOutsourcedOptions = [
+  { label: '自营', value: false },
+  { label: '外协承运商', value: true }
+] as const // TMS 派车承运方式选项
+
 /** TMS 派车单状态枚举 */
 export const TmsTripStatusEnum = {
   PENDING_DEPART: 10, // 待发车
@@ -113,14 +133,6 @@ export const TmsTripStopStatusEnum = {
   PENDING: 10, // 待到达
   ARRIVED: 20, // 已到达
   FINISHED: 30 // 已完成
-} as const
-
-/** TMS 成本分摊规则枚举 */
-export const TmsCostAllocateRuleEnum = {
-  WEIGHT: 1, // 按重量
-  VOLUME: 2, // 按体积
-  COUNT: 3, // 按件数
-  AVERAGE: 4 // 均摊
 } as const
 
 /** TMS 在途节点类型枚举 */
@@ -169,8 +181,7 @@ export const TmsExceptionLiableTypeEnum = {
 /** TMS 异常上报来源枚举 */
 export const TmsExceptionReportSourceEnum = {
   DRIVER: 10, // 司机
-  DISPATCHER: 20, // 调度
-  RECEIPT: 30 // 回单核收
+  DISPATCHER: 20 // 调度
 } as const
 
 /** TMS 费用类型枚举 */
@@ -192,6 +203,21 @@ export const TmsFeeSourceTypeEnum = {
   EXCEPTION: 4, // 异常定责
   RECEIPT: 5 // 大宗回单核收
 } as const
+
+export const TmsFeeSharedOptions = [
+  { label: '订单直属', value: false },
+  { label: '车次共享', value: true }
+] as const // TMS 应付费用归属选项
+
+export const TmsFeeDeductOptions = [
+  { label: '增补', value: false },
+  { label: '扣款', value: true }
+] as const // TMS 费用增补、扣款选项
+
+export const TmsFeeBilledOptions = [
+  { label: '未入账', value: false },
+  { label: '已入账', value: true }
+] as const // TMS 费用入账状态选项
 
 /** TMS 对账单状态枚举 */
 export const TmsStatementStatusEnum = {
@@ -219,6 +245,13 @@ export const TmsPaymentStatusEnum = {
   VOIDED: 20 // 已作废
 } as const
 
+export const PAYMENT_METHOD_BANK = 1 // 银行转账，字典 tms_payment_method
+
+export const TmsHomeTrendMonthOptions = [
+  { label: '近 6 月', value: 6 },
+  { label: '近 12 月', value: 12 }
+] as const // TMS 首页经营趋势的月份范围选项
+
 /** TMS 证照类型枚举 */
 export const TmsCertTypeEnum = {
   CARRIER_LICENSE: 11, // 道路运输经营许可证
@@ -229,3 +262,14 @@ export const TmsCertTypeEnum = {
   DRIVER_LICENSE: 31, // 驾驶证
   DRIVER_QUALIFICATION: 32 // 从业资格证
 } as const
+
+export const TmsDriverTaskTabOptions = [
+  { label: '待发车', value: 1 },
+  { label: '运输中', value: 2 },
+  { label: '已完成', value: 3 }
+] as const // TMS 司机端任务状态选项
+
+export const TmsDriverExceptionProgressOptions = [
+  { label: '处理中', value: 0 },
+  { label: '已处理', value: 1 }
+] as const // TMS 司机端异常处理进度选项

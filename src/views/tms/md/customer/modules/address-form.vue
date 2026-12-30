@@ -8,13 +8,11 @@ import type {
 } from '@/api/tms/md/customer/address'
 
 import { createCustomerAddress, updateCustomerAddress } from '@/api/tms/md/customer/address'
-import { DICT_TYPE } from '@/utils/constants'
+import { ADDRESS_TYPE_LOAD, DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'TmsCustomerAddressForm' })
-
-const ADDRESS_TYPE_LOAD = 1 // 装货地址，字典 tms_customer_address_type
 
 const props = defineProps<{ customerId: number }>()
 const emit = defineEmits<{ success: [] }>()
@@ -25,7 +23,11 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}常用地址`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<TmsCustomerAddressSaveReqVO>>({})
+const defaultData: Partial<TmsCustomerAddressSaveReqVO> = {
+  addressType: ADDRESS_TYPE_LOAD,
+  defaultStatus: false
+}
+const formData = ref<Partial<TmsCustomerAddressSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
   addressType: [{ required: true, message: '地址类型不能为空', trigger: 'change' }],
   contactName: [{ required: true, message: '联系人不能为空', trigger: 'blur' }],
@@ -36,15 +38,13 @@ const formRules = reactive<FormRules>({
 
 /** 打开表单 */
 function open(address?: TmsCustomerAddressRespVO) {
+  resetForm()
   dialogVisible.value = true
-  formData.value = address
-    ? { ...address }
-    : {
-        customerId: props.customerId,
-        addressType: ADDRESS_TYPE_LOAD,
-        defaultStatus: false
-      }
-  nextTick(() => formRef.value?.clearValidate())
+  if (address) {
+    formData.value = { ...address }
+    return
+  }
+  formData.value.customerId = props.customerId
 }
 
 /** 提交表单 */
@@ -70,6 +70,12 @@ async function submitForm() {
   } finally {
     formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

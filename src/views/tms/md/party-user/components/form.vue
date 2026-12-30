@@ -10,7 +10,7 @@ import { UserSelect } from '@/views/system/user/components'
 defineOptions({ name: 'TmsPartyUserForm' })
 const props = defineProps<{
   partyType: number // 协同方类型，参见 TmsPartyTypeEnum 枚举
-  partyId: number // 协同方编号
+  partyId?: number // 协同方编号
 }>()
 const emit = defineEmits<{ success: [] }>()
 
@@ -19,19 +19,18 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<Partial<TmsPartyUserBindReqVO>>({})
+const defaultData: Partial<TmsPartyUserBindReqVO> = { userId: undefined }
+const formData = ref<Partial<TmsPartyUserBindReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
   userId: [{ required: true, message: '系统用户不能为空', trigger: 'change' }]
 })
 
 /** 打开表单 */
-function open() {
+function open(partyId?: number) {
+  resetForm()
   dialogVisible.value = true
-  formData.value = {
-    partyType: props.partyType,
-    partyId: props.partyId
-  }
-  nextTick(() => formRef.value?.clearValidate())
+  formData.value.partyType = props.partyType
+  formData.value.partyId = partyId ?? props.partyId
 }
 
 /** 提交表单 */
@@ -52,6 +51,12 @@ async function submitForm() {
   } finally {
     formLoading.value = false
   }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
 }
 
 /** 供父组件打开表单弹窗 */

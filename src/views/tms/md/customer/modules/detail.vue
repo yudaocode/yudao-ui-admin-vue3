@@ -25,6 +25,10 @@ const detailData = ref<TmsCustomerRespVO>()
 const addressList = ref<TmsCustomerAddressRespVO[]>([])
 const addressLoaded = ref(false)
 const addressLoading = ref(false)
+const creditLimitText = computed(() => {
+  const creditLimit = detailData.value?.creditLimit
+  return creditLimit == null ? '不控制' : formatFenToYuan(creditLimit)
+})
 const addressFormRef = ref<InstanceType<typeof AddressForm>>()
 
 /** 打开弹窗，可指定默认页签 */
@@ -63,6 +67,11 @@ async function loadAddressList() {
   } finally {
     addressLoading.value = false
   }
+}
+
+/** 新增或编辑常用地址 */
+function handleAddressForm(row?: TmsCustomerAddressRespVO) {
+  return addressFormRef.value?.open(row)
 }
 
 /** 切到常用地址页签时按需加载 */
@@ -113,9 +122,7 @@ defineExpose({ open })
               {{ detailData.accountPeriodDays ? `${detailData.accountPeriodDays} 天` : '' }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="授信额度(元)">
-              {{
-                detailData.creditLimit == null ? '不控制' : formatFenToYuan(detailData.creditLimit)
-              }}
+              {{ creditLimitText }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="状态">
               <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
@@ -138,7 +145,7 @@ defineExpose({ open })
               v-hasPermi="['tms:customer:update']"
               plain
               type="primary"
-              @click="addressFormRef?.open()"
+              @click="handleAddressForm()"
             >
               <Icon class="mr-5px" icon="ep:plus" />
               新增地址
@@ -162,7 +169,7 @@ defineExpose({ open })
                   v-hasPermi="['tms:customer:update']"
                   link
                   type="primary"
-                  @click="addressFormRef?.open(row)"
+                  @click="handleAddressForm(row)"
                 >
                   编辑
                 </ElButton>

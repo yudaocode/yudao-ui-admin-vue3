@@ -48,8 +48,16 @@ function handleChange(value: number | undefined) {
   )
 }
 
+/** 获取选项的显示文本 */
+function format(value?: number) {
+  return list.value.find((item) => item.id === value)?.name || ''
+}
+
 /** 初始化 */
 onMounted(loadList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

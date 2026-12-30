@@ -5,8 +5,9 @@ import type { TmsPartyUserRespVO } from '@/api/tms/md/party-user'
 import { getPartyUserList, unbindPartyUser, updatePartyUserStatus } from '@/api/tms/md/party-user'
 import { CommonStatusEnum, DICT_TYPE, TmsPartyTypeEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 
-import PartyUserForm from './party-user-form.vue'
+import PartyUserForm from './form.vue'
 
 defineOptions({ name: 'TmsPartyUserPanel' })
 const props = defineProps<{
@@ -32,6 +33,11 @@ async function loadList() {
   }
 }
 
+/** 绑定协同账号 */
+function handleForm() {
+  return formRef.value?.open()
+}
+
 /** 变更成功后刷新，并通知父组件 */
 async function handleSuccess() {
   await loadList()
@@ -39,18 +45,18 @@ async function handleSuccess() {
 }
 
 /** 修改协同账号状态 */
-async function handleStatus(row: TmsPartyUserRespVO) {
-  const status =
-    row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  const text = status === CommonStatusEnum.ENABLE ? '启用' : '停用'
+async function handleStatusChange(row: TmsPartyUserRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await message.confirm(`确认要${text}「${row.nickname}」吗？`)
+    // 发起修改状态
+    await updatePartyUserStatus({ id: row.id, status: row.status })
+    message.success(`${text}成功`)
   } catch {
+    row.status =
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  // 发起修改状态
-  await updatePartyUserStatus({ id: row.id, status })
-  message.success(`${text}成功`)
   // 刷新列表
   await handleSuccess()
 }
@@ -79,7 +85,7 @@ watch(() => props.partyId, loadList, { immediate: true })
         v-hasPermi="['tms:party-user:bind']"
         plain
         type="primary"
-        @click="formRef?.open()"
+        @click="handleForm()"
       >
         <Icon class="mr-5px" icon="ep:plus" />
         绑定账号
@@ -91,7 +97,13 @@ watch(() => props.partyId, loadList, { immediate: true })
       <ElTableColumn align="center" label="手机号" prop="mobile" width="130" />
       <ElTableColumn align="center" label="绑定状态" prop="status" width="100">
         <template #default="{ row }">
-          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
+          <ElSwitch
+            v-model="row.status"
+            :active-value="CommonStatusEnum.ENABLE"
+            :disabled="!checkPermi(['tms:party-user:bind'])"
+            :inactive-value="CommonStatusEnum.DISABLE"
+            @change="handleStatusChange(row)"
+          />
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="系统账号" prop="userStatus" width="100">
@@ -106,16 +118,8 @@ watch(() => props.partyId, loadList, { immediate: true })
         prop="createTime"
         width="170"
       />
-      <ElTableColumn align="center" fixed="right" label="操作" width="130">
+      <ElTableColumn align="center" fixed="right" label="操作" width="90">
         <template #default="{ row }">
-          <ElButton
-            v-hasPermi="['tms:party-user:bind']"
-            link
-            type="primary"
-            @click="handleStatus(row)"
-          >
-            {{ row.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
-          </ElButton>
           <ElButton
             v-hasPermi="['tms:party-user:bind']"
             link

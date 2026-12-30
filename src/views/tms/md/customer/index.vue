@@ -14,6 +14,7 @@ import { CommonStatusEnum, DICT_TYPE, TmsSettlementMethodEnum } from '@/utils/co
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatFenToYuan } from '@/utils/number'
+import { checkPermi } from '@/utils/permission'
 import { UserSelect } from '@/views/system/user/components'
 
 import CustomerDetail from './modules/detail.vue'
@@ -63,19 +64,29 @@ function handleReset() {
   handleQuery()
 }
 
+/** 新增或编辑货主 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 查看货主详情，可指定默认页签 */
+function handleDetail(id: number, tab?: string) {
+  detailRef.value?.open(id, tab)
+}
+
 /** 修改货主状态 */
-async function handleStatus(row: TmsCustomerRespVO) {
-  const status =
-    row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  const text = status === CommonStatusEnum.ENABLE ? '启用' : '停用'
+async function handleStatusChange(row: TmsCustomerRespVO) {
+  const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await message.confirm(`确认要${text}「${row.name}」吗？`)
+    // 发起修改状态
+    await updateCustomerStatus({ id: row.id, status: row.status })
+    message.success(`${text}成功`)
   } catch {
+    row.status =
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
     return
   }
-  // 发起修改状态
-  await updateCustomerStatus({ id: row.id, status })
-  message.success(`${text}成功`)
   // 刷新列表
   await handleRefresh()
 }
@@ -128,7 +139,7 @@ onMounted(handleRefresh)
       <ElFormItem label="货主名称" prop="keyword">
         <ElInput
           v-model="queryParams.keyword"
-          class="!w-200px"
+          class="!w-240px"
           clearable
           placeholder="请输入货主名称"
           @keyup.enter="handleQuery"
@@ -137,7 +148,7 @@ onMounted(handleRefresh)
       <ElFormItem label="结算方式" prop="settlementMethod">
         <ElSelect
           v-model="queryParams.settlementMethod"
-          class="!w-200px"
+          class="!w-240px"
           clearable
           placeholder="请选择结算方式"
         >
@@ -150,10 +161,10 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="业务员" prop="principalUserId">
-        <UserSelect v-model="queryParams.principalUserId" class="!w-200px" />
+        <UserSelect v-model="queryParams.principalUserId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="状态" prop="status">
-        <ElSelect v-model="queryParams.status" class="!w-200px" clearable placeholder="请选择状态">
+        <ElSelect v-model="queryParams.status" class="!w-240px" clearable placeholder="请选择状态">
           <ElOption
             v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="dict.value"
@@ -171,12 +182,7 @@ onMounted(handleRefresh)
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </ElButton>
-        <ElButton
-          v-hasPermi="['tms:customer:create']"
-          plain
-          type="primary"
-          @click="formRef?.open()"
-        >
+        <ElButton v-hasPermi="['tms:customer:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </ElButton>
@@ -200,7 +206,7 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" label="货主编码" prop="code" width="170" />
       <ElTableColumn align="center" label="货主名称" min-width="180" prop="name">
         <template #default="{ row }">
-          <ElButton link type="primary" @click="detailRef?.open(row.id)">{{ row.name }}</ElButton>
+          <ElButton link type="primary" @click="handleDetail(row.id)">{{ row.name }}</ElButton>
         </template>
       </ElTableColumn>
       <ElTableColumn align="center" label="联系人" prop="contactName" width="100" />
@@ -226,33 +232,31 @@ onMounted(handleRefresh)
       <ElTableColumn align="center" label="业务员" prop="principalUserName" width="100" />
       <ElTableColumn align="center" label="协同账号" width="100">
         <template #default="{ row }">
-          <ElButton link type="primary" @click="detailRef?.open(row.id, 'account')">
+          <ElButton link type="primary" @click="handleDetail(row.id, 'account')">
             {{ row.partyUserCount ? `${row.partyUserCount} 个` : '未开通' }}
           </ElButton>
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" label="状态" prop="status" width="80">
+      <ElTableColumn align="center" label="状态" prop="status" width="90">
         <template #default="{ row }">
-          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
+          <ElSwitch
+            v-model="row.status"
+            :active-value="CommonStatusEnum.ENABLE"
+            :disabled="!checkPermi(['tms:customer:update'])"
+            :inactive-value="CommonStatusEnum.DISABLE"
+            @change="handleStatusChange(row)"
+          />
         </template>
       </ElTableColumn>
-      <ElTableColumn align="center" fixed="right" label="操作" width="170">
+      <ElTableColumn align="center" fixed="right" label="操作" width="120">
         <template #default="{ row }">
           <ElButton
             v-hasPermi="['tms:customer:update']"
             link
             type="primary"
-            @click="formRef?.open(row.id)"
+            @click="handleForm(row.id)"
           >
             编辑
-          </ElButton>
-          <ElButton
-            v-hasPermi="['tms:customer:update']"
-            link
-            type="primary"
-            @click="handleStatus(row)"
-          >
-            {{ row.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
           </ElButton>
           <ElButton
             v-hasPermi="['tms:customer:delete']"

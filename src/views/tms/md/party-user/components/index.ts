@@ -1,1 +1,2 @@
-export { default as PartyUserPanel } from './party-user-panel.vue'
+export { default as PartyUserForm } from './form.vue'
+export { default as PartyUserPanel } from './panel.vue'
