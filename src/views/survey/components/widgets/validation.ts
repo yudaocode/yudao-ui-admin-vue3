@@ -16,6 +16,7 @@ import {
   normalizeAnswer,
   normalizeEvaluated,
   readKey,
+  SURVEY_SCORE_CONFIG_TYPES,
   validateQuestionAnswer
 } from '../schema'
 import { getQuota, isSlotUnavailable } from './context'
@@ -127,6 +128,7 @@ export function getQuestionErrors(
   // 1. 校验答案；无法准确保存的数字只提示位数问题，不提示近似值的错误
   const value = getCheckedValue(question, result, answers)
   const inexactErrors = getInexactErrors(question, result, answers)
+  const isReasonMissing = SURVEY_SCORE_CONFIG_TYPES.includes(question.type) && value !== null // 已打分时，必填错误来自补充说明
   const answerErrors = validateQuestionAnswer(
     question,
     '',
@@ -138,7 +140,9 @@ export function getQuestionErrors(
     .map((error) => {
       const root = !error.rowKey && !error.colKey
       const message =
-        root && error.code === 'REQUIRED' ? '此题为必答题' : error.message.replace(/^的/, '')
+        root && error.code === 'REQUIRED' && !isReasonMissing
+          ? '此题为必答题'
+          : error.message.replace(/^的/, '')
       return {
         ...error,
         message

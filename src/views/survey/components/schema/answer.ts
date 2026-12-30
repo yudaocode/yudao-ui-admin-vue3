@@ -3,7 +3,8 @@ import type {
   SurveyAxis,
   SurveyOption,
   SurveyQuestion,
-  SurveySchema
+  SurveySchema,
+  SurveyScoreConfig
 } from '@/api/survey/types'
 
 import type { SurveyNumberRule } from './question'
@@ -52,6 +53,7 @@ import {
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_MULTI_CHOICE_TYPES,
   SURVEY_NUMBER_TYPES,
+  SURVEY_SCORE_CONFIG_TYPES,
   SURVEY_SINGLE_CHOICE_TYPES,
   SURVEY_TEXT_TYPES
 } from './question'
@@ -60,6 +62,10 @@ import { getQuestionMap } from './schema'
 const BYTES_PER_MB = 1048576
 const LNG_MAX = 180
 const LAT_MAX = 90
+
+export const SURVEY_MAX_SCORE_REASON_LENGTH = 500 // 评分、NPS 补充说明的最大码点数
+
+export const SURVEY_DEFAULT_REASON_PLACEHOLDER = '请填写具体原因' // 未设置追问提示时的占位文案
 
 const MOBILE_PATTERN = /^1[3-9]\d{9}$/ // 问卷手机号题接受全部 13 至 19 号段，比通用规则宽松
 const BOOKING_DATE_PATTERN = /^\d{8}$/
@@ -131,6 +137,21 @@ export function padSurveyTime(text: string): string {
   return text.length === 5 ? `${text}:00` : text
 }
 
+/** 获取评分、NPS 答案的分值，兼容纯数值与 {value, reason} 两种形态；不是数值时返回 null */
+export function getScoreAnswerValue(raw: unknown): number | null {
+  return parseNumber(isPlainObject(raw) ? readKey(raw, 'value') : raw)
+}
+
+/** 获取评分、NPS 答案的补充说明，已去除首尾空白；没有时返回空串 */
+export function getScoreAnswerReason(raw: unknown): string {
+  return trimBlank(toText(readKey(asMap(raw), 'reason')))
+}
+
+/** 获取评分、NPS 题指定分值的释义与追问设置，未设置时返回空对象 */
+export function getScoreConfig(question: SurveyQuestion, value: number | null): SurveyScoreConfig {
+  return asMap(readKey(asMap(getProp(question, 'scoreConfigs')), toNumberText(value)))
+}
+
 // ========== 归一化 ==========
 
 /**
@@ -172,12 +193,13 @@ export function normalizeAnswer(
       return normalizeAnswerText(type, value)
     case SurveyQuestionTypeEnum.INPUT_NUMBER:
     case SurveyQuestionTypeEnum.SCALE:
-    case SurveyQuestionTypeEnum.NPS:
     case SurveyQuestionTypeEnum.SLIDER:
     case SurveyQuestionTypeEnum.FORMULA:
       return parseNumber(value)
     case SurveyQuestionTypeEnum.RATE:
-      return normalizeRate(value)
+      return normalizeScore(question, normalizeRate(getScoreAnswerValue(value)), value)
+    case SurveyQuestionTypeEnum.NPS:
+      return normalizeScore(question, getScoreAnswerValue(value), value)
     case SurveyQuestionTypeEnum.CASCADER:
       return normalizeCascader(question, value)
     case SurveyQuestionTypeEnum.ADDRESS:
@@ -231,6 +253,12 @@ function emptyToNull<T extends object>(value: T): T | null {
 /** 归一化星级；0 星等同未评，组件清空时会回写 0 */
 function normalizeRate(value: unknown): number | null {
   return parseNumber(value) || null
+}
+
+/** 归一化评分、NPS：分值开启追问且填写了补充说明时为 {value, reason}，否则为纯数值 */
+function normalizeScore(question: SurveyQuestion, value: number | null, raw: unknown) {
+  const reason = getScoreAnswerReason(raw)
+  return reason && getScoreConfig(question, value).showInput === true ? { value, reason } : value
 }
 
 /** 归一化选择类答案 */
@@ -602,6 +630,10 @@ function validateValue(
     validateChoice(addError, question, raw, options, location)
     return
   }
+  if (SURVEY_SCORE_CONFIG_TYPES.includes(type)) {
+    validateScore(addError, question, raw, location)
+    return
+  }
   if (SURVEY_NUMBER_TYPES.includes(type)) {
     validateNumber(addError, getNumberRule(question), raw, location)
     return
@@ -653,8 +685,11 @@ function validateValue(
   }
 }
 
-/** 是否未答；选择类只看选中项，级联只看路径，星级 0 分等同未评 */
+/** 是否未答；选择类只看选中项，级联只看路径，评分、NPS 只看分值，星级 0 分等同未评 */
 function isUnanswered(type: string, raw: unknown): boolean {
+  if (isPlainObject(raw) && SURVEY_SCORE_CONFIG_TYPES.includes(type)) {
+    return isUnanswered(type, readKey(raw, 'value'))
+  }
   if (isPlainObject(raw) && isChoiceType(type)) {
     return isEmptyValue(readKey(raw, 'keys'))
   }
@@ -748,6 +783,31 @@ function validateNumber(
   } else if (getDecimalPlaces(number) > rule.scale) {
     const text = rule.scale === 0 ? '只能填写整数' : `最多保留 ${rule.scale} 位小数`
     addError('FORMAT', text, location)
+  }
+}
+
+/** 校验评分、NPS 的分值，以及该分值开启追问时的补充说明 */
+function validateScore(
+  addError: AddAnswerError,
+  question: SurveyQuestion,
+  raw: unknown,
+  location: AnswerLocation
+) {
+  // 1. 校验分值
+  const rawValue = isPlainObject(raw) ? readKey(raw, 'value') : raw
+  validateNumber(addError, getNumberRule(question), rawValue, location)
+  // 2. 校验补充说明；分值未开启追问时，多余的内容由归一化丢弃
+  const config = getScoreConfig(question, getScoreAnswerValue(raw))
+  if (config.showInput !== true) {
+    return
+  }
+  const reason = getScoreAnswerReason(raw)
+  if (!reason) {
+    if (config.required === true) {
+      addError('REQUIRED', '请填写补充说明', location)
+    }
+  } else if (getCodePointLength(reason) > SURVEY_MAX_SCORE_REASON_LENGTH) {
+    addError('LENGTH', `补充说明最多输入 ${SURVEY_MAX_SCORE_REASON_LENGTH} 个字`, location)
   }
 }
 

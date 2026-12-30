@@ -99,6 +99,11 @@ export const SURVEY_NUMBER_TYPES: string[] = [
   SurveyQuestionTypeEnum.SLIDER
 ] // 答案为单个数值的题型，不含公式
 
+export const SURVEY_SCORE_CONFIG_TYPES: string[] = [
+  SurveyQuestionTypeEnum.RATE,
+  SurveyQuestionTypeEnum.NPS
+] // 可设置分值释义与追问的题型，答案可带补充说明
+
 export const SURVEY_DATE_TYPES: string[] = [
   SurveyQuestionTypeEnum.DATE,
   SurveyQuestionTypeEnum.DATE_RANGE,
@@ -939,8 +944,8 @@ export function getNumberRule(question: SurveyQuestion): SurveyNumberRule {
     case SurveyQuestionTypeEnum.NPS:
       return {
         ...rule,
-        min: 0,
-        max: 10,
+        min: read('min') ?? 0,
+        max: read('max') ?? 10,
         step: 1
       }
     case SurveyQuestionTypeEnum.SLIDER:

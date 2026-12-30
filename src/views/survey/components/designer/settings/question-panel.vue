@@ -14,7 +14,8 @@ import {
   isFixedMatrixType,
   SURVEY_CARRY_OPTION_TARGET_TYPES,
   SURVEY_CARRY_ROW_TARGET_TYPES,
-  SURVEY_CARRY_SOURCE_TYPES
+  SURVEY_CARRY_SOURCE_TYPES,
+  SURVEY_SCORE_CONFIG_TYPES
 } from '@/views/survey/components/schema'
 
 import PlainInput from '../common/plain-input.vue'
@@ -26,6 +27,7 @@ import {
   getCheckItemTip,
   getConvertibleTypes,
   getRuleQuestionKeys,
+  getScoreConfigCount,
   hasAddressCondition,
   isRichText
 } from '../utils'
@@ -37,6 +39,7 @@ import FormulaEditor from './formula-editor.vue'
 import LogicRuleDialog from './logic-rule-dialog.vue'
 import PropFields from './prop-fields.vue'
 import QuestionOptions from './question-options.vue'
+import ScoreConfigDialog from './score-config-dialog.vue'
 
 defineOptions({ name: 'SurveyDesignerQuestionPanel' })
 
@@ -66,6 +69,7 @@ const { areaNames, loadAreas } = useAreas()
 
 const sentenceRef = ref<InstanceType<typeof BlankSentence>>()
 const ruleDialogRef = ref<InstanceType<typeof LogicRuleDialog>>()
+const scoreDialogRef = ref<InstanceType<typeof ScoreConfigDialog>>()
 
 const key = computed(() => props.question.key)
 const type = computed(() => props.question.type)
@@ -96,6 +100,11 @@ const hasCarrySource = computed(() => {
 const hasOptions = computed(
   () => !!props.question.options && type.value !== SurveyQuestionTypeEnum.CASCADER
 )
+const hasScoreConfig = computed(() => SURVEY_SCORE_CONFIG_TYPES.includes(type.value))
+const scoreConfigText = computed(() => {
+  const count = hasScoreConfig.value ? getScoreConfigCount(props.question) : 0
+  return count > 0 ? `已配置 ${count} 个分值` : '设置释义与追问'
+})
 
 /** 编辑富文本 */
 function handleRichText(field: 'description' | 'title', title: string) {
@@ -282,6 +291,11 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
 
       <!-- 题型属性 -->
       <PropFields :question="question" @change="editQuestion" />
+      <ElFormItem v-if="hasScoreConfig" label="分值释义与追问">
+        <ElButton class="w-full" @click="scoreDialogRef?.open(question)">
+          {{ scoreConfigText }}
+        </ElButton>
+      </ElFormItem>
       <ElAlert
         v-if="question.type === SurveyQuestionTypeEnum.BOOKING"
         title="预约日期、时段和名额在「设置 - 名额与预约」中维护。"
@@ -305,6 +319,7 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
       </ElFormItem>
     </template>
     <LogicRuleDialog ref="ruleDialogRef" />
+    <ScoreConfigDialog ref="scoreDialogRef" @change="editQuestion" />
   </ElForm>
 </template>
 

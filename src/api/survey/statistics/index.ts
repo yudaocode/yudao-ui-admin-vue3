@@ -88,6 +88,8 @@ export interface SurveyQuestionStatRespVO {
     promoters: number | null // 推荐者数，非 NPS 题为空
     passives: number | null // 中立者数，非 NPS 题为空
     detractors: number | null // 贬损者数，非 NPS 题为空
+    promoterMin: number | null // 推荐者的最低分，非 NPS 题为空
+    detractorMax: number | null // 贬损者的最高分，非 NPS 题为空
     distributions: {
       value: number // 分值
       count: number // 数量

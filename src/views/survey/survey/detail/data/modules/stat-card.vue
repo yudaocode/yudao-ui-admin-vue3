@@ -25,6 +25,7 @@ const props = defineProps<{
 const CHART_TYPE_NAMES: Record<DistributionChartType, string> = {
   bar: '条形图',
   column: '柱形图',
+  gauge: '仪表盘',
   pie: '饼图'
 }
 

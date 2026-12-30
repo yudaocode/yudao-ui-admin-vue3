@@ -9,6 +9,8 @@ import {
   findByKey,
   getCellOptions,
   getCellType,
+  getScoreAnswerReason,
+  getScoreAnswerValue,
   isChoiceType,
   isEmptyValue,
   readKey,
@@ -68,6 +70,13 @@ function formatAddress(value: unknown, options: AnswerFormatOptions) {
     .map((code) => options.resolveArea?.(code) ?? code)
     .join('/')
   return [area, toText(asMap(value).detail)].filter(Boolean).join(' ')
+}
+
+/** 格式化评分、NPS 答案；有补充说明时一并展示 */
+function formatScore(value: unknown): string {
+  const text = toText(getScoreAnswerValue(value))
+  const reason = getScoreAnswerReason(value)
+  return reason ? `${text} 分（${reason}）` : text
 }
 
 /** 格式化预约日期 YYYYMMDD */
@@ -192,6 +201,9 @@ export function formatAnswer(
     return formatChoice(question.options, value, options)
   }
   switch (type) {
+    case SurveyQuestionTypeEnum.RATE:
+    case SurveyQuestionTypeEnum.NPS:
+      return formatScore(value)
     case SurveyQuestionTypeEnum.CASCADER:
       return formatCascader(question, value, options)
     case SurveyQuestionTypeEnum.ADDRESS:

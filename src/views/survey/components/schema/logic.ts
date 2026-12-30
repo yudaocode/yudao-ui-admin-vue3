@@ -36,6 +36,7 @@ import {
   asKeys,
   asList,
   asMap,
+  getScoreAnswerValue,
   getVisibleAnswer,
   isBookingDate,
   isBookingSlot,
@@ -155,7 +156,7 @@ function getOperand(
     }
   }
   if (isNumberType(type)) {
-    return toNumberOperand(answer)
+    return toNumberOperand(getScoreAnswerValue(answer))
   }
   if (isFixedMatrixType(type)) {
     return getMatrixOperand(question, answer, rowKey, colKey)
@@ -755,7 +756,9 @@ export function evaluateFormulaWith(
     }
     const items = isListReference(question) ? asList(answer) : [answer]
     return items
-      .map((item) => parseNumber(subKeys.reduce((value, key) => readKey(asMap(value), key), item)))
+      .map((item) =>
+        getScoreAnswerValue(subKeys.reduce((value, key) => readKey(asMap(value), key), item))
+      )
       .filter((value): value is number => value !== null)
   }
 
@@ -1142,6 +1145,9 @@ function getAnswerText(
       return `${answer.start} 至 ${answer.end}`
     case SurveyQuestionTypeEnum.BOOKING:
       return formatBooking(answer.date, answer.slot)
+    case SurveyQuestionTypeEnum.RATE:
+    case SurveyQuestionTypeEnum.NPS:
+      return toText(getScoreAnswerValue(answer)) // 只引用分值，不带补充说明
     default:
       return getQuestionTypeMeta(question.type)?.pipeable ? trimBlank(toText(answer)) : ''
   }

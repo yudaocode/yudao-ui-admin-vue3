@@ -6,8 +6,8 @@ import { isNumber, stripAreaSuffix } from '@/utils'
 
 import { formatRate, formatScoreRate, formatStatNumber } from './number'
 
-/** 分布图类型：条形、柱形、饼图 */
-export type DistributionChartType = 'bar' | 'column' | 'pie'
+/** 分布图类型：条形、柱形、仪表盘、饼图；仪表盘仅用于 NPS */
+export type DistributionChartType = 'bar' | 'column' | 'gauge' | 'pie'
 
 /** 分布项 */
 export interface DistributionItem {
@@ -75,6 +75,12 @@ const MAX_LABEL_WIDTH = 160 // 类目名过长时截断，完整名称见提示�
 const LEGEND_FONT_SIZE = 12
 const LEGEND_ITEM_EXTRA = 38 // 单个图例除文字外的宽度：图形、图形与文字的间距、图例间距
 const LEGEND_ROW_HEIGHT = 24 // 图例换行时的行高
+
+const NPS_LEVELS = [
+  { min: 50, name: '优秀', color: '#67c23a' },
+  { min: 0, name: '良好', color: '#e6a23c' },
+  { min: -100, name: '待提升', color: '#f56c6c' }
+] // NPS 评级，按下限从高到低排列
 
 /** 横向条形图的高度，随类目数增长 */
 export function getBarChartHeight(count: number, seriesCount = 1): number {
@@ -154,7 +160,7 @@ export function buildStaticOption(
 /** 分布图：条形、柱形或饼图 */
 export function buildDistributionOption(
   items: DistributionItem[],
-  type: DistributionChartType
+  type: Exclude<DistributionChartType, 'gauge'>
 ): EChartsOption {
   if (type === 'pie') {
     return {
@@ -205,6 +211,61 @@ export function buildDistributionOption(
           formatter: (params: any) =>
             `${params.value}（${formatRate(items[params.dataIndex]?.rate)}）`
         }
+      }
+    ]
+  }
+}
+
+/**
+ * NPS 仪表盘，按评级分为红、橙、绿三段
+ *
+ * @param score 净推荐值，-100 至 100；没有样本时为空，不显示指针
+ * @returns 图表配置
+ */
+export function buildNpsGaugeOption(score?: number | null): EChartsOption {
+  const value = isNumber(score) ? score : null
+  const level = value === null ? undefined : NPS_LEVELS.find((item) => value >= item.min)
+  const color = level?.color ?? '#909399'
+  const text = value === null ? '-' : `${value > 0 ? '+' : ''}${formatStatNumber(value)}`
+  const levelName = level?.name ?? '暂无数据'
+  return {
+    tooltip: { formatter: () => `NPS：${text}（${levelName}）`, confine: true },
+    series: [
+      {
+        name: 'NPS',
+        type: 'gauge',
+        startAngle: 180,
+        endAngle: 0,
+        min: -100,
+        max: 100,
+        splitNumber: 4,
+        center: ['50%', '68%'],
+        radius: '112%',
+        axisLine: {
+          lineStyle: {
+            width: 18,
+            color: [
+              [0.5, '#f56c6c'],
+              [0.75, '#e6a23c'],
+              [1, '#67c23a']
+            ]
+          }
+        },
+        axisTick: { show: false },
+        splitLine: { distance: -18, length: 18, lineStyle: { color: '#fff', width: 2 } },
+        axisLabel: { distance: 26, color: '#909399', fontSize: 12 },
+        pointer: { show: value !== null, length: '58%', width: 5, itemStyle: { color } },
+        anchor: { show: value !== null, size: 12, itemStyle: { color } },
+        title: { show: false },
+        detail: {
+          offsetCenter: [0, '34%'],
+          formatter: () => `{value|${text}}\n{level|${levelName}}`,
+          rich: {
+            value: { color, fontSize: 28, fontWeight: 'bold', lineHeight: 34 },
+            level: { color, fontSize: 14, lineHeight: 20 }
+          }
+        },
+        data: [{ name: 'NPS', value: value ?? 0 }]
       }
     ]
   }

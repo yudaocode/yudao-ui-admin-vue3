@@ -35,6 +35,14 @@ export interface SurveyQuestion {
   props?: Record<string, any> // 题型属性
 }
 
+/** 评分、NPS 题某个分值的设置，保存在题型属性 scoreConfigs 中，Key 为分值 */
+export interface SurveyScoreConfig {
+  explain?: string // 分值释义
+  showInput?: boolean // 选中后是否追问
+  placeholder?: string // 追问提示
+  required?: boolean // 追问是否必填
+}
+
 /** 逻辑条件 */
 export interface SurveyLogicCondition {
   questionKey: string // 条件题 Key

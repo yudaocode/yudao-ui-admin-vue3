@@ -10,6 +10,7 @@ import { SURVEY_MULTI_CHOICE_TYPES } from '@/views/survey/components/schema'
 import {
   buildDistributionOption,
   buildGroupBarOption,
+  buildNpsGaugeOption,
   buildStackOption,
   getBarChartHeight
 } from './chart'
@@ -54,11 +55,17 @@ export function getChartTypes(stat: SurveyQuestionStatRespVO): DistributionChart
   if (stat.card !== 'CHOICE' && stat.card !== 'SCORE') {
     return []
   }
+  if (stat.type === SurveyQuestionTypeEnum.NPS) {
+    return ['gauge', 'column', 'bar', 'pie']
+  }
   return isMultipleStat(stat) ? ['bar', 'column'] : ['bar', 'column', 'pie']
 }
 
 /** 获取默认的分布图类型 */
 export function getDefaultChartType(stat: SurveyQuestionStatRespVO): DistributionChartType {
+  if (stat.type === SurveyQuestionTypeEnum.NPS) {
+    return 'gauge'
+  }
   return stat.card === 'SCORE' ? 'column' : 'bar'
 }
 
@@ -144,12 +151,18 @@ export function buildQuestionChart(
   switch (stat.card) {
     case 'CHOICE':
     case 'SCORE': {
-      const items = getDistribution(stat, view)
       // 已选的图类型可能不再适用，如饼图不能用于可多选的题
       const type =
         view.chartType && getChartTypes(stat).includes(view.chartType)
           ? view.chartType
           : getDefaultChartType(stat)
+      if (type === 'gauge') {
+        return {
+          height: COLUMN_CHART_HEIGHT,
+          option: buildNpsGaugeOption(stat.score?.nps)
+        }
+      }
+      const items = getDistribution(stat, view)
       return {
         height: type === 'bar' ? getBarChartHeight(items.length) : COLUMN_CHART_HEIGHT,
         option: buildDistributionOption(items, type)
@@ -259,6 +272,14 @@ export function buildQuestionTable(
   }
 }
 
+/** 获取 NPS 人群的名称与分值范围；没有对应分值时只展示名称 */
+function getNpsGroupLabel(name: string, min: number, max: number): string {
+  if (min > max) {
+    return name
+  }
+  return min === max ? `${name}（${min} 分）` : `${name}（${min}~${max} 分）`
+}
+
 /** 获取评分题、数字题的指标 */
 export function getQuestionMetrics(
   stat: SurveyQuestionStatRespVO
@@ -273,11 +294,25 @@ export function getQuestionMetrics(
     if (stat.type !== SurveyQuestionTypeEnum.NPS) {
       return metrics
     }
+    const promoterMin = stat.score.promoterMin ?? 9
+    const detractorMax = stat.score.detractorMax ?? 6
+    const values = stat.score.distributions.map((item) => item.value)
+    const min = values.length > 0 ? Math.min(...values) : 0
+    const max = values.length > 0 ? Math.max(...values) : 10
     return [
       { label: 'NPS', value: formatStatNumber(nps) },
-      { label: '推荐者（9~10 分）', value: formatStatNumber(promoters) },
-      { label: '中立者（7~8 分）', value: formatStatNumber(passives) },
-      { label: '贬损者（0~6 分）', value: formatStatNumber(detractors) },
+      {
+        label: getNpsGroupLabel('推荐者', promoterMin, max),
+        value: formatStatNumber(promoters)
+      },
+      {
+        label: getNpsGroupLabel('中立者', detractorMax + 1, promoterMin - 1),
+        value: formatStatNumber(passives)
+      },
+      {
+        label: getNpsGroupLabel('贬损者', min, detractorMax),
+        value: formatStatNumber(detractors)
+      },
       ...metrics
     ]
   }

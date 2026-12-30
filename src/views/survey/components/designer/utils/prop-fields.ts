@@ -55,6 +55,27 @@ function range(
 
 const numberRange = range({ control: 'number', precision: SURVEY_NUMBER_MAX_SCALE })
 const scaleRange = range({ control: 'number', min: 0, max: 20, precision: 0 }, [1, 5])
+const npsRange: PropField[] = [
+  {
+    name: 'min',
+    label: '最小值',
+    control: 'number',
+    min: 0,
+    max: 5,
+    precision: 0,
+    defaultValue: 0
+  },
+  {
+    name: 'max',
+    label: '最大值',
+    control: 'number',
+    min: 5,
+    max: 10,
+    precision: 0,
+    defaultValue: 10,
+    tip: '须大于最小值；推荐者、贬损者的分界随范围变化'
+  }
+]
 const sliderFields: PropField[] = [
   ...range({ control: 'number', precision: SURVEY_NUMBER_MAX_SCALE }, [0, 100]),
   {
@@ -181,11 +202,27 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     { name: 'detail', label: '填写详细地址', control: 'switch' }
   ],
   [SurveyQuestionTypeEnum.RATE]: [
+    {
+      name: 'icon',
+      label: '图标样式',
+      control: 'radio',
+      defaultValue: 'star',
+      options: [
+        { value: 'star', label: '星星' },
+        { value: 'heart', label: '爱心' },
+        { value: 'number', label: '数字' }
+      ]
+    },
     rateMax,
-    { name: 'allowHalf', label: '允许半星', control: 'switch' }
+    {
+      name: 'allowHalf',
+      label: '允许半星',
+      control: 'switch',
+      tip: '图标样式为数字时不生效'
+    }
   ],
   [SurveyQuestionTypeEnum.SCALE]: [...scaleRange, ...scaleTexts],
-  [SurveyQuestionTypeEnum.NPS]: scaleTexts,
+  [SurveyQuestionTypeEnum.NPS]: [...npsRange, ...scaleTexts],
   [SurveyQuestionTypeEnum.SLIDER]: [...sliderFields, unit],
   [SurveyQuestionTypeEnum.SORT]: [shuffleOptions],
   [SurveyQuestionTypeEnum.PROPORTION]: [shuffleOptions],
