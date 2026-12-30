@@ -1,8 +1,9 @@
 <!-- 极速录题：左侧粘贴文本，右侧实时预检 -->
 <script lang="ts" setup>
-import type { InputInstance } from 'element-plus'
+import type { FormInstance, FormRules, InputInstance } from 'element-plus'
 
 import type {
+  ExamQuestionAiGenerateReqVO,
   ExamQuestionImportItemRespVO,
   ExamQuestionImportRespVO,
   ExamQuestionTextImportReqVO
@@ -11,8 +12,16 @@ import type {
 import { useClipboard, useDebounceFn } from '@vueuse/core'
 import { isCancel } from 'axios'
 
-import { importQuestionText, parseQuestionText } from '@/api/exam/question'
+import {
+  getQuestionAiEnabled,
+  importQuestionText,
+  parseQuestionText,
+  streamAiGenerateQuestions
+} from '@/api/exam/question'
 import request from '@/config/axios'
+import { stripCodeFence } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { ExamBankSelect } from '@/views/exam/bank/components'
 
 import ImportResult from './import-result.vue'
@@ -70,6 +79,23 @@ const defaultData: { bankId?: number; text: string; skipDuplicate: boolean } = {
 const formData = ref({ ...defaultData })
 const result = ref<ExamQuestionImportRespVO>()
 const inputRef = ref<InputInstance>()
+const aiEnabled = ref(false) // 是否配置了 AI 模型
+const aiExpanded = ref(false) // 是否展开 AI 智能出题
+const aiLoading = ref(false) // 是否正在 AI 出题
+const defaultAiData: Partial<ExamQuestionAiGenerateReqVO> = {
+  topic: '',
+  type: undefined,
+  difficulty: undefined,
+  count: 5,
+  requirement: ''
+}
+const aiFormData = ref<Partial<ExamQuestionAiGenerateReqVO>>({ ...defaultAiData })
+const aiFormRules = reactive<FormRules<ExamQuestionAiGenerateReqVO>>({
+  topic: [{ required: true, whitespace: true, message: '出题主题不能为空', trigger: 'blur' }],
+  count: [{ required: true, message: '题数不能为空', trigger: 'blur' }]
+})
+const aiFormRef = ref<FormInstance>()
+let aiController: AbortController | undefined // 用于停止 AI 出题
 
 const lineCount = computed(() => {
   const text = formData.value.text
@@ -88,14 +114,17 @@ const submitCount = computed(() => {
 function open(bankId?: number) {
   formData.value = { ...defaultData, bankId }
   result.value = undefined
+  aiExpanded.value = false
+  aiFormData.value = { ...defaultAiData }
   dialogVisible.value = true
+  getQuestionAiEnabled().then((enabled) => (aiEnabled.value = enabled))
 }
 
-/** 预检文本；发起前取消在途的预检，只展示最后一次的结果 */
+/** 预检文本；发起前取消在途的预检，只展示最后一次的结果；AI 出题时文本不完整，结束后再预检 */
 async function handleParse() {
   request.cancelRequest(PARSE_URL)
   const { bankId, text } = formData.value
-  if (!dialogVisible.value || !bankId || !text.trim()) {
+  if (!dialogVisible.value || aiLoading.value || !bankId || !text.trim()) {
     result.value = undefined
     parseLoading.value = false
     return
@@ -143,6 +172,45 @@ async function handleCopyPrompt() {
   message.success('复制成功，可粘贴到 AI 对话中使用')
 }
 
+/** AI 出题：实时追加到试题文本的末尾，结束后自动预检 */
+async function handleAiGenerate() {
+  // 校验表单
+  const valid = await aiFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  const oldText = formData.value.text.trimEnd()
+  const prefix = oldText ? `${oldText}\n\n` : ''
+  let content = ''
+  aiController = new AbortController()
+  aiLoading.value = true
+  result.value = undefined
+  try {
+    await streamAiGenerateQuestions(aiFormData.value as ExamQuestionAiGenerateReqVO, {
+      ctrl: aiController,
+      onMessage: async (text) => {
+        content += text
+        formData.value.text = prefix + stripCodeFence(content)
+        // 滚动到底部
+        await nextTick()
+        const textarea = inputRef.value?.textarea
+        if (textarea) {
+          textarea.scrollTop = textarea.scrollHeight
+        }
+      },
+      onError: (msg) => message.error(msg)
+    })
+  } finally {
+    aiLoading.value = false
+    handleParseDebounced()
+  }
+}
+
+/** 停止 AI 出题，保留已生成的内容 */
+function stopAiGenerate() {
+  aiController?.abort()
+}
+
 /** 提交导入；有错误的试题不会导入 */
 async function submitForm() {
   if (result.value?.errorCount) {
@@ -168,13 +236,17 @@ async function submitForm() {
 
 watch(() => [formData.value.bankId, formData.value.text], handleParseDebounced)
 
-/** 关闭弹窗时，取消在途的预检 */
+/** 关闭弹窗时，停止 AI 出题，并取消在途的预检 */
 watch(dialogVisible, (visible) => {
   if (!visible) {
+    stopAiGenerate()
     request.cancelRequest(PARSE_URL)
     parseLoading.value = false
   }
 })
+
+/** 卸载 */
+onBeforeUnmount(stopAiGenerate)
 
 /** 供父组件打开弹窗 */
 defineExpose({ open })
@@ -187,9 +259,109 @@ defineExpose({ open })
       <div class="w-260px">
         <ExamBankSelect v-if="dialogVisible" v-model="formData.bankId" :clearable="false" />
       </div>
-      <ElButton plain @click="handleExample">填入示例</ElButton>
-      <ElButton plain @click="handleCopyPrompt">复制 AI 提示词</ElButton>
+      <ElButton :disabled="aiLoading" plain @click="handleExample">填入示例</ElButton>
+      <ElButton class="!ml-0" plain @click="handleCopyPrompt">复制 AI 提示词</ElButton>
+      <ElTooltip
+        :disabled="aiEnabled"
+        content="当前未配置 Spring AI ChatModel，配置后即可使用 AI 出题"
+        placement="top"
+      >
+        <!-- 禁用的按钮不响应鼠标，由外层元素触发提示 -->
+        <span class="inline-flex">
+          <ElButton :disabled="!aiEnabled" plain type="primary" @click="aiExpanded = !aiExpanded">
+            <Icon class="mr-5px" icon="ep:magic-stick" />
+            AI 智能出题
+            <Icon :icon="aiExpanded ? 'ep:arrow-up' : 'ep:arrow-down'" class="ml-5px" />
+          </ElButton>
+        </span>
+      </ElTooltip>
     </div>
+
+    <!-- AI 智能出题 -->
+    <ElForm
+      v-if="aiExpanded"
+      ref="aiFormRef"
+      :disabled="aiLoading"
+      :model="aiFormData"
+      :rules="aiFormRules"
+      class="mb-10px rounded-4px bg-[var(--el-fill-color-lighter)] px-16px pt-16px"
+      label-width="80px"
+    >
+      <ElRow :gutter="16">
+        <ElCol :span="24">
+          <ElFormItem label="出题主题" prop="topic">
+            <ElInput
+              v-model="aiFormData.topic"
+              :maxlength="500"
+              :rows="2"
+              placeholder="请输入主题、知识点，或粘贴背景材料"
+              show-word-limit
+              type="textarea"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" :xs="24">
+          <ElFormItem label="题型" prop="type">
+            <ElSelect v-model="aiFormData.type" clearable placeholder="综合出题">
+              <ElOption
+                v-for="dict in getIntDictOptions(DICT_TYPE.EXAM_QUESTION_TYPE)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" :xs="24">
+          <ElFormItem label="难度" prop="difficulty">
+            <ElSelect v-model="aiFormData.difficulty" clearable placeholder="不限">
+              <ElOption
+                v-for="dict in getIntDictOptions(DICT_TYPE.EXAM_QUESTION_DIFFICULTY)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="8" :xs="24">
+          <ElFormItem label="题数" prop="count">
+            <ElInputNumber
+              v-model="aiFormData.count"
+              :max="20"
+              :min="1"
+              :precision="0"
+              class="!w-full"
+              controls-position="right"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="24">
+          <ElFormItem label="补充要求" prop="requirement">
+            <div class="w-full flex gap-10px">
+              <ElInput
+                v-model="aiFormData.requirement"
+                :maxlength="500"
+                class="!flex-1"
+                placeholder="选填，如：结合办公场景，避免偏题怪题"
+              />
+              <!-- 表单在生成时整体禁用，停止按钮需要单独保持可用 -->
+              <ElButton v-if="aiLoading" :disabled="false" type="danger" @click="stopAiGenerate">
+                停止生成
+              </ElButton>
+              <ElButton
+                v-else
+                :disabled="!formData.bankId"
+                type="primary"
+                @click="handleAiGenerate"
+              >
+                AI 生成
+              </ElButton>
+            </div>
+          </ElFormItem>
+        </ElCol>
+      </ElRow>
+    </ElForm>
     <ElAlert
       v-if="!formData.bankId"
       :closable="false"
@@ -200,7 +372,7 @@ defineExpose({ open })
     />
     <ElRow :gutter="16">
       <ElCol :span="12" :xs="24">
-        <div class="h-520px flex flex-col">
+        <div :class="aiExpanded ? 'h-360px' : 'h-520px'" class="flex flex-col">
           <!-- 概述栏：与右侧预检结果的顶栏同高 -->
           <div class="mb-8px flex h-28px items-center justify-between">
             <span class="text-[var(--el-text-color-regular)]">试题文本</span>
@@ -213,6 +385,7 @@ defineExpose({ open })
               ref="inputRef"
               v-model="formData.text"
               :disabled="!formData.bankId"
+              :readonly="aiLoading"
               class="h-full font-mono"
               placeholder="粘贴 Word、网页或 AI 生成的试题，右侧会实时展示预检结果"
               resize="none"
@@ -223,7 +396,11 @@ defineExpose({ open })
         </div>
       </ElCol>
       <ElCol :span="12" :xs="24">
-        <div v-loading="parseLoading" class="h-520px flex flex-col">
+        <div
+          v-loading="parseLoading"
+          :class="aiExpanded ? 'h-360px' : 'h-520px'"
+          class="flex flex-col"
+        >
           <ImportResult :result="result" @locate="handleLocate" />
         </div>
       </ElCol>
@@ -231,7 +408,7 @@ defineExpose({ open })
     <template #footer>
       <ElCheckbox v-model="formData.skipDuplicate" class="!mr-20px" label="跳过疑似重复的试题" />
       <ElButton
-        :disabled="parseLoading || submitCount === 0"
+        :disabled="aiLoading || parseLoading || submitCount === 0"
         :loading="submitLoading"
         type="primary"
         @click="submitForm"

@@ -138,6 +138,20 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => map[char])
 }
 
+/** 富文本转换为纯文本：保留段落与换行，不执行脚本、不加载图片 */
+export function htmlToText(html?: string): string {
+  const content = (html ?? '').replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, '$&\n')
+  return (new DOMParser().parseFromString(content, 'text/html').body.textContent ?? '').trim()
+}
+
+/** 去掉整段文本首尾的 Markdown 代码块标记，用于处理 AI 返回的内容；流式输出中只有开头标记时，也可以去掉 */
+export function stripCodeFence(text: string): string {
+  return text
+    .trim()
+    .replace(/^```.*\n?/, '')
+    .replace(/\n?```$/, '')
+}
+
 /**
  * 去掉地区名称的「省」「自治区」等行政区后缀，适配 echarts map 的地名
  *

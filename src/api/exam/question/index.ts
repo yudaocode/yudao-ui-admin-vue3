@@ -1,4 +1,8 @@
+import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
+
 import request from '@/config/axios'
+import { config } from '@/config/axios/config'
+import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
 
 /** 考试试题新增/修改 Request VO */
 export interface ExamQuestionSaveReqVO {
@@ -130,6 +134,30 @@ export interface ExamQuestionImportItemRespVO {
   errors: string[] // 错误列表，为空表示通过
 }
 
+/** 考试试题 AI 出题 Request VO */
+export interface ExamQuestionAiGenerateReqVO {
+  topic: string // 出题主题、知识点或背景材料
+  type?: number // 题型，参见 ExamQuestionTypeEnum 枚举；为空时综合出题
+  difficulty?: number // 难度，参见 ExamQuestionDifficultyEnum 枚举；为空时不限
+  count: number // 生成题数
+  requirement?: string // 额外要求
+}
+
+/** 考试试题 AI 生成解析 Request VO */
+export interface ExamQuestionAiAnalysisReqVO {
+  type: number // 题型，参见 ExamQuestionTypeEnum 枚举
+  stem: string // 题干的纯文本
+  options?: ExamQuestionOption[] // 选项列表，用于单选、多选
+  standardAnswerText?: string // 标准答案的文本摘要
+}
+
+/** 试题 AI 流式生成的回调 */
+export interface ExamQuestionAiStreamCallbacks {
+  onMessage: (text: string) => void // 收到增量文本
+  onError: (msg: string) => void // 生成失败；主动停止时不触发
+  ctrl: AbortController // 用于停止生成
+}
+
 /** 新增试题 */
 export const createQuestion = async (data: ExamQuestionSaveReqVO) => {
   return await request.post<number>({ url: '/exam/question/create', data })
@@ -204,4 +232,91 @@ export const importQuestionExcel = async (data: FormData) => {
     url: '/exam/question/import',
     data
   })
+}
+
+/** 查询 AI 生成是否可用 */
+export const getQuestionAiEnabled = async () => {
+  return await request.get<boolean>({ url: '/exam/question/ai-enabled' })
+}
+
+/** 构建流式请求头：携带登录令牌与租户编号 */
+const buildStreamHeaders = () => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${getAccessToken()}`
+  }
+  if (import.meta.env.VITE_APP_TENANT_ENABLE === 'true') {
+    const tenantId = getTenantId()
+    if (tenantId) {
+      headers['tenant-id'] = String(tenantId)
+    }
+    const visitTenantId = getVisitTenantId()
+    if (visitTenantId) {
+      headers['visit-tenant-id'] = String(visitTenantId)
+    }
+  }
+  return headers
+}
+
+/** 发起 AI 流式生成；完成、失败、主动停止后都正常结束，不自动重试 */
+const streamAiText = async (
+  url: string,
+  data: ExamQuestionAiAnalysisReqVO | ExamQuestionAiGenerateReqVO,
+  { onMessage, onError, ctrl }: ExamQuestionAiStreamCallbacks
+) => {
+  const defaultMessage = 'AI 生成失败，请稍后重试'
+  let received = false // 是否收到过文本
+  try {
+    await fetchEventSource(`${config.base_url}${url}`, {
+      method: 'post',
+      headers: buildStreamHeaders(),
+      openWhenHidden: true,
+      body: JSON.stringify(data),
+      signal: ctrl.signal,
+      onopen: async (response) => {
+        if (response.headers.get('content-type')?.startsWith(EventStreamContentType)) {
+          return
+        }
+        // 参数校验、权限等错误返回的是 JSON，不是事件流
+        const result = await response.json().catch(() => undefined)
+        throw new Error(result?.msg || defaultMessage)
+      },
+      onmessage: (event) => {
+        const { code, data, msg } = JSON.parse(event.data)
+        if (code !== 0) {
+          throw new Error(msg || defaultMessage)
+        }
+        received = true
+        onMessage(data)
+      },
+      onclose: () => {
+        if (!received) {
+          throw new Error('AI 没有返回内容，请稍后重试')
+        }
+      },
+      onerror: (error) => {
+        // 需要抛出异常，禁止重试
+        throw error
+      }
+    })
+  } catch (error: any) {
+    // 网络异常为 TypeError，内容是英文，使用默认提示
+    onError(error instanceof TypeError ? defaultMessage : error.message)
+  }
+}
+
+/** AI 出题（流式） */
+export const streamAiGenerateQuestions = async (
+  data: ExamQuestionAiGenerateReqVO,
+  callbacks: ExamQuestionAiStreamCallbacks
+) => {
+  await streamAiText('/exam/question/ai-generate-stream', data, callbacks)
+}
+
+/** AI 生成答案解析（流式） */
+export const streamAiGenerateAnalysis = async (
+  data: ExamQuestionAiAnalysisReqVO,
+  callbacks: ExamQuestionAiStreamCallbacks
+) => {
+  await streamAiText('/exam/question/ai-analysis-stream', data, callbacks)
 }

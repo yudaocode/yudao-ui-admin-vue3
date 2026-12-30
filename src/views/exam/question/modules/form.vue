@@ -4,9 +4,15 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { ExamQuestionSaveReqVO } from '@/api/exam/question'
 
-import { createQuestion, getQuestion, updateQuestion } from '@/api/exam/question'
+import {
+  createQuestion,
+  getQuestion,
+  getQuestionAiEnabled,
+  streamAiGenerateAnalysis,
+  updateQuestion
+} from '@/api/exam/question'
 import { FileUpload } from '@/components/upload'
-import { cloneDeep } from '@/utils'
+import { cloneDeep, escapeHtml, htmlToText, stripCodeFence } from '@/utils'
 import {
   CommonStatusEnum,
   DICT_TYPE,
@@ -21,7 +27,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { ExamBankSelect } from '@/views/exam/bank/components'
 import { ExamCategorySelect } from '@/views/exam/category/components'
 import { ExamFormulaDialog, ExamRichText } from '@/views/exam/question/components'
-import { appendFormulaToHtml, hasFormula } from '@/views/exam/utils'
+import { appendFormulaToHtml, formatOptionKeys, hasFormula } from '@/views/exam/utils'
 
 defineOptions({ name: 'ExamQuestionForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -29,6 +35,7 @@ const emit = defineEmits<{ success: [] }>()
 const OPTION_MIN_COUNT = 2 // 选项的最小数量
 const OPTION_MAX_COUNT = 8 // 选项的最大数量
 const OPTION_KEYS = 'ABCDEFGH'
+const AI_ANSWER_MAX_LENGTH = 2000 // AI 生成解析时，标准答案摘要的最大长度
 
 const message = useMessage()
 
@@ -80,12 +87,16 @@ const singleAnswer = computed({
 }) // 单选、判断的答案
 const formulaDialogRef = ref<InstanceType<typeof ExamFormulaDialog>>()
 const formulaTarget = ref<'analysis' | 'stem' | number>('stem') // 公式插入的位置；数字为选项的下标
+const aiEnabled = ref(false) // 是否配置了 AI 模型
+const aiLoading = ref(false) // 是否正在生成解析
+let aiController: AbortController | undefined // 用于停止生成解析
 
 /** 打开表单 */
 async function open(id?: number, bankId?: number) {
   resetForm()
   formData.value.bankId = bankId
   dialogVisible.value = true
+  getQuestionAiEnabled().then((enabled) => (aiEnabled.value = enabled)) // 不等待结果，避免影响试题加载
   if (!id) {
     return
   }
@@ -336,6 +347,80 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 获得标准答案的文本摘要，用于 AI 生成解析 */
+function getStandardAnswerText() {
+  const { options, type } = formData.value
+  const standardAnswer = formData.value.standardAnswer!
+  switch (type) {
+    case ExamQuestionTypeEnum.BLANK: {
+      return standardAnswer
+        .blanks!.map((values, index) => `第 ${index + 1} 空：${values.join(' 或 ') || '未填写'}`)
+        .join('；')
+    }
+    case ExamQuestionTypeEnum.ESSAY: {
+      return standardAnswer.text
+    }
+    default: {
+      return formatOptionKeys(type!, standardAnswer.values, options)
+    }
+  }
+}
+
+/** AI 生成解析，实时写入答案解析；已有解析时，确认后覆盖 */
+async function handleAiAnalysis() {
+  const { options, type } = formData.value
+  const stem = htmlToText(formData.value.stem)
+  if (!stem) {
+    message.warning('请先填写题干的文字内容')
+    return
+  }
+  if (htmlToText(formData.value.analysis)) {
+    try {
+      await message.confirm('生成的内容会覆盖当前的答案解析，确认继续吗？')
+    } catch {
+      return
+    }
+  }
+  let content = ''
+  aiController = new AbortController()
+  aiLoading.value = true
+  try {
+    await streamAiGenerateAnalysis(
+      {
+        type: type!,
+        stem,
+        options: isChoice.value ? options!.filter((option) => option.content?.trim()) : undefined,
+        standardAnswerText: getStandardAnswerText()?.slice(0, AI_ANSWER_MAX_LENGTH)
+      },
+      {
+        ctrl: aiController,
+        onMessage: (text) => {
+          content += text
+          formData.value.analysis = escapeHtml(stripCodeFence(content)).replaceAll('\n', '<br>')
+        },
+        onError: (msg) => message.error(msg)
+      }
+    )
+  } finally {
+    aiLoading.value = false
+  }
+}
+
+/** 停止生成解析，保留已生成的内容 */
+function stopAiAnalysis() {
+  aiController?.abort()
+}
+
+/** 关闭弹窗时，停止生成解析 */
+watch(dialogVisible, (visible) => {
+  if (!visible) {
+    stopAiAnalysis()
+  }
+})
+
+/** 卸载 */
+onBeforeUnmount(stopAiAnalysis)
 
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
@@ -674,12 +759,52 @@ defineExpose({ open })
       </template>
 
       <ElFormItem label="答案解析" prop="analysis">
-        <div class="w-full">
-          <ElButton link size="small" type="primary" @click="handleFormula('analysis')">
+        <div class="w-full flex items-center gap-12px">
+          <ElButton
+            :disabled="aiLoading"
+            link
+            size="small"
+            type="primary"
+            @click="handleFormula('analysis')"
+          >
             插入公式
           </ElButton>
+          <ElButton
+            v-if="aiLoading"
+            class="!ml-0"
+            link
+            size="small"
+            type="danger"
+            @click="stopAiAnalysis"
+          >
+            停止生成
+          </ElButton>
+          <ElTooltip
+            v-else
+            :disabled="aiEnabled"
+            content="当前未配置 Spring AI ChatModel，配置后即可使用 AI 生成解析"
+            placement="top"
+          >
+            <!-- 禁用的按钮不响应鼠标，由外层元素触发提示 -->
+            <span class="inline-flex">
+              <ElButton
+                :disabled="!aiEnabled"
+                link
+                size="small"
+                type="primary"
+                @click="handleAiAnalysis"
+              >
+                AI 生成解析
+              </ElButton>
+            </span>
+          </ElTooltip>
         </div>
-        <Editor v-if="dialogVisible" v-model="formData.analysis" :height="200" />
+        <Editor
+          v-if="dialogVisible"
+          v-model="formData.analysis"
+          :height="200"
+          :readonly="aiLoading"
+        />
         <div
           v-if="hasFormula(formData.analysis)"
           class="mt-8px w-full border border-[var(--el-border-color-lighter)] rounded-4px border-solid bg-[var(--el-fill-color-lighter)] px-12px py-8px"
@@ -706,7 +831,9 @@ defineExpose({ open })
       </ElFormItem>
     </ElForm>
     <template #footer>
-      <ElButton :disabled="formLoading" type="primary" @click="submitForm">确 定</ElButton>
+      <ElButton :disabled="formLoading || aiLoading" type="primary" @click="submitForm">
+        确 定
+      </ElButton>
       <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
