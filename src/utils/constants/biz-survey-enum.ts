@@ -311,6 +311,17 @@ export const SurveyPreviewDeviceOptions = [
   { label: '手机', value: SurveyPreviewDeviceEnum.MOBILE }
 ] // 问卷预览设备选项
 
+/** 问卷文本题统计视图 */
+export const SurveyTextStatViewEnum = {
+  LIST: 'list', // 最近作答
+  WORD_CLOUD: 'word_cloud' // 词云图
+} as const
+
+export const SurveyTextStatViewOptions = [
+  { label: '最近作答', value: SurveyTextStatViewEnum.LIST },
+  { label: '词云图', value: SurveyTextStatViewEnum.WORD_CLOUD }
+] // 问卷文本题统计视图选项
+
 /** 问卷 Webhook 渠道预设 */
 export const SurveyWebhookPresetEnum = {
   GENERIC: 0, // 通用 JSON

@@ -18,11 +18,13 @@ import { SurveyLogoPositionEnum, SurveyQuestionTypeEnum } from '@/utils/constant
 import {
   buildSlots,
   cleanAnswers,
+  createShuffleSeed,
   evaluateLogic,
   getVisibleAnswer,
   isAnswerable,
   parsePipingReferences,
-  readKey
+  readKey,
+  shuffleSchema
 } from '../schema'
 import { createRenderContext, SURVEY_RENDER_CONTEXT } from './context'
 import { buildPages } from './pagination'
@@ -69,9 +71,15 @@ const initialAnswers = cloneDeep(toRaw(props.modelValue) ?? {})
 const checkedKeys = shallowRef(new Set<string>()) // 已校验过的题目，之后修改时即时更新错误
 const pageId = ref('')
 const pageIndex = ref(0)
+const shuffleSeed = ref(createShuffleSeed()) // 本轮作答的乱序种子，作答期间不变，避免顺序跳动
 
 const isStructure = computed(() => props.mode === 'structure') // 展示全部题目与选项，不受显隐逻辑影响
 const editable = computed(() => props.mode !== 'readonly' && !isStructure.value)
+const displaySchema = computed(() =>
+  props.mode === 'fill' || props.mode === 'preview'
+    ? shuffleSchema(props.schema, shuffleSeed.value)
+    : props.schema
+) // 展示用的问卷内容，题目与选项可能乱序；逻辑求值与答案清洗仍用原题序
 const compact = computed(() => width.value > 0 && width.value < COMPACT_WIDTH)
 const result = computed<SurveyEvaluateResult>(() =>
   isStructure.value
@@ -92,7 +100,7 @@ const visibleKeys = computed(() => {
   )
 })
 const visibleQuestions = computed(() =>
-  props.schema.questions.filter((question) => visibleKeys.value.has(question.key))
+  displaySchema.value.questions.filter((question) => visibleKeys.value.has(question.key))
 )
 const answerableQuestions = computed(() =>
   visibleQuestions.value.filter((question) => isAnswerable(question.type))
@@ -101,7 +109,7 @@ const numberMap = computed(
   () => new Map(answerableQuestions.value.map((question, index) => [question.key, index + 1]))
 )
 const pages = computed(() =>
-  buildPages(props.schema.questions, visibleKeys.value, props.schema.style.paginationMode)
+  buildPages(displaySchema.value.questions, visibleKeys.value, props.schema.style.paginationMode)
 )
 const currentPage = computed(() => pages.value[pageIndex.value])
 const isLastPage = computed(() => pageIndex.value >= pages.value.length - 1)
@@ -236,6 +244,8 @@ function getAnswers(): SurveyAnswers {
 function reset() {
   answers.value = props.mode === 'edit' ? cloneDeep(initialAnswers) : {}
   checkedKeys.value = new Set()
+  shuffleSeed.value = createShuffleSeed()
+  pageId.value = pages.value[0]?.id ?? ''
   emit('update:modelValue', answers.value)
   setPage(0)
 }

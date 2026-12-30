@@ -76,6 +76,7 @@ export interface SurveyStyleConfig {
   showTypeLabel: boolean // 是否显示题型
   showDescription: boolean // 是否显示说明
   paginationMode: string // 分页模式，参见 SurveyPaginationModeEnum 枚举
+  shuffleQuestions?: boolean // 是否随机题目顺序
 }
 
 /** 计分题 */

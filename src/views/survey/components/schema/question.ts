@@ -144,6 +144,8 @@ export const SURVEY_CARRY_OPTION_TARGET_TYPES: string[] = [
   SurveyQuestionTypeEnum.PROPORTION
 ] // show_options 作用于选项时允许的目标题
 
+export const SURVEY_SHUFFLE_OPTION_TYPES = SURVEY_CARRY_OPTION_TARGET_TYPES // 允许选项随机排序的题型，不含判断与级联
+
 export const SURVEY_FIXED_MATRIX_TYPES: string[] = [
   ...SURVEY_MATRIX_CHOICE_TYPES,
   ...SURVEY_MATRIX_NUMBER_TYPES,

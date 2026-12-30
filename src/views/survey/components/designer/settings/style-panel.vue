@@ -192,6 +192,18 @@ defineExpose({ reload: loadThemes })
         </ElRadio>
       </ElRadioGroup>
     </ElFormItem>
+    <ElFormItem label="题目随机排序">
+      <template #label>
+        <Tooltip
+          title="题目随机排序"
+          message="仅在正式填答和预览时生效；按分页段内乱序，分页符与图文说明的位置不变"
+        />
+      </template>
+      <ElSwitch
+        :model-value="!!style.shuffleQuestions"
+        @change="(value) => updateStyle({ shuffleQuestions: !!value })"
+      />
+    </ElFormItem>
   </ElForm>
 </template>
 

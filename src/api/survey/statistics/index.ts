@@ -50,6 +50,12 @@ export interface SurveyOptionStatVO {
   removed?: boolean // 是否已移除
 }
 
+/** 高频词 */
+export interface SurveyStatWordItem {
+  word: string // 词语或短文本
+  count: number // 出现次数
+}
+
 /** 题目统计 */
 export interface SurveyQuestionStatRespVO {
   questionKey: string // 题目标识
@@ -100,6 +106,7 @@ export interface SurveyQuestionStatRespVO {
     removed: boolean // 是否已移除
   }[] // 排序统计
   texts?: SurveyStatisticsTextRespVO[] // 最近的文本
+  words?: SurveyStatWordItem[] // 高频词，按次数倒序，最多 50 项
 }
 
 /** 文本答案 Response VO */

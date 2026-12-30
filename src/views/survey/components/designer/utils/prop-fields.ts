@@ -124,6 +124,13 @@ const selectLimitFields: PropField[] = [
   { name: 'maxSelect', label: '最多选择', control: 'number', min: 1, max: 200, precision: 0 }
 ]
 
+const shuffleOptions: PropField = {
+  name: 'shuffleOptions',
+  label: '选项随机排序',
+  control: 'switch',
+  tip: '仅在正式填答和预览时生效；「其他」项固定在末尾'
+}
+
 const rowLimitFields: PropField[] = [
   {
     name: 'minRows',
@@ -152,11 +159,12 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
   [SurveyQuestionTypeEnum.INPUT_EMAIL]: [placeholder],
   [SurveyQuestionTypeEnum.INPUT_ID_CARD]: [placeholder],
   [SurveyQuestionTypeEnum.INPUT_NUMBER]: [placeholder, ...numberRange, numberPrecision, unit],
-  [SurveyQuestionTypeEnum.RADIO]: layoutFields,
-  [SurveyQuestionTypeEnum.CHECKBOX]: [...layoutFields, ...selectLimitFields],
-  [SurveyQuestionTypeEnum.IMAGE_RADIO]: layoutFields,
-  [SurveyQuestionTypeEnum.IMAGE_CHECKBOX]: [...layoutFields, ...selectLimitFields],
-  [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: selectLimitFields,
+  [SurveyQuestionTypeEnum.RADIO]: [...layoutFields, shuffleOptions],
+  [SurveyQuestionTypeEnum.CHECKBOX]: [...layoutFields, ...selectLimitFields, shuffleOptions],
+  [SurveyQuestionTypeEnum.IMAGE_RADIO]: [...layoutFields, shuffleOptions],
+  [SurveyQuestionTypeEnum.IMAGE_CHECKBOX]: [...layoutFields, ...selectLimitFields, shuffleOptions],
+  [SurveyQuestionTypeEnum.SELECT_RADIO]: [shuffleOptions],
+  [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: [...selectLimitFields, shuffleOptions],
   [SurveyQuestionTypeEnum.BOOLEAN]: layoutFields,
   [SurveyQuestionTypeEnum.ADDRESS]: [
     {
@@ -179,6 +187,8 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
   [SurveyQuestionTypeEnum.SCALE]: [...scaleRange, ...scaleTexts],
   [SurveyQuestionTypeEnum.NPS]: scaleTexts,
   [SurveyQuestionTypeEnum.SLIDER]: [...sliderFields, unit],
+  [SurveyQuestionTypeEnum.SORT]: [shuffleOptions],
+  [SurveyQuestionTypeEnum.PROPORTION]: [shuffleOptions],
   [SurveyQuestionTypeEnum.DATE]: dateRange,
   [SurveyQuestionTypeEnum.DATE_RANGE]: dateRange,
   [SurveyQuestionTypeEnum.TIME]: range({ control: 'time' }),

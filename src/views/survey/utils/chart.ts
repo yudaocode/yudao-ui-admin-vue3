@@ -1,5 +1,7 @@
 import type { EChartsOption, LegendComponentOption } from 'echarts'
 
+import type { SurveyStatWordItem } from '@/api/survey/statistics'
+
 import { isNumber } from '@/utils'
 
 import { formatRate, formatScoreRate, formatStatNumber } from './number'
@@ -170,6 +172,32 @@ export function buildDistributionOption(
       }
     ]
   }
+}
+
+/** 词云图，字号随次数增大；颜色按顺序取，避免重绘时变色 */
+export function buildWordCloudOption(words: SurveyStatWordItem[]): EChartsOption {
+  return {
+    tooltip: { trigger: 'item', formatter: '{b}：{c} 次', confine: true },
+    series: [
+      {
+        type: 'wordCloud',
+        shape: 'circle',
+        width: '94%',
+        height: '94%',
+        sizeRange: [14, 42],
+        rotationRange: [-15, 15],
+        rotationStep: 15,
+        gridSize: 8,
+        textStyle: { fontWeight: 'bold' },
+        emphasis: { focus: 'self' },
+        data: words.map((item, index) => ({
+          name: item.word,
+          value: item.count,
+          textStyle: { color: COLORS[index % COLORS.length] }
+        }))
+      }
+    ]
+  } as EChartsOption
 }
 
 /** 回收趋势图 */
