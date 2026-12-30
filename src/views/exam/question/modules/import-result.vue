@@ -56,6 +56,7 @@ function getLineText(item: ExamQuestionImportItemRespVO) {
           :stem="item.question.stem"
           :options="item.question.options"
           :standard-answer="item.question.standardAnswer"
+          :score-rule="item.question.scoreRule"
           :analysis="item.question.analysis"
           :score="item.question.defaultScore"
         />

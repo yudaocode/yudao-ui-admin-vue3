@@ -202,6 +202,7 @@ onMounted(loadDetail)
             :key="question.id"
             :analysis="question.analysis"
             :standard-answer="question.standardAnswer"
+            :score-rule="question.scoreRule"
             :index="question.sort"
             :options="question.options"
             :score="question.fullScore"

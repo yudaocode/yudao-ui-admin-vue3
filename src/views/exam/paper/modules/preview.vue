@@ -54,6 +54,7 @@ defineExpose({ open })
             :stem="question.stem"
             :options="question.options"
             :standard-answer="question.standardAnswer"
+            :score-rule="question.scoreRule"
             :analysis="question.analysis"
             :score="question.score"
           />

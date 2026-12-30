@@ -24,7 +24,13 @@ const formData = ref<ExamScoreRule>({})
 /** 打开表单；确认后直接修改传入的试题 */
 function open(row: ComposeQuestion) {
   question.value = row
-  formData.value = { ...row.defaultScoreRule, ...row.scoreRule }
+  formData.value = {
+    ...row.defaultScoreRule,
+    ...row.scoreRule,
+    // 权重只在试题中维护，始终使用试题的最新权重
+    blankWeights: row.defaultScoreRule?.blankWeights,
+    keywordWeights: row.defaultScoreRule?.keywordWeights
+  }
   dialogVisible.value = true
 }
 
@@ -60,6 +66,9 @@ defineExpose({ open })
       <ElFormItem v-if="question?.questionType === ExamQuestionTypeEnum.BLANK" label="匹配规则">
         <ElCheckbox v-model="formData.blankOrdered">按空位顺序匹配</ElCheckbox>
         <ElCheckbox v-model="formData.ignoreCase">忽略大小写</ElCheckbox>
+        <ElCheckbox v-model="formData.blankContain">
+          <Tooltip message="开启后，作答包含参考答案即可得分" title="包含匹配" />
+        </ElCheckbox>
       </ElFormItem>
       <ElFormItem v-if="question?.questionType === ExamQuestionTypeEnum.ESSAY" label="阅卷方式">
         <ElRadioGroup v-model="formData.keywordAutoScore">

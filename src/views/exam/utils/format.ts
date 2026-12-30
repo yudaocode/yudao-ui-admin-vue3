@@ -34,6 +34,16 @@ export function formatOptionKeys(
     .join('、')
 }
 
+/** 格式化权重的后缀；没有配置权重时为空 */
+export function formatWeight(weight?: number) {
+  return weight === undefined ? '' : `（权重 ${weight}）`
+}
+
+/** 格式化关键词：同义词用斜杠分隔，并附加权重 */
+export function formatKeyword(keyword: string, weight?: number) {
+  return `${keyword.split('|').join(' / ')}${formatWeight(weight)}`
+}
+
 /** 格式化百分比；没有数据时为空 */
 export function formatRate(value?: number | null) {
   return value === undefined || value === null ? '' : `${value}%`

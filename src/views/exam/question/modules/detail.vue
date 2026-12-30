@@ -25,11 +25,15 @@ const ruleText = computed(() => {
       return [
         rule?.blankOrdered === false ? '不要求顺序' : '按空位顺序匹配',
         rule?.ignoreCase === false ? '区分大小写' : '忽略大小写',
-        '按填对的空数得分'
+        rule?.blankContain ? '包含匹配' : '精确匹配',
+        rule?.blankWeights?.length ? '按填对的空位权重得分' : '按填对的空数得分'
       ].join('，')
     }
     case ExamQuestionTypeEnum.ESSAY: {
-      return rule?.keywordAutoScore ? '按命中的关键词比例自动判分' : '人工阅卷'
+      if (!rule?.keywordAutoScore) {
+        return '人工阅卷'
+      }
+      return `按命中的关键词${rule.keywordWeights?.length ? '权重' : '比例'}自动判分`
     }
     default: {
       return '完全正确得满分'
@@ -78,6 +82,7 @@ defineExpose({ open })
           :stem="question.stem"
           :options="question.options"
           :standard-answer="question.standardAnswer"
+          :score-rule="question.scoreRule"
           :analysis="question.analysis"
           :score="question.defaultScore"
         />

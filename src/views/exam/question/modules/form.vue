@@ -45,7 +45,10 @@ const defaultData: Partial<ExamQuestionSaveReqVO> = {
     partialScoreMode: ExamPartialScoreModeEnum.HALF,
     blankOrdered: true,
     ignoreCase: true,
-    keywordAutoScore: false
+    blankContain: false,
+    blankWeights: [],
+    keywordAutoScore: false,
+    keywordWeights: []
   },
   analysis: '',
   allowAttachment: false,
@@ -92,6 +95,10 @@ async function open(id?: number, bankId?: number) {
       return
     }
     formData.value = data
+    // 均分时没有权重，置为空数组，供权重输入框绑定
+    const scoreRule = formData.value.scoreRule!
+    scoreRule.blankWeights ??= []
+    scoreRule.keywordWeights ??= []
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -106,9 +113,23 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 切换题型：清空答案，保留题干与选项 */
+/** 切换题型：清空答案与权重，保留题干与选项 */
 function handleTypeChange() {
   formData.value.standardAnswer = { values: [], blanks: [[]], text: '', keywords: [] }
+  formData.value.scoreRule!.blankWeights = []
+  formData.value.scoreRule!.keywordWeights = []
+}
+
+/** 删除空位，同步删除对应的权重 */
+function handleBlankDelete(index: number) {
+  formData.value.standardAnswer!.blanks!.splice(index, 1)
+  formData.value.scoreRule!.blankWeights!.splice(index, 1)
+}
+
+/** 删除关键词，同步删除对应的权重 */
+function handleKeywordDelete(index: number) {
+  formData.value.standardAnswer!.keywords!.splice(index, 1)
+  formData.value.scoreRule!.keywordWeights!.splice(index, 1)
 }
 
 /** 多选题勾选、取消正确选项；答案按选项顺序保存 */
@@ -152,6 +173,32 @@ function handleFormulaConfirm(formula: string) {
   formData.value[target] = appendFormulaToHtml(formData.value[target] ?? '', formula)
 }
 
+/** 获得每空的权重，没有填写的为 undefined */
+function getBlankWeights() {
+  const { scoreRule, standardAnswer } = formData.value
+  return standardAnswer!.blanks!.map((_, index) => scoreRule!.blankWeights![index] ?? undefined)
+}
+
+/** 获得填写了内容的关键词与对应的权重 */
+function getKeywordItems() {
+  const { scoreRule, standardAnswer } = formData.value
+  const items = standardAnswer!.keywords!.map((keyword, index) => ({
+    keyword: keyword.trim(),
+    weight: scoreRule!.keywordWeights![index] ?? undefined
+  }))
+  return items.filter((item) => item.keyword)
+}
+
+/** 判断权重是否只填写了一部分 */
+function isPartialWeights(weights: (number | undefined)[]) {
+  return weights.includes(undefined) && weights.some((weight) => weight !== undefined)
+}
+
+/** 构建提交的权重；全部留空时为 undefined，表示均分 */
+function buildWeights(weights: (number | undefined)[]) {
+  return weights.some((weight) => weight !== undefined) ? (weights as number[]) : undefined
+}
+
 /** 校验题型相关的内容，返回错误提示 */
 function validateContent(): string | undefined {
   const { options, type, scoreRule } = formData.value
@@ -171,15 +218,24 @@ function validateContent(): string | undefined {
   ) {
     return '每个空至少填写 1 个答案'
   }
+  if (type === ExamQuestionTypeEnum.BLANK && isPartialWeights(getBlankWeights())) {
+    return '请填写全部空位的权重，或全部留空按均分计分'
+  }
   if (type === ExamQuestionTypeEnum.ESSAY && !standardAnswer.text?.trim()) {
     return '参考答案不能为空'
   }
   if (
     type === ExamQuestionTypeEnum.ESSAY &&
     scoreRule?.keywordAutoScore &&
-    !standardAnswer.keywords?.length
+    !getKeywordItems().length
   ) {
     return '开启关键词自动判分时，至少填写 1 个关键词'
+  }
+  if (
+    type === ExamQuestionTypeEnum.ESSAY &&
+    isPartialWeights(getKeywordItems().map((item) => item.weight))
+  ) {
+    return '请填写全部关键词的权重，或全部留空按均分计分'
   }
   return undefined
 }
@@ -208,16 +264,25 @@ function buildSubmitData(): Partial<ExamQuestionSaveReqVO> {
         standardAnswer: { blanks: standardAnswer.blanks },
         scoreRule: {
           blankOrdered: rule.blankOrdered,
-          ignoreCase: rule.ignoreCase
+          ignoreCase: rule.ignoreCase,
+          blankContain: rule.blankContain,
+          blankWeights: buildWeights(getBlankWeights())
         }
       }
     }
     case ExamQuestionTypeEnum.ESSAY: {
+      const keywordItems = getKeywordItems()
       return {
         ...data,
         options: undefined,
-        standardAnswer: { text: standardAnswer.text, keywords: standardAnswer.keywords },
-        scoreRule: { keywordAutoScore: rule.keywordAutoScore }
+        standardAnswer: {
+          text: standardAnswer.text,
+          keywords: keywordItems.map((item) => item.keyword)
+        },
+        scoreRule: {
+          keywordAutoScore: rule.keywordAutoScore,
+          keywordWeights: buildWeights(keywordItems.map((item) => item.weight))
+        }
       }
     }
     default: {
@@ -438,7 +503,7 @@ defineExpose({ open })
         <ElFormItem label="填空答案" required>
           <template #label>
             <Tooltip
-              message="题干使用 3 个或更多的下划线（___）表示 1 个空，空位数量需要与答案一致"
+              message="题干使用 3 个或更多的下划线（___）表示 1 个空，空位数量需要与答案一致；权重全部留空时每空均分"
               title="填空答案"
             />
           </template>
@@ -453,11 +518,20 @@ defineExpose({ open })
                 v-model="formData.standardAnswer!.blanks![index]"
                 placeholder="输入答案后按回车，多个等价答案满足 1 个即可"
               />
+              <ElInputNumber
+                v-model="formData.scoreRule!.blankWeights![index]"
+                :controls="false"
+                :max="1000"
+                :min="0.01"
+                :precision="2"
+                class="!w-110px flex-none"
+                placeholder="均分"
+              />
               <ElButton
                 link
                 type="danger"
                 :disabled="formData.standardAnswer!.blanks!.length <= 1"
-                @click="formData.standardAnswer!.blanks!.splice(index, 1)"
+                @click="handleBlankDelete(index)"
               >
                 删除
               </ElButton>
@@ -472,6 +546,9 @@ defineExpose({ open })
         <ElFormItem label="判分规则">
           <ElCheckbox v-model="formData.scoreRule!.blankOrdered">按空位顺序匹配</ElCheckbox>
           <ElCheckbox v-model="formData.scoreRule!.ignoreCase">忽略大小写</ElCheckbox>
+          <ElCheckbox v-model="formData.scoreRule!.blankContain">
+            <Tooltip message="开启后，作答包含参考答案即可得分" title="包含匹配" />
+          </ElCheckbox>
         </ElFormItem>
       </template>
 
@@ -487,10 +564,39 @@ defineExpose({ open })
           />
         </ElFormItem>
         <ElFormItem label="关键词">
-          <ElInputTag
-            v-model="formData.standardAnswer!.keywords"
-            placeholder="输入关键词后按回车"
-          />
+          <template #label>
+            <Tooltip
+              message="每行 1 个得分点，命中任一同义词即可得分；权重全部留空时各得分点均分"
+              title="关键词"
+            />
+          </template>
+          <div class="flex w-full flex-col gap-10px">
+            <div
+              v-for="(_, index) in formData.standardAnswer!.keywords"
+              :key="index"
+              class="flex items-center gap-10px"
+            >
+              <ElInput
+                v-model="formData.standardAnswer!.keywords![index]"
+                placeholder="多个同义词用 | 分隔，如：断电|切断电源"
+              />
+              <ElInputNumber
+                v-model="formData.scoreRule!.keywordWeights![index]"
+                :controls="false"
+                :max="1000"
+                :min="0.01"
+                :precision="2"
+                class="!w-110px flex-none"
+                placeholder="均分"
+              />
+              <ElButton link type="danger" @click="handleKeywordDelete(index)">删除</ElButton>
+            </div>
+            <div>
+              <ElButton plain size="small" @click="formData.standardAnswer!.keywords!.push('')">
+                新增关键词
+              </ElButton>
+            </div>
+          </div>
         </ElFormItem>
         <ElFormItem label="作答设置">
           <ElCheckbox v-model="formData.scoreRule!.keywordAutoScore">
@@ -538,6 +644,6 @@ defineExpose({ open })
     </template>
   </Dialog>
 
-  <!-- TODO @AI：注释么？ -->
+  <!-- 插入公式弹窗 -->
   <ExamFormulaDialog ref="formulaDialogRef" @confirm="handleFormulaConfirm" />
 </template>

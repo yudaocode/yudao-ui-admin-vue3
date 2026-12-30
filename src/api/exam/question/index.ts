@@ -97,7 +97,7 @@ export interface ExamQuestionStandardAnswer {
   values?: string[] // 正确选项标识列表，用于单选、多选、判断
   blanks?: string[][] // 每个空的可接受答案列表，用于填空
   text?: string // 参考答案，用于简答
-  keywords?: string[] // 得分关键词，用于简答的关键词初评
+  keywords?: string[] // 得分关键词，用于简答的关键词初评；多个同义词用 | 分隔
 }
 
 /** 试题判分规则 */
@@ -105,7 +105,10 @@ export interface ExamScoreRule {
   partialScoreMode?: number // 多选题漏选判分方式，参见 ExamPartialScoreModeEnum 枚举
   blankOrdered?: boolean // 填空题是否要求按空位顺序匹配
   ignoreCase?: boolean // 是否忽略大小写
+  blankContain?: boolean // 填空题是否按包含匹配
+  blankWeights?: number[] // 填空题各空的权重，与空位一一对应，为空表示均分
   keywordAutoScore?: boolean // 简答题是否按关键词初评
+  keywordWeights?: number[] // 简答题各得分点的权重，与关键词一一对应，为空表示均分
 }
 
 /** 考试试题导入预检明细 Response VO */

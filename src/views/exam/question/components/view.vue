@@ -1,11 +1,21 @@
 <!-- 试题展示：题干、选项、作答、答案与解析 -->
 <script lang="ts" setup>
-import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/question'
+import type {
+  ExamQuestionOption,
+  ExamQuestionStandardAnswer,
+  ExamScoreRule
+} from '@/api/exam/question'
 
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/file'
 import { isOpenableUrl } from '@/utils/url'
-import { formatOptionKeys, formatUserAnswer, getOptionLetter } from '@/views/exam/utils'
+import {
+  formatKeyword,
+  formatOptionKeys,
+  formatUserAnswer,
+  formatWeight,
+  getOptionLetter
+} from '@/views/exam/utils'
 
 import ExamRichText from './rich-text.vue'
 
@@ -17,6 +27,7 @@ const props = withDefaults(
     stem?: string // 题干
     options?: ExamQuestionOption[] // 选项列表
     standardAnswer?: ExamQuestionStandardAnswer // 标准答案；不传时不展示
+    scoreRule?: ExamScoreRule // 判分规则；用于在答案中标注包含匹配与权重
     analysis?: string // 答案解析
     userAnswer?: string[] // 考生作答；不传时不展示
     index?: number // 题号
@@ -27,6 +38,7 @@ const props = withDefaults(
     stem: '',
     options: () => [],
     standardAnswer: undefined,
+    scoreRule: undefined,
     analysis: undefined,
     userAnswer: undefined,
     index: undefined,
@@ -44,7 +56,10 @@ const answerText = computed(() => {
   }
   if (isBlank.value) {
     return (props.standardAnswer.blanks ?? [])
-      .map((values, index) => `第 ${index + 1} 空：${values.join(' 或 ')}`)
+      .map((values, index) => {
+        const weight = formatWeight(props.scoreRule?.blankWeights?.[index])
+        return `第 ${index + 1} 空${weight}：${values.join(' 或 ')}`
+      })
       .join('；')
   }
   return isEssay.value
@@ -126,13 +141,21 @@ function getOptionClass(key?: string) {
       <span class="whitespace-pre-wrap break-words text-[var(--el-color-success)]">
         {{ answerText }}
       </span>
+      <ElTag v-if="isBlank && scoreRule?.blankContain" class="ml-6px" size="small" type="info">
+        包含匹配
+      </ElTag>
       <div
         v-if="standardAnswer.keywords?.length"
         class="mt-6px flex flex-wrap items-center gap-6px"
       >
         <span class="text-[var(--el-text-color-secondary)]">关键词：</span>
-        <ElTag v-for="keyword in standardAnswer.keywords" :key="keyword" size="small" type="info">
-          {{ keyword }}
+        <ElTag
+          v-for="(keyword, keywordIndex) in standardAnswer.keywords"
+          :key="keyword"
+          size="small"
+          type="info"
+        >
+          {{ formatKeyword(keyword, scoreRule?.keywordWeights?.[keywordIndex]) }}
         </ElTag>
       </div>
     </div>
