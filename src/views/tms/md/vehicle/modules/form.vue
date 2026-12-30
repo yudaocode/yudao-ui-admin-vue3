@@ -5,7 +5,12 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { TmsVehicleSaveReqVO } from '@/api/tms/md/vehicle'
 
 import { createVehicle, getVehicle, updateVehicle } from '@/api/tms/md/vehicle'
-import { DICT_TYPE, TmsOwnershipTypeEnum, TmsVehicleCategoryEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  TmsOwnershipTypeEnum,
+  TmsVehicleCategoryEnum,
+  TmsVehicleTypeEnum
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { CarrierSelect } from '@/views/tms/md/carrier/components'
 import { VehicleSelect } from '@/views/tms/md/vehicle/components'
@@ -13,7 +18,6 @@ import { VehicleSelect } from '@/views/tms/md/vehicle/components'
 defineOptions({ name: 'TmsVehicleForm' })
 
 const PLATE_COLOR_YELLOW = 2 // 黄牌，字典 tms_plate_color
-const VEHICLE_TYPE_TRACTOR = 1 // 牵引车，字典 tms_vehicle_type
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -45,7 +49,7 @@ const isOutsource = computed(() => formData.value.ownershipType === TmsOwnership
 const isTractor = computed(
   () =>
     formData.value.vehicleCategory === TmsVehicleCategoryEnum.MAIN &&
-    formData.value.vehicleType === VEHICLE_TYPE_TRACTOR
+    formData.value.vehicleType === TmsVehicleTypeEnum.TRACTOR
 )
 const formRules = computed<FormRules>(() => ({
   plateNo: [{ required: true, message: '车牌号不能为空', trigger: 'blur' }],

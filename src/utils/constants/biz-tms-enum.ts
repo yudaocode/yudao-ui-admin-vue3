@@ -34,6 +34,18 @@ export const TmsVehicleCategoryEnum = {
   TRAILER: 2 // 挂车
 } as const
 
+/** TMS 车型枚举 */
+export const TmsVehicleTypeEnum = {
+  TRACTOR: 1, // 牵引车
+  HIGH_RAIL: 2, // 高栏车
+  VAN: 3, // 厢式车
+  FLATBED: 4, // 平板车
+  REEFER: 5, // 冷藏车
+  DUMP: 6, // 自卸车
+  TANKER: 7, // 罐式车
+  OTHER: 9 // 其他
+} as const
+
 /** TMS 运力归属枚举 */
 export const TmsOwnershipTypeEnum = {
   SELF: 1, // 自有

@@ -19,6 +19,7 @@ import { fenToYuan, yuanToFen } from '@/utils/number'
 import { AreaCascader } from '@/views/system/area/components'
 import { CarrierSelect } from '@/views/tms/md/carrier/components'
 import { CustomerSelect } from '@/views/tms/md/customer/components'
+import { getPriceUnit } from '@/views/tms/utils'
 
 defineOptions({ name: 'TmsPriceAgreementForm' })
 
@@ -116,17 +117,6 @@ function handlePriceTypeChange(item: Partial<TmsPriceAgreementItemSaveReqVO>) {
     item.measureMin = 0
     item.measureMax = undefined
   }
-}
-
-/** 单价的单位 */
-function getUnit(priceType?: number) {
-  if (priceType === TmsPriceTypeEnum.WEIGHT) {
-    return '元/吨'
-  }
-  if (priceType === TmsPriceTypeEnum.VOLUME) {
-    return '元/方'
-  }
-  return priceType === TmsPriceTypeEnum.COUNT ? '元/件' : '元/车'
 }
 
 /** 切换方向时清空往来对象 */
@@ -360,7 +350,10 @@ defineExpose({ open })
                       :precision="2"
                       class="flex-1 !w-80px"
                     />
-                    <span class="whitespace-nowrap text-12px">{{ getUnit(row.priceType) }}</span>
+                    <!-- TODO @AI：折行，看看为什么 agents md 没拦截到，优化下； -->
+                    <span class="whitespace-nowrap text-12px">{{
+                      getPriceUnit(row.priceType)
+                    }}</span>
                   </div>
                 </ElFormItem>
               </template>

@@ -83,7 +83,6 @@ async function submitForm() {
     // 提交请求
     const data = {
       ...formData.value,
-      accountPeriodDays: isMonthly.value ? formData.value.accountPeriodDays : 0,
       creditLimit:
         formData.value.creditLimit == null ? undefined : yuanToFen(formData.value.creditLimit)
     } as TmsCustomerSaveReqVO

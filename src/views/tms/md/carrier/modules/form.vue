@@ -83,10 +83,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = {
-      ...formData.value,
-      accountPeriodDays: isMonthly.value ? formData.value.accountPeriodDays : 0
-    } as TmsCarrierSaveReqVO
+    const data = formData.value as TmsCarrierSaveReqVO
     if (data.id) {
       await updateCarrier(data)
     } else {

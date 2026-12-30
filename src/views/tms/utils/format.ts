@@ -1,4 +1,6 @@
-import { TmsMeasureTypeEnum } from '@/utils/constants'
+import type { TmsPriceAgreementItemRespVO } from '@/api/tms/order/price-agreement'
+
+import { TmsMeasureTypeEnum, TmsPriceTypeEnum } from '@/utils/constants'
 import { formatCount } from '@/utils/number'
 
 /** 证照剩余天数的说明，过期天数为负数 */
@@ -27,4 +29,26 @@ export function formatMeasure(value: number | undefined | null, measureType?: nu
   }
   const digits = measureType === TmsMeasureTypeEnum.COUNT ? 0 : 3
   return `${formatCount(value, digits)} ${getMeasureUnit(measureType)}`
+}
+
+/** 单价的单位 */
+export function getPriceUnit(priceType?: number): string {
+  if (priceType === TmsPriceTypeEnum.WEIGHT) {
+    return '元/吨'
+  }
+  if (priceType === TmsPriceTypeEnum.VOLUME) {
+    return '元/方'
+  }
+  return priceType === TmsPriceTypeEnum.COUNT ? '元/件' : '元/车'
+}
+
+/** 格式化阶梯区间，左闭右开；一口价没有阶梯 */
+export function formatTier(
+  item: Pick<TmsPriceAgreementItemRespVO, 'measureMax' | 'measureMin' | 'priceType'>
+): string {
+  if (item.priceType === TmsPriceTypeEnum.FIXED) {
+    return ''
+  }
+  const max = item.measureMax == null ? '∞' : formatCount(item.measureMax)
+  return `[${formatCount(item.measureMin)}, ${max})`
 }

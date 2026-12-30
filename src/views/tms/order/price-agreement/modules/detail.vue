@@ -6,9 +6,10 @@ import type {
 } from '@/api/tms/order/price-agreement'
 
 import { getPriceAgreement } from '@/api/tms/order/price-agreement'
-import { DICT_TYPE, TmsPriceTypeEnum } from '@/utils/constants'
+import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { formatCount, formatFenToYuan } from '@/utils/number'
+import { formatFenToYuan } from '@/utils/number'
+import { formatTier } from '@/views/tms/utils'
 
 defineOptions({ name: 'TmsPriceAgreementDetail' })
 
@@ -55,15 +56,6 @@ async function open(id: number) {
   } finally {
     loading.value = false
   }
-}
-
-/** 格式化阶梯区间 */
-function formatTier(item: TmsPriceAgreementItemRespVO) {
-  if (item.priceType === TmsPriceTypeEnum.FIXED) {
-    return ''
-  }
-  const max = item.measureMax == null ? '∞' : formatCount(item.measureMax)
-  return `[${formatCount(item.measureMin)}, ${max})`
 }
 
 /** 供父组件打开价格协议详情弹窗 */
