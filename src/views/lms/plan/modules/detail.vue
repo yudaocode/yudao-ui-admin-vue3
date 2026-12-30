@@ -9,6 +9,8 @@ import { checkPermi } from '@/utils/permission'
 import { EnrollmentFunnelPanel } from '@/views/lms/study/components'
 
 import PlanCourse from './course.vue'
+import PlanDiscussion from './discussion.vue'
+import PlanNotice from './notice.vue'
 import PlanSchedule from './schedule.vue'
 import PlanUser from './user.vue'
 
@@ -49,7 +51,7 @@ async function getDetail(id: number) {
   }
 }
 
-/** 课程、学员或排课变更后，刷新计划与列表 */
+/** 课程、学员、排课或公告变更后，刷新计划与列表 */
 async function handleChange() {
   emit('change')
   await getDetail(detailData.value!.id)
@@ -132,6 +134,12 @@ defineExpose({ open })
         </ElTabPane>
         <ElTabPane label="排课" lazy name="schedule">
           <PlanSchedule :plan="detailData" @change="handleChange" />
+        </ElTabPane>
+        <ElTabPane label="公告" lazy name="notice">
+          <PlanNotice :plan="detailData" @change="handleChange" />
+        </ElTabPane>
+        <ElTabPane label="讨论区" lazy name="discussion">
+          <PlanDiscussion :plan="detailData" />
         </ElTabPane>
         <ElTabPane
           v-if="checkPermi(['lms:study-archive:query'])"

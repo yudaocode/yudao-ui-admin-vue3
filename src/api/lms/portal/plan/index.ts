@@ -1,3 +1,11 @@
+import type {
+  LmsPlanDiscussionCreateReqVO,
+  LmsPlanDiscussionMemberRespVO,
+  LmsPlanDiscussionPageReqVO,
+  LmsPlanDiscussionRespVO
+} from '@/api/lms/plan/discussion'
+import type { LmsPlanNoticePageReqVO, LmsPlanNoticeRespVO } from '@/api/lms/plan/notice'
+
 import request from '@/config/axios'
 
 /** LMS 我的计划分页 Request VO */
@@ -63,4 +71,46 @@ export const getMyPlanPage = async (params: LmsPortalPlanPageReqVO) => {
 /** 自助签到 */
 export const signIn = async (data: LmsPortalSignInReqVO) => {
   return await request.post<boolean>({ url: '/lms/portal/plan/sign-in', data })
+}
+
+/** 查询本班历史公告分页 */
+export const getPortalPlanNoticePage = async (params: LmsPlanNoticePageReqVO) => {
+  return await request.get<PageResult<LmsPlanNoticeRespVO>>({
+    url: '/lms/portal/plan/notice-page',
+    params
+  })
+}
+
+/** 查询本班讨论主题分页 */
+export const getPortalPlanDiscussionPage = async (params: LmsPlanDiscussionPageReqVO) => {
+  return await request.get<PageResult<LmsPlanDiscussionRespVO>>({
+    url: '/lms/portal/plan/discussion-page',
+    params
+  })
+}
+
+/** 查询本班讨论主题的回复列表 */
+export const getPortalPlanDiscussionReplyList = async (topicId: number) => {
+  return await request.get<LmsPlanDiscussionRespVO[]>({
+    url: '/lms/portal/plan/discussion-reply-list',
+    params: { topicId }
+  })
+}
+
+/** 查询本班可提及的成员列表 */
+export const getPortalPlanDiscussionMemberList = async (planId: number) => {
+  return await request.get<LmsPlanDiscussionMemberRespVO[]>({
+    url: '/lms/portal/plan/discussion-member-list',
+    params: { planId }
+  })
+}
+
+/** 发布本班讨论主题或回复 */
+export const createPortalPlanDiscussion = async (data: LmsPlanDiscussionCreateReqVO) => {
+  return await request.post<number>({ url: '/lms/portal/plan/create-discussion', data })
+}
+
+/** 删除本人发布的讨论主题或回复 */
+export const deletePortalPlanDiscussion = async (id: number) => {
+  return await request.delete<boolean>({ url: '/lms/portal/plan/delete-discussion?id=' + id })
 }

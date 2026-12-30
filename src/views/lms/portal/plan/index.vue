@@ -14,6 +14,8 @@ import { formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { isOpenableUrl } from '@/utils/url'
 
+import DiscussionDialog from './modules/discussion-dialog.vue'
+import NoticeDialog from './modules/notice-dialog.vue'
 import SignInDialog from './modules/sign-in-dialog.vue'
 
 defineOptions({ name: 'LmsPortalPlan' })
@@ -30,6 +32,8 @@ const queryParams = reactive<LmsPortalPlanPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const signInRef = ref<InstanceType<typeof SignInDialog>>()
+const noticeRef = ref<InstanceType<typeof NoticeDialog>>()
+const discussionRef = ref<InstanceType<typeof DiscussionDialog>>()
 let activated = false // 是否已首次激活；首次进入由 onMounted 加载，避免重复请求
 
 /** 刷新列表 */
@@ -117,6 +121,24 @@ onActivated(() => {
         <span class="text-16px font-bold">{{ plan.name }}</span>
         <DictTag :type="DICT_TYPE.LMS_PLAN_TRAIN_MODE" :value="plan.trainMode" />
         <DictTag :type="DICT_TYPE.LMS_PLAN_USER_STATUS" :value="plan.status" />
+        <div class="ml-auto flex gap-8px">
+          <ElButton
+            data-testid="lms-portal-plan-notice-btn"
+            size="small"
+            @click="noticeRef?.open(plan.planId, plan.name)"
+          >
+            <Icon class="mr-4px" icon="ep:bell" />
+            历史公告
+          </ElButton>
+          <ElButton
+            data-testid="lms-portal-plan-discussion-btn"
+            size="small"
+            @click="discussionRef?.open(plan.planId, plan.name)"
+          >
+            <Icon class="mr-4px" icon="ep:chat-dot-round" />
+            班级讨论
+          </ElButton>
+        </div>
       </div>
       <div class="mb-8px text-13px text-[var(--el-text-color-secondary)]">
         培训时间：{{ formatDateTime(plan.startTime) }} 至 {{ formatDateTime(plan.endTime) }}
@@ -228,4 +250,8 @@ onActivated(() => {
 
   <!-- 表单弹窗：签到 -->
   <SignInDialog ref="signInRef" @success="handleRefresh" />
+  <!-- 历史公告弹窗 -->
+  <NoticeDialog ref="noticeRef" />
+  <!-- 班级讨论弹窗 -->
+  <DiscussionDialog ref="discussionRef" />
 </template>
