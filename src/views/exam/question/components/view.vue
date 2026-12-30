@@ -1,13 +1,14 @@
 <!-- 试题展示：题干、选项、作答、答案与解析 -->
 <script lang="ts" setup>
 import type {
+  ExamQuestionMediaConfig,
   ExamQuestionOption,
   ExamQuestionStandardAnswer,
   ExamScoreRule
 } from '@/api/exam/question'
 
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
-import { getFileNameFromUrl } from '@/utils/file'
+import { getFileNameFromUrl, isAudioUrl, isVideoUrl } from '@/utils/file'
 import { isOpenableUrl } from '@/utils/url'
 import {
   formatKeyword,
@@ -17,6 +18,7 @@ import {
   getOptionLetter
 } from '@/views/exam/utils'
 
+import ExamQuestionMedia from './media.vue'
 import ExamRichText from './rich-text.vue'
 
 defineOptions({ name: 'ExamQuestionView' })
@@ -25,6 +27,7 @@ const props = withDefaults(
   defineProps<{
     type: number // 题型，参见 ExamQuestionTypeEnum 枚举
     stem?: string // 题干
+    mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
     options?: ExamQuestionOption[] // 选项列表
     standardAnswer?: ExamQuestionStandardAnswer // 标准答案；不传时不展示
     scoreRule?: ExamScoreRule // 判分规则；用于在答案中标注包含匹配与权重
@@ -36,6 +39,7 @@ const props = withDefaults(
   }>(),
   {
     stem: '',
+    mediaConfig: undefined,
     options: () => [],
     standardAnswer: undefined,
     scoreRule: undefined,
@@ -101,6 +105,7 @@ function getOptionClass(key?: string) {
         {{ score }} 分
       </span>
     </div>
+    <ExamQuestionMedia :media-config="mediaConfig" class="mt-10px" />
     <!-- 选项：纯文本展示 -->
     <div v-if="!isJudge && options?.length" class="mt-10px flex flex-col gap-6px">
       <div
@@ -122,15 +127,25 @@ function getOptionClass(key?: string) {
       <span class="text-[var(--el-text-color-secondary)]">考生作答：</span>
       <span class="whitespace-pre-wrap break-words">{{ userAnswerText }}</span>
       <div v-for="url in attachments" :key="url">
-        <ElLink
-          v-if="isOpenableUrl(url)"
-          :href="url"
-          rel="noopener noreferrer"
-          target="_blank"
-          type="primary"
-        >
-          {{ getFileNameFromUrl(url) }}
-        </ElLink>
+        <template v-if="isOpenableUrl(url)">
+          <audio
+            v-if="isAudioUrl(url)"
+            :src="url"
+            class="mt-6px block h-40px max-w-440px w-full"
+            controls
+            preload="metadata"
+          ></audio>
+          <video
+            v-else-if="isVideoUrl(url)"
+            :src="url"
+            class="mt-6px block max-h-240px max-w-440px rounded-6px bg-black"
+            controls
+            preload="metadata"
+          ></video>
+          <ElLink :href="url" rel="noopener noreferrer" target="_blank" type="primary">
+            {{ getFileNameFromUrl(url) }}
+          </ElLink>
+        </template>
         <span v-else class="break-all">{{ getFileNameFromUrl(url) }}</span>
       </div>
     </div>

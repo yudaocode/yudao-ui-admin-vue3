@@ -12,6 +12,7 @@ import { useFullscreen } from '@vueuse/core'
 import {
   enterAnswer,
   heartbeat,
+  playPortalAnswerAudio,
   reportSwitch,
   saveAnswerList,
   submitAnswer
@@ -316,6 +317,29 @@ function isInputQuestion(question: ExamPortalAnswerEnterQuestionRespVO) {
   return (
     question.type === ExamQuestionTypeEnum.BLANK || question.type === ExamQuestionTypeEnum.ESSAY
   )
+}
+
+/** 播放听力音频前，由服务端记录 1 次播放；返回是否允许播放 */
+async function handlePlayAudio(question: ExamPortalAnswerEnterQuestionRespVO) {
+  if (locked.value) {
+    return false
+  }
+  const token = sessionToken
+  try {
+    const data = await playPortalAnswerAudio({
+      answerId,
+      sessionToken: token,
+      questionId: question.id
+    })
+    question.audioPlayCount = data.audioPlayCount
+    // 等待期间，可能已离开、重新进入考场，或已锁定作答
+    return !unmounted && token === sessionToken && !locked.value
+  } catch (error) {
+    if (!unmounted && token === sessionToken) {
+      message.error(getErrorMessage(error))
+    }
+    return false
+  }
 }
 
 /** 切换到指定试题 */
@@ -655,6 +679,7 @@ onBeforeUnmount(() => {
               :answer="answers[question.id]"
               :disabled="locked"
               :offline="!online"
+              :on-play-audio="() => handlePlayAudio(question)"
               :question="question"
               :total="questions.length"
               @blur="handleBlur(question)"

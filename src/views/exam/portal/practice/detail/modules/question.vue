@@ -14,6 +14,7 @@ import {
 import {
   ExamAnswerForm,
   ExamBlankStem,
+  ExamQuestionMedia,
   ExamQuestionView,
   ExamRichText
 } from '@/views/exam/question/components'
@@ -38,6 +39,9 @@ const userAnswer = defineModel<string[]>({ required: true }) // 当前作答
 const answerVisible = defineModel<boolean>('answerVisible', { required: true }) // 背题模式是否显示答案
 
 const isEssay = computed(() => props.question.type === ExamQuestionTypeEnum.ESSAY)
+const isBlankStem = computed(
+  () => props.question.type === ExamQuestionTypeEnum.BLANK && !!props.question.blankCount
+) // 是否在题干的空位处填写
 const isRecite = computed(() => props.mode === ExamPracticeModeEnum.RECITE)
 const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.NONE)
 const removeStreak = computed(() => props.result?.wrongRemoveStreak ?? 3) // 连对多少次后，移出错题本
@@ -67,6 +71,7 @@ const answerDisabled = computed(() => props.submitting || favoriteCanceled.value
   <ExamQuestionView
     v-if="isRecite"
     :analysis="answerVisible ? question.analysis : undefined"
+    :media-config="question.mediaConfig"
     :options="question.options"
     :score-rule="question.scoreRule"
     :show-type="false"
@@ -78,6 +83,7 @@ const answerDisabled = computed(() => props.submitting || favoriteCanceled.value
   <template v-else-if="result">
     <ExamQuestionView
       :analysis="result.analysis"
+      :media-config="question.mediaConfig"
       :standard-answer="result.standardAnswer"
       :options="question.options"
       :show-type="false"
@@ -128,28 +134,29 @@ const answerDisabled = computed(() => props.submitting || favoriteCanceled.value
   <template v-else>
     <!-- 填空题：在题干的空位处填写 -->
     <ExamBlankStem
-      v-if="question.type === ExamQuestionTypeEnum.BLANK && question.blankCount"
+      v-if="isBlankStem"
+      v-model="userAnswer"
+      :blank-count="question.blankCount!"
+      :disabled="answerDisabled"
+      :stem="question.stem"
+      class="mb-16px text-16px"
+      @change="emit('change')"
+    />
+    <ExamRichText
+      v-else
+      :content="question.stem"
+      class="mb-16px text-16px leading-[1.8] [overflow-wrap:anywhere]"
+    />
+    <ExamQuestionMedia :media-config="question.mediaConfig" class="mb-16px" />
+    <ExamAnswerForm
+      v-if="!isBlankStem"
       v-model="userAnswer"
       :blank-count="question.blankCount"
       :disabled="answerDisabled"
-      :stem="question.stem"
-      class="text-16px"
+      :options="question.options"
+      :type="question.type"
       @change="emit('change')"
     />
-    <template v-else>
-      <ExamRichText
-        :content="question.stem"
-        class="mb-16px text-16px leading-[1.8] [overflow-wrap:anywhere]"
-      />
-      <ExamAnswerForm
-        v-model="userAnswer"
-        :blank-count="question.blankCount"
-        :disabled="answerDisabled"
-        :options="question.options"
-        :type="question.type"
-        @change="emit('change')"
-      />
-    </template>
     <div v-if="favoriteCanceled" class="mt-16px text-[var(--el-text-color-secondary)]">
       已取消收藏，重新收藏后可以继续作答
     </div>

@@ -4,6 +4,7 @@ import type { ExamQuestionOption } from '@/api/exam/question'
 
 import { FileUpload } from '@/components/upload'
 import { ExamJudgeAnswerOptions, ExamQuestionTypeEnum } from '@/utils/constants'
+import { getFileNameFromUrl, isAudioUrl, isVideoUrl } from '@/utils/file'
 
 import { getOptionLetter } from '@/views/exam/utils'
 
@@ -47,6 +48,9 @@ const attachments = computed({
   get: () => modelValue.value.slice(1),
   set: (value) => handleChange([modelValue.value[0] ?? '', ...value])
 })
+const mediaAttachments = computed(() =>
+  attachments.value.filter((url) => isAudioUrl(url) || isVideoUrl(url))
+) // 可以在线播放的音频、视频附件
 
 /** 更新作答；全部为空时，统一为空数组 */
 function handleChange(values: string[]) {
@@ -137,12 +141,48 @@ function handleEssay(value: string) {
     <FileUpload
       v-if="allowAttachment"
       v-model="attachments"
-      :accept="['doc', 'docx', 'xls', 'xlsx', 'pdf', 'jpg', 'jpeg', 'png']"
+      :accept="[
+        'doc',
+        'docx',
+        'xls',
+        'xlsx',
+        'pdf',
+        'jpg',
+        'jpeg',
+        'png',
+        'mp3',
+        'wav',
+        'm4a',
+        'mp4',
+        'webm'
+      ]"
       :disabled="disabled || attachmentDisabled"
       :max-number="5"
-      :max-size="16"
+      :max-size="50"
       class="mt-10px"
       directory="exam"
     />
+    <!-- 音频、视频附件的预览 -->
+    <div v-if="allowAttachment && mediaAttachments.length" class="mt-10px flex flex-col gap-10px">
+      <div v-for="url in mediaAttachments" :key="url">
+        <div class="mb-4px truncate text-12px text-[var(--el-text-color-secondary)]">
+          {{ getFileNameFromUrl(url) }}
+        </div>
+        <audio
+          v-if="isAudioUrl(url)"
+          :src="url"
+          class="block h-36px max-w-440px w-full"
+          controls
+          preload="metadata"
+        ></audio>
+        <video
+          v-else
+          :src="url"
+          class="block max-h-200px max-w-440px rounded-6px bg-black"
+          controls
+          preload="metadata"
+        ></video>
+      </div>
+    </div>
   </div>
 </template>

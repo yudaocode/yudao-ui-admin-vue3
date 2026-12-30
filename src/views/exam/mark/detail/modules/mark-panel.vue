@@ -207,6 +207,7 @@ onMounted(loadDetail)
             :options="question.options"
             :score="question.fullScore"
             :stem="question.stem"
+            :media-config="question.mediaConfig"
             :type="question.type"
             :user-answer="question.userAnswer ?? []"
           />

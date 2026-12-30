@@ -54,6 +54,7 @@ function getLineText(item: ExamQuestionImportItemRespVO) {
           v-if="item.question.type"
           :type="item.question.type"
           :stem="item.question.stem"
+          :media-config="item.question.mediaConfig"
           :options="item.question.options"
           :standard-answer="item.question.standardAnswer"
           :score-rule="item.question.scoreRule"

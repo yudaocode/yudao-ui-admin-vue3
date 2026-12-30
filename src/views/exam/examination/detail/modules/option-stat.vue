@@ -56,6 +56,7 @@ defineExpose({ open })
           :standard-answer="data.standardAnswer"
           :options="data.options"
           :stem="data.stem"
+          :media-config="data.mediaConfig"
           :type="data.questionType"
         />
         <ElDivider />

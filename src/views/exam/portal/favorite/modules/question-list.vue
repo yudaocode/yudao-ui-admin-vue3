@@ -190,6 +190,7 @@ onMounted(getList)
       :options="detail.options"
       :standard-answer="detail.standardAnswer"
       :stem="detail.stem"
+      :media-config="detail.mediaConfig"
       :type="detail.questionType"
     />
     <div

@@ -5,22 +5,32 @@ import type { AnswerDraft } from './use-answer-queue'
 import type { ExamPortalAnswerEnterQuestionRespVO } from '@/api/exam/portal/answer'
 
 import { DICT_TYPE, ExamQuestionTypeEnum } from '@/utils/constants'
-import { ExamAnswerForm, ExamBlankStem, ExamRichText } from '@/views/exam/question/components'
+import {
+  ExamAnswerForm,
+  ExamBlankStem,
+  ExamQuestionMedia,
+  ExamRichText
+} from '@/views/exam/question/components'
 
 defineOptions({ name: 'ExamAnswerQuestion' })
 
-defineProps<{
+const props = defineProps<{
   question: ExamPortalAnswerEnterQuestionRespVO // 试题
   answer: AnswerDraft // 作答
   total: number // 总题数
   disabled: boolean // 是否锁定作答
   offline: boolean // 是否断网；断网时不能上传附件
+  onPlayAudio: () => Promise<boolean> // 每轮播放听力音频前的回调，返回是否允许播放
 }>()
 const emit = defineEmits<{
   change: [userAnswer: string[]] // 修改作答
   flag: [flagged: boolean] // 修改标记
   blur: [] // 离开输入框
 }>()
+
+const isBlankStem = computed(
+  () => props.question.type === ExamQuestionTypeEnum.BLANK && !!props.question.blankCount
+) // 是否在题干的空位处填写
 </script>
 
 <template>
@@ -46,29 +56,37 @@ const emit = defineEmits<{
     </div>
     <!-- 填空题：在题干的空位处填写 -->
     <ExamBlankStem
-      v-if="question.type === ExamQuestionTypeEnum.BLANK && question.blankCount"
-      :blank-count="question.blankCount"
+      v-if="isBlankStem"
+      :blank-count="question.blankCount!"
       :disabled="disabled"
       :model-value="answer.userAnswer"
       :stem="question.stem"
-      class="mt-16px"
+      class="my-16px"
       @update:model-value="emit('change', $event)"
     />
-    <template v-else>
-      <ExamRichText
-        :content="question.stem"
-        class="my-16px leading-[1.8] [overflow-wrap:anywhere]"
-      />
-      <ExamAnswerForm
-        :allow-attachment="question.allowAttachment"
-        :attachment-disabled="offline"
-        :blank-count="question.blankCount"
-        :disabled="disabled"
-        :model-value="answer.userAnswer"
-        :options="question.options"
-        :type="question.type"
-        @update:model-value="emit('change', $event)"
-      />
-    </template>
+    <ExamRichText
+      v-else
+      :content="question.stem"
+      class="my-16px leading-[1.8] [overflow-wrap:anywhere]"
+    />
+    <ExamQuestionMedia
+      :disabled="disabled"
+      :enforce-limit="true"
+      :media-config="question.mediaConfig"
+      :on-play-audio="onPlayAudio"
+      :play-count="question.audioPlayCount ?? 0"
+      class="mb-16px"
+    />
+    <ExamAnswerForm
+      v-if="!isBlankStem"
+      :allow-attachment="question.allowAttachment"
+      :attachment-disabled="offline"
+      :blank-count="question.blankCount"
+      :disabled="disabled"
+      :model-value="answer.userAnswer"
+      :options="question.options"
+      :type="question.type"
+      @update:model-value="emit('change', $event)"
+    />
   </div>
 </template>

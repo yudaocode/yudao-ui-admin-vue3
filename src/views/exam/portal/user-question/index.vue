@@ -259,6 +259,7 @@ onMounted(getList)
       :standard-answer="detail.standardAnswer"
       :options="detail.options"
       :stem="detail.stem"
+      :media-config="detail.mediaConfig"
       :type="detail.questionType"
     />
     <div

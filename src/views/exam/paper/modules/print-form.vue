@@ -117,6 +117,7 @@ defineExpose({ open })
                 :index="question.sort"
                 :type="question.type"
                 :stem="question.stem"
+                :media-config="question.mediaConfig"
                 :options="question.options"
                 :standard-answer="withAnswer ? question.standardAnswer : undefined"
                 :score-rule="question.scoreRule"

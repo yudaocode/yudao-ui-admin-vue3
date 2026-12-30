@@ -11,6 +11,7 @@ export interface ExamQuestionSaveReqVO {
   options?: ExamQuestionOption[] // 选项列表，用于单选、多选
   standardAnswer: ExamQuestionStandardAnswer // 标准答案
   scoreRule?: ExamScoreRule // 判分规则
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
   analysis?: string // 答案解析
   allowAttachment?: boolean // 是否允许上传附件，用于简答
   defaultScore: number // 默认分值
@@ -43,6 +44,7 @@ export interface ExamQuestionRespVO {
   options?: ExamQuestionOption[] // 选项列表，列表中不返回
   standardAnswer?: ExamQuestionStandardAnswer // 标准答案，列表中不返回
   scoreRule?: ExamScoreRule // 判分规则
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
   analysis?: string // 答案解析，列表中不返回
   autoMark: boolean // 是否自动判分
   allowAttachment: boolean // 是否允许上传附件
@@ -109,6 +111,13 @@ export interface ExamScoreRule {
   blankWeights?: number[] // 填空题各空的权重，与空位一一对应，为空表示均分
   keywordAutoScore?: boolean // 简答题是否按关键词初评
   keywordWeights?: number[] // 简答题各得分点的权重，与关键词一一对应，为空表示均分
+}
+
+/** 试题多媒体配置 */
+export interface ExamQuestionMediaConfig {
+  audioUrl?: string // 题干音频地址
+  audioPlayLimit?: number // 考场听力最大播放次数，为空表示不限制
+  videoUrl?: string // 题干视频地址
 }
 
 /** 考试试题导入预检明细 Response VO */

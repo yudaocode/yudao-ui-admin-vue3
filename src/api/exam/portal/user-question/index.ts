@@ -1,4 +1,8 @@
-import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/question'
+import type {
+  ExamQuestionMediaConfig,
+  ExamQuestionOption,
+  ExamQuestionStandardAnswer
+} from '@/api/exam/question'
 
 import request from '@/config/axios'
 
@@ -26,6 +30,7 @@ export interface ExamPortalUserQuestionRespVO {
   lastWrongSourceType?: number // 最近错误来源，参见 ExamWrongSourceTypeEnum 枚举
   favorite: boolean // 是否收藏
   stem?: string // 题干
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
   options?: ExamQuestionOption[] // 选项列表
   standardAnswer?: ExamQuestionStandardAnswer // 标准答案
   analysis?: string // 答案解析

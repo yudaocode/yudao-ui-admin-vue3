@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ExamQuestionSaveReqVO } from '@/api/exam/question'
 
 import { createQuestion, getQuestion, updateQuestion } from '@/api/exam/question'
+import { FileUpload } from '@/components/upload'
 import { cloneDeep } from '@/utils'
 import {
   CommonStatusEnum,
@@ -50,6 +51,7 @@ const defaultData: Partial<ExamQuestionSaveReqVO> = {
     keywordAutoScore: false,
     keywordWeights: []
   },
+  mediaConfig: { audioUrl: '', audioPlayLimit: undefined, videoUrl: '' },
   analysis: '',
   allowAttachment: false,
   defaultScore: 2,
@@ -65,6 +67,8 @@ const formRules = reactive<FormRules<ExamQuestionSaveReqVO>>({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
+const audioUploadRef = ref<InstanceType<typeof FileUpload>>()
+const videoUploadRef = ref<InstanceType<typeof FileUpload>>()
 const isChoice = computed(
   () =>
     formData.value.type === ExamQuestionTypeEnum.SINGLE ||
@@ -99,6 +103,8 @@ async function open(id?: number, bankId?: number) {
     const scoreRule = formData.value.scoreRule!
     scoreRule.blankWeights ??= []
     scoreRule.keywordWeights ??= []
+    // 没有音频、视频时可能为空，置为空对象，供上传控件绑定
+    formData.value.mediaConfig ??= {}
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -298,6 +304,11 @@ function buildSubmitData(): Partial<ExamQuestionSaveReqVO> {
 
 /** 提交表单 */
 async function submitForm() {
+  // 上传完成前不提交，否则未完成的音频、视频不会保存
+  if (audioUploadRef.value?.uploading || videoUploadRef.value?.uploading) {
+    message.warning('音频或视频正在上传中，请稍后提交')
+    return
+  }
   // 校验表单
   const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
@@ -337,7 +348,7 @@ defineExpose({ open })
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="110px"
+      label-width="120px"
       class="pr-10px"
     >
       <ElRow :gutter="20">
@@ -417,6 +428,62 @@ defineExpose({ open })
           <ExamRichText :content="formData.stem" class="leading-[1.7] [overflow-wrap:anywhere]" />
         </div>
       </ElFormItem>
+
+      <!-- 题干多媒体 -->
+      <ElCard class="mb-18px" header="题干多媒体（可选）" shadow="never">
+        <ElFormItem label="题干音频" prop="mediaConfig.audioUrl">
+          <FileUpload
+            ref="audioUploadRef"
+            v-model="formData.mediaConfig!.audioUrl"
+            :accept="['mp3', 'wav', 'm4a', 'ogg']"
+            :max-number="1"
+            :max-size="20"
+            directory="exam"
+          />
+          <audio
+            v-if="formData.mediaConfig!.audioUrl"
+            :src="formData.mediaConfig!.audioUrl"
+            class="h-40px max-w-440px w-full"
+            controls
+            preload="metadata"
+          ></audio>
+        </ElFormItem>
+        <ElFormItem
+          v-if="formData.mediaConfig!.audioUrl"
+          label="听力限播次数"
+          prop="mediaConfig.audioPlayLimit"
+        >
+          <template #label>
+            <Tooltip message="考场中每位考生最多播放的次数，留空表示不限制" title="听力限播次数" />
+          </template>
+          <ElInputNumber
+            v-model="formData.mediaConfig!.audioPlayLimit"
+            :max="20"
+            :min="1"
+            :precision="0"
+            class="!w-full"
+            controls-position="right"
+            placeholder="不限制"
+          />
+        </ElFormItem>
+        <ElFormItem class="!mb-0" label="题干视频" prop="mediaConfig.videoUrl">
+          <FileUpload
+            ref="videoUploadRef"
+            v-model="formData.mediaConfig!.videoUrl"
+            :accept="['mp4', 'webm']"
+            :max-number="1"
+            :max-size="50"
+            directory="exam"
+          />
+          <video
+            v-if="formData.mediaConfig!.videoUrl"
+            :src="formData.mediaConfig!.videoUrl"
+            class="max-h-240px max-w-440px w-full rounded-6px bg-black"
+            controls
+            preload="metadata"
+          ></video>
+        </ElFormItem>
+      </ElCard>
 
       <!-- 单选、多选 -->
       <ElFormItem v-if="isChoice" label="选项" required>

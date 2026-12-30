@@ -52,6 +52,7 @@ defineExpose({ open })
             :index="question.sort"
             :type="question.type"
             :stem="question.stem"
+            :media-config="question.mediaConfig"
             :options="question.options"
             :standard-answer="question.standardAnswer"
             :score-rule="question.scoreRule"

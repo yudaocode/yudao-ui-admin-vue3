@@ -358,6 +358,16 @@ onMounted(async () => {
           <ElTableColumn type="selection" width="45" />
           <ElTableColumn label="题干" min-width="280" show-overflow-tooltip>
             <template #default="scope">
+              <!-- 放在题干前面，避免题干过长时被省略 -->
+              <ElTag v-if="scope.row.mediaConfig?.audioUrl" class="mr-6px" size="small">音频</ElTag>
+              <ElTag
+                v-if="scope.row.mediaConfig?.videoUrl"
+                class="mr-6px"
+                size="small"
+                type="success"
+              >
+                视频
+              </ElTag>
               <ElButton link type="primary" @click="handleDetail(scope.row.id)">
                 {{ scope.row.stemText }}
               </ElButton>

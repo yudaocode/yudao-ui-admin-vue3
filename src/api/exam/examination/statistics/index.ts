@@ -1,4 +1,8 @@
-import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/question'
+import type {
+  ExamQuestionMediaConfig,
+  ExamQuestionOption,
+  ExamQuestionStandardAnswer
+} from '@/api/exam/question'
 
 import request from '@/config/axios'
 
@@ -15,6 +19,7 @@ export interface ExamQuestionOptionStatRespVO {
   questionId: number // 试题编号
   questionType: number // 题型，参见 ExamQuestionTypeEnum 枚举
   stem: string // 题干
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
   options?: ExamQuestionOption[] // 选项列表
   standardAnswer?: ExamQuestionStandardAnswer // 当前的标准答案，已叠加勘误
   answerCount: number // 已出分的作答数

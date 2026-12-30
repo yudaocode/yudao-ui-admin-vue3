@@ -82,6 +82,24 @@ export const isImageFile = (
   })
 }
 
+const AUDIO_EXTENSIONS = ['mp3', 'wav', 'm4a', 'ogg', 'aac'] // 音频扩展名
+const VIDEO_EXTENSIONS = ['mp4', 'webm', 'ogg', 'mov'] // 视频扩展名
+
+/** 获得 URL 中的文件扩展名（小写）；查询串不参与判断 */
+const getUrlExtension = (url: null | string | undefined): string => {
+  return getFileNameFromUrl(url).split('.').pop()?.toLowerCase() || ''
+}
+
+/** 判断 URL 是否为音频；ogg 同时可能是视频，需要区分时先判断音频 */
+export const isAudioUrl = (url: null | string | undefined): boolean => {
+  return AUDIO_EXTENSIONS.includes(getUrlExtension(url))
+}
+
+/** 判断 URL 是否为视频 */
+export const isVideoUrl = (url: null | string | undefined): boolean => {
+  return VIDEO_EXTENSIONS.includes(getUrlExtension(url))
+}
+
 const FILE_TYPE_ALIASES: Record<string, string[]> = {
   doc: ['docx'],
   ppt: ['pptx'],

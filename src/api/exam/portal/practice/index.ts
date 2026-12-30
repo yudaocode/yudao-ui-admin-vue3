@@ -1,4 +1,5 @@
 import type {
+  ExamQuestionMediaConfig,
   ExamQuestionOption,
   ExamQuestionStandardAnswer,
   ExamScoreRule
@@ -43,6 +44,7 @@ export interface ExamPortalPracticeQuestionRespVO {
   type: number // 题型，参见 ExamQuestionTypeEnum 枚举
   difficulty: number // 难度，参见 ExamQuestionDifficultyEnum 枚举
   stem: string // 题干
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
   options?: ExamQuestionOption[] // 选项列表
   blankCount?: number // 填空题的空位数量
   favorite: boolean // 是否已收藏

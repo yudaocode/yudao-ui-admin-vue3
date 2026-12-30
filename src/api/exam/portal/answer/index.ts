@@ -1,4 +1,8 @@
-import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/question'
+import type {
+  ExamQuestionMediaConfig,
+  ExamQuestionOption,
+  ExamQuestionStandardAnswer
+} from '@/api/exam/question'
 
 import request from '@/config/axios'
 
@@ -78,6 +82,18 @@ export interface ExamPortalAnswerBaseReqVO {
   sessionToken?: string // 会话令牌，进入考场时返回
 }
 
+/** 考场播放听力音频 Request VO */
+export interface ExamPortalAnswerPlayAudioReqVO extends ExamPortalAnswerBaseReqVO {
+  questionId: number // 答卷试题编号，进入考场时返回
+}
+
+/** 考场播放听力音频 Response VO */
+export interface ExamPortalAnswerPlayAudioRespVO {
+  audioPlayCount: number // 已播放次数，包含本次
+  audioPlayLimit?: number // 播放上限，为空表示不限制
+  remainingCount?: number // 剩余播放次数，为空表示不限制
+}
+
 /** 考场状态 Response VO */
 export interface ExamPortalAnswerStateRespVO {
   result: number // 结果，参见 ExamPortalAnswerResultEnum 枚举
@@ -103,6 +119,8 @@ export interface ExamPortalAnswerEnterQuestionRespVO {
   fullScore: number // 满分
   ruleText?: string // 判分说明
   stem: string // 题干
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
+  audioPlayCount?: number // 听力音频已播放次数
   options?: ExamQuestionOption[] // 选项列表，已按乱序排列；作答时提交选项标识
   blankCount?: number // 填空题的空位数量
   allowAttachment?: boolean // 是否允许上传附件
@@ -142,6 +160,7 @@ export interface ExamPortalAnswerDetailQuestionRespVO {
   type: number // 题型，参见 ExamQuestionTypeEnum 枚举
   fullScore: number // 满分
   stem: string // 题干
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
   options?: ExamQuestionOption[] // 选项列表，按考生看到的顺序
   userAnswer?: string[] // 作答
   finalScore?: number // 得分；答案不可见时为空
@@ -191,6 +210,16 @@ export const heartbeat = async (data: ExamPortalAnswerBaseReqVO) => {
 export const reportSwitch = async (data: ExamPortalAnswerBaseReqVO) => {
   return await request.post<ExamPortalAnswerStateRespVO>({
     url: '/exam/portal/answer/report-switch',
+    data,
+    silent: true,
+    timeout: 15000
+  })
+}
+
+/** 播放听力音频，记录 1 次播放 */
+export const playPortalAnswerAudio = async (data: ExamPortalAnswerPlayAudioReqVO) => {
+  return await request.post<ExamPortalAnswerPlayAudioRespVO>({
+    url: '/exam/portal/answer/play-audio',
     data,
     silent: true,
     timeout: 15000

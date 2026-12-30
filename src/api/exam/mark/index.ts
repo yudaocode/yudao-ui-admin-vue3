@@ -1,5 +1,6 @@
 import type { ExamExaminationRespVO } from '@/api/exam/examination'
 import type {
+  ExamQuestionMediaConfig,
   ExamQuestionOption,
   ExamQuestionStandardAnswer,
   ExamScoreRule
@@ -125,6 +126,7 @@ export interface ExamAnswerDetailQuestionRespVO {
   type: number // 题型，参见 ExamQuestionTypeEnum 枚举
   fullScore: number // 满分
   stem: string // 题干
+  mediaConfig?: ExamQuestionMediaConfig // 多媒体配置
   options?: ExamQuestionOption[] // 选项列表，按考生看到的顺序
   standardAnswer?: ExamQuestionStandardAnswer // 标准答案
   scoreRule?: ExamScoreRule // 判分规则
