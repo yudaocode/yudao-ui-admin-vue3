@@ -15,6 +15,7 @@ import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney } from '@/views/hrm/utils'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
+import { SalarySlipTemplateSelect } from '../template/components'
 import SalarySlipTemplateForm from '../template/salary-slip-template-form.vue'
 import SalarySlipTemplateOptionEditor from '../template/salary-slip-template-option-editor.vue'
 
@@ -273,20 +274,12 @@ defineExpose({ open })
       <ElForm label-width="100px">
         <ElFormItem label="工资条模板" required>
           <div class="flex w-full items-center gap-12px">
-            <ElSelect
+            <SalarySlipTemplateSelect
               v-model="selectedTemplateId"
+              :options="templateList"
               class="flex-1"
-              filterable
-              placeholder="请选择工资条模板"
               @change="handleTemplateChange"
-            >
-              <ElOption
-                v-for="template in templateList"
-                :key="template.id"
-                :label="template.name"
-                :value="template.id as number"
-              />
-            </ElSelect>
+            />
             <ElButton
               v-hasPermi="['hrm:salary:slip:update']"
               plain

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Word 文档容器（Univer docs + yudao-univer，yudao-univer 接入 Y5）：设计器、后台预览、匿名分享三个入口共用。
+ * Word 文档容器（Univer docs + yudao-univer）：设计器、后台预览、匿名分享三个入口共用。
  *
- * 文档运行时是外置资源包的 docs 入口，首次用到时才下载（见 univerDocs.ts）；本组件只通过它暴露的接口操作文档，
+ * 文档运行时是外置资源包的 docs 入口，首次用到时才下载（见 univer-docs.ts）；本组件只通过它暴露的接口操作文档，
  * 宿主的包里没有 Univer。组件卸载、重建文档时销毁 Univer 实例。
  * 查看（view）显示的是服务端按查询参数填好数据的文档快照，浏览器不取数、不填数；设计器（edit）读写带明细行配置的模板快照。
  */
@@ -28,8 +28,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 
 let handle: UniverDocHandle | null = null
-// 当前文档挂载的节点：每次创建各用一个子节点，销毁时连同节点一起移除
-let mountElement: HTMLElement | null = null
+let mountElement: HTMLElement | null = null // 当前文档挂载的节点：每次创建各用一个子节点，销毁时一起移除
 // 组件是否已卸载：卸载后才完成的创建直接销毁
 let destroyed = false
 

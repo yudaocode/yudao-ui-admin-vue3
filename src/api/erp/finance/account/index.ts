@@ -35,8 +35,11 @@ export const getAccountPage = async (params: ErpAccountPageReqVO) => {
 }
 
 /** 查询结算账户精简列表 */
-export const getSimpleAccountList = async () => {
-  return await request.get<ErpAccountRespVO[]>({ url: `/erp/account/simple-list` })
+export const getSimpleAccountList = async (status?: number) => {
+  return await request.get<ErpAccountRespVO[]>({
+    url: `/erp/account/simple-list`,
+    params: { status }
+  })
 }
 
 /** 查询结算账户 */

@@ -40,9 +40,8 @@ async function handleRefresh() {
 }
 
 const formVisible = ref(false)
-const formTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑产品' : '关联产品'))
 const formLoading = ref(false)
-const formType2 = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<any>({})
 const formRules = reactive<FormRules>({
   itemId: [{ required: true, message: '产品不能为空', trigger: 'change' }]
@@ -50,19 +49,17 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 新增或编辑关联产品 */
-function handleForm(type: string, row?: MesProRouteProductRespVO) {
+function handleForm(row?: MesProRouteProductRespVO) {
   formVisible.value = true
-  formTitle.value = type === 'create' ? '关联产品' : '编辑产品'
-  formType2.value = type
-  if (type === 'create') {
+  if (row) {
+    formData.value = { ...row }
+  } else {
     formData.value = {
       routeId: props.routeId,
       quantity: 1,
       productionTime: 1,
       timeUnitType: 'MINUTE'
     }
-  } else {
-    formData.value = { ...row }
   }
   formRef.value?.resetFields()
 }
@@ -77,10 +74,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formType2.value === 'create') {
-      await createRouteProduct(formData.value)
-    } else {
+    if (formData.value.id) {
       await updateRouteProduct(formData.value)
+    } else {
+      await createRouteProduct(formData.value)
     }
     message.success('操作成功')
     formVisible.value = false
@@ -119,7 +116,7 @@ watch(
   <div>
     <!-- 操作栏 -->
     <ElRow v-if="isEditable" class="mb-10px">
-      <ElButton type="primary" plain @click="handleForm('create')">
+      <ElButton type="primary" plain @click="handleForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 关联产品
       </ElButton>
     </ElRow>
@@ -141,14 +138,14 @@ watch(
       <ElTableColumn label="备注" align="center" prop="remark" min-width="120" />
       <ElTableColumn v-if="isEditable" label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <ElButton link type="primary" @click="handleForm('update', scope.row)">编辑</ElButton>
+          <ElButton link type="primary" @click="handleForm(scope.row)">编辑</ElButton>
           <ElButton link type="danger" @click="handleDelete(scope.row.id)">删除</ElButton>
         </template>
       </ElTableColumn>
     </ElTable>
 
     <!-- 表单弹窗 -->
-    <Dialog :title="formTitle" v-model="formVisible" width="960px">
+    <Dialog :title="title" v-model="formVisible" width="960px">
       <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="100px">
         <ElRow :gutter="20">
           <ElCol :span="12">
@@ -195,7 +192,7 @@ watch(
         </ElFormItem>
       </ElForm>
       <!-- 编辑时展示产品 BOM 配置 -->
-      <template v-if="formType2 === 'update' && formData.id">
+      <template v-if="formData.id">
         <ElDivider content-position="left">产品 BOM 配置</ElDivider>
         <RouteProductBomList
           :routeId="routeId"

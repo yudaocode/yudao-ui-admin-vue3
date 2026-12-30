@@ -1,3 +1,4 @@
+<!-- 模型供应商列表：搜索、选中，以及供应商的新增、修改、测试、删除 -->
 <script setup lang="ts">
 import type { AiModelProviderRespVO } from '@/api/ai/model/provider'
 
@@ -8,15 +9,10 @@ import { getDictLabel } from '@/utils/dict'
 import ProviderForm from './provider-form.vue'
 import ProviderTestForm from './provider-test.vue'
 
-/**
- * 模型供应商列表：搜索、选中，以及供应商的新增、修改、测试、删除
- *
- * 选中的供应商变化（默认选中、切换、删除后选中下一项），或供应商保存成功（平台、状态可能已变）时，触发 change
- */
 defineOptions({ name: 'AiModelProviderList' })
 
 const emit = defineEmits<{
-  change: [provider?: AiModelProviderRespVO]
+  change: [provider?: AiModelProviderRespVO] // 选中的供应商变化，或供应商保存成功（平台、状态可能已变）时触发
 }>()
 const loading = defineModel<boolean>('loading', { default: true })
 

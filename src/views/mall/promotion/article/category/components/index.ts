@@ -1,1 +1,1 @@
-export { default as ArticleCategorySelect } from './article-category-select.vue'
+export { default as ArticleCategorySelect } from './select.vue'

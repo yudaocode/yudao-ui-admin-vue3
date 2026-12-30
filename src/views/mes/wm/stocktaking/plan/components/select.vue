@@ -9,7 +9,7 @@
     placeholder — 占位文字
   Events:
     update:modelValue — v-model 更新
-    change(item)      — 选中盘点方案变化时触发，传递完整 StockTakingPlanApi.MesWmStockTakingPlanRespVO（清空时为 undefined）
+    change(item)      — 选中盘点方案变化时触发，传递完整 MesWmStockTakingPlanRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
 import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'

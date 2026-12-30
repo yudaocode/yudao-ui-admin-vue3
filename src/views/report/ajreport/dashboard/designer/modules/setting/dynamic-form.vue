@@ -8,8 +8,6 @@
 <script lang="ts" setup>
 //  下面 <style> 其余规则保留：不带 scoped、挂在 .aj-dashboard-designer 下，覆盖的是整个设计器右侧面板里 Element Plus 表单项、标签、单选、折叠面板的深色样式，
 //  其他配置子组件也依赖它们，改成 UnoCSS 只能逐个元素加类且够不到组件内部节点。
-//  U2 补（其他配置控件）：ComponentLinkage、CustomColorComponents、MultiIframeManager、ImageSelect 的静态布局改成 UnoCSS 类；
-//  弹窗、表格的 Element Plus 内部覆盖仍在各自 <style>，其余控件（CustomUpload、DynamicAddTable、DynamicAddRadar 等）本身没有样式块
 import { cloneDeep } from '@/utils'
 
 import ColorPicker from './color-picker.vue'
@@ -76,15 +74,13 @@ function changed(val, key) {
   }
 }
 
-// 按输入用途去掉首尾空格的文本项：地址、数值范围、行数，以及要和选项编码、数据比较的默认值、条件值。
-// 其余文本（标题、文本内容、提示语、坐标名、简介等展示文本）保留用户输入的空格
 const TRIMMED_TEXT_NAMES = new Set([
   'linkAdress',
   'videoAdress',
   'textRowsNum',
   'defaultValue',
   'conditionValue'
-])
+]) // 提交时去掉首尾空格的文本项
 
 /**
  * 文本输入提交（change：失焦、回车）时的值。不在输入过程中 trim（v-model.trim 每次输入都去掉首尾空格，
@@ -108,12 +104,11 @@ function toInputNumber(val) {
   return Number.isNaN(num) ? undefined : num
 }
 
-/** 当前配置项里的图片位（image-select）名称，按配置顺序；多于一个（如轮播图的图片1 ~ 图片6）时图片库可多选 */
 const imageSlotNames = computed(() =>
   (props.options || [])
     .filter((item) => isShowForm(item, '[object Object]') && item.type == 'image-select')
     .map((item) => item.name)
-)
+) // 当前配置项里的图片位（image-select）名称，按配置顺序；多于一个（如轮播图的图片1 ~ 图片6）时图片库可多选
 
 /** 图片库多选：从当前图片位起按选中顺序依次填入后面的图片位，超出图片位个数的不填并提示，填完一次性回传 */
 function fillImageSlots(name: string, urls: string[]) {

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import type { TabBarProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'
 
-import { TabBarProperty, component, THEME_LIST } from './config'
+import { component, THEME_LIST } from './config'
 // 底部导航栏
 defineOptions({ name: 'TabBarProperty' })
 

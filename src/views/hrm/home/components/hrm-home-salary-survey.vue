@@ -10,7 +10,7 @@ const props = defineProps<{
   survey?: HrmHrHomeSalarySurveyVO
 }>()
 
-const router = useRouter() // 路由
+const router = useRouter()
 const canQuerySalary = checkPermi(['hrm:salary:month-record:query']) // 是否拥有薪资查询权限
 const canOpenSalary = computed(() => canQuerySalary && !!props.survey?.monthRecordId) // 是否可查看薪资详情
 const surveyItems = computed(() => [

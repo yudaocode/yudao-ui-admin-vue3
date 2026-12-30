@@ -127,7 +127,7 @@ export const CHART_PROPERTY_DICT: Record<string, DictItem[]> = {
     { id: 'name', text: '名称（可不选，按编号显示）', extend: null },
     { id: 'value', text: '数值（可不选）', extend: null }
   ],
-  // 统计图族：本项目补充，源字典没有；用途名与静态数据的键一致（见 core/charts/statChartData.ts）
+  // 统计图族：本项目补充，源字典没有；用途名与静态数据的键一致（见 core/charts/stat-chart-data.ts）
   WATERFALL_PROPERTIES: [
     { id: 'name', text: '名称', extend: null },
     { id: 'value', text: '数值（期初为余额，其余为增减）', extend: null },

@@ -32,6 +32,7 @@ export interface AuthPermissionInfoRespVO {
   menus: AuthMenuRespVO[] // 菜单树
 }
 
+/** 创建登录二维码 Response VO */
 export interface AuthQrcodeCreateRespVO {
   qrcodeId: string
   secret: string

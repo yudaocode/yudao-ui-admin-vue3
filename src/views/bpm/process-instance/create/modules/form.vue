@@ -11,11 +11,7 @@ import {
   createProcessInstance,
   getApprovalDetail as getApprovalDetailApi
 } from '@/api/bpm/process-instance'
-import {
-  applySubFormsPermission,
-  hasSubForm,
-  isSubFieldPermissionField
-} from '@/views/bpm/components/simple-process-design/utils'
+import { applySubFormsPermission, hasSubForm, isSubFieldPermissionField } from '@/views/bpm/utils'
 import { useFormCreate } from '@/plugins/form-create'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import {

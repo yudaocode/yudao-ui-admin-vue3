@@ -48,7 +48,7 @@ async function submit() {
   }
   // 提交请求
   await updateUserPassword(password.oldPassword, password.newPassword)
-  message.success(t('common.updateSuccess'))
+  message.success('操作成功')
 }
 
 /** 重置表单 */

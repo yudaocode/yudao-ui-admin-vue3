@@ -28,6 +28,7 @@ export interface MemberGroupRespVO {
 export interface MemberGroupSimpleRespVO {
   id: number // 编号
   name: string // 名称
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 新增用户分组 */

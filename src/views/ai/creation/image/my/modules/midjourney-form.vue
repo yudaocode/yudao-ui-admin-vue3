@@ -32,7 +32,7 @@ const emit = defineEmits<{ submitted: [] }>()
 
 const message = useMessage()
 
-const PROMPT_MAX = 1200 // 与 AiMidjourneyImagineReqVO.prompt 上限一致
+const PROMPT_MAX = 1200 // 画面描述的最大长度
 const NEGATIVE_PROMPT_MAX = 2000
 const IMAGE_ACCEPT = ['image/png', 'image/jpeg', 'image/webp']
 

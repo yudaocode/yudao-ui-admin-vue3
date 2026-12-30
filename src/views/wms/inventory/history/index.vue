@@ -12,7 +12,7 @@ import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatQuantity } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsInventoryHistory' })
@@ -100,7 +100,7 @@ onMounted(handleRefresh)
         />
       </ElFormItem>
       <ElFormItem label="仓库" prop="warehouseId">
-        <WarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
+        <WmsWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="商品编号" prop="itemCode">
         <ElInput

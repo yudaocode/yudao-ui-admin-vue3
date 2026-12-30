@@ -12,6 +12,7 @@ import {
 } from '@/api/mes/md/unit-measure'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'UnitMeasureForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -39,7 +40,7 @@ const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const primaryUnitList = ref<MesMdUnitMeasureRespVO[]>([]) // 主单位选项
+const primaryUnitList = ref<(MesMdUnitMeasureRespVO & { disabled: boolean })[]>([]) // 主单位选项
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -66,7 +67,7 @@ async function open(id?: number) {
 async function getPrimaryUnitList() {
   const list = await getSimpleUnitMeasureList()
   // 过滤出主单位
-  primaryUnitList.value = list.filter((item) => item.primaryFlag === true)
+  primaryUnitList.value = buildStatusOptions(list.filter((item) => item.primaryFlag === true))
 }
 
 /** 提交表单 */
@@ -142,6 +143,7 @@ defineExpose({ open })
             :key="item.id"
             :label="item.name"
             :value="item.id!"
+            :disabled="item.disabled"
           />
         </ElSelect>
       </ElFormItem>

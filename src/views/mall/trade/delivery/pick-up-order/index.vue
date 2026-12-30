@@ -16,6 +16,7 @@ import { formatFenToYuan, fenToYuanFormatter, fenToYuan } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { PickUpStoreSelect } from '@/views/mall/trade/delivery/pick-up-store/components'
 
 import OrderPickUpForm from './modules/pick-up-form.vue'
 
@@ -46,8 +47,7 @@ defineOptions({ name: 'PickUpOrder' })
 const message = useMessage()
 
 const INIT_QUERY_PARAMS: PickUpOrderQueryParams = {
-  // 页数
-  pageNo: 1,
+  pageNo: 1, // 页数
   // 每页显示数量
   pageSize: 10,
   // 创建时间
@@ -113,10 +113,7 @@ function handleReset() {
   handleQuery()
 }
 
-/**
- * 聚合搜索切换查询对象时触发
- * @param val
- */
+/** 聚合搜索切换查询对象时，清除其它查询对象的属性 */
 function inputChangeSelect(val: string) {
   dynamicSearchList.value
     .filter((item) => item.value !== val)
@@ -259,19 +256,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="自提门店" prop="pickUpStoreIds">
-        <ElSelect
+        <PickUpStoreSelect
           v-model="queryParams.pickUpStoreIds"
+          :options="pickUpStoreList"
           class="!w-280px"
           placeholder="全部"
           @change="handleQuery"
-        >
-          <ElOption
-            v-for="item in pickUpStoreList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id!"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="聚合搜索">
         <ElInput

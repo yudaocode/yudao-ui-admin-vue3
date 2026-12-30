@@ -104,8 +104,7 @@ const channelsMock = [
 const submitLoading = ref(false)
 const interval = ref<any>(undefined) // 定时任务，轮询是否完成支付
 const qrCode = ref({
-  // 展示形式：二维码
-  url: '',
+  url: '', // 展示形式：二维码
   title: '',
   visible: false
 })

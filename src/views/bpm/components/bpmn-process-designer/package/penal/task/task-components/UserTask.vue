@@ -10,6 +10,7 @@ import {
   MULTI_LEVEL_DEPT
 } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmCandidateStrategyEnum, BpmFieldPermissionType } from '@/utils/constants'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { getSimpleRoleList } from '@/api/system/role'
 import { getSimpleDeptList } from '@/api/system/dept'
@@ -47,9 +48,9 @@ function bpmnInstances() {
 
 const roleOptions = ref<RoleRespVO[]>([])
 const deptTreeOptions = ref()
-const postOptions = ref<PostSimpleRespVO[]>([])
+const postOptions = ref<(PostSimpleRespVO & { disabled: boolean })[]>([])
 const userOptions = ref<UserSimpleRespVO[]>([])
-const userGroupOptions = ref<BpmUserGroupRespVO[]>([])
+const userGroupOptions = ref<(BpmUserGroupRespVO & { disabled: boolean })[]>([])
 
 const { formFieldOptions } = useFormFieldsPermission(BpmFieldPermissionType.READ)
 const userFieldOnFormOptions = computed(() => {
@@ -263,11 +264,11 @@ onMounted(async () => {
   const deptOptions = await getSimpleDeptList()
   deptTreeOptions.value = handleTree(deptOptions, 'id')
   // 获得岗位列表
-  postOptions.value = await getSimplePostList()
+  postOptions.value = buildStatusOptions(await getSimplePostList())
   // 获得用户列表
   userOptions.value = await getSimpleUserList()
   // 获得用户组列表
-  userGroupOptions.value = await getSimpleUserGroupList()
+  userGroupOptions.value = buildStatusOptions(await getSimpleUserGroupList())
 })
 
 /** 卸载 */
@@ -343,7 +344,13 @@ onBeforeUnmount(() => {
         style="width: 100%"
         @change="updateElementTask"
       >
-        <ElOption v-for="item in postOptions" :key="item.id" :label="item.name" :value="item.id!" />
+        <ElOption
+          v-for="item in postOptions"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
+          :disabled="item.disabled"
+        />
       </ElSelect>
     </ElFormItem>
     <ElFormItem
@@ -384,6 +391,7 @@ onBeforeUnmount(() => {
           :key="item.id"
           :label="item.name"
           :value="item.id"
+          :disabled="item.disabled"
         />
       </ElSelect>
     </ElFormItem>

@@ -1,1 +1,1 @@
-export { default as MaterialSelect } from './material-select.vue'
+export { default as MaterialSelect } from './select.vue'

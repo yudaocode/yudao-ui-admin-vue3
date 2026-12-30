@@ -65,8 +65,7 @@ const placementAudios = computed(() =>
 
 // ========== 切镜 ==========
 
-/** 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头 */
-const selectedId = ref<number>()
+const selectedId = ref<number>() // 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头
 const selectedIndex = computed(() =>
   props.detail.storyboards.findIndex((item) => item.id === selectedId.value)
 )
@@ -102,11 +101,10 @@ function handleCreated(id: number) {
 
 // ========== 模型 ==========
 
-/** 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传 */
 const resolutions = computed(() => {
   const model = videoModels.value.find((item) => item.id === videoModelId.value)
   return model ? getVideoModelCapability(model.platform, model.model).resolutions : []
-})
+}) // 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传
 watch(resolutions, (list) => {
   if (!list.includes(resolution.value!)) {
     resolution.value = list[0]
@@ -148,7 +146,6 @@ function handleGenerateStoryboards() {
   planReviewRef.value?.open({ autoPlan: true })
 }
 
-/** 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容 */
 const DETAIL_GENERATORS: Record<
   string,
   { name: string; api: (projectId: number, modelId?: number) => Promise<any> }
@@ -156,7 +153,7 @@ const DETAIL_GENERATORS: Record<
   photography: { name: '摄影规则', api: generateDramaPhotographyRules },
   acting: { name: '表演指导', api: generateDramaActingNotes },
   frame: { name: '关键帧规划', api: planDramaFrameList }
-}
+} // 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容
 
 /** 生成镜头设计：确认后为当前剧本全部镜头生成 */
 async function handleGenerateDetail(command: string) {
@@ -293,24 +290,18 @@ onMounted(async () => {
         </template>
         <ElForm label-width="90px">
           <ElFormItem label="绘画模型">
-            <ElSelect v-model="imageModelId" placeholder="请选择绘画模型" filterable>
-              <ElOption
-                v-for="item in imageModels"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ModelSelect
+              v-model="imageModelId"
+              :options="imageModels"
+              placeholder="请选择绘画模型"
+            />
           </ElFormItem>
           <ElFormItem label="视频模型">
-            <ElSelect v-model="videoModelId" placeholder="请选择视频模型" filterable>
-              <ElOption
-                v-for="item in videoModels"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            <ModelSelect
+              v-model="videoModelId"
+              :options="videoModels"
+              placeholder="请选择视频模型"
+            />
           </ElFormItem>
           <ElFormItem v-if="resolutions.length" label="分辨率">
             <ElSelect v-model="resolution" placeholder="分辨率">

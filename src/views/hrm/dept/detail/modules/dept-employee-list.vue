@@ -11,7 +11,7 @@ const props = defineProps<{
   deptId: number
 }>()
 
-const router = useRouter() // 路由
+const router = useRouter()
 const loading = ref(true) // 员工列表加载中
 const total = ref(0) // 员工总数
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表

@@ -1,1 +1,1 @@
-export { default as OaVehicleApplySelect } from './oa-vehicle-apply-select.vue'
+export { default as OaVehicleApplySelect } from './select.vue'

@@ -64,7 +64,7 @@ export const getFormPage = async (params: BpmFormPageReqVO) => {
   })
 }
 
-/** 查询动态表单精简列表（后端只返回 id、name） */
+/** 查询动态表单精简列表（后端只返回 id、name、status） */
 export const getSimpleFormList = async () => {
   return await request.get<BpmFormRespVO[]>({
     url: '/bpm/form/simple-list'

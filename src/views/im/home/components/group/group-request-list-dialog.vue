@@ -20,10 +20,9 @@ const loading = ref(false)
 const groupList = ref<ImGroupRequestRespVO[]>([])
 const actingId = ref<number | null>(null)
 
-/** 数据源：单群模式用 fetch 回来的 groupList；全局模式直接读 store.unhandledList，处理后 store 自动 reactive 同步 */
 const list = computed<ImGroupRequestRespVO[]>(() =>
   groupId.value ? groupList.value : groupRequestStore.unhandledList
-)
+) // 数据源：单群模式用 fetch 回来的 groupList；全局模式直接读 store.unhandledList，处理后 store 自动 reactive 同步
 
 const latest = computed(() => list.value[0] || null) // 顶部卡片：最新一条；空数组时为 null
 const histories = computed(() => list.value.slice(1)) // 历史列表：除最新一条外的其余

@@ -1,14 +1,13 @@
 <!-- 绘图作品管理列表页 -->
 <script setup lang="ts">
 import type { AiImageRespVO } from '@/api/ai/creation/image'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import type { FormInstance } from 'element-plus'
 
 import { getImagePage, updateImage } from '@/api/ai/creation/image'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, AiImageStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AiImageManager' })
 
@@ -30,7 +29,7 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
+const userSelectRef = ref<InstanceType<typeof UserSelect>>() // 列表的用户名称复用它已加载的选项
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -70,11 +69,7 @@ async function handlePublicStatus(row: AiImageRespVO) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  handleRefresh()
-  // 获得用户列表
-  userList.value = await getSimpleUserList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -90,19 +85,13 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="用户编号" prop="userId">
-        <ElSelect
+        <UserSelect
+          ref="userSelectRef"
           v-model="queryParams.userId"
           clearable
           placeholder="请输入用户编号"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="item in userList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="平台" prop="platform">
         <ElSelect
@@ -210,7 +199,7 @@ onMounted(async () => {
       </ElTableColumn>
       <ElTableColumn label="用户" align="center" prop="userId" width="180">
         <template #default="scope">
-          <span>{{ userList.find((item) => item.id === scope.row.userId)?.nickname }}</span>
+          <span>{{ userSelectRef?.format(scope.row.userId) }}</span>
         </template>
       </ElTableColumn>
       <ElTableColumn label="生成方式" align="center" prop="mode" width="120">

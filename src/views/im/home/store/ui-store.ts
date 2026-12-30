@@ -96,8 +96,7 @@ export const useImUiStore = defineStore('imUiStore', () => {
     show: false,
     position: { x: 0, y: 0 },
     items: [] as ContextMenuItem[],
-    /** 选中回调：每次 open 时由调用方传入 */
-    onSelect: null as ((item: ContextMenuItem) => void | Promise<void>) | null
+    onSelect: null as ((item: ContextMenuItem) => void | Promise<void>) | null // 选中回调：每次 open 时由调用方传入
   })
 
   /** 打开右键菜单 */

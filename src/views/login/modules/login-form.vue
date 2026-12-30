@@ -197,9 +197,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  getLoginFormCache()
-})
+onMounted(getLoginFormCache)
 </script>
 
 <template>

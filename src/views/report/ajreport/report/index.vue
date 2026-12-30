@@ -10,7 +10,7 @@ import { AJ_REPORT_TYPE } from '@/utils/constants'
 /**
  * 看表宿主页：业务菜单挂载的看表页（路由查询参数 reportCode）。
  * 先用 getReportByCode 取报表类型（打印模板的编码按不存在处理），再用对应类型的查看器渲染；
- * 查看器加 key（类型 + 编码），编码变化时重建，晚到的旧请求结果丢弃。
+ * 查看器加 key（类型 + 编码），编码变化时重建。
  */
 defineOptions({ name: 'ReportAjReport' })
 

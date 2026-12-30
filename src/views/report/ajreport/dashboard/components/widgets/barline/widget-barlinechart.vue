@@ -156,8 +156,7 @@ watch(
   },
   { immediate: true }
 )
-/** 传给图表的配置：没打开竖展示时（含旧大屏）原样传 options */
-const chartOptions = computed(() => verticalOptions.value || options.value)
+const chartOptions = computed(() => verticalOptions.value || options.value) // 传给图表的配置：没打开竖展示时（含旧大屏）原样传 options
 
 /** 修改图表 options 属性 */
 function editorOptions() {

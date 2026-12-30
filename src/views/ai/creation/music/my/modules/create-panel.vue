@@ -39,7 +39,7 @@ const MUSIC_PRESET_TAGS = [
   { label: '小提琴', value: 'violin' },
   { label: '贝斯', value: 'bass' },
   { label: '嘻哈', value: 'hip hop' }
-] // 预置音乐风格：中文显示，英文写入（与 GeekAI 一致）
+] // 预置音乐风格：中文显示，英文写入
 const MAX_UPLOAD_MB = 50 // 上传音频的大小上限，单位 MB
 
 const formRef = ref<FormInstance>()
@@ -107,7 +107,7 @@ function handleModelLoaded(list: AiModelRespVO[]) {
   }
 }
 
-/** 音乐风格：点选预置标签追加或移除 */
+/** 将音乐风格文本拆分为标签数组 */
 function splitTags() {
   return formData.tags
     .split(/[,，]/)

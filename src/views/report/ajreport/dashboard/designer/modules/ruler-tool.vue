@@ -19,11 +19,10 @@ const props = defineProps({
     validator: (val: string) =>
       ['absolute', 'fixed', 'relative', 'static', 'inherit'].indexOf(val) !== -1
   },
-  // 热键开关
   isHotKey: {
     type: Boolean,
     default: true
-  },
+  }, // 热键开关
   // 刻度修正（根据 content 进行刻度重置）
   isScaleRevise: {
     type: Boolean,

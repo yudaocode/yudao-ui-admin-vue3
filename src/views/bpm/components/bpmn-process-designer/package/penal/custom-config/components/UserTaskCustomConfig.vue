@@ -11,6 +11,7 @@
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 
+import type { ButtonSetting } from '@/views/bpm/components/simple-process-design/consts'
 import {
   ASSIGN_START_USER_HANDLER_TYPES,
   NODE_AUTO_APPROVAL_TYPES,
@@ -18,8 +19,7 @@ import {
   ASSIGN_EMPTY_HANDLER_TYPES,
   OPERATION_BUTTON_NAME,
   DEFAULT_BUTTON_SETTING,
-  APPROVE_TYPE,
-  ButtonSetting
+  APPROVE_TYPE
 } from '@/views/bpm/components/simple-process-design/consts'
 import { getSimpleUserList } from '@/api/system/user'
 import { useFormFieldsPermission } from '@/views/bpm/components/simple-process-design/node'

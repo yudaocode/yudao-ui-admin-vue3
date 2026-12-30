@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { ProductCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import { SpuShowcase } from '@/views/mall/product/spu/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { ProductCardProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 商品卡片属性面板

@@ -1,5 +1,5 @@
 /**
- * 一维码组件（widgetBarcode.vue）的内容校验与尺寸换算，都是不依赖组件实例的纯函数。
+ * 一维码组件（widget-barcode.vue）的内容校验与尺寸换算，都是不依赖组件实例的纯函数。
  * 取到的值转成条码内容沿用二维码的 toQrcodeText（见 qrcode.ts）
  */
 

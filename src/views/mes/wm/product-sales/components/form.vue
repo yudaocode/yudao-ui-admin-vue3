@@ -37,7 +37,6 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // 表单的类型：create / update / stock / shipping / finish / detail
 const isUpdate = computed(() => ['create', 'update'].includes(formType.value))
 const isPick = computed(() => formType.value === 'stock') // 是否为拣货模式
@@ -47,7 +46,7 @@ const isDetail = computed(() => formType.value === 'detail')
 const isHeaderReadonly = computed(() =>
   ['stock', 'shipping', 'finish', 'detail'].includes(formType.value)
 )
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles = {
     create: '新增销售出库单',
     update: '编辑销售出库单',
@@ -58,6 +57,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmProductSalesRespVO> = {
   id: undefined,
   code: undefined,
@@ -281,7 +281,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

@@ -134,8 +134,7 @@ function selectAgent(agentId: number) {
   wsCache.set(AGENT_ID_CACHE_KEY, agentId)
 }
 
-/** Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换 */
-const agentLocked = computed(() => !!activeSessionId.value || streaming.value)
+const agentLocked = computed(() => !!activeSessionId.value || streaming.value) // Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换
 
 /** 右上角选择器切换 Agent：只在新会话、未开始发送时生效，避免会话绑错 Agent */
 function handleAgentChange(agentId: number) {
@@ -795,10 +794,9 @@ function findLatestGeneratingMessage() {
 const sourceTarget = shallowRef<AiSessionMessageItem>() // 来源栏查看的消息
 const sourceType = ref<string>(AiSessionSourceTypeEnum.WEB) // 来源栏查看的来源类型
 let sourceTrigger: HTMLElement | undefined // 打开来源栏的入口，关闭后把焦点还给它
-/** 来源栏实际展示的消息：消息不在当前列表（切换会话、新会话）时不展示 */
 const sourceMessage = computed(() =>
   messageList.value.find((item) => item.id === sourceTarget.value?.id)
-)
+) // 来源栏实际展示的消息：消息不在当前列表（切换会话、新会话）时不展示
 
 /** 打开来源栏；再次点击同一入口时收起 */
 function handleSourceToggle(item: AiSessionMessageItem, type: string) {
@@ -1104,8 +1102,7 @@ const answeringMessageIds = reactive(new Map<number, number>()) // 会话编号 
 const answeringMessageId = computed(() =>
   activeSessionId.value ? answeringMessageIds.get(activeSessionId.value) : undefined
 ) // 当前会话正在提交回答的助手消息编号
-/** 当前会话是否正在提交回答：与发送、重新生成互斥；切到其它会话不受影响 */
-const answering = computed(() => answeringMessageId.value !== undefined)
+const answering = computed(() => answeringMessageId.value !== undefined) // 当前会话是否正在提交回答：与发送、重新生成互斥；切到其它会话不受影响
 
 const confirmingTool = ref<{ messageId: number; partId: string }>() // 正在提交确认的工具调用
 

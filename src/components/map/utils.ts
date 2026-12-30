@@ -11,8 +11,7 @@ declare global {
 
 const CALLBACK_NAME = '__BAIDU_MAP_LOAD_CALLBACK__' // 全局回调名称
 
-// SDK 加载状态
-let loadPromise: Promise<void> | null = null
+let loadPromise: Promise<void> | null = null // SDK 加载状态
 
 /**
  * 加载百度地图 GL SDK

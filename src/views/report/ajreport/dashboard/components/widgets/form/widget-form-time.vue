@@ -23,7 +23,6 @@ const message = useMessage()
 const timeValue = ref<string[] | ''>('')
 let lastValue: string[] | '' = '' // 选择器上一次的值：新选的时间不合法时恢复成它
 
-// 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
 const shortcuts = [
   {
     text: '今天',
@@ -68,7 +67,7 @@ const shortcuts = [
       dayjs().endOf('day').toDate()
     ]
   }
-]
+] // 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
 
 /**
  * 快捷选项：配置「启用快捷选择」关闭时不显示；旧大屏没有这项配置，按开启处理。
@@ -84,10 +83,9 @@ const shortcutOptions = computed(() => {
   return shortcuts.filter((item) => item.value().every((date) => !isOutOfRange(dayjs(date))))
 })
 
-/** 选择器的 key：选择器类型、快捷项变化时重建，Element Plus 的月份面板只在创建时读取一次快捷项 */
 const pickerKey = computed(
   () => pickerType.value + '|' + shortcutOptions.value.map((item) => item.text).join(',')
-)
+) // 选择器的 key：选择器类型、快捷项变化时重建，Element Plus 的月份面板只在创建时读取一次快捷项
 
 const RANGE_UNITS = ['year', 'month', 'day'] as const // 可选范围的单位：年、月、天；其他值按月（配置的默认单位）
 type RangeUnit = (typeof RANGE_UNITS)[number]
@@ -106,12 +104,11 @@ function toRangeCount(value: unknown): number | undefined {
   return Number.isFinite(count) && count >= 0 ? Math.floor(count) : undefined
 }
 
-/** 是否配置了可选范围（往前、往后任一数量有效）；没有配置时日期、快捷项都不限制 */
 const hasRange = computed(
   () =>
     toRangeCount(optionsSetup.value.beforeNumber) !== undefined ||
     toRangeCount(optionsSetup.value.afterNumber) !== undefined
-)
+) // 是否配置了可选范围（往前、往后任一数量有效）；没有配置时日期、快捷项都不限制
 
 /**
  * 是否超出可选范围：以今天为基准，早于往前 N 个单位、晚于往后 N 个单位的日期不可选，边界当天可选；
@@ -148,11 +145,12 @@ const styleObj = computed(() => ({
   background: optionsSetup.value.select_background
 }))
 
+type PickerType = 'datetimerange' | 'daterange' | 'monthrange'
+
 /**
  * 日期类型（配置项 dateType）对应的选择器类型与输出格式；取值沿用 AJ 的编码，未知值按 datetimerange。
  * monthrange 输出 YYYYMM、monthrange2 输出 YYYY-MM、daterange2 输出 YYYYMMDD
  */
-type PickerType = 'datetimerange' | 'daterange' | 'monthrange'
 const DATE_TYPES: Record<string, { picker: PickerType; format: string }> = {
   datetimerange: { picker: 'datetimerange', format: 'YYYY-MM-DD HH:mm:ss' },
   daterange: { picker: 'daterange', format: 'YYYY-MM-DD' },
@@ -221,9 +219,7 @@ function change(event) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  registerLinkageTarget() // 联动-目标组件逻辑
-})
+onMounted(registerLinkageTarget)
 </script>
 
 <template>

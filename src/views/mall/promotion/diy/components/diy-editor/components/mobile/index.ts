@@ -16,8 +16,7 @@ const viewModules: Record<string, any> = import.meta.glob('./*/*.vue')
 // 导入配置模块
 const configModules: Record<string, any> = import.meta.glob('./*/config.ts', { eager: true })
 
-// 界面模块
-const components = {}
+const components = {} // 界面模块
 // 组件配置模块
 const componentConfigs = {}
 

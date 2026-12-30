@@ -27,10 +27,10 @@ const ENTRANCE_CODES = new Set(
   AJ_ENTRANCE_OPTIONS.map((item) => item.code).filter((code) => code !== 'none')
 )
 
-export const AJ_ENTRANCE_DURATION = 800 // 默认时长、时长与延迟的取值范围（毫秒）
-const MIN_DURATION = 100
-const MAX_DURATION = 10000
-const MAX_DELAY = 60000
+export const AJ_ENTRANCE_DURATION = 800 // 默认时长（毫秒）
+const MIN_DURATION = 100 // 最短时长（毫秒）
+const MAX_DURATION = 10000 // 最长时长（毫秒）
+const MAX_DELAY = 60000 // 最长延迟（毫秒）
 
 /** 配置面板的「入场动画」分组；每个组件定义在 widgetDefinitions 里统一追加 */
 export const entranceGroup = (): WidgetOptionGroup => ({

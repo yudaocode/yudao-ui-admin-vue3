@@ -1,1 +1,1 @@
-export { default as OaSealSelect } from './oa-seal-select.vue'
+export { default as OaSealSelect } from './select.vue'

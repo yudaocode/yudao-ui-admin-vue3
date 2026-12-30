@@ -3,7 +3,7 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { ContextMenuSchema } from './types'
 import type { ElDropdown } from 'element-plus'
 
-import { PropType } from 'vue'
+import type { PropType } from 'vue'
 
 import { useDesign } from '@/hooks/web/useDesign'
 

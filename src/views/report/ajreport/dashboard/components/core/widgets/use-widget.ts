@@ -25,7 +25,7 @@ import {
 } from '../linkage/linkage-logic'
 
 /**
- * 大屏渲染组件的公共骨架（取数和 objToOne 来自 data/widgetData.ts）。
+ * 大屏渲染组件的公共骨架（取数和 objToOne 来自 data/widget-data.ts）。
  *
  * 提供：拆开的 value（optionsSetup、optionsData、optionsStyle）、外层容器样式、全部联动配置、取数、
  * 动态数据的定时刷新（卸载时清理），以及联动源（含图表点击及点击动作）、联动目标的注册。
@@ -37,11 +37,10 @@ import {
 export const widgetProps = {
   value: Object as PropType<Record<string, any>>,
   ispreview: Boolean,
-  // 当前组件，在工作区变量widgetInWorkbench中的索引
   widgetIndex: {
     type: Number,
     default: 0
-  }
+  } // 当前组件，在工作区变量widgetInWorkbench中的索引
 }
 
 /** 大屏组件公共逻辑：样式、联动、取数与定时刷新 */
@@ -59,7 +58,6 @@ export const useWidget = (
   const optionsSetup = computed(() => props.value!.setup || {}) // 配置
   const optionsData = computed(() => props.value!.data || {}) // 数据
   const optionsStyle = computed(() => props.value!.position || {}) // 坐标
-  /** 外层容器样式；图表族共用，背景等字段不同的组件各自定义 */
   const styleObj = computed(() => ({
     position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
     width: optionsStyle.value.width + 'px',
@@ -67,8 +65,7 @@ export const useWidget = (
     left: optionsStyle.value.left + 'px',
     top: optionsStyle.value.top + 'px',
     background: optionsSetup.value.background
-  }))
-  /** 所有组件的联动配置 */
+  })) // 外层容器样式；图表族共用，背景等字段不同的组件各自定义
   const allComponentLinkage = computed<ComponentLinkage[]>(() => linkageState.allComponentLinkage)
 
   /** 本组件保存了联动配置（setup.componentLinkage）才作联动源 */
@@ -100,8 +97,7 @@ export const useWidget = (
     (optionsSetup.value.clickAction === CLICK_ACTION.LINK ||
       optionsSetup.value.clickAction === CLICK_ACTION.DIALOG)
 
-  /** 点击动作「弹窗」要打开的地址；为空时弹窗关闭。由组件模板里的 ClickActionDialog 显示 */
-  const clickDialogUrl = ref('')
+  const clickDialogUrl = ref('') // 点击动作「弹窗」要打开的地址；为空时弹窗关闭。由组件模板里的 ClickActionDialog 显示
 
   /**
    * 执行点击动作：按 setup.clickUrl 代入点击值生成地址（见 buildClickActionUrl），地址无效时不执行。
@@ -230,8 +226,11 @@ export const useWidget = (
     return dynamicData
   }
 
-  /** 动态数据：立即取一次；预览时再按 refreshTime 定时刷新（设计器里只取一次） */
-  // onData 收到的是 data/widgetData.ts 的 ChartData，结构由 chartType 决定、各组件按自己的类型读取，所以参数放宽为 any
+  /**
+   * 动态数据：立即取一次；预览时再按 refreshTime 定时刷新（设计器里只取一次）
+   *
+   * onData 收到的是 data/widget-data.ts 的 ChartData，结构由 chartType 决定、各组件按自己的类型读取，所以参数放宽为 any
+   */
   const loadDynamicData = (
     params: AjDashboardGetDataReqVO | undefined,
     refreshTime: number,

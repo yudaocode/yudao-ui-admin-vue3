@@ -43,11 +43,20 @@ function getModeTag(
 ): { label: string; type: 'primary' | 'success' | 'warning' } | undefined {
   switch (item.generateMode) {
     case AiMusicGenerateModeEnum.EXTEND:
-      return { label: '续写', type: 'primary' }
+      return {
+        label: '续写',
+        type: 'primary'
+      }
     case AiMusicGenerateModeEnum.CONCAT:
-      return { label: '完整歌曲', type: 'success' }
+      return {
+        label: '完整歌曲',
+        type: 'success'
+      }
     case AiMusicGenerateModeEnum.UPLOAD:
-      return { label: '用户上传', type: 'warning' }
+      return {
+        label: '用户上传',
+        type: 'warning'
+      }
     default:
       return undefined
   }

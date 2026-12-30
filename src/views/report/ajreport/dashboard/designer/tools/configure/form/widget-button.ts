@@ -97,8 +97,7 @@ export const widgetButton = {
         name: 'isBorderRadius',
         required: false,
         placeholder: '',
-        // 源里是字符串 'false'（真值，按钮默认就是圆角）。Element Plus 的 el-switch 挂载时发现值不是布尔会补发 change，
-        // 新拖入按钮时会连带改写上一个组件的配置（图层名称等），所以改成等效的布尔 true（外观不变）
+        // 必须是布尔值：el-switch 挂载时遇到非布尔值会补发 change，连带改写上一个组件的配置
         value: true
       },
       {

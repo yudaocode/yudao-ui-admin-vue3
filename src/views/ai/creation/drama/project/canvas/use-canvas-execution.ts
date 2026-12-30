@@ -3,6 +3,7 @@ import type { Ref } from 'vue'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai/creation/drama/storyboard'
 
+import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasNode } from './canvas'
 import { generateUUID } from '@/utils'
 import {
   analyzeDramaAssetList,
@@ -33,12 +34,7 @@ import {
 } from '@/api/ai/creation/drama/storyboard'
 import { isAiDramaRunning } from '@/utils/constants'
 
-import {
-  DramaCanvasData,
-  DramaCanvasDocument,
-  DramaCanvasNode,
-  getDramaCanvasInputs
-} from './canvas'
+import { getDramaCanvasInputs } from './canvas'
 
 /**
  * 画布节点的执行：保存到项目（剧本、角色形象、场景、道具、分镜），以及生成（打磨剧本、出图、样音、镜头视频）
@@ -53,7 +49,7 @@ export function useCanvasExecution(options: {
   persist: () => Promise<boolean>
   refresh: () => Promise<void>
 }) {
-  const message = useMessage() // 消息弹窗
+  const message = useMessage()
   const busy = ref(false)
   const { projectId, detail, doc, patch } = options
 

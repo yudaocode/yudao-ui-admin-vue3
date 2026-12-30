@@ -109,7 +109,6 @@ async function handleDelete(id: number) {
 /** 提交按钮操作 */
 async function handleSubmit(id: number) {
   try {
-    // 操作的二次确认
     await message.confirm('确认提交用车申请？')
   } catch {
     return
@@ -124,7 +123,6 @@ async function handleSubmit(id: number) {
 /** 取消按钮操作 */
 async function handleCancel(id: number) {
   try {
-    // 操作的二次确认
     await message.confirm('确认取消用车申请？')
   } catch {
     return

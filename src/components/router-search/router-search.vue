@@ -17,7 +17,7 @@ const props = withDefaults(
 )
 
 const { t } = useI18n()
-const router = useRouter() // 路由对象
+const router = useRouter()
 const showSearch = ref(false) // 是否显示弹框
 const showTopSearch = ref(false) // 是否显示顶部搜索框
 const topSelectRef = ref() // 顶部搜索框

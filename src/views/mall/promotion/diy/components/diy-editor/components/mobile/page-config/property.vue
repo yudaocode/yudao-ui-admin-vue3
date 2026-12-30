@@ -1,10 +1,10 @@
 <!-- 页面设置属性面板 -->
 <script setup lang="ts">
+import type { PageConfigProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { PageConfigProperty } from './config'
 defineOptions({ name: 'PageConfigProperty' })
 
 const props = defineProps<{ modelValue: PageConfigProperty }>()

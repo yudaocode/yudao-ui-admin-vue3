@@ -37,9 +37,7 @@ export function createUploadRequest(
     })
 }
 
-/**
- * 获得上传 URL
- */
+/** 获得上传 URL */
 export function getUploadUrl(): string {
   return import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/infra/file/upload'
 }
@@ -53,11 +51,10 @@ export function useUpload(
   directory?: string,
   { waitForFileRecord = false }: { waitForFileRecord?: boolean } = {}
 ) {
-  // 后端上传地址
-  const uploadUrl = getUploadUrl()
+  const uploadUrl = getUploadUrl() // 后端上传地址
   // 是否使用前端直连上传
   const isClientUpload = UPLOAD_TYPE.CLIENT === import.meta.env.VITE_UPLOAD_TYPE
-  // 自定义上传方法：两种模式都返回文件访问地址，并透传上传进度
+  /** 自定义上传方法：两种模式都返回文件访问地址，并透传上传进度 */
   const httpRequest = async (
     file: File,
     onUploadProgress?: UploadProgressHandler

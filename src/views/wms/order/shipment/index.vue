@@ -20,8 +20,8 @@ import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime, defaultShortcuts } from '@/utils/date'
 import { UserDialogSelect } from '@/views/system/user/components'
-import { MerchantSelect } from '@/views/wms/md/merchant/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsMerchantSelect } from '@/views/wms/md/merchant/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   formatQuantity,
   multiplyPrice,
@@ -276,14 +276,14 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="仓库" prop="warehouseId">
-        <WarehouseSelect
+        <WmsWarehouseSelect
           v-model="queryParams.warehouseId"
           class="!w-240px"
           @change="handleWarehouseChange"
         />
       </ElFormItem>
       <ElFormItem label="客户" prop="merchantId">
-        <MerchantSelect
+        <WmsMerchantSelect
           v-model="queryParams.merchantId"
           class="!w-240px"
           placeholder="请选择客户"

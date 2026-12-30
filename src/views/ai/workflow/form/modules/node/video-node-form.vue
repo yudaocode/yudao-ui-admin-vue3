@@ -54,14 +54,12 @@ const capability = computed(() =>
     config.value.options?.generateAudio
   )
 ) // 模型的表单能力：与生成方式、时长、生成音频有关
-/** 提示词是否必填：数字人口播、动作模仿以模型为准，未选模型时文生视频必填 */
 const promptRequired = computed(() =>
   selectedModel.value
     ? capability.value.promptRequired
     : isGenerate.value && config.value.mode === AiVideoModeEnum.TEXT
-)
+) // 提示词是否必填：数字人口播、动作模仿以模型为准，未选模型时文生视频必填
 
-/** 当前类型、方式使用的输入文件角色；参考视频、参考音频按模型能力 */
 const inputRoles = computed(() =>
   getVideoInputRoles(config.value.type, config.value.mode).filter(
     (role) =>
@@ -69,7 +67,7 @@ const inputRoles = computed(() =>
       (role !== 'reference_audio' || capability.value.referenceAudio) &&
       (role !== 'reference_image' || capability.value.maxReferenceImages > 0)
   )
-)
+) // 当前类型、方式使用的输入文件角色；参考视频、参考音频按模型能力
 const requiredRoles = computed(() =>
   config.value.mode === AiVideoModeEnum.REFERENCE && isGenerate.value ? [] : inputRoles.value
 ) // 必须提供的输入文件：参考生视频的素材任选其一，不逐个必填

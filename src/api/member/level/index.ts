@@ -36,6 +36,7 @@ export interface MemberLevelSimpleRespVO {
   id: number // 编号
   name: string // 等级名称
   icon?: string // 等级图标
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 新增会员等级 */

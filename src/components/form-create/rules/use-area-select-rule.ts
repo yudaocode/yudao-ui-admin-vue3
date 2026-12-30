@@ -2,9 +2,7 @@ import { generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 import { AreaLevelEnum } from '@/utils/constants'
 
-/**
- * 省市区选择器规则
- */
+/** 省市区选择器规则 */
 export const useAreaSelectRule = () => {
   const label = '省市区选择器'
   const name = 'AreaSelect'

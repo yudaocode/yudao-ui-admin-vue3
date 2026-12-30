@@ -10,10 +10,7 @@ import {
   parseSubFormFields,
   decodeFields
 } from '@/components/form-create'
-import {
-  getSubFieldPermission,
-  getSubFieldPermissionField
-} from '@/views/bpm/components/simple-process-design/utils'
+import { getSubFieldPermission, getSubFieldPermissionField } from '@/views/bpm/utils'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE, BpmFieldPermissionType } from '@/utils/constants'
 import {

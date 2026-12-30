@@ -33,7 +33,6 @@ const protocolTip = computed(
   () => IotDataSinkDeviceProtocolTips[selectedProduct.value?.protocolType || '']
 )
 const isCoap = computed(() => selectedProduct.value?.protocolType === ProtocolTypeEnum.COAP)
-/** 设备接收消息的地址：MQTT、EMQX 为订阅 Topic，CoAP 为观察地址，其他协议没有 */
 const receiveAddress = computed(() => {
   if (!selectedProduct.value || !selectedDevice.value) {
     return ''
@@ -49,7 +48,7 @@ const receiveAddress = computed(() => {
     default:
       return ''
   }
-})
+}) // 设备接收消息的地址：MQTT、EMQX 为订阅 Topic，CoAP 为观察地址，其他协议没有
 const showDeviceTip = computed(() => !!protocolTip.value && !receiveAddress.value) // 没有接收地址时，说明放在目标设备框内
 
 /** 过滤可转发的产品：只保留支持转发的协议；网关子设备没有自己的连接，不能作为目标 */

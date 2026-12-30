@@ -2,9 +2,10 @@
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 
+import type { SimpleFlowNode } from '../consts'
 import { BpmFieldPermissionType, BpmNodeTypeEnum } from '@/utils/constants'
 
-import { SimpleFlowNode, START_USER_BUTTON_SETTING } from '../consts'
+import { START_USER_BUTTON_SETTING } from '../consts'
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsPermission } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 defineOptions({

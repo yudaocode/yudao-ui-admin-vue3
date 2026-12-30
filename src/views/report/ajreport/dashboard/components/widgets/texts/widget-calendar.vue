@@ -149,7 +149,7 @@ function setOptionsData(e?, paramsConfig?) {
 /**
  * 日期格的默认底色、文字色，配置里没设颜色时生效（设了颜色由 cellStyle 内联覆盖）
  *
- * 优先级同原样式规则的层叠结果：今天 > 非当月 > 选中 > 当月
+ * 优先级：今天 > 非当月 > 选中 > 当月
  */
 function dayCellClass(day: ReturnType<typeof createDayObject>) {
   if (day.isToday) {

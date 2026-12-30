@@ -2,8 +2,7 @@ import router from '@/router'
 
 // 用于 router push
 window._hmt = window._hmt || []
-// HM_ID
-const HM_ID = import.meta.env.VITE_APP_BAIDU_CODE
+const HM_ID = import.meta.env.VITE_APP_BAIDU_CODE // 百度统计的站点编号
 ;(function () {
   // 有值的时候，才开启
   if (!HM_ID) {

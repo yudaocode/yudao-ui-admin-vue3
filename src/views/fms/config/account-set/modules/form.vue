@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { FmsAccountSetSaveReqVO } from '@/api/fms/config/account-set'
 
 import { createAccountSet, getAccountSet, updateAccountSet } from '@/api/fms/config/account-set'
+import { EMAIL_REGEX } from '@/utils'
 
 defineOptions({ name: 'FmsAccountSetForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -18,7 +19,7 @@ const formData = ref<FmsAccountSetSaveReqVO>(createEmptyFormData())
 const formRules = reactive<FormRules>({
   companyCode: [{ required: true, message: '公司编码不能为空', trigger: 'blur' }],
   companyName: [{ required: true, message: '公司名称不能为空', trigger: 'blur' }],
-  email: [{ type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
+  email: [{ pattern: EMAIL_REGEX, message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
 })
 const formRef = ref<FormInstance>()
 

@@ -1,11 +1,13 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 用户卡券属性 */
 export interface UserCouponProperty {
   style: ComponentStyle // 组件样式
 }
 
-// 定义组件
 export const component = {
   id: 'UserCoupon',
   name: '用户卡券',
@@ -19,4 +21,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<UserCouponProperty>
+} as DiyComponent<UserCouponProperty> // 用户卡券组件配置

@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpSupplierSaveReqVO } from '@/api/erp/purchase/supplier'
 
 import { createSupplier, getSupplier, updateSupplier } from '@/api/erp/purchase/supplier'
+import { EMAIL_REGEX, MOBILE_REGEX } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -38,8 +39,8 @@ const formRules = reactive<FormRules<ErpSupplierSaveReqVO>>({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
-  mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
-  email: [{ type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
+  mobile: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }],
+  email: [{ pattern: EMAIL_REGEX, message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
 })
 const formRef = ref<FormInstance>()
 

@@ -1,6 +1,6 @@
 <!-- 页面底部导航栏 -->
 <script setup lang="ts">
-import { TabBarProperty } from './config'
+import type { TabBarProperty } from './config'
 
 defineOptions({ name: 'TabBar' })
 

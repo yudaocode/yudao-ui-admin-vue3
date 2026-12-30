@@ -17,25 +17,21 @@ const props = defineProps({
     type: Object as PropType<Record<string, any>>,
     default: () => {} // 箭头函数体返回 undefined，即无默认值
   },
-  // 当前组件，在工作区变量widgetInWorkbench中的索引
   index: {
     type: Number,
     default: 0
-  },
-  // 是否播放一次性的入场动画：查看器只在打开大屏后的第一次渲染传 true，定时刷新重建时传 false（循环动画不受影响）
+  }, // 当前组件在工作区变量 widgetInWorkbench 中的索引
   entrance: {
     type: Boolean,
     default: false
-  },
-  // 宽度自适应时窗口宽度又变化的伸缩比（见查看器 layoutRatio）：按它用样式伸缩组件的左边距、宽度，不改组件数据；为 1 时不处理
+  }, // 是否播放一次性的入场动画：查看器只在打开大屏后的第一次渲染传 true，定时刷新重建时传 false（循环动画不受影响）
   fluidScale: {
     type: Number,
     default: 1
-  }
+  } // 宽度自适应时窗口宽度又变化的伸缩比（见查看器 layoutRatio）：按它用样式伸缩组件的左边距、宽度，不改组件数据；为 1 时不处理
 })
 
-// 组件创建时定下是否播放：之后 entrance 变化（下一次刷新）不影响已渲染的组件
-const playOnce = props.entrance
+const playOnce = props.entrance // 创建时定下是否播放，之后 entrance 变化不影响已渲染的组件
 const entranceBinding = computed(() => {
   const config = getEntranceConfig(props.value?.setup)
   return getEntranceBinding(config, !!config && (config.loop || playOnce))

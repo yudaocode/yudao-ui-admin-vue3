@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 
+import type { SimpleFlowNode, IOParameter } from '../consts'
 import { getModelList } from '@/api/bpm/model'
 import { getForm } from '@/api/bpm/form'
 import {
@@ -13,11 +14,9 @@ import {
 import { parseFormFields } from '@/components/form-create'
 
 import {
-  SimpleFlowNode,
   TIME_UNIT_TYPES,
   TimeUnitType,
   DELAY_TYPE,
-  IOParameter,
   CHILD_PROCESS_START_USER_TYPE,
   CHILD_PROCESS_START_USER_EMPTY_TYPE,
   CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE
@@ -38,10 +37,9 @@ const currentNode = useWatchNode(props)
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(
   BpmNodeTypeEnum.CHILD_PROCESS_NODE
 )
-// 激活的 Tab 标签页
-const activeTabName = ref('child')
+const activeTabName = ref('child') // 激活的 Tab 标签页
 // 子流程表单配置
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 // 表单校验规则
 const formRules = reactive({
   async: [{ required: true, message: '是否异步不能为空', trigger: 'change' }],

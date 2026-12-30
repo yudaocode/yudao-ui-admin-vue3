@@ -42,10 +42,7 @@ function openSeckillActivityTableSelect() {
   seckillActivityTableSelectRef.value?.open(seckillActivityList.value)
 }
 
-/**
- * 选择活动后触发
- * @param activityList 选中的活动列表
- */
+/** 选择活动后触发 */
 function handleActivitySelected(activityList: SeckillActivityRespVO | SeckillActivityRespVO[]) {
   seckillActivityList.value = Array.isArray(activityList) ? activityList : [activityList]
   emitActivityChange()

@@ -69,7 +69,7 @@ watch(
 $prefix-cls: #{$namespace}-color-radio-picker;
 
 // :where 不增加优先级，只重置原生 button 默认样式（尺寸、边框、背景色仍由原子类与内联样式决定），保留 focus outline；
-// box-sizing 沿用全局 var.css 的 border-box，与原 span 同为 20×20
+// box-sizing 沿用全局 var.css 的 border-box，尺寸为 20×20
 :where(.#{$prefix-cls}__option) {
   padding: 0;
   font: inherit;

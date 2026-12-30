@@ -10,6 +10,7 @@ import { getMailLogPage } from '@/api/system/mail/log'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { MailAccountSelect } from '@/views/system/mail/account/components'
 
 import MailLogDetail from './modules/detail.vue'
 
@@ -98,19 +99,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="邮箱账号" prop="accountId">
-        <ElSelect
+        <MailAccountSelect
           v-model="queryParams.accountId"
+          :options="accountList"
           placeholder="请选择邮箱账号"
           clearable
           class="!w-240px"
-        >
-          <ElOption
-            v-for="account in accountList"
-            :key="account.id"
-            :value="account.id!"
-            :label="account.mail"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="模板编号" prop="templateId">
         <ElInput

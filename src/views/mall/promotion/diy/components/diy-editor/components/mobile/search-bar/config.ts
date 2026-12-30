@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 搜索框属性 */
 export interface SearchProperty {
@@ -16,7 +19,6 @@ export interface SearchProperty {
 /** 文字位置 */
 export type PlaceholderPosition = 'left' | 'center'
 
-// 定义组件
 export const component = {
   id: 'SearchBar',
   name: '搜索框',
@@ -40,4 +42,4 @@ export const component = {
       paddingLeft: 8
     } as ComponentStyle
   }
-} as DiyComponent<SearchProperty>
+} as DiyComponent<SearchProperty> // 搜索框组件配置

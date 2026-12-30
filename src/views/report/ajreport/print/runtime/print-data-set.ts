@@ -36,7 +36,10 @@ export const buildPrintDataSetData = (
   if (mode === 'batch') {
     return list.map((row) => ({ ...row }))
   }
-  return { ...list[0], [PRINT_DATA_SET_ROWS_FIELD]: list }
+  return {
+    ...list[0],
+    [PRINT_DATA_SET_ROWS_FIELD]: list
+  }
 }
 
 /**

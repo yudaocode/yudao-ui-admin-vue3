@@ -201,7 +201,6 @@ async function saveListenerConfig() {
   listenerForm.value = {}
 }
 
-// 打开监听器弹窗
 const processListenerDialogRef = ref<InstanceType<typeof ProcessListenerDialog>>()
 
 /** 打开监听器选择弹窗 */

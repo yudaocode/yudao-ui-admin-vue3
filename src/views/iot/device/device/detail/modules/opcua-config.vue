@@ -33,14 +33,13 @@ const message = useMessage()
 const opcUaConfig = ref<IotDeviceOpcUaConfigRespVO>()
 const configFormRef = ref<InstanceType<typeof DeviceOpcUaConfigForm>>()
 
-/** 是否为不受支持的历史配置：匿名认证、None 安全策略或非 SignAndEncrypt 模式 */
 const isUnsupportedConfig = computed(
   () =>
     !!opcUaConfig.value?.id &&
     (opcUaConfig.value.authType !== OpcUaAuthTypeEnum.USERNAME ||
       opcUaConfig.value.securityPolicy === 'None' ||
       opcUaConfig.value.securityMode !== OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT)
-)
+) // 是否为不受支持的历史配置：匿名认证、None 安全策略或非 SignAndEncrypt 模式
 
 const pointLoading = ref(false)
 const pointList = ref<IotDeviceOpcUaPointRespVO[]>([])

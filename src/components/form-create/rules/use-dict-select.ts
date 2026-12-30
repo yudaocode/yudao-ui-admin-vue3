@@ -1,29 +1,26 @@
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
-
 import { cloneDeep, generateUUID } from '@/utils'
+import { buildStatusOptions } from '@/utils/format'
 import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 
 import { selectRule } from './data'
 
-/**
- * 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule
- */
+/** 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule */
 export const useDictSelectRule = () => {
   const label = '字典选择器'
   const name = 'DictSelect'
   const rules = cloneDeep(selectRule)
-  const dictOptions = ref<{ label: string; value: string }[]>([])
+  const dictOptions = ref<{ label: string; value: string; disabled: boolean }[]>([])
   onMounted(async () => {
     const data = await getSimpleDictTypeList()
     if (!data || data.length === 0) {
       return
     }
-    dictOptions.value =
-      data?.map((item: DictTypeSimpleRespVO) => ({
-        label: item.name,
-        value: item.type
-      })) ?? []
+    dictOptions.value = buildStatusOptions(data).map((item) => ({
+      label: item.name,
+      value: item.type,
+      disabled: item.disabled
+    }))
   })
   return {
     icon: 'icon-doc-text',

@@ -24,10 +24,9 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref('create') // create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail') // 详情模式只读
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增盘点方案',
     update: '编辑盘点方案',
@@ -35,6 +34,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesWmStockTakingPlanRespVO> = {
   id: undefined,
   code: undefined,
@@ -131,7 +131,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1100px">
+  <Dialog :title="title" v-model="dialogVisible" width="1100px">
     <ElForm
       ref="formRef"
       :model="formData"

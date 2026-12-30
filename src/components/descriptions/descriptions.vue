@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { DescriptionsSchema } from './types'
 
-import { FunctionalComponent, VNodeChild } from 'vue'
+import type { FunctionalComponent, VNodeChild } from 'vue'
 
 import { get } from '@/utils'
 import { formatDate } from '@/utils/date'
@@ -72,7 +72,9 @@ const contentStyle = computed(() => {
     return undefined
   }
   const padding = props.contentPadding as number | string
-  return { padding: typeof padding === 'number' ? `${padding}px` : padding }
+  return {
+    padding: typeof padding === 'number' ? `${padding}px` : padding
+  }
 })
 
 /** 渲染 schema 中的 slots 渲染函数（返回 VNode / 文本 / null） */
@@ -92,7 +94,10 @@ function getBindItemValue(item: DescriptionsSchema) {
       delete obj[key]
     }
   }
-  return { labelClassName: `${prefixCls}-label`, ...obj }
+  return {
+    labelClassName: `${prefixCls}-label`,
+    ...obj
+  }
 }
 
 /**

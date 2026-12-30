@@ -5,6 +5,7 @@ import draggable from 'vuedraggable'
 import { cloneDeep } from '@/utils'
 import { getSimpleCategoryList, updateCategorySortBatch } from '@/api/bpm/category'
 import { getModelList } from '@/api/bpm/model'
+import { CommonStatusEnum } from '@/utils/constants'
 import { useFormCreate } from '@/plugins/form-create'
 
 import { CategoryForm } from '../category/components'
@@ -39,7 +40,7 @@ async function handleRefresh() {
   try {
     // 查询模型 + 分类的列表
     const modelList = await getModelList(queryParams.name)
-    const categoryList = await getSimpleCategoryList()
+    const categoryList = await getSimpleCategoryList(CommonStatusEnum.ENABLE)
     // 按照 category 聚合
     // 注意：必须一次性赋值给 categoryGroup，否则每次操作后，列表会重新渲染，滚动条的位置会偏离！！！
     categoryGroup.value = categoryList.map((category: any) => ({

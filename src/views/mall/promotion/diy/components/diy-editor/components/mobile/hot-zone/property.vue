@@ -1,8 +1,7 @@
 <!-- 热区属性面板 -->
 <script setup lang="ts">
+import type { HotZoneProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
 import { useVModel } from '@vueuse/core'
-
-import { HotZoneProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
 
 import HotZoneEditDialog from './components/hot-zone-edit-dialog/index.vue'
 import ComponentContainerProperty from '../../component-container-property.vue'

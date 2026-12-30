@@ -1,15 +1,15 @@
 <!-- 热区编辑对话框 -->
 <script setup lang="ts">
+import type { AppLink } from '@/views/mall/promotion/diy/components/app-link-input/data'
+import type { ControlDot } from './controller'
+import type { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
 import { remove } from 'lodash-es'
 
-import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
-import { AppLink } from '@/views/mall/promotion/diy/components/app-link-input/data'
 import AppLinkSelectDialog from '@/views/mall/promotion/diy/components/app-link-input/select-dialog.vue'
 
 import {
   CONTROL_DOT_LIST,
   CONTROL_TYPE_ENUM,
-  ControlDot,
   HOT_ZONE_MIN_SIZE,
   useDraggable,
   zoomIn,

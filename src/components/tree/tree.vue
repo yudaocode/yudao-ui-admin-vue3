@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { computed, CSSProperties, onBeforeUnmount, ref } from 'vue'
+import type { CSSProperties } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 import { ElTree } from 'element-plus'
 

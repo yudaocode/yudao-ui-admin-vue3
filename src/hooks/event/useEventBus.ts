@@ -8,7 +8,7 @@ interface Option {
 }
 
 /**
- * 事件总线（与上游 useEventBus 写法一致）
+ * 事件总线
  * 与 useEmitt 共用同一个 mitt 实例，两种写法注册/触发的事件互通
  */
 export const useEventBus = (option?: Option) => {

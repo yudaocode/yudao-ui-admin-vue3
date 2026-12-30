@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 公告栏属性 */
 export interface NoticeBarProperty {
@@ -15,7 +18,6 @@ export interface NoticeContentProperty {
   url: string // 链接地址
 }
 
-// 定义组件
 export const component = {
   id: 'NoticeBar',
   name: '公告栏',
@@ -36,4 +38,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<NoticeBarProperty>
+} as DiyComponent<NoticeBarProperty> // 公告栏组件配置

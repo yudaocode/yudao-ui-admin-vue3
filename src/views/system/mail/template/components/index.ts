@@ -1,1 +1,1 @@
-export { default as MailTemplateSelect } from './mail-template-select.vue'
+export { default as MailTemplateSelect } from './select.vue'

@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 import { cloneDeep } from '@/utils'
 
 /** 宫格导航属性 */
@@ -36,7 +39,6 @@ export const EMPTY_MENU_GRID_ITEM_PROPERTY = {
   }
 } as MenuGridItemProperty
 
-// 定义组件
 export const component = {
   id: 'MenuGrid',
   name: '宫格导航',
@@ -62,4 +64,4 @@ export const component = {
       borderBottomLeftRadius: 8
     } as ComponentStyle
   }
-} as DiyComponent<MenuGridProperty>
+} as DiyComponent<MenuGridProperty> // 宫格导航组件配置

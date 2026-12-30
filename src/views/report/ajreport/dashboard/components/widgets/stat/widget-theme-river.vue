@@ -1,5 +1,5 @@
 <!--
-  主题河流：每行是「日期、数值、主题」，整形规则见 core/charts/statChartData.ts 的 buildThemeRiverData
+  主题河流：每行是「日期、数值、主题」，整形规则见 core/charts/stat-chart-data.ts 的 buildThemeRiverData
   （日期无法识别、主题为空、负数的行跳过；某主题缺的日期补 0，ECharts 主题河流要求各主题日期对齐）。
   时间轴按日期显示（YYYY-MM-DD），右侧边距留给主题标签，标签默认显示在河道内
 -->

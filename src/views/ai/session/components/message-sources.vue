@@ -48,7 +48,6 @@ function getWebPageHref(page: SessionMessageWebPage) {
   return isHttpUrl(url) ? url : undefined
 }
 
-/** 知识引用分组：按知识库、文档聚合；缺知识库编号的引用归入同一组，缺文档编号时按文档名称聚合 */
 const knowledgeGroups = computed(() => {
   const knowledgeMap = new Map<string, SourceKnowledge>()
   const documentMap = new Map<string, SourceDocument>()
@@ -71,7 +70,7 @@ const knowledgeGroups = computed(() => {
     doc.chunks.push(chunk)
   })
   return [...knowledgeMap.values()]
-})
+}) // 知识引用分组：按知识库、文档聚合；缺知识库编号的引用归入同一组，缺文档编号时按文档名称聚合
 
 const activeType = computed<string>(() => {
   if (props.type === AiSessionSourceTypeEnum.WEB) {

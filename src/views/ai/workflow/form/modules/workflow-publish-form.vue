@@ -53,7 +53,6 @@ async function open(id: number) {
     const result = await validateWorkflow({ graph: workflow.graph || '' })
     errors.value = result.errors || []
   } catch {
-    // 错误已由请求拦截器提示；读取失败时关闭弹窗
     visible.value = false
   } finally {
     validating.value = false

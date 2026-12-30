@@ -1,10 +1,9 @@
 <!-- 右侧信息：会员信息 + 最近浏览 + 交易订单 -->
 <script lang="ts" setup>
+import type { ElScrollbar as ElScrollbarType } from 'element-plus'
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 import type { MemberUserRespVO } from '@/api/member/user'
 import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
-
-import { ElScrollbar as ElScrollbarType } from 'element-plus/es/components/scrollbar/index'
 
 import { getUser } from '@/api/member/user'
 import { getWallet } from '@/api/pay/wallet/balance'

@@ -108,7 +108,6 @@ function handleProcessDetail(row: OaOfficialDocReceiveRespVO) {
 /** 撤销审批 */
 async function handleCancel(id: number) {
   try {
-    // 撤销的二次确认
     await message.confirm('确认撤销审批吗？')
   } catch {
     return

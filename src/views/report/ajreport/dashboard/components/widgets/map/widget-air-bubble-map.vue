@@ -18,7 +18,7 @@ import {
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 let geoCoordMap: GeoCoordMap = conversionProvince
 /**
- * 按所选地图取坐标表：全国图、世界图只用省级坐标（同改动前）；省级地图再合并地级市坐标（同名时取市级），数据可按城市名定位
+ * 按所选地图取坐标表：全国图、世界图只用省级坐标；省级地图再合并地级市坐标（同名时取市级），数据可按城市名定位
  */
 function getGeoCoordMap(name: string): GeoCoordMap {
   return name === 'china' || name === 'world'

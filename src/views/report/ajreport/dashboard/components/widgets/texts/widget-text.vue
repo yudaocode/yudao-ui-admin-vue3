@@ -27,11 +27,10 @@ const currentDataValue = ref<any>(null) // 动态数据当前值，用于条件�
 const dynamicText = ref<any>(null) // 动态数据取回的文字
 const hasDynamicText = ref(false) // 是否已拿到动态文字；动态值本身可能就是 null，不能拿 dynamicText 判断。配置变化时清掉，回到配置里的文字，等重新取数
 
-// 样式只取配置（setup）和坐标（position），坐标在后、同名时优先，同原来的顺序；不含数据（data），静态数据里的同名键不影响样式
+// 样式只取配置（setup）和坐标（position），坐标在后、同名时优先；不含数据（data），静态数据里的同名键不影响样式
 const transStyle = computed(() => ({ ...optionsSetup.value, ...optionsStyle.value }))
 
-/** 当前数据来源是否为动态数据：只有动态数据才用取数结果（文字、条件判断的值） */
-const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData')
+const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData') // 当前数据来源是否为动态数据：只有动态数据才用取数结果（文字、条件判断的值）
 
 /** 拖入组件时 data.staticData 的初值（见 widget-text.ts）；已保存的报表大多是这个值，按未配置处理 */
 const DEFAULT_STATIC_DATA = '文本框'
@@ -50,7 +49,6 @@ const staticData = computed(() => {
   return value === '' || value === DEFAULT_STATIC_DATA ? undefined : value
 })
 
-/** 配置的文字：静态数据生效时取它（对象、数组按 JSON 文本），否则取「文本内容」；有拼接内容时追加在后面 */
 const configText = computed(() => {
   const value = staticData.value
   const text =
@@ -62,7 +60,7 @@ const configText = computed(() => {
   return transStyle.value.joinText === '' || transStyle.value.joinText === undefined
     ? text
     : text + transStyle.value.joinText
-})
+}) // 配置的文字：静态数据生效时取它（对象、数组按 JSON 文本），否则取「文本内容」；有拼接内容时追加在后面
 
 const styleColor = computed(() => ({
   position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
@@ -149,11 +147,10 @@ function getConditionalStyle() {
   return {}
 }
 
-// 合并基础样式和条件样式
 const computedStyleColor = computed(() => ({
   ...styleColor.value,
   ...getConditionalStyle()
-}))
+})) // 合并基础样式和条件样式
 
 // 联动收到的取数参数，只保存在本组件运行时：不写回 props，避免触发配置 watch 再取一次数；
 // 之后配置变化、定时刷新取数时继续叠加最新的联动条件
@@ -171,7 +168,10 @@ function getDynamicData() {
       contextData[key] = linkageContextData[key]
     }
   })
-  return { ...dynamicData, contextData }
+  return {
+    ...dynamicData,
+    contextData
+  }
 }
 
 /** 数据解析；也是联动目标收到消息时的处理 */

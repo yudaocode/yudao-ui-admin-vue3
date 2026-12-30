@@ -3,6 +3,7 @@
 import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
 
 import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false })
 
@@ -28,6 +29,7 @@ const emit = defineEmits<{
 
 const allList = ref<MesWmWarehouseAreaRespVO[]>([])
 const filteredList = ref<MesWmWarehouseAreaRespVO[]>([])
+const areaOptions = computed(() => buildStatusOptions(filteredList.value)) // 下拉选项，停用项置底并禁用
 const filterQuery = ref('')
 const selectedItem = ref<MesWmWarehouseAreaRespVO | undefined>() // 当前选中的库位对象（用于 tooltip 展示）
 
@@ -126,7 +128,13 @@ defineExpose({ format })
       class="!w-1/1"
       @change="handleChange"
     >
-      <ElOption v-for="item in filteredList" :key="item.id" :label="item.name" :value="item.id">
+      <ElOption
+        v-for="item in areaOptions"
+        :key="item.id"
+        :disabled="item.disabled"
+        :label="item.name"
+        :value="item.id"
+      >
         <div class="flex items-center gap-8px">
           <span>{{ item.name }}</span>
           <ElTag v-if="item.code" size="small" type="info" class="ml-4px">

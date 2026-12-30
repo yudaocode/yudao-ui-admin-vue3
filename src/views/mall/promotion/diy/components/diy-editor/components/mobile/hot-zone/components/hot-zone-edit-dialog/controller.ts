@@ -1,6 +1,5 @@
-import { StyleValue } from 'vue'
-
-import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
+import type { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
+import type { StyleValue } from 'vue'
 
 export const HOT_ZONE_MIN_SIZE = 100 // 热区的最小宽高
 

@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 import { cloneDeep } from '@/utils'
 
 /** 菜单导航属性 */
@@ -33,7 +36,6 @@ export const EMPTY_MENU_SWIPER_ITEM_PROPERTY = {
   }
 } as MenuSwiperItemProperty
 
-// 定义组件
 export const component = {
   id: 'MenuSwiper',
   name: '菜单导航',
@@ -49,4 +51,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<MenuSwiperProperty>
+} as DiyComponent<MenuSwiperProperty> // 菜单导航组件配置

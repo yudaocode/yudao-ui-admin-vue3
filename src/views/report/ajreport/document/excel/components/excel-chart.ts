@@ -1,5 +1,5 @@
 /**
- * Excel 报表内嵌图表的图表设置与 ECharts 配置生成（上游跟进 AF.24）。纯函数，不依赖表格引擎，也不碰 DOM。
+ * Excel 报表内嵌图表的图表设置与 ECharts 配置生成。纯函数，不依赖表格引擎，也不碰 DOM。
  *
  * 图表设置沿用原图表插件 chartmix 的结构（chartOptions）：库里的存量图表、后端的展开（数据区域随扩展改写）、预览取数、
  * 导出 xlsx 的原生图表都按它处理（见后端 AjExcelChartUtil），所以不另起一套格式。本文件把 chartmix 里与界面无关的三段逻辑
@@ -718,7 +718,10 @@ const position = (value: Record<string, any> | undefined, percent: boolean) => {
       : { left: value.offsetX, top: value.offsetY }
   }
   const [left = 'auto', top = 'auto'] = String(value.value || '').split('-')
-  return { left, top }
+  return {
+    left,
+    top
+  }
 }
 
 const pick = (map: Record<string, any>, key: any, fallback: any) =>

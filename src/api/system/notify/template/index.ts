@@ -39,6 +39,7 @@ export interface NotifyTemplateSimpleRespVO {
   id: number // 编号
   name: string // 模版名称
   code: string // 模版编码
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 站内信模板的发送 Request VO */

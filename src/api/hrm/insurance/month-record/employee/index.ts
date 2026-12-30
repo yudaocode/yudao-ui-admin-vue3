@@ -1,7 +1,6 @@
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import request from '@/config/axios'
 
-// 员工月度社保项目 VO
 /** HRM 员工月度社保项目 Response VO */
 export interface HrmInsuranceMonthEmployeeProjectRespVO {
   schemeProjectId?: number // 来源社保方案项目编号
@@ -14,7 +13,6 @@ export interface HrmInsuranceMonthEmployeeProjectRespVO {
   personalAmount?: number // 个人缴纳金额
 }
 
-// 员工月度社保 VO
 /** HRM 员工月度社保 Response VO */
 export interface HrmInsuranceMonthEmployeeRecordRespVO {
   id?: number // 记录编号
@@ -52,7 +50,6 @@ export interface HrmInsuranceMonthEmployeeRecordRespVO {
   createTime?: Date // 创建时间
 }
 
-// 员工月度社保项目调整 Request VO
 /** HRM 员工月度社保项目调整 Request VO */
 export interface InsuranceMonthEmployeeProjectUpdateReqVO {
   schemeProjectId: number // 社保方案项目编号
@@ -61,7 +58,6 @@ export interface InsuranceMonthEmployeeProjectUpdateReqVO {
   personalAmount?: number // 个人缴纳金额
 }
 
-// 修改员工月度社保项目 Request VO
 /** HRM 员工月度社保项目修改 Request VO */
 export interface HrmInsuranceMonthEmployeeRecordUpdateReqVO {
   id: number // 员工月度社保记录编号
@@ -69,13 +65,11 @@ export interface HrmInsuranceMonthEmployeeRecordUpdateReqVO {
   projects: InsuranceMonthEmployeeProjectUpdateReqVO[] // 社保项目列表
 }
 
-// 员工停止参保 Request VO
 /** HRM 员工停止参保 Request VO */
 export interface HrmInsuranceMonthEmployeeRecordStopListReqVO {
   ids: number[] // 员工月度社保记录编号列表
 }
 
-// 添加参保人员 Request VO
 /** HRM 添加参保人员 Request VO */
 export interface HrmInsuranceMonthEmployeeRecordCreateListReqVO {
   monthRecordId: number // 月度社保表编号

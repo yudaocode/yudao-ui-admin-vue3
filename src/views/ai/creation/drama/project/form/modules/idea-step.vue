@@ -1,18 +1,15 @@
 <!-- AI 短剧：第 1 步，故事想法；没有项目时为新建。一套表单：名称、想法在前，模型与扩展设置收进默认折叠的高级设置，底部右侧保存想法、生成剧本 -->
 <script setup lang="ts">
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
-import type { AiSkillRespVO } from '@/api/ai/skill'
-import type { AiModelRespVO } from '@/api/ai/model'
 import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createDramaProject, updateDramaProjectMy } from '@/api/ai/creation/drama/project'
 import { generateDramaScript } from '@/api/ai/creation/drama/script'
-import { getSimpleSkillList } from '@/api/ai/skill'
-import { getSimpleModelList } from '@/api/ai/model'
 import { DRAMA_ASPECT_RATIOS } from '@/views/ai/utils'
 import { ModelSelect } from '@/views/ai/model/components'
+import { SkillSelect } from '@/views/ai/skill/components'
 
 import { readJsonField, useScriptCreate } from './use-script-create'
 
@@ -48,10 +45,8 @@ const {
   clear: clearCreate,
   watchJob
 } = useScriptCreate()
-/** 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载 */
-const creating = computed(() => !project && createRunning.value)
-const skillList = ref<AiSkillRespVO[]>([]) // 启用的技能
-const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型：高级设置的标题显示所选模型的名称
+const creating = computed(() => !project && createRunning.value) // 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>() // 对话模型选择器：高级设置的标题显示所选模型的名称
 const chatModelId = ref<number>()
 if (!project && createJob.value) {
   const { modelId, ...form } = createJob.value.form
@@ -64,14 +59,14 @@ const generating = ref(false)
 const advancedActive = ref<string[]>([]) // 高级设置：默认折叠，标题显示当前取值
 const styleOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_DRAMA_STYLE))
 const advancedSummary = computed(() => {
-  const model = chatModelList.value.find((item) => item.id === chatModelId.value)
+  const modelName = modelSelectRef.value?.format(chatModelId.value)
   const style = styleOptions.value.find((item) => item.value === formData.value.style)
   const skillCount =
     (formData.value.aestheticSkillId ? 1 : 0) +
     (formData.value.directorSkillId ? 1 : 0) +
     (formData.value.storyboardSkillIds?.length || 0)
   return [
-    model?.name || '默认对话模型',
+    modelName || '默认对话模型',
     style?.label,
     formData.value.composeAspectRatio,
     skillCount ? `技能：${skillCount} 个` : '技能：不使用'
@@ -121,7 +116,6 @@ async function handleSave() {
   }
 }
 
-/** 新建：生成状态 */
 const now = ref(Date.now())
 const createText = computed(() => createJob.value?.text || '')
 const createContent = computed(() => readJsonField(createText.value, 'content') || '')
@@ -197,16 +191,6 @@ async function handleGenerate() {
     generating.value = false
   }
 }
-
-/** 初始化 */
-onMounted(async () => {
-  const [skills, models] = await Promise.all([
-    getSimpleSkillList(),
-    getSimpleModelList(AiModelTypeEnum.CHAT)
-  ])
-  skillList.value = skills
-  chatModelList.value = models
-})
 </script>
 
 <template>
@@ -288,6 +272,7 @@ onMounted(async () => {
           </template>
           <ElFormItem label="对话模型">
             <ModelSelect
+              ref="modelSelectRef"
               v-model="chatModelId"
               :type="AiModelTypeEnum.CHAT"
               placeholder="默认对话模型"
@@ -313,49 +298,28 @@ onMounted(async () => {
             </ElRadioGroup>
           </ElFormItem>
           <ElFormItem label="美学技能" prop="aestheticSkillId">
-            <ElSelect
+            <SkillSelect
               v-model="formData.aestheticSkillId"
               placeholder="不使用"
               clearable
               class="!w-full"
-            >
-              <ElOption
-                v-for="item in skillList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
           <ElFormItem label="导演技能" prop="directorSkillId">
-            <ElSelect
+            <SkillSelect
               v-model="formData.directorSkillId"
               placeholder="不使用"
               clearable
               class="!w-full"
-            >
-              <ElOption
-                v-for="item in skillList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
           <ElFormItem label="分镜技能" prop="storyboardSkillIds">
-            <ElSelect
+            <SkillSelect
               v-model="formData.storyboardSkillIds"
               placeholder="不使用；按选择的顺序生效"
               multiple
               class="!w-full"
-            >
-              <ElOption
-                v-for="item in skillList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCollapseItem>
       </ElCollapse>

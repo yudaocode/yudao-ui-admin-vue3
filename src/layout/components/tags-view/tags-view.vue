@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { RouteLocationNormalizedLoaded, RouteLocationRaw } from 'vue-router'
-import type { ContextMenuSchema } from '@/layout/components/context-menu'
+import type { ContextMenuSchema, ContextMenuExpose } from '@/layout/components/context-menu'
 
 import { computed, nextTick, ref, unref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -12,7 +12,7 @@ import { usePermissionStore } from '@/store/modules/permission'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useAppStore } from '@/store/modules/app'
 import { useI18n } from '@/hooks/web/useI18n'
-import { ContextMenu, ContextMenuExpose } from '@/layout/components/context-menu'
+import { ContextMenu } from '@/layout/components/context-menu'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useTagsView } from '@/hooks/web/useTagsView'
 import { getRouteTitle } from '@/utils/route-title'
@@ -92,7 +92,7 @@ async function closeSelectedTag(view: RouteLocationNormalizedLoaded) {
   if (isActive(view) && !(await leaveClosingView([view], view))) {
     return
   }
-  // 无需跳转而仍停留在该页时保留其 tag（原逻辑为删除后由 toLastView 重新添加）
+  // 无需跳转而仍停留在该页时保留其 tag
   if (!isActive(view)) {
     closeCurrent(view)
   }
@@ -332,8 +332,7 @@ function createContextMenu(
 // 根元素：只在本组件内查找当前 tag（不使用 document 全局 class 查询）
 const tagsViewRef = ref<HTMLElement>()
 
-// elscroll 实例
-const scrollbarRef = ref<ComponentRef<typeof ElScrollbar>>()
+const scrollbarRef = ref<ComponentRef<typeof ElScrollbar>>() // elscroll 实例
 
 /** 获取标签栏的滚动容器 */
 function getScrollWrap() {

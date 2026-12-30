@@ -92,7 +92,7 @@ export const widgetImage = {
       }
     ],
     // 数据：静态数据即上面的「图片地址」；动态数据取数据集第一行映射字段的值作图片地址，
-    // 为空、地址无效或加载失败时显示「图片地址」配置的默认图（见 widgetImage.vue）
+    // 为空、地址无效或加载失败时显示「图片地址」配置的默认图（见 widget-image.vue）
     data: [
       {
         type: 'el-radio-group',

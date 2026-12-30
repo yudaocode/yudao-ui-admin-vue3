@@ -52,7 +52,7 @@ function setMenuTheme(color: string) {
   appStore.setMenuTheme(color)
 }
 
-// 挂载、切换布局不再自动写入头部 / 菜单颜色（只有显式选色才改主题），
+// 只有显式选色才修改头部 / 菜单主题，
 // 顶部导航布局下菜单跟随头部色由 app store 的 setLayout / setCssVarTheme 渲染
 
 /** 拷贝当前配置 */

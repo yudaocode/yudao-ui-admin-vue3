@@ -3,6 +3,7 @@
 import type { MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
 
 import { getSimpleMachineryTypeList } from '@/api/mes/dv/machinery/type'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'DvMachineryTypeSelect', inheritAttrs: false })
@@ -76,7 +77,7 @@ watch(
 /** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleMachineryTypeList()
-  treeData.value = markParentsDisabled(handleTree(allList.value))
+  treeData.value = markParentsDisabled(handleTree(buildStatusOptions(allList.value)))
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue)

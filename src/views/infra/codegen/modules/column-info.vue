@@ -5,6 +5,7 @@ import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 import { Refresh } from '@element-plus/icons-vue'
 
 import { getSimpleDictTypeList } from '@/api/system/dict/type'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'InfraCodegenColumInfoForm' })
 
@@ -14,11 +15,11 @@ const props = defineProps<{
 
 const formData = ref<CodegenColumnRespVO[]>([])
 const tableHeight = document.documentElement.scrollHeight - 350 + 'px'
-const dictOptions = ref<DictTypeSimpleRespVO[]>()
+const dictOptions = ref<(DictTypeSimpleRespVO & { disabled: boolean })[]>()
 
 /** 加载字典类型选项 */
 async function getDictOptions() {
-  dictOptions.value = await getSimpleDictTypeList()
+  dictOptions.value = buildStatusOptions(await getSimpleDictTypeList())
 }
 
 watch(
@@ -148,6 +149,7 @@ onMounted(getDictOptions)
             :key="dict.id"
             :label="dict.name"
             :value="dict.type"
+            :disabled="dict.disabled"
           />
         </ElSelect>
       </template>

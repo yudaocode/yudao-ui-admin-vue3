@@ -70,7 +70,7 @@ function parseStaticData(value: unknown): Record<string, any>[] {
   return data && typeof data === 'object' ? [data as Record<string, any>] : []
 }
 
-/** 动态数据：数据集的行原样返回（见 chartData.ts），按字段用途（字段名 -> title、message、type）映射 */
+/** 动态数据：数据集的行原样返回（见 chart-data.ts），按字段用途（字段名 -> title、message、type）映射 */
 function mapDynamicRows(rows: unknown): Record<string, any>[] {
   const properties: Record<string, string> = optionsData.value.dynamicData?.chartProperties || {}
   return (Array.isArray(rows) ? rows : []).map((row) => {

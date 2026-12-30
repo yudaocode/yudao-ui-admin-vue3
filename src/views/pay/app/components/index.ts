@@ -1,1 +1,1 @@
-export { default as PayAppSelect } from './pay-app-select.vue'
+export { default as PayAppSelect } from './select.vue'

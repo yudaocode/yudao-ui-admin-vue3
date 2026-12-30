@@ -103,23 +103,21 @@ const isChannel = computed(
   () => conversationStore.activeConversation?.type === ImConversationType.CHANNEL
 )
 
-/** 当前激活会话是否历史退群群：禁群通话、隐藏群申请横幅等操作入口；聊天历史、群名头像照常展示 */
 const isQuitGroup = computed(() => {
   const conversation = conversationStore.activeConversation
   return (
     conversation?.type === ImConversationType.GROUP &&
     isGroupQuit(groupStore.getGroup(conversation.targetId))
   )
-})
+}) // 当前激活会话是否历史退群群：禁群通话、隐藏群申请横幅等操作入口；聊天历史、群名头像照常展示
 
-/** 私聊会话且对端不是有效好友（本端 friend 记录缺失或 DISABLE）；单边删除语义下「被对方删除」不触发本端横幅 */
 const showNotFriendBanner = computed(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.PRIVATE) {
     return false
   }
   return !friendStore.isActiveFriend(conversation.targetId)
-})
+}) // 私聊会话且对端不是有效好友（本端 friend 记录缺失或 DISABLE）；单边删除语义下「被对方删除」不触发本端横幅
 
 /** 点击「对方还不是你的朋友」胶囊：打开 UserInfoCard，引导用户重新添加 */
 function handleNotFriendClick(event: MouseEvent) {
@@ -200,7 +198,6 @@ const groupInfo = computed<
   }
 })
 
-// 群成员列表：直接取 groupStore 缓存，map 成 GroupMemberLite 给下游消费（@-mention / 邀请等）
 const groupMembers = computed<GroupMemberLite[]>(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.GROUP) {
@@ -219,7 +216,7 @@ const groupMembers = computed<GroupMemberLite[]>(() => {
       role: member.role
     }
   })
-})
+}) // 群成员列表：直接取 groupStore 缓存，map 成 GroupMemberLite 给下游消费（@-mention / 邀请等）
 
 /** 切换到群会话时同步群信息 + 成员 */
 async function ensureGroupData(groupId: number) {

@@ -2,7 +2,7 @@
 import type { OaMailProviderSaveReqVO } from '@/api/oa/mail/provider'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
-import { isServerHost } from '@/utils/validator'
+import { isServerHost } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { createMailProvider, getMailProvider, updateMailProvider } from '@/api/oa/mail/provider'
 
@@ -12,11 +12,10 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于操作成功后的回调
 
-const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗是否展示
-const dialogTitle = ref('') // 弹窗标题
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}邮箱服务`) // 弹窗标题
 const formLoading = ref(false) // 表单加载状态
 const protocols = [
   { key: 'imap' as const, label: 'IMAP 收信配置' },
@@ -57,7 +56,6 @@ const formRef = ref<FormInstance>() // 表单 Ref
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
@@ -131,7 +129,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+  <Dialog v-model="dialogVisible" :title="title" width="680px">
     <!-- 邮箱服务配置 -->
     <ElForm
       ref="formRef"

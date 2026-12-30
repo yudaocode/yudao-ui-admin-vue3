@@ -1,1 +1,1 @@
-export { default as MemberGroupSelect } from './member-group-select.vue'
+export { default as MemberGroupSelect } from './select.vue'

@@ -115,7 +115,12 @@ export function toWaterfallSeries(bars: WaterfallBar[]) {
       negative.push(low)
     }
   }
-  return { categories: bars.map((bar) => bar.name), assist, positive, negative }
+  return {
+    categories: bars.map((bar) => bar.name),
+    assist,
+    positive,
+    negative
+  }
 }
 
 // ========== 关系图 ==========
@@ -293,7 +298,12 @@ export function buildBoxplotData(rows: BoxplotRow[] | null | undefined) {
       .forEach((value) => outliers.push([index, value]))
     return [inside[0], q1, median, q3, inside[inside.length - 1]].map(round)
   })
-  return { categories, boxes, outliers, invalid }
+  return {
+    categories,
+    boxes,
+    outliers,
+    invalid
+  }
 }
 
 // ========== K 线图 ==========
@@ -339,7 +349,11 @@ export function buildCandlestickData(rows: CandlestickRow[] | null | undefined) 
     }
     values.push([open, close, low, high])
   }
-  return { categories, values, invalid }
+  return {
+    categories,
+    values,
+    invalid
+  }
 }
 
 // ========== 日期（日历热力图、主题河流共用） ==========
@@ -487,7 +501,11 @@ export function buildParallelData(
         type: 'value'
       }
     }
-    return { name, type: 'category', data: [...new Set(values.map((value) => toName(value)))] }
+    return {
+      name,
+      type: 'category',
+      data: [...new Set(values.map((value) => toName(value)))]
+    }
   })
   const series = list.map((row, index) => ({
     name: toName(row.name) || `第 ${index + 1} 行`,
@@ -499,7 +517,10 @@ export function buildParallelData(
       return axis.type === 'value' ? toFinite(value) : toName(value)
     })
   }))
-  return { axes, series }
+  return {
+    axes,
+    series
+  }
 }
 
 // ========== 主题河流 ==========
@@ -546,7 +567,12 @@ export function buildThemeRiverData(rows: ThemeRiverRow[] | null | undefined) {
       data.push([date, values.get(JSON.stringify([date, name])) || 0, name])
     }
   }
-  return { data, names, dates: sortedDates, invalid }
+  return {
+    data,
+    names,
+    dates: sortedDates,
+    invalid
+  }
 }
 
 // ========== 极坐标柱 ==========
@@ -570,5 +596,8 @@ export function buildPolarBarData(rows: PolarBarRow[] | null | undefined) {
     const value = toFinite(row?.value)
     values.push(value === null ? EMPTY_VALUE : value)
   }
-  return { categories, values }
+  return {
+    categories,
+    values
+  }
 }

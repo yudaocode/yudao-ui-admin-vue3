@@ -13,7 +13,7 @@ const props = defineProps<{
   survey?: HrmHrHomeEmployeeSurveyVO
 }>()
 
-const router = useRouter() // 路由
+const router = useRouter()
 const canQueryEmployee = checkPermi(['hrm:employee:query']) // 是否拥有员工查询权限
 const currentMonthRange = formatDateRangeText(
   dayjs().startOf('month'),

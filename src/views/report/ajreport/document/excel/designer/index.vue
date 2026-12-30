@@ -5,7 +5,7 @@
  * @Last Modified by:   lide1202@hotmail.com
  * @Last Modified time: 2021-3-13 11:04:24
  *
- * 表格引擎是 Univer（上游跟进 AF.24，原为 Luckysheet），本页面只通过 UniverSheet 暴露的方法操作表格；
+ * 表格引擎是 Univer，本页面只通过 UniverSheet 暴露的方法操作表格；
  * 报表内容是 Univer 工作簿快照，单元格的扩展属性在单元格 custom 里，查看设置在工作簿 custom 里。
  * 默认用通用资源包 sheets-workbench 入口的 yudao-univer 工作台（workbench-designer.vue）；地址带 designer=classic 时用本页面
  * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
@@ -66,8 +66,7 @@ const saving = ref(false)
 const importing = ref(false)
 const reportName = ref('') // 报表管理里的报表名称，显示在工具栏
 const activeTab = ref('first') // 右侧面板当前的页签：first 单元格、chart 图表
-// 当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表页签
-const currentChart = ref<AjExcelChart | null>(null)
+const currentChart = ref<AjExcelChart | null>(null) // 当前选中的图表；没有选中时不显示图表页签
 // 报表版本号：取自详情（还没有保存过内容时也有，可能是 0，0 是合法值），改基本信息和保存设计共用；保存必须带回做乐观锁，保存成功后更新为返回的新版本号
 let excelVersion: number | null = null
 // 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存
@@ -479,7 +478,7 @@ function removeCurrentChart() {
 
 /**
  * 各图表的 chartData 按数据区域当前的单元格内容刷新（保存前调用），图表随之重画；
- * 显式系列（导入的跨工作表图表，见 xlsxNative.ts 的 seriesRefs）按引用从当前工作簿取，引用失效时提示并清空数据点（保留系列名），不保存旧的数据
+ * 显式系列（导入的跨工作表图表，见 xlsx-native.ts 的 seriesRefs）按引用从当前工作簿取，引用失效时提示并清空数据点（保留系列名），不保存旧的数据
  */
 function syncChartData() {
   let snapshot: Record<string, any> | null = null

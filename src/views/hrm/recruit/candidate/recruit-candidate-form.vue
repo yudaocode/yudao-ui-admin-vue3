@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmRecruitCandidateSaveReqVO } from '@/api/hrm/recruit/candidate'
+import { EMAIL_REGEX } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
 import {
@@ -20,7 +21,7 @@ const emit = defineEmits<{
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑候选人' : '新建候选人'))
 const formLoading = ref(false)
 const formData = ref<HrmRecruitCandidateSaveReqVO>({
   id: undefined,
@@ -51,14 +52,13 @@ const formRules = reactive<FormRules>({
   sex: [{ required: true, message: '性别不能为空', trigger: 'change' }],
   postId: [{ required: true, message: '应聘职位不能为空', trigger: 'change' }],
   education: [{ required: true, message: '学历不能为空', trigger: 'change' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
+  email: [{ pattern: EMAIL_REGEX, message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
 })
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '编辑候选人' : '新建候选人'
   resetForm()
   // 修改时，设置表单数据
   if (id) {
@@ -126,7 +126,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
+  <Dialog v-model="dialogVisible" :title="title" width="920">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -1,6 +1,6 @@
 <!-- 用户卡片 -->
 <script setup lang="ts">
-import { UserCardProperty } from './config'
+import type { UserCardProperty } from './config'
 
 defineOptions({ name: 'UserCard' })
 // 定义属性

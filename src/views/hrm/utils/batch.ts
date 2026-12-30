@@ -1,5 +1,5 @@
 /** 执行前端批量操作，并提示成功和失败数量 */
-export const useBatchOperation = () => {
+export function useBatchOperation() {
   const message = useMessage()
 
   const executeBatch = async (requests: Promise<unknown>[]) => {
@@ -17,5 +17,7 @@ export const useBatchOperation = () => {
     return successCount > 0
   }
 
-  return { executeBatch }
+  return {
+    executeBatch
+  }
 }

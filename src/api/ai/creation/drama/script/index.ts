@@ -67,12 +67,7 @@ export interface AiDramaStoryboardImportReqVO {
 
 const GENERATE_TIMEOUT = 5 * 60 * 1000 // 同步调用模型生成，超时时间放宽到 5 分钟
 
-/**
- * 流式请求的身份头：与 axios 请求拦截器（src/config/axios/service.ts）的条件一致
- *
- * 1. 有访问令牌时带 Authorization
- * 2. 开启租户时带 tenant-id；已登录（带 Authorization）且选了访问租户时，再带 visit-tenant-id
- */
+/** 构建流式请求的身份头 */
 const buildStreamHeaders = (): Record<string, string> => {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   const accessToken = getAccessToken()

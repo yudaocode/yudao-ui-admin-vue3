@@ -95,7 +95,7 @@ function handlerToolbar(event: string, arg?: number) {
   }
 }
 
-/** 确认：上传裁剪结果，成功后发出 uploadSuccess 并关闭；失败时保持打开，错误由请求层提示 */
+/** 确认上传裁剪结果 */
 async function handleOk() {
   if (!previewSource.value) {
     message.warning('未选择图片')

@@ -34,7 +34,7 @@ const emit = defineEmits<{
 
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('定薪/调薪')
+const title = ref('定薪/调薪')
 const formLoading = ref(false)
 const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([])
 const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([])
@@ -98,12 +98,12 @@ function disabledEffectDate(date: Date) {
 /** 打开弹窗 */
 async function open(employeeId?: number, recordId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = '定薪/调薪'
+  title.value = '定薪/调薪'
   resetForm()
   await nextTick() // 等待弹窗内的调薪模板选择器挂载
   await loadSimpleData()
   if (recordId) {
-    dialogTitle.value = '编辑定薪调薪记录'
+    title.value = '编辑定薪调薪记录'
     selectedTemplateId.value = undefined
     // 获取表单数据
     const record = await getSalaryChangeRecord(recordId)
@@ -306,7 +306,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="980px">
+  <Dialog v-model="dialogVisible" :title="title" width="980px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

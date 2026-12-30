@@ -19,8 +19,7 @@ const createAppI18n = (locale: LocaleType) =>
     fallbackWarn: false
   })
 
-// 组合式 i18n 实例，供 @/hooks/web/useI18n、useLocale 在组件外使用
-export let i18n: ReturnType<typeof createAppI18n>
+export let i18n: ReturnType<typeof createAppI18n> // 组合式 i18n 实例，供组件外使用
 
 /** 语言包为静态引入，安装过程无异步步骤，同步执行 */
 export const setupI18n = (app: App<Element>) => {

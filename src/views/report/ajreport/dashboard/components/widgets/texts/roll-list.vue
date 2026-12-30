@@ -64,10 +64,9 @@ const speed = computed(() => {
   const value = Number(props.options.speed)
   return value > 0 ? value : 30
 })
-// 下滚动、下循环滚动：内容向下移动，上面的行从顶部进入
 const isDown = computed(
   () => props.options.effect === 'bottom' || props.options.effect === 'bottomLoop'
-)
+) // 下滚动、下循环滚动：内容向下移动，上面的行从顶部进入
 let downPos = 0 // 下滚动、下循环滚动时窗口顶端的 li 序号
 // 下循环滚动：上次发出 end 以来（或开始以来）滚过的行数，满 count 行即每一行都经过了窗口，才算滚完一轮
 let downMoved = 0
@@ -84,10 +83,9 @@ const paused = computed(
 const rollState = computed(() =>
   canRoll.value || idleEnd.value ? (paused.value ? 'paused' : 'running') : 'idle'
 )
-// 不滚动时仍按间隔发 end（见 options.idleEnd）：行数少于可视行数时一轮就是停留一个间隔
 const idleEnd = computed(
   () => !!props.options.autoPlay && !!props.options.idleEnd && !canRoll.value && props.count > 0
-)
+) // 不滚动时仍按间隔发 end（见 options.idleEnd）：行数少于可视行数时一轮就是停留一个间隔
 const bdStyle = computed(() => ({
   height: `calc(${fillShort.value ? vis.value : Math.min(props.count || 1, vis.value)} * ${props.rowHeight})`
 }))

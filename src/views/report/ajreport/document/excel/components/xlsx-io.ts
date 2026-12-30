@@ -4,7 +4,7 @@
  * 2. 浏览器处理：复用资源包 sheets、sheets-workbench 入口的编解码（io.decodeXlsx、encodeXlsxWithReport），文件不上传；
  *    导出只编码查看器里这一版已完成的预览快照（后台、匿名分享各自接口按同一权限取好的数），不重新取数、不请求后台：
  *    公式按预览带的展开后公式写回、预览算好的值作缓存，AjExcelChart 图表按服务端导出的口径转成原生图表，有图表转不了时整次导出失败并列出原因
- *    （见 xlsxNative.ts），编码器报告的警告随文件一起返回、由查看器提示。
+ *    （见 xlsx-native.ts），编码器报告的警告随文件一起返回、由查看器提示。
  *    导入、导出按各自用到的方法分别开放，见 document/utils/univer-runtime.ts 的 getUniverIoCapabilities、canExportXlsxInBrowser；
  * 3. AJ 合同：图表只认 AjExcelChart 浮动图表（后端 AjExcelChartUtil 展开、导出）。编解码还原的原生图表能对应的转成 AjExcelChart，
  *    转不了的、以及其他组件模板数据（__templateMetadata）后端不展开、不导出，导入时去掉并逐项列入未导入项；
@@ -36,8 +36,7 @@ const CONTENT_MAX_BYTES = 16_777_215 // 报表内容（快照 JSON）的上限�
 /** 组件模板数据：编解码把原生图表等放在快照顶层的 __templateMetadata，或同名插件资源里 */
 const TEMPLATE_METADATA_KEY = '__templateMetadata'
 const TEMPLATE_METADATA_RESOURCE = 'SHEET_TEMPLATE_METADATA_PLUGIN'
-/** 打印设置的副本：编解码把各工作表 custom.printConfig 汇总写进这个资源及 __templateMetadata.printConfig，以工作表上的为准 */
-const PRINT_CONFIG_RESOURCE = 'YUDAO_SHEETS_PRINT_CONFIG'
+const PRINT_CONFIG_RESOURCE = 'YUDAO_SHEETS_PRINT_CONFIG' // 打印设置的汇总副本，以各工作表 custom.printConfig 为准
 
 /** 解析出的工作簿：快照，及没有导入或已降级的内容（浏览器处理逐项列出） */
 export interface XlsxImportResult {
@@ -79,7 +78,10 @@ export const importXlsxOnServer = async (file: File): Promise<XlsxImportResult> 
     throw new Error('读取 Excel 文件内容失败，目前不支持 xls 文件')
   }
   assertContract(snapshot)
-  return { snapshot, warnings: [] }
+  return {
+    snapshot,
+    warnings: []
+  }
 }
 
 /** 按键排序后比较两份 JSON 值是否相同 */
@@ -245,7 +247,10 @@ export const importXlsxInBrowser = async (
     )
   }
   assertContract(snapshot)
-  return { snapshot, warnings }
+  return {
+    snapshot,
+    warnings
+  }
 }
 
 /** 浏览器导出的结果：文件内容，及编码器报告的没有保留或已降级的内容（可读说明；没有时为空） */
@@ -273,5 +278,8 @@ export const exportXlsxInBrowser = async (
     const times = item.count > 1 ? `，共 ${item.count} 处` : ''
     return text + times
   })
-  return { bytes: report.bytes, warnings }
+  return {
+    bytes: report.bytes,
+    warnings
+  }
 }

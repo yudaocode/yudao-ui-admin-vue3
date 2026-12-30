@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 积分商城属性 */
 export interface PromotionPointProperty {
@@ -25,7 +28,7 @@ export interface PromotionPointProperty {
   borderRadiusTop: number // 上圆角
   borderRadiusBottom: number // 下圆角
   space: number // 间距
-  activityIds: number[] // 秒杀活动编号
+  activityIds: number[] // 积分商城活动编号列表
   style: ComponentStyle // 组件样式
 }
 
@@ -35,7 +38,6 @@ export interface PromotionPointFieldProperty {
   color: string // 颜色
 }
 
-// 定义组件
 export const component = {
   id: 'PromotionPoint',
   name: '积分商城',
@@ -69,4 +71,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<PromotionPointProperty>
+} as DiyComponent<PromotionPointProperty> // 积分商城组件配置

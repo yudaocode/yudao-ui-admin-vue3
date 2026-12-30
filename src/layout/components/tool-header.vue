@@ -46,8 +46,7 @@ const message = computed(() => appStore.getMessage) // 消息图标
 
 const im = computed(() => appStore.getIm) // IM即时通讯图标
 
-// 是否隐藏全局设置入口，仅 VITE_HIDE_GLOBAL_SETTING 为 'true' 时隐藏
-const hideSetting = import.meta.env.VITE_HIDE_GLOBAL_SETTING === 'true'
+const hideSetting = import.meta.env.VITE_HIDE_GLOBAL_SETTING === 'true' // 是否隐藏全局设置入口
 
 const mobile = computed(() => appStore.getMobile)
 

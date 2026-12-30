@@ -109,8 +109,7 @@ export const useTable = <T = any>(config?: UseTableConfig<T>) => {
     }
   )
 
-  // Table实例
-  const tableRef = ref<typeof Table & TableExpose>()
+  const tableRef = ref<typeof Table & TableExpose>() // Table 实例
 
   // ElTable实例
   const elTableRef = ref<TableInstance>()
@@ -288,7 +287,6 @@ export const useTable = <T = any>(config?: UseTableConfig<T>) => {
     elTableRef,
     tableObject,
     methods,
-    // add by 芋艿：返回 tableMethods 属性，和 tableObject 更统一
     tableMethods: methods
   }
 }

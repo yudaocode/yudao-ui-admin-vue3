@@ -3,6 +3,7 @@
 import type { MesProProcessRespVO } from '@/api/mes/pro/process'
 
 import { getSimpleProcessList } from '@/api/mes/pro/process'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false })
 
@@ -25,8 +26,10 @@ const emit = defineEmits<{
   change: [item: MesProProcessRespVO | undefined]
 }>()
 
-const allList = ref<MesProProcessRespVO[]>([])
-const filteredList = ref<MesProProcessRespVO[]>([])
+type ProcessOption = MesProProcessRespVO & { disabled?: boolean }
+
+const allList = ref<ProcessOption[]>([])
+const filteredList = ref<ProcessOption[]>([])
 const selectedItem = ref<MesProProcessRespVO | undefined>() // 当前选中的工序对象（用于 tooltip 展示）
 
 const selectValue = computed({
@@ -75,7 +78,7 @@ watch(
 
 /** 加载工序列表 */
 onMounted(async () => {
-  allList.value = await getSimpleProcessList()
+  allList.value = buildStatusOptions(await getSimpleProcessList())
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {
@@ -108,7 +111,13 @@ defineExpose({ format })
       class="!w-1/1"
       @change="handleChange"
     >
-      <ElOption v-for="item in filteredList" :key="item.id" :label="item.name" :value="item.id!">
+      <ElOption
+        v-for="item in filteredList"
+        :key="item.id"
+        :label="item.name"
+        :value="item.id!"
+        :disabled="item.disabled"
+      >
         <div class="flex items-center gap-8px">
           <span>{{ item.name }}</span>
           <ElTag v-if="item.code" size="small" type="info" class="ml-4px">{{ item.code }}</ElTag>

@@ -13,7 +13,7 @@ const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
+const title = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const isUpdate = ref(false) // 是否修改
 const formData = ref<OaDiscussionSaveReqVO>(createDefaultFormData()) // 表单数据
@@ -29,7 +29,7 @@ const discussionTypeOptions = getIntDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE) //
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '发布讨论' : '修改讨论'
+  title.value = type === 'create' ? '发布讨论' : '修改讨论'
   isUpdate.value = type === 'update'
   resetForm()
   // 修改时，加载讨论详情
@@ -150,7 +150,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="850px">
+  <Dialog v-model="dialogVisible" :title="title" width="850px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

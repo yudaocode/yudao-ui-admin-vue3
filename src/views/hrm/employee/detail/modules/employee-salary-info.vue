@@ -10,7 +10,7 @@ const props = defineProps<{
   employeeId: number
 }>()
 
-const loading = ref(true) // 薪资档案的加载中
+const loading = ref(true)
 const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO | null>() // 薪资档案
 
 /** 获取薪资档案 */

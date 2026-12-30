@@ -12,6 +12,7 @@ import {
 } from '@/api/wms/md/item/category'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { generateWmsCode } from '@/views/wms/utils'
 
@@ -67,7 +68,7 @@ async function open(id?: number, parentId?: number) {
 /** 加载上级分类树 */
 async function getTree() {
   categoryTree.value = []
-  const data = await getSimpleItemCategoryList()
+  const data = buildStatusOptions(await getSimpleItemCategoryList())
   const category: Tree = { id: 0, name: '顶级分类', children: [] }
   category.children = handleTree(data, 'id', 'parentId')
   categoryTree.value.push(category)

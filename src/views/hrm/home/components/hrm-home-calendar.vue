@@ -28,7 +28,7 @@ const emit = defineEmits<{
 
 dayjs.locale('zh-cn')
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const loading = ref(false) // 加载中
 const calendarDate = ref(new Date()) // 日历日期
 const selectedDate = ref(formatDate(new Date(), 'YYYY-MM-DD')) // 选中日期

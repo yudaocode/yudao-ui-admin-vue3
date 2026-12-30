@@ -13,7 +13,7 @@
     placeholder — 占位文字
   Events:
     update:modelValue — v-model 更新
-    change(item)      — 选中批次变化时触发，传递完整 BatchVO（清空时为 undefined）
+    change(item)      — 选中批次变化时触发，传递完整 MesWmBatchRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
 import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
