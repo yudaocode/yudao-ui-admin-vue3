@@ -14,11 +14,13 @@ import {
 
 import DataStatChart from './stat-chart.vue'
 import DataStatTexts from './stat-texts.vue'
+import DataStatWords from './stat-words.vue'
 
 defineOptions({ name: 'SurveyDataStatCard' })
 const props = defineProps<{
   hideEmpty: boolean // 是否隐藏没有人选的选项
   index: number // 序号，从 1 开始
+  publicMode?: boolean // 是否用于免登录的公开报表，此时不展示作答明细，也不调用后台接口
   stat: SurveyQuestionStatRespVO
 }>()
 
@@ -91,7 +93,11 @@ const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card =
           <dd class="m-0 text-18px font-600">{{ item.value }}</dd>
         </div>
       </dl>
-      <div v-if="chart && table" class="grid gap-16px" :class="{ 'grid-cols-2': !stacked }">
+      <div
+        v-if="chart && table"
+        class="grid grid-cols-1 gap-16px"
+        :class="{ 'md:grid-cols-2': !stacked }"
+      >
         <DataStatChart
           class="min-w-0"
           :option="chart.option"
@@ -114,7 +120,15 @@ const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card =
           </ElTableColumn>
         </ElTable>
       </div>
-      <DataStatTexts v-if="stat.card === 'LIST'" :stat="stat" />
+      <template v-if="stat.card === 'LIST'">
+        <DataStatTexts v-if="!publicMode" :stat="stat" />
+        <template v-else>
+          <DataStatWords v-if="stat.words?.length" class="mb-12px" :words="stat.words" />
+          <p class="m-0 text-13px text-[var(--el-text-color-secondary)]">
+            公开报表不展示原始文本明细
+          </p>
+        </template>
+      </template>
     </template>
   </section>
 </template>

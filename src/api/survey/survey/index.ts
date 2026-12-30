@@ -203,6 +203,12 @@ export interface SurveySettingSyncApiVO {
   apiKey?: string | null // 密钥，尚未生成时为空
 }
 
+/** 公开统计报表 */
+export interface SurveySettingReportShareVO {
+  enabled: boolean // 是否开启
+  password?: string | null // 访问密码，为空表示免密访问
+}
+
 /** 公开查询页 */
 export interface SurveySettingShareQueryVO {
   queryCode: string // 查询码
@@ -231,6 +237,7 @@ export interface SurveySettingRespVO {
   webhooks: SurveySettingWebhookVO[] | null // Webhook 订阅，只读权限时为空
   shareQueries: SurveySettingShareQueryVO[] | null // 公开查询页，只读权限时为空
   syncApi?: SurveySettingSyncApiVO | null // 开放数据同步 API，只读权限时为空
+  reportShare?: SurveySettingReportShareVO | null // 公开统计报表，只读权限时为空
   evaluation: SurveyEvaluationConfig | null // 测评设置
   permissionLevel: number // 当前用户的权限级别，参见 SurveyPermissionLevelEnum 枚举
 }
@@ -283,6 +290,13 @@ export interface SurveySettingUpdateSyncApiReqVO {
   surveyId: number // 问卷编号
   enabled: boolean // 是否开启，首次开启时自动生成密钥
   resetApiKey?: boolean // 是否重新生成密钥
+}
+
+/** 公开统计报表设置修改 Request VO */
+export interface SurveySettingUpdateReportShareReqVO {
+  surveyId: number // 问卷编号
+  enabled: boolean // 是否开启
+  password?: string // 访问密码，空串表示免密访问
 }
 
 /** 公开查询页保存项 */
@@ -507,6 +521,11 @@ export const updateSurveyWebhooksSetting = async (data: SurveySettingUpdateWebho
 /** 更新开放数据同步 API 设置 */
 export const updateSurveySyncApiSetting = async (data: SurveySettingUpdateSyncApiReqVO) => {
   return await request.put<boolean>({ url: '/survey/survey/update-sync-api', data })
+}
+
+/** 更新公开统计报表设置 */
+export const updateSurveyReportShareSetting = async (data: SurveySettingUpdateReportShareReqVO) => {
+  return await request.put<boolean>({ url: '/survey/survey/update-report-share', data })
 }
 
 /** 更新公开查询设置 */

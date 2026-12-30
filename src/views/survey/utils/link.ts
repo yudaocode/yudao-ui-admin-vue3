@@ -43,6 +43,11 @@ export function getSurveyQueryTemplateUrl(
   return `${getSurveyQueryUrl(router, queryCode)}?${params.join('&')}`
 }
 
+/** 获取公开统计报表链接 */
+export function getSurveyReportUrl(router: Router, code: string): string {
+  return resolveUrl(router, 'SurveyShareReport', { code })
+}
+
 /** 获取草稿预览链接 */
 export function getSurveyPreviewUrl(router: Router, token: string): string {
   return resolveUrl(router, 'SurveySharePreview', { token })

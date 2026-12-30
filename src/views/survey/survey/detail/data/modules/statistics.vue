@@ -5,14 +5,19 @@ import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 import { useIntersectionObserver } from '@vueuse/core'
 
 import {
+  exportSurveyStatisticsWord,
   getSurveyStatisticsEvaluation,
   getSurveyStatisticsQuestionList,
   getSurveyStatisticsTrend
 } from '@/api/survey/statistics'
 import { formatDate, getDateRange } from '@/utils/date'
+import download from '@/utils/download'
 import { SurveyPrint } from '@/views/survey/components/print'
+import { canWriteSurvey } from '@/views/survey/utils'
 
 import { useDataContext } from '../use-data-context'
+import { buildReportImages } from '../utils'
+import DataReportShareDialog from './report-share-dialog.vue'
 import DataStatCard from './stat-card.vue'
 
 defineOptions({ name: 'SurveyDataStatistics' })
@@ -25,13 +30,16 @@ const { loadOverview, overview, survey, questions, surveyId } = useDataContext()
 const loading = ref(false)
 const failed = ref(false)
 const printLoading = ref(false)
+const wordLoading = ref(false)
 const hideEmpty = ref(false)
 const showRemoved = ref(true)
 const stats = ref<SurveyQuestionStatRespVO[]>([])
 const sentinelRef = ref<HTMLElement>()
 const sentinelVisible = ref(false)
 const printRef = ref<InstanceType<typeof SurveyPrint>>()
+const reportShareRef = ref<InstanceType<typeof DataReportShareDialog>>()
 
+const reporting = computed(() => printLoading.value || wordLoading.value) // 是否正在打印或导出报告
 const hasRemoved = computed(() => questions.value.some((item) => item.removed))
 const finished = computed(() => stats.value.length >= questions.value.length)
 const visibleStats = computed(() =>
@@ -81,36 +89,75 @@ function handleRefresh() {
   return loadNext()
 }
 
+/** 加载全部剩余题目，返回是否成功 */
+async function loadAll() {
+  while (!finished.value) {
+    await loadNext()
+    if (failed.value) {
+      return false
+    }
+  }
+  return true
+}
+
+/** 查询报告的回收趋势与测评统计 */
+async function getReportData() {
+  const [startTime, endTime] = getDateRange(
+    new Date(Date.now() - (TREND_DAYS - 1) * 24 * 60 * 60 * 1000),
+    new Date()
+  )
+  const [trend, evaluation] = await Promise.all([
+    getSurveyStatisticsTrend({ ...params.value, granularity: 'DAY', startTime, endTime }),
+    getSurveyStatisticsEvaluation(params.value)
+  ])
+  return {
+    trend: trend.map((item) => ({ name: formatDate(item.time), count: item.count })),
+    evaluation
+  }
+}
+
 /** 打印统计报告，先补齐未加载的题目 */
 async function handlePrint() {
   printLoading.value = true
   try {
-    while (!finished.value) {
-      await loadNext()
-      if (failed.value) {
-        return
-      }
+    if (!(await loadAll())) {
+      return
     }
-    const [startTime, endTime] = getDateRange(
-      new Date(Date.now() - (TREND_DAYS - 1) * 24 * 60 * 60 * 1000),
-      new Date()
-    )
-    const [trend, evaluation] = await Promise.all([
-      getSurveyStatisticsTrend({ ...params.value, granularity: 'DAY', startTime, endTime }),
-      getSurveyStatisticsEvaluation(params.value),
-      loadOverview()
-    ])
+    const [reportData] = await Promise.all([getReportData(), loadOverview()])
     await printRef.value?.printStatistic({
+      ...reportData,
       title: survey.value.title,
       overview: overview.value!,
       trendTitle: `最近 ${TREND_DAYS} 天回收趋势`,
-      trend: trend.map((item) => ({ name: formatDate(item.time), count: item.count })),
       questions: visibleStats.value,
-      evaluation,
       hideEmpty: hideEmpty.value
     })
   } finally {
     printLoading.value = false
+  }
+}
+
+/** 导出统计报告 Word，先补齐未加载的题目，用于生成图表图片 */
+async function handleExportWord() {
+  wordLoading.value = true
+  try {
+    if (!(await loadAll())) {
+      return
+    }
+    const chartImages = buildReportImages({
+      ...(await getReportData()),
+      questions: visibleStats.value,
+      hideEmpty: hideEmpty.value
+    })
+    const data = await exportSurveyStatisticsWord({
+      ...params.value,
+      hideEmpty: hideEmpty.value,
+      showRemoved: showRemoved.value,
+      chartImages
+    })
+    download.word(data, `${survey.value.title}_统计报告.docx`)
+  } finally {
+    wordLoading.value = false
   }
 }
 
@@ -122,9 +169,9 @@ useIntersectionObserver(
   { rootMargin: '300px' }
 )
 
-// 一批加载完后底部仍在可视区内时，继续加载下一批；打印时由打印流程依次加载
+// 一批加载完后底部仍在可视区内时，继续加载下一批；打印与导出时由各自的流程依次加载
 watch([sentinelVisible, loading], async () => {
-  if (loading.value || printLoading.value || failed.value || finished.value) {
+  if (loading.value || reporting.value || failed.value || finished.value) {
     return
   }
   if (sentinelVisible.value) {
@@ -144,10 +191,25 @@ watch([sentinelVisible, loading], async () => {
           共 {{ questions.length }} 题，只统计有效答卷
         </span>
         <div class="ml-auto">
-          <ElButton :disabled="loading || printLoading" @click="handleRefresh">刷新</ElButton>
-          <ElButton :loading="printLoading" :disabled="loading" @click="handlePrint"
-            >打印报告</ElButton
+          <ElButton :disabled="loading || reporting" @click="handleRefresh">刷新</ElButton>
+          <ElButton :loading="printLoading" :disabled="loading || wordLoading" @click="handlePrint">
+            打印报告
+          </ElButton>
+          <ElButton
+            v-hasPermi="['survey:answer:export']"
+            :loading="wordLoading"
+            :disabled="loading || printLoading"
+            @click="handleExportWord"
           >
+            导出 Word
+          </ElButton>
+          <ElButton
+            v-if="canWriteSurvey(survey.permissionLevel)"
+            v-hasPermi="['survey:survey:update']"
+            @click="reportShareRef?.open()"
+          >
+            公开统计
+          </ElButton>
         </div>
       </div>
       <div class="flex flex-col gap-16px">
@@ -171,5 +233,6 @@ watch([sentinelVisible, loading], async () => {
       ></div>
     </template>
     <SurveyPrint ref="printRef" />
+    <DataReportShareDialog ref="reportShareRef" />
   </div>
 </template>

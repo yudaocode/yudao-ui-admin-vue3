@@ -143,6 +143,7 @@ const publicRouteNames = new Set<string | symbol>([
   'ReportAjShareLink',
   'SurveyShare',
   'SurveyShareQuery',
+  'SurveyShareReport',
   'SurveySharePreview'
 ])
 

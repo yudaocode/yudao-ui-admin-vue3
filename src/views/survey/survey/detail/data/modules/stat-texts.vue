@@ -3,17 +3,16 @@
 import type { SurveyQuestionStatRespVO, SurveyStatisticsTextRespVO } from '@/api/survey/statistics'
 
 import { getSurveyStatisticsTextList } from '@/api/survey/statistics'
-import { Echart } from '@/components/echart'
 import {
   SurveyQuestionTypeEnum,
   SurveyTextStatViewEnum,
   SurveyTextStatViewOptions
 } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { buildWordCloudOption } from '@/views/survey/utils'
 
 import { useDataContext } from '../use-data-context'
 import { getFilterCols } from '../utils'
+import DataStatWords from './stat-words.vue'
 
 defineOptions({ name: 'SurveyDataStatTexts' })
 const props = defineProps<{
@@ -21,7 +20,6 @@ const props = defineProps<{
 }>()
 
 const COLLAPSED_COUNT = 5
-const TOP_WORD_COUNT = 10 // 词云下方展示的高频词个数
 
 const { navigate, questions, surveyId } = useDataContext()
 
@@ -45,7 +43,6 @@ const words = computed(() => props.stat.words ?? [])
 const isWordCloud = computed(
   () => words.value.length > 0 && viewMode.value === SurveyTextStatViewEnum.WORD_CLOUD
 )
-const wordCloudOption = computed(() => buildWordCloudOption(words.value))
 
 /** 按列、填空项或子题查看 */
 async function handleColChange() {
@@ -93,12 +90,7 @@ async function handleColChange() {
       </template>
     </div>
     <template v-if="isWordCloud">
-      <Echart :options="wordCloudOption" :height="260" />
-      <div class="mt-8px flex flex-wrap gap-8px">
-        <ElTag v-for="item in words.slice(0, TOP_WORD_COUNT)" :key="item.word" type="info">
-          {{ item.word }} ({{ item.count }}次)
-        </ElTag>
-      </div>
+      <DataStatWords :words="words" />
     </template>
     <template v-else>
       <ul v-if="texts.length" class="m-0 list-none p-0">

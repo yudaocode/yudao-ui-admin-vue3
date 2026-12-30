@@ -172,8 +172,16 @@ export interface SurveyStatisticsEvaluationRespVO {
     key: string // 维度标识
     name: string // 维度名称
     avgScore: number | null // 平均得分，没有样本时为空
+    maxScore: number | null // 满分，未启用测评时为空
     avgRate: number | null // 平均得分率，没有样本时为空
   }[] // 维度统计
+}
+
+/** 统计报告 Word 导出 Request VO */
+export interface SurveyStatisticsExportWordReqVO extends SurveyStatisticsReqVO {
+  hideEmpty?: boolean // 是否隐藏没有人选的选项
+  showRemoved?: boolean // 是否包含已删除的题目
+  chartImages?: Record<string, string> // 图表 PNG 的 Data URL，键为 $trend、$evaluation 或题目标识，最多 100 张
 }
 
 /** 查询问卷统计概览 */
@@ -228,5 +236,15 @@ export const getSurveyStatisticsEvaluation = async (params: SurveyStatisticsReqV
   return await request.get<SurveyStatisticsEvaluationRespVO>({
     url: '/survey/statistics/evaluation',
     params
+  })
+}
+
+/** 导出统计报告 Word */
+export const exportSurveyStatisticsWord = async (data: SurveyStatisticsExportWordReqVO) => {
+  return await request.download<Blob>({
+    url: '/survey/statistics/export-word',
+    method: 'POST',
+    data,
+    timeout: 600000
   })
 }

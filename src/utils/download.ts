@@ -20,6 +20,14 @@ const download = {
   excel: (data: Blob, fileName: string) => {
     downloadByMimeType(data, fileName, 'application/vnd.ms-excel')
   },
+  // 下载 Word 方法
+  word: (data: Blob, fileName: string) => {
+    downloadByMimeType(
+      data,
+      fileName,
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    )
+  },
   // 下载 Zip 方法
   zip: (data: Blob, fileName: string) => {
     downloadByMimeType(data, fileName, 'application/zip')

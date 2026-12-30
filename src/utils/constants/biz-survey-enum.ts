@@ -283,6 +283,7 @@ export const SurveyShareErrorCodeEnum = {
   VERSION_OUTDATED: 1061013005, // 问卷已发布新版本
   CAPTCHA_ERROR: 1061013008, // 滑块验证未通过
   ANSWER_TOTAL_FULL: 1061013011, // 回收总量已满
+  REPORT_CLOSED: 1061013021, // 公开统计报表未开启
   ANSWER_NOT_EXISTS: 1061009000 // 答卷不存在，修改时密码、条件不符也返回该错误
 } as const
 
