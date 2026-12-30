@@ -9,8 +9,9 @@ import {
   copyExam,
   deleteExam,
   getExamPage,
-  publishExam,
+  pauseExam,
   publishExamScore,
+  resumeExam,
   withdrawExam
 } from '@/api/exam/examination'
 import {
@@ -24,6 +25,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { ExamCategorySelect } from '@/views/exam/category/components'
 
 import ExamForm from './modules/form.vue'
+import PrePublishCheck from './modules/pre-publish-check.vue'
 
 defineOptions({ name: 'ExamExamination' })
 
@@ -43,6 +45,7 @@ const queryParams = reactive<ExamExaminationPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof ExamForm>>()
+const checkRef = ref<InstanceType<typeof PrePublishCheck>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -78,16 +81,48 @@ function handleDetail(id: number) {
   return router.push({ name: 'ExamExaminationDetail', query: { id } })
 }
 
-/** 发布考试 */
-async function handlePublish(row: ExamExaminationRespVO) {
+/** 发布考试：先展示考前体检结果，通过后再确认发布 */
+function handlePublish(row: ExamExaminationRespVO) {
+  return checkRef.value?.open(row, true)
+}
+
+/** 查看考前体检结果 */
+function handleCheck(row: ExamExaminationRespVO) {
+  return checkRef.value?.open(row)
+}
+
+/** 考试是否可以暂停：已发布，且未截止 */
+function isPausable(row: ExamExaminationRespVO) {
+  return (
+    row.displayStatus === ExamExaminationDisplayStatusEnum.NOT_STARTED ||
+    row.displayStatus === ExamExaminationDisplayStatusEnum.ONGOING
+  )
+}
+
+/** 暂停考试 */
+async function handlePause(row: ExamExaminationRespVO) {
   try {
-    await message.confirm(`发布后将按参考范围生成考生名单，确认发布「${row.name}」吗？`)
+    await message.confirm(`暂停后，考生不能开考、作答与交卷，确认暂停「${row.name}」吗？`)
   } catch {
     return
   }
-  // 发起发布
-  const userCount = await publishExam(row.id)
-  message.success(`发布成功，已生成 ${userCount} 名考生`)
+  // 发起暂停
+  await pauseExam(row.id)
+  message.success('操作成功')
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 恢复考试 */
+async function handleResume(row: ExamExaminationRespVO) {
+  try {
+    await message.confirm(`恢复后，答题中的考生按暂停时长顺延截止时间，确认恢复「${row.name}」吗？`)
+  } catch {
+    return
+  }
+  // 发起恢复
+  await resumeExam(row.id)
+  message.success('操作成功')
   // 刷新列表
   await handleRefresh()
 }
@@ -278,9 +313,10 @@ onMounted(handleQuery)
       <ElTableColumn label="状态" align="center" width="90">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.EXAM_DISPLAY_STATUS" :value="scope.row.displayStatus" />
+          <ElTag v-if="scope.row.paused" class="mt-4px" effect="dark" type="danger">已暂停</ElTag>
         </template>
       </ElTableColumn>
-      <ElTableColumn label="操作" align="center" width="220" fixed="right">
+      <ElTableColumn label="操作" align="center" width="260" fixed="right">
         <template #default="scope">
           <template v-if="scope.row.displayStatus === ExamExaminationDisplayStatusEnum.DRAFT">
             <ElButton
@@ -322,6 +358,25 @@ onMounted(handleQuery)
               >
                 撤回
               </ElButton>
+              <!-- 暂停期间可能已过截止时间，此时仍需要恢复 -->
+              <ElButton
+                v-if="scope.row.paused"
+                v-hasPermi="['exam:examination:monitor']"
+                link
+                type="success"
+                @click="handleResume(scope.row)"
+              >
+                恢复
+              </ElButton>
+              <ElButton
+                v-else-if="isPausable(scope.row)"
+                v-hasPermi="['exam:examination:monitor']"
+                link
+                type="danger"
+                @click="handlePause(scope.row)"
+              >
+                暂停
+              </ElButton>
               <ElButton
                 v-if="
                   scope.row.scoreVisibleType === ExamScoreVisibleTypeEnum.MANUAL &&
@@ -346,6 +401,15 @@ onMounted(handleQuery)
               </ElButton>
             </template>
           </template>
+          <ElButton
+            v-if="scope.row.displayStatus !== ExamExaminationDisplayStatusEnum.ARCHIVED"
+            v-hasPermi="['exam:examination:publish']"
+            link
+            type="primary"
+            @click="handleCheck(scope.row)"
+          >
+            体检
+          </ElButton>
           <ElButton
             v-hasPermi="['exam:examination:create']"
             link
@@ -377,4 +441,6 @@ onMounted(handleQuery)
 
   <!-- 表单弹窗 -->
   <ExamForm ref="formRef" @success="handleRefresh" />
+  <!-- 考前体检弹窗 -->
+  <PrePublishCheck ref="checkRef" @success="handleRefresh" />
 </template>

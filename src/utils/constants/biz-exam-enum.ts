@@ -128,6 +128,13 @@ export const ExamStandardAnswerVisibleTypeOptions = [
   { label: '考试结束后可见', value: ExamStandardAnswerVisibleTypeEnum.AFTER_EXAM }
 ] // 答案可见策略选项
 
+/** 考前体检结果级别枚举 */
+export const ExamPrePublishCheckLevelEnum = {
+  PASS: 1, // 通过
+  WARN: 2, // 提醒，不阻断发布
+  ERROR: 3 // 阻断，处理后才能发布
+} as const
+
 /** 考生名单状态枚举 */
 export const ExamCandidateStatusEnum = {
   NORMAL: 0, // 正常
@@ -168,6 +175,24 @@ export const ExamQuestionMarkStatusEnum = {
   PENDING: 1, // 待人工
   MANUAL: 2 // 已人工
 } as const
+
+/** 阅卷流水类型枚举 */
+export const ExamMarkActionTypeEnum = {
+  ADJUST: 2, // 人工调分
+  CORRECT: 3, // 勘误批量重判
+  RETURN_REMARK: 4 // 退回重阅
+} as const
+
+/** 领卷范围枚举 */
+export const ExamMarkClaimScopeEnum = {
+  MINE: 1, // 我领取的
+  UNCLAIMED: 2 // 未领取
+} as const
+
+export const ExamMarkClaimScopeOptions = [
+  { label: '我领取的', value: ExamMarkClaimScopeEnum.MINE },
+  { label: '未领取', value: ExamMarkClaimScopeEnum.UNCLAIMED }
+] // 领卷范围选项
 
 /** 判分结果枚举 */
 export const ExamAnswerResultEnum = {

@@ -22,6 +22,8 @@ export interface ExamExaminationSaveReqVO {
   accessPassword?: string // 考场口令；修改时为空表示不修改
   markerUserIds?: number[] // 阅卷人编号列表
   anonymousMark: boolean // 是否匿名阅卷
+  markStartTime?: Date // 阅卷开始时间；为空表示不限制
+  markEndTime?: Date // 阅卷截止时间；为空表示不限制
   antiCheatConfig: ExamAntiCheatConfig // 防作弊与乱序配置
   scoreVisibleType: number // 成绩公布策略，参见 ExamScoreVisibleTypeEnum 枚举
   standardAnswerVisibleType: number // 答案公布策略，参见 ExamStandardAnswerVisibleTypeEnum 枚举
@@ -63,6 +65,10 @@ export interface ExamExaminationRespVO {
   status: number // 状态，参见 ExamExaminationStatusEnum 枚举
   displayStatus: number // 展示状态，参见 ExamExaminationDisplayStatusEnum 枚举
   publishTime?: Date // 发布时间
+  paused: boolean // 是否已暂停
+  pauseTime?: Date // 最近一次暂停时间
+  markStartTime?: Date // 阅卷开始时间；为空表示不限制
+  markEndTime?: Date // 阅卷截止时间；为空表示不限制
   candidateCount?: number // 应考人数
   answeringCount?: number // 答题中的答卷数
   submittedCount?: number // 已交卷的答卷数
@@ -77,6 +83,17 @@ export interface ExamExaminationPageReqVO extends PageParam {
   paperId?: number // 试卷编号
   displayStatus?: number // 展示状态，参见 ExamExaminationDisplayStatusEnum 枚举
   startTime?: string[] // 开考时间
+}
+
+/** 考前体检 Response VO */
+export interface ExamPrePublishCheckRespVO {
+  passable: boolean // 是否可以发布；没有阻断级的检查项时为 true
+  items: {
+    code: number // 标识，参见 ExamPrePublishCheckItemEnum 枚举
+    name: string // 名称
+    level: number // 级别，参见 ExamPrePublishCheckLevelEnum 枚举
+    message: string // 说明
+  }[] // 检查项列表
 }
 
 /** 考试防作弊与乱序配置 */
@@ -109,6 +126,13 @@ export const publishExam = async (id: number) => {
   return await request.put<number>({ url: '/exam/examination/publish?id=' + id })
 }
 
+/** 查询考前体检结果 */
+export const getExamPrePublishCheck = async (id: number) => {
+  return await request.get<ExamPrePublishCheckRespVO>({
+    url: '/exam/examination/pre-publish-check?id=' + id
+  })
+}
+
 /** 撤回考试 */
 export const withdrawExam = async (id: number) => {
   return await request.put<boolean>({ url: '/exam/examination/withdraw?id=' + id })
@@ -122,6 +146,16 @@ export const copyExam = async (id: number) => {
 /** 归档考试 */
 export const archiveExam = async (id: number) => {
   return await request.put<boolean>({ url: '/exam/examination/archive?id=' + id })
+}
+
+/** 暂停考试 */
+export const pauseExam = async (id: number) => {
+  return await request.put<boolean>({ url: '/exam/examination/pause?id=' + id })
+}
+
+/** 恢复考试 */
+export const resumeExam = async (id: number) => {
+  return await request.put<boolean>({ url: '/exam/examination/resume?id=' + id })
 }
 
 /** 公布成绩 */

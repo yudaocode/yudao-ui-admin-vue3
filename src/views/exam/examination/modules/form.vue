@@ -54,6 +54,8 @@ const defaultData: Partial<ExamExaminationSaveReqVO> = {
   accessPassword: '',
   markerUserIds: [],
   anonymousMark: true,
+  markStartTime: undefined,
+  markEndTime: undefined,
   antiCheatConfig: {
     shuffleQuestion: true,
     shuffleOption: true,
@@ -119,6 +121,19 @@ const formRules = computed<FormRules>(() => ({
   maxAttempts: [{ required: true, message: '考试次数不能为空', trigger: 'blur' }],
   scopeDeptIds: [{ required: true, message: '部门不能为空', trigger: 'change' }],
   scopeUserIds: [{ required: true, message: '人员不能为空', trigger: 'change' }],
+  markEndTime: [
+    {
+      validator: (_rule, value: number | null, callback) => {
+        const { markStartTime } = formData.value
+        callback(
+          value && markStartTime && value <= Number(markStartTime)
+            ? new Error('阅卷截止时间必须晚于阅卷开始时间')
+            : undefined
+        )
+      },
+      trigger: 'change'
+    }
+  ],
   markerUserIds: [
     { required: needMarker.value, message: '试卷有简答题，阅卷人不能为空', trigger: 'change' }
   ],
@@ -438,6 +453,40 @@ defineExpose({ open })
               v-model="formData.markerUserIds"
               :placeholder="needMarker ? '请选择阅卷人' : '全部自动判分时，可以不选'"
               multiple
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="阅卷开始" prop="markStartTime">
+            <template #label>
+              <Tooltip
+                message="早于该时间，阅卷人不能领取和批改；不填表示不限制"
+                title="阅卷开始"
+              />
+            </template>
+            <ElDatePicker
+              v-model="formData.markStartTime"
+              class="!w-full"
+              placeholder="不填表示不限制"
+              type="datetime"
+              value-format="x"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="阅卷截止" prop="markEndTime">
+            <template #label>
+              <Tooltip
+                message="晚于该时间，阅卷人不能领取和批改；不填表示不限制"
+                title="阅卷截止"
+              />
+            </template>
+            <ElDatePicker
+              v-model="formData.markEndTime"
+              class="!w-full"
+              placeholder="不填表示不限制"
+              type="datetime"
+              value-format="x"
             />
           </ElFormItem>
         </ElCol>

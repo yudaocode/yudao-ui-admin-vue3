@@ -99,6 +99,7 @@ export interface ExamPortalAnswerStateRespVO {
   result: number // 结果，参见 ExamPortalAnswerResultEnum 枚举
   serverTime: Date // 服务器时间，用于校准倒计时
   deadlineTime?: Date // 答卷的截止时间
+  paused: boolean // 考试是否已暂停；暂停期间锁定作答，不会保存答案
   switchCount?: number // 切屏次数
   maxSwitchCount?: number // 切屏上限；0 表示只记录
   notices?: ExamPortalAnswerNoticeRespVO[] // 最近的监考通知列表，按发送时间正序

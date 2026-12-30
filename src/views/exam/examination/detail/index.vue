@@ -79,6 +79,7 @@ onMounted(loadExam)
       <div class="mb-10px flex items-center gap-10px">
         <span class="text-18px font-bold">{{ exam.name }}</span>
         <DictTag :type="DICT_TYPE.EXAM_DISPLAY_STATUS" :value="exam.displayStatus" />
+        <ElTag v-if="exam.paused" effect="dark" type="danger">已暂停</ElTag>
       </div>
       <ElDescriptions :column="4">
         <ElDescriptionsItem label="试卷">{{ exam.paperName }}</ElDescriptionsItem>
@@ -104,6 +105,10 @@ onMounted(loadExam)
         <ElDescriptionsItem label="证书模板">
           {{ exam.certificateTemplateName }}
         </ElDescriptionsItem>
+        <ElDescriptionsItem v-if="exam.markStartTime || exam.markEndTime" label="阅卷时间">
+          {{ formatDateTime(exam.markStartTime, '不限') }} 至
+          {{ formatDateTime(exam.markEndTime, '不限') }}
+        </ElDescriptionsItem>
       </ElDescriptions>
     </template>
   </ContentWrap>
@@ -115,6 +120,7 @@ onMounted(loadExam)
           :active="activeTab === 'candidate'"
           :examination-id="examinationId"
           :readonly="readonly"
+          :score-visible-type="exam.scoreVisibleType"
         />
       </ElTabPane>
       <ElTabPane
@@ -125,8 +131,11 @@ onMounted(loadExam)
       >
         <MonitorList
           :active="activeTab === 'monitor'"
+          :ended="exam.displayStatus === ExamExaminationDisplayStatusEnum.ENDED"
           :examination-id="examinationId"
+          :paused="exam.paused"
           :readonly="readonly"
+          @change="loadExam"
         />
       </ElTabPane>
       <ElTabPane

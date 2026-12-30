@@ -6,13 +6,14 @@ import type {
   ExamMarkRecordRespVO
 } from '@/api/exam/mark'
 
-import { getAnswerDetail, getMarkRecordList } from '@/api/exam/mark'
-import { DICT_TYPE } from '@/utils/constants'
+import { getAnswerDetail, getMarkRecordList, publishMarkAnswerScore } from '@/api/exam/mark'
+import { DICT_TYPE, ExamAnswerMarkStatusEnum, ExamScoreVisibleTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getDictLabel } from '@/utils/dict'
 import { ExamEventTimeline } from '@/views/exam/examination/components'
 import { ExamQuestionView } from '@/views/exam/question/components'
 
+import ReturnForm from '../../modules/return-form.vue'
 import AdjustForm from './adjust-form.vue'
 import RecordTimeline from './record-timeline.vue'
 
@@ -22,12 +23,24 @@ const props = defineProps<{
   answerId: number // 答卷编号
 }>()
 
+const message = useMessage()
+
 const loading = ref(true)
 const detail = ref<ExamAnswerDetailRespVO>()
 const records = ref<ExamMarkRecordRespVO[]>([])
 const adjustFormRef = ref<InstanceType<typeof AdjustForm>>()
+const returnFormRef = ref<InstanceType<typeof ReturnForm>>()
 const recordTimelineRef = ref<InstanceType<typeof RecordTimeline>>()
 const eventTimelineRef = ref<InstanceType<typeof ExamEventTimeline>>()
+const returnable = computed(
+  () => !!detail.value?.editable && detail.value.markStatus === ExamAnswerMarkStatusEnum.FINISHED
+) // 是否可以退回重阅：考试未归档，且已完成人工阅卷
+const publishable = computed(
+  () =>
+    !!detail.value?.editable &&
+    detail.value.scoreVisibleType === ExamScoreVisibleTypeEnum.MANUAL &&
+    !detail.value.scorePublished
+) // 是否可以公布成绩：考试未归档、答卷已完成，且手动公布的成绩还未公布
 
 /** 加载答卷与改分记录 */
 async function loadDetail() {
@@ -42,6 +55,20 @@ async function loadDetail() {
   } finally {
     loading.value = false
   }
+}
+
+/** 单份公布成绩 */
+async function handlePublishScore() {
+  try {
+    await message.confirm('公布后，考生可以看到本份答卷的成绩，确认公布吗？')
+  } catch {
+    return
+  }
+  // 发起公布
+  await publishMarkAnswerScore(props.answerId)
+  message.success('操作成功')
+  // 重新加载答卷
+  await loadDetail()
 }
 
 /** 大题下的试题 */
@@ -65,6 +92,22 @@ onMounted(loadDetail)
         <span class="text-18px font-bold">{{ detail.examName }}</span>
         <DictTag :type="DICT_TYPE.EXAM_ANSWER_STATUS" :value="detail.status" />
         <div class="ml-auto">
+          <ElButton
+            v-if="publishable"
+            v-hasPermi="['exam:mark:adjust']"
+            type="success"
+            @click="handlePublishScore"
+          >
+            公布成绩
+          </ElButton>
+          <ElButton
+            v-if="returnable"
+            v-hasPermi="['exam:mark:adjust']"
+            type="danger"
+            @click="returnFormRef?.open(answerId)"
+          >
+            退回重阅
+          </ElButton>
           <ElButton @click="eventTimelineRef?.open(detail)">考场记录</ElButton>
           <ElButton @click="recordTimelineRef?.open(detail.questions, records)">
             改分记录（{{ records.length }}）
@@ -162,6 +205,8 @@ onMounted(loadDetail)
 
   <!-- 改分弹窗 -->
   <AdjustForm ref="adjustFormRef" @success="loadDetail" />
+  <!-- 退回重阅弹窗 -->
+  <ReturnForm ref="returnFormRef" @success="loadDetail" />
   <!-- 改分记录弹窗 -->
   <RecordTimeline ref="recordTimelineRef" />
   <!-- 考场记录弹窗 -->

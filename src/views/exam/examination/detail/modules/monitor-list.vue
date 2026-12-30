@@ -8,6 +8,7 @@ import type {
 
 import { useDocumentVisibility, useTimeoutFn } from '@vueuse/core'
 
+import { pauseExam, resumeExam } from '@/api/exam/examination'
 import {
   forceSubmitAnswer,
   getMonitorAnswerPage,
@@ -28,6 +29,11 @@ const props = defineProps<{
   examinationId: number // 考试编号
   active: boolean // 是否正在展示
   readonly: boolean // 是否只能查看
+  paused: boolean // 考试是否已暂停
+  ended: boolean // 考试是否已截止
+}>()
+const emit = defineEmits<{
+  change: [] // 暂停或恢复考试后，需要重新加载考试
 }>()
 
 const REFRESH_INTERVAL = 15 * 1000 // 刷新间隔，单位：毫秒
@@ -35,6 +41,7 @@ const REFRESH_INTERVAL = 15 * 1000 // 刷新间隔，单位：毫秒
 const message = useMessage()
 
 const loading = ref(false)
+const pauseLoading = ref(false)
 const summary = ref<ExamMonitorSummaryRespVO>()
 const total = ref(0)
 const list = ref<ExamMonitorAnswerRespVO[]>([])
@@ -129,6 +136,29 @@ async function promptText(content: string, title: string) {
   }
 }
 
+/** 暂停或恢复考试；失败时也重新加载考试，避免其他监考已操作过，仍展示旧状态 */
+async function handlePause() {
+  const paused = props.paused
+  try {
+    await message.confirm(
+      paused
+        ? '恢复后，答题中的考生按暂停时长顺延截止时间，确认恢复考试吗？'
+        : '暂停后，考生不能开考、作答与交卷，确认暂停考试吗？'
+    )
+  } catch {
+    return
+  }
+  pauseLoading.value = true
+  try {
+    await (paused ? resumeExam(props.examinationId) : pauseExam(props.examinationId))
+    message.success('操作成功')
+  } finally {
+    pauseLoading.value = false
+    emit('change')
+  }
+  await handleRefresh()
+}
+
 /** 发送警告 */
 async function handleWarn(row: ExamMonitorAnswerRespVO) {
   const text = await promptText('警告会在 30 秒内弹出到考生的页面', `警告「${row.nickname}」`)
@@ -194,8 +224,19 @@ onBeforeUnmount(() => (unmounted = true))
       :value-style="item.danger && item.value ? { color: 'var(--el-color-danger)' } : {}"
       class="min-w-90px"
     />
-    <div class="ml-auto text-[var(--el-text-color-secondary)]">
+    <div class="ml-auto flex items-center gap-12px text-[var(--el-text-color-secondary)]">
       每 15 秒刷新，更新于 {{ formatDate(refreshTime, 'HH:mm:ss') }}
+      <!-- 暂停期间可能已过截止时间，此时仍需要恢复 -->
+      <ElButton
+        v-if="!readonly && (paused || !ended)"
+        v-hasPermi="['exam:examination:monitor']"
+        :loading="pauseLoading"
+        :type="paused ? 'success' : 'danger'"
+        @click="handlePause"
+      >
+        <Icon :icon="paused ? 'ep:video-play' : 'ep:video-pause'" class="mr-5px" />
+        {{ paused ? '恢复考试' : '暂停考试' }}
+      </ElButton>
     </div>
   </div>
   <ElForm :inline="true" :model="queryParams" label-width="68px" @submit.prevent>

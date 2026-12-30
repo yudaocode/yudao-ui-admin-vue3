@@ -24,6 +24,7 @@ export interface ExamCandidateRespVO {
   passStatus: number // 考核结果，参见 ExamPassStatusEnum 枚举
   lastAnswerId?: number // 最近一次答卷编号
   lastAnswerStatus?: number // 最近一次答卷状态，参见 ExamAnswerStatusEnum 枚举
+  lastAnswerScorePublished?: boolean // 最近一次答卷的成绩是否已公布，包含整场公布与单份公布
   switchCount?: number // 最近一次答卷的切屏次数
   extraMinutes: number // 个人加时，单位：分钟
   extraAttempts: number // 个人加考次数

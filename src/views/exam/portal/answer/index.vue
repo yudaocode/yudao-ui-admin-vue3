@@ -37,6 +37,7 @@ import AnswerWatermark from './modules/watermark.vue'
 defineOptions({ name: 'ExamPortalAnswer' })
 
 const HEARTBEAT_MS = 30 * 1000 // 心跳间隔
+const PAUSED_HEARTBEAT_MS = 10 * 1000 // 考试暂停期间的心跳间隔；更短，便于恢复后及时解锁
 const VIEW_MODE_OPTIONS = [
   { label: '单题', value: 'single' },
   { label: '整卷', value: 'all' }
@@ -55,6 +56,7 @@ const phase = ref<AnswerPhase>('loading') // 考场阶段
 const errorMessage = ref('') // 进入考场失败的原因
 const entering = ref(false) // 是否正在进入考场
 const submitting = ref(false) // 是否交卷中
+const examPaused = ref(false) // 考试是否已暂停；暂停期间锁定作答，不计时、不保存、不交卷
 const online = ref(navigator.onLine) // 网络是否正常
 const paper = ref<ExamPortalAnswerEnterRespVO>() // 考试与试题
 const currentId = ref<number>() // 当前试题编号
@@ -99,11 +101,12 @@ const {
       online.value = true
       handleState(data)
     }
-    return data.result === ExamPortalAnswerResultEnum.OK
+    // 考试暂停期间，服务器不会保存作答，保留到恢复后再保存
+    return data.result === ExamPortalAnswerResultEnum.OK && !data.paused
   }
 )
 const { flush: flushSwitch } = useSwitchMonitor(
-  () => phase.value === 'answering' && !submitting.value,
+  () => phase.value === 'answering' && !submitting.value && !examPaused.value,
   handleSwitch
 )
 useAntiCopy(
@@ -124,8 +127,12 @@ const unansweredCount = computed(
   () => questions.value.filter((question) => !answers.value[question.id]?.userAnswer.length).length
 )
 const remainingMs = computed(() => Math.max(deadline.value - now.value, 0))
-const expired = computed(() => phase.value === 'answering' && remainingMs.value === 0)
-const locked = computed(() => phase.value !== 'answering' || expired.value || submitting.value)
+const expired = computed(
+  () => phase.value === 'answering' && !examPaused.value && remainingMs.value === 0
+)
+const locked = computed(
+  () => phase.value !== 'answering' || expired.value || submitting.value || examPaused.value
+)
 const countdownText = computed(() => {
   const seconds = Math.ceil(remainingMs.value / 1000)
   return [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
@@ -148,6 +155,12 @@ const saveState = computed(() => {
       type: 'warning' as const
     }
   }
+  if (examPaused.value && dirtyCount.value > 0) {
+    return {
+      text: `${dirtyCount.value} 题已存本机`,
+      type: 'warning' as const
+    }
+  }
   if (saving.value || dirtyCount.value > 0) {
     return {
       text: '保存中',
@@ -160,12 +173,29 @@ const saveState = computed(() => {
   }
 })
 
-/** 更新考场状态：校准时钟、截止时间、切屏次数、监考通知 */
+/** 恢复定时保存；交卷中、考试暂停时不恢复 */
+function resumeSave() {
+  if (phase.value === 'answering' && !submitting.value && !examPaused.value) {
+    resume()
+  }
+}
+
+/** 更新考场状态：校准时钟、截止时间、暂停状态、切屏次数、监考通知 */
 function applyState(data: ExamPortalAnswerStateRespVO) {
   clockOffset = Number(data.serverTime) - performance.now()
   now.value = clockOffset + performance.now()
   if (data.deadlineTime) {
     deadline.value = Number(data.deadlineTime)
+  }
+  if (data.paused !== examPaused.value) {
+    examPaused.value = data.paused
+    if (data.paused) {
+      pause()
+    } else {
+      resumeSave()
+    }
+    // 按新的间隔重新安排心跳，避免恢复后迟迟没有解锁
+    scheduleHeartbeat()
   }
   switchCount.value = data.switchCount ?? switchCount.value
   maxSwitchCount.value = data.maxSwitchCount ?? maxSwitchCount.value
@@ -214,8 +244,8 @@ async function handleEnter() {
     currentId.value = currentId.value ?? data.questions?.[0]?.id
     applyState(data)
     phase.value = 'answering'
-    resume()
-    scheduleHeartbeat(HEARTBEAT_MS)
+    resumeSave()
+    scheduleHeartbeat()
   } catch (error) {
     if (unmounted) {
       return
@@ -243,14 +273,17 @@ function clearTimers() {
 }
 
 /** 安排下一次心跳 */
-function scheduleHeartbeat(delay: number) {
+function scheduleHeartbeat() {
   window.clearTimeout(heartbeatTimer)
   if (!unmounted && phase.value === 'answering') {
-    heartbeatTimer = window.setTimeout(handleHeartbeat, delay)
+    heartbeatTimer = window.setTimeout(
+      handleHeartbeat,
+      examPaused.value ? PAUSED_HEARTBEAT_MS : HEARTBEAT_MS
+    )
   }
 }
 
-/** 心跳：校准时钟、获取监考通知与补时，并补传未保存的作答与切屏 */
+/** 心跳：校准时钟、获取暂停状态、监考通知与补时，并补传未保存的作答与切屏 */
 async function handleHeartbeat() {
   window.clearTimeout(heartbeatTimer)
   const token = sessionToken
@@ -268,11 +301,11 @@ async function handleHeartbeat() {
   if (data) {
     handleState(data)
   }
-  if (data?.result === ExamPortalAnswerResultEnum.OK) {
+  if (data?.result === ExamPortalAnswerResultEnum.OK && !data.paused) {
     void flush()
     void flushSwitch()
   }
-  scheduleHeartbeat(HEARTBEAT_MS)
+  scheduleHeartbeat()
 }
 
 /** 上报切屏 */
@@ -284,7 +317,8 @@ async function handleSwitch() {
     return
   }
   handleState(data)
-  if (data.result === ExamPortalAnswerResultEnum.OK && maxSwitchCount.value > 0) {
+  // 考试暂停期间，服务器不记录切屏
+  if (data.result === ExamPortalAnswerResultEnum.OK && !data.paused && maxSwitchCount.value > 0) {
     message.warning(
       `已切屏 ${switchCount.value} 次，达到 ${maxSwitchCount.value} 次后将自动交卷，请勿离开考场`
     )
@@ -392,8 +426,8 @@ async function submit(auto: boolean) {
   try {
     // 先保存全部作答；保存失败时不交卷，避免丢失作答
     const saved = await flushAll()
-    // 等待保存期间，可能已离开考场、已交卷或被其它设备接管
-    if (unmounted || phase.value !== 'answering') {
+    // 等待保存期间，可能已离开考场、已交卷、被其它设备接管，或考试已暂停
+    if (unmounted || phase.value !== 'answering' || examPaused.value) {
       return
     }
     if (!saved) {
@@ -423,11 +457,15 @@ async function submit(auto: boolean) {
       autoSubmitCount++
       scheduleAutoSubmit(Math.min(1000 * 2 ** autoSubmitCount, HEARTBEAT_MS))
     } else if (phase.value === 'answering') {
-      // 还没有到时间，或交卷期间已补时：继续作答
-      resume()
+      // 还没有到时间，或交卷期间已补时：继续作答；考试可能刚被暂停，通过心跳同步最新状态
+      void handleHeartbeat()
     }
   } finally {
     submitting.value = false
+    // 交卷前已停止定时保存，没有交卷成功时需要恢复
+    if (!expired.value) {
+      resumeSave()
+    }
   }
 }
 
@@ -492,19 +530,21 @@ watch(expired, (value) => {
     return
   }
   window.clearTimeout(submitTimer)
-  // 自动交卷失败时，已暂停保存
-  if (phase.value === 'answering' && !submitting.value) {
-    resume()
-  }
+  // 自动交卷失败时，已停止定时保存
+  resumeSave()
 })
 
-/** 离开考场前提醒：离开后仍然计时 */
+/** 离开考场前提醒：离开后仍然计时；考试暂停时，恢复后继续计时 */
 onBeforeRouteLeave(async () => {
   if (phase.value !== 'answering') {
     return true
   }
   try {
-    await message.confirm('离开考场后仍会继续计时，是否确认离开？')
+    await message.confirm(
+      examPaused.value
+        ? '考试恢复后会继续计时，是否确认离开？'
+        : '离开考场后仍会继续计时，是否确认离开？'
+    )
     return true
   } catch {
     return false
@@ -603,10 +643,12 @@ onBeforeUnmount(() => {
         </span>
         <span
           class="min-w-96px text-center text-22px font-bold tabular-nums"
-          :class="{ 'text-[var(--el-color-danger)]': remainingMs < 5 * 60 * 1000 }"
-          :title="`截止时间：${formatDateTime(deadline)}`"
+          :class="{
+            'text-[var(--el-color-danger)]': examPaused || remainingMs < 5 * 60 * 1000
+          }"
+          :title="examPaused ? '恢复后按暂停时长顺延' : `截止时间：${formatDateTime(deadline)}`"
         >
-          {{ countdownText }}
+          {{ examPaused ? '已暂停' : countdownText }}
         </span>
         <ElButton class="!hidden max-[900px]:!inline-flex" @click="cardVisible = true">
           答题卡
@@ -636,11 +678,25 @@ onBeforeUnmount(() => {
       />
       <!-- 禁止复制时，题面不能选中；输入框内仍可以选中与编辑 -->
       <div
-        class="min-h-0 flex flex-1 gap-16px px-20px py-16px max-[900px]:p-10px"
+        class="relative min-h-0 flex flex-1 gap-16px px-20px py-16px max-[900px]:p-10px"
         :class="{
           'select-none [&_input]:select-text [&_textarea]:select-text': paper.forbidCopy
         }"
       >
+        <!-- 考试暂停：遮住试题并锁定作答，恢复后自动消失 -->
+        <div
+          v-if="examPaused"
+          aria-live="assertive"
+          class="absolute inset-0 z-10 flex items-center justify-center bg-[var(--el-mask-color)] p-20px backdrop-blur-8px"
+          role="alert"
+        >
+          <ElResult
+            class="rounded-6px bg-[var(--el-bg-color)] shadow-lg"
+            icon="warning"
+            sub-title="作答已暂时锁定，请耐心等待监考老师恢复考试。暂停期间不计时，恢复后会自动解锁。"
+            title="考试已暂停"
+          />
+        </div>
         <aside
           class="w-260px flex-none overflow-auto rounded-6px bg-[var(--el-bg-color)] p-16px max-[900px]:hidden"
         >

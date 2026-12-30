@@ -13,12 +13,15 @@ import {
   removeCandidate,
   syncCandidateList
 } from '@/api/exam/examination/candidate'
+import { publishMarkAnswerScore } from '@/api/exam/mark'
 import {
   DICT_TYPE,
+  ExamAnswerStatusEnum,
   ExamCandidateAttemptedOptions,
   ExamCandidateStatusEnum,
   ExamCandidateStatusOptions,
-  ExamPassStatusEnum
+  ExamPassStatusEnum,
+  ExamScoreVisibleTypeEnum
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
@@ -35,6 +38,7 @@ const props = defineProps<{
   active: boolean // 是否为当前页签
   examinationId: number // 考试编号
   readonly: boolean // 是否只能查看
+  scoreVisibleType: number // 成绩公布策略，参见 ExamScoreVisibleTypeEnum 枚举
 }>()
 
 const router = useRouter()
@@ -142,6 +146,25 @@ async function handleCancelViolation(row: ExamCandidateRespVO) {
   }
   // 发起解除
   await cancelCandidateViolation(row.id)
+  message.success('操作成功')
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 最近一次答卷的成绩是否已公布；答卷完成后，考生才能看到成绩 */
+function isScorePublished(row: ExamCandidateRespVO) {
+  return row.lastAnswerStatus === ExamAnswerStatusEnum.FINISHED && !!row.lastAnswerScorePublished
+}
+
+/** 单份公布成绩 */
+async function handlePublishScore(row: ExamCandidateRespVO) {
+  try {
+    await message.confirm(`公布后，「${row.nickname}」可以看到本次答卷的成绩，确认公布吗？`)
+  } catch {
+    return
+  }
+  // 发起公布
+  await publishMarkAnswerScore(row.lastAnswerId!)
   message.success('操作成功')
   // 刷新列表
   await handleRefresh()
@@ -335,7 +358,17 @@ onMounted(handleQuery)
         <DictTag :type="DICT_TYPE.EXAM_PASS_STATUS" :value="scope.row.passStatus" />
       </template>
     </ElTableColumn>
-    <ElTableColumn align="center" fixed="right" label="操作" width="200">
+    <ElTableColumn align="center" label="成绩公布" width="90">
+      <template #default="scope">
+        <ElTag
+          v-if="scope.row.lastAnswerId"
+          :type="isScorePublished(scope.row) ? 'success' : 'info'"
+        >
+          {{ isScorePublished(scope.row) ? '已公布' : '未公布' }}
+        </ElTag>
+      </template>
+    </ElTableColumn>
+    <ElTableColumn align="center" fixed="right" label="操作" width="220">
       <template #default="scope">
         <ElButton
           v-if="scope.row.lastAnswerId"
@@ -363,6 +396,19 @@ onMounted(handleQuery)
             @click="handleRemove(scope.row)"
           >
             移出
+          </ElButton>
+          <ElButton
+            v-if="
+              scoreVisibleType === ExamScoreVisibleTypeEnum.MANUAL &&
+              scope.row.lastAnswerStatus === ExamAnswerStatusEnum.FINISHED &&
+              !scope.row.lastAnswerScorePublished
+            "
+            v-hasPermi="['exam:mark:adjust']"
+            link
+            type="success"
+            @click="handlePublishScore(scope.row)"
+          >
+            公布成绩
           </ElButton>
           <ElButton
             v-if="scope.row.passStatus === ExamPassStatusEnum.VIOLATION"
