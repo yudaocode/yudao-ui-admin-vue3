@@ -9,6 +9,7 @@ export interface SurveyAnswerPageReqVO extends PageParam {
   channelCode?: string // 渠道码
   endTime?: string[] // 提交时间
   filters?: string // 题目筛选，SurveyAnswerFilterVO 数组的 JSON 字符串，最多 5 项
+  filterLogic?: string // 题目条件之间的关系，参见 SurveyAnswerFilterLogicEnum 枚举；为空时须满足全部条件
 }
 
 /** 答卷导出 Request VO */
@@ -26,8 +27,9 @@ export interface SurveyAnswerFilterVO {
   questionKey: string // 题目标识
   rowKey?: string // 矩阵行标识
   colKey?: string // 矩阵列标识
-  op: string // 比较方式：eq、like、gte、lte
-  value: string // 比较值
+  op: string // 比较方式，参见 SurveyAnswerFilterOperatorEnum 枚举
+  value?: string // 比较值，区间时为起始值；为空、不为空时不传
+  value2?: string // 区间的结束值
 }
 
 /** 测评结果 */

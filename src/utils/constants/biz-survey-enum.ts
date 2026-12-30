@@ -310,6 +310,32 @@ export const SurveyAnswerStatusEnum = {
   SCREENED: 3 // 甄别淘汰
 } as const
 
+/** 答卷题目筛选的条件关系 */
+export const SurveyAnswerFilterLogicEnum = {
+  AND: 'and', // 满足全部条件
+  OR: 'or' // 满足任一条件
+} as const
+
+export const SurveyAnswerFilterLogicOptions = [
+  { label: '满足全部条件（且）', value: SurveyAnswerFilterLogicEnum.AND },
+  { label: '满足任一条件（或）', value: SurveyAnswerFilterLogicEnum.OR }
+] // 答卷题目筛选的条件关系选项
+
+/** 答卷题目筛选的操作符 */
+export const SurveyAnswerFilterOperatorEnum = {
+  EQ: 'eq', // 等于
+  NE: 'ne', // 不等于
+  LIKE: 'like', // 包含
+  NOT_LIKE: 'not_like', // 不包含
+  GT: 'gt', // 大于
+  GTE: 'gte', // 大于等于
+  LT: 'lt', // 小于
+  LTE: 'lte', // 小于等于
+  BETWEEN: 'between', // 介于，含两端
+  IS_NULL: 'is_null', // 为空
+  NOT_NULL: 'not_null' // 不为空
+} as const
+
 /** 答卷导出格式 */
 export const SurveyAnswerExportFormatEnum = {
   EXCEL: 'excel', // Excel

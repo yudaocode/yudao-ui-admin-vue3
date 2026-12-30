@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { FilterForm } from '../utils'
 import type { SurveyAnswerPageReqVO, SurveyAnswerRespVO } from '@/api/survey/answer'
+import type { SurveyQuestion } from '@/api/survey/types'
 import type { AnswerPrintTemplate } from '@/views/survey/components/print'
 
 import {
@@ -10,7 +11,12 @@ import {
   getSurveyAnswerPage
 } from '@/api/survey/answer'
 import { TableColumnSetting } from '@/components/table'
-import { DICT_TYPE, SurveyQuestionTypeEnum, SurveyAnswerStatusEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  SurveyAnswerFilterLogicEnum,
+  SurveyAnswerStatusEnum,
+  SurveyQuestionTypeEnum
+} from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, defaultShortcuts, formatDate, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
@@ -25,7 +31,13 @@ import {
 } from '@/views/survey/utils'
 
 import { useDataContext } from '../use-data-context'
-import { isFilterComplete, isQuestionFilterSupported, toAnswerFilter } from '../utils'
+import {
+  isFilterComplete,
+  isFilterRangeReversed,
+  isQuestionFilterSupported,
+  toAnswerFilter
+} from '../utils'
+import DataAnswerCell from './answer-cell.vue'
 import DataAnswerDetail from './answer-detail.vue'
 import DataAnswerExport from './answer-export.vue'
 import DataAnswerFilter from './answer-filter.vue'
@@ -50,6 +62,13 @@ const FIXED_COLUMNS = [
   { prop: '$version', label: '版本', visible: false },
   { prop: '$remark', label: '处理备注', visible: false, exportKeys: ['$reviewRemark'] }
 ] // exportKeys 为对应的导出列，与 prop 相同时省略
+
+/** 题目列的单元格 */
+interface AnswerCell {
+  question: SurveyQuestion // 答卷所属版本的题目
+  value: unknown // 答案
+  text: string // 答案文本
+}
 
 const message = useMessage()
 const {
@@ -83,6 +102,7 @@ const queryParams = reactive({
 const appliedParams = shallowRef<SurveyAnswerPageReqVO>() // 已生效的条件，即当前列表对应的条件，用于翻页与导出
 let submittedParams: SurveyAnswerPageReqVO | undefined // 最近一次提交的条件，查询失败时用于重试
 const filterForms = ref<FilterForm[]>([])
+const filterLogic = ref<string>(SurveyAnswerFilterLogicEnum.AND)
 const focusKey = ref(preset.value?.questionKey) // 从统计跳转时固定展示的题目
 const tableRef = ref<{ clearSelection: () => void }>()
 const columnRef = ref<InstanceType<typeof TableColumnSetting>>()
@@ -114,22 +134,27 @@ const visibleExportColumns = computed(() => [
   ),
   ...questionColumns.value.filter(({ key, prop }) => isVisible(prop, key)).map(({ key }) => key)
 ]) // 当前表格可见列对应的导出列；编号列固定展示
-const answerTexts = computed(() => {
-  const result = new Map<number, Record<string, string>>()
+const answerCells = computed(() => {
+  const result = new Map<number, Record<string, AnswerCell>>()
   for (const row of list.value) {
     const schema = getSchema(row.version)
     const questionMap = schema && getQuestionMap(schema)
-    const texts: Record<string, string> = {}
+    const cells: Record<string, AnswerCell> = {}
     for (const { key, prop, rowKey } of questionColumns.value) {
       const question = questionMap?.get(key)
       if (question) {
-        texts[prop] = formatAnswer(question, readKey(row.answers, key), { rowKey, resolveArea })
+        const value = readKey(row.answers, key)
+        cells[prop] = {
+          question,
+          value,
+          text: formatAnswer(question, value, { rowKey, resolveArea })
+        }
       }
     }
-    result.set(row.id, texts)
+    result.set(row.id, cells)
   }
   return result
-})
+}) // 答卷编号 → 列 → 单元格
 const invalidatable = computed(() =>
   selection.value.filter((item) => item.status === SurveyAnswerStatusEnum.VALID)
 )
@@ -148,7 +173,8 @@ function buildParams(filters?: string): SurveyAnswerPageReqVO {
     ...queryParams,
     surveyId: surveyId.value,
     endTime: queryParams.endTime?.length ? [...queryParams.endTime] : undefined,
-    filters
+    filters,
+    filterLogic: filters ? filterLogic.value : undefined
   }
 }
 
@@ -194,6 +220,10 @@ function handleQuery() {
     message.warning('请补全或移除未填写完整的题目条件')
     return
   }
+  if (filters.some(({ form, question }) => isFilterRangeReversed(form, question!))) {
+    message.warning('题目条件的起始值不能大于结束值')
+    return
+  }
   queryParams.pageNo = 1
   clearSelection()
   submittedParams = buildParams(
@@ -212,6 +242,7 @@ function resetQuery() {
     endTime: []
   })
   filterForms.value = []
+  filterLogic.value = SurveyAnswerFilterLogicEnum.AND
   focusKey.value = undefined
   return handleQuery()
 }
@@ -360,7 +391,12 @@ onMounted(async () => {
         <ElButton @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</ElButton>
       </ElFormItem>
     </ElForm>
-    <DataAnswerFilter v-model="filterForms" :disabled="questionFilterDisabled" class="mb-12px" />
+    <DataAnswerFilter
+      v-model="filterForms"
+      v-model:logic="filterLogic"
+      :disabled="questionFilterDisabled"
+      class="mb-12px"
+    />
 
     <!-- 操作 -->
     <div class="mb-12px flex flex-wrap items-center gap-8px">
@@ -503,13 +539,17 @@ onMounted(async () => {
             v-if="isVisible(column.prop, column.key)"
             :label="column.label"
             min-width="180"
-            show-overflow-tooltip
           >
             <template #header>
               <span class="block truncate" :title="column.label">{{ column.title }}</span>
               <ElTag v-if="column.removed" type="info" size="small">已删除</ElTag>
             </template>
-            <template #default="{ row }">{{ answerTexts.get(row.id)?.[column.prop] }}</template>
+            <template #default="{ row }">
+              <DataAnswerCell
+                v-if="answerCells.get(row.id)?.[column.prop]"
+                v-bind="answerCells.get(row.id)![column.prop]"
+              />
+            </template>
           </ElTableColumn>
         </template>
         <ElTableColumn label="操作" width="150" fixed="right">

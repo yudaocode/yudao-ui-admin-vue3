@@ -5,7 +5,7 @@ import type { SurveyOption } from '@/api/survey/types'
 import type { FilterForm, FilterRule } from '../utils'
 
 import { toPlainText } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyAnswerFilterLogicOptions, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { useDataContext } from '../use-data-context'
 import {
@@ -15,6 +15,8 @@ import {
   getFilterRows,
   getFilterRule,
   getFilterValueTip,
+  isRangeFilterOp,
+  isUnaryFilterOp,
   MAX_FILTER_COUNT,
   MAX_FILTER_VALUE_LENGTH
 } from '../utils'
@@ -24,6 +26,7 @@ defineProps<{
   disabled?: boolean // 是否停用，所选状态的答卷不支持题目条件时为 true
 }>()
 const forms = defineModel<FilterForm[]>({ required: true })
+const logic = defineModel<string>('logic', { required: true }) // 条件之间的关系，参见 SurveyAnswerFilterLogicEnum 枚举
 
 const { areas, loadAreas, questions } = useDataContext()
 
@@ -57,7 +60,27 @@ function handleAdd() {
 /** 按所选的题目与列重置操作符和取值 */
 function resetRule(form: FilterForm, rule?: FilterRule) {
   form.op = rule?.ops[0] ?? ''
+  resetValue(form)
+}
+
+/** 清空取值 */
+function resetValue(form: FilterForm) {
   form.value = ''
+  form.value2 = ''
+}
+
+/** 切换操作符；单值与区间的含义不同，切换后清空取值 */
+function handleOpChange(form: FilterForm, op: string) {
+  if (isUnaryFilterOp(op) || isRangeFilterOp(op) !== isRangeFilterOp(form.op)) {
+    resetValue(form)
+  }
+  form.op = op
+}
+
+/** 选择日期区间 */
+function handleDateRangeChange(form: FilterForm, range?: null | string[]) {
+  form.value = range?.[0] ?? ''
+  form.value2 = range?.[1] ?? ''
 }
 
 /** 切换题目 */
@@ -88,6 +111,18 @@ function toPlainOptions(
 
 <template>
   <div class="flex flex-col gap-8px">
+    <div v-if="forms.length > 1" class="flex items-center gap-8px">
+      <span class="text-13px text-[var(--el-text-color-secondary)]">匹配方式</span>
+      <ElRadioGroup v-model="logic" size="small" aria-label="匹配方式">
+        <ElRadioButton
+          v-for="item in SurveyAnswerFilterLogicOptions"
+          :key="item.value"
+          :value="item.value"
+        >
+          {{ item.label }}
+        </ElRadioButton>
+      </ElRadioGroup>
+    </div>
     <div v-for="(item, index) in items" :key="index" class="flex flex-wrap items-center gap-8px">
       <ElSelect
         v-model="item.form.questionKey"
@@ -127,10 +162,10 @@ function toPlainOptions(
       </ElSelect>
       <template v-if="item.rule">
         <ElSelect
-          v-if="item.rule.ops.length > 1"
-          v-model="item.form.op"
+          :model-value="item.form.op"
           aria-label="比较方式"
           class="!w-110px"
+          @update:model-value="(op) => handleOpChange(item.form, op)"
         >
           <ElOption
             v-for="op in item.rule.ops"
@@ -139,73 +174,121 @@ function toPlainOptions(
             :value="op"
           />
         </ElSelect>
-        <span v-else class="text-13px text-[var(--el-text-color-secondary)]">
-          {{ getFilterOpLabel(item.rule.ops[0], item.rule.control) }}
-        </span>
-        <ElSelect
-          v-if="item.rule.control === 'select'"
-          v-model="item.form.value"
-          filterable
-          placeholder="选择选项"
-          aria-label="选项"
-          class="!w-220px"
-        >
-          <ElOption
-            v-for="option in item.options"
-            :key="option.key"
-            :label="option.label"
-            :value="option.key"
+        <template v-if="!isUnaryFilterOp(item.form.op)">
+          <template v-if="isRangeFilterOp(item.form.op)">
+            <ElDatePicker
+              v-if="item.rule.control === 'date'"
+              :model-value="item.form.value ? [item.form.value, item.form.value2] : []"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              :clearable="false"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              class="!w-240px"
+              @update:model-value="(range) => handleDateRangeChange(item.form, range)"
+            />
+            <template v-else-if="item.rule.control === 'time'">
+              <ElTimePicker
+                v-model="item.form.value"
+                format="HH:mm"
+                value-format="HH:mm"
+                :clearable="false"
+                placeholder="开始时间"
+                class="!w-120px"
+              />
+              <span>~</span>
+              <ElTimePicker
+                v-model="item.form.value2"
+                format="HH:mm"
+                value-format="HH:mm"
+                :clearable="false"
+                placeholder="结束时间"
+                class="!w-120px"
+              />
+            </template>
+            <template v-else>
+              <ElInput
+                v-model="item.form.value"
+                type="number"
+                placeholder="最小值"
+                aria-label="最小值"
+                class="!w-100px"
+              />
+              <span>~</span>
+              <ElInput
+                v-model="item.form.value2"
+                type="number"
+                placeholder="最大值"
+                aria-label="最大值"
+                class="!w-100px"
+              />
+            </template>
+          </template>
+          <ElSelect
+            v-else-if="item.rule.control === 'select'"
+            v-model="item.form.value"
+            filterable
+            placeholder="选择选项"
+            aria-label="选项"
+            class="!w-220px"
+          >
+            <ElOption
+              v-for="option in item.options"
+              :key="option.key"
+              :label="option.label"
+              :value="option.key"
+            />
+          </ElSelect>
+          <ElCascader
+            v-else-if="item.rule.control === 'cascader'"
+            v-model="item.form.value"
+            filterable
+            :options="item.options"
+            :props="cascaderProps"
+            placeholder="选择任意一级"
+            class="!w-220px"
           />
-        </ElSelect>
-        <ElCascader
-          v-else-if="item.rule.control === 'cascader'"
-          v-model="item.form.value"
-          filterable
-          :options="item.options"
-          :props="cascaderProps"
-          placeholder="选择任意一级"
-          class="!w-220px"
-        />
-        <ElCascader
-          v-else-if="item.rule.control === 'area'"
-          :model-value="item.form.value ? Number(item.form.value) : undefined"
-          filterable
-          :options="areaOptions"
-          :props="areaProps"
-          placeholder="选择任意一级地区"
-          class="!w-220px"
-          @update:model-value="(value) => (item.form.value = String(value ?? ''))"
-        />
-        <ElDatePicker
-          v-else-if="item.rule.control === 'date' || item.rule.control === 'booking'"
-          v-model="item.form.value"
-          type="date"
-          :value-format="item.rule.control === 'booking' ? 'YYYYMMDD' : 'YYYY-MM-DD'"
-          :clearable="false"
-          placeholder="选择日期"
-          class="!w-220px"
-        />
-        <ElTimePicker
-          v-else-if="item.rule.control === 'time'"
-          v-model="item.form.value"
-          format="HH:mm"
-          value-format="HH:mm"
-          :clearable="false"
-          placeholder="选择时间"
-          class="!w-220px"
-        />
-        <ElInput
-          v-else
-          v-model="item.form.value"
-          :type="item.rule.control === 'number' ? 'number' : 'text'"
-          :maxlength="MAX_FILTER_VALUE_LENGTH"
-          :placeholder="
-            item.rule.control === 'number' && item.question
-              ? `输入${getFilterValueTip(item.question)}`
-              : '输入内容'
-          "
-          class="!w-220px"
-        />
+          <ElCascader
+            v-else-if="item.rule.control === 'area'"
+            :model-value="item.form.value ? Number(item.form.value) : undefined"
+            filterable
+            :options="areaOptions"
+            :props="areaProps"
+            placeholder="选择任意一级地区"
+            class="!w-220px"
+            @update:model-value="(value) => (item.form.value = String(value ?? ''))"
+          />
+          <ElDatePicker
+            v-else-if="item.rule.control === 'date' || item.rule.control === 'booking'"
+            v-model="item.form.value"
+            type="date"
+            :value-format="item.rule.control === 'booking' ? 'YYYYMMDD' : 'YYYY-MM-DD'"
+            :clearable="false"
+            placeholder="选择日期"
+            class="!w-220px"
+          />
+          <ElTimePicker
+            v-else-if="item.rule.control === 'time'"
+            v-model="item.form.value"
+            format="HH:mm"
+            value-format="HH:mm"
+            :clearable="false"
+            placeholder="选择时间"
+            class="!w-220px"
+          />
+          <ElInput
+            v-else
+            v-model="item.form.value"
+            :type="item.rule.control === 'number' ? 'number' : 'text'"
+            :maxlength="MAX_FILTER_VALUE_LENGTH"
+            :placeholder="
+              item.rule.control === 'number' && item.question
+                ? `输入${getFilterValueTip(item.question)}`
+                : '输入内容'
+            "
+            class="!w-220px"
+          />
+        </template>
       </template>
       <ElButton link type="danger" @click="forms.splice(index, 1)">移除</ElButton>
     </div>
@@ -222,7 +305,7 @@ function toPlainOptions(
         <template v-if="disabled">
           作废与甄别淘汰的答卷不支持题目条件，已添加的条件会自动移除
         </template>
-        <template v-else>最多 {{ MAX_FILTER_COUNT }} 条，需同时满足；只匹配有效答卷</template>
+        <template v-else>最多 {{ MAX_FILTER_COUNT }} 条；只匹配有效答卷</template>
       </span>
     </div>
   </div>

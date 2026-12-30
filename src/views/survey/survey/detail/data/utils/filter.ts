@@ -3,6 +3,7 @@ import type { SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
 import { toPlainText } from '@/utils'
 import {
+  SurveyAnswerFilterOperatorEnum,
   SurveyAnswerStatusEnum,
   SurveyCellTypeEnum,
   SurveyQuestionTypeEnum
@@ -39,32 +40,84 @@ export interface FilterForm {
   rowKey: string // 矩阵行 Key，为空表示任意行
   colKey: string // 列、填空项、子题或选项 Key
   op: string // 操作符
-  value: string // 比较值
+  value: string // 比较值，区间时为起始值
+  value2: string // 区间的结束值
 }
 
 export const MAX_FILTER_COUNT = 5
 
 export const MAX_FILTER_VALUE_LENGTH = 128 // 更长的文本不参与筛选
 
-const OPTION_OPS = ['eq']
-const NUMBER_OPS = ['eq', 'gte', 'lte']
-const DATE_OPS = ['eq', 'gte', 'lte']
-const TEXT_OPS = ['like', 'eq']
+const EMPTY_OPS = [SurveyAnswerFilterOperatorEnum.IS_NULL, SurveyAnswerFilterOperatorEnum.NOT_NULL]
+const OPTION_OPS = [
+  SurveyAnswerFilterOperatorEnum.EQ,
+  SurveyAnswerFilterOperatorEnum.NE,
+  ...EMPTY_OPS
+]
+const NUMBER_OPS = [
+  SurveyAnswerFilterOperatorEnum.EQ,
+  SurveyAnswerFilterOperatorEnum.NE,
+  SurveyAnswerFilterOperatorEnum.GT,
+  SurveyAnswerFilterOperatorEnum.GTE,
+  SurveyAnswerFilterOperatorEnum.LT,
+  SurveyAnswerFilterOperatorEnum.LTE,
+  SurveyAnswerFilterOperatorEnum.BETWEEN,
+  ...EMPTY_OPS
+]
+const DATE_OPS = [
+  SurveyAnswerFilterOperatorEnum.EQ,
+  SurveyAnswerFilterOperatorEnum.NE,
+  SurveyAnswerFilterOperatorEnum.GTE,
+  SurveyAnswerFilterOperatorEnum.LTE,
+  SurveyAnswerFilterOperatorEnum.BETWEEN,
+  ...EMPTY_OPS
+]
+const TEXT_OPS = [
+  SurveyAnswerFilterOperatorEnum.LIKE,
+  SurveyAnswerFilterOperatorEnum.NOT_LIKE,
+  SurveyAnswerFilterOperatorEnum.EQ,
+  SurveyAnswerFilterOperatorEnum.NE,
+  ...EMPTY_OPS
+]
 
 /** 所选状态是否支持题目条件；只有有效答卷写入题目投影，其它状态按题目筛选总是没有结果 */
 export function isQuestionFilterSupported(status?: number): boolean {
   return !status || status === SurveyAnswerStatusEnum.VALID
 }
 
+/** 操作符是否不需要比较值 */
+export function isUnaryFilterOp(op: string): boolean {
+  return EMPTY_OPS.some((item) => item === op)
+}
+
+/** 操作符是否需要起止两个比较值 */
+export function isRangeFilterOp(op: string): boolean {
+  return op === SurveyAnswerFilterOperatorEnum.BETWEEN
+}
+
 /** 获取操作符名称 */
 export function getFilterOpLabel(op: string, control: FilterControl): string {
   switch (op) {
-    case 'gte':
+    case SurveyAnswerFilterOperatorEnum.NE:
+      return control === 'number' ? '不等于' : '不是'
+    case SurveyAnswerFilterOperatorEnum.GT:
+      return '大于'
+    case SurveyAnswerFilterOperatorEnum.GTE:
       return control === 'number' ? '大于等于' : '不早于'
-    case 'lte':
+    case SurveyAnswerFilterOperatorEnum.LT:
+      return '小于'
+    case SurveyAnswerFilterOperatorEnum.LTE:
       return control === 'number' ? '小于等于' : '不晚于'
-    case 'like':
+    case SurveyAnswerFilterOperatorEnum.BETWEEN:
+      return '介于'
+    case SurveyAnswerFilterOperatorEnum.LIKE:
       return '包含'
+    case SurveyAnswerFilterOperatorEnum.NOT_LIKE:
+      return '不包含'
+    case SurveyAnswerFilterOperatorEnum.IS_NULL:
+      return '为空'
+    case SurveyAnswerFilterOperatorEnum.NOT_NULL:
+      return '不为空'
     default:
       return control === 'number' ? '等于' : '是'
   }
@@ -247,35 +300,67 @@ export function createFilterForm(): FilterForm {
     rowKey: '',
     colKey: '',
     op: '',
-    value: ''
+    value: '',
+    value2: ''
   }
 }
 
 /** 条件是否填写完整 */
 export function isFilterComplete(form: FilterForm, question?: SurveyQuestion): boolean {
-  return (
-    !!question &&
-    !!form.op &&
-    form.value.trim() !== '' &&
-    (!!form.colKey || getFilterCols(question).length === 0)
-  )
+  if (!question || !form.op || (!form.colKey && getFilterCols(question).length > 0)) {
+    return false
+  }
+  if (isUnaryFilterOp(form.op)) {
+    return true
+  }
+  return form.value.trim() !== '' && (!isRangeFilterOp(form.op) || form.value2.trim() !== '')
 }
 
-/** 转为接口的筛选条件；预约按日期筛选，日期在接口中作为列标识，时段都含连接符 */
+/** 区间的起止是否倒置；日期、时间格式定长，按字符串比较 */
+export function isFilterRangeReversed(form: FilterForm, question: SurveyQuestion): boolean {
+  if (!isRangeFilterOp(form.op)) {
+    return false
+  }
+  return getFilterRule(question, form.colKey).control === 'number'
+    ? Number(form.value) > Number(form.value2)
+    : form.value > form.value2
+}
+
+/** 转为接口的预约筛选条件；预约日期在接口中作为列标识，时段都含连接符，「不是」等同于该日期没有预约 */
+function toBookingFilter(form: FilterForm): SurveyAnswerFilterVO {
+  const { op, questionKey, value } = form
+  if (isUnaryFilterOp(op)) {
+    return {
+      questionKey,
+      op
+    }
+  }
+  if (op === SurveyAnswerFilterOperatorEnum.NE) {
+    return {
+      questionKey,
+      colKey: value,
+      op: SurveyAnswerFilterOperatorEnum.IS_NULL
+    }
+  }
+  return {
+    questionKey,
+    colKey: value,
+    op: SurveyAnswerFilterOperatorEnum.LIKE,
+    value: '-'
+  }
+}
+
+/** 转为接口的筛选条件 */
 export function toAnswerFilter(form: FilterForm, question: SurveyQuestion): SurveyAnswerFilterVO {
   if (question.type === SurveyQuestionTypeEnum.BOOKING) {
-    return {
-      questionKey: form.questionKey,
-      colKey: form.value,
-      op: 'like',
-      value: '-'
-    }
+    return toBookingFilter(form)
   }
   return {
     questionKey: form.questionKey,
     rowKey: form.rowKey || undefined,
     colKey: form.colKey || undefined,
     op: form.op,
-    value: form.value.trim()
+    value: isUnaryFilterOp(form.op) ? undefined : form.value.trim(),
+    value2: isRangeFilterOp(form.op) ? form.value2.trim() : undefined
   }
 }
