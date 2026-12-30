@@ -43,10 +43,10 @@ const FIXED_COLUMNS = [
   { prop: '$channel', label: '渠道' },
   { prop: '$status', label: '状态' },
   { prop: '$duration', label: '用时' },
-  { prop: '$score', label: '测评得分' },
+  { prop: '$score', label: '测评得分', exportKeys: ['$totalScore', '$levelName'] },
   { prop: '$version', label: '版本', visible: false },
-  { prop: '$remark', label: '处理备注', visible: false }
-]
+  { prop: '$remark', label: '处理备注', visible: false, exportKeys: ['$reviewRemark'] }
+] // exportKeys 为对应的导出列，与 prop 相同时省略
 
 const message = useMessage()
 const {
@@ -104,6 +104,13 @@ const questionColumns = computed(() => {
   }))
 })
 const settingColumns = computed(() => [...FIXED_COLUMNS, ...questionColumns.value])
+const visibleExportColumns = computed(() => [
+  '$id',
+  ...FIXED_COLUMNS.filter(({ prop }) => isVisible(prop)).flatMap(
+    ({ exportKeys, prop }) => exportKeys ?? [prop]
+  ),
+  ...questionColumns.value.filter(({ key, prop }) => isVisible(prop, key)).map(({ key }) => key)
+]) // 当前表格可见列对应的导出列；编号列固定展示
 const answerTexts = computed(() => {
   const result = new Map<number, Record<string, string>>()
   for (const row of list.value) {
@@ -394,6 +401,7 @@ onMounted(async () => {
         :ids="selection.map((item) => item.id)"
         :params="appliedParams"
         :total="loading || failed ? 0 : total"
+        :visible-columns="visibleExportColumns"
       />
       <span v-if="selection.length" class="text-13px text-[var(--el-text-color-secondary)]">
         已选 {{ selection.length }} 份

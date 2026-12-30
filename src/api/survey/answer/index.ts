@@ -13,7 +13,12 @@ export interface SurveyAnswerPageReqVO extends PageParam {
 
 /** 答卷导出 Request VO */
 export interface SurveyAnswerExportReqVO extends SurveyAnswerPageReqVO {
+  format?: string // 导出格式，参见 SurveyAnswerExportFormatEnum 枚举，不含仅导出附件
+  ids?: number[] // 答卷编号数组，最多 500 份；为空时按筛选条件导出
+  columns?: string[] // 导出列，固定列如 $id，题目列为题目标识；为空时导出全部列
   expandMultiple?: boolean // 多选题是否按选项展开为 0、1 列
+  exportScore?: boolean // 是否按选项分值导出
+  attachmentNameTemplate?: string // 附件命名模板，为空时使用默认命名
 }
 
 /** 答卷题目筛选条件 */
@@ -149,20 +154,29 @@ export const deleteSurveyAnswer = async (id: number) => {
   return await request.delete<boolean>({ url: '/survey/answer/delete?id=' + id })
 }
 
-/** 导出答卷 Excel */
-export const exportSurveyAnswer = async (params: SurveyAnswerExportReqVO) => {
+/** 导出答卷 */
+export const exportSurveyAnswerData = async (data: SurveyAnswerExportReqVO) => {
   return await request.download<Blob>({
-    url: '/survey/answer/export-excel',
-    params,
+    url: '/survey/answer/export',
+    method: 'POST',
+    data,
     timeout: 600000
   })
 }
 
 /** 导出答卷附件 */
-export const exportSurveyAnswerAttachment = async (surveyId: number, ids?: number[]) => {
+export const exportSurveyAnswerAttachment = async (
+  surveyId: number,
+  ids?: number[],
+  attachmentNameTemplate?: string
+) => {
   return await request.download<Blob>({
     url: '/survey/answer/export-attachment',
-    params: { surveyId, ids: ids?.length ? ids.join(',') : undefined },
+    params: {
+      surveyId,
+      ids: ids?.length ? ids.join(',') : undefined,
+      attachmentNameTemplate
+    },
     timeout: 600000
   })
 }
