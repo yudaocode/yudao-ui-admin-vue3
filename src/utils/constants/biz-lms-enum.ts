@@ -156,6 +156,28 @@ export const LMS_CERTIFICATE_VERIFY_STATUS_MAP: Record<
   [LmsCertificateStatusEnum.REVOKED]: { icon: 'error', title: '证书已撤销' } // 已撤销
 } // LMS 证书验真状态的图标与标题；验真页免登录，不加载字典，所以在这里枚举
 
+/** LMS 选课风险类型 */
+export const LmsEnrollmentRiskTypeEnum = {
+  SILENT: 1, // 静默未学
+  OVERDUE: 2, // 已逾期
+  EXPIRING: 3 // 临期预警
+} as const
+
+export const LmsEnrollmentRiskTypeOptions = [
+  { label: '静默未学', value: LmsEnrollmentRiskTypeEnum.SILENT, tagType: 'info' }, // 超过静默阈值天数未学习
+  { label: '已逾期', value: LmsEnrollmentRiskTypeEnum.OVERDUE, tagType: 'danger' }, // 已过截止时间仍未完课
+  { label: '临期预警', value: LmsEnrollmentRiskTypeEnum.EXPIRING, tagType: 'warning' } // 3 日内到期仍未完课
+] as const // LMS 选课风险类型的选项，tagType 为风险标签颜色
+
+export const LMS_ENROLLMENT_RISK_ALL_OPTION = { label: '全部风险', value: 0 } // LMS 风险名单筛选的「全部风险」选项，0 表示不限风险类型
+
+export const LmsEnrollmentSilentDaysOptions = [
+  { label: '3 天未学', value: 3 },
+  { label: '7 天未学', value: 7 }, // 默认阈值
+  { label: '14 天未学', value: 14 },
+  { label: '30 天未学', value: 30 }
+] as const // LMS 静默未学阈值的选项，取值为未学习天数
+
 /** LMS 选课状态 */
 export const LmsEnrollmentStatusEnum = {
   NOT_STARTED: 0, // 未开始

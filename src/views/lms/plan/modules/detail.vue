@@ -5,6 +5,8 @@ import type { LmsPlanRespVO } from '@/api/lms/plan'
 import { getPlan } from '@/api/lms/plan'
 import { DICT_TYPE, LmsPlanJoinModeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
+import { EnrollmentFunnelPanel } from '@/views/lms/study/components'
 
 import PlanCourse from './course.vue'
 import PlanSchedule from './schedule.vue'
@@ -130,6 +132,14 @@ defineExpose({ open })
         </ElTabPane>
         <ElTabPane label="排课" lazy name="schedule">
           <PlanSchedule :plan="detailData" @change="handleChange" />
+        </ElTabPane>
+        <ElTabPane
+          v-if="checkPermi(['lms:study-archive:query'])"
+          label="完课漏斗"
+          lazy
+          name="funnel"
+        >
+          <EnrollmentFunnelPanel :fixed-plan-id="detailData.id" :show-actions="false" />
         </ElTabPane>
       </ElTabs>
     </div>

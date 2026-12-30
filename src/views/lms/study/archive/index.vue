@@ -18,7 +18,7 @@ import download from '@/utils/download'
 import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { CourseSelect } from '@/views/lms/course/components'
-import { AssignCourseForm } from '@/views/lms/study/components'
+import { AssignCourseForm, EnrollmentFunnelPanel } from '@/views/lms/study/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
 import DeadlineForm from './modules/deadline-form.vue'
@@ -32,7 +32,9 @@ defineOptions({ name: 'LmsStudyArchive' })
 const message = useMessage()
 const route = useRoute()
 
-const activeTab = ref('enrollment') // 当前标签页：enrollment 选课记录，lesson 观看明细，matrix 进度矩阵
+const activeTab = ref('enrollment') // 当前标签页：enrollment 选课记录，lesson 观看明细，matrix 进度矩阵，funnel 完课漏斗
+const funnelCourseId = ref<number>() // 完课漏斗的初始课程，来自路由
+const funnelPlanId = ref<number>() // 完课漏斗的初始培训计划，来自路由
 const loading = ref(true)
 const exportLoading = ref(false)
 const total = ref(0)
@@ -53,6 +55,7 @@ const recordDialogRef = ref<InstanceType<typeof LessonRecordDialog>>()
 const userSummaryRef = ref<InstanceType<typeof UserSummaryDialog>>()
 const lessonTabRef = ref<InstanceType<typeof LessonRecordTab>>()
 const matrixTabRef = ref<InstanceType<typeof DeptMatrixTab>>()
+const funnelTabRef = ref<InstanceType<typeof EnrollmentFunnelPanel>>()
 const assignFormRef = ref<InstanceType<typeof AssignCourseForm>>()
 const deadlineFormRef = ref<InstanceType<typeof DeadlineForm>>()
 
@@ -95,13 +98,23 @@ async function handleSummarySuccess() {
   await Promise.all([
     handleRefresh(),
     lessonTabRef.value?.handleRefresh(),
-    matrixTabRef.value?.handleRefresh()
+    matrixTabRef.value?.handleRefresh(),
+    funnelTabRef.value?.handleRefresh()
   ])
 }
 
-/** 课时学习明细中核销或重置后，刷新选课记录与进度矩阵 */
+/** 课时学习明细中核销或重置后，刷新选课记录、进度矩阵与完课漏斗 */
 async function handleRecordSuccess() {
-  await Promise.all([handleRefresh(), matrixTabRef.value?.handleRefresh()])
+  await Promise.all([
+    handleRefresh(),
+    matrixTabRef.value?.handleRefresh(),
+    funnelTabRef.value?.handleRefresh()
+  ])
+}
+
+/** 修改截止时间后，刷新选课记录与完课漏斗 */
+async function handleDeadlineSuccess() {
+  await Promise.all([handleRefresh(), funnelTabRef.value?.handleRefresh()])
 }
 
 /** 指派学员，默认带上当前筛选的课程 */
@@ -169,10 +182,26 @@ async function handleIssue(row: LmsEnrollmentRespVO) {
   message.success('补发成功')
 }
 
-/** 从课程列表直达时，按路由中的课程筛选选课记录；缓存页面离开时路由变化不处理 */
-async function handleRouteCourse() {
+/** 路由要求打开完课漏斗时，切到漏斗标签页并按路由中的课程、计划筛选；返回是否已处理 */
+function applyFunnelRoute() {
+  if (route.query.tab !== 'funnel') {
+    return false
+  }
+  funnelCourseId.value = parseId(route.query.courseId)
+  funnelPlanId.value = parseId(route.query.planId)
+  activeTab.value = 'funnel'
+  // 漏斗标签页已渲染时直接切换筛选；首次渲染时由初始课程、计划查询
+  funnelTabRef.value?.setScope(funnelCourseId.value, funnelPlanId.value)
+  return true
+}
+
+/** 从课程列表直达时，按路由中的课程筛选选课记录或打开完课漏斗；缓存页面离开时路由变化不处理 */
+async function handleRouteQuery() {
+  if (route.name !== 'LmsStudyArchive' || applyFunnelRoute()) {
+    return
+  }
   const courseId = parseId(route.query.courseId)
-  if (route.name !== 'LmsStudyArchive' || !courseId) {
+  if (!courseId) {
     return
   }
   queryParams.courseId = courseId
@@ -180,12 +209,17 @@ async function handleRouteCourse() {
   await handleQuery()
 }
 
-/** 路由中的课程变化时，重新筛选 */
-watch(() => route.query.courseId, handleRouteCourse)
+/** 路由中的标签页、课程或计划变化时，重新筛选 */
+watch(
+  [() => route.query.tab, () => route.query.courseId, () => route.query.planId],
+  handleRouteQuery
+)
 
 /** 初始化 */
 onMounted(async () => {
-  queryParams.courseId = parseId(route.query.courseId)
+  if (!applyFunnelRoute()) {
+    queryParams.courseId = parseId(route.query.courseId)
+  }
   await handleQuery()
 })
 </script>
@@ -439,6 +473,17 @@ onMounted(async () => {
           @user-summary="handleUserSummary"
         />
       </ElTabPane>
+      <!-- 完课漏斗与风险 -->
+      <ElTabPane label="完课漏斗与风险" lazy name="funnel">
+        <EnrollmentFunnelPanel
+          ref="funnelTabRef"
+          :initial-course-id="funnelCourseId"
+          :initial-plan-id="funnelPlanId"
+          @deadline="handleDeadline"
+          @lesson-detail="handleDetail"
+          @user-summary="handleUserSummary"
+        />
+      </ElTabPane>
     </ElTabs>
   </ContentWrap>
 
@@ -449,5 +494,5 @@ onMounted(async () => {
   <!-- 表单弹窗：指派学员 -->
   <AssignCourseForm ref="assignFormRef" @success="handleRefresh" />
   <!-- 表单弹窗：修改学习截止时间 -->
-  <DeadlineForm ref="deadlineFormRef" @success="handleRefresh" />
+  <DeadlineForm ref="deadlineFormRef" @success="handleDeadlineSuccess" />
 </template>

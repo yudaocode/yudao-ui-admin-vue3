@@ -109,6 +109,7 @@ async function handleUpdateStatus(row: LmsCourseRespVO) {
 
 /** 分发「更多」下拉里的行操作 */
 function handleCommand(command: string, row: LmsCourseRespVO) {
+  // TODO @AI：一般 command 会 handle 开头么？agents md 定下规范噢；
   switch (command) {
     case 'handleCopy':
       return handleCopy(row)
@@ -116,6 +117,8 @@ function handleCommand(command: string, row: LmsCourseRespVO) {
       return handleDelete(row.id)
     case 'handleArchive':
       return handleArchive(row.id)
+    case 'handleFunnel':
+      return handleFunnel(row.id)
     case 'handleAssign':
       return assignFormRef.value?.open(row.id)
     default:
@@ -138,6 +141,11 @@ async function handleCopy(row: LmsCourseRespVO) {
 /** 查看课程的学习数据：跳转学习档案并按课程筛选 */
 function handleArchive(courseId: number) {
   return push({ name: 'LmsStudyArchive', query: { courseId } })
+}
+
+/** 查看课程的完课漏斗：跳转学习档案的完课漏斗标签页并按课程筛选 */
+function handleFunnel(courseId: number) {
+  return push({ name: 'LmsStudyArchive', query: { tab: 'funnel', courseId } })
 }
 
 /** 是否处于即将上线预告中：已发布、勾选预告，且未设置上架时间或未到上架时间 */
@@ -353,6 +361,12 @@ onMounted(handleQuery)
                         command="handleArchive"
                       >
                         <Icon icon="ep:data-analysis" />学习数据
+                      </ElDropdownItem>
+                      <ElDropdownItem
+                        v-if="checkPermi(['lms:study-archive:query'])"
+                        command="handleFunnel"
+                      >
+                        <Icon icon="ep:filter" />完课漏斗
                       </ElDropdownItem>
                       <ElDropdownItem
                         v-if="
