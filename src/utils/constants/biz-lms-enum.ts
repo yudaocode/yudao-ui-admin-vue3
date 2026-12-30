@@ -174,3 +174,11 @@ export const LmsCreditViewOptions = [
   { label: '个人汇总', value: 'user' }, // 按学员汇总年度学分
   { label: '学分流水', value: 'record' } // 逐条学分流水
 ] as const // LMS 学分记录页的视图选项
+
+export const LmsNoteColorOptions = [
+  { label: '黄色', value: 'yellow', color: '#f5c400', background: '#fff3bf' }, // 默认颜色
+  { label: '绿色', value: 'green', color: '#52c41a', background: '#dcf5d0' },
+  { label: '蓝色', value: 'blue', color: '#409eff', background: '#d9ecff' },
+  { label: '粉色', value: 'pink', color: '#eb2f96', background: '#ffdcec' },
+  { label: '紫色', value: 'purple', color: '#9254de', background: '#ece0ff' }
+] as const // LMS 学习笔记高亮颜色的选项；color 为圆点与摘录竖线颜色，background 为高亮底色，需与课时查看器中的高亮样式保持一致

@@ -6,6 +6,7 @@ import type {
   LmsPortalLearnRespVO,
   LmsPortalLessonRespVO
 } from '@/api/lms/portal/learn'
+import type { LmsPortalNoteRespVO } from '@/api/lms/portal/note'
 
 import { useIntervalFn } from '@vueuse/core'
 
@@ -17,6 +18,7 @@ import {
   recordAttachmentDownload,
   sendHeartbeat
 } from '@/api/lms/portal/learn'
+import { createNote, getNoteList } from '@/api/lms/portal/note'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
 import { DICT_TYPE, LmsEnrollmentStatusEnum, LmsLessonTypeEnum } from '@/utils/constants'
@@ -27,6 +29,7 @@ import { LessonViewer } from '@/views/lms/course/components'
 
 import FinishCard from './modules/finish-card.vue'
 import HomeworkPanel from './modules/homework-panel.vue'
+import NotePanel from './modules/note-panel.vue'
 import QaPanel from './modules/qa-panel.vue'
 
 defineOptions({ name: 'LmsPortalLearn' })
@@ -395,6 +398,75 @@ function handleDownloadAttachment(file: LmsFileRespVO) {
   recordAttachmentDownload({ enrollmentId, url: file.url }).catch(() => undefined)
 }
 
+// ========== 学习笔记与划词高亮 ==========
+
+const courseNotes = ref<LmsPortalNoteRespVO[]>([]) // 本人在本课程的全部笔记
+const activeNoteId = ref<number>() // 点击正文高亮时定位的笔记编号
+const viewerRef = ref<InstanceType<typeof LessonViewer>>()
+const notePanelRef = ref<InstanceType<typeof NotePanel>>()
+
+const lessonHighlights = computed(() =>
+  courseNotes.value.filter((item) => item.lessonId === lesson.value?.id && item.quoteText)
+) // 当前课时正文中的划词高亮
+
+/** 加载全课笔记；试学不加载 */
+async function loadNotes() {
+  if (!learn.value || learn.value.preview) {
+    return
+  }
+  courseNotes.value = await getNoteList(learn.value.courseId)
+}
+
+/** 读取当前播放位置，供笔记关联时间点 */
+function getViewerTime() {
+  return viewerRef.value?.getCurrentTime() ?? 0
+}
+
+/** 划词新增高亮；需要记笔记时，带上摘录切到笔记面板 */
+async function handleHighlightCreate(payload: {
+  quoteText: string
+  color: string
+  withNote: boolean
+}) {
+  const id = lesson.value?.id
+  if (!enrollmentId || !id) {
+    return
+  }
+  if (payload.withNote) {
+    activeTab.value = 'note'
+    await notePanelRef.value?.startQuoteDraft(payload.quoteText, payload.color)
+    return
+  }
+  await createNote({
+    enrollmentId,
+    lessonId: id,
+    quoteText: payload.quoteText,
+    color: payload.color
+  })
+  message.success('已添加高亮')
+  await loadNotes()
+}
+
+/** 点击正文高亮，切到笔记面板并定位对应笔记 */
+async function handleHighlightClick(noteId: number) {
+  activeTab.value = 'note'
+  activeNoteId.value = noteId
+  await nextTick()
+  await notePanelRef.value?.locateNote(noteId)
+}
+
+/** 笔记时间点回跳；其他课时的笔记，先切换课时再从该位置起播 */
+async function handleNoteSeek(seconds: number, noteLessonId: number) {
+  if (noteLessonId === lessonId.value) {
+    viewerRef.value?.seekTo(seconds)
+    return
+  }
+  await handleSelect(noteLessonId)
+  if (lesson.value?.id === noteLessonId) {
+    lesson.value.lastPosition = seconds
+  }
+}
+
 /** 关闭当前标签页并返回来源页；直接打开链接、没有来源页时，进入有权限的学习中心页面 */
 function handleClose() {
   delView(unref(currentRoute))
@@ -420,7 +492,7 @@ onMounted(async () => {
     return
   }
   await getDetail()
-  await selectStartLesson()
+  await Promise.all([selectStartLesson(), loadNotes()])
 })
 onBeforeUnmount(() => {
   unmounted = true
@@ -504,10 +576,13 @@ onBeforeUnmount(() => {
             </div>
             <LessonViewer
               :key="lesson.id"
+              ref="viewerRef"
               :allow-drag="learn?.allowDrag"
               :allow-speed="learn?.allowSpeed"
               :autoplay="autoPlayNext"
               :content="lesson.content"
+              :enable-highlight="!learn?.preview"
+              :highlights="lessonHighlights"
               :name="lesson.name"
               :reached-position="lesson.maxWatchedPosition"
               :start-position="lesson.lastPosition"
@@ -517,6 +592,8 @@ onBeforeUnmount(() => {
               enable-pdf-resume
               single-play
               @ended="handleMediaEnded"
+              @highlight-click="handleHighlightClick"
+              @highlight-create="handleHighlightCreate"
               @pause="flushProgress()"
               @pdf-page="handlePdfPageChange"
               @play="handlePlay"
@@ -590,6 +667,26 @@ onBeforeUnmount(() => {
               @download="handleDownloadAttachment"
             />
             <ElEmpty v-else :image-size="60" description="暂无附件" />
+          </ElTabPane>
+          <ElTabPane label="我的笔记" name="note">
+            <!-- 试学不记笔记，数据与真实学员隔离 -->
+            <ElEmpty
+              v-if="learn.preview"
+              :image-size="64"
+              description="学员视角试学模式不支持记笔记"
+            />
+            <NotePanel
+              v-else
+              ref="notePanelRef"
+              :active-note-id="activeNoteId"
+              :enrollment-id="enrollmentId"
+              :get-current-time="getViewerTime"
+              :is-media="isMedia"
+              :lesson-id="lessonId"
+              :notes="courseNotes"
+              @refresh="loadNotes"
+              @seek="handleNoteSeek"
+            />
           </ElTabPane>
         </ElTabs>
       </ContentWrap>
