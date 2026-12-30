@@ -11,7 +11,8 @@ import {
   SurveyIpLimitPeriodEnum,
   SurveyStatusEnum,
   SurveyResultTypeEnum,
-  SurveyRespondentScopeEnum
+  SurveyRespondentScopeEnum,
+  SurveyWeekdayOptions
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { isUrl } from '@/utils/validator'
@@ -23,7 +24,9 @@ import {
   applyIpLimit,
   applyResultTypeDefaults,
   isIdentifiedAccessMode,
-  MAX_LIMIT_COUNT
+  MAX_ANSWER_TIME_LIMIT,
+  MAX_LIMIT_COUNT,
+  MAX_MIN_ANSWER_DURATION
 } from './collect-form'
 
 defineOptions({ name: 'SurveySettingCollect' })
@@ -82,6 +85,33 @@ const formRules = computed<FormRules>(() => ({
   accessMode: [{ required: true, message: '填写身份不能为空', trigger: 'change' }],
   endTime: [{ validator: validateEndTime, trigger: 'change' }],
   maxAnswerCount: [{ validator: validateMaxAnswerCount, trigger: 'change' }],
+  'collect.dailyStartTime': [
+    {
+      validator: (_rule, _value, callback) => {
+        const { dailyEndTime, dailyStartTime } = formData.value.collect
+        if (!dailyStartTime && !dailyEndTime) {
+          callback()
+        } else if (!dailyStartTime || !dailyEndTime) {
+          callback(new Error('开始与结束时间须同时设置，或同时留空'))
+        } else {
+          callback(
+            dailyStartTime < dailyEndTime ? undefined : new Error('结束时间必须晚于开始时间')
+          )
+        }
+      },
+      trigger: 'change'
+    }
+  ],
+  'collect.minAnswerDuration': [
+    {
+      validator: (_rule, value, callback) => {
+        const { answerTimeLimit } = formData.value.collect
+        const invalid = value && answerTimeLimit && value >= answerTimeLimit * 60
+        callback(invalid ? new Error('最短答题时长必须小于答题限时') : undefined)
+      },
+      trigger: 'change'
+    }
+  ],
   'collect.password': [{ validator: validatePassword, trigger: 'blur' }],
   'collect.redirectUrl': [{ validator: validateRedirectUrl, trigger: 'blur' }]
 }))
@@ -102,6 +132,7 @@ function buildForm(data: SurveySettingRespVO) {
       ownerMailEnabled: Boolean(collect.ownerMailEnabled),
       tempSaveEnabled: Boolean(collect.tempSaveEnabled),
       fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
+      allowedWeekdays: collect.allowedWeekdays ?? [], // 空表示每天，多选框组需要数组
       password: ''
     }
   }
@@ -271,6 +302,78 @@ async function handleSave() {
           class="!w-320px"
         />
       </ElFormItem>
+      <ElFormItem prop="collect.allowedWeekdays">
+        <template #label>
+          <Tooltip title="开放星期" message="只在选中的星期可以填写，不选表示每天开放" />
+        </template>
+        <ElCheckboxGroup v-model="formData.collect.allowedWeekdays">
+          <ElCheckbox
+            v-for="item in SurveyWeekdayOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </ElCheckboxGroup>
+      </ElFormItem>
+      <ElFormItem prop="collect.dailyStartTime">
+        <template #label>
+          <Tooltip title="每日可填时段" message="只在每天的该时段内可以打开和提交，留空表示全天" />
+        </template>
+        <ElTimePicker
+          v-model="formData.collect.dailyStartTime"
+          format="HH:mm"
+          value-format="HH:mm"
+          placeholder="开始时间"
+          class="!w-145px"
+        />
+        <span class="mx-10px">至</span>
+        <ElTimePicker
+          v-model="formData.collect.dailyEndTime"
+          format="HH:mm"
+          value-format="HH:mm"
+          placeholder="结束时间"
+          class="!w-145px"
+        />
+      </ElFormItem>
+      <ElFormItem prop="collect.answerTimeLimit">
+        <template #label>
+          <Tooltip
+            title="答题限时"
+            :message="`单位：分钟，可填 1 至 ${MAX_ANSWER_TIME_LIMIT}，留空表示不限时；倒计时结束将自动提交已作答内容`"
+          />
+        </template>
+        <ElInputNumber
+          v-model="formData.collect.answerTimeLimit"
+          :min="1"
+          :max="MAX_ANSWER_TIME_LIMIT"
+          :precision="0"
+          :value-on-clear="null"
+          controls-position="right"
+          placeholder="不限时"
+          class="!w-160px"
+          @change="formRef?.validateField('collect.minAnswerDuration', () => undefined)"
+        />
+        <span class="ml-8px">分钟</span>
+      </ElFormItem>
+      <ElFormItem prop="collect.minAnswerDuration">
+        <template #label>
+          <Tooltip
+            title="最短答题时长"
+            :message="`单位：秒，可填 1 至 ${MAX_MIN_ANSWER_DURATION}，留空表示不限；作答时长不足时禁止提交，防止敷衍秒交`"
+          />
+        </template>
+        <ElInputNumber
+          v-model="formData.collect.minAnswerDuration"
+          :min="1"
+          :max="MAX_MIN_ANSWER_DURATION"
+          :precision="0"
+          :value-on-clear="null"
+          controls-position="right"
+          placeholder="不限"
+          class="!w-160px"
+        />
+        <span class="ml-8px">秒</span>
+      </ElFormItem>
       <ElFormItem label="回收上限" prop="maxAnswerCount">
         <ElInputNumber
           v-model="formData.maxAnswerCount"
@@ -291,7 +394,7 @@ async function handleSave() {
           v-model="formData.collect.closedMessage"
           maxlength="200"
           show-word-limit
-          placeholder="暂停、到期或收满后展示给填写者的文字"
+          placeholder="暂停、到期、收满或不在可填写时段时，展示给填写者的文字"
         />
       </ElFormItem>
 

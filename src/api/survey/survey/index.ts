@@ -169,6 +169,11 @@ export interface SurveySettingCollectVO {
   ownerMailEnabled: boolean // 是否邮件通知负责人
   tempSaveEnabled: boolean // 是否允许云端暂存续填
   fillLastAnswer: boolean // 再次填写时，是否自动回填上次提交的答卷
+  answerTimeLimit?: number | null // 答题限时，单位分钟，空表示不限时
+  minAnswerDuration?: number | null // 最短答题时长，单位秒，空表示不限
+  allowedWeekdays?: number[] | null // 每周可填的星期，1 至 7 对应周一至周日，空表示每天可填
+  dailyStartTime?: string | null // 每日可填的开始时间，HH:mm 格式，空表示全天可填
+  dailyEndTime?: string | null // 每日可填的结束时间，HH:mm 格式，空表示全天可填
 }
 
 /** 投放渠道 */

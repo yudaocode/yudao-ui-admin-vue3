@@ -46,6 +46,7 @@ export interface SurveyShareSubmitReqVO extends SurveyShareGateReqVO {
   channelCode?: string // 渠道码
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
+  autoSubmit?: boolean // 是否为答题限时结束后的自动提交
   captchaVerification?: string // 滑块验证凭证
 }
 

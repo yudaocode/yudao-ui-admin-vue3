@@ -14,6 +14,7 @@ import { getAreaTree } from '@/api/system/area'
 import { useUserStore } from '@/store/modules/user'
 import { generateUUID, parseId } from '@/utils'
 import {
+  SurveyCountdownBar,
   SurveyPageShell,
   SurveyRestoredTip,
   SurveySubmitResult,
@@ -91,11 +92,28 @@ async function refreshForm() {
   message.warning('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
 }
 
-/** 提交答卷 */
+/** 提交前校验最短答题时长 */
 async function handleSubmit(data: SurveyAnswers) {
+  if (!fill.validateDuration(data)) {
+    return
+  }
+  await submit(data)
+}
+
+/** 答题时间到，自动提交已填内容，不要求答完 */
+async function handleTimeout() {
+  message.warning('答题时间已到，正在自动提交')
+  await submit(rendererRef.value?.getAnswers() ?? answers.value, true)
+}
+
+/** 提交答卷 */
+async function submit(data: SurveyAnswers, autoSubmit = false) {
   submitting.value = true
   try {
-    result.value = await submitPortalAnswer({ surveyId: id!, ...fill.getSubmitData(data) })
+    result.value = await submitPortalAnswer({
+      surveyId: id!,
+      ...fill.getSubmitData(data, autoSubmit)
+    })
     fill.finish()
   } catch {
     // 失败原因已由请求层提示
@@ -156,6 +174,13 @@ onMounted(loadForm)
       </SurveySubmitResult>
     </SurveyPageShell>
     <SurveyPageShell v-else-if="form" embedded :survey-style="form.schema.style">
+      <SurveyCountdownBar
+        v-if="form.answerTimeLimit"
+        :limit="form.answerTimeLimit"
+        :get-duration="fill.getDuration"
+        :busy="submitting || savingDraft"
+        @timeout="handleTimeout"
+      />
       <SurveyRestoredTip
         v-if="restored"
         :source="restoredSource"
@@ -165,6 +190,7 @@ onMounted(loadForm)
       <SurveyRenderer
         ref="rendererRef"
         :key="rendererKey"
+        :class="{ 'scroll-mt-40px': form.answerTimeLimit }"
         mode="fill"
         :schema="form.schema"
         :model-value="answers"

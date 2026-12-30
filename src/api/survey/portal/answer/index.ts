@@ -17,6 +17,7 @@ export interface SurveyPortalSubmitReqVO {
   answers: SurveyAnswers // 答案
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
+  autoSubmit?: boolean // 是否为答题限时结束后的自动提交
 }
 
 /** 我的问卷草稿暂存 Request VO */

@@ -8,7 +8,7 @@ import dayjs from 'dayjs'
 
 import { createSurveyBookingQuotaList } from '@/api/survey/survey/option-quota'
 import { cloneDeep } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyQuestionTypeEnum, SurveyWeekdayOptions } from '@/utils/constants'
 
 import { useSettingContext } from '../../use-setting-context'
 
@@ -17,15 +17,6 @@ const emit = defineEmits<{ success: [] }>()
 
 const MAX_SLOTS_PER_REQUEST = 1000 // 单次生成上限
 const MAX_SLOTS_PER_QUESTION = 2000 // 单题累计上限
-const WEEKDAYS = [
-  { label: '周一', value: 1 },
-  { label: '周二', value: 2 },
-  { label: '周三', value: 3 },
-  { label: '周四', value: 4 },
-  { label: '周五', value: 5 },
-  { label: '周六', value: 6 },
-  { label: '周日', value: 7 }
-]
 
 const message = useMessage()
 const { questions, readonly, setting } = useSettingContext()
@@ -200,7 +191,7 @@ defineExpose({ open })
       <ElFormItem label="星期" prop="weekdays">
         <ElCheckboxGroup v-model="formData.weekdays">
           <ElCheckbox
-            v-for="item in WEEKDAYS"
+            v-for="item in SurveyWeekdayOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"

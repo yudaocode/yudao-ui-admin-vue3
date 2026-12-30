@@ -3,7 +3,7 @@ import type { SurveyAnswers, SurveyFormRespVO, SurveySchema } from '@/api/survey
 import { useDebounceFn, useEventListener } from '@vueuse/core'
 
 import { SurveyDraftSourceEnum } from '@/utils/constants'
-import { isEmptyValue, parseSchema } from '@/views/survey/components/schema'
+import { evaluateLogic, isEmptyValue, parseSchema } from '@/views/survey/components/schema'
 import {
   createClientAnswerId,
   readDraft,
@@ -17,6 +17,8 @@ const SAVE_DELAY = 500 // 停止输入后保存草稿的延迟，毫秒
 
 /** 填写过程：表单、答案、草稿恢复与作答用时，公开填写与员工填写共用 */
 export function useFill() {
+  const message = useMessage()
+
   const form = shallowRef<SurveyFormRespVO>()
   const answers = shallowRef<SurveyAnswers>({})
   const restoredSource = ref<'' | 'cloud' | 'last_answer' | 'local'>('') // 已填内容的恢复来源，空表示没有恢复
@@ -27,21 +29,22 @@ export function useFill() {
   let clientAnswerId = ''
   let baseDuration = 0 // 之前累计的作答秒数
   let startedAt = 0
+  let finished = false // 是否已提交，之后不再保存草稿
 
   /** 获取累计作答秒数 */
   function getDuration(): number {
     return baseDuration + Math.max(0, Math.round((Date.now() - startedAt) / 1000))
   }
 
-  /** 立即保存草稿到本机 */
+  /** 立即保存草稿到本机；答题限时的问卷还没作答时，只保存用时，避免刷新页面后重新计时 */
   function saveDraft() {
-    if (!form.value || !dirty.value) {
+    if (!form.value || finished || (!dirty.value && !form.value.answerTimeLimit)) {
       return
     }
     writeDraft(draftKey, {
       clientAnswerId,
       version: form.value.version,
-      answers: removeSensitiveAnswers(form.value.schema, answers.value),
+      answers: dirty.value ? removeSensitiveAnswers(form.value.schema, answers.value) : {},
       duration: getDuration(),
       savedAt: Date.now()
     })
@@ -56,6 +59,7 @@ export function useFill() {
     startedAt = Date.now()
     restoredSource.value = ''
     dirty.value = false
+    finished = false
   }
 
   /** 恢复已填内容：依次取云端草稿、本机草稿、上次提交的答卷 */
@@ -66,6 +70,10 @@ export function useFill() {
     if (prefilled && data.draftSource === SurveyDraftSourceEnum.DRAFT) {
       answers.value = prefill
       baseDuration = data.draftDuration || 0
+      if (data.answerTimeLimit) {
+        // 暂存之后可能继续作答过，取较长的用时，避免刷新页面后剩余时间变多
+        baseDuration = Math.max(baseDuration, readDraft(draftKey)?.duration || 0)
+      }
       restoredSource.value = 'cloud'
       dirty.value = true
       saveDraft()
@@ -132,10 +140,12 @@ export function useFill() {
     dirty.value = true
   }
 
-  /** 放弃草稿，重新填写 */
+  /** 放弃草稿，重新填写；答题限时的问卷继续累计用时，不能借此重新计时 */
   function restart() {
+    const duration = form.value?.answerTimeLimit ? getDuration() : 0
     removeDraft(draftKey)
     resetSession()
+    baseDuration = duration
     answers.value = {}
   }
 
@@ -148,16 +158,29 @@ export function useFill() {
     }
   }
 
-  /** 组装提交内容 */
-  function getSubmitData(data: SurveyAnswers) {
+  /** 组装提交内容；autoSubmit 表示答题限时结束后的自动提交 */
+  function getSubmitData(data: SurveyAnswers, autoSubmit = false) {
     return {
       clientAnswerId,
-      ...getDraftData(data)
+      ...getDraftData(data),
+      autoSubmit
     }
+  }
+
+  /** 校验最短答题时长，不足时提示还需作答的秒数；甄别淘汰的答卷不限制 */
+  function validateDuration(data: SurveyAnswers): boolean {
+    const { minAnswerDuration, schema } = form.value!
+    const remaining = (minAnswerDuration ?? 0) - getDuration()
+    if (remaining <= 0 || evaluateLogic(schema, data).finish === 'screen') {
+      return true
+    }
+    message.warning(`请认真填写，至少作答 ${minAnswerDuration} 秒（还需 ${remaining} 秒）`)
+    return false
   }
 
   /** 提交成功，清除草稿 */
   function finish() {
+    finished = true
     dirty.value = false
     removeDraft(draftKey)
   }
@@ -191,8 +214,10 @@ export function useFill() {
     restart,
     clear,
     saveDraft,
+    getDuration,
     getDraftData,
     getSubmitData,
+    validateDuration,
     finish
   }
 }

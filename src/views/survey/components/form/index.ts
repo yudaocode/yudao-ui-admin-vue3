@@ -1,3 +1,4 @@
+export { default as SurveyCountdownBar } from './countdown-bar.vue'
 export { default as SurveyPageShell } from './page-shell.vue'
 export { default as SurveyPanel } from './panel.vue'
 export { default as SurveyRestoredTip } from './restored-tip.vue'

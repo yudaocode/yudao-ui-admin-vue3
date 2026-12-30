@@ -217,8 +217,19 @@ export const SurveyCollectStateEnum = {
   PAUSED: 2, // 已暂停
   FULL: 3, // 已满
   ENDED: 4, // 已结束
-  NEED_LOGIN: 5 // 需登录
+  NEED_LOGIN: 5, // 需登录
+  NOT_IN_PERIOD: 6 // 不在可填写时段
 } as const
+
+export const SurveyWeekdayOptions = [
+  { label: '周一', value: 1 },
+  { label: '周二', value: 2 },
+  { label: '周三', value: 3 },
+  { label: '周四', value: 4 },
+  { label: '周五', value: 5 },
+  { label: '周六', value: 6 },
+  { label: '周日', value: 7 }
+] // 星期选项
 
 /** 答卷提交结果 */
 export const SurveySubmitOutcomeEnum = {

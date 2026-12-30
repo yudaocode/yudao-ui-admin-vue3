@@ -8,6 +8,8 @@ import {
 } from '@/utils/constants'
 
 export const MAX_LIMIT_COUNT = 1000 // 每人次数、IP 次数的上限
+export const MAX_ANSWER_TIME_LIMIT = 1440 // 答题限时的上限，单位分钟
+export const MAX_MIN_ANSWER_DURATION = 3600 // 最短答题时长的上限，单位秒
 
 /** 收集设置表单中，随填写身份与结果页联动的字段 */
 export interface SurveyCollectLinkageForm {
