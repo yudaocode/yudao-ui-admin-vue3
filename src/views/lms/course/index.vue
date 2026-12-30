@@ -6,7 +6,7 @@ import type { LmsCoursePageReqVO, LmsCourseRespVO } from '@/api/lms/course'
 
 import { copyCourse, deleteCourse, getCoursePage, updateCourseStatus } from '@/api/lms/course'
 import { DICT_TYPE, LmsCourseStatusEnum } from '@/utils/constants'
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatSeconds } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 import { CategoryTreeSelect } from '@/views/lms/category/components'
@@ -129,6 +129,25 @@ async function handleCopy(row: LmsCourseRespVO) {
   await handleRefresh()
 }
 
+/** 是否处于即将上线预告中：已发布、勾选预告，且未设置上架时间或未到上架时间 */
+function isUpcoming(row: LmsCourseRespVO) {
+  return (
+    row.status === LmsCourseStatusEnum.PUBLISHED &&
+    !!row.upcoming &&
+    (!row.publishTime || Number(row.publishTime) > Date.now())
+  )
+}
+
+/** 是否处于定时上架中：已发布、未勾选预告，且未到上架时间 */
+function isScheduled(row: LmsCourseRespVO) {
+  return (
+    row.status === LmsCourseStatusEnum.PUBLISHED &&
+    !row.upcoming &&
+    !!row.publishTime &&
+    Number(row.publishTime) > Date.now()
+  )
+}
+
 /** 初始化 */
 onMounted(handleQuery)
 </script>
@@ -230,7 +249,13 @@ onMounted(handleQuery)
             <template #default="{ row }">{{ row.lecturerNames?.join('、') }}</template>
           </ElTableColumn>
           <ElTableColumn align="center" label="课时" prop="lessonCount" width="70" />
+          <ElTableColumn align="center" label="总时长" width="90">
+            <template #default="{ row }">
+              {{ row.totalDuration ? formatSeconds(row.totalDuration) : '' }}
+            </template>
+          </ElTableColumn>
           <ElTableColumn align="center" label="学分" prop="credit" width="70" />
+          <ElTableColumn align="center" label="学习人次" prop="studentCount" width="90" />
           <ElTableColumn align="center" label="自主选课" width="90">
             <template #default="{ row }">{{ row.disableSelfLearning ? '禁止' : '允许' }}</template>
           </ElTableColumn>
@@ -239,15 +264,19 @@ onMounted(handleQuery)
               {{ row.deptNames?.length ? row.deptNames.join('、') : '全员' }}
             </template>
           </ElTableColumn>
-          <ElTableColumn align="center" label="状态" width="90">
+          <ElTableColumn align="center" label="状态" width="125">
             <template #default="{ row }">
               <DictTag :type="DICT_TYPE.LMS_COURSE_STATUS" :value="row.status" />
+              <ElTag v-if="isUpcoming(row)" class="ml-4px" size="small" type="warning">预告</ElTag>
+              <ElTag v-else-if="isScheduled(row)" class="ml-4px" size="small" type="info">
+                定时
+              </ElTag>
             </template>
           </ElTableColumn>
           <ElTableColumn
             :formatter="dateTimeColumnFormatter"
             align="center"
-            label="发布时间"
+            label="上架时间"
             prop="publishTime"
             width="170"
           />

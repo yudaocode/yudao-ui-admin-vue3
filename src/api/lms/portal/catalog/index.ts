@@ -9,6 +9,7 @@ export interface LmsPortalCoursePageReqVO extends PageParam {
   name?: string // 课程名称，模糊匹配
   categoryId?: number // 分类编号，包含子分类
   lecturerId?: number // 讲师编号
+  sortType?: number // 排序方式，参见 LmsCourseSortTypeEnum 枚举
 }
 
 /** LMS 课程中心课程 Response VO */
@@ -21,6 +22,10 @@ export interface LmsPortalCourseRespVO {
   introduction?: string // 课程短简介
   credit: number // 完课奖励学分
   lessonCount: number // 课时总数
+  totalDuration?: number // 课程总时长，单位：秒
+  studentCount?: number // 学习人次
+  publishTime?: Date // 上架时间
+  upcoming?: boolean // 当前是否处于即将上线预告中
   lecturerNames?: string[] // 讲师姓名列表
   favorite: boolean // 是否已收藏
   enrollmentId?: number // 本人自主选课编号，为空表示未选课

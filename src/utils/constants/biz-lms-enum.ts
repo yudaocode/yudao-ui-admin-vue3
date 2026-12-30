@@ -12,6 +12,13 @@ export const LmsCourseStatusEnum = {
   OFFLINE: 2 // 已下架
 } as const
 
+/** LMS 课程排序方式 */
+export const LmsCourseSortTypeEnum = {
+  DEFAULT: 0, // 默认排序
+  HOT: 1, // 热门排序
+  LATEST: 2 // 最新上线
+} as const
+
 /** LMS 课时类型 */
 export const LmsLessonTypeEnum = {
   VIDEO: 1, // 视频

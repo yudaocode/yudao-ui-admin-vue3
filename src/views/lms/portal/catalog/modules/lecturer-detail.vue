@@ -4,6 +4,7 @@ import type { LmsLecturerRespVO } from '@/api/lms/lecturer'
 import type { LmsPortalCourseRespVO } from '@/api/lms/portal/catalog'
 
 import { getCatalogCoursePage, getCatalogLecturer } from '@/api/lms/portal/catalog'
+import { formatSeconds } from '@/utils/date'
 
 defineOptions({ name: 'LmsPortalLecturerDetail' })
 const emit = defineEmits<{ 'course-detail': [id: number] }>()
@@ -116,6 +117,9 @@ defineExpose({ open })
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-8px">
               <span :title="item.name" class="truncate font-bold">{{ item.name }}</span>
+              <ElTag v-if="item.upcoming" class="shrink-0" size="small" type="warning">
+                即将上线
+              </ElTag>
               <ElTag v-if="item.enrollmentId" class="shrink-0" size="small" type="success">
                 已选课
               </ElTag>
@@ -124,7 +128,11 @@ defineExpose({ open })
               <template v-if="item.categoryNames?.length">
                 {{ item.categoryNames.join('、') }} ·
               </template>
-              {{ item.lessonCount }} 课时 · {{ item.credit }} 学分
+              {{ item.lessonCount }} 课时
+              <template v-if="item.totalDuration">
+                · 时长 {{ formatSeconds(item.totalDuration) }}
+              </template>
+              · {{ item.studentCount ?? 0 }} 人学习 · {{ item.credit }} 学分
             </div>
           </div>
           <ElButton class="shrink-0" link type="primary">查看课程</ElButton>

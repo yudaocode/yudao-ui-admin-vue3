@@ -6,7 +6,8 @@ import type { LmsPortalCoursePageReqVO, LmsPortalCourseRespVO } from '@/api/lms/
 
 import { getCatalogCoursePage } from '@/api/lms/portal/catalog'
 import { createFavorite, deleteFavorite } from '@/api/lms/portal/favorite'
-import { CommonStatusEnum } from '@/utils/constants'
+import { CommonStatusEnum, LmsCourseSortTypeEnum } from '@/utils/constants'
+import { formatDate, formatSeconds } from '@/utils/date'
 import { CategorySelect } from '@/views/lms/category/components'
 
 defineOptions({ name: 'LmsPortalCatalogCourseTab' })
@@ -21,9 +22,15 @@ const queryParams = reactive<LmsPortalCoursePageReqVO>({
   pageNo: 1,
   pageSize: 20,
   name: undefined,
-  categoryId: undefined
+  categoryId: undefined,
+  sortType: LmsCourseSortTypeEnum.DEFAULT
 })
 const queryFormRef = ref<FormInstance>()
+const sortOptions = [
+  { label: '默认', value: LmsCourseSortTypeEnum.DEFAULT },
+  { label: '热门', value: LmsCourseSortTypeEnum.HOT },
+  { label: '最新', value: LmsCourseSortTypeEnum.LATEST }
+] // 排序方式选项
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -60,6 +67,12 @@ async function handleFavorite(row: LmsPortalCourseRespVO) {
   message.success(row.favorite ? '收藏成功' : '已取消收藏')
 }
 
+/** 即将上线标签文案，有上架时间时附带开放时间 */
+function getUpcomingText(item: LmsPortalCourseRespVO) {
+  const time = formatDate(item.publishTime, 'MM-DD HH:mm')
+  return time ? `即将上线 · ${time}` : '即将上线'
+}
+
 /** 初始化 */
 onMounted(handleQuery)
 
@@ -86,6 +99,17 @@ defineExpose({ handleRefresh })
           :status="CommonStatusEnum.ENABLE"
           class="!w-240px"
         />
+      </ElFormItem>
+      <ElFormItem label="排序" prop="sortType">
+        <ElRadioGroup
+          v-model="queryParams.sortType"
+          data-testid="lms-catalog-sort"
+          @change="handleQuery"
+        >
+          <ElRadioButton v-for="item in sortOptions" :key="item.value" :value="item.value">
+            {{ item.label }}
+          </ElRadioButton>
+        </ElRadioGroup>
       </ElFormItem>
       <ElFormItem>
         <ElButton @click="handleQuery">
@@ -133,14 +157,24 @@ defineExpose({ handleRefresh })
               {{ item.introduction }}
             </p>
             <div
-              class="flex items-center justify-between text-12px text-[var(--el-text-color-secondary)]"
+              class="flex items-center justify-between gap-8px text-12px text-[var(--el-text-color-secondary)]"
             >
               <span class="truncate">{{ item.lecturerNames?.join('、') }}</span>
-              <span class="shrink-0">{{ item.lessonCount }} 课时 · {{ item.credit }} 学分</span>
+              <span class="shrink-0">{{ item.credit }} 学分</span>
             </div>
-            <ElTag v-if="item.enrollmentId" class="mt-8px" size="small" type="success">
-              已选课
-            </ElTag>
+            <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
+              {{ item.lessonCount }} 课时
+              <template v-if="item.totalDuration">
+                · 时长 {{ formatSeconds(item.totalDuration) }}
+              </template>
+              · {{ item.studentCount ?? 0 }} 人学习
+            </div>
+            <div v-if="item.upcoming || item.enrollmentId" class="mt-8px flex flex-wrap gap-6px">
+              <ElTag v-if="item.upcoming" size="small" type="warning">
+                {{ getUpcomingText(item) }}
+              </ElTag>
+              <ElTag v-if="item.enrollmentId" size="small" type="success">已选课</ElTag>
+            </div>
           </div>
         </ElCard>
       </ElCol>

@@ -22,6 +22,8 @@ export interface LmsCourseSaveReqVO {
   introduction?: string // 课程短简介
   description?: string // 课程详情，富文本
   disableSelfLearning: boolean // 是否禁止自主选课
+  publishTime?: Date // 上架时间；留空则发布时立即上架，未来时间则定时上架
+  upcoming?: boolean // 是否即将上线预告
   sequential: boolean // 是否按顺序解锁课时
   allowDrag: boolean // 是否允许拖动进度
   allowSpeed: boolean // 是否允许倍速播放
@@ -45,7 +47,8 @@ export interface LmsCourseRespVO {
   introduction?: string // 课程短简介
   description?: string // 课程详情，富文本
   status: number // 课程状态，参见 LmsCourseStatusEnum 枚举
-  publishTime?: Date // 最近发布时间
+  publishTime?: Date // 上架时间；未来时间表示定时上架
+  upcoming?: boolean // 是否即将上线预告
   disableSelfLearning: boolean // 是否禁止自主选课
   sequential: boolean // 是否按顺序解锁课时
   allowDrag: boolean // 是否允许拖动进度
@@ -54,6 +57,8 @@ export interface LmsCourseRespVO {
   certificateTemplateId: number // 完课证书模板编号
   certificateValidDays: number // 证书有效天数
   lessonCount: number // 课时总数
+  totalDuration: number // 课程总时长，单位：秒
+  studentCount: number // 学习人次
   attachments?: LmsFileRespVO[] // 附件列表
   lecturerIds?: number[] // 讲师编号列表
   lecturerNames?: string[] // 讲师姓名列表

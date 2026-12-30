@@ -17,7 +17,7 @@ import {
   LmsPlanUserSourceEnum,
   LmsPlanUserStatusEnum
 } from '@/utils/constants'
-import { formatDateTime, formatSeconds } from '@/utils/date'
+import { formatDate, formatDateTime, formatSeconds } from '@/utils/date'
 import { LessonViewer } from '@/views/lms/course/components'
 
 defineOptions({ name: 'LmsPortalCatalogDetail' })
@@ -51,6 +51,11 @@ const isFull = computed(() => {
   const data = plan.value
   return !!data && data.maxCount > 0 && data.enrolledCount >= data.maxCount
 })
+const upcomingLocked = computed(() => !!course.value?.upcoming && !course.value.enrollmentId) // 即将上线且未选课，暂不可加入学习
+const upcomingText = computed(() => {
+  const time = formatDate(course.value?.publishTime, 'YYYY-MM-DD HH:mm')
+  return time ? `即将上线 · ${time} 开放` : '即将上线'
+}) // 即将上线标签文案，有上架时间时附带开放时间
 
 /** 打开课程详情 */
 async function openCourse(id: number) {
@@ -203,7 +208,12 @@ defineExpose({ openCourse, openPlan })
           fit="cover"
         />
         <div class="mb-12px flex flex-wrap gap-8px">
+          <ElTag v-if="course.upcoming" type="warning">{{ upcomingText }}</ElTag>
           <ElTag>{{ course.lessonCount }} 课时</ElTag>
+          <ElTag v-if="course.totalDuration" type="info">
+            总时长 {{ formatSeconds(course.totalDuration) }}
+          </ElTag>
+          <ElTag type="info">{{ course.studentCount ?? 0 }} 人学习</ElTag>
           <ElTag type="success">{{ course.credit }} 学分</ElTag>
           <ElTag v-if="course.hasCertificate" type="warning">完课发证</ElTag>
           <ElTag v-if="course.sequential" type="info">按顺序学习</ElTag>
@@ -309,8 +319,14 @@ defineExpose({ openCourse, openPlan })
       </template>
     </div>
     <template #footer>
-      <ElButton v-if="course" :disabled="loading" type="primary" @click="handleLearn">
-        {{ course.enrollmentId ? '继续学习' : '加入学习' }}
+      <ElButton
+        v-if="course"
+        :disabled="loading || upcomingLocked"
+        data-testid="lms-catalog-join-btn"
+        type="primary"
+        @click="handleLearn"
+      >
+        {{ upcomingLocked ? '即将上线' : course.enrollmentId ? '继续学习' : '加入学习' }}
       </ElButton>
       <template v-if="plan">
         <ElButton
@@ -347,7 +363,7 @@ defineExpose({ openCourse, openPlan })
     />
     <template #footer>
       <ElButton
-        v-if="course && !course.enrollmentId"
+        v-if="course && !course.enrollmentId && !course.upcoming"
         :disabled="loading || previewLoading"
         type="primary"
         @click="handlePreviewJoin"

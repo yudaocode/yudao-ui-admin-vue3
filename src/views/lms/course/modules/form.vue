@@ -29,6 +29,8 @@ const defaultData: Partial<LmsCourseSaveReqVO> = {
   introduction: '',
   description: '',
   disableSelfLearning: false,
+  publishTime: undefined,
+  upcoming: false,
   sequential: false,
   allowDrag: true,
   allowSpeed: true,
@@ -214,12 +216,33 @@ defineExpose({ open })
             />
           </ElFormItem>
         </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="上架时间" prop="publishTime">
+            <template #label>
+              <Tooltip message="留空则发布时立即上架；设置未来时间则到点自动上架" title="上架时间" />
+            </template>
+            <ElDatePicker
+              v-model="formData.publishTime"
+              class="!w-full"
+              clearable
+              placeholder="留空则发布时立即上架"
+              type="datetime"
+              value-format="x"
+            />
+          </ElFormItem>
+        </ElCol>
         <ElCol :span="24">
           <ElFormItem label="学习规则">
             <ElCheckbox v-model="formData.sequential">按顺序解锁课时</ElCheckbox>
             <ElCheckbox v-model="formData.allowDrag">允许拖动进度</ElCheckbox>
             <ElCheckbox v-model="formData.allowSpeed">允许倍速播放</ElCheckbox>
             <ElCheckbox v-model="formData.disableSelfLearning">禁止自主选课</ElCheckbox>
+            <ElCheckbox
+              v-model="formData.upcoming"
+              title="勾选后在选课中心展示为即将上线且暂不可选课，设置未来上架时间则到点自动开放"
+            >
+              即将上线预告
+            </ElCheckbox>
           </ElFormItem>
         </ElCol>
         <ElCol :span="24">
