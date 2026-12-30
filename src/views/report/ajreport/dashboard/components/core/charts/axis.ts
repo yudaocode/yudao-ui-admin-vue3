@@ -10,7 +10,7 @@
 /**
  * 坐标轴 min/max 取值：13 个坐标轴图表组件共用，按仓库固定的 ECharts 6.1.0 语义换算配置面板里的值。
  *
- * ECharts 6 的解析（实测见 output/ajreport-p2/dashboard/e6/opus/probe-axis.log）：
+ * ECharts 6 的解析：
  * 1) 类目轴：字符串只按类目名查找（找不到即整张图画空），数字按序号（四舍五入）；
  * 2) 数值轴：数字和数字字符串都可用，空串、非数字整张图画空；
  * 3) 'dataMin' 只能用于 min、'dataMax' 只能用于 max，放反了同样画空。

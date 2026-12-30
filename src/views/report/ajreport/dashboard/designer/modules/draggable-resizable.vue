@@ -369,7 +369,10 @@ function handleMove(e: MouseEvent) {
   const parent = (e.currentTarget as HTMLElement | null)?.parentElement
   const toParent = (ev: MouseEvent) => {
     const rect = parent?.getBoundingClientRect()
-    return { x: ev.clientX - (rect?.left ?? 0), y: ev.clientY - (rect?.top ?? 0) }
+    return {
+      x: ev.clientX - (rect?.left ?? 0),
+      y: ev.clientY - (rect?.top ?? 0)
+    }
   }
   let { x: disX, y: disY } = toParent(e)
   const snap = props.snap

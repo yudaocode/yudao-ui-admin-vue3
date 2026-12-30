@@ -23,7 +23,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
   change: [scheme: HrmInsuranceSchemeRespVO | undefined]
-}>() // 定义 modelValue 更新和 change 事件
+}>()
 
 const loading = ref(false) // 参保方案列表的加载中
 const schemeList = ref<(HrmInsuranceSchemeRespVO & { id: number })[]>([]) // 参保方案列表

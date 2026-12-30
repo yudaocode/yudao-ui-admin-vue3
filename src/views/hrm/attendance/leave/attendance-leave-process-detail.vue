@@ -8,7 +8,7 @@ import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
 
 defineOptions({ name: 'HrmAttendanceLeaveProcessDetail' })
 
-const props = defineProps<{ id: string }>() // 组件属性
+const props = defineProps<{ id: string }>()
 const loading = ref(false) // 加载中
 const leave = ref<HrmAttendanceLeaveRespVO>() // 请假详情
 

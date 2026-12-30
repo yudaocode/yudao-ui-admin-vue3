@@ -1,11 +1,9 @@
 <!-- 宫格导航属性面板 -->
 <script setup lang="ts">
+import type { MenuGridProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-grid/config'
 import { useVModel } from '@vueuse/core'
 
-import {
-  EMPTY_MENU_GRID_ITEM_PROPERTY,
-  MenuGridProperty
-} from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-grid/config'
+import { EMPTY_MENU_GRID_ITEM_PROPERTY } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-grid/config'
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'

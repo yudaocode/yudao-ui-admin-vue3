@@ -1,18 +1,21 @@
+import type {
+  BpmFieldPermissionType,
+  BpmUserTaskAssignEmptyHandlerTypeEnum
+} from '@/utils/constants'
 import type { RoleRespVO } from '@/api/system/role'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { PostSimpleRespVO } from '@/api/system/post'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 
+import type { SimpleFlowNode, HttpRequestParam, ConditionGroup } from './consts'
 import {
   BpmTaskStatusEnum,
   BpmCandidateStrategyEnum,
-  BpmFieldPermissionType,
   BpmNodeTypeEnum,
   BpmReturnApproveModeEnum,
   BpmSimpleModeConditionTypeEnum,
   BpmUserTaskApproveMethodEnum,
-  BpmUserTaskAssignEmptyHandlerTypeEnum,
   BpmUserTaskAssignStartUserHandlerTypeEnum,
   BpmUserTaskRejectHandlerTypeEnum,
   ProcessVariableEnum
@@ -20,13 +23,7 @@ import {
 import { parseFormFields } from '@/components/form-create'
 import { getSubFieldPermissionField } from '@/views/bpm/utils'
 
-import {
-  SimpleFlowNode,
-  NODE_DEFAULT_NAME,
-  HttpRequestParam,
-  ConditionGroup,
-  COMPARISON_OPERATORS
-} from './consts'
+import { NODE_DEFAULT_NAME, COMPARISON_OPERATORS } from './consts'
 
 /** 监听节点属性变化并同步到本地节点 */
 export function useWatchNode(props: { flowNode: SimpleFlowNode }): Ref<SimpleFlowNode> {
@@ -51,9 +48,7 @@ const parseFormCreateFields = (formFields?: string[]) => {
   return result
 }
 
-/**
- * @description 表单数据权限配置，用于发起人节点 、审批节点、抄送节点
- */
+/** 表单数据权限配置，用于发起人节点、审批节点、抄送节点 */
 export function useFormFieldsPermission(defaultPermission: BpmFieldPermissionType) {
   // 字段权限配置. 需要有 field, title,  permissioin 属性；子表单还有 children 子字段权限
   const fieldsPermissionConfig = ref<Array<Record<string, any>>>([])

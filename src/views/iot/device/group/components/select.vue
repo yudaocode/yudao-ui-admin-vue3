@@ -9,9 +9,11 @@ defineOptions({ name: 'IotDeviceGroupSelect', inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     modelValue?: number | number[] // 多选时是编号数组
+    options?: IotDeviceGroupRespVO[] // 父级已加载的分组列表，传入后（含空数组）不再自查
     placeholder?: string
   }>(),
   {
+    options: undefined,
     placeholder: '请选择设备分组'
   }
 )
@@ -19,7 +21,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const groupList = ref<IotDeviceGroupRespVO[]>([])
+const loadedList = ref<IotDeviceGroupRespVO[]>([]) // 未传 options 时自查的分组列表
+const groupList = computed(() => props.options ?? loadedList.value)
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -36,7 +39,10 @@ function format(value?: number | number[]) {
 
 /** 初始化 */
 onMounted(async () => {
-  groupList.value = await getSimpleDeviceGroupList()
+  if (props.options !== undefined) {
+    return
+  }
+  loadedList.value = await getSimpleDeviceGroupList()
 })
 
 /** 供父组件获取选项的显示文本 */

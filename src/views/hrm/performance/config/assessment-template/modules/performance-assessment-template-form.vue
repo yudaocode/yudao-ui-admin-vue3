@@ -17,10 +17,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考核指标模板`)
 const formLoading = ref(false)
 const formData = ref<HrmPerformanceAssessmentTemplateSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -39,7 +38,6 @@ const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEdito
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
     formData.value.id = id
@@ -116,7 +114,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
+  <Dialog v-model="dialogVisible" :title="title" width="1120">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

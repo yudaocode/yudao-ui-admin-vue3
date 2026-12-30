@@ -81,8 +81,7 @@ let pdfVersion: number | null = null
 // 当前内容（库里的或导入的）自带的 metadata.datasets、sampleData：保存时还原，不写进宿主注入的字段树；只在内容替换成功后更新
 let baselineMetadata: Record<string, unknown> = {}
 
-// 是否已按库里的内容（或新建的空白文档）加载：加载失败时不允许保存，避免误保存覆盖
-const loaded = ref(false)
+const loaded = ref(false) // 是否已加载内容：加载失败时不允许保存，避免误覆盖
 // 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
 const restoring = ref(true)
 // 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存

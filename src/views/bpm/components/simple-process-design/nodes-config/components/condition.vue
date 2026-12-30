@@ -43,12 +43,11 @@ const conditionFieldOptions = computed(() => {
   return fieldOptions
 }) // 业务表单仅提供发起人选项，其它字段可手工输入
 
-// 表单校验规则
 const formRules = reactive({
   conditionType: [{ required: true, message: '配置方式不能为空', trigger: 'blur' }],
   conditionExpression: [{ required: true, message: '条件表达式不能为空', trigger: 'blur' }]
 })
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 
 /** 切换条件配置方式 */
 function changeConditionType() {

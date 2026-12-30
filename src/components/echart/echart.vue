@@ -17,7 +17,6 @@ const prefixCls = getPrefixCls('echart')
 
 const appStore = useAppStore()
 
-// props 使用 withDefaults + 类型声明；接口保持芋道 options / width / height / notMerge
 const props = withDefaults(
   defineProps<{
     options: EChartsOption
@@ -39,8 +38,7 @@ const darkMode = computed(() => {
 
 const echartThemeName = computed(() => props.theme ?? (unref(isDark) ? 'dark' : 'default')) // ECharts 内置主题：暗色 'dark'、浅色 'default'；指定了固定主题时用固定主题
 
-// 浅拷贝后再设置 darkMode，不原地修改父组件传入的 options；固定主题时不注入 darkMode
-// 背景默认透明，调用方设置了背景时以调用方为准
+/** 浅拷贝后补 darkMode 与透明背景，不修改父组件传入的 options；固定主题时不注入 darkMode，已设背景以调用方为准 */
 const options = computed(() => {
   const option = (
     props.theme === undefined
@@ -56,11 +54,9 @@ const options = computed(() => {
 const elRef = ref<ElRef>()
 
 let echartRef: Nullable<echarts.ECharts> = null
-// 对外暴露的当前实例：异步创建（延后初始化、词云扩展加载），词云重建时会更换，卸载后为 null
-const chartInstance = shallowRef<Nullable<echarts.ECharts>>(null)
+const chartInstance = shallowRef<Nullable<echarts.ECharts>>(null) // 对外暴露的当前实例：异步创建，词云重建时会更换，卸载后为 null
 
-// notMerge='auto' 时据此判断本次是否换了 options 对象
-let lastSourceOptions: EChartsOption | undefined
+let lastSourceOptions: EChartsOption | undefined // notMerge='auto' 时据此判断本次是否换了 options 对象
 /** 本次更新是否整体替换配置 */
 function resolveNotMerge() {
   const source = toRaw(props.options)
@@ -71,8 +67,7 @@ function resolveNotMerge() {
 
 const contentEl = ref<Element>()
 
-// 观察图表容器自身尺寸
-let resizeObserver: ResizeObserver | undefined
+let resizeObserver: ResizeObserver | undefined // 观察图表容器自身尺寸
 
 const styles = computed(() => {
   const width = isString(props.width) ? props.width : `${props.width}px`
@@ -99,13 +94,10 @@ function hasWordCloud(options: EChartsOption) {
   })
 }
 
-// 组件是否已卸载、配置更新序号：等待词云扩展加载期间，以最新配置为准
-let isUnmounted = false
-let updateId = 0
-// 当前实例是否在词云扩展加载之后创建
-let wordCloudReady = false
-// 当前实例使用的 ECharts 主题
-let chartThemeName: string | undefined
+let isUnmounted = false // 组件是否已卸载
+let updateId = 0 // 配置更新序号，等待词云扩展加载期间以最新配置为准
+let wordCloudReady = false // 当前实例是否在词云扩展加载之后创建
+let chartThemeName: string | undefined // 当前实例使用的 ECharts 主题
 
 /** 本组件传给 ECharts 的累计配置（未补默认值与主题样式），供切换主题时重建；timeline、media 整体替换 */
 interface MergedOption {
@@ -215,7 +207,11 @@ function recordOption(option: EChartsOption, replace: boolean) {
 
 function getMergedOption({ base, timeline, media }: MergedOption) {
   if (timeline?.length || media?.length) {
-    return { baseOption: base, options: timeline, media } as EChartsOption
+    return {
+      baseOption: base,
+      options: timeline,
+      media
+    } as EChartsOption
   }
   return base as EChartsOption
 }

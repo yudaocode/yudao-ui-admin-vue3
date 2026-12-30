@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from './consts'
 import { ZoomOut, ZoomIn, ScaleToOriginal } from '@element-plus/icons-vue'
 
 import { BpmNodeTypeEnum } from '@/utils/constants'
@@ -6,7 +7,7 @@ import { isString } from '@/utils'
 import download from '@/utils/download'
 
 import ProcessNodeTree from './process-node-tree.vue'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
+import { NODE_DEFAULT_TEXT } from './consts'
 import { useWatchNode } from './node'
 
 defineOptions({

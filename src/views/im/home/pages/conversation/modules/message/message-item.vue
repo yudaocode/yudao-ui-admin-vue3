@@ -788,10 +788,6 @@ async function handleResend() {
   }
 }
 
-/**
- * 删除消息：本地软删，仅从 messageStore 移除，不调后端
- * 区别于"撤回"：服务端没动，多端登录时其它客户端 / 群里其他人依然能看到这条
- */
 /** 禁言：emit 给父组件打开时长选择弹窗（避免 MessageItem 过重） */
 function handleMute() {
   const group = currentGroup.value
@@ -837,7 +833,10 @@ async function handleKick() {
   emit('reload')
 }
 
-/** 删除消息 */
+/**
+ * 删除消息：本地软删，仅从 messageStore 移除，不调后端
+ * 区别于"撤回"：服务端没动，多端登录时其它客户端 / 群里其他人依然能看到这条
+ */
 async function handleDelete() {
   const conversation = conversationStore.activeConversation
   if (!conversation) {

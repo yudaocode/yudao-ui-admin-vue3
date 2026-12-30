@@ -198,7 +198,6 @@ const groupInfo = computed<
   }
 })
 
-// 群成员列表：直接取 groupStore 缓存，map 成 GroupMemberLite 给下游消费（@-mention / 邀请等）
 const groupMembers = computed<GroupMemberLite[]>(() => {
   const conversation = conversationStore.activeConversation
   if (!conversation || conversation.type !== ImConversationType.GROUP) {
@@ -217,7 +216,7 @@ const groupMembers = computed<GroupMemberLite[]>(() => {
       role: member.role
     }
   })
-})
+}) // 群成员列表：直接取 groupStore 缓存，map 成 GroupMemberLite 给下游消费（@-mention / 邀请等）
 
 /** 切换到群会话时同步群信息 + 成员 */
 async function ensureGroupData(groupId: number) {

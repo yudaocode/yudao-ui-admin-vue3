@@ -1,5 +1,5 @@
 /**
- * 报表组件运行时（Univer + yudao-univer）的地址解析与按入口加载（上游跟进 AF.24，yudao-univer 接入 Y2）。
+ * 报表组件运行时（Univer + yudao-univer）的地址解析与按入口加载。
  *
  * 运行时是通用资源包 @yudaocode/univer-runtime-bundle 的 browser/ 目录（锁定版本的 Univer 开源包加 yudao-univer 源码打成的外置 ESM），
  * 不随前端发布，也不进前端的 dist；地址通过构建变量 VITE_AJREPORT_UNIVER_BASE_URL 配置（只有这一个地址，默认见 .env）：
@@ -343,7 +343,10 @@ export const checkUniverEntry = async (
           : `资源包 ${version} 的 ${name} 入口接口版本 ${api}，前端需要 ${UNIVER_RUNTIME_API[name]}，请更换对应版本的资源包`
     }
   } catch (error) {
-    return { available: false, reason: (error as Error).message }
+    return {
+      available: false,
+      reason: (error as Error).message
+    }
   }
 }
 
@@ -388,10 +391,6 @@ export const loadUniverEntry = <T>(
 export const loadUniverRuntime = (): Promise<UniverRuntime> =>
   loadUniverEntry<UniverRuntime>('sheets', (runtime) => typeof runtime.mountWorkbook === 'function')
 
-/**
- * 宿主开放的浏览器处理能力：资源包清单声明的是引擎自身的编解码能力（如 sheets 的 xlsxExport、csvExport、pdfExport），
- * 是否开放由宿主决定
- */
 const AJ_UNIVER_IO_POLICY: Record<UniverEntryName, UniverIoCapabilities> = {
   sheets: { xlsxExport: true, xlsxImport: true },
   'sheets-workbench': { xlsxImport: true },
@@ -399,7 +398,7 @@ const AJ_UNIVER_IO_POLICY: Record<UniverEntryName, UniverIoCapabilities> = {
   'docs-workbench': { docxExport: true, docxImport: true },
   pdf: { pdfExport: true },
   'pdf-workbench': { pdfExport: true, pdfImport: true }
-}
+} // 宿主开放的浏览器处理能力：资源包清单只声明引擎能力，是否开放由宿主决定
 
 /**
  * 入口的浏览器处理能力：宿主开放、且资源包清单也声明支持的才为 true；

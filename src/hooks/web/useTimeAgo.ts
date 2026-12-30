@@ -1,4 +1,5 @@
-import { useTimeAgo as useTimeAgoCore, UseTimeAgoMessages } from '@vueuse/core'
+import type { UseTimeAgoMessages } from '@vueuse/core'
+import { useTimeAgo as useTimeAgoCore } from '@vueuse/core'
 
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 

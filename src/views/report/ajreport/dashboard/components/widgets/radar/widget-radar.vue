@@ -240,7 +240,7 @@ function staticDataFn(val) {
 }
 
 /**
- * 动态数据的顶点名：fieldNames（原字段名 → 显示名，见 fieldMapping.ts 的 renameChartData）里有该顶点 key 的，
+ * 动态数据的顶点名：fieldNames（原字段名 → 显示名，见 field-mapping.ts 的 renameChartData）里有该顶点 key 的，
  * 顶点名换成显示名，其余顶点与配置相同；没有字段映射时原样返回配置。返回新的数组，不改配置
  */
 function withFieldNames(indicator, fieldNames?: Record<string, string>) {

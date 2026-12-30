@@ -69,7 +69,6 @@ const emit = defineEmits<{ success: [] }>()
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
 const message = useMessage()
-const { t } = useI18n()
 const { push } = useRouter()
 const router = useRouter()
 const isDark = computed(() => useAppStore().getIsDark)
@@ -220,7 +219,7 @@ async function handleDeploy(row: any) {
   }
   // 发起部署
   await deployModel(row.id)
-  message.success(t('发布成功'))
+  message.success('发布成功')
   // 刷新列表
   emit('success')
 }

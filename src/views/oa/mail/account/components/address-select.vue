@@ -7,7 +7,6 @@ defineOptions({ name: 'OaMailAddressSelect' })
 const modelValue = defineModel<string[]>() // 选中的邮箱地址
 const loading = ref(false) // 列表加载中
 const accounts = ref<OaMailAccountRespVO[]>([]) // 当前租户邮箱及归属人
-// 回复、草稿中的外部地址也需要正常回显
 const options = computed(() => {
   const addresses = new Map<string, string>()
   accounts.value.forEach((account) => {
@@ -23,7 +22,7 @@ const options = computed(() => {
     }
   })
   return Array.from(addresses, ([value, label]) => ({ value, label }))
-})
+}) // 回复、草稿中的外部地址也需要正常回显
 
 /** 查询公司邮箱地址 */
 async function getList() {

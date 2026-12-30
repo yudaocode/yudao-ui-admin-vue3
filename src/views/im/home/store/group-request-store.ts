@@ -37,8 +37,7 @@ import {
  */
 export const useGroupRequestStore = defineStore('imGroupRequestStore', {
   state: () => ({
-    /** 我管理的所有群下未处理申请列表（按 id 倒序） */
-    unhandledList: [] as ImGroupRequestRespVO[]
+    unhandledList: [] as ImGroupRequestRespVO[] // 我管理的所有群下未处理申请列表（按 id 倒序）
   }),
 
   getters: {

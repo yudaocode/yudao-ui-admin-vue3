@@ -28,7 +28,7 @@ interface EditableMember extends Omit<PmsKnowledgeContentPermissionMemberRespVO,
   ownerStatus?: boolean
 }
 
-/** 协作者提交项：沿用原有行为，请求体同时携带协作者编号 */
+/** 协作者提交项，携带协作者编号 */
 type PermissionSubmitMember = PmsKnowledgeContentPermissionUpdateMemberReqVO & { id?: number }
 
 /** 协作权限提交数据：沿用原有行为，请求体同时携带表单中的响应字段（后端忽略） */

@@ -6,14 +6,13 @@
  * @LastEditors: qianlishi qianlishi@anji-plus.com
  * @LastEditTime: 2023-01-11 13:18:15
  *
- * 迁移说明：源里这个组件被注释掉（半成品）：图片写死两张外链、轮播方向/选择器/轮播时间没有选项也没有接到组件上。
- * 这里按源组件的外观和意图补齐：
+ * 图片轮播的配置：
  *  - 图片列表：6 个图片槽位（image1~image6，可填地址，也可用「文件上传」走宿主文件服务），
  *    默认前两个槽位是随前端发布的本地图片，不依赖外链；全部清空时组件回退到这两张本地默认图
  *  - 轮播方向（tabDirection）、选择器（tabSelector）、轮播时间（tabTime，毫秒）都有 selectOptions 和默认值，并在组件里生效
  */
 
-// 图片槽位个数、本地默认图片、默认轮播时间是渲染组件也要用的常量，放在 components/widgets/texts/sliderDefaults.ts，
+// 图片槽位个数、本地默认图片、默认轮播时间是渲染组件也要用的常量，放在 components/widgets/texts/slider-defaults.ts，
 // 这样预览和分享页不加载组件配置
 import type {
   WidgetOptionItem,
@@ -98,7 +97,7 @@ export const widgetSliders = {
       },
       ...imageSlots
     ],
-    // 数据：静态数据用上面的图片槽位；动态数据每行一张，取映射字段的图片地址（规则同图片组件，见 imageUrl.ts），
+    // 数据：静态数据用上面的图片槽位；动态数据每行一张，取映射字段的图片地址（规则同图片组件，见 image-url.ts），
     // 没有可用地址时回退到图片槽位。旧大屏没有数据配置，按静态数据
     data: [
       {

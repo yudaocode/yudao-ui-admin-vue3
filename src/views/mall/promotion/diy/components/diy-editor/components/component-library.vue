@@ -1,12 +1,12 @@
 <!-- 组件库：目前左侧的【基础组件】、【图文组件】部分 -->
 <script setup lang="ts">
-import draggable from 'vuedraggable'
-
-import { cloneDeep } from '@/utils'
-import {
+import type {
   DiyComponent,
   DiyComponentLibrary
 } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import draggable from 'vuedraggable'
+
+import { cloneDeep } from '@/utils'
 
 import { componentConfigs } from './mobile/index'
 
@@ -16,8 +16,7 @@ defineOptions({ name: 'ComponentLibrary' })
 const props = defineProps<{
   list: DiyComponentLibrary[]
 }>()
-// 组件分组
-const groups = reactive<any[]>([])
+const groups = reactive<any[]>([]) // 组件分组
 // 展开的折叠面板
 const extendGroups = reactive<string[]>([])
 

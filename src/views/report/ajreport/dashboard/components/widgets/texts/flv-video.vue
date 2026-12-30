@@ -20,8 +20,7 @@ let isUnmounted = false
 let mpegts: any = null // mpegts.js 模块，动态导入后赋值
 const currentLayout = ref('1x1')
 const players = reactive<Record<string, any>>({}) // 对象存储，key为videoId
-// 每个播放位的 <video> 元素，key为videoId
-const videoElements = new Map<string, HTMLVideoElement>()
+const videoElements = new Map<string, HTMLVideoElement>() // 每个播放位的 <video> 元素，key为videoId
 
 /** 记录或移除播放位的 video 元素 */
 function setVideoElement(videoId, el) {
@@ -134,7 +133,6 @@ function syncPlayers(newIds, oldIds) {
       }
     })
 
-    // 更新布局
     updateLayout()
 
     if (timer) {

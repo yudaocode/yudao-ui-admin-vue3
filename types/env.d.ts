@@ -24,8 +24,7 @@ interface ImportMetaEnv {
   readonly VITE_DROP_CONSOLE: string
   readonly VITE_SOURCEMAP: string
   readonly VITE_OUT_DIR: string
-  // 打包体积分析，仅 build 时为 'true' 才开启
-  readonly VITE_USE_BUNDLE_ANALYZER?: string
+  readonly VITE_USE_BUNDLE_ANALYZER?: string // 打包体积分析，仅 build 时为 'true' 才开启
   // CSS 分包开关，仅为 'false' 时合并为单个 CSS 文件，缺省时按 chunk 拆分
   readonly VITE_USE_CSS_SPLIT?: string
   // 是否使用在线图标，缺省时在线（按需请求 Iconify API）；仅为 'false' 时构建离线图标子集

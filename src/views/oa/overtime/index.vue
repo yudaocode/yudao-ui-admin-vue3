@@ -75,7 +75,6 @@ function handleProcessDetail(id: string) {
 /** 提交审批 */
 async function handleSubmit(id: number) {
   try {
-    // 提交二次确认
     await message.confirm('确认提交申请？')
   } catch {
     return

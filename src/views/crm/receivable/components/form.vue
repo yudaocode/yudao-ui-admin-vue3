@@ -13,7 +13,9 @@ import { getCurrentUserId } from '@/utils/auth'
 import { CrmAuditStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
+import { ContractSelect } from '@/views/crm/contract/components'
 import { CustomerSelect } from '@/views/crm/customer/components'
+import { ReceivablePlanSelect } from '@/views/crm/receivable/plan/components'
 import { UserSelect } from '@/views/system/user/components'
 
 const emit = defineEmits<{ success: [] }>()
@@ -35,10 +37,16 @@ const formRef = ref<FormInstance>()
 const contractList = ref<CrmContractRespVO[]>([])
 const receivablePlanList = ref<CrmReceivablePlanRespVO[]>([])
 
+const contractOptions = computed(() =>
+  contractList.value.map((item) => ({
+    ...item,
+    disabled: item.auditStatus !== CrmAuditStatusEnum.APPROVE
+  }))
+) // 未审核通过的合同不可选
+
 /**
  * 打开表单
  *
- * @param type 表单类型：create - 新增；update - 修改
  * @param id 回款编号，修改时加载详情
  * @param receivablePlan 预填的客户、合同或回款计划
  */
@@ -211,43 +219,27 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="合同名称" prop="contractId">
-            <ElSelect
+            <ContractSelect
               v-model="formData.contractId"
               :disabled="!!formData.id || !formData.customerId"
+              :options="contractOptions"
               class="w-1/1"
               filterable
-              placeholder="请选择合同"
               @change="handleContractChange"
-            >
-              <ElOption
-                v-for="data in contractList"
-                :key="data.id"
-                :disabled="data.auditStatus !== CrmAuditStatusEnum.APPROVE"
-                :label="data.name"
-                :value="data.id!"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>
       <ElRow>
         <ElCol :span="12">
           <ElFormItem label="回款期数" prop="planId">
-            <ElSelect
+            <ReceivablePlanSelect
               v-model="formData.planId"
               :disabled="!!formData.id || !formData.contractId"
+              :options="receivablePlanList"
               class="!w-1/1"
-              placeholder="请选择回款期数"
               @change="handleReceivablePlanChange"
-            >
-              <ElOption
-                v-for="data in receivablePlanList"
-                :key="data.id"
-                :disabled="!!data.receivableId"
-                :label="'第 ' + data.period + ' 期'"
-                :value="data.id!"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">

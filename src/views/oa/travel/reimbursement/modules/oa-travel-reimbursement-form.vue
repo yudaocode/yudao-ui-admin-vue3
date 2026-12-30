@@ -14,7 +14,7 @@ import {
   getTravelReimbursement,
   updateTravelReimbursement
 } from '@/api/oa/travel/reimbursement'
-import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
+import { OaTravelApplySelectDialog } from '@/views/oa/travel/apply/components'
 import { formatFenToYuan, yuanToFen } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -29,7 +29,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<OaTravelReimbursementSaveReqVO & Partial<OaTravelReimbursementRespVO>>({
   status: BpmProcessInstanceStatus.NOT_START,
@@ -43,7 +43,7 @@ const formRules = reactive({
   fileUrls: [{ type: 'array', required: true, message: '请上传报销附件', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const applySelectRef = ref<InstanceType<typeof OaTravelApplySelect>>()
+const applySelectRef = ref<InstanceType<typeof OaTravelApplySelectDialog>>()
 
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) {
@@ -92,7 +92,7 @@ function deleteItem(index: number) {
 /** 打开表单 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type) + '差旅报销'
+  title.value = t('action.' + type) + '差旅报销'
   resetForm()
   // 修改时，加载单据及明细
   if (!id) {
@@ -154,7 +154,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1200px">
+  <Dialog v-model="dialogVisible" :title="title" width="1200px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"
@@ -307,6 +307,6 @@ defineExpose({ open })
       <ElButton :disabled="formLoading" @click="dialogVisible = false">取 消</ElButton>
     </template>
 
-    <OaTravelApplySelect ref="applySelectRef" @select="handleApplySelect" />
+    <OaTravelApplySelectDialog ref="applySelectRef" @select="handleApplySelect" />
   </Dialog>
 </template>

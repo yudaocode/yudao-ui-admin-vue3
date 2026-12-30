@@ -17,7 +17,7 @@ import { formatHrmPerformanceCycleType } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformanceAssessmentEmployee' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const route = useRoute() // 当前路由
 const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 页签操作

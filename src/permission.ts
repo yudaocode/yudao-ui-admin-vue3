@@ -168,7 +168,7 @@ router.beforeEach(async (to, from) => {
       // 当前会话的加载进行中时，即使用户信息已写入（菜单路由尚未注册），也等待同一次加载
       if (!userStore.getIsSetUser || bootstrapTask?.epoch === epoch) {
         const redirectPath = from.query.redirect
-        // 修复跳转时不带参数的问题。与登录表单一致，只接受站内绝对路径；相对、协议相对等无效值回退到当前目标
+        // 只接受站内绝对路径；相对、协议相对等无效值回退到当前目标
         const redirect =
           typeof redirectPath === 'string' &&
           redirectPath.startsWith('/') &&

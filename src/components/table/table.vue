@@ -1,6 +1,6 @@
 <script lang="tsx">
 import type { ComponentSize, ElTooltipProps, TableInstance } from 'element-plus'
-import type { CSSProperties, VNode } from 'vue'
+import type { CSSProperties, VNode, PropType } from 'vue'
 import type {
   ColumnPreference,
   TableProps,
@@ -10,7 +10,7 @@ import type {
   TableSlotDefault
 } from './types'
 
-import { defineComponent, PropType, ref, computed, unref, watch, onMounted } from 'vue'
+import { defineComponent, ref, computed, unref, watch, onMounted } from 'vue'
 
 import {
   ElButton,
@@ -38,8 +38,7 @@ export default defineComponent({
     selection: { type: Boolean, default: false },
     // 是否展开行（芋道原有能力，使用 expand 插槽；源列中已有 expand 列时不重复生成）
     expand: { type: Boolean, default: false },
-    // 是否展示表格的工具栏
-    showAction: { type: Boolean, default: false },
+    showAction: { type: Boolean, default: false }, // 是否展示表格的工具栏
     // 是否所有的超出隐藏，优先级低于schema中的showOverflowTooltip,
     showOverflowTooltip: { type: Boolean, default: true },
     // 表头
@@ -252,8 +251,7 @@ export default defineComponent({
 
     const currentPageRef = ref(props.currentPage)
 
-    // useTable传入的props
-    const outsideProps = ref<TableProps>({})
+    const outsideProps = ref<TableProps>({}) // useTable 传入的 props
 
     const mergeProps = ref<TableProps>({})
 
@@ -791,7 +789,6 @@ export default defineComponent({
             </>
           )}
           {unref(getProps).pagination ? (
-            // update by 芋艿：保持和 Pagination 组件一致
             <ElPagination
               v-model:pageSize={pageSizeRef.value}
               v-model:currentPage={currentPageRef.value}

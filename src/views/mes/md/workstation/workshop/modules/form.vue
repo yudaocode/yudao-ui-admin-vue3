@@ -22,10 +22,9 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail')
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增车间',
     update: '编辑车间',
@@ -33,6 +32,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const defaultData: Partial<MesMdWorkshopRespVO> = {
   id: undefined,
   code: undefined,
@@ -128,7 +128,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="700px">
+  <Dialog :title="title" v-model="dialogVisible" width="700px">
     <ElForm
       ref="formRef"
       :model="formData"

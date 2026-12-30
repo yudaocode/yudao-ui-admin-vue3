@@ -3,14 +3,12 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MesQcIndicatorRespVO, MesQcIndicatorSaveReqVO } from '@/api/mes/qc/indicator'
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIndicator, getIndicator, updateIndicator } from '@/api/mes/qc/indicator'
-import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { buildStatusOptions } from '@/utils/format'
+import { DictTypeSelect } from '@/views/system/dict/components'
 
 defineOptions({ name: 'IndicatorForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -46,7 +44,6 @@ const formRules = reactive<FormRules>({
   remark: [{ max: 250, message: '备注长度不能超过 250 个字符', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const dictTypeList = ref<DictTypeSimpleRespVO[]>([])
 
 /** 生成检测项编码 */
 async function handleGenerateCode() {
@@ -62,10 +59,6 @@ function handleResultTypeChange() {
 async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
-  // 加载字典类型列表（供 DICT 类型选择使用）
-  if (dictTypeList.value.length === 0) {
-    dictTypeList.value = await getSimpleDictTypeList()
-  }
   if (!id) {
     return
   }
@@ -181,20 +174,12 @@ defineExpose({ open })
         label="字典类型"
         prop="resultSpecification"
       >
-        <ElSelect
+        <DictTypeSelect
           v-model="formData.resultSpecification"
           placeholder="请选择字典类型"
           filterable
           class="!w-1/1"
-        >
-          <ElOption
-            v-for="dictType in buildStatusOptions(dictTypeList)"
-            :key="dictType.type"
-            :label="dictType.name"
-            :value="dictType.type"
-            :disabled="dictType.disabled"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="备注" prop="remark">
         <ElInput

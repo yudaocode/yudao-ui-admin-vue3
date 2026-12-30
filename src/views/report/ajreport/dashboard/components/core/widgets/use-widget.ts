@@ -25,7 +25,7 @@ import {
 } from '../linkage/linkage-logic'
 
 /**
- * 大屏渲染组件的公共骨架（取数和 objToOne 来自 data/widgetData.ts）。
+ * 大屏渲染组件的公共骨架（取数和 objToOne 来自 data/widget-data.ts）。
  *
  * 提供：拆开的 value（optionsSetup、optionsData、optionsStyle）、外层容器样式、全部联动配置、取数、
  * 动态数据的定时刷新（卸载时清理），以及联动源（含图表点击及点击动作）、联动目标的注册。
@@ -37,11 +37,10 @@ import {
 export const widgetProps = {
   value: Object as PropType<Record<string, any>>,
   ispreview: Boolean,
-  // 当前组件，在工作区变量widgetInWorkbench中的索引
   widgetIndex: {
     type: Number,
     default: 0
-  }
+  } // 当前组件，在工作区变量widgetInWorkbench中的索引
 }
 
 /** 大屏组件公共逻辑：样式、联动、取数与定时刷新 */
@@ -227,8 +226,11 @@ export const useWidget = (
     return dynamicData
   }
 
-  /** 动态数据：立即取一次；预览时再按 refreshTime 定时刷新（设计器里只取一次） */
-  // onData 收到的是 data/widgetData.ts 的 ChartData，结构由 chartType 决定、各组件按自己的类型读取，所以参数放宽为 any
+  /**
+   * 动态数据：立即取一次；预览时再按 refreshTime 定时刷新（设计器里只取一次）
+   *
+   * onData 收到的是 data/widget-data.ts 的 ChartData，结构由 chartType 决定、各组件按自己的类型读取，所以参数放宽为 any
+   */
   const loadDynamicData = (
     params: AjDashboardGetDataReqVO | undefined,
     refreshTime: number,

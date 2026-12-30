@@ -34,7 +34,7 @@ const dialogVisible = computed({
   }
 })
 
-const dialogTitle = ref(t('lock.lockScreen'))
+const title = ref(t('lock.lockScreen'))
 
 const formData = ref({
   password: undefined
@@ -88,7 +88,7 @@ function handleOpened() {
     width="500px"
     max-height="170px"
     :class="prefixCls"
-    :title="dialogTitle"
+    :title="title"
     @opened="handleOpened"
   >
     <div class="flex flex-col items-center">

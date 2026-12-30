@@ -23,7 +23,6 @@ const message = useMessage()
 const timeValue = ref<string[] | ''>('')
 let lastValue: string[] | '' = '' // 选择器上一次的值：新选的时间不合法时恢复成它
 
-// 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
 const shortcuts = [
   {
     text: '今天',
@@ -68,7 +67,7 @@ const shortcuts = [
       dayjs().endOf('day').toDate()
     ]
   }
-]
+] // 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
 
 /**
  * 快捷选项：配置「启用快捷选择」关闭时不显示；旧大屏没有这项配置，按开启处理。
@@ -146,11 +145,12 @@ const styleObj = computed(() => ({
   background: optionsSetup.value.select_background
 }))
 
+type PickerType = 'datetimerange' | 'daterange' | 'monthrange'
+
 /**
  * 日期类型（配置项 dateType）对应的选择器类型与输出格式；取值沿用 AJ 的编码，未知值按 datetimerange。
  * monthrange 输出 YYYYMM、monthrange2 输出 YYYY-MM、daterange2 输出 YYYYMMDD
  */
-type PickerType = 'datetimerange' | 'daterange' | 'monthrange'
 const DATE_TYPES: Record<string, { picker: PickerType; format: string }> = {
   datetimerange: { picker: 'datetimerange', format: 'YYYY-MM-DD HH:mm:ss' },
   daterange: { picker: 'daterange', format: 'YYYY-MM-DD' },
@@ -219,9 +219,7 @@ function change(event) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  registerLinkageTarget() // 联动-目标组件逻辑
-})
+onMounted(registerLinkageTarget)
 </script>
 
 <template>

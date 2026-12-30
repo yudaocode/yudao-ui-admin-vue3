@@ -219,7 +219,10 @@ function buildA2aConfig(config: AiAgentA2aConfig): AiAgentA2aConfig {
       nacosProperties: config.nacosProperties
     }
   }
-  return { ...config, nacosProperties: undefined }
+  return {
+    ...config,
+    nacosProperties: undefined
+  }
 }
 
 /** 返回 Agent 配置 */

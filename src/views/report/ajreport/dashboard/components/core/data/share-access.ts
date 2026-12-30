@@ -114,7 +114,6 @@ const notifyDataError = (reportCode: string | undefined, error: unknown) => {
     return
   }
   dataErrorShownAt.set(key, now)
-  // 与宿主请求封装的业务错误提示一致
   ElNotification.error({ title: error.message })
 }
 

@@ -1,5 +1,5 @@
 /**
- * Excel 查看器的展示分页（上游跟进 AF.23）：把预览快照里的一个工作表按行切页，只影响浏览器里的显示。
+ * Excel 查看器的展示分页：把预览快照里的一个工作表按行切页，只影响浏览器里的显示。
  *
  * 语义：
  * 1. 服务端仍按查询参数返回完整的预览快照（公式已按全部数据算好），这里不重新取数、不重算；导出、打印仍是完整工作簿
@@ -85,9 +85,8 @@ const drawingRow = (drawing: any): number | null => {
  * 换了行号结果不变。其他子类型（formula、average、rank、uniqueValues、duplicateValues）要看别的格子或整个区间
  */
 const CELL_LOCAL_SUBTYPES = ['number', 'text', 'timePeriod']
-/** 区间类型，同 Univer RANGE_TYPE：普通、整行按行号映射；整列、全表不分行，原样保留 */
-const RANGE_TYPE_NORMAL = 0
-const RANGE_TYPE_ROW = 1
+const RANGE_TYPE_NORMAL = 0 // 普通区间（Univer RANGE_TYPE），按行号映射
+const RANGE_TYPE_ROW = 1 // 整行区间，按行号映射
 const RANGE_TYPE_COLUMN = 2
 const RANGE_TYPE_ALL = 3
 

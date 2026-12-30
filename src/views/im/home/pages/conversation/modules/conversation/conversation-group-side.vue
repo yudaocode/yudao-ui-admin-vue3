@@ -87,7 +87,6 @@ const isOwnerOrAdmin = computed(
     (myRole.value === ImGroupMemberRole.OWNER || myRole.value === ImGroupMemberRole.ADMIN)
 ) // 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限
 
-// 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定）
 const visibleMembers = computed(() =>
   props.members
     .filter(
@@ -100,7 +99,7 @@ const visibleMembers = computed(() =>
       const roleB = b.role ?? ImGroupMemberRole.NORMAL
       return roleA !== roleB ? roleA - roleB : compareId(a.userId, b.userId)
     })
-)
+) // 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定）
 
 const moreMembersHidden = computed(
   () =>

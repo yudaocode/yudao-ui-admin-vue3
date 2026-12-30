@@ -37,8 +37,7 @@ export interface MessageDOPageResult {
 /** IM 本地存储 key */
 export const StorageKeys = {
   localStorage: {
-    /** 侧边栏宽度，两个 Tab 共用一份记忆 */
-    asideWidth: 'im:aside',
+    asideWidth: 'im:aside', // 侧边栏宽度，两个 Tab 共用一份记忆
     /** 会话列表置顶折叠展开态 */
     conversationPinnedExpanded: 'im:conversation:pinnedExpanded'
   },
@@ -482,7 +481,10 @@ export function parseClientConversationId(
   if (!Number.isFinite(type) || !isPositiveId(targetId)) {
     return null
   }
-  return { type, targetId }
+  return {
+    type,
+    targetId
+  }
 }
 
 /** 服务端消息主键 */

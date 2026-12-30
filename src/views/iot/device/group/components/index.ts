@@ -1,1 +1,1 @@
-export { default as DeviceGroupSelect } from './device-group-select.vue'
+export { default as DeviceGroupSelect } from './select.vue'

@@ -23,7 +23,8 @@ import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { buildStatusOptions } from '@/utils/format'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { handleTree } from '@/utils/tree'
+import { ErpProductCategorySelect } from '@/views/erp/product/category/components'
 
 import ProductForm from './modules/form.vue'
 
@@ -151,14 +152,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="分类" prop="categoryId">
-        <ElTreeSelect
+        <ErpProductCategorySelect
           v-model="queryParams.categoryId"
-          :data="categoryList"
-          :props="defaultProps"
           check-strictly
           default-expand-all
           placeholder="请输入分类"
           class="!w-240px"
+          :options="categoryList"
         />
       </ElFormItem>
       <ElFormItem>

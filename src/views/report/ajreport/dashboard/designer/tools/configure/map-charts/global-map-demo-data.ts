@@ -699,4 +699,4 @@ export const dataArr: { name: string; value: number }[] = [
     name: '津巴布韦',
     value: 11056.426
   }
-] // 世界地图演示数据（widget-global-map 的默认数据）。国家中文名称表在 components/core/maps/worldNameMap
+] // 世界地图演示数据（widget-global-map 的默认数据）。国家中文名称表在 components/core/maps/world-name-map.ts

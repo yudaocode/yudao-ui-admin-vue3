@@ -82,14 +82,20 @@ function handleReCreate(row: BpmOALeaveRespVO) {
 
 /** 取消请假 */
 async function handleCancel(row: BpmOALeaveRespVO) {
-  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
-    confirmButtonText: t('common.ok'),
-    cancelButtonText: t('common.cancel'),
-    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
-    inputErrorMessage: '取消原因不能为空'
-  })
+  let reason: string
+  try {
+    const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
+      confirmButtonText: t('common.ok'),
+      cancelButtonText: t('common.cancel'),
+      inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
+      inputErrorMessage: '取消原因不能为空'
+    })
+    reason = value
+  } catch {
+    return
+  }
   // 发起取消
-  await cancelProcessInstanceByStartUser(row.processInstanceId, value)
+  await cancelProcessInstanceByStartUser(row.processInstanceId, reason)
   message.success('取消成功')
   // 刷新列表
   await handleRefresh()

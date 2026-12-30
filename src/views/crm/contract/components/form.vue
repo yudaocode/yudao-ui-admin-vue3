@@ -11,6 +11,8 @@ import { getSimpleContactList } from '@/api/crm/contact'
 import { createContract, getContract, updateContract } from '@/api/crm/contract'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
+import { BusinessSelect } from '@/views/crm/business/components'
+import { ContactSelect } from '@/views/crm/contact/components'
 import { CustomerSelect } from '@/views/crm/customer/components'
 import { UserSelect } from '@/views/system/user/components'
 
@@ -214,19 +216,13 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="商机名称" prop="businessId">
-            <ElSelect
-              @change="handleBusinessChange"
-              :disabled="!formData.customerId"
+            <BusinessSelect
               v-model="formData.businessId"
+              :disabled="!formData.customerId"
+              :options="getBusinessOptions"
               class="w-1/1"
-            >
-              <ElOption
-                v-for="item in getBusinessOptions"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </ElSelect>
+              @change="handleBusinessChange"
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>
@@ -277,18 +273,13 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="客户签约人" prop="signContactId">
-            <ElSelect
+            <ContactSelect
               v-model="formData.signContactId"
               :disabled="!formData.customerId"
+              :options="getContactOptions"
               class="w-1/1"
-            >
-              <ElOption
-                v-for="item in getContactOptions"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+              placeholder="请选择客户签约人"
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">

@@ -7,7 +7,7 @@ import { HIPRINT_ENGINE_VERSION } from './manifest'
  *
  * 1. 运行时只在打印模板的预览、设计入口按需加载：每个使用者自建一个同源 srcdoc 宿主 iframe，HiPrint 与它的 jQuery 只进这个 iframe，
  *    主文档的 window.$、jQuery、io、hiprint 与 Element Plus 样式不被改动；关闭时移除 iframe，事件与 DOM 一起回收。
- *    同源 iframe 只隔离全局对象与样式的生命周期，不是安全边界；模板与数据的安全边界见 templateSafety.ts。
+ *    同源 iframe 只隔离全局对象与样式的生命周期，不是安全边界；模板与数据的安全边界见 template-safety.ts。
  * 2. 宿主 iframe 自带一份 CSP（meta）：脚本、样式只允许所用运行时（manifest.ts）的来源，connect-src 'none' 禁止任何 XHR、fetch、WebSocket，
  *    作为“不连接本机打印客户端”的浏览器层兜底；主站 CSP 不放宽。strict 模式不放行 unsafe-eval，compat 模式只在本 iframe 内放行。
  * 3. 不加载 socket.io-client，放空桩让插件把 window.io 置为 undefined；再关掉 autoConnect，屏蔽客户端连接与客户端 API。
@@ -64,13 +64,11 @@ const CLIENT_DISABLED_MESSAGE =
 
 const DEFAULT_TIMEOUT_MS = 20000
 
-/** 一维码左右静区：10 个模块宽（Code128、Code39、ITF 的最低要求；EAN、UPC 另有引擎自带的空白） */
-const LINEAR_QUIET_ZONE_MODULES = 10
+const LINEAR_QUIET_ZONE_MODULES = 10 // 一维码左右静区：10 个模块宽（Code128、Code39、ITF 的最低要求；EAN、UPC 另有引擎自带的空白）
 
 const LINEAR_BARCODE_ATTR = 'data-aj-linear-barcode' // 本运行时生成的一维码 SVG 的标记，PDF 栅格只对带标记的提高倍数
 
-/** PDF 栅格化时一维码 SVG 转画布的倍数：上游按 1 倍 CSS 像素转，再随整页放大，条空边缘被插值抹灰 */
-const PDF_LINEAR_RASTER_SCALE = 4
+const PDF_LINEAR_RASTER_SCALE = 4 // PDF 栅格化时一维码 SVG 转画布的倍数：上游按 1 倍 CSS 像素转，再随整页放大，条空边缘被插值抹灰
 
 const PDF_LINEAR_RASTER_MAX_PIXELS = 4000000 // 单个一维码画布的像素上限（约 16 MB RGBA），超出时降低倍数
 
@@ -758,7 +756,10 @@ export class HiprintHost {
         failed.push(src)
       }
     }
-    return { images, failed }
+    return {
+      images,
+      failed
+    }
   }
 
   /**

@@ -79,7 +79,7 @@ onMounted(handleRefresh)
       <ElTableColumn label="流程名称" align="center" prop="name" min-width="150" />
       <ElTableColumn label="流程图标" align="center" min-width="50">
         <template #default="{ row }">
-          <ElImage v-if="row.icon" :src="row.icon" class="h-24px w-24pxrounded" />
+          <ElImage v-if="row.icon" :src="row.icon" class="h-24px w-24px rounded" />
         </template>
       </ElTableColumn>
       <ElTableColumn label="可见范围" prop="startUserIds" min-width="100">

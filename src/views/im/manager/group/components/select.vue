@@ -1,7 +1,6 @@
 <!--
   群选择器：只读输入框 + 点击弹窗选择
 
-  对齐 UserDialogSelect 架构模式
 
   交互：显示为只读 el-input，点击打开弹窗（单选模式）进行选择
   Props:
@@ -20,7 +19,7 @@ import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getManagerGroup } from '@/api/im/manager/group'
 
-import GroupSelectDialog from './group-select-dialog.vue'
+import GroupSelectDialog from './select-dialog.vue'
 
 // 组件有两个根节点（div + Dialog），Vue 不会自动继承 attrs；
 // 手动透传到外层 div，确保父组件传入的 class / style 等生效

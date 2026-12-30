@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { ComponentStyle } from '@/views/mall/promotion/diy/components/diy-editor/util'
 import { useVModel } from '@vueuse/core'
 
-import { ComponentStyle } from '@/views/mall/promotion/diy/components/diy-editor/util'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
 /**

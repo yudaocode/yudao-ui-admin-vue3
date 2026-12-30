@@ -3,13 +3,13 @@
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import type { ScrollbarInstance } from 'element-plus'
 
+import type { CouponCardProperty } from './config'
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import {
   CouponDiscountDesc,
   CouponValidTerm
 } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/coupon-card/component'
 
-import { CouponCardProperty } from './config'
 import { CouponDiscount } from './component'
 
 defineOptions({ name: 'CouponCard' })

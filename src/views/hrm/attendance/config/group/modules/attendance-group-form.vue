@@ -43,7 +43,6 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 type AttendanceGroupFormData = HrmAttendanceGroupSaveReqVO & {
@@ -51,7 +50,7 @@ type AttendanceGroupFormData = HrmAttendanceGroupSaveReqVO & {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考勤组`)
 const formLoading = ref(false)
 const formData = ref<AttendanceGroupFormData>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -90,7 +89,6 @@ const currentWifiIndex = ref<number>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (!id) {
     return
@@ -366,7 +364,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
+  <Dialog v-model="dialogVisible" :title="title" width="1120">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

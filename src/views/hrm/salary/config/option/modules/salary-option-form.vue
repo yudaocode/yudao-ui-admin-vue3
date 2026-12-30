@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('') // 弹窗标题
+const title = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中
 const optionList = ref<HrmSalaryOptionRespVO[]>([]) // 工资项列表
 const categoryList = computed(() =>
@@ -44,7 +44,7 @@ function createDefaultFormData(): HrmSalaryOptionSaveReqVO {
 /** 打开表单 */
 async function open(parentCode: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.create')
+  title.value = t('action.create')
   resetForm()
   formData.value.parentCode = parentCode
   // 加载薪资项分类
@@ -82,7 +82,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
+  <Dialog v-model="dialogVisible" :title="title" width="560">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

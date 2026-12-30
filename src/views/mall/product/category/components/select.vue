@@ -11,6 +11,7 @@ const props = withDefaults(
   defineProps<{
     modelValue?: number | number[] // 选中的编号
     multiple?: boolean // 是否多选
+    options?: ProductCategoryRespVO[] // 父级已加载的商品分类树，传入后（含空数组）不再自查
     parentId?: number // 上级分类编号
   }>(),
   {
@@ -25,7 +26,8 @@ const selectCategoryId = computed({
     emit('update:modelValue', val)
   }
 })
-const categoryList = ref<ProductCategoryRespVO[]>([])
+const loadedTree = ref<ProductCategoryRespVO[]>([]) // 未传 options 时查询的商品分类树
+const categoryList = computed(() => props.options ?? loadedTree.value)
 
 /** 格式化选中值 */
 function format(value?: number | number[]) {
@@ -40,9 +42,12 @@ function format(value?: number | number[]) {
 
 /** 初始化 */
 onMounted(async () => {
+  if (props.options) {
+    return
+  }
   // 加载商品分类树
   const data = await getCategoryList({ parentId: props.parentId })
-  categoryList.value = handleTree(data, 'id', 'parentId')
+  loadedTree.value = handleTree(data, 'id', 'parentId')
 })
 
 /** 供父组件获取选项的显示文本 */

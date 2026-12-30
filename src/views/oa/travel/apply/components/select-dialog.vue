@@ -6,7 +6,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
 
-defineOptions({ name: 'OaTravelApplySelect' })
+defineOptions({ name: 'OaTravelApplySelectDialog' })
 
 const emit = defineEmits<{ select: [apply: OaTravelApplyRespVO] }>() // 确认选中的申请
 

@@ -8,7 +8,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const frameType = ref<'design' | 'preview'>('design') // 弹窗的类型：design - 新建、设计；preview - 预览
 const src = ref('') // iframe 地址
 
@@ -43,10 +43,10 @@ function buildSrc(path: 'designer' | 'preview', name?: string) {
 function open(type: 'design' | 'preview', name?: string) {
   frameType.value = type
   if (type === 'preview') {
-    dialogTitle.value = '预览：' + name
+    title.value = '预览：' + name
     src.value = buildSrc('preview', name)
   } else {
-    dialogTitle.value = name ? '设计：' + name : '新建报表'
+    title.value = name ? '设计：' + name : '新建报表'
     src.value = buildSrc('designer', name)
   }
   dialogVisible.value = true
@@ -75,7 +75,7 @@ defineExpose({ open })
 <template>
   <Dialog
     v-model="dialogVisible"
-    :title="dialogTitle"
+    :title="title"
     :fullscreen="false"
     :default-fullscreen="true"
     :before-close="handleBeforeClose"

@@ -1,7 +1,6 @@
 import type { HrmSalaryOptionValueVO, HrmSalaryOptionRespVO } from '../config/option'
 import request from '@/config/axios'
 
-// 月度工资表 VO
 /** HRM 月度工资表 Response VO */
 export interface HrmSalaryMonthRecordRespVO {
   id?: number // 编号
@@ -23,7 +22,6 @@ export interface HrmSalaryMonthRecordRespVO {
   createTime?: Date // 创建时间
 }
 
-// 薪资核算就绪员工 VO
 /** HRM 薪资核算准备员工 Response VO */
 export interface SalaryPayrollReadinessEmployeeVO {
   employeeId?: number // 员工编号
@@ -37,7 +35,6 @@ export interface SalaryPayrollReadinessEmployeeVO {
   entryTime?: Date // 入职时间
 }
 
-// 薪资核算就绪状态 VO
 /** HRM 薪资核算准备 Response VO */
 export interface HrmSalaryPayrollReadinessRespVO {
   monthRecordId?: number // 工资表编号

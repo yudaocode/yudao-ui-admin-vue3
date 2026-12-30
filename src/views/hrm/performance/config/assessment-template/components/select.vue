@@ -26,7 +26,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
   change: [value: number | undefined]
-}>() // 定义 modelValue 更新和 change 事件
+}>()
 
 const loading = ref(false) // 选项的加载中
 const templateList = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 模板列表

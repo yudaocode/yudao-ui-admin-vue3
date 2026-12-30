@@ -39,7 +39,7 @@ const applyContent = ref('') // 申请理由（默认填「我是 ${当前昵称
 const displayName = ref('') // 对接收方的备注（仅自己可见）
 const submitting = ref(false)
 
-const dialogTitle = computed(() => (step.value === 'apply' ? '申请添加朋友' : '添加好友'))
+const title = computed(() => (step.value === 'apply' ? '申请添加朋友' : '添加好友'))
 
 const presetMode = computed(() => !!presetUser.value) // 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮）
 
@@ -166,7 +166,7 @@ defineExpose({
     - 第一层 search：按昵称搜索用户列表
     - 第二层 apply：选中用户后展开「申请添加朋友」表单（申请理由 + 备注）
   -->
-  <ElDialog v-model="visible" :title="dialogTitle" width="480px" :close-on-click-modal="false">
+  <ElDialog v-model="visible" :title="title" width="480px" :close-on-click-modal="false">
     <!-- 第一层：搜索 + 用户列表 -->
     <template v-if="step === 'search'">
       <ElInput

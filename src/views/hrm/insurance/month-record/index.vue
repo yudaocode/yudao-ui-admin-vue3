@@ -14,7 +14,7 @@ import InsuranceFirstMonthForm from './modules/insurance-first-month-form.vue'
 
 defineOptions({ name: 'HrmInsuranceMonthRecord' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const { push } = useRouter() // 路由操作
 
 const loading = ref(true) // 列表的加载中

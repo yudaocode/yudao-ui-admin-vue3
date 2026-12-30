@@ -5,7 +5,7 @@ import { useFormItem } from 'element-plus'
 
 import { getVehicleApply } from '@/api/oa/vehicle/apply'
 
-import OaVehicleApplySelectDialog from './oa-vehicle-apply-select-dialog.vue'
+import OaVehicleApplySelectDialog from './select-dialog.vue'
 
 defineOptions({ name: 'OaVehicleApplySelect' })
 

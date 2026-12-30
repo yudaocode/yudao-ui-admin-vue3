@@ -142,7 +142,6 @@ export default defineComponent({
       }
     )
 
-    // 面包屑不再做切换动画，路由变化时直接显示
     return () => (
       <ElBreadcrumb separator="/" class={`${prefixCls} flex items-center h-full ml-[10px]`}>
         {renderBreadcrumb()}

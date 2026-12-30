@@ -118,7 +118,11 @@ const facePayload = computed(() => {
   }
   const sanitize = (v: number | undefined) =>
     v && v > 0 && v <= FACE_DIMENSION_MAX ? v : undefined
-  return { ...raw, width: sanitize(raw.width), height: sanitize(raw.height) }
+  return {
+    ...raw,
+    width: sanitize(raw.width),
+    height: sanitize(raw.height)
+  }
 }) // 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底
 
 const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) // 文件图标 + 配色：按扩展名分发

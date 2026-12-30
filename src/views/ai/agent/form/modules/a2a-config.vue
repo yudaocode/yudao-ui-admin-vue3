@@ -12,7 +12,6 @@ import AgentKeyValueEditor from './key-value-editor.vue'
 defineOptions({ name: 'AiAgentA2aConfig' })
 
 const RELATIVE_CARD_PATH_DEFAULT = '/.well-known/agent-card.json' // 默认的 Agent Card 路径
-// 允许填写的 Nacos 连接参数，对应后端 AiA2aUtils
 const NACOS_PROPERTY_NAMES = [
   'serverAddr',
   'namespace',
@@ -24,7 +23,7 @@ const NACOS_PROPERTY_NAMES = [
   'endpointPort',
   'contextPath',
   'clusterName'
-]
+] // 允许填写的 Nacos 连接参数，对应后端 AiA2aUtils
 
 const config = defineModel<AiAgentA2aConfig>({ required: true }) // 连接配置
 const nacos = computed(() => config.value.type === AiA2aTypeEnum.NACOS)

@@ -27,7 +27,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   selected: [rows: HrmEmployeeRespVO[]]
-}>() // 定义 selected 事件，用于返回选中的员工
+}>()
 
 const message = useMessage()
 

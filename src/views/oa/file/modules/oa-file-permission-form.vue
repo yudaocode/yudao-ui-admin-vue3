@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const message = useMessage()
 const { t } = useI18n()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<OaFilePermissionSaveReqVO & { id?: number }>({
   id: undefined,
@@ -37,7 +37,7 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(nodeId: number, row?: OaFilePermissionRespVO) {
   dialogVisible.value = true
-  dialogTitle.value = t(row ? 'action.update' : 'action.create') + '共享'
+  title.value = t(row ? 'action.update' : 'action.create') + '共享'
   resetForm(nodeId)
   // 修改时回显已有授权，仅调整权限、继承和到期时间
   if (row) {
@@ -89,7 +89,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="700px">
+  <Dialog v-model="dialogVisible" :title="title" width="700px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

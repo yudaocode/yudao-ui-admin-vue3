@@ -322,7 +322,7 @@ export const widgetTable = {
               value: 30
             },
             {
-              // 关闭后鼠标悬停时照常滚动（旧大屏没有该项按开启，同原来）；标签页切到后台时总是暂停
+              // 关闭后鼠标悬停时照常滚动（旧大屏没有该项按开启）；标签页切到后台时总是暂停
               type: 'el-switch',
               label: '悬停暂停',
               name: 'rollPauseOnHover',

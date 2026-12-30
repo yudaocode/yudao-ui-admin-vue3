@@ -27,7 +27,7 @@ const currentDataValue = ref<any>(null) // 动态数据当前值，用于条件�
 const dynamicText = ref<any>(null) // 动态数据取回的文字
 const hasDynamicText = ref(false) // 是否已拿到动态文字；动态值本身可能就是 null，不能拿 dynamicText 判断。配置变化时清掉，回到配置里的文字，等重新取数
 
-// 样式只取配置（setup）和坐标（position），坐标在后、同名时优先，同原来的顺序；不含数据（data），静态数据里的同名键不影响样式
+// 样式只取配置（setup）和坐标（position），坐标在后、同名时优先；不含数据（data），静态数据里的同名键不影响样式
 const transStyle = computed(() => ({ ...optionsSetup.value, ...optionsStyle.value }))
 
 const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData') // 当前数据来源是否为动态数据：只有动态数据才用取数结果（文字、条件判断的值）
@@ -147,11 +147,10 @@ function getConditionalStyle() {
   return {}
 }
 
-// 合并基础样式和条件样式
 const computedStyleColor = computed(() => ({
   ...styleColor.value,
   ...getConditionalStyle()
-}))
+})) // 合并基础样式和条件样式
 
 // 联动收到的取数参数，只保存在本组件运行时：不写回 props，避免触发配置 watch 再取一次数；
 // 之后配置变化、定时刷新取数时继续叠加最新的联动条件
@@ -169,7 +168,10 @@ function getDynamicData() {
       contextData[key] = linkageContextData[key]
     }
   })
-  return { ...dynamicData, contextData }
+  return {
+    ...dynamicData,
+    contextData
+  }
 }
 
 /** 数据解析；也是联动目标收到消息时的处理 */

@@ -70,7 +70,10 @@ export function getSessionMessageStatusInfo(status?: number) {
     dict.colorType && dict.colorType + '' !== 'default'
       ? `var(--el-color-${dict.colorType})`
       : undefined
-  return { label: dict.label, color }
+  return {
+    label: dict.label,
+    color
+  }
 }
 
 /** 获得会话消息中 call_agent 的子会话 */

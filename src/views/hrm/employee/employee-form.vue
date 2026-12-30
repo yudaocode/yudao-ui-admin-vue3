@@ -41,7 +41,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；candidate - 候选人转员工
 const formData = ref<HrmEmployeeSaveReqVO>(createDefaultFormData())
@@ -180,7 +180,7 @@ async function loadCreateFieldConfig() {
 /** 打开弹窗 */
 async function open(type: string, id?: number, defaultData?: Partial<HrmEmployeeSaveReqVO>) {
   dialogVisible.value = true
-  dialogTitle.value =
+  title.value =
     type === 'confirm'
       ? '确认入职'
       : type === 'rehire'
@@ -334,7 +334,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1040px" align-center>
+  <Dialog v-model="dialogVisible" :title="title" width="1040px" align-center>
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 标题栏属性 */
 export interface TitleBarProperty {
@@ -23,7 +26,6 @@ export interface TitleBarProperty {
   style: ComponentStyle // 组件样式
 }
 
-// 定义组件
 export const component = {
   id: 'TitleBar',
   name: '标题栏',
@@ -52,4 +54,4 @@ export const component = {
       bgColor: '#fff'
     } as ComponentStyle
   }
-} as DiyComponent<TitleBarProperty>
+} as DiyComponent<TitleBarProperty> // 标题栏组件配置

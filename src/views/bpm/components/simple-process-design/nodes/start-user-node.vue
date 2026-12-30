@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 
 import NodeHandler from '../node-handler.vue'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
+import { NODE_DEFAULT_TEXT } from '../consts'
 import StartUserNodeConfig from '../nodes-config/start-user-node-config.vue'
 defineOptions({
   name: 'StartEventNode'
@@ -17,7 +18,6 @@ const props = defineProps({
 })
 const readonly = inject<Boolean>('readonly') // 是否只读
 const tasks = inject<Ref<any[]>>('tasks', ref([]))
-// 监控节点变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑
 const { showInput, blurEvent, clickTitle } = useNodeName2(
@@ -31,7 +31,7 @@ function nodeClick() {
   if (readonly) {
     // 只读模式，弹窗显示任务信息
     if (tasks && tasks.value) {
-      dialogTitle.value = currentNode.value.name
+      title.value = currentNode.value.name
       selectTasks.value = tasks.value.filter(
         (item: any) => item?.taskDefinitionKey === currentNode.value.id
       )
@@ -45,8 +45,8 @@ function nodeClick() {
 }
 
 // 任务的弹窗显示，用于只读模式
-const dialogVisible = ref(false) // 弹窗可见性
-const dialogTitle = ref<string | undefined>(undefined) // 弹窗标题
+const dialogVisible = ref(false)
+const title = ref<string | undefined>(undefined) // 弹窗标题
 const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
 </script>
 
@@ -97,12 +97,7 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
   </div>
   <StartUserNodeConfig v-if="!readonly && currentNode" ref="nodeSetting" :flow-node="currentNode" />
   <!-- 审批记录 -->
-  <ElDialog
-    :title="dialogTitle || '审批记录'"
-    v-model="dialogVisible"
-    width="1000px"
-    append-to-body
-  >
+  <ElDialog :title="title || '审批记录'" v-model="dialogVisible" width="1000px" append-to-body>
     <ElRow>
       <ElTable :data="selectTasks" size="small" border header-cell-class-name="table-header-gray">
         <ElTableColumn label="序号" header-align="center" align="center" type="index" width="50" />

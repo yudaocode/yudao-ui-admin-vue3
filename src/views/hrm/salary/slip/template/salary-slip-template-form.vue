@@ -25,10 +25,9 @@ const emit = defineEmits<{
   success: [id: number]
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}工资条模板`)
 const formLoading = ref(false)
 const formData = ref<HrmSalarySlipTemplateSaveReqVO>({
   id: undefined,
@@ -50,8 +49,8 @@ const optionEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>
 async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
+  formData.value.id = id
   await nextTick()
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   formLoading.value = true
   try {
     // 1. 初始化薪资项
@@ -64,7 +63,6 @@ async function open(id?: number) {
 
     // 2. 修改时加载工资条模板
     if (id) {
-      formData.value.id = id
       formData.value = await getSalarySlipTemplate(id)
       formData.value.options = (formData.value.options || []).map((item) => ({
         ...item,
@@ -201,7 +199,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
+  <Dialog v-model="dialogVisible" :title="title" width="1000">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

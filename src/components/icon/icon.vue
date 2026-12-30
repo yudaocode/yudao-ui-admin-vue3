@@ -73,7 +73,7 @@ const getHoverStyle = computed(() =>
 </script>
 
 <template>
-  <!-- 未传或空 icon 时不渲染，不再留下同尺寸空白 -->
+  <!-- 未传或空 icon 时不渲染，也不占位 -->
   <ElIcon
     v-if="icon"
     :class="[prefixCls, getHoverClass]"

@@ -3,7 +3,7 @@
  * 传入 shareToken 时走 /report/aj/share-access/document-preview 等匿名接口，
  * 带 Aj-Share-Token，不做权限检查、不带登录令牌、401 不跳登录页。
  * 预览：预览接口按查询参数返回已填快照（匿名为按渲染白名单组装的公开快照），资源包 io.encodePdf 用中文字体
- * （见 univerPdfs.ts 的 resolveAjPdfFonts）在浏览器生成一次 PDF；只读查看显示它，不可用时由浏览器自带的 PDF 查看显示同一份。
+ * （见 univer-pdfs.ts 的 resolveAjPdfFonts）在浏览器生成一次 PDF；只读查看显示它，不可用时由浏览器自带的 PDF 查看显示同一份。
  * 失败时清掉画面、显示原因，不改用服务端生成。
  * 打印、浏览器处理导出都用屏幕上这一份；服务端处理导出按当前查询条件重新取数，由服务端生成。
  !-->
@@ -39,11 +39,10 @@ defineOptions({ name: 'AjPdfViewer' })
 const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const // 导出的处理方式
 
 const props = defineProps({
-  // 内嵌查看时填满父容器，独立查看时使用整屏高度
   embedded: {
     type: Boolean,
     default: false
-  },
+  }, // 内嵌查看时填满父容器，独立查看时使用整屏高度
   // 匿名分享访问令牌，传入时使用匿名接口
   shareToken: {
     type: String,
@@ -98,8 +97,7 @@ const previewError = ref('') // 预览失败的原因：屏幕上还没有预览
 // 当前的只读查看及其挂载节点：每次预览各用一个子节点，换版、离开页面时连同节点一起销毁
 let viewHandle: AjPdfViewHandle | null = null
 let viewElement: HTMLElement | null = null
-// 打印用的隐藏 iframe：下次打印或离开页面时移除（PDF 地址归 rendered，不在这里释放）
-let printFrame: HTMLIFrameElement | null = null
+let printFrame: HTMLIFrameElement | null = null // 打印用的隐藏 iframe：下次打印或离开页面时移除
 // 查询表单对应的查询参数：预览成功时取服务端返回的，首次预览失败时（仅后台）取模板保存的
 let setParamObject: Record<string, Record<string, any> | null> = {}
 // 点击“查询”时提交的查询参数（JSON 字符串），首次预览为空，由后端按保存的默认值取数

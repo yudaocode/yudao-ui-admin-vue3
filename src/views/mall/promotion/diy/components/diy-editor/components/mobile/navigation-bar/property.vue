@@ -1,11 +1,12 @@
 <!-- 导航栏属性面板 -->
 <script setup lang="ts">
+import type { NavigationBarProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import NavigationBarCellProperty from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/navigation-bar/components/cell-property.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
-import { isNavigationBarAlwaysShow, isNavigationBarShowType, NavigationBarProperty } from './config'
+import { isNavigationBarAlwaysShow, isNavigationBarShowType } from './config'
 defineOptions({ name: 'NavigationBarProperty' })
 
 const props = defineProps<{ modelValue: NavigationBarProperty }>()

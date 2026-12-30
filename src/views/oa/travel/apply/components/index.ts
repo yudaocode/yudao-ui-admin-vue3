@@ -1,1 +1,1 @@
-export { default as OaTravelApplySelect } from './oa-travel-apply-select.vue'
+export { default as OaTravelApplySelectDialog } from './select-dialog.vue'

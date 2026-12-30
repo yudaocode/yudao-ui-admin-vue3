@@ -24,14 +24,13 @@ let snapTimer: ReturnType<typeof setTimeout> | undefined
 
 const setup = computed(() => (props.value && props.value.setup) || {})
 const position = computed(() => (props.value && props.value.position) || {})
-// 动态数据的图片：每行映射字段的值，只保留可信地址（见 imageUrl.ts），按数据集顺序
+// 动态数据的图片：每行映射字段的值，只保留可信地址（见 image-url.ts），按数据集顺序
 const dynamicSlides = ref<string[]>([])
 const { registerLinkageTarget, setOptionsData } = useFlowChartData(props, (rows) => {
   dynamicSlides.value = rows
     .map((row: any) => toTrustedImageUrl(row && row.value))
     .filter((src) => src)
 })
-// 图片列表：动态数据有可用地址时用它；否则按槽位顺序取非空地址，全部为空时回退到本地默认图
 const slides = computed(() => {
   if (dynamicSlides.value.length) {
     return dynamicSlides.value
@@ -44,18 +43,17 @@ const slides = computed(() => {
     }
   }
   return result.length ? result : SLIDER_DEFAULT_IMAGES
-})
+}) // 图片列表：动态数据有可用地址时用它；否则按槽位顺序取非空地址，全部为空时回退到本地默认图
 const slidesKey = computed(() => slides.value.join('|'))
 const isVertical = computed(() => setup.value.tabDirection === 'vertical')
 const selectorMode = computed(() => {
   const mode = setup.value.tabSelector
   return mode === 'dot' || mode === 'none' ? mode : 'number'
 })
-// 自动切换间隔（毫秒），最小 500
 const interTime = computed(() => {
   const t = Number(setup.value.tabTime)
   return Number.isFinite(t) && t > 0 ? Math.max(500, t) : SLIDER_DEFAULT_INTERVAL
-})
+}) // 自动切换间隔（毫秒），最小 500
 const delayTime = computed(() => Math.min(500, interTime.value / 2)) // 切换动画时长（毫秒）
 const isLoop = true // 固定循环轮播
 const boxStyle = computed(() => {
@@ -69,10 +67,9 @@ const boxStyle = computed(() => {
     display: setup.value.hideLayer ? 'none' : 'block'
   }
 })
-// 循环时末尾追加第 0 张的副本，滚到副本后无动画跳回开头，实现无缝循环
 const renderSlides = computed(() =>
   isLoop && slides.value.length > 1 ? slides.value.concat(slides.value[0]) : slides.value
-)
+) // 循环时末尾追加第 0 张的副本，滚到副本后无动画跳回开头，实现无缝循环
 const current = computed(() => (slides.value.length ? pos.value % slides.value.length : 0))
 const ulStyle = computed(() => {
   const count = renderSlides.value.length || 1

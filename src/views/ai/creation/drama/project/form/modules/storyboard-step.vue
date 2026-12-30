@@ -146,7 +146,6 @@ function handleGenerateStoryboards() {
   planReviewRef.value?.open({ autoPlan: true })
 }
 
-/** 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容 */
 const DETAIL_GENERATORS: Record<
   string,
   { name: string; api: (projectId: number, modelId?: number) => Promise<any> }
@@ -154,7 +153,7 @@ const DETAIL_GENERATORS: Record<
   photography: { name: '摄影规则', api: generateDramaPhotographyRules },
   acting: { name: '表演指导', api: generateDramaActingNotes },
   frame: { name: '关键帧规划', api: planDramaFrameList }
-}
+} // 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容
 
 /** 生成镜头设计：确认后为当前剧本全部镜头生成 */
 async function handleGenerateDetail(command: string) {

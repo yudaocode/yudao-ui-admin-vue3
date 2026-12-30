@@ -10,7 +10,6 @@ import { useLocaleStoreWithOut } from '@/store/modules/locale'
 // 当前页面标题（路由 meta.title，可为语言 key 或后端菜单原文）及其来源标记，每次导航由 useTitle 更新
 const titleMeta = ref<RouteMeta>({})
 
-// 全局唯一的页面标题：随导航、系统标题及不刷新的语言切换响应式更新
 const title = computed(() => {
   // 每次求值时获取 store，避免持有已 $dispose 的旧实例
   const appStore = useAppStoreWithOut()
@@ -18,7 +17,7 @@ const title = computed(() => {
   void useLocaleStoreWithOut().getCurrentLocale.lang
   const newTitle = getRouteTitle(titleMeta.value)
   return newTitle ? `${appStore.getTitle} - ${newTitle}` : appStore.getTitle
-})
+}) // 全局唯一的页面标题：随导航、系统标题及不刷新的语言切换响应式更新
 
 let titleWatching = false
 

@@ -22,7 +22,7 @@ const { executeBatch } = useBatchOperation()
 type FormType = 'create' | 'update' | 'batch'
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formType = ref<FormType>('create') // 表单的类型：create - 新增；update - 修改；batch - 批量新增
 const candidateIds = ref<number[]>([])
@@ -53,8 +53,7 @@ function open(
   const isBatch = Array.isArray(candidateIdOrIds)
   formType.value = type
   candidateIds.value = isBatch ? [...candidateIdOrIds] : [candidateIdOrIds]
-  dialogTitle.value =
-    type === 'update' ? '更改面试安排' : type === 'batch' ? '批量安排面试' : createTitle
+  title.value = type === 'update' ? '更改面试安排' : type === 'batch' ? '批量安排面试' : createTitle
   dialogVisible.value = true
   resetForm(candidateIds.value[0])
   if (interview) {
@@ -122,7 +121,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760">
+  <Dialog v-model="dialogVisible" :title="title" width="760">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

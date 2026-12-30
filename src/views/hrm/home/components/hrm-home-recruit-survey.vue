@@ -14,7 +14,7 @@ const props = defineProps<{
   survey?: HrmHrHomeRecruitSurveyVO
 }>()
 
-const router = useRouter() // 路由
+const router = useRouter()
 const canQueryRecruitPost = checkPermi(['hrm:recruit:post:query']) // 是否拥有招聘职位查询权限
 const canQueryRecruitCandidate = checkPermi(['hrm:recruit:candidate:query']) // 是否拥有候选人查询权限
 const recruitRange = formatDateRangeText(dayjs().subtract(6, 'month'), dayjs(), 'YYYY.MM.DD')

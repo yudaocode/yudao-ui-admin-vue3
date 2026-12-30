@@ -514,11 +514,7 @@ export const buildAjPdfHostOptions = (
   stripSampleDataWhenNoData: true
 })
 
-/**
- * 浏览器严格解析 PDF 的选项（io.decodePdf 的第三个参数）：拒绝旋转、裁剪、页面框原点不是 (0, 0) 的页面，
- * 表单域固化进底图（固化失败报 PDF_FORM_FLATTEN）
- */
-export const AJ_PDF_DECODE_OPTIONS = { rejectRotatedOrCroppedPages: true, flattenAcroForm: true }
+export const AJ_PDF_DECODE_OPTIONS = { rejectRotatedOrCroppedPages: true, flattenAcroForm: true } // 浏览器严格解析 PDF 的选项：拒绝旋转、裁剪的页面，表单域固化进底图
 
 export const AJ_PDF_ENCODE_OPTIONS = {
   validator: ajPdfBrowserValidator,
@@ -596,7 +592,10 @@ export const resolveAjPdfFonts = async (
   if (!fonts?.length || fonts.some((font) => !font.url)) {
     throw new Error('资源包的默认字库没有返回字体地址')
   }
-  return { fonts, label: `默认字库 ${fonts.map((font) => font.url).join('、')}` }
+  return {
+    fonts,
+    label: `默认字库 ${fonts.map((font) => font.url).join('、')}`
+  }
 }
 
 /**

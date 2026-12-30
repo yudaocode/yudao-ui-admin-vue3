@@ -1,9 +1,4 @@
 <!-- 打印模板预览页，也供匿名分享页复用 -->
-<!--
- * 关联数据集按查询参数取数，或样例 JSON（只在本页内存）→ 预览 → 浏览器打印 / 下载 PDF。
- * 传入 shareToken 时凭令牌取模板版式和数据（服务端按模板关联的数据集取数，单份方式），
- * 只读：不显示侧栏（样例、查询条件、打印方式），只提供浏览器打印；没有关联数据集或数据为空时用空数据展示版式。
--->
 <script lang="ts" setup>
 import type { AjPrintRespVO } from '@/api/report/ajreport/print'
 import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
@@ -22,7 +17,10 @@ import { parsePrintSample, summarizePrintSample } from '../runtime/print-sample'
 import { PRINT_DATA_SET_MODES, buildPrintDataSetData } from '../runtime/print-data-set'
 
 /**
- * 打印模板的预览页（隐藏路由 /report/aj/print/viewer?id=）：需要模板查询或设计权限。
+ * 隐藏路由 /report/aj/print/viewer?id=，需要模板查询或设计权限。
+ * 关联数据集按查询参数取数，或样例 JSON（只在本页内存）→ 预览 → 浏览器打印 / 下载 PDF。
+ * 传入 shareToken 时凭令牌取模板版式和数据（服务端按模板关联的数据集取数，单份方式），
+ * 只读：不显示侧栏（样例、查询条件、打印方式），只提供浏览器打印；没有关联数据集或数据为空时用空数据展示版式。
  * 数据两种来源：模板关联了数据集时，按模板已保存的关联与页面上的查询条件由服务端取数（不能换数据集）；
  * 或页面里的样例 JSON（不保存、不发后端）。同一份数据交给 HiPrint 预览、打印、下载 PDF；运行时取部署配置，未配置时拒绝加载
  */

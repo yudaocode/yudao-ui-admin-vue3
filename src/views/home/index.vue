@@ -3,9 +3,8 @@
 // import { useWatermark } from '@/hooks/web/useWatermark'
 import type { WorkplaceTotal, Project, Notice, Shortcut } from './types'
 
+import type { EChartsOption } from 'echarts'
 import { useRouter } from 'vue-router'
-
-import { EChartsOption } from 'echarts'
 
 import { set } from '@/utils'
 import { formatDate } from '@/utils/date'
@@ -232,8 +231,9 @@ async function getAllApi() {
   loading.value = false
 }
 
-// 不刷新页面切换语言后，重新生成图表中的翻译文案
 const localeStore = useLocaleStore()
+
+/** 不刷新页面切换语言后，重新生成图表中的翻译文案 */
 watch(
   () => localeStore.getCurrentLocale.lang,
   () => {

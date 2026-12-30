@@ -28,7 +28,12 @@ export function resetSize(vm) {
     bar_height = vm.barSize.height
   }
 
-  return { imgWidth: img_width, imgHeight: img_height, barWidth: bar_width, barHeight: bar_height }
+  return {
+    imgWidth: img_width,
+    imgHeight: img_height,
+    barWidth: bar_width,
+    barHeight: bar_height
+  }
 }
 
 export const _code_chars = [

@@ -180,7 +180,10 @@ function getCompareState(column: CompareColumn): { text: string; type: any } {
       type: 'info'
     }
   }
-  return { text: `${count} 条`, type: 'success' }
+  return {
+    text: `${count} 条`,
+    type: 'success'
+  }
 }
 const compareColumns = computed(() =>
   (

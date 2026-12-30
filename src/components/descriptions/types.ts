@@ -11,8 +11,8 @@ export interface DescriptionsSchema {
   labelAlign?: 'left' | 'center' | 'right'
   className?: string
   labelClassName?: string
-  dateFormat?: string // add by 星语：支持时间的格式化
-  dictType?: string // add by 星语：支持 dict 字典数据
+  dateFormat?: string // 时间格式
+  dictType?: string // 字典类型
   slots?: {
     default?: (...args: any[]) => VNodeChild // 渲染内容，参数为整条 data
     label?: (...args: any[]) => VNodeChild // 渲染 label，参数为当前 schema 项

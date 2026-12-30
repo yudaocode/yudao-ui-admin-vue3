@@ -3,16 +3,11 @@
 import type { AiModelRespVO } from '@/api/ai/model'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
 
+import type { DramaCanvasDocument, DramaCanvasKind, DramaCanvasNode } from '../canvas'
 import { AiDramaStatusEnum } from '@/utils/constants'
 import { getVideoModelCapability } from '@/views/ai/utils'
 
-import {
-  DRAMA_CANVAS_LABELS,
-  DRAMA_IMAGE_PURPOSES,
-  DramaCanvasDocument,
-  DramaCanvasKind,
-  DramaCanvasNode
-} from '../canvas'
+import { DRAMA_CANVAS_LABELS, DRAMA_IMAGE_PURPOSES } from '../canvas'
 
 defineOptions({ name: 'AiDramaCanvasInspector' })
 

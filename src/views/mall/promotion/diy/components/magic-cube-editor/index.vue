@@ -1,5 +1,7 @@
+<!-- 魔方编辑器 -->
 <script lang="ts" setup>
-import { Point, Rect, isContains, isOverlap, createRect } from './util'
+import type { Point, Rect } from './util'
+import { isContains, isOverlap, createRect } from './util'
 
 // 魔方编辑器
 // 有两部分组成：
@@ -40,8 +42,7 @@ const emit = defineEmits<{
   hotAreaSelected: [hotArea: any, index: number] // 回传 modelValue 里的原元素（魔方项、导航栏单元格等）
 }>()
 
-// 魔方矩阵：所有的方块
-const cubes = ref<Cube[][]>([])
+const cubes = ref<Cube[][]>([]) // 魔方矩阵：所有的方块
 watch(
   () => [props.rows, props.cols],
   () => {

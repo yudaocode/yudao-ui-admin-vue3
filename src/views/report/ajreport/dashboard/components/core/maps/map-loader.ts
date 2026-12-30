@@ -7,7 +7,7 @@
 //     name / fullName / adcode / cp（部分含 gb）
 //   - 例外：澳门 province/aomen.json 用阿里云 DataV GeoAtlas 820000_full.json（天地图只有特别行政区整块轮廓），保留 8 个堂区/分区
 //   - 广东 province/guangdong.json 末尾的东莞市（441900）、中山市（442000）：天地图市级数据不收录不设区的地级市，
-//     由同一来源派生——全国图「广东」省级轮廓减去 19 个地级市的并集，按市政府驻地（geoCoord.ts）归属，
+//     由同一来源派生——全国图「广东」省级轮廓减去 19 个地级市的并集，按市政府驻地（geo-coord.ts）归属，
 //     没有引入其他数据（两份数据的公共边界顶点一致，求差无碎片）；生成脚本与报告见交付记录 mapgen/
 //   - 世界 world.json：Natural Earth 5.1.1 中国视角（China POV）版本，246 个要素，台湾岛在 China 内、不单列；
 //     由 10m 源文件缩减到图表精度
@@ -26,7 +26,6 @@ import echarts from '@/plugins/echarts'
 /** registerMap 接受的地图数据（GeoJSON 或 SVG） */
 type MapData = Parameters<typeof echarts.registerMap>[1]
 
-// mapName 配置项取值（china、world、全国图的省级区域名） -> 本目录下的文件名（不含 .json）
 const MAP_FILES: Record<string, string> = {
   china: 'china',
   world: 'world',
@@ -64,16 +63,14 @@ const MAP_FILES: Record<string, string> = {
   西藏: 'province/xizang',
   云南: 'province/yunnan',
   浙江: 'province/zhejiang'
-}
+} // mapName 配置项取值（china、world、全国图的省级区域名） -> 本目录下的文件名（不含 .json）
 
-// 懒加载：键形如 './province/anhui.json'
 const mapModules = import.meta.glob<MapData>(
   ['./china.json', './world.json', './province/*.json'],
   { import: 'default' }
-)
+) // 懒加载：键形如 './province/anhui.json'
 
-// 并发去重：同一地图正在加载时复用同一个 Promise
-const pending: Record<string, Promise<string>> = {}
+const pending: Record<string, Promise<string>> = {} // 并发去重：同一地图正在加载时复用同一个 Promise
 
 /** 地图在 ECharts 中的注册名 */
 export function mapName(name: string): string {
@@ -88,7 +85,12 @@ export const BOUNDARY_NAME = '境界线'
 
 /** 境界线的区域配置：geo 组件放进 regions，map 系列追加到 data 末尾（map 系列的区域样式取 data 项） */
 export function boundaryRegion() {
-  return { name: BOUNDARY_NAME, silent: true, label: { show: false }, tooltip: { show: false } }
+  return {
+    name: BOUNDARY_NAME,
+    silent: true,
+    label: { show: false },
+    tooltip: { show: false }
+  }
 }
 
 /**

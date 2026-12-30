@@ -35,8 +35,7 @@ import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime
 defineOptions({ name: 'ReportAjPrintDesigner' })
 
 const DESIGN_PERMISSION = AJ_PERMISSION.PRINT.design
-/** 未保存的数据集试查走数据集测试预览：要能读取定义（查询），并能测试预览（新增或修改） */
-const DATA_SET_QUERY_PERMISSION = AJ_DATA_SET_PERMISSION.QUERY
+const DATA_SET_QUERY_PERMISSION = AJ_DATA_SET_PERMISSION.QUERY // 试查未保存的数据集：读取定义所需的权限
 const DATA_SET_TEST_PERMISSIONS = [AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PERMISSION.UPDATE]
 
 const route = useRoute()
@@ -342,7 +341,10 @@ function fieldPayload(field: { label: string; value: string }) {
   }
   // 情况二：其余字段，生成绑定字段的文本
   const title = field.label.split('（')[0]
-  return { type: 'text' as DesignElementType, options: { title, field: field.value, width: 160 } }
+  return {
+    type: 'text' as DesignElementType,
+    options: { title, field: field.value, width: 160 }
+  }
 }
 
 /** 点击字段与拖入画布使用同一份元素类型与属性 */

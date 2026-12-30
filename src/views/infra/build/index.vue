@@ -53,15 +53,15 @@ const designerConfig = ref({
 })
 const designer = ref<InstanceType<typeof FcDesigner>>()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formType = ref(-1) // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
 const formData = shallowRef<Options | Rule[] | string>('')
 useFormCreateDesigner(designer) // 表单设计器增强
 
 /** 打开弹窗 */
-function openModel(title: string) {
+function openModel(modelTitle: string) {
   dialogVisible.value = true
-  dialogTitle.value = title
+  title.value = modelTitle
 }
 
 /** 生成 JSON */
@@ -173,7 +173,7 @@ onMounted(() => {
   </ContentWrap>
 
   <!-- 弹窗：表单预览 -->
-  <Dialog v-model="dialogVisible" :title="dialogTitle" max-height="600">
+  <Dialog v-model="dialogVisible" :title="title" max-height="600">
     <div v-if="dialogVisible" ref="editor">
       <ElButton style="float: right" @click="handleCopy(formData)">
         {{ t('common.copy') }}

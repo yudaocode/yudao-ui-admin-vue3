@@ -3,6 +3,8 @@
 import type { AiModelRespVO } from '@/api/ai/model'
 
 import { getSimpleModelList } from '@/api/ai/model'
+import { DICT_TYPE } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'AiModelSelect', inheritAttrs: false })
 
@@ -13,6 +15,7 @@ const props = withDefaults(
     platform?: string // 模型平台，参见 AiPlatformEnum
     providerId?: number // 模型供应商编号，传入时只展示该供应商的模型
     placeholder?: string
+    showPlatform?: boolean // 是否在选项右侧展示模型平台
     options?: AiModelRespVO[] // 父级已加载的模型列表，传入后（含空数组）原样展示，不再查询
   }>(),
   {
@@ -89,7 +92,15 @@ defineExpose({ format })
           <Icon icon="ep:cpu" :size="18" />
         </ElAvatar>
         <div class="min-w-0 flex-1 overflow-hidden">
-          <div class="truncate leading-18px">{{ item.name }}</div>
+          <div class="flex items-center gap-8px leading-18px">
+            <span class="truncate">{{ item.name }}</span>
+            <span
+              v-if="showPlatform"
+              class="ml-auto flex-shrink-0 text-12px text-[var(--el-text-color-secondary)]"
+            >
+              {{ getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) || item.platform }}
+            </span>
+          </div>
           <div
             v-if="item.description"
             class="truncate text-12px leading-16px text-[var(--el-text-color-secondary)]"

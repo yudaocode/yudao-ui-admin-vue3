@@ -37,7 +37,7 @@ const props = withDefaults(
   }
 )
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const model = defineModel<AssessmentConfigVO>({ required: true }) // 考核配置
 const disabled = computed(() => props.disabled) // 是否禁用
 const propPrefix = computed(() => props.propPrefix) // 校验字段前缀

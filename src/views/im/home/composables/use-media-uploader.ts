@@ -44,7 +44,7 @@ interface MediaTypeContext {
 }
 
 interface MediaTypeHandler {
-  kind: string // 中文名，仅日志用（替代之前散落 9 处的 kind 字符串）
+  kind: string // 中文名，仅日志用
   build: (file: File, url: string, context: MediaTypeContext) => MediaPayload // 由 file + url + context 生成 payload；占位时 url 是 blob URL，commit 时是真实 url
   extractResendContext: (oldContent: string) => MediaTypeContext // 重传场景：从旧 content 提取 context（让重传不需要重做 probe / 重录语音）
 }
@@ -66,7 +66,9 @@ export const mediaTypeHandlers: Partial<Record<number, MediaTypeHandler>> = {
     build: (_file, url, context) => ({ url, duration: context.voiceDuration ?? 0 }) as AudioMessage,
     extractResendContext: (oldContent) => {
       const old = parseMessage<AudioMessage>(oldContent)
-      return { voiceDuration: old?.duration ?? 0 }
+      return {
+        voiceDuration: old?.duration ?? 0
+      }
     }
   },
   [ImContentType.VIDEO]: {
@@ -103,17 +105,6 @@ interface UploadAndSendMediaOptions {
   existingClientMessageId?: string // 重试已有占位消息时复用的客户端消息编号
 }
 
-/**
- * 媒体上传 + 发送 composable（image / file / voice / video 共用底层 helper）
- *
- * 与 useMessageSender.sendRaw 的「先发请求再 ack」不同，媒体链路必须「先占位再上传」：
- * 1. 立即 insertMessage 写入占位消息（status=SENDING、content 用 blob URL、_localFile 内存留 File）
- * 2. updateFile 上传，onUploadProgress 回调 patchMessage 更新 uploadProgress；UI 实时显示进度条
- * 3. 上传成功后用真实 url 重生 content，patchMessage 替换；旧 blob URL 由 store 自动 revoke
- * 4. 走 sendRaw(existingClientMessageId) 复用占位发送请求，避免重复插入两条
- *
- * 任意失败把消息状态置 FAILED；MessageItem 上点重试再走一次本函数（_localFile 还在内存就行）
- */
 /** 按内容类型映射体积上限（MB）；未识别类型返回 0 表示不限 */
 function resolveMediaMaxMb(type: number): number {
   switch (type) {
@@ -144,7 +135,17 @@ export function ensureMediaSizeWithinLimit(
   return true
 }
 
-/** 上传并发送媒体消息 */
+/**
+ * 媒体上传 + 发送 composable（image / file / voice / video 共用底层 helper）
+ *
+ * 与 useMessageSender.sendRaw 的「先发请求再 ack」不同，媒体链路必须「先占位再上传」：
+ * 1. 立即 insertMessage 写入占位消息（status=SENDING、content 用 blob URL、_localFile 内存留 File）
+ * 2. updateFile 上传，onUploadProgress 回调 patchMessage 更新 uploadProgress；UI 实时显示进度条
+ * 3. 上传成功后用真实 url 重生 content，patchMessage 替换；旧 blob URL 由 store 自动 revoke
+ * 4. 走 sendRaw(existingClientMessageId) 复用占位发送请求，避免重复插入两条
+ *
+ * 任意失败把消息状态置 FAILED；MessageItem 上点重试再走一次本函数（_localFile 还在内存就行）
+ */
 export const useMediaUploader = () => {
   const messageStore = useMessageStore()
   const message = useMessage()

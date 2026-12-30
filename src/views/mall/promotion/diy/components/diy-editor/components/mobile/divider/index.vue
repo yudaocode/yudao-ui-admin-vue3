@@ -1,6 +1,6 @@
 <!-- 分割线 -->
 <script setup lang="ts">
-import { DividerProperty } from './config'
+import type { DividerProperty } from './config'
 
 defineOptions({ name: 'Divider' })
 

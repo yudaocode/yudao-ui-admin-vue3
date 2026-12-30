@@ -1,6 +1,6 @@
 <!-- 热区 -->
 <script setup lang="ts">
-import { HotZoneProperty } from './config'
+import type { HotZoneProperty } from './config'
 
 defineOptions({ name: 'HotZone' })
 const props = defineProps<{ property: HotZoneProperty }>()

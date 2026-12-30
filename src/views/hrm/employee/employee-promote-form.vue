@@ -9,7 +9,7 @@ defineOptions({ name: 'HrmEmployeePromoteForm' })
 
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 
-const formRef = ref<InstanceType<typeof EmployeePositionChangeForm>>() // 表单 Ref
+const formRef = ref<InstanceType<typeof EmployeePositionChangeForm>>()
 
 /** 打开弹窗 */
 function open(employee: HrmEmployeeRespVO) {

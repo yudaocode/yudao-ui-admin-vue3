@@ -1,25 +1,24 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 
+import type { SimpleFlowNode, RouterSetting } from '../consts'
 import { Plus } from '@element-plus/icons-vue'
 
 import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 
-import { SimpleFlowNode, RouterSetting } from '../consts'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import Condition from './components/condition.vue'
 
 defineOptions({
   name: 'RouterNodeConfig'
 })
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const props = defineProps<{
   flowNode: SimpleFlowNode
 }>()
 const processNodeTree = inject<Ref<SimpleFlowNode>>('processNodeTree')
 // 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
-// 当前节点
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(

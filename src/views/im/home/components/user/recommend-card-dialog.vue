@@ -113,7 +113,10 @@ async function handleSend() {
         }
       }
       const ok = leaveText ? await send(leaveText, { conversation }) : true
-      return { conversation, ok }
+      return {
+        conversation,
+        ok
+      }
     })
     const results = await Promise.all(tasks)
     const failedNames = results.filter((r) => !r.ok).map((r) => r.conversation.name || '未命名会话')
@@ -198,8 +201,8 @@ async function handleCreateGroupAndSend() {
   }
 }
 
+/** 供父组件打开推荐名片弹窗 */
 defineExpose({
-  /** 打开推荐弹窗：reset → 灌参 → visible=true */
   open(opts: { target: CardTarget }) {
     target.value = opts.target
     view.value = 'conversation'

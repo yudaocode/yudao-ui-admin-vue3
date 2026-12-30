@@ -13,8 +13,7 @@ import axios, { CanceledError } from 'axios'
 
 // 取消键（requestKey，或调用方传入的原始 option.url，未拼接 baseURL / params）-> 进行中请求的控制器
 const pendingRequests = new Map<string, Set<AbortController>>()
-// 本能力创建的 signal，用于识别"被本能力主动取消"的错误
-const managedSignals = new WeakSet<AbortSignal>()
+const managedSignals = new WeakSet<AbortSignal>() // 本能力创建的 signal，用于识别主动取消的错误
 
 /** 调用方是否自行管理取消（传入了 signal 或 cancelToken） */
 export const hasCallerCancellation = (option: Recordable): boolean => {

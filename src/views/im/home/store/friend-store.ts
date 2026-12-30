@@ -82,12 +82,9 @@ export interface FriendNotificationPayload {
 export const useFriendStore = defineStore('imFriendStore', {
   state: () => ({
     friends: [] as Friend[],
-    // 仅 fetchFriendList 成功后置位；loadFriendData（IDB）不置位，否则后台 SWR 刷新会被缓存命中跳过
-    loaded: false,
-    /** 我相关的好友申请列表（含我发起的 + 别人加我的；后端按 id 倒序游标分页） */
-    friendRequests: [] as FriendRequest[],
-    /** 是否还有更早的申请记录可加载；返回不满 page size 即置 false */
-    hasMoreFriendRequests: true
+    loaded: false, // 仅 fetchFriendList 成功后置位；loadFriendData（IDB）不置位，否则后台 SWR 刷新会被缓存命中跳过
+    friendRequests: [] as FriendRequest[], // 我相关的好友申请列表（含我发起的 + 别人加我的；后端按 id 倒序游标分页）
+    hasMoreFriendRequests: true // 是否还有更早的申请记录可加载；返回不满 page size 即置 false
   }),
 
   getters: {
@@ -407,7 +404,7 @@ export const useFriendStore = defineStore('imFriendStore', {
       return promise
     },
 
-    /** 按 id 查申请记录；列表是按 id 倒序的小列表，O(n) find 即可，不再维护 Map 索引 */
+    /** 按 id 查申请记录 */
     getFriendRequest(requestId: number): FriendRequest | undefined {
       return this.friendRequests.find((request) => request.id === requestId)
     },

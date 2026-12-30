@@ -5,6 +5,7 @@ import type { WorkflowNameValue } from '@/views/ai/workflow/utils'
 
 import { getSimpleMcpList } from '@/api/ai/mcp'
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { McpSelect } from '@/views/ai/mcp/components'
 import { WORKFLOW_TOOL_TIMEOUTS, getWorkflowSchemaArguments } from '@/views/ai/workflow/utils'
 
 import NameValueList from './name-value-list.vue'
@@ -85,17 +86,14 @@ onMounted(getMcpList)
 <template>
   <ElForm label-position="top" size="default">
     <ElFormItem label="MCP 服务" required>
-      <ElSelect
+      <McpSelect
         v-model="config.mcpId"
-        class="w-full"
         placeholder="请选择 MCP 服务"
-        filterable
         :loading="loading"
         data-testid="workflow-mcp-select"
         @change="handleMcpChange"
-      >
-        <ElOption v-for="mcp in mcps" :key="mcp.id" :label="mcp.name" :value="mcp.id!" />
-      </ElSelect>
+        :options="mcps"
+      />
       <div class="mt-4px text-12px leading-18px text-[var(--el-text-color-secondary)]">
         列出你可用的 MCP 服务（启用，且已公开或由你创建）；运行时按发起用户再次校验
       </div>

@@ -1,1 +1,1 @@
-export { default as ErpProductUnitSelect } from './unit-select.vue'
+export { default as ErpProductUnitSelect } from './select.vue'

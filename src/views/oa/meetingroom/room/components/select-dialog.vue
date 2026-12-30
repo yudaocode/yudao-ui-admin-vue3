@@ -5,7 +5,7 @@ import { getBookableMeetingRoomPage } from '@/api/oa/meetingroom/room'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
-import OaMeetingRoomScheduleDialog from './oa-meeting-room-schedule-dialog.vue'
+import OaMeetingRoomScheduleDialog from './schedule-dialog.vue'
 
 defineOptions({ name: 'OaMeetingRoomSelectDialog' })
 

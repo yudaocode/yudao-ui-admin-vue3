@@ -1,9 +1,11 @@
 <script lang="ts" setup>
+import type { QRCodeRenderersOptions } from 'qrcode'
 import type { QrcodeLogo } from './types'
 
-import { computed, nextTick, onBeforeUnmount, PropType, ref, unref, watch } from 'vue'
+import type { PropType } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, unref, watch } from 'vue'
 
-import QRCode, { QRCodeRenderersOptions } from 'qrcode'
+import QRCode from 'qrcode'
 
 import { cloneDeep, isString } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
@@ -24,8 +26,7 @@ const props = defineProps({
     type: Object as PropType<QRCodeRenderersOptions>,
     default: () => ({})
   },
-  // 宽度
-  width: { type: Number, default: 200 },
+  width: { type: Number, default: 200 }, // 宽度
   // logo
   logo: {
     type: [String, Object] as PropType<Partial<QrcodeLogo> | string>,
@@ -61,8 +62,7 @@ const wrapStyle = computed(() => ({ width: props.width + 'px', height: props.wid
 // 渲染代次：内容或配置快速变化时，只有最新一次渲染可提交画面、触发 done / error 并结束 loading
 let renderId = 0
 let isUnmounted = false
-// 取消加载中的 logo（解绑图片回调）
-let cancelLogo: (() => void) | undefined
+let cancelLogo: (() => void) | undefined // 取消加载中的 logo（解绑图片回调）
 
 /** 将离屏 canvas 的画面与尺寸提交到页面 canvas */
 function commitCanvas(source: HTMLCanvasElement, target: HTMLCanvasElement) {

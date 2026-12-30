@@ -70,10 +70,9 @@ const paint = computed(() => {
     'stroke-linecap': (lineStyle === 'dotted' ? 'round' : 'butt') as 'round' | 'butt'
   }
 })
-// 同一大屏可有多个箭头：marker 的 id 按组件区分
 const markerId = computed(
   () => 'aj-shape-arrow-' + (props.value!.setup?.widgetId || 'w' + props.widgetIndex)
-)
+) // 同一大屏可有多个箭头：marker 的 id 按组件区分
 
 const styleObj = computed(() => {
   const position = props.value!.position

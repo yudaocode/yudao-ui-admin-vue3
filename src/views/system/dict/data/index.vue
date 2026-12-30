@@ -3,7 +3,6 @@
 import type { FormInstance } from 'element-plus'
 
 import type { DictDataPageReqVO, DictDataRespVO } from '@/api/system/dict/data'
-import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 
 import {
   deleteDictData,
@@ -11,12 +10,12 @@ import {
   exportDictData,
   getDictDataPage
 } from '@/api/system/dict/data'
-import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { useDictStore } from '@/store/modules/dict'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { DictTypeSelect } from '@/views/system/dict/components'
 
 import DictDataForm from './modules/form.vue'
 
@@ -38,7 +37,6 @@ const queryParams = reactive<DictDataPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
-const dictTypeList = ref<DictTypeSimpleRespVO[]>([])
 const checkedIds = ref<number[]>([])
 const formRef = ref<InstanceType<typeof DictDataForm>>()
 
@@ -142,11 +140,7 @@ function refreshDictCache() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleQuery()
-  // 加载字典类型选项
-  dictTypeList.value = await getSimpleDictTypeList()
-})
+onMounted(handleQuery)
 </script>
 
 <template>
@@ -160,14 +154,12 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="字典名称" prop="dictType">
-        <ElSelect v-model="queryParams.dictType" class="!w-240px" @change="handleDictTypeChange">
-          <ElOption
-            v-for="item in dictTypeList"
-            :key="item.type"
-            :label="item.name"
-            :value="item.type"
-          />
-        </ElSelect>
+        <DictTypeSelect
+          v-model="queryParams.dictType"
+          class="!w-240px"
+          @change="handleDictTypeChange"
+          include-disabled
+        />
       </ElFormItem>
       <ElFormItem label="字典标签" prop="label">
         <ElInput
